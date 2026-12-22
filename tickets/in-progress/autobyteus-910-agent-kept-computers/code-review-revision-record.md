@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | CR-001 |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001) | Pass | Fail | CR-002, CR-001 |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3 (IR-002) | Fail | Pass | CR-001, CR-002, CR-003 |
 
 ## Revision Entries
 
@@ -60,3 +61,31 @@ None
 - Material score or classification changes: overall 9.7; category 1 at 7
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: why Chromium loses the sign-in with AppArmor off is not known; Restart now and the engine turning off were read, not run
+
+### CRR-003 — A stop closes the browser first
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review` (`e5dec70f34`)
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-002, CR-001
+- Relevant solution revision IDs: SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-006; ARCH-REV-003 stands for DS-001 to DS-004
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-002)
+- Current authoritative result: Pass, overall 10.0 (mean 9.95), category 10 at 9.5
+- What changed in the review result and why: every Stop of a running computer that stays now closes its browser and waits for it to end before `docker stop`. Category 1 goes from 7 back to 10.
+- Supported product scenario / material-premise basis changes: UC-002 and UC-006 are confirmed in the code again; DEC-017 leaves the engine's own stops out
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-002 | Open (`High`) | Resolved in the code; the real-engine proof is API/E2E's | SR-013, ARCH-REV-006, IR-002 | `computer-kept.ts:255-262`, `computer-browser-close.ts`; the script equals the one measured in `evidence/DES-01-close-browser-before-stop/` |
+| CR-001 | Open (`Low`) | Resolved | IR-002 | `managedComputersStore.ts:32-33`, `studio-application-computer-service.ts:30` |
+
+- New or remaining finding IDs: CR-003 (`Low`)
+- Material score or classification changes: category 1 from 7 to 10; category 10 stays 9.5, now for CR-003
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: MKC-01 to MKC-04 have to run again on a real Computer Engine
