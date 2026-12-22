@@ -1,0 +1,18 @@
+# check: API-00
+# command: fresh clone; in an ubuntu:22.04 container: pnpm install --frozen-lockfile; prepare-build-trust.mjs build-only; pnpm build:electron:linux:x64 (scratch scripts/build-desktop.sh), exit 0
+# commit: a33b82c655
+# environment: Linux x86_64 (Ubuntu), Node v22.23.2, Google Chrome headless
+# date: 2026-12-22
+
+== commit a33b82c655  node v22.23.2  pnpm 10.28.2  go version go1.27.4 linux/amd64
+== install
+== trust
+== build
+  • packaging       platform=linux arch=x64 electron=42.11.16 appOutDir=electron-dist/linux-unpacked
+  • building        target=AppImage arch=x64 file=electron-dist/AutoByteus_personal_linux-x64-1.5.20-beta.9.AppImage
+  '/work/autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.20-beta.9.AppImage'
+== done
+-rwxr-xr-x  1 builder builder 364076886 Dec 22 18:36 AutoByteus_personal_linux-x64-1.5.20-beta.9.AppImage
+drwxrwxr-x  4 builder builder      4096 Dec 22 18:35 linux-unpacked
+
+(full log, 1146 lines: /home/ryan-ai/hdd_drive/ab39-e2e/logs/desktop-build.log)

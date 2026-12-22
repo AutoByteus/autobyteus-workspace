@@ -1,0 +1,26 @@
+# check: API-06
+# command: git worktree at e19bc82c07; pnpm install --frozen-lockfile; build contracts, frontend SDK, server; pnpm -C autobyteus-web test:e2e:application-header-and-links --released-sdk-ref=application-sdk-v0.1.1 --browser-executable=/usr/bin/google-chrome (scratch scripts/base-links.sh)
+# commit: e19bc82c07 (base, without this ticket)
+# environment: Linux x86_64 (Ubuntu), Node v22.23.2, Google Chrome headless
+# date: 2026-12-22
+
+== commit e19bc82c07
+== install done
+
+> @autobyteus/application-sdk-contracts@0.5.0 build /home/ryan-ai/hdd_drive/ab39-e2e/base/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-frontend-sdk@0.5.0 build /home/ryan-ai/hdd_drive/ab39-e2e/base/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+== server built
+
+> autobyteus@1.5.20-beta.9 test:e2e:application-header-and-links /home/ryan-ai/hdd_drive/ab39-e2e/base/autobyteus-web
+> node tests/e2e/app-pages/application-header-and-links-probe.mjs --released-sdk-ref=application-sdk-v0.1.1 --browser-executable=/usr/bin/google-chrome --output-dir=/home/ryan-ai/hdd_drive/ab39-e2e/logs/base-links
+
+Error: the sandbox blocked the released-SDK link once: 2
+    at assert (file:///home/ryan-ai/hdd_drive/ab39-e2e/base/autobyteus-web/tests/e2e/app-pages/application-header-and-links-probe.mjs:70:64)
+    at file:///home/ryan-ai/hdd_drive/ab39-e2e/base/autobyteus-web/tests/e2e/app-pages/application-header-and-links-probe.mjs:615:3
+Fail: /home/ryan-ai/hdd_drive/ab39-e2e/logs/base-links/result.json
+ ELIFECYCLE  Command failed with exit code 1.

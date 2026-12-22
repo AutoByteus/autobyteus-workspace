@@ -17,7 +17,8 @@
 //   VI-03 the messages the page receives carry only the contract's fields
 //   VI-04 Voice Input turned off hides the microphone, on shows it again
 //   VI-05 microphone denied, no speech, a failed transcription: AutoByteus says why; the box keeps its text
-//   VI-06 changing the conversation ends the recording with no words; each conversation keeps its own unsent text
+//   VI-06 changing the conversation ends the recording, or a running transcription, with no words; each conversation keeps
+//         its own unsent text
 //   VI-07 closing the chat, leaving the app: the microphone is released within a second; Reload while transcribing: no
 //         words arrive in the new page
 //   VI-08 the notice's Cancel and every surface that covers the page (controls menu, Configure, Agent activity, Stop
@@ -30,6 +31,8 @@
 //   VI-13 an application built with the released SDK (the latest `application-sdk-v*` tag, or --released-sdk-ref): its
 //         chat works without a microphone and sends AutoByteus nothing about dictation
 //   VI-14 the spoken words appear in no browser console line and in neither server log
+//   VI-15 the notice's Cancel, a conversation change and closing the chat while the microphone is still opening: the stream
+//         that arrives afterwards is stopped at once
 //
 // Prerequisites: the server built (`pnpm -C autobyteus-server-ts build`) and the application SDK packages built
 // (`pnpm -C autobyteus-application-sdk-contracts build`, `pnpm -C autobyteus-application-frontend-sdk build`); git, for
@@ -465,6 +468,21 @@ try {
     o.boxInA = await boxText();
     o.transcriptions = voice.requests - requests;
     assert(o.boxInB === '' && o.boxBackInB === 'draft for B' && o.boxInA === 'draft for A' && o.transcriptions === 0, JSON.stringify(o));
+    // The same while the words are still being made: they reach neither box, also after the transcription has answered.
+    voice.delayMs = 3000;
+    const beforeTranscription = voice.requests;
+    await record();
+    await sleep(500);
+    await inApp('agent-chat-mic').click();
+    await waitFor('transcribing', async () => voice.requests === beforeTranscription + 1);
+    await frame.locator('#b').click();
+    await sleep(4500);
+    const boxInB = await boxText();
+    await frame.locator('#a').click();
+    o.whileTranscribing = { boxInB, boxInA: await boxText(), micName: await micName() };
+    voice.delayMs = 800;
+    assert(boxInB === 'draft for B' && o.whileTranscribing.boxInA === 'draft for A' && o.whileTranscribing.micName === 'Start voice input',
+      JSON.stringify(o.whileTranscribing));
   });
 
   await runCase('VI-07', 'closing the chat, leaving the app and reloading it release the microphone', async o => {
@@ -568,6 +586,38 @@ try {
     await page.keyboard.press('Escape');
     voice.delayMs = 800;
     assert(o.menuStillOpen, 'the menu was open when the words arrived');
+  });
+
+  await runCase('VI-15', 'cancelled while the microphone is still opening: the late stream is stopped at once', async o => {
+    await clearBox();
+    const requests = voice.requests;
+    for (const [name, cancel, restore] of [
+      ['notice-cancel', () => page.locator('[data-testid="application-microphone-notice-cancel"]').click(), async () => undefined],
+      ['conversation-change', () => frame.locator('#b').click(), () => frame.locator('#a').click()],
+      ['chat-closed', () => frame.locator('#close').click(), openChat],
+    ]) {
+      const opened = await openedTracks();
+      // The instrumented getUserMedia waits 2.5 s before it asks the browser, as a slow device or a first prompt would.
+      await page.evaluate(() => { window.__micMode = 'slow'; });
+      await inApp('agent-chat-mic').click();
+      await waitFor('starting, with the notice', async () => (await micName()) === 'Starting microphone...' && visible(notice), 2000);
+      const tracksAtCancel = (await openedTracks()) - opened;
+      await cancel();
+      await waitFor('the notice gone', async () => !(await visible(notice)), 1000);
+      await waitFor('the late stream arrived', async () => (await openedTracks()) === opened + 1, 8000);
+      await waitFor('and was stopped', async () => (await liveTracks()) === 0, 1000);
+      await page.evaluate(() => { window.__micMode = null; });
+      await restore();
+      await idle(`idle after ${name}`);
+      o[name] = { tracksAtCancel, tracksArrivedAfter: (await openedTracks()) - opened, liveTracks: await liveTracks(), box: await boxText() };
+      assert(tracksAtCancel === 0 && o[name].box === '', `${name}: ${JSON.stringify(o[name])}`);
+    }
+    o.transcriptions = voice.requests - requests;
+    assert(o.transcriptions === 0, `a cancelled start was transcribed: ${o.transcriptions}`);
+    // The window is free again: the next dictation works.
+    await dictate();
+    await waitFor('the words after the cancelled starts', async () => (await boxText()) === SPOKEN, 10000);
+    o.nextDictation = await boxText();
   });
 
   await runCase('VI-10', 'refused: timer, hidden page, covered page, another launch, a second dictation', async o => {

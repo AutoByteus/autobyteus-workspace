@@ -1,0 +1,97 @@
+{
+  "_evidence": {
+    "check": "API-04 first run (failures D-03..D-05: the 1200 px window covered the history list)",
+    "command": "node step.mjs <port> journey-lr.mjs",
+    "commit": "a33b82c655",
+    "environment": "packaged Linux x64 desktop app of a33b82c655 as an isolated instance on an owned Xvnc display; private PipeWire server with a virtual microphone; Voice Input 2.0.2, built-in faster-whisper-small; fake Codex CLI as the agent runtime",
+    "date": "2026-12-22"
+  },
+  "startedAt": "2026-12-22T19:01:31.236Z",
+  "cases": {
+    "D-01": {
+      "title": "first dictation after start-up: real words into the search chat, nothing sent",
+      "streamsBefore": [],
+      "startMs": 223,
+      "noticeText": "Microphone on for Lead Radar Cancel",
+      "status": "Recording... Tap stop when you are done. 0:03",
+      "transcribeMs": 4744,
+      "box": "Note: Please summarize the meeting notes.",
+      "inChat": false,
+      "result": "Pass"
+    },
+    "D-02": {
+      "title": "the words are edited and Send delivers exactly the edited text through Lead Radar",
+      "requests": [
+        {
+          "path": "commands/sendChatMessage",
+          "body": "{\"requestContext\":{\"applicationId\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f6472697665253246616233392d6532652532466c6561642d72616461722d6275696c6425324664697374253246696d706f727461626c652d7061636b616765__6c6561642d7261646172\"},\"input\":{\"searchId\":\"38571b7d-3e60-4af8-aaaa-099ba330900d\",\"text\":\"Note: Please summarize the meeting notes. Only for Berlin.\"}}"
+        }
+      ],
+      "result": "Pass"
+    },
+    "D-03": {
+      "title": "changing the search while recording and while transcribing: no words in either box",
+      "result": "Fail",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#history button').filter({ hasText: 'cal.com' }).first()\n    - locator resolved to <button type=\"button\" class=\"history-item\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div role=\"log\" class=\"abc-log\" aria-live=\"polite\" data-testid=\"agent-chat-log\">…</div> from <section role=\"dialog\" class=\"abc-panel abc-tall\" data-testid=\"agent-chat-panel\" aria-label=\"Chat with Lead Finder\">…</section> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div role=\"log\" class=\"abc-log\" aria-live=\"polite\" data-testid=\"agent-chat-log\">…</div> from <section role=\"dialog\" class=\"abc-panel abc-tall\" data-testid=\"agent-chat-panel\" aria-label=\"Chat with Lead Finder\">…</section> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    54 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div role=\"log\" class=\"abc-log\" aria-live=\"polite\" data-testid=\"agent-chat-log\">…</div> from <section role=\"dialog\" class=\"abc-panel abc-tall\" data-testid=\"agent-chat-panel\" aria-label=\"Chat with Lead Finder\">…</section> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n",
+      "toasts": "",
+      "notice": null
+    },
+    "D-04": {
+      "title": "notice Cancel, closing the chat, leaving the app: the microphone is released at the audio server",
+      "cancelMs": 60,
+      "closeChatMs": 60,
+      "leaveMs": 221,
+      "noticeAfterLeaving": null,
+      "box": "",
+      "result": "Fail",
+      "error": "{\"title\":\"notice Cancel, closing the chat, leaving the app: the microphone is released at the audio server\",\"cancelMs\":60,\"closeChatMs\":60,\"leaveMs\":221,\"noticeAfterLeaving\":null,\"box\":\"\"}",
+      "toasts": "",
+      "notice": null
+    },
+    "D-05": {
+      "title": "controls menu and Stop question over the app discard; a menu during transcription keeps the words",
+      "menuMs": 53,
+      "stopQuestionMs": 99,
+      "boxAfterDiscards": "",
+      "menuOpenWhenWordsArrived": true,
+      "result": "Fail",
+      "error": "{\"title\":\"controls menu and Stop question over the app discard; a menu during transcription keeps the words\",\"menuMs\":53,\"stopQuestionMs\":99,\"boxAfterDiscards\":\"\",\"menuOpenWhenWordsArrived\":true}",
+      "toasts": "",
+      "notice": null
+    },
+    "D-06": {
+      "title": "real silence: AutoByteus says no speech was detected; the box keeps its text",
+      "toast": "No speech detected.",
+      "box": "keep me",
+      "result": "Pass"
+    },
+    "D-07": {
+      "title": "full screen in the real desktop window: the notice stands under the Esc note; Cancel works there",
+      "boxes": {
+        "application-full-screen-esc-note": {
+          "x": 488,
+          "y": 24,
+          "width": 224,
+          "height": 36
+        },
+        "application-microphone-notice": {
+          "x": 445,
+          "y": 68,
+          "width": 311,
+          "height": 36
+        }
+      },
+      "viewport": [
+        1200,
+        800,
+        true
+      ],
+      "cancelMs": 57,
+      "afterEsc": true,
+      "result": "Pass"
+    }
+  },
+  "browserErrors": [],
+  "hostUrl": "file:///home/ryan-ai/hdd_drive/ab39-e2e/app/resources/app.asar/dist/renderer/ind",
+  "finishedAt": "2026-12-22T19:03:05.019Z"
+}
