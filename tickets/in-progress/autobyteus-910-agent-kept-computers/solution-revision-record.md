@@ -9,6 +9,7 @@
 | SR-003 | Mixed | Architecture review round 1, ARCH-REV-001 (Fail 9.6) | AR-001, AR-002, AR-003 | Needs Revision | Requirements Approved; design Ready | REQ-005, UC-008, AC-006; Texts | All three accepted and fixed |
 | SR-004 | Design | Architecture review round 2, ARCH-REV-002 (Fail 9.8) | AR-004 | Needs Revision | Ready | UC-008, UC-002, AC-006 (c) | Accepted and fixed |
 | SR-005 | Mixed | Ryan, 2026-12-22, on FU-910-02 | N/A | Ready | Requirements Approved; design Ready | AC-010, DEC-011; Change Scope | One test repair added |
+| SR-006 | Mixed | FU-910-03, FU-910-04 (Implementation Engineer) | N/A | Ready | Requirements Approved; design Ready | AC-011, AC-012, DEC-012; Change Scope | Two test repairs added |
 
 ## Revision Entries
 
@@ -58,4 +59,12 @@
 - Change: AC-010 and DEC-011; the Change Scope gains one test file. FU-910-02 is withdrawn at the PM.
 - Approval: Ryan's words above
 - Size and risk: unchanged, Medium / High. No new architecture review: no source, contract or behavior changes. The code reviewer sees the test with the rest.
+- Next action: Implementation Engineer, in the running round
+
+### SR-006 — Two more tests that are red on the base are fixed here
+
+- Classification: scope addition on Ryan's words of 2026-12-22 (DEC-012)
+- Trigger: FU-910-03, FU-910-04
+- Finding: FU-910-04 is a false alarm of the check (read, not run): the suites wait through their helper. FU-910-03 was already listed in autobyteus-827 (TODO, not given out); the PM is asked to take it out there.
+- Size and risk: unchanged, Medium / High. No new architecture review: tests only.
 - Next action: Implementation Engineer, in the running round

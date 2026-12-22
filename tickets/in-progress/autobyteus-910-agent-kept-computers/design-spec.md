@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
@@ -35,6 +35,7 @@ A computer that an agent creates with a name is a kept computer: the same record
 - Derived consumers of `CreatedComputer` (gains `name`): the tool result and the web's `computerIdOfCreateResult`, which reads only `computerId`: no change there.
 - Deliberately left alone: `computers.json`'s shape, the REST routes, temporary computers' lifecycle, idle time, the Computer Engine package, `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
 - Also in scope (DEC-011, AC-010): `autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts`, the test only; `application-orchestration` and `agent-execution` sources stay as they are.
+- Also in scope (DEC-012, AC-011, AC-012): `tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts`, and the tests that prove NAS-83 to NAS-89; no source and no row of `node_access_model.md` changes.
 - Follow-ups: FU-910-01.
 
 ## Terminology
@@ -372,3 +373,5 @@ Dead code in the touched files: none found.
 - Real engine (AC-001, AC-002): extend `computer-engine-shared-kept-live.e2e.test.ts` with one case that uses its login page: an agent creates "Marketing computer", writes a file, signs in, stops it; the node restarts; another run uses it by name. Run it only from a test-owned node with its own data folder and engine (`TESTING.md`, Computers). The user's node, his computer "Reseach" and his VM are never touched. One heavy run at a time.
 - Every tool-list expectation gains `stop_computer`: `git grep -n "list_computers"`.
 - The single-stop test (AC-010): `AgentRunService.terminateAgentRunAsOwner` now ends in `lifecycleService.terminateAsOwner`, which asks the manager's `getActiveRun` and answers `not_active`. The harness passes `{}` as `lifecycleService`. Give it the real `StandaloneAgentRunLifecycleService` with its transitions and the fake manager, as `08b4565549` did in `tests/unit/agent-execution/agent-runs/owner-and-routed-stop.test.ts`. Keep every assertion of the case.
+- The stream check (AC-012): the two account-switch suites do wait. They open streams with `node.open` of `tests/e2e/helpers/runtime-accounts-e2e-node.ts`, which awaits `waitConnected`; the check reads only the suite's own text. Teach the check that a suite using `startRuntimeAccountsNode(` waits, and assert in the same file that this helper's source still calls `waitConnected(`. No exemption: they do not send early.
+- The access scenarios (AC-011): for each row, find the existing Key Vault sharing test whose assertions prove it and put the ID in its name. Write the missing ones at the API. Never name an ID in a test that does not prove it.

@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Package identifier: autobyteus-910-agent-kept-computers
 - Request / ticket: Project Task autobyteus-910
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction (user informed). Ryan's words are in `investigation-notes.md`; he asked "So is the requirement clear? Yes or no?" and got the three points below as the answer, with the offer to take point 2 out.
-- Exact approved requirements baseline: SR-005 (SR-003 plus AC-010 and DEC-011, asked for by Ryan on 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
+- Exact approved requirements baseline: SR-006 (SR-003 plus AC-010 to AC-012, DEC-011 and DEC-012, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -98,6 +98,8 @@ As the template: findings cite an approved REQ, AC or UC; new behavior is a Requ
 | AC-008 | REQ-008 | UC-007 | Settings and the Computers tab with an agent-created named computer, English and Chinese | Shown like the user's own; texts of DEC-009; the tab updates when `stop_computer` ends | - | Web tests; one look at the rendered page |
 | AC-009 | REQ-001 | UC-009 | An agent without `stop_computer` in its tool list; `create_computer` without a name | No tool offered; temporary as today | - | Existing tests |
 | AC-010 | DEC-011 | - (test repair, no behavior change) | `application-run-single-stop.integration.test.ts` | All 7 cases pass; the SR-008 case still proves that stopping an ended app run answers not found and ends nothing again | - | That file, run on this branch |
+| AC-011 | DEC-012 | - (test repair) | `node-access-boundaries.test.ts` | Passes; each of NAS-83 to NAS-89 is named by a test that proves that row of `node_access_model.md`; a row no test proves gets one | The test or the row is not weakened | That file and the named tests |
+| AC-012 | DEC-012 | - (test repair) | `team-stream-clients-wait-for-connected.test.ts` | Passes, and still flags a client that sends on open | The check still covers the two account-switch suites if their helper stops waiting | That file |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -140,6 +142,7 @@ None.
 | DEC-009 | Texts | See the design spec's Texts. | Solution Designer | Decided |
 | DEC-010 | A separate start tool? | No. `run_in_computer` starts a stopped computer; a second way adds nothing. | Solution Designer (Ryan informed) | Decided |
 | DEC-011 | Fix the SR-008 single-stop test, red on `personal` since `08b4565549`, here or in its own Task? | Here. Ryan: "Come on, we should fix the test here. Fix the test in this ticket." The test only; when the app turns out to be wrong, the implementation engineer reports it first. | Ryan, 2026-12-22 | Decided |
+| DEC-012 | Fix the two further tests that are red on the base (FU-910-03, FU-910-04) here too? | Yes. Ryan, 2026-12-22: "it doesn't make any sense that we continue to raise the follow up and do not fix the test failure, right? Then in the end, we'll have more and more failures." Tests only; a real access fault comes to the Solution Designer first. | Solution Designer, on Ryan's words | Decided |
 
 ## Traceability
 
