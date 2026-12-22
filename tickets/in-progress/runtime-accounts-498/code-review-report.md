@@ -3,30 +3,30 @@
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-010 to SR-016)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-010 to SR-018)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`, through the design's evidence rows
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`; SR-013 to SR-016 and DEC-010 read in full, SR-009 to SR-012 not line by line
-- Design Spec Reviewed As Context: `design-spec.md` (SR-016)
+- Design Spec Reviewed As Context: `design-spec.md` (SR-018)
 - Supplemental Task Artifacts Reviewed As Context: approved redesign UI spec, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-accounts-redesign-498/ui-ux-spec.md`; `evidence/` IMP-27 to IMP-31 for this round
-- Relevant Solution Revision IDs: SR-009 to SR-016
+- Relevant Solution Revision IDs: SR-009 to SR-018
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-007 to ARCH-REV-013
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-006 to IR-011
+- Relevant Implementation Revision IDs: IR-006 to IR-012
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-010`
-- Current Review Round: 9
-- Review Scope: `Full Re-Audit`
+- Current Code Review Revision ID: `CRR-014`
+- Current Review Round: 10
+- Review Scope: `Targeted Delta Review`. The change stays with CR-018: how a stopped Claude call reads in the work journal, and one sentence in the hand-over message (SR-018). No spine, interface or stored shape changes. The rest stands from `CRR-010`
 - Review Scope Evidence (round >1): `15e135ac89..35d8507f31` changes 121 files outside `tickets/`. It replaces how an account switch reaches running agents and how a conversation continues, for single agents, Team members, applications and four runtimes. All structural checks and scores were done again for the running-agent part; the sign-in terminal, the failure card and the identity reading did not change and carry over
 - Trigger: `/implementation_engineer`, IR-011 (SR-015, SR-016)
 - Prior Review Round Reviewed: 8 (`CRR-009`, Pass)
 - Latest Authoritative Round: 9
 - Coverage Investigation Reviewed As Context: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed As Context: `api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md`, API-REV-001
-- Failure Evidence Paths: `evidence/API-05a-app.sh`, `evidence/API-05a-failure.txt`
+- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md`, API-REV-004
+- Failure Evidence Paths: `evidence/DEC-009-real-accounts.txt`, `evidence/DEC-009-claude-continue.mjs`; earlier: `evidence/API-05a-app.sh`, `evidence/API-05a-failure.txt`
 - Delivery fields: N/A
 
 ## Routing Classification Review
@@ -39,10 +39,10 @@
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: this round `15e135ac89..35d8507f31` (source at e3f06aca87); cumulative `4f85e08da4..35d8507f31` with the earlier rounds. Later commits up to 0fc70fe9e1 change only ticket documents
-- Files / areas reviewed this round: every changed source, web and doc file; the stop from Switch, sign-in and Remove to each kind of owner; the start of a single agent and of a Team member; the new conversation file and its four launch owners; the renewal; the application's binding across a stop; the names of the new and replaced tests, and the recorded runs
-- Explicit exclusions: no sign-in, credential, real-user folder or real account was touched. ASM-001 to ASM-003 and DEC-009 stay the user's checks with API/E2E. The changes to the three `api-e2e-*.md` files in the working tree are API/E2E's
-- Checks run by me: none. IMP-27 to IMP-31 cover this source: 4,639 server tests, 66 end-to-end cases, 85 conversation-order cases, 327 web tests, types, catalog, cycles and the page on a real node. No code changed since, and no finding needed another run
+- Changed implementation reviewed: `7520383ca2..8ea9e3270e`, commits `36049fb2f2` (CR-018) and `8ea9e3270e` (SR-018). SR-017's commit and its revert cancel exactly: the code after both equals `36049fb2f2`. After `8ea9e3270e` only ticket documents changed.
+- Read: every changed source, test and document line; where Claude's approval reasons are made and recorded; every place that reads Claude's results in the journal; other readers of the removed outcome and of the hand-over text.
+- Not touched: any sign-in, email, real chat, the user's data, or the test app `iso-55051-a1ae`.
+- Checks run by me: none beyond searches. IMP-32 to IMP-34 ran on the reviewed code: 4,550 unit and architecture tests, 91 end-to-end cases, types, catalog and module cycles. The two red architecture tests are the known ones (NAS-83 to 89, FU-006).
 
 ## Use Cases And Behavior Basis
 
@@ -60,8 +60,8 @@
 | UC-001 | Confirmed | `AgentRuntimeStatusService.list/check` → `RuntimeAccountReadings` → `RuntimeAccounts.list` → GraphQL → Accounts cell. Grok's email: `whoami` on 2.x, `_x.ai/auth/info` on 1.x | — |
 | UC-002 | Confirmed | Add → `.pending` folder → vendor login in a PTY → confirm by reading → identity compared → stored or discarded | — |
 | UC-003 | Confirmed | Switch → live reading → `accounts.use` saves first → every outdated run is stopped at once by its owner, interrupt at most 10 s → the answer carries the stopped and not-stopped counts | — |
-| UC-004 | Confirmed | Next message → `accountForConversation` refuses another account's conversation before any program starts → the existing renewal starts a new one whose first input points to the work journal → one line in the chat. The same account resumes | — |
-| UC-005 | Confirmed | A working agent is interrupted too; its unsent queued input is cancelled as with Stop. A sign-in on the line in use stops the runs from before it | — |
+| UC-004 | Confirmed | Next message → `accountForConversation` refuses another account's conversation before any program starts → the existing renewal starts a new one whose first input points to the work journal → one line in the chat. The same account resumes | — (CR-018 resolved) |
+| UC-005 | Confirmed | A working agent is interrupted too; its unsent queued input is cancelled as with Stop. A sign-in on the line in use stops the runs from before it | — (CR-018 resolved; the rerun on real accounts is open) |
 | UC-006 | Confirmed | Process identity → `ERROR` / `TURN_FAILED` → trace, replay, member, web. Only the opaque identity id is stored | — |
 | UC-007 | Confirmed | Stop what is left on the account → sign-out → delete, with cleanup resumed after an interruption. A run that can't be ended refuses Remove with `ACCOUNT_AGENTS_NOT_STOPPED` | — |
 | UC-008 | Confirmed | Signed-out failure → card looks up the email and the account in use | — |
@@ -93,6 +93,7 @@ How the handoff's points were judged this round:
 | S-13 | UC-001, REQ-002 | User | User with a signed-in Grok 1.x | See the account without using his plan | The Agent Runtimes page; its checks | Normal | Check → sign-in and email reading | No prompt is sent | REQ-002; SR-013, E-41 | Supported Normal Scenario | Use |
 | S-14 | UC-003 to UC-005, AC-005, AC-006 | User | User with several agents of one runtime, some working | Use another account from now on | Settings → Agent Runtimes → Switch | Normal | Selection saved → all stopped → next message → new conversation | Work goes on from the work journal; the chat stays whole | SR-015, the user's decision; requirements UC-003 to UC-005 | Supported Normal Scenario | Use |
 | S-15 | UC-004, SR-016 | User | User sends a message, then switches while the agent is still starting | The message is answered once, on the account in use | Chat, then Settings | Explicit Edge | Start → Switch → the start is ended and made again → message posted | One arrival | SR-016; E-45 | Supported Explicit Edge Scenario | Use |
+| S-16 | UC-004, UC-005, REQ-006, AC-005, AC-006 | User | User whose Claude agent is running a command | The other account goes on with the interrupted task | Settings → Agent Runtimes → Switch, then a message in the chat | Normal | Command running → Switch → run stopped → next message → new conversation reads the work journal | The agent knows that its work was interrupted and continues it | AC-006 "interrupted … each continues"; six runs on the user's real accounts | Supported Normal Scenario | Use |
 | S-10 | UC-001 | User | User opens the notification panel while it lists runtime updates | See what can be updated | Notification Center | Normal | Panel → `NotificationRuntimeReader` → `useAgentRuntimes` | A read every 10 s when nothing runs; it never starts a check | `docs/settings.md` "Data flow"; `NotificationRuntimeReader.vue` comment | Supported Normal Scenario | Use |
 
 ### Candidate Finding And Mechanism Gate
@@ -114,6 +115,13 @@ Earlier candidates keep their dispositions (`CRR-001` to `CRR-003`). R8-1 to R8-
 | R5-2 | `checkAll` turns a running version check into a full one, so sign-ins are read only after the newest version is known | S-7 | The page opens during the background check | A short extra "Checking…" | `agent-runtime-status-service.ts:129-131, 305-309` | Reject | — | Correct, and better than skipping the reading, as the base did |
 | R5-3 | The launcher takes the runtime kind from the relay contract | S-8 | — | Grok true, DeepSeek false; the same kind as the run's | Both launch profiles | Reject | — | Correct |
 | R9-1 | A conversation without a known identity is resumed after somebody else signs in on the same line | UC-011 | A conversation from before this ticket, or from before the first reading | The new person's account opens the old conversation, as it does without this ticket | `conversation-account.ts` `mayReopen`; its test | Reject | — | Decided: design-spec "May this conversation be reopened", rows 1 and 3; the requirements keep conversations from before this ticket as today. Named under Residual Risks |
+| R10-1 | A Claude command that a Switch stopped reads "rejected by the user" in the journal | S-16 | Switch during a command, then a message | The new conversation believes the person refused; it asks instead of continuing | `claude-translation.ts:37,49`; API-13k, 6 of 6 journals, 4 of 6 agents | Promote | This ticket | CR-018. The mapping is older than this ticket, but it keeps AC-006 from passing, and since SR-015 the journal is all that the new conversation knows |
+| R10-2 | The chat shows the same stopped command as "failed" | S-16 | The same | A wrong word on the page; the agent doesn't read it | FU-009 | Reject | Follow-up | Already recorded as FU-009; not needed for AC-006 |
+| R10-3 | A refused approval in AutoByteus reads "failed: Tool execution denied by user." in the journal | — | The user refuses a command | The reason is there and true | `claude-session-tool-use-coordinator.ts`; `result-envelopes.ts` | Reject | — | Older, true, and not in the way of a criterion |
+| R11-1 | A person's refusal whose reason is word for word one of the three stop reasons would read as interrupted | — | The person types "Tool approval interrupted." as the reason | — | — | Reject | — | Contrived |
+| R11-2 | `tool-approval-stop-reason.ts` lies in the shared domain, and one of its texts names Claude | Principle on placement | — | None: the journal needs the list, and importing it from Claude's own folder would tie the journal to that folder | The journal already reads `agent-execution/domain`; IMP-34: 0 new pairs | Reject | — | Right place |
+| R11-3 | An approval that timed out reads `failed: Tool approval timed out.` | — | No answer from the person in time | True, and as before | Its test | Reject | — | Not an interruption |
+| R11-4 | A killed server records nothing for the open call, so its line says `no result in this file` | S-16 | A crash or forced quit | True, and no word of a refusal | Implementation handoff, point 4 | Reject | — | As on every runtime |
 | R9-2 | A conversation whose account file could not be written is resumed on the user's own sign-in | — | A failed write to disk on an added account, then a switch back | A possible wrong resume; the failed write is logged | `recordConversationAccount` | Reject | — | No supported scenario for the write failure |
 | R9-3 | A message a moment before the stop reaches the live run and is refused | S-14 | Message and Switch at the same moment | A visible reason; the user sends again | AR-026 | Reject | — | Accepted in the design |
 | R9-4 | Remove during an overtaken start that still uses the removed account | S-15 | Three actions within one start | — | — | Reject | — | Contrived |
@@ -132,7 +140,7 @@ Earlier candidates keep their dispositions (`CRR-001` to `CRR-003`). R8-1 to R8-
 
 | Check | Cat. | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Pass | Traced: Switch with idle, working and silent programs; sign-in; Remove; the next message for a single agent, a Team member and an application; an overtaken start; a message during the stop; a failed stop | — |
+| Runtime correctness | 1 | Pass | A stopped call → Claude's answer, the closed process or the ended approval → recorded → `interrupted`; a real refusal → its own reason; the hand-over text after a changed account, a lost session and a changed runtime | — |
 | Matches approved behavior-defining supplements | 1 | Pass | Notes and refusal in English and Chinese as in the design; IMP-31 | — |
 | Data contract followed | 2 | Pass | `conversation_account.json` holds ids only, one file per run, written whole; revisions stay in memory | — |
 | Persisted-data decision followed | 2 | Pass | Directly usable: a run without the file counts as begun on the user's own sign-in | — |
@@ -157,7 +165,7 @@ Earlier candidates keep their dispositions (`CRR-001` to `CRR-003`). R8-1 to R8-
 | Patch-on-patch | 9 | Pass | The quiet end, the move at a message and the shared history are removed, not kept beside the stop | — |
 | Test scenarios and assertions | 11 | Pass | The end-to-end cases enter by HTTP and WebSocket and count arrivals of a message, new conversations and lines in the chat | — |
 | Fixtures and helpers | 11 | Pass | The stand-in names the messages an interrupted turn answered and answers every held interrupt | — |
-| Stale or compatibility tests | 11 | Pass | The mover's test is deleted; no removed name is left in source, tests, web or docs | — |
+| Stale or compatibility tests | 11 | Pass | The three assertions of the wrong reading are corrected; the outcome `rejected` has no reader left | — |
 | Test plan: tests outside the picked groups | 11 | Pass | The changed tests lie in the picked groups | — |
 | Test plan: folder and name of added tests | 11 | Pass | — | — |
 | Test plan: catalog | 11 | Pass | Check OK | — |
@@ -222,7 +230,7 @@ None.
 | 10 | Cleanup Completeness | 10 | — |
 | 11 | Tests And API/E2E Readiness | 10 | — |
 
-Overall: 10 / 10 (average, for the summary only). Every category meets the 9.2 bar. All categories were judged again on the new code.
+Overall: 10 / 10 (average, for the summary only). Every category meets the 9.2 bar. Judged again for this change: 1, 4, 5, 7, 8, 10 and 11; the others stand from `CRR-010`.
 
 ## Findings
 
@@ -239,6 +247,7 @@ No open findings.
 | CR-014 | Resolved | `VaultName.vue` equals the base |
 | CR-015 | Resolved | `list()` returns `checkInProgress: row.checking !== null`; `isRowChecking` uses only that, for Check again, the 2 s reading and the announcement. An unread account alone reads every 10 s and leaves the button usable. The notification panel starts no check, and the background check still reads no sign-in |
 | CR-016 | Resolved | Still so with the new way of switching, see below |
+| CR-018 (High) | Resolved | See below |
 
 How CR-016's four outcomes are met now:
 
@@ -249,26 +258,39 @@ How CR-016's four outcomes are met now:
 
 IMP-28 has ten application cases for this, two of them also with a Team.
 
+How CR-018's five outcomes are met (`CRR-013` in the revision record has the finding):
+
+1. **Interrupted, for every kind of tool.** All Claude lines go through one rule in `claude-translation.ts`. The new test takes eight kinds of call, for a single agent and a Team member, from Claude's frames to the journal's line. It also covers a closed process and a call that still waited for approval.
+2. **Calls recorded before.** The rule reads the stored call, and the revision is 7. A test makes a closed journal of revision 6 again and leaves the raw file as it was.
+3. **A real refusal stays a refusal.** It is recorded with AutoByteus's own reason, and Claude's later answer is not recorded. The test passed before the fix too, which confirms the reading in CR-018.
+4. **No order to stop is passed on.** Both of Claude's texts are covered, the first also with its "Correction". The rule matches only an answer that starts with the text, so command output that quotes it keeps its own reading.
+5. **Tests and the journal's document** say the new reading.
+
+SR-018: the sentence stands once, last, in every hand-over message, and nothing in the message names an account.
+
 CR-001 to CR-009 were resolved before (`CRR-002`, `CRR-003`).
 
 ## Follow-ups
 
-- Follow-ups this review added: None. FU-007 and FU-008 are the Solution Designer's. Round 4 added FU-006, which is one of the two red architecture tests.
+- Follow-ups this review added: None in this round. FU-012 was added after `CRR-013`, at the user's request. FU-007 and FU-008 are the Solution Designer's. Round 4 added FU-006, which is one of the two red architecture tests.
 - Already recorded in other tickets, not repeated here: `node-access-boundaries.test.ts` fails because no test names NAS-83 to NAS-89 (Key Vault sharing). The base has the same rows and no such test.
 
 ## Classification
 
-N/A: the review passes.
+N/A: the review passes. Task size `Large` and architectural risk `High` are unchanged.
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer`. The hold is over: SR-015 is now reviewed and implemented.
+- `/api_e2e_engineer`: Claude's Switch and Remove again on the real accounts (API-13k), after its stand-in Claude answers a stopped tool as the real one does. Delivery's DR-001 stays held until then.
 
 ## Residual Risks
 
-- Not run by anyone: a Grok or Antigravity agent through a Switch end to end, an Org's units end to end, Linux. I judged these from the code and their unit tests.
-- Real accounts (ASM-001, ASM-002) and Antigravity on Linux (ASM-003) are unproven and stay the user's checks.
-- API-05a must run again with the installed application, and API-05b with an application's Team.
+- Not run in my review rounds: an Org's units end to end, Linux. I judged these from the code and their unit tests.
+- The check on real accounts (DEC-009) passed for Codex, Grok 2.x and Antigravity. Antigravity on Linux (ASM-003) is unproven.
+- The real Claude has not run with this fix. API-13k must run again with Switch and Remove.
+- The new sentence after a lost session and after a changed runtime has unit tests only; the built-server suites for them were skipped, because they need the scripted Antigravity program.
+- The test app `iso-55051-a1ae` runs the old build. API/E2E decides how the fix gets into it with its data kept.
+- Whether an agent continues is the model's own choice. A true journal line removes the wrong reason to stop; only the real rerun shows whether it is enough.
 - Accepted in the design: if somebody else signs in on a line, a conversation from before its identity was known is resumed there, as today. If the provider refuses it, the agent can fail at each message.
 - Accepted in the design: a second Switch can wait for a start that the first one overtook.
 
@@ -281,4 +303,4 @@ N/A: the review passes.
 - Score: overall 10/10; no category below 10
 - Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: this Pass covers the code up to e3f06aca87, with SR-015 and SR-016. CR-001 to CR-016 are resolved and no Low finding remains. API/E2E's earlier results on switching, Continue and Remove judged replaced behaviour and need a new run.
+- Notes: this Pass covers the code up to 8ea9e3270e. CR-001 to CR-018 are resolved and no Low finding remains.

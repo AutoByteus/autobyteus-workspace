@@ -16,6 +16,9 @@
 | CRR-010 | `code-review-report.md` | Implementation review, IR-011 | Pass (CRR-009) | Pass | None new; CR-016 rechecked |
 | CRR-011 | `api-e2e-test-review-report.md` | Test-code review, API-REV-002 | Pass (CRR-010) | Fail (Local Fix, API/E2E) | CR-017 |
 | CRR-012 | `api-e2e-test-review-report.md` | Test-code review, API-REV-003 | Fail (CRR-011) | Pass | CR-017 resolved |
+| CRR-013 | `code-review-report.md` | API/E2E failure-origin review, API-REV-004 (API-13k, Claude) | Pass (CRR-012) | Fail (Local Fix) | CR-018 |
+| CRR-014 | `code-review-report.md` | Implementation review, IR-012 | Fail (CRR-013) | Pass | CR-018 resolved |
+| CRR-015 | `api-e2e-test-review-report.md` | Test-code review, API-REV-005 | Pass (CRR-014) | Pass | None |
 
 ## Revision Entries
 
@@ -350,3 +353,85 @@ CR-001 to CR-009 were already resolved, and the redesign keeps their outcomes.
 - Material score or classification changes: N/A
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: the user's check on real accounts (DEC-009, ASM-001) before a release; the real Antigravity program (DEC-004); Windows, Intel and signed builds
+
+### CRR-013 — Claude's stopped work reads as refused by the user
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E failure-origin review, after source round 9
+- Review scope: API-13k with Claude; product source e3f06aca87
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`, API-REV-004, API-13k
+- Relevant solution revision IDs: SR-015, SR-016, DEC-009
+- Relevant architecture-review revision IDs: ARCH-REV-013
+- Relevant implementation revision IDs: IR-011
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: DR-001 (held)
+- Prior authoritative result: Pass (CRR-010 for the source, CRR-012 for the tests)
+- Current authoritative result: Fail
+- What changed in the review result and why: on the user's real accounts, 4 of 6 Claude agents did not continue after a Switch, because the work journal says the person refused the stopped command. `CRR-010` to `CRR-012` should have caught the wrong journal line.
+- Supported product scenario / material-premise basis changes: S-16 added, supported
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 to CR-017 | Resolved | Resolved | CRR-002 to CRR-012 | Not judged again; no source changed since |
+
+- New or remaining finding IDs: CR-018
+- CR-018 (High, category 1; UC-004, UC-005, REQ-006, AC-005, AC-006): Claude Code answers a stopped tool with "The user doesn't want to proceed with this tool use …", and `claude-translation.ts:37,49` read that as `rejected by the user`. Outcomes asked for: interrupted for every kind of tool; also for calls recorded before, with a new renderer revision; a real refusal never reads as interrupted; no order of Claude's to stop and wait is passed on; tests and document corrected.
+- Material score or classification changes: category 1 from 10 to 7; overall 9.7
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: whether a true journal line is enough for every Claude model; only the rerun on real accounts shows it
+
+### CRR-014 — A stopped Claude call reads as interrupted; source review passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 10
+- Review scope: `Targeted Delta Review`, `7520383ca2..8ea9e3270e`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`, IR-012, CR-018
+- Relevant solution revision IDs: SR-017 (replaced), SR-018
+- Relevant architecture-review revision IDs: ARCH-REV-013; none for SR-018, by the Solution Designer's decision
+- Relevant implementation revision IDs: IR-012
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: DR-001 (held)
+- Prior authoritative result: Fail (CRR-013)
+- Current authoritative result: Pass
+- What changed in the review result and why: the journal reads a stopped Claude call as interrupted, also in older chats, and every hand-over message says that the user did not refuse an interrupted step.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-018 | Open | Resolved | IR-012 | `claude-translation.ts`; `work-journal-claude-stopped-call.test.ts`; IMP-32 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10; overall 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the real Claude has not run with this fix (API-13k)
+
+### CRR-015 — A stopped Claude command is tested to the journal's line; test-code review passes
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 3
+- Review scope: `e6334366a8`, four test files
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`, API-REV-005, API-05c, API-05f, API-13k
+- Relevant solution revision IDs: SR-018
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-012
+- Relevant API/E2E revision IDs: API-REV-005
+- Relevant delivery revision IDs: DR-001 (held)
+- Prior authoritative result: Pass (CRR-014, source review); test-code review CRR-012, Pass
+- Current authoritative result: Pass
+- What changed in the review result and why: the stand-in Claude answers a stopped command as the real one does, and a new case reads the journal's line; it fails without the fix.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-018 | Resolved (source) | Resolved, confirmed on real accounts | IR-012, API-REV-005 | `evidence/DEC-009-real-accounts-with-fix.txt`: 6 of 6 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: DEC-009 steps 7 and 8; Windows, Intel and signed builds; FU-013 and FU-014 are urgent follow-ups outside this ticket

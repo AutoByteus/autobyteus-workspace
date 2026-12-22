@@ -1,3 +1,19 @@
+# Solution Handoff: runtime-accounts-498, release decision (2026-12-22)
+
+To: Delivery Engineer. The user decided: **this ticket is released as a beta**, with the merge into `personal` it needs. No stable release. See DEC-011 and QR-003 in `requirements-doc.md`.
+- It answers point 2 of "Open before finalization" in `handoff-summary.md`. Point 1: steps 1 to 6 passed on real accounts for all four runtimes (API-REV-005). Steps 7 and 8 are Not Tested; the user is told and may still ask for them.
+- Point 3 stays: re-read the providers' terms first (QR-002). If anything now forbids several accounts or the switch, stop and come back to the Solution Designer: the user's condition is that nothing forbidden is shipped.
+- All checks of `RELEASE.md` apply. The last state is source review CRR-014 and test-code review CRR-015, both Pass.
+- FU-013 and FU-014 are sent to `/project_task_manager` already. The Solution Designer sends the others after `Delivery Completed`.
+
+# Solution Handoff: runtime-accounts-498, SR-018
+
+**A simpler sentence, on the user's word of 2026-12-22. It replaces SR-017.** To: Implementation Engineer. Informed: Code Reviewer.
+- Every hand-over message says, after "Long output is shortened.": "An interrupted step in the journal was cut off before it finished; the user did not refuse it."
+- SR-017's flag goes (commit `ef1ae92db1`): `account_change:` key, `accountChanged` in the reader and the service, the conditional sentence and their tests.
+- Exact rule: `design-spec.md`, DS-004, "The hand-over message explains an interrupted step (SR-018)"; AC-005; section SR-018 of `solution-revision-record.md`.
+- CR-018's commit `36049fb2f2` stays. Hand both to source review together.
+
 # Solution Handoff: runtime-accounts-498, SR-016
 
 **What is new since ARCH-REV-012 (Fail, SR-015): SR-016, the answers to AR-024 and AR-025.** Read section SR-016 of `solution-revision-record.md` first, then E-45 in `investigation-notes.md`.

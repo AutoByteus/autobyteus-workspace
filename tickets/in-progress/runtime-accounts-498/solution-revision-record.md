@@ -16,6 +16,8 @@
 | SR-010 to SR-014 | 2026-12-21 | The approved page; corrections after ARCH-REV-007; Linux; Grok 1.x; applications (CR-016) | Passed up to ARCH-REV-011, implemented | SR-010: the user. The others: a pass counts as his approval |
 | SR-015 | 2026-12-21 | Switch stops the running agents; every one continues from its work journal; no shared conversations | ARCH-REV-012: Fail (AR-024, AR-025) | The user's own direction, D-8 |
 | SR-016 | 2026-12-21 | Architecture review round 12: a start during Switch, a sign-in as somebody else, a time limit | Passed ARCH-REV-013 | Technical corrections: a pass counts as the user's approval |
+| SR-017 | 2026-12-22 | The hand-over message says that the account changed and what "interrupted" means | Replaced by SR-018 | The user's feedback of 2026-12-22 |
+| SR-018 | 2026-12-22 | One plain sentence about interrupted steps, the same in every hand-over message | To implementation, with CR-018 | The user, 2026-12-22 |
 
 ## Revision Entries
 
@@ -332,3 +334,21 @@ Conditions for both:
 - Tried before writing: E-45, 26 cases and a counter-check, in a throwaway copy.
 - Classification unchanged: Large, High.
 - ARCH-REV-013: Pass (9.9), handed to implementation. AR-024 and AR-025 resolved. AR-026 and AR-027 (Low, text only) are written into the design: what a run that couldn't be stopped can still do (DS-005, Risks, tests), and the file row of `build-studio-server.ts`. The behaviour and the page's text don't change.
+
+## SR-017: the hand-over message says that the account changed (2026-12-22)
+
+- Trigger: the user's feedback on CR-018, sent by the code reviewer: "it's thought that the user interrupted, but actually it's not interrupted by the user, right? So the message just has to be a little bit clearer."
+- Decision: part of this ticket. The check on real accounts showed the harm (4 of 6 Claude agents asked instead of continuing), and the hand-over after an account change is new here. The direction is the user's; the wording is the Solution Designer's.
+- The journal alone can't say it: a Stop by the person and a stop by a switch are recorded alike. So the hand-over message gives the reason. Text, source of the fact and tests: DS-004 in design-spec.md.
+- Changed: AC-005; DS-004, two file rows, one test line.
+- CR-018's fix stays as it is and is reviewed together with this.
+- Route: straight to implementation, then source review. It is one sentence and one flag on an existing path; no owner, spine or dependency changes. Classification of the ticket unchanged: Large, High.
+
+## SR-018: a simpler sentence, without the account (2026-12-22)
+
+- Trigger: the user on SR-017, sent by the code reviewer: "do we really need to mention its account switch? … It's not rejected by the user. You don't need to add this detail, like its account switches."
+- Decision: "An interrupted step in the journal was cut off before it finished; the user did not refuse it." In every hand-over message, because without a cause it is true in all of them. "Automatic" is left out: the user can also change the model or runtime himself.
+- SR-017's flag, key and conditional text go (commit `ef1ae92db1`). Less code than before.
+- Changed: AC-005; DS-004, two file rows, one test line; FU-012, which no longer asks for the account switch to be named to the agent.
+- Route as SR-017: implementation, then source review with CR-018. Classification unchanged.
+- Addendum, 2026-12-22: the user's release decision, a beta (DEC-011, QR-003). It was not written down before. No design change. Sent to the delivery engineer.
