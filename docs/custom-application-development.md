@@ -36,6 +36,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.4.1 | 5 | 7 | 7 | 1 | 1.5.16-beta.9 |
 | 0.4.2 | 5 | 7 | 7 | 1 | 1.5.17-beta.1 |
 | 0.5.0 | 5 | 7 | 7 | 1 | 1.5.18-beta.1 |
+| 0.6.0 | 5 | 7 | 7 | 1 | 1.5.20-beta.11 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -44,6 +45,10 @@ The four packages always carry the same version. A version records the applicati
 **0.5.0:** [Switch models and continue failed turns](#change-the-model-or-continue-a-failed-turn) in application chat.
 `readConversation` now resolves to `ApplicationAgentConversationPage | ApplicationAgentConversationPageV2`.
 Narrow the result before using the new fields. No manifest or contract version change.
+
+**0.6.0:** The application chat has a microphone for dictation when AutoByteus offers it (Voice Input on); each
+conversation keeps its own unsent text. An application gets it after a rebuild with this SDK and a reinstall. On an
+older AutoByteus the chat has no microphone. No manifest or contract version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -699,8 +704,8 @@ for a denied microphone, no speech or a failed transcription.
 - **Standalone** (your page opened as a normal browser page) and on an older AutoByteus, the chat has no microphone.
 - **Your own fields** have no dictation; only the chat panel does.
 
-**What an existing application needs**, Lead Radar for example: the first application SDK release with dictation (later
-than 0.5.0), an AutoByteus release that includes it, a rebuild of the application and its reinstall. An application that
+**What an existing application needs**, Lead Radar for example: application SDK 0.6.0 or later, AutoByteus
+1.5.20-beta.11 or later, a rebuild of the application and its reinstall. An application that
 calls `startApplication` and passes the client it got from startup to `mountAgentChat` needs no source change. (A copy of
 that client, or a wrapper around it, gets no microphone.) The manifest and the contract versions do not change. An
 application built with an older SDK keeps working without a microphone.
