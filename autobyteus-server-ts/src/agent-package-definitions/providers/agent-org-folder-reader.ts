@@ -21,7 +21,7 @@ import { listChildDirNames } from "../domain/definition-files.js";
 import { readTeamLocalAgents, teamOwnerName } from "./agent-team-folder-reader.js";
 import { duplicatedFolderResult, findPresentDefinitionFolders, isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
 
-export const ORG_DEFINITION_FILES = ["org.md", "org-config.json"] as const;
+const ORG_DEFINITION_FILES = ["org.md", "org-config.json"] as const;
 
 type OrgConfig = ReturnType<typeof readAgentOrgDefinitionConfig>;
 
@@ -97,7 +97,7 @@ export class AgentOrgFolderReader implements DefinitionFolderReader<"agent_org">
           if (result.status !== "absent") output.set(source.definitionId, { kind: "agent", result });
           continue;
         }
-        const teamSource = { ...source, subject: "agent_team" as const, teamDir: source.definitionDir, localTeamId: source.localDefinitionId };
+        const teamSource = { ...source, subject: "agent_team" as const, teamDir: source.definitionDir };
         const result = await readAgentTeamDefinitionNode({
           source: teamSource,
           descriptor: createDefinitionSourceDescriptor({

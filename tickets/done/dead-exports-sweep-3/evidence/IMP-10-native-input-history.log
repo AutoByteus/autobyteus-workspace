@@ -1,0 +1,68 @@
+# IMP-10 | 61b9af571e | 2026-12-22T14:52:14Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/sni/h TMPDIR=$D/sni/t pnpm test:native-input-history --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+
+> autobyteus-workspace@ test:native-input-history /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/native-input-history/vitest.config.mts --run --maxWorkers=2
+
+
+> autobyteus@1.5.20-beta.9 guard:web-boundary /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.20-beta.9 test:nuxt /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web
+> cross-env NUXT_TEST=true vitest --config ../test-support/native-input-history/vitest.config.mts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/test-support/native-input-history/native-accepted-input-history.integration.test.ts:19:0
+  20 |  const __vi_import_15__ = await import("@autobyteus/collaboration-stream-contracts");
+  21 |  const __vi_import_16__ = await import("~/services/agentCollaboration/agentRunCollaborationHydration");
+  22 |  const __vi_import_17__ = await import("~/services/agentCollaboration/agentRunCollaborationChildHydration");
+     |                                        ^
+  23 |  const __vi_import_18__ = await import("~/graphql/queries/collaboratorQueries");
+  24 |  const __vi_import_19__ = await import("~/services/agentStreaming/handlers/agentInputStateHandler");
+ ❯ TransformPluginContext._formatLog ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:52:19
+   Duration  10.83s (transform 6.88s, setup 10.07s, collect 0ms, tests 0ms, environment 334ms, prepare 210ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

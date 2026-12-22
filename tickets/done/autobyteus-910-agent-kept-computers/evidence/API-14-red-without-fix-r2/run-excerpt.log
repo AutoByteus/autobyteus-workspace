@@ -1,0 +1,15 @@
+Check: API-14 (MKC-05) fails without the change: browser closing switched off in the scratch build
+Command: as the real-engine run, -t "MKC-0(1|5) \(AC-001"; in the clone's dist/computers/computer-kept.js the call closeBrowser(this.deps.docker, computerId) was replaced with a resolved promise, then restored
+Commit: 00a53463a9 plus this round's uncommitted e2e test change, with that one-line mutation of the built output
+Environment: macOS arm64, Node v22.23.1, env -i with a temporary HOME, host docker blocked, clone /private/tmp/910e (server built there), Computer Engine at extensions commit 16d283b (Lima VM, Ubuntu 26.04, Docker 29.10.2)
+Date: 2026-12-22
+
+--- excerpt
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-06) > MKC-01 (AC-001): a run creates Marketing computer, writes files, signs in and stops it 254404ms
+ × tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-06) > MKC-05 (AC-001, DEC-017): a sign-in followed at once by the user's Stop, or by his Restart, is kept 42620ms
+   → signed in after the user's Stop right after the sign-in: expected false to be true // Object.is equality
+AssertionError: signed in after the user's Stop right after the sign-in: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 16 skipped (18)
+   Start at  16:02:30
+   Duration  305.09s (transform 207ms, setup 172ms, import 113ms, tests 304.31s, environment 0ms)

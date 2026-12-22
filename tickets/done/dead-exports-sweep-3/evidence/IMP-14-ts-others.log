@@ -1,0 +1,15 @@
+# IMP-14 | 61b9af571e | 2026-12-22T14:53:30Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/sw/h TMPDIR=$D/sw/t pnpm -C autobyteus-ts exec vitest run tests/unit/others/setup.test.ts tests/unit/others/test-setup-credential-isolation.test.ts --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-ts
+
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 4ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  14:53:30
+   Duration  355ms (transform 153ms, setup 169ms, import 78ms, tests 7ms, environment 0ms)
+
+# exit 0

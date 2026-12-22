@@ -1,0 +1,102 @@
+{
+  "image": "autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247",
+  "trials": [
+    {
+      "close": false,
+      "before": true,
+      "closed": null,
+      "stopMs": 977,
+      "keptAfterStop": false,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 57",
+        "err": "",
+        "ms": 482
+      },
+      "stopMs": 663,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 53",
+        "err": "",
+        "ms": 572
+      },
+      "stopMs": 590,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 52",
+        "err": "",
+        "ms": 468
+      },
+      "stopMs": 1302,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 56",
+        "err": "",
+        "ms": 463
+      },
+      "stopMs": 507,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 54",
+        "err": "",
+        "ms": 485
+      },
+      "stopMs": 685,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    }
+  ],
+  "node": "v22.23.5",
+  "chromium": "Chromium 156.0.8078.129 built on Ubuntu 24.04.5 LTS",
+  "closeOnce": {
+    "code": 0,
+    "out": "closed 53",
+    "err": "",
+    "ms": 471
+  },
+  "browserNotRunning": {
+    "code": 1,
+    "out": "",
+    "err": "node:internal/deps/undici/undici:15456\n      Error.captureStackTrace(err);\n            ^\n\nTypeError: fetch failed\n    at node:internal/deps/undici/undici:15456:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/vncuser/workspace/[eval1]:2:",
+    "ms": 79
+  },
+  "containerStopped": {
+    "code": 1,
+    "out": "",
+    "err": "Error response from daemon: container 707eb7db0c44bba1eccc5d4011712602c922e149f6a62ab4dfc8cc2e18292f05 is not running",
+    "ms": 21
+  },
+  "cleanup": {
+    "containers": "",
+    "volumes": ""
+  }
+}

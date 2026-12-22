@@ -1,0 +1,49 @@
+AR-01 · dead members left in three touched files (architecture review, ARCH-REV-001)
+Measured on 673baca1f7 + evidence/SD-00-trial.diff (committed in a throwaway worktree). S = autobyteus-server-ts.
+
+Method
+- Write-only scan: TypeScript AST over the 21 touched files; for each property assigned (`x.p = ...`, `++`) or declared as a constructor
+  parameter property (`public/readonly p`), count property reads `.p` in the file. 8 names had no read in their file.
+  Each was then traced across S/src and S/tests with `git grep`.
+- Member scan: every class method, getter, property and parameter property in the 21 files, counted with `git grep -cw` over S/src.
+  One name occurs only at its declaration.
+
+Results of the write-only scan (8 candidates)
+| File | Member | Read elsewhere? | Verdict |
+| agent-team-definition/providers/agent-team-definition-config.ts | this.name (Error subclass) | runtime (stack, toString) | not dead |
+| agent-team-definition/services/agent-team-definition-service.ts:325 | conflict.code | api/graphql/types/agent-team-definition.ts:448 | not dead |
+| skills/domain/integration-folder-requirement.ts:16 | code, folderName | credential-proxy/integration-import-outcomes.ts:74-78 | not dead |
+| skills/domain/skill-name-conflict-error.ts:9 | conflicts | api/graphql/errors/skill-name-conflict-graphql-error.ts:12; integration-import-outcomes.ts:82 | not dead |
+| skills/services/configured-agent-skill-resolver.ts:170 | skill.isDisabled | api/graphql/types/skills.ts:176 and two more | not dead |
+| agent-definition/utils/agent-md-parser.ts:10 | AgentMdParseError.filePath (public readonly) | none in S/src or S/tests | DEAD |
+| agent-team-definition/utils/team-md-parser.ts:9 | TeamMdParseError.filePath (public readonly) | none in S/src or S/tests | DEAD |
+
+- Both `filePath` fields are set by the 3 throw sites of each parser (agent-md-parser.ts:32-34, 41-43, 72-74; team-md-parser.ts:31-33,
+  40-42, 71-73) and never read. Each message already contains the path (`... (${filePath})`). The callers read only `instanceof`
+  and `error.message` (file-agent-definition-provider.ts:121, 333; application-owned-agent-source.ts:106;
+  team-local-agent-discovery.ts:136, 230). The tests check only `toBeInstanceOf(AgentMdParseError)`
+  (md-centric-provider.integration.test.ts:42, 293). Added in fd063bdc00 (2026-03-06).
+- The parsers' own `filePath` parameter IS used (for the message) and stays.
+
+Result of the member scan
+- skills/services/skill-service.ts:233-254 `SkillService.getSkills(skillNames)`: no caller in S/src. Its last two production
+  callers were removed in 716a570374 (2026-05-31). It is read only by
+  tests/unit/skills/services/skill-service.test.ts:195-202 ("returns resolved skills by configured names and skips unknown entries")
+  and named in S/docs/modules/skills.md:225. (`autobyteus-web/stores/skillStore.ts:420` is an unrelated computed of the same name.)
+  DESIGN.md rule 11: production code keeps no method that only tests read; the test of a removed method is deleted.
+
+Other checks that came back clean
+- Every remaining export of the 21 files has a user in S/src outside its file.
+- `tsc -p tsconfig.build.json --noUnusedLocals --noUnusedParameters`: 60 diagnostics, none in the touched files; the set equals SD-03.
+- No `export *` / `export {}` lists and no `...ForTests` hooks in the 21 files.
+- None of the three affected test files is in typecheck-baseline.json.
+
+Probe of the removal (evidence/AR-02-probe-fix.diff, a second commit on top of the trial; the doc line was not edited in the probe)
+- Removed `SkillService.getSkills`, its unit test case, and both `filePath` parameter properties with the 6 second arguments
+  passed to them. 4 files, +2/-42.
+- `pnpm -C autobyteus-server-ts typecheck` (the gate): PASS, production 0, tests 840 in 272 (the baseline; no baseline change).
+- `tsc -p tsconfig.build.json --noUnusedLocals --noUnusedParameters`: 60 in all, none in the 21 touched source files; the write-only scan
+  finds nothing more in the three files.
+- 30 suites (skill-service.test.ts plus every test file naming agent-md-parser, team-md-parser or skill-service.js),
+  --maxWorkers=2: 27 passed, 3 skipped; 309 tests passed, 0 failed.
+- Still to do in the real change: drop `getSkills` from S/docs/modules/skills.md:225.

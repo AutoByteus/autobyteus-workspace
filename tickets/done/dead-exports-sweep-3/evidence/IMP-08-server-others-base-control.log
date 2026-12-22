@@ -1,0 +1,66 @@
+# IMP-08-base | 61b9af571e | 2026-12-22T14:46:49Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# Base control: the 23 files of this change checked out from e19bc82c07 (the header commit is the ticket HEAD)
+# iso env HOME=$D/sbase/h TMPDIR=$D/sbase/t pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/node-access-boundaries.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts --no-watch
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Excerpt of /tmp/i150-N1dL/IMP-08-base.log (166 lines; scratch, not committed)
+     × every E2E and integration test source waits 138ms
+     ✓ each source exempted for sending early on purpose exists and still sends early 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
++ ]
+
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:117:21
+    115|     }
+    116|     const unnamed = contractIds.filter((id) => !testNames.some((name) …
+    117|     expect(unnamed).toEqual([]);
+       |                     ^
+    118|   }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+    119| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > every E2E and integration test source waits
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
++ ]
+
+ ❯ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts:64:23
+     62|       return reason ? [`${file}: ${reason}`] : [];
+     63|     });
+     64|     expect(offending).toEqual([]);
+       |                       ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 5 passed (7)
+   Start at  14:46:50
+   Duration  2.56s (transform 194ms, setup 273ms, import 25ms, tests 1.46s, environment 0ms)
+
+# exit 1

@@ -199,7 +199,7 @@ registration listener (`watcher.syncPackageFolders()`: start watching new
 packages, stop removed ones, re-arm failed or replaced ones). Triggers:
 
 - the `reloadAgentPackageDefinitions` mutation (the Reload buttons on the
-  Agents, Teams and Orgs pages; each service's `reloadAgentPackageDefinitions()`);
+  Agents, Teams and Orgs pages; `AgentDefinitionService.reloadAgentPackageDefinitions()`);
 - package import, removal, local Reload and GitHub Update (`AgentPackageService`
   calls `reloadAgentPackageDefinitions`);
 - the built-in agent bootstrapper, which writes all built-in agents, then calls

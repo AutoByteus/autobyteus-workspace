@@ -30,7 +30,7 @@ const logger = {
 };
 
 /** File writes, templates and application-package reads (agent package definitions are store reads). */
-export type AgentTeamDefinitionFileStore = Pick<
+type AgentTeamDefinitionFileStore = Pick<
   FileAgentTeamDefinitionProvider,
   "create" | "getById" | "getTemplates" | "update" | "rendersDifferently" | "delete" | "listApplicationOwnedTeams"
 >;
@@ -52,7 +52,7 @@ type BaseRead = Readonly<{ definition: AgentTeamDefinition | null; sourceClass: 
  * One Team admission entry from the agent package definitions: a shared Team or an org-owned Team.
  * `definition` is the last good version (null when it never read as valid).
  */
-export type AgentTeamAdmissionEntry = Readonly<{
+type AgentTeamAdmissionEntry = Readonly<{
   definitionId: string;
   definition: AgentTeamDefinition | null;
   issue: DefinitionLoadIssue | null;
@@ -394,11 +394,6 @@ export class AgentTeamDefinitionService {
       logger.warn(`Failed to delete agent team definition with ID ${definitionId}.`);
     }
     return success;
-  }
-
-  /** Full reload of every registered agent package (manual Reload and package changes). */
-  async reloadAgentPackageDefinitions(): Promise<void> {
-    await this.packageDefinitions.reloader.reloadAllPackages();
   }
 
   /** An in-app write reloads the definition folder that holds the Team (its Org folder for an org-owned Team). */

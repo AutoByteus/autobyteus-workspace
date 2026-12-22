@@ -1,0 +1,21 @@
+Check: IMP-04 (the one failing case of IMP-03, on the base)
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/integration/application-orchestration/application-run-single-stop.integration.test.ts --maxWorkers=2 --no-watch
+Commit: 2adb47d78c (base; a git-archive copy without tickets/, its own frozen install and prebuild)
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+Excerpt of the full log /tmp/910-logs/single-stop-base.log (not committed):
+
+stderr | tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > answers not found for a studio stop of an ended app run, agent or team, and the host ends nothing again (SR-008)
+Error terminating agent run with ID app-agent-run-1: TypeError: this.lifecycleService.terminateAsOwner is not a function
+     ✓ stops a working bound agent run through the studio GraphQL terminate: D=STOPPED, binding TERMINATED 75ms
+     ✓ stops a working bound team run through the studio GraphQL terminate: D=STOPPED, binding TERMINATED 68ms
+     ✓ refuses a stop naming a member run of an app's team with RUN_OWNED_BY_APPLICATION; the team keeps running 66ms
+     ✓ records D=DONE for an app run stopped after it finished its turn 69ms
+     ✓ records D=FAILED for a failed app run that is then stopped, though its observer still read it working 125ms
+     ✓ records D=FAILED for a failed app run that ends by itself 179ms
+     × answers not found for a studio stop of an ended app run, agent or team, and the host ends nothing again (SR-008) 146ms
+ FAIL  tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > answers not found for a studio stop of an ended app run, agent or team, and the host ends nothing again (SR-008)
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'app-agent-run-1' ]
+Number of calls: 0
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)

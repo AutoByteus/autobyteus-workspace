@@ -160,7 +160,7 @@ export class SkillSourceService {
       let committed = false;
       try {
         if (options.requireIntegrationFolder) assertIntegrationFolderRequirement(prepared.rootPath, options.requireIntegrationFolder);
-        const inspection = this.catalog.inspectSkillSource({ path: prepared.rootPath, layout: "github_repository" });
+        const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath });
         if (!inspection.records.length) throw new Error("No valid skills found. Provide a root SKILL.md or a collection of skill folders.");
         // No await: current name check, current registry reread and atomic publication are one turn.
         const records = this.store.read();
@@ -216,7 +216,7 @@ export class SkillSourceService {
         }
         const prepared = await this.repository.prepare(id, metadata);
         generation = prepared.generation;
-        const inspection = this.catalog.inspectSkillSource({ path: prepared.rootPath, layout: "github_repository",
+        const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath,
           excludedSourcePath: this.store.repositoryPath(current) });
         if (!inspection.records.length) throw new Error("Update contains no valid skills; previous source retained.");
         await this.sourceChangeObserver?.sourceChanging(this.store.repositoryPath(current), prepared.rootPath);

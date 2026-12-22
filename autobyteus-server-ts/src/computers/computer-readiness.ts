@@ -2,7 +2,7 @@ import type { ComputerDocker } from "./computer-docker.js";
 import { ComputerRefusal } from "./computer-refusal.js";
 
 /** Chromium's debugging endpoint inside a computer (not published: the agent drives the browser from inside). */
-const CDP_VERSION_URL = "http://127.0.0.1:9222/json/version";
+export const CDP_VERSION_URL = "http://127.0.0.1:9222/json/version";
 /** How long a new computer's Chromium may take to answer (a plain computer is ready in seconds, QR-001 asks ≤ 30 s). */
 export const BROWSER_READY_DEADLINE_MS = 60_000;
 const RETRY_PAUSE_MS = 500;

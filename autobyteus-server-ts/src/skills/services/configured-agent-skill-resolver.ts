@@ -20,7 +20,7 @@ type ConfiguredAgentSkillResolverOptions = {
 };
 
 /** The catalog's used copy of a name, or null (D-19: one resolution for every scope). */
-export type SkillCatalogLookup = (name: string) => InstalledSkillRecord | null;
+type SkillCatalogLookup = (name: string) => InstalledSkillRecord | null;
 
 /**
  * Application-owned agents are sandboxed bundles, not installed skills: they resolve their

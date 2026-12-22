@@ -55,7 +55,7 @@ type ProcessorRegistries = {
 };
 
 /** File writes, templates and application-package reads (agent package definitions are store reads). */
-export type AgentDefinitionFileStore = Pick<
+type AgentDefinitionFileStore = Pick<
   FileAgentDefinitionProvider,
   | "create" | "getById" | "getTemplates" | "update" | "rendersDifferently" | "delete"
   | "listApplicationOwnedAgents" | "listApplicationOwnedTeamLocalAgents"
@@ -68,7 +68,7 @@ const PERSONAL_FIELDS: ReadonlySet<string> = new Set(["toolNames", "skillNames",
 type BaseRead = Readonly<{ definition: AgentDefinition | null; sourceClass: PersonalSettingsSourceClass | null }>;
 
 /** One agent definition's load issue, for the definition problems list. */
-export type AgentLoadIssueEntry = Readonly<{
+type AgentLoadIssueEntry = Readonly<{
   definitionId: string;
   issue: DefinitionLoadIssue;
   usingLastGood: boolean;
@@ -81,7 +81,7 @@ const isApplicationOwnedAgentId = (definitionId: string): boolean => {
   return Boolean(teamLocal && parseCanonicalApplicationOwnedTeamId(teamLocal.ownerTeamId));
 };
 
-export type AgentDefinitionCreateInput = {
+type AgentDefinitionCreateInput = {
   name: string;
   role?: string;
   description: string;
@@ -99,7 +99,7 @@ export type AgentDefinitionCreateInput = {
   defaultLaunchConfig?: AgentDefinitionDefaultLaunchConfig | null;
 };
 
-export type AgentDefinitionUpdateInput = Partial<AgentDefinitionCreateInput>;
+type AgentDefinitionUpdateInput = Partial<AgentDefinitionCreateInput>;
 
 type AgentDefinitionServiceOptions = {
   fileStore?: AgentDefinitionFileStore;

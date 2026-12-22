@@ -1,0 +1,20 @@
+# API-05 | c7bf5cc295 | 2026-12-22T17:37:04Z | worktree, git
+# git fetch origin personal; git diff --name-only 08e2a74b86..origin/personal; git grep of the removed names on origin/personal and HEAD
+origin/personal=9e5503e2d7  merge-base with HEAD=08e2a74b86
+files changed on origin/personal since 08e2a74b86: 3; outside tickets/: 0
+files changed on the branch since c43540ed21 outside tickets/: 0
+HEAD  getLocalTeamIdFromSourcePaths: 0 hit(s)
+HEAD  validateFlatTeamDefinition: 0 hit(s)
+HEAD  getDisabledSkills: 0 hit(s)
+HEAD  inspectSkillSource: 0 hit(s)
+HEAD  normalizedLocalAgentId: 2 hit(s)
+HEAD  getSkills under autobyteus-server-ts: 0 hit(s)
+HEAD  reloadAgentPackageDefinitions under src/agent-team-definition: 0 hit(s)
+origin/personal  getLocalTeamIdFromSourcePaths: 1 hit(s)
+origin/personal  validateFlatTeamDefinition: 1 hit(s)
+origin/personal  getDisabledSkills: 11 hit(s)
+origin/personal  inspectSkillSource: 3 hit(s)
+origin/personal  normalizedLocalAgentId: 4 hit(s)
+origin/personal  getSkills under autobyteus-server-ts: 3 hit(s)
+origin/personal  reloadAgentPackageDefinitions under src/agent-team-definition: 1 hit(s)
+# Hits on origin/personal are the unchanged pre-change code itself (this branch is not merged); it changed nothing outside tickets/ since the base, so it adds no user.

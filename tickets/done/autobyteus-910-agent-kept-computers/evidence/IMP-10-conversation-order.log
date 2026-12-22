@@ -1,0 +1,11 @@
+Check: IMP-10
+Command: pnpm -C autobyteus-server-ts build, then pnpm test:conversation-order
+Commit: 5eb12ec613
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of conversation-order.log (not committed)
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  12:46:14
+   Duration  145.55s (transform 7.81s, setup 19.67s, collect 11.64s, tests 145.95s, environment 601ms, prepare 382ms)

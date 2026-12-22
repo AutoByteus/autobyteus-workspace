@@ -1,0 +1,143 @@
+Round 34 SR-003 trial (SD-04-trial.diff = SD-00 + ARCH-REV-001's AR-02-probe-fix.diff + the docs line), on base 673baca1f7, 2026-12-21.
+
+ autobyteus-server-ts/docs/modules/skills.md        |    2 +
+ .../providers/agent-definition-source-paths.ts     |    2 +
+ .../providers/application-owned-agent-source.ts    |    2 +
+ .../services/agent-definition-change-signal.ts     |    2 +
+ .../services/agent-definition-service.ts           |    8 +++---
+ .../services/internal-agent-visibility.ts          |    2 +
+ .../src/agent-definition/utils/agent-md-parser.ts  |    7 +----
+ .../providers/agent-team-definition-config.ts      |    6 ++--
+ .../providers/agent-team-definition-node-reader.ts |    2 +
+ .../providers/team-definition-source-paths.ts      |    6 +---
+ .../services/agent-team-definition-service.ts      |    4 +--
+ .../services/flat-team-definition-validator.ts     |   15 -----------
+ .../utils/scoped-team-member-resolution.ts         |    4 +--
+ .../utils/team-local-definition-id.ts              |    2 +
+ .../agent-team-definition/utils/team-md-parser.ts  |    7 +----
+ .../domain/integration-folder-requirement.ts       |    6 ++--
+ .../src/skills/domain/skill-name-conflict-error.ts |    2 +
+ .../skills/installers/github-skill-repository.ts   |    2 +
+ .../services/configured-agent-skill-resolver.ts    |    2 +
+ .../services/runtime-default-skill-folders.ts      |    2 +
+ .../src/skills/services/skill-catalog.ts           |    4 +--
+ .../src/skills/services/skill-service.ts           |   27 +-------------------
+ .../unit/skills/services/skill-service.test.ts     |    9 -------
+ 23 files changed, 33 insertions(+), 92 deletions(-)
+
+== Typecheck gate:
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+
+== Whole-file check: 60 diagnostics server-wide, identical to SD-03; 0 in the touched files.
+
+== Cycles (temporary local commit, then reset):
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+== Emitted JS: 9 of 21 source files identical. Compared with SD-01, agent-md-parser.ts, team-md-parser.ts and skill-service.ts now differ too:
+=== autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts
+@@ -1,8 +1,6 @@
+ export class AgentMdParseError extends Error {
+-    filePath;
+-    constructor(message, filePath) {
++    constructor(message) {
+         super(message);
+-        this.filePath = filePath;
+         this.name = "AgentMdParseError";
+     }
+ }
+@@ -10,11 +8,11 @@
+     const OPEN_DELIMITER = "---\n";
+     const CLOSE_DELIMITER = "\n---\n";
+     if (!content.startsWith(OPEN_DELIMITER)) {
+-        throw new AgentMdParseError(`agent.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`, filePath);
++        throw new AgentMdParseError(`agent.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`);
+     }
+     const closeIndex = content.indexOf(CLOSE_DELIMITER, OPEN_DELIMITER.length);
+     if (closeIndex === -1) {
+-        throw new AgentMdParseError(`agent.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`, filePath);
++        throw new AgentMdParseError(`agent.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`);
+     }
+     const frontmatterBlock = content.slice(OPEN_DELIMITER.length, closeIndex);
+     const bodyStart = closeIndex + CLOSE_DELIMITER.length;
+@@ -36,7 +34,7 @@
+     }
+     const name = fields["name"];
+     if (!name) {
+-        throw new AgentMdParseError(`agent.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`, filePath);
++        throw new AgentMdParseError(`agent.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`);
+     }
+     const description = fields["description"] ?? "";
+     return {
+
+=== autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts
+@@ -1,8 +1,6 @@
+ export class TeamMdParseError extends Error {
+-    filePath;
+-    constructor(message, filePath) {
++    constructor(message) {
+         super(message);
+-        this.filePath = filePath;
+         this.name = "TeamMdParseError";
+     }
+ }
+@@ -10,11 +8,11 @@
+     const OPEN_DELIMITER = "---\n";
+     const CLOSE_DELIMITER = "\n---\n";
+     if (!content.startsWith(OPEN_DELIMITER)) {
+-        throw new TeamMdParseError(`team.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`, filePath);
++        throw new TeamMdParseError(`team.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`);
+     }
+     const closeIndex = content.indexOf(CLOSE_DELIMITER, OPEN_DELIMITER.length);
+     if (closeIndex === -1) {
+-        throw new TeamMdParseError(`team.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`, filePath);
++        throw new TeamMdParseError(`team.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`);
+     }
+     const frontmatterBlock = content.slice(OPEN_DELIMITER.length, closeIndex);
+     const bodyStart = closeIndex + CLOSE_DELIMITER.length;
+@@ -36,7 +34,7 @@
+     }
+     const name = fields["name"];
+     if (!name) {
+-        throw new TeamMdParseError(`team.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`, filePath);
++        throw new TeamMdParseError(`team.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`);
+     }
+     const description = fields["description"] ?? "";
+     return {
+
+=== autobyteus-server-ts/src/skills/services/skill-service.ts
+@@ -140,25 +140,6 @@
+         }
+         return validation;
+     }
+-    getSkills(skillNames) {
+-        const records = new Map(this.loadCatalog().records.map((record) => [record.skill.name, record]));
+-        const skills = [];
+-        for (const rawSkillName of skillNames) {
+-            const skillName = typeof rawSkillName === "string" && rawSkillName.trim().length > 0
+-                ? rawSkillName.trim()
+-                : null;
+-            if (!skillName) {
+-                continue;
+-            }
+-            const skill = records.get(skillName)?.skill;
+-            if (!skill) {
+-                logger.warn(`Skill '${skillName}' could not be resolved via SkillService. Skipping.`);
+-                continue;
+-            }
+-            skills.push(skill);
+-        }
+-        return skills;
+-    }
+     resolveConfiguredSkillsForAgent(agentDefinition) {
+         return collectResolvedConfiguredSkills(this.resolveConfiguredSkillBindingsForAgent(agentDefinition));
+     }
+
+
+== Server rebuilt (exit 0); the 76 suites of SD-02-test-files.txt, --maxWorkers=2, load about 3.0-3.7:
+ Test Files  1 failed | 69 passed | 6 skipped (76)
+      Tests  2 failed | 711 passed | 48 skipped (761)
+Only failure: remove-built-in-project-task-manager-startup E-002 and E-004 (root-only, FU-010 of application-configuration-follow-ups), as in SD-01. One test fewer than SD-01 (761): the deleted getSkills case.

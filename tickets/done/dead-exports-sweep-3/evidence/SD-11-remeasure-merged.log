@@ -1,0 +1,42 @@
+SD-11 · Round 34 · re-measure of SR-006 on the latest personal, 2026-12-22 UTC. Base origin/personal 08e2a74b86 (46 commits past e19bc82c07), merged into the branch as 3bc6316e18 without conflict. Trial = 3bc6316e18 + SD-09-increment.diff
+
+## base against base: files of this change that differ between e19bc82c07 and 08e2a74b86
+(none above = no file)
+
+## size against 08e2a74b86
+ 36 files changed, 87 insertions(+), 183 deletions(-)
+
+## flag tool
+server src 1716; three folders 0
+
+## member scan
+36 hits; difference from SD-10:
+none
+
+## export scan
+exports checked: 54
+
+## unused names
+server src 52; touched 0
+
+## typecheck gate
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.3s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 58.9s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+## cycles
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## emitted JS
+24 files, 6 identical
+the per-file differences equal SD-10's
+
+## suites (server rebuilt first; SD-09-test-files.txt, no suite added by the merge, --maxWorkers=2)
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+ Test Files  1 failed | 73 passed | 7 skipped (81)
+      Tests  2 failed | 738 passed | 51 skipped (791)

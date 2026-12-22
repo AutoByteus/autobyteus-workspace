@@ -1,0 +1,11 @@
+# IMP-09 | 61b9af571e | 2026-12-22T14:51:11Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/sco/h TMPDIR=$D/sco/t pnpm test:conversation-order --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Excerpt of /tmp/i150-N1dL/IMP-09-conversation-order.log (21493 lines; scratch, not committed)
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4338ms
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 274ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 37427ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  56.66s (transform 13.08s, setup 28.40s, collect 15.07s, tests 42.04s, environment 1.71s, prepare 872ms)
+# exit 0

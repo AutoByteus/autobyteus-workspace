@@ -79,6 +79,7 @@ const refusal = (code: ComputerRefusalCode, message: string) => new ComputerRefu
 /** A folder's name in a computer: one path segment. */
 const MOUNT_NAME = /^[\p{L}\p{N}][\p{L}\p{N}._-]{0,39}$/u;
 const NOT_LISTED_HINT = "Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders.";
+const notListed = (given: string) => refusal("COMPUTER_SHARED_FOLDER_NOT_LISTED", `No shared folder is named '${given}'. ${NOT_LISTED_HINT}`);
 const PENDING_HINT = "The user added it or changed its access; it is usable after the Computer Engine restarts "
   + "(Restart now in the Computer Engine's settings, or when the running computers close).";
 
@@ -95,7 +96,7 @@ const inVm = (mountPoint: string, relative: string): string => (relative ? path.
  * added, each with one access. Its only writer; its mutations are serialized (the limit, unique names and nesting are
  * read-modify-write rules over one file). It decides which folders the engine's virtual machine gets at a start
  * (`hostFolders`, each re-checked then) and how a computer's folder request resolves (`resolveForComputer`,
- * `resolveKept`), against what the running VM applied (`waiting`, `COMPUTER_SHARED_FOLDER_PENDING`).
+ * `listNamesFor`, `resolveKept`), against what the running VM applied (`waiting`, `COMPUTER_SHARED_FOLDER_PENDING`).
  */
 export class SharedFolders {
   private tail: Promise<unknown> = Promise.resolve();
@@ -234,6 +235,33 @@ export class SharedFolders {
   }
 
   /**
+   * The list names a computer that stays is created with (autobyteus-910): each request names one whole list entry, which
+   * must be usable now as it would be for a temporary computer (waiting, missing and doubled ones are refused the same).
+   */
+  async listNamesFor(requests: readonly FolderRequest[], applied: readonly HostFolder[] | null): Promise<readonly string[]> {
+    const list = await this.deps.store.read();
+    const root = await this.ensureSharedRoot();
+    const matched: FolderRequest[] = [];
+    for (const request of requests) {
+      if (request.path !== undefined) {
+        throw refusal("COMPUTER_SHARED_FOLDER_INVALID", "A computer that stays gets whole listed folders by {name}, without path. For a "
+          + "folder inside a listed one, give the listed folder's name for all of it, or leave out the computer's name for a temporary computer.");
+      }
+      const wanted = nameInComputer(request.name);
+      const added = list.added.find((entry) => nameInComputer(entry.name) === wanted);
+      if (added) matched.push({ path: added.path, name: added.name });
+      else if (wanted === SHARED_ROOT_NAME_IN_COMPUTER) matched.push({ name: SHARED_ROOT_NAME });
+      else if (await this.folderInRoot(wanted, root)) {
+        throw refusal("COMPUTER_SHARED_FOLDER_INVALID", `'${request.name}' is a folder inside ${SHARED_ROOT_NAME}, and a computer that `
+          + `stays gets whole listed folders only: give {name: "${SHARED_ROOT_NAME_IN_COMPUTER}"} for all of it, or leave out the `
+          + "computer's name for a temporary computer.");
+      } else throw notListed(request.name);
+    }
+    await this.resolveForComputer(matched, applied);
+    return Object.freeze(matched.map((request) => request.name));
+  }
+
+  /**
    * A kept computer's folders at its start (DS-008): its listed names (added folders and `AutoByteus-Shared`) as they are
    * now; a name no longer listed, a missing or refused folder, or one the running VM does not have as listed is left out.
    */
@@ -267,17 +295,22 @@ export class SharedFolders {
   private async byName(given: string, list: SharedFoldersList, root: SharedRootState, applied: readonly HostFolder[] | null): Promise<AppliedFolder> {
     const wanted = nameInComputer(given);
     const added = list.added.find((entry) => nameInComputer(entry.name) === wanted);
-    const inside = root.missing || wanted === SHARED_ROOT_NAME_IN_COMPUTER ? null
-      : (await readdir(root.path, { withFileTypes: true }).catch(() => []))
-        .find((entry) => (entry.isDirectory() || entry.isSymbolicLink()) && nameInComputer(entry.name) === wanted) ?? null;
+    const inside = await this.folderInRoot(wanted, root);
     if (added && inside) {
       throw refusal("COMPUTER_SHARED_FOLDER_AMBIGUOUS", `'${given}' names the listed folder ${added.name} (${added.path}) and `
-        + `the folder ${path.join(root.path, inside.name)} in ${SHARED_ROOT_NAME}: give {path, name} for the one you mean.`);
+        + `the folder ${path.join(root.path, inside)} in ${SHARED_ROOT_NAME}: give {path, name} for the one you mean.`);
     }
     if (added) return this.byPath(added.path, added.name, list, root, applied);
     if (wanted === SHARED_ROOT_NAME_IN_COMPUTER) return this.byPath(root.path, SHARED_ROOT_NAME, list, root, applied);
-    if (inside) return this.byPath(path.join(root.path, inside.name), inside.name, list, root, applied);
-    throw refusal("COMPUTER_SHARED_FOLDER_NOT_LISTED", `No shared folder is named '${given}'. ${NOT_LISTED_HINT}`);
+    if (inside) return this.byPath(path.join(root.path, inside), inside, list, root, applied);
+    throw notListed(given);
+  }
+
+  /** The folder directly inside AutoByteus-Shared that a name in a computer means, or `null`. */
+  private async folderInRoot(wanted: string, root: SharedRootState): Promise<string | null> {
+    if (root.missing || wanted === SHARED_ROOT_NAME_IN_COMPUTER) return null;
+    const entries = await readdir(root.path, { withFileTypes: true }).catch(() => []);
+    return entries.find((entry) => (entry.isDirectory() || entry.isSymbolicLink()) && nameInComputer(entry.name) === wanted)?.name ?? null;
   }
 
   private async byPath(given: string, name: string, list: SharedFoldersList, root: SharedRootState, applied: readonly HostFolder[] | null): Promise<AppliedFolder> {

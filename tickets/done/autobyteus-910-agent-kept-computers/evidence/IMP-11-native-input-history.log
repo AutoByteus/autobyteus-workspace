@@ -1,0 +1,25 @@
+Check: IMP-11
+Command: pnpm test:native-input-history
+Commit: 5eb12ec613 (branch) and 2adb47d78c (base copy)
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+Branch:
+
+--- excerpt of native-input-history.log (not committed)
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  12:48:44
+   Duration  8.70s (transform 4.94s, setup 8.06s, collect 0ms, tests 0ms, environment 218ms, prepare 158ms)
+
+Base:
+
+--- excerpt of native-input-history-base.log (not committed)
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  12:49:18
+   Duration  7.72s (transform 4.57s, setup 7.20s, collect 0ms, tests 0ms, environment 187ms, prepare 122ms)

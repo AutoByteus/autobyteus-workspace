@@ -1,0 +1,315 @@
+Check: IMP-13
+Command: Playwright script against a nuxt dev server with a temporary fixture page (removed afterwards)
+Commit: 7174feaeb7 content (computers); 3e5de9c436 (settings sheet)
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- computers result.json
+{
+  "checks": {
+    "en.empty": "A computer is a Linux desktop with a browser, where agents browse and work. Agents make temporary ones when they need one. Make one here, or ask an agent to make one for you, and it stays, with its logins.",
+    "en.emptyTab": "This run has no computers.\nManage computers and shared folders",
+    "en.dialogTexts": "Running computers stop; agents' temporary computers close. Your computers stay.\n\nThis removes its virtual machine from This computer, with your computers:",
+    "en.settingsList": "Books\nRunning\n\nPlain · No folders\n\nOpen\nStop\nMarketing computer\nStopped\n\nPlain · No folders\n\nOpen\nStart",
+    "en.tab": "Books\nCannot reach the node\nReconnect\nMarketing computer\nStopped\n\nStopped\n\nStart\nManage computers and shared folders",
+    "en.restart": "Restart the Computer Engine?\n\nYour computers stop and keep everything.\n\nIt takes about 20 seconds.\n\nCancel\nRestart",
+    "zh-CN.empty": "电脑是带浏览器的 Linux 桌面，智能体在其中浏览网页和工作。智能体需要时会自己创建临时电脑。在这里新建一台，或让智能体为你创建一台，它就会保留下来，连同其中的登录。",
+    "zh-CN.emptyTab": "此运行没有电脑。\n管理电脑和共享文件夹",
+    "zh-CN.dialogTexts": "正在运行的电脑会停止；智能体的临时电脑会关闭。你的电脑会保留。\n\n这会从 This computer 移除它的虚拟机，连同你的电脑：",
+    "zh-CN.settingsList": "Books\n运行中\n\n普通 · 没有文件夹\n\n打开\n停止\nMarketing computer\n已停止\n\n普通 · 没有文件夹\n\n打开\n启动",
+    "zh-CN.tab": "Books\n无法连接到该节点\n重新连接\nMarketing computer\n已停止\n\n已停止\n\n启动\n管理电脑和共享文件夹",
+    "zh-CN.restart": "重新启动计算机引擎？\n\n你的电脑会停止，其中的一切都会保留。\n\n大约需要 20 秒。\n\n取消\n重新启动"
+  },
+  "pageErrors": [],
+  "asked": 6,
+  "installedPageRemoved": true
+}
+
+--- settings sheet sheet-result.json
+{
+  "sizes": {
+    "default": {
+      "rootFontSize": "16px",
+      "changed": [
+        {
+          "tag": "ol",
+          "text": "Settings›Key Vault",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Profile",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Key Vault",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Agent Runtimes",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Model Routing",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Token Statistics",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Display",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Language",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Local Tools",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "MCP Servers",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Agent Packages",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "p",
+          "text": "Server Settings",
+          "fontSize": "15px",
+          "height": 39,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Basics",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Embedding",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Advanced",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Migrations",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Extensions",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Updates",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Back to Workspace",
+          "fontSize": "15px",
+          "height": 44,
+          "cut": false
+        }
+      ],
+      "sheetOverflowsSideways": false,
+      "sheetScrolls": true,
+      "breadcrumbTruncated": false
+    },
+    "extra-large": {
+      "rootFontSize": "20px",
+      "changed": [
+        {
+          "tag": "ol",
+          "text": "Settings›Key Vault",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Profile",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Key Vault",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Agent Runtimes",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Model Routing",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Token Statistics",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Display",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Language",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Local Tools",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "MCP Servers",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Agent Packages",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "p",
+          "text": "Server Settings",
+          "fontSize": "18.75px",
+          "height": 48,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Basics",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Embedding",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Advanced",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Migrations",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Extensions",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Updates",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        },
+        {
+          "tag": "button",
+          "text": "Back to Workspace",
+          "fontSize": "18.75px",
+          "height": 55,
+          "cut": false
+        }
+      ],
+      "sheetOverflowsSideways": false,
+      "sheetScrolls": true,
+      "breadcrumbTruncated": false
+    }
+  },
+  "pageErrors": []
+}

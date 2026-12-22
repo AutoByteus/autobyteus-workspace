@@ -1,0 +1,93 @@
+// autobyteus-910 API/E2E (temporary probe): in the plain computer image, what does `docker stop -t 10` do to a sign-in
+// made seconds before, and does closing Chromium first keep it? Runs on the test engine only (its docker, its VM).
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import { promisify } from 'node:util';
+
+const [engineLog, outFile] = process.argv.slice(2);
+const read = (name) => fs.readFileSync(engineLog, 'utf8').split('\n').find((l) => l.startsWith(`${name}=`)).slice(name.length + 1);
+const DOCKER = read('COMPUTER_LIVE_E2E_DOCKER_COMMAND');
+const env = { PATH: '/usr/bin:/bin', HOME: process.env.HOME, DOCKER_HOST: read('COMPUTER_LIVE_E2E_DOCKER_HOST'), DOCKER_CONFIG: read('COMPUTER_LIVE_E2E_DOCKER_CONFIG') };
+const run = promisify(execFile);
+const docker = async (...args) => {
+  try { const r = await run(DOCKER, args, { env, maxBuffer: 16 * 1024 * 1024 }); return { code: 0, out: r.stdout, err: r.stderr }; }
+  catch (e) { return { code: e.code ?? 1, out: e.stdout ?? '', err: e.stderr ?? '' }; }
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const IMAGE = 'autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247';
+const NAME = 'probe910-cookie';
+const checks = [];
+const server = http.createServer((q, s) => {
+  const url = new URL(q.url, 'http://x');
+  const t = url.searchParams.get('t') ?? '';
+  const headers = { 'content-type': 'text/html' };
+  if (url.pathname === '/login') headers['set-cookie'] = `probe_${t}=1; Max-Age=86400; Path=/`;
+  if (url.pathname === '/check') checks.push({ t, kept: String(q.headers.cookie ?? '').includes(`probe_${t}=1`) });
+  s.writeHead(200, headers); s.end('<html><body>ok</body></html>');
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+const exec = async (...cmd) => docker('exec', '-u', '0', NAME, ...cmd);
+const sh = async (script) => (await exec('sh', '-c', script)).out;
+const devtoolsUp = async () => { for (let i = 0; i < 240; i += 1) { if ((await exec('curl', '-s', '-m', '3', '-o', '/dev/null', '-f', 'http://127.0.0.1:9222/json/version')).code === 0) return; await sleep(500); } throw new Error('DevTools not up'); };
+const open = (page, t) => exec('curl', '-s', '-m', '10', '-o', '/dev/null', '-X', 'PUT', `http://127.0.0.1:9222/json/new?http://host.docker.internal:${port}/${page}?t=${t}`);
+const check = async (t) => { const n = checks.length; await open('check', t); for (let i = 0; i < 120 && checks.length === n; i += 1) await sleep(500); if (checks.length === n) throw new Error(`no check for ${t}`); return checks.at(-1).kept; };
+// The browser process: a chromium command line with no --type= (renderers, GPU and zygotes have one).
+const browserPids = async () => (await sh('for p in /proc/[0-9]*; do c="$(tr "\\0" " " < $p/cmdline 2>/dev/null)"; case "$c" in */usr/lib/chromium/chromium\\ *) case "$c" in *--type=*) ;; *) echo ${p#/proc/};; esac;; esac; done')).trim().split('\n').filter(Boolean);
+
+const evidence = { image: IMAGE, trials: [] };
+const save = () => fs.writeFileSync(outFile, `${JSON.stringify(evidence, null, 2)}\n`);
+try {
+  const started = await docker('run', '-d', '--name', NAME, '--mount', 'type=volume,src=probe910-home,dst=/home/vncuser', '--memory', '4g', '--cpus', '2', '-e', 'CHROMIUM_NO_SANDBOX=1', IMAGE);
+  if (started.code !== 0) throw new Error(started.err);
+  await devtoolsUp();
+  const [pid] = await browserPids();
+  evidence.container = {
+    supervisorPrograms: (await sh('cat /etc/supervisor/supervisord.conf /etc/supervisor/conf.d/*.conf 2>/dev/null | grep -E "^\\[program|^command|^stopsignal|^stopwaitsecs|^stopasgroup|^killasgroup|^autorestart"')).split('\n').filter(Boolean),
+    browserPid: pid,
+    browserCommand: (await sh(`tr '\\0' ' ' < /proc/${pid}/cmdline`)).slice(0, 600),
+    browserParent: (await sh(`awk '/^PPid/{print $2}' /proc/${pid}/status`)).trim(),
+    parentCommand: (await sh(`tr '\\0' ' ' < /proc/$(awk '/^PPid/{print $2}' /proc/${pid}/status)/cmdline`)).slice(0, 200),
+    entrypoint: (await sh('cat /entrypoint.sh')).split('\n').filter((l) => /trap|exec|chromium|supervisord|kill/i.test(l)),
+  };
+  save();
+  const trial = async (name, mode) => {
+    await devtoolsUp();
+    await open('login', name);
+    const before = await check(name);
+    let closed = null;
+    if (mode === 'close-browser') {
+      const pids = await browserPids();
+      const t0 = Date.now();
+      await exec('sh', '-c', `kill -TERM ${pids.join(' ')}`);
+      let gone = false;
+      for (let i = 0; i < 40 && !gone; i += 1) { await sleep(250); gone = !(await browserPids()).some((p) => pids.includes(p)); }
+      closed = { pids, exited: gone, ms: Date.now() - t0 };
+    }
+    const since = new Date(Date.now() - 1000).toISOString();
+    const t1 = Date.now();
+    await docker('stop', '-t', '10', NAME);
+    const stopMs = Date.now() - t1;
+    const exitCode = (await docker('inspect', NAME, '--format', '{{.State.ExitCode}}')).out.trim();
+    const logs = await docker('logs', '--since', since, NAME);
+    const stopLog = `${logs.out}\n${logs.err}`.split('\n').filter((l) => /SIGTERM|waiting|stopped:|received|chrom|killing|exited:/i.test(l)).slice(0, 25).map((l) => l.slice(0, 200));
+    await docker('start', NAME);
+    await devtoolsUp();
+    const after = await check(name);
+    evidence.trials.push({ name, mode, signedInBefore: before, closed, stopMs, containerExitCode: exitCode, stopLog, keptAfterStop: after });
+    save();
+  };
+  await trial('plain_stop_1', 'plain');
+  await trial('close_first_1', 'close-browser');
+  await trial('plain_stop_2', 'plain');
+  await trial('close_first_2', 'close-browser');
+  await trial('close_first_3', 'close-browser');
+} finally {
+  await docker('rm', '-f', NAME);
+  await docker('volume', 'rm', 'probe910-home');
+  evidence.cleanup = { containers: (await docker('ps', '-aq', '--filter', `name=${NAME}`)).out.trim(), volumes: (await docker('volume', 'ls', '-q', '--filter', 'name=probe910-home')).out.trim() };
+  save();
+  server.close();
+}
+console.log('done', evidence.trials.map((t) => `${t.name}:${t.keptAfterStop}`).join(' '));

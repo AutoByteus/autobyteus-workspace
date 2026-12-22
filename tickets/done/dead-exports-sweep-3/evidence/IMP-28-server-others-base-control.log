@@ -1,0 +1,12 @@
+# IMP-28-base | c43540ed21 | 2026-12-22T17:07:10Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/r2/sbase/h TMPDIR=$D/r2/sbase/t pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/node-access-boundaries.test.ts --no-watch
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Excerpt of /tmp/i150-N1dL/IMP-28-base.log (133 lines; scratch, not committed)
+# Base control: every changed non-ticket file checked out from 08e2a74b86 (the header commit is the ticket HEAD), then restored.
+ ❯ tests/architecture/others/node-access-boundaries.test.ts (4 tests | 1 failed) 2553ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Duration  5.36s (transform 681ms, setup 746ms, import 90ms, tests 2.55s, environment 0ms)
+# exit 1

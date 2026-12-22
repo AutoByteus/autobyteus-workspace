@@ -1,0 +1,85 @@
+# API-01 | c7bf5cc295 (source as c43540ed21); base build = same tree with the 25 changed src files compiled from 08e2a74b86 | 2026-12-22T17:31-17:33Z | Linux aarch64, Node 22.23.5
+# /tmp/api150/run-control.sh {candidate|base|mutant}: unshare -Urnm (loopback only), env -i, scratch HOME/TMPDIR, built server dist/app.js, GraphQL; GitHub answered by API-01-github-preload.mjs
+# base/mutant are bind-mounted over autobyteus-server-ts/dist inside the private mount namespace; the checkout is unchanged
+
+## Which build ran (read from dist/skills/services/skill-service.js inside the namespace)
+candidate: {'hasInspectGitHubSkillSource': True, 'hasGetDisabledSkills': False}  stopError=None
+base: {'hasInspectGitHubSkillSource': False, 'hasGetDisabledSkills': True}  stopError=None
+
+## candidate vs base: differing result fields = 0 (of cases: appImport, listing, orgOwnedReads, endpointCatalogs, teamLocalSave, otherWrites, reload, githubSkillSources)
+
+## Save of an agent inside a team, per state of team.md (REQ-004, AC-004)
+build      state        result                                                          agent.md-changed  config-changed  "Falling back" lines
+candidate  readable     saved                                                           True              True            0
+candidate  malformed    saved                                                           True              False           2
+candidate  unreadable   Failed to update agent definition: Error: EISDIR: illegal oper  False             False           0
+candidate  absent       Failed to update agent definition: Error: Agent definition 'te  False             False           0
+candidate  restored     saved                                                           True              False           0
+base       readable     saved                                                           True              True            0
+base       malformed    saved                                                           True              False           2
+base       unreadable   Failed to update agent definition: Error: EISDIR: illegal oper  False             False           0
+base       absent       Failed to update agent definition: Error: Agent definition 'te  False             False           0
+base       restored     saved                                                           True              False           0
+mutant     readable     saved                                                           True              True            0
+mutant     malformed    saved                                                           True              False           1
+mutant     unreadable   Failed to update agent definition: Error: EISDIR: illegal oper  True              False           0
+mutant     absent       Failed to update agent definition: Error: Agent definition 'te  False             False           0
+mutant     restored     saved                                                           True              False           0
+mutant = candidate with the line `await readTeamOwnership(teamSourcePaths, warn);` removed from dist/agent-definition/providers/agent-definition-source-paths.js
+mutant vs candidate, differing fields: ['.teamLocalSave.malformed.fallbackWarnings', '.teamLocalSave.unreadable.agentMdChanged', '.teamLocalSave.unreadable.agentMdHasNewText']
+
+## GitHub skill source add / update and local source add (candidate; identical on base)
+importPack             OK  | notice: Skill 'api150-reader': '<DATA>/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/reader' takes precedence; ignoring the runtime default copy '/tmp/api150/h
+importPackAgain        OK
+importClashWithSource  SKILL_NAME_CONFLICT: Duplicate skill names: api150-writer
+importClashWithLocal   SKILL_NAME_CONFLICT: Duplicate skill names: api150-local
+importWithoutSkills    ERROR: No valid skills found. Provide a root SKILL.md or a collection of skill folders.
+updateToB              OK  | notice: Skill 'api150-reader': '<DATA>/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/reader' takes precedence; ignoring the runtime default copy '/tmp/api150/h
+updateToConflictingC   SKILL_NAME_CONFLICT: Duplicate skill names: api150-local
+localConflict          SKILL_NAME_CONFLICT: Duplicate skill names: api150-local
+localDefaultNotice     OK  | notice: Skill 'api150-default-only': '/tmp/api150/local-sources/localDefaultNotice/api150-default-only' takes precedence; ignoring the runtime default copy '/tmp/api150/home/.cla
+localFresh             OK
+afterImports           skillCount=2 installedRevision=aaaaaa status=UP_TO_DATE lastError=None
+                       skills=[('api150-default-only', 'runtime defaul', 'enabled'), ('api150-local', 'keep', 'enabled'), ('api150-reader', 'v1', 'enabled'), ('api150-writer', 'v1', 'enabled')]
+afterB                 skillCount=3 installedRevision=bbbbbb status=UP_TO_DATE lastError=None
+                       skills=[('api150-added', 'v1', 'enabled'), ('api150-default-only', 'runtime defaul', 'enabled'), ('api150-local', 'keep', 'enabled'), ('api150-reader', 'v2', 'enabled'), ('api150-writer', 'v2', 'disabled')]
+afterC                 skillCount=3 installedRevision=bbbbbb status=UPDATE_FAILED lastError=SkillNameConflictError: Duplicate skill names: api150-local
+                       skills=[('api150-added', 'v1', 'enabled'), ('api150-default-only', 'runtime defaul', 'enabled'), ('api150-local', 'keep', 'enabled'), ('api150-reader', 'v2', 'enabled'), ('api150-writer', 'v2', 'disabled')]
+
+## Definitions (candidate; identical on base)
+agent api150-doomed                                                scope=SHARED ownerTeamName=None ownerOrgId=None application=False
+agent api150-shared                                                scope=SHARED ownerTeamName=None ownerOrgId=None application=False
+agent autobyteus-daily-assistant                                   scope=SHARED ownerTeamName=None ownerOrgId=None application=False
+agent team-local-agent:api150-team:planner                         scope=TEAM_LOCAL ownerTeamName=api150-team ownerOrgId=None application=False
+agent team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63 scope=TEAM_LOCAL ownerTeamName=Brief Studio Team ownerOrgId=None application=True
+agent team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63 scope=TEAM_LOCAL ownerTeamName=Brief Studio Team ownerOrgId=None application=True
+team  api150-team                                                  scope=SHARED members=1
+team  bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d7 scope=APPLICATION_OWNED members=2
+org-owned read agent: agent-org-owned-agent:api150-org:guide scope=AGENT_ORG_OWNED ownerOrgName=api150-org
+org-owned read team: agent-org-owned-team:api150-org:squad scope=AGENT_ORG_OWNED ownerOrgName=api150-org
+org-owned read worker: team-local-agent:agent-org-owned-team%3Aapi150-org%3Asquad:worker scope=TEAM_LOCAL ownerOrgName=None
+endpoint catalog sharedTeam: from=['/planner'] to=['/planner']
+endpoint catalog orgOwnedTeam: from=['/worker'] to=['/worker']
+endpoint catalog applicationTeam: from=['/researcher', '/writer'] to=['/researcher', '/writer']
+endpoint catalog org: from=['/guide', '/group/worker'] to=['/guide', '/group/worker', '/group']
+
+## Other writers of the same provider (candidate; identical on base)
+applicationTeamLocal: OK
+shared: OK
+orgOwnedAgent: Failed to update agent definition: Error: AgentOrg-owned Agent definitions can only be changed through their atomic parent AgentOrg save.
+orgOwnedWorker: Failed to update agent definition: Error: Agent definition 'team-local-agent:agent-org-owned-team%3Aapi150-org%3Asquad:worker' does not exist in any registered source.
+deleteShared: {"deleteAgentDefinition": {"success": true, "message": "Agent definition deleted successfully."}}
+doomedFolderExists: False
+deleteTeamLocal: {"deleteAgentDefinition": {"success": false, "message": "Error: Deleting non-shared agent definitions is not supported."}}
+orgFilesUnchanged: True
+reload after on-disk member added: {"agentTeamDefinition": {"nodes": [{"memberName": "planner", "ref": "planner", "refScope": "TEAM_LOCAL"}, {"memberName": "helper", "ref": "api150-shared", "refScope": "SHARED"}]}}
+
+## Server log (candidate / base)
+candidate: preloadActive=True TypeError/ReferenceError/"is not a function" lines=0
+base: preloadActive=True TypeError/ReferenceError/"is not a function" lines=0
+Only unanswered GitHub requests: the extensions catalog refresh (answered 404 by the stub; no network).
+
+## Build check, 2026-12-22T17:27-17:29Z (copied output): tsc -p tsconfig.build.json on a copy of src, HEAD and base (25 changed files at 08e2a74b86)
+25 changed files: head-compile==dist 25, differs 0; base-compile==dist 6, differs 19
+whole tree: 2470 emitted js, 0 differ from dist
+(the candidate server therefore ran the build of the validated source; base = the same dist with those 25 .js files replaced)

@@ -1,0 +1,14 @@
+# API-04 | c7bf5cc295 | 2026-12-22T17:35:20Z | Linux aarch64, Node v22.23.5
+# iso.sh: unshare -Urn (loopback only), env -i, scratch HOME/TMPDIR, cwd autobyteus-server-ts
+# env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs SKILL_NOTICE_ROOTS_E2E_EVIDENCE_DIR=/tmp/api150/API-04-receipt
+# ./node_modules/.bin/vitest run tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-roots.e2e.test.ts --no-watch --maxWorkers=2
+# Excerpt of /tmp/api150/API-04.log (721 lines; scratch, not committed): the result lines
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-roots.e2e.test.ts (3 tests) 77054ms
+     ✓ SUN-E2E-001 (AC-007, REQ-002, REQ-011): a Team member, an Org member and a delegated copy that use the skill each get one notice with their next input; a member that does not use it gets none  4801ms
+     ✓ SUN-E2E-002 (AC-003, REQ-006, QR-003): a delegated copy shut down after idle is not restored by a skill change; the Manager's message restores it with one combined notice  64989ms
+     ✓ SUN-E2E-003 (AC-005b, REQ-009): a GitHub skill-source Update publishes a new generation; the run is told the skill was updated, with the new path, and the new folder is watched  6417ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  17:35:21
+   Duration  95.54s (transform 12.62s, setup 241ms, import 17.54s, tests 77.05s, environment 0ms)
+# exit=0 ended 2026-12-22T17:36:57Z

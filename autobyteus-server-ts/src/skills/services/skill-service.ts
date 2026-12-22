@@ -39,7 +39,6 @@ import {
 const logger = {
   info: (...args: unknown[]) => console.info(...args),
   warn: (...args: unknown[]) => console.warn(...args),
-  error: (...args: unknown[]) => console.error(...args),
 };
 
 type AppConfigLike = {
@@ -61,7 +60,7 @@ type SkillServiceOptions = {
 };
 
 /** An incoming skill source to check before it is committed (REQ-023). */
-export type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
+type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
   /** Tier 2 for agent packages; added folders get tier 3 or 4 from the runtime default matcher. */
   tier?: SkillCatalogSource["tier"];
   excludedSourcePath?: string;
@@ -186,13 +185,10 @@ export class SkillService {
     return skill?.managedSource?.sourceId === sourceId ? skill : null;
   }
 
-  inspectSkillSource(incoming: IncomingSkillSource) {
-    const dependencies = this.getDiscoveryDependencies();
-    const inspection = incoming.layout === "github_repository"
-      ? inspectGitHubSkillRepository(incoming.path, dependencies)
-      : { records: scanSkillCatalogSource({ ...incoming, tier: incoming.tier ?? 3 }, dependencies), warnings: [] };
-    const validation = this.assertNoIncomingSkillNameConflicts(incoming);
-    return { ...inspection, validation };
+  inspectGitHubSkillSource(incoming: Pick<IncomingSkillSource, "path" | "excludedSourcePath">) {
+    const inspection = inspectGitHubSkillRepository(incoming.path, this.getDiscoveryDependencies());
+    this.assertNoIncomingSkillNameConflicts({ ...incoming, layout: "github_repository" });
+    return inspection;
   }
 
   countSkillsInSource(directory: string, layout: SkillCatalogSource["layout"]): number {
@@ -221,38 +217,12 @@ export class SkillService {
   }
 
   /** Throws `SkillNameConflictError` on a duplicate among tiers 1–3; logs tier-4 notices. */
-  assertNoIncomingSkillNameConflicts(incoming: IncomingSkillSource): SkillNameValidation {
+  assertNoIncomingSkillNameConflicts(incoming: IncomingSkillSource): void {
     const validation = this.validateIncomingSkillNames(incoming);
     if (validation.conflicts.length > 0) throw new SkillNameConflictError(validation.conflicts);
     for (const notice of validation.notices) {
       logger.info(`Skill '${notice.name}': '${notice.usedPath}' takes precedence; ignoring the runtime default copy '${notice.ignoredPath}'.`);
     }
-    return validation;
-  }
-
-  getSkills(skillNames: string[]): Skill[] {
-    const records = new Map(this.loadCatalog().records.map((record) => [record.skill.name, record]));
-    const skills: Skill[] = [];
-
-    for (const rawSkillName of skillNames) {
-      const skillName =
-        typeof rawSkillName === "string" && rawSkillName.trim().length > 0
-          ? rawSkillName.trim()
-          : null;
-      if (!skillName) {
-        continue;
-      }
-
-      const skill = records.get(skillName)?.skill;
-      if (!skill) {
-        logger.warn(`Skill '${skillName}' could not be resolved via SkillService. Skipping.`);
-        continue;
-      }
-
-      skills.push(skill);
-    }
-
-    return skills;
   }
 
   resolveConfiguredSkillsForAgent(agentDefinition: AgentDefinition | null | undefined): Skill[] {
@@ -390,10 +360,6 @@ export class SkillService {
     this.disabledStore.remove(name);
     skill.isDisabled = false;
     return skill;
-  }
-
-  getDisabledSkills(): string[] {
-    return this.disabledStore.getDisabledSkills();
   }
 
   async getSkillFileTree(name: string): Promise<TreeNode> {

@@ -1,0 +1,12 @@
+# IMP-30 | c43540ed21 | 2026-12-22T17:10:22Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web typecheck
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Excerpt of /tmp/i150-N1dL/IMP-30.log (58 lines; scratch, not committed)
+# A first run was cut off by the application restart at 17:09 UTC; this is the complete rerun.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 96.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 5.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 54.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0
