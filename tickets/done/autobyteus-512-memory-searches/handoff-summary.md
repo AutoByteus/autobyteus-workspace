@@ -43,4 +43,5 @@ in [release-deployment-report.md](release-deployment-report.md#verification).
 
 ## Release
 
-Beta, by DEC-010. No stable release and no update of running nodes. Notes: [release-notes.md](release-notes.md).
+Published: beta `v1.5.20-beta.9` (tag on `29e970cd9c`), by DEC-010. No stable release and no update of running nodes.
+Notes: [release-notes.md](release-notes.md). Details: [release-deployment-report.md](release-deployment-report.md).
