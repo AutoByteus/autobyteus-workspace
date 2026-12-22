@@ -222,6 +222,21 @@ describe('useApplicationDictation (autobyteus-39 app chat voice)', () => {
     expect(ended('d1')).toHaveLength(1)
   })
 
+  it('drops words the store has appended when the user leaves while it is still releasing the microphone', async () => {
+    const released = deferred<undefined>()
+    await startRecording()
+    captures[0]!.cancel.mockReturnValue(released.promise)
+    handle({ kind: 'stop', dictationId: 'd1' })
+    await flushPromises()
+    expect(mocks.transcribe).toHaveBeenCalled()
+    expect(ended('d1')).toEqual([])
+    useApplicationHostStore().setShownApplication(null)
+    await flushPromises()
+    released.resolve(undefined)
+    await flushPromises()
+    expect(ended('d1')).toEqual([{ kind: 'ended', dictationId: 'd1', text: null }])
+  })
+
   it('discards at the page\'s cancel, refuses a new start while the old transcription still runs, and says when it is free', async () => {
     const transcription = deferred<{ text: string; noSpeech: boolean; detectedLanguage: null }>()
     mocks.transcribe.mockReturnValue(transcription.promise)

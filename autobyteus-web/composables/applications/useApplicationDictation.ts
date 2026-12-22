@@ -66,7 +66,7 @@ export function useApplicationDictation(options: {
     } else if (active) {
       // The store has let go of the target: finished, failed, refused or cancelled.
       dictation.value = null
-      options.post({ kind: 'ended', dictationId: active.id, text: isCurrent(active.launch) ? active.words : null })
+      options.post({ kind: 'ended', dictationId: active.id, text: active.words })
     }
     if (!watching) return
     const status = { available: voice.available, busy: isBusy() }
