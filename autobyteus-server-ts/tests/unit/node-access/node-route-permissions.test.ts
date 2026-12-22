@@ -53,7 +53,7 @@ describe("route permissions", () => {
       "/rest/remote-access/pairing-sessions", "/rest/remote-access/pairing-sessions/:sessionId", "/rest/remote-access/devices",
       "/rest/remote-access/devices/revoked", "/rest/remote-access/devices/:deviceId", "/rest/node-update",
       "/rest/node-access/setup-codes", "/rest/node-access/owner-credentials", "/rest/node-access/owner-credentials/:credentialId",
-      "/rest/mcp-gateway/token", "/rest/mcp-gateway/token/regenerate",
+      "/rest/mcp-gateway/token", "/rest/mcp-gateway/token/regenerate", "/rest/mcp-gateway/addresses",
       // autobyteus-46: Install from a file installs code on the node.
       "/rest/application-package-files",
     ]) expect(permitted(http("POST", route))).toEqual(["owner"]);
