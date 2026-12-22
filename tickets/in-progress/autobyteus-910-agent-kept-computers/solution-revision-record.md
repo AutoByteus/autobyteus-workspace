@@ -8,6 +8,7 @@
 | SR-002 | Design | Requirements approved | N/A | N/A | Ready | All | Design complete |
 | SR-003 | Mixed | Architecture review round 1, ARCH-REV-001 (Fail 9.6) | AR-001, AR-002, AR-003 | Needs Revision | Requirements Approved; design Ready | REQ-005, UC-008, AC-006; Texts | All three accepted and fixed |
 | SR-004 | Design | Architecture review round 2, ARCH-REV-002 (Fail 9.8) | AR-004 | Needs Revision | Ready | UC-008, UC-002, AC-006 (c) | Accepted and fixed |
+| SR-005 | Mixed | Ryan, 2026-12-22, on FU-910-02 | N/A | Ready | Requirements Approved; design Ready | AC-010, DEC-011; Change Scope | One test repair added |
 
 ## Revision Entries
 
@@ -49,3 +50,12 @@
 - Requirements: unchanged (SR-003, Approved)
 - Size and risk: unchanged, Medium / High
 - Next action: architecture review round 3
+
+### SR-005 — The failing single-stop test is fixed here
+
+- Classification: user change of scope
+- Trigger: FU-910-02; Ryan: "Come on, we should fix the test here. Fix the test in this ticket."
+- Change: AC-010 and DEC-011; the Change Scope gains one test file. FU-910-02 is withdrawn at the PM.
+- Approval: Ryan's words above
+- Size and risk: unchanged, Medium / High. No new architecture review: no source, contract or behavior changes. The code reviewer sees the test with the rest.
+- Next action: Implementation Engineer, in the running round

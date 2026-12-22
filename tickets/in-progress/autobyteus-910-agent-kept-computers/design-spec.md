@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
@@ -34,6 +34,7 @@ A computer that an agent creates with a name is a kept computer: the same record
 - In scope: UC-002 to UC-008 and UC-010; `src/computers`, `src/agent-tools/computers`, the work-journal lines of these tools, the web texts and the tab's refresh, tests, `docs/modules/computers.md`, `GLOSSARY.md`, `autobyteus-web/docs/workspace_layout.md`, `docs/custom-application-development.md`.
 - Derived consumers of `CreatedComputer` (gains `name`): the tool result and the web's `computerIdOfCreateResult`, which reads only `computerId`: no change there.
 - Deliberately left alone: `computers.json`'s shape, the REST routes, temporary computers' lifecycle, idle time, the Computer Engine package, `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
+- Also in scope (DEC-011, AC-010): `autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts`, the test only; `application-orchestration` and `agent-execution` sources stay as they are.
 - Follow-ups: FU-910-01.
 
 ## Terminology
@@ -370,3 +371,4 @@ Dead code in the touched files: none found.
 - Unit tests, with the existing harness and `deferred()`: every row of AC-002 to AC-007. For AC-006 (d) build a second harness on the same data folder, as the existing restart tests do. For a Delete during a creation and during an agent's stop, hold Docker's `remove`, so the record is still `removing`, and check the message of each. For AC-003 hold `docker.exec`; hold the start's `waitForBrowser`; and queue a stop and a command in both orders.
 - Real engine (AC-001, AC-002): extend `computer-engine-shared-kept-live.e2e.test.ts` with one case that uses its login page: an agent creates "Marketing computer", writes a file, signs in, stops it; the node restarts; another run uses it by name. Run it only from a test-owned node with its own data folder and engine (`TESTING.md`, Computers). The user's node, his computer "Reseach" and his VM are never touched. One heavy run at a time.
 - Every tool-list expectation gains `stop_computer`: `git grep -n "list_computers"`.
+- The single-stop test (AC-010): `AgentRunService.terminateAgentRunAsOwner` now ends in `lifecycleService.terminateAsOwner`, which asks the manager's `getActiveRun` and answers `not_active`. The harness passes `{}` as `lifecycleService`. Give it the real `StandaloneAgentRunLifecycleService` with its transitions and the fake manager, as `08b4565549` did in `tests/unit/agent-execution/agent-runs/owner-and-routed-stop.test.ts`. Keep every assertion of the case.

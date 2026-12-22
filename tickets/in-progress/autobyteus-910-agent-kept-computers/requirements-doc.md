@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-005
 - Package identifier: autobyteus-910-agent-kept-computers
 - Request / ticket: Project Task autobyteus-910
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction (user informed). Ryan's words are in `investigation-notes.md`; he asked "So is the requirement clear? Yes or no?" and got the three points below as the answer, with the offer to take point 2 out.
-- Exact approved requirements baseline: SR-003 (SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
+- Exact approved requirements baseline: SR-005 (SR-003 plus AC-010 and DEC-011, asked for by Ryan on 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -97,6 +97,7 @@ As the template: findings cite an approved REQ, AC or UC; new behavior is a Requ
 | AC-007 | REQ-007 | UC-005 | 8 stay, a ninth by the agent and by the user; 4 run and an agent creates a named one | Refused, naming the limit; refused with `COMPUTER_LIMIT_REACHED`, nothing written | The user's creation with 4 running is made stopped, as today | Server tests; web test for the shown number |
 | AC-008 | REQ-008 | UC-007 | Settings and the Computers tab with an agent-created named computer, English and Chinese | Shown like the user's own; texts of DEC-009; the tab updates when `stop_computer` ends | - | Web tests; one look at the rendered page |
 | AC-009 | REQ-001 | UC-009 | An agent without `stop_computer` in its tool list; `create_computer` without a name | No tool offered; temporary as today | - | Existing tests |
+| AC-010 | DEC-011 | - (test repair, no behavior change) | `application-run-single-stop.integration.test.ts` | All 7 cases pass; the SR-008 case still proves that stopping an ended app run answers not found and ends nothing again | - | That file, run on this branch |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -138,6 +139,7 @@ None.
 | DEC-008 | How many can stay? | 8. A stopped computer uses no memory. The images are shared; the user's VM uses 7.7 GB with one computer. The heaviest kind adds about 4 GB, so 8 fit well inside 100 GiB. | Solution Designer (Ryan informed) | Decided |
 | DEC-009 | Texts | See the design spec's Texts. | Solution Designer | Decided |
 | DEC-010 | A separate start tool? | No. `run_in_computer` starts a stopped computer; a second way adds nothing. | Solution Designer (Ryan informed) | Decided |
+| DEC-011 | Fix the SR-008 single-stop test, red on `personal` since `08b4565549`, here or in its own Task? | Here. Ryan: "Come on, we should fix the test here. Fix the test in this ticket." The test only; when the app turns out to be wrong, the implementation engineer reports it first. | Ryan, 2026-12-22 | Decided |
 
 ## Traceability
 
