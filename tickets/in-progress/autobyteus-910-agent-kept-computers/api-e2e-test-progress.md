@@ -55,3 +55,14 @@
 | 2026-12-22 13:48:30 | API-11 | Started |  | third launch: the scripted agent (scratch clone only) reports the MCP step; measures the tab after the stop with the screen connected and disconnected |
 | 2026-12-22 13:55:00 | API-11 | Completed | Pass | the tab shows Stopped as the call answers, screen connected and disconnected; Settings lists the computer under its name |
 | 2026-12-22 13:57:00 | API-12 | Completed | Pass | typecheck on the final test files (production 0, tests 773 = baseline), check:test-catalog OK, git diff --check clean |
+| 2026-12-22 14:47:00 | R2 | Checkpoint |  | round 2 starts: IR-002, CRR-003; fresh clone of bf2d6a0410 and server build in /private/tmp/910e |
+| 2026-12-22 14:51:50 | API-01..04,14,15 | Started |  | round 2: MKC-01..06 real engine, clone /private/tmp/910e, log /private/tmp/910e-mine/mkc-run1.log |
+| 2026-12-22 15:00:07 | API-01..04,14,15 | Completed | exit 0 | see /private/tmp/910e-mine/mkc-run1.log |
+| 2026-12-22 15:00:39 | API-05 | Started |  | round 2: server E2E of the computers group |
+| 2026-12-22 15:00:55 | API-05 | Completed | exit 0 | round 2 |
+| 2026-12-22 15:02:29 | API-14-red | Started |  | round 2: MKC-05 with the browser close switched off in the scratch build, expected red, clone /private/tmp/910e, log /private/tmp/910e-mine/mut-run.log |
+| 2026-12-22 15:07:35 | API-14-red | Completed | exit 1 | see /private/tmp/910e-mine/mut-run.log |
+| 2026-12-22 15:10:29 | API-16 | Started |  | round 2: MKC-07, a kept computer With AutoByteus on the published server image, clone /private/tmp/910e, log /private/tmp/910e-mine/lab-run.log |
+| 2026-12-22 15:18:46 | API-16 | Completed | exit 0 | see /private/tmp/910e-mine/lab-run.log |
+| 2026-12-22 15:20:09 | API-12 | Completed | Pass | round 2: typecheck on the final test file (production 0, tests 773 = baseline), check:test-catalog OK, git diff --check clean |
+| 2026-12-22 15:20:09 | R2 | Checkpoint |  | round 2 result Pass, 93%; report and revision record API-REV-002 written |

@@ -48,7 +48,9 @@
  *
  * A computer an agent creates with a name (autobyteus-910), its own node and engine in this file's second suite. It
  * needs only the gate and COMPUTER_ENGINE_LIVE_E2E_PACKAGE (no older pins, no node images; about 10 minutes; run it
- * alone with `-t MKC`). Cases in order, each starting from the state the one before left:
+ * alone with `-t MKC`). COMPUTER_ENGINE_LIVE_E2E_RELEASE_IMAGE (optional), a released server image such as
+ * `autobyteus/autobyteus-server:<release>`, adds MKC-07; the machine pulls it (about 2.6 GB).
+ * Cases in order, each starting from the state the one before left:
  * - MKC-01 (910 AC-001, AC-005 either writing): a run creates "Marketing computer" with the listed folder `Tax 2025`
  *   asked for as `tax-2025`; ready and the user's on return; files in its commands' home, the desktop user's home and
  *   the workspace; a sign-in on the test page; `stop_computer` right after it, as an agent does.
@@ -58,6 +60,12 @@
  *   normally; then the stop succeeds; the user's own Stop is not refused during a command.
  * - MKC-04 (AC-001 after a restart): the node restarts; listed stopped; a run uses it by name: same files, still signed
  *   in. It also records (without asserting) what is left of the commands' home after a rebuild.
+ * - MKC-05 (AC-001, DEC-017): a new sign-in followed at once by the user's Stop, and another by his Restart, are kept; it
+ *   records (without asserting) which pages are open again after the Stop and Start.
+ * - MKC-06 (DEC-017): with the browser frozen (from the machine), `stop_computer` still stops the computer after the
+ *   browser's 10 s limit, with a warning, and it starts again with a working browser.
+ * - MKC-07 (AC-001, DEC-017; needs the release image): the user creates a computer With AutoByteus that stays; a sign-in
+ *   in its browser followed at once by the user's Stop, and another by `stop_computer`, are kept.
  *
  * Gate: RUN_COMPUTER_ENGINE_LIVE_E2E=1 on an Apple silicon Mac with a built server, COMPUTER_ENGINE_LIVE_E2E_PACKAGE (the
  * extensions repository's `computer-engine` folder), COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS (a folder with the pinned files
@@ -96,6 +104,7 @@ const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS?.trim() ?? "";
 const NODE_IMAGES = process.env.COMPUTER_ENGINE_LIVE_E2E_NODE_IMAGES?.trim() ?? "";
 const NODE_IMAGE_1 = process.env.COMPUTER_ENGINE_LIVE_E2E_NODE_IMAGE_1?.trim() ?? "";
 const NODE_IMAGE_2 = process.env.COMPUTER_ENGINE_LIVE_E2E_NODE_IMAGE_2?.trim() ?? "";
+const RELEASE_IMAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_RELEASE_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const LINUX = ENGINE_TEST_PLATFORM?.id === "linux-x64";
 const READY = GATE && ENGINE_TEST_PLATFORM !== null && path.isAbsolute(PACKAGE)
@@ -110,16 +119,21 @@ const IN = "/home/autobyteus/shared";
 const DESKTOP_USER = "vncuser";
 const evidence = evidenceWriter(EVIDENCE_DIR);
 
-/** A test site: /login sets a lasting cookie, /check records in `checks` whether the browser sent it. */
+/**
+ * A test site: /login sets a lasting cookie, /check records in `checks` whether the browser sent it. `/login/<name>` and
+ * `/check/<name>` are a sign-in of their own, so a check cannot pass on an earlier one that was already saved.
+ */
 const loginSite = async (checks: boolean[]): Promise<{ server: http.Server; port: number }> => {
   const loginToken = randomUUID();
   const server = http.createServer((request, response) => {
-    if (request.url?.startsWith("/login")) {
-      response.writeHead(200, { "set-cookie": `skl=${loginToken}; Max-Age=86400; Path=/`, "content-type": "text/html" });
+    const [, page, name] = (request.url ?? "").split("?")[0]!.split("/");
+    const cookie = `skl${name ? `-${name}` : ""}=${loginToken}`;
+    if (page === "login") {
+      response.writeHead(200, { "set-cookie": `${cookie}; Max-Age=86400; Path=/`, "content-type": "text/html" });
       response.end("<html><body>signed in</body></html>");
       return;
     }
-    if (request.url?.startsWith("/check")) checks.push(String(request.headers.cookie ?? "").includes(`skl=${loginToken}`));
+    if (page === "check") checks.push(String(request.headers.cookie ?? "").includes(cookie));
     response.writeHead(200, { "content-type": "text/html" });
     response.end("<html><body>ok</body></html>");
   });
@@ -947,7 +961,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
 
 const AGENT_KEPT_READY = GATE && ENGINE_TEST_PLATFORM !== null && path.isAbsolute(PACKAGE) && fs.existsSync(path.join(PACKAGE, "extension.json"));
 
-describe.skipIf(!AGENT_KEPT_READY)("a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04)", () => {
+describe.skipIf(!AGENT_KEPT_READY)("a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-07)", () => {
   const NAME = "Marketing computer";
   const catalog = new TestExtensionCatalog();
   let node: EngineTestNode;
@@ -975,11 +989,11 @@ describe.skipIf(!AGENT_KEPT_READY)("a computer an agent creates with a name stay
   const listedFor = async (runId: string): Promise<Json | null> => (ok(await callAs(runId, "list_computers", {})).computers as Json[])
     .find((entry) => entry.computerId === marketing) ?? null;
   /** Opens a page in the computer's browser the way an agent does: a command in the computer. */
-  const openAs = async (runId: string, page: string) => ok(await runAs(runId, { computerName: NAME },
+  const openAs = async (runId: string, page: string, computerName = NAME) => ok(await runAs(runId, { computerName },
     `curl -s -m 10 -o /dev/null -X PUT "http://127.0.0.1:9222/json/new?http://host.docker.internal:${sitePort}/${page}"`));
-  const signedIn = async (runId: string): Promise<boolean> => {
+  const signedIn = async (runId: string, signIn?: string, computerName = NAME): Promise<boolean> => {
     const before = checks.length;
-    await openAs(runId, "check");
+    await openAs(runId, signIn ? `check/${signIn}` : "check", computerName);
     await until(() => checks.length > before, "the computer's browser asks the test site", 60_000, 500);
     return checks.at(-1)!;
   };
@@ -991,7 +1005,8 @@ describe.skipIf(!AGENT_KEPT_READY)("a computer an agent creates with a name stay
   beforeAll(async () => {
     await catalog.start();
     node = new EngineTestNode("mkc", catalog,
-      process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS?.trim() ? { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS } : {},
+      { ...(DOWNLOADS ? { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS } : {}),
+        ...(RELEASE_IMAGE ? { AUTOBYTEUS_COMPUTER_NODE_IMAGE: RELEASE_IMAGE } : {}) },
       { evidenceDir: EVIDENCE_DIR, toolNames: TOOLS });
     await node.start();
     ({ server: site, port: sitePort } = await loginSite(checks));
@@ -1043,12 +1058,12 @@ describe.skipIf(!AGENT_KEPT_READY)("a computer an agent creates with a name stay
     const signedInBefore = await signedIn(runA);
     const signedAt = Date.now();
     const stopped = ok(await callAs(runA, "stop_computer", { computerName: NAME }));
-    const signInToStopMs = Date.now() - signedAt;
+    const stopMs = Date.now() - signedAt;
     const userSees = await item();
     const agentSees = await listedFor(runA);
     evidence("MKC-01", { installProgress: seen.slice(-5), createMs, created: { name: created.name, node: created.node, sharedFolders: created.sharedFolders },
       onReturn: { state: onReturn?.state, owner: onReturn?.owner, folders: onReturn?.folders }, forAgent, commandHome: String(written.stdout).trim(),
-      signedInBefore, signInToStopMs, stopped, userSees: userSees?.state, agentSees: agentSees?.state });
+      signedInBefore, stopMs, stopped, userSees: userSees?.state, agentSees: agentSees?.state });
     expect(created.name).toBe(NAME);
     expect(created.node ?? null, "a plain computer: the agent's result carries no node").toBeNull();
     expect(created.sharedFolders).toHaveLength(1);
@@ -1153,5 +1168,131 @@ describe.skipIf(!AGENT_KEPT_READY)("a computer an agent creates with a name stay
     expect(signedInAfterRebuild, "the rebuild leaves the sign-in as it was").toBe(stillSignedIn);
     expect(lastStop.state).toBe("stopped");
     expect(node.hostDockerCalls()).toEqual([]);
+  }, VM_CASE);
+
+  it("MKC-05 (AC-001, DEC-017): a sign-in followed at once by the user's Stop, or by his Restart, is kept", async () => {
+    const runD = await node.newRun();
+    const inComputer = async (script: string) => String(ok(await runAs(runD, { computerName: NAME }, script)).stdout);
+    /** The pages open in the computer's browser, the test site's port left out. */
+    const openPages = async (): Promise<string[]> => (JSON.parse(await inComputer("curl -s -m 10 http://127.0.0.1:9222/json/list")) as Json[])
+      .filter((target) => target.type === "page").map((target) => String(target.url).replace(`:${sitePort}`, ":<site>"));
+    const ready = () => until(async () => (await item())?.state === "ready", "the computer is ready", 300_000, 500);
+    const signIn = async (name: string): Promise<number> => {
+      await openAs(runD, `login/${name}`);
+      expect(await signedIn(runD, name), `signed in as ${name}`).toBe(true);
+      return Date.now();
+    };
+    await inComputer("true");
+
+    const signedForStop = await signIn("stop");
+    const pagesBeforeStop = await openPages();
+    const stopStarted = Date.now();
+    const userStop = await rest("POST", `/computers/${marketing}/stop`);
+    const stopMs = Date.now() - stopStarted;
+    const afterStop = (await item())?.state;
+    const started = await rest("POST", `/computers/${marketing}/start`);
+    await ready();
+    const pagesAfterStart = await openPages();
+    const keptAfterStop = await signedIn(runD, "stop");
+
+    const signedForRestart = await signIn("restart");
+    const restartStarted = Date.now();
+    const restarted = await rest("POST", `/computers/${marketing}/restart`);
+    await ready();
+    const restartMs = Date.now() - restartStarted;
+    const keptAfterRestart = await signedIn(runD, "restart");
+
+    evidence("MKC-05", {
+      userStop: { status: userStop.status, signInToStopMs: stopStarted - signedForStop, stopMs, state: afterStop, start: started.status, keptAfterStop },
+      restart: { status: restarted.status, signInToRestartMs: restartStarted - signedForRestart, restartMs, keptAfterRestart },
+      // An observation only: nothing promises that open pages come back.
+      pages: { beforeStop: pagesBeforeStop, afterStart: pagesAfterStart },
+      notClosedWarnings: node.outputMatching(/was not closed before its stop/).length,
+    });
+    expect(userStop.status).toBe(200);
+    expect(afterStop).toBe("stopped");
+    expect(keptAfterStop, "signed in after the user's Stop right after the sign-in").toBe(true);
+    expect(restarted.status).toBe(200);
+    expect(keptAfterRestart, "signed in after Restart right after the sign-in").toBe(true);
+  }, VM_CASE);
+
+  it("MKC-06 (DEC-017): a browser that does not answer does not keep the computer from stopping", async () => {
+    const runE = await node.newRun();
+    ok(await runAs(runE, { computerName: NAME }, "true"));
+    const container = `autobyteus-${marketing}`;
+    /** The browser's own process, with the machine's process ID (its helpers carry `--type=`). */
+    const browsers = async () => (await engine().docker("top", container, "-eo", "pid,stat,args")).stdout.split("\n")
+      .map((line) => line.trim().split(/\s+/)).filter(([, , command, ...options]) => /\/chromium$/.test(command ?? "") && !options.some((option) => option.startsWith("--type=")));
+    const before = await browsers();
+    expect(before, "one browser process").toHaveLength(1);
+    // Frozen from the machine (test-owned): from inside the container the kernel refuses signals to Chromium.
+    const froze = await engine().limactl("shell", "--workdir", "/", "c", "sudo", "kill", "-STOP", before[0]![0]!);
+    const frozenState = (await browsers())[0]?.[1];
+    const warned = node.outputMatching(/was not closed before its stop/).length;
+    const stopStarted = Date.now();
+    const stopped = ok(await callAs(runE, "stop_computer", { computerName: NAME }));
+    const stopMs = Date.now() - stopStarted;
+    const warnings = node.outputMatching(/was not closed before its stop/).slice(warned);
+    const next = ok(await runAs(runE, { computerName: NAME }, "curl -s -m 30 -o /dev/null http://127.0.0.1:9222/json/version && echo browser up"));
+    const last = ok(await callAs(runE, "stop_computer", { computerName: NAME }));
+    evidence("MKC-06", { froze: froze.code, frozenState, stopMs, state: stopped.state, warnings: warnings.map((line) => line.slice(line.indexOf("The browser"))),
+      next: next.stdout, lastStop: last.state });
+    expect(froze.code, froze.stderr).toBe(0);
+    expect(frozenState, "the browser is stopped by the signal").toMatch(/^T/);
+    expect(stopped.state).toBe("stopped");
+    expect(stopMs, "the stop waited for the browser's 10 s limit").toBeGreaterThanOrEqual(10_000);
+    expect(stopMs).toBeLessThan(45_000);
+    expect(warnings).toHaveLength(1);
+    expect(next.stdout).toBe("browser up\n");
+    expect(last.state).toBe("stopped");
+  }, VM_CASE);
+
+  it.skipIf(!RELEASE_IMAGE)("MKC-07 (AC-001, DEC-017): a computer With AutoByteus that stays keeps a sign-in through both stops", async () => {
+    const LAB = "Lab computer";
+    const createStarted = Date.now();
+    const created = await rest("POST", "/computers", { name: LAB, kind: "autobyteus", folders: [] });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const lab = String(created.body.computerId);
+    const labItem = async (): Promise<Json | null> => ((await rest("GET", "/computers")).body.computers as Json[])
+      .find((entry) => entry.computerId === lab) ?? null;
+    const ready = () => until(async () => (await labItem())?.state === "ready", "Lab computer is ready", 1_200_000, 2_000);
+    await ready();
+    const createMs = Date.now() - createStarted;
+    const runF = await node.newRun();
+    const signIn = async (name: string): Promise<number> => {
+      await openAs(runF, `login/${name}`, LAB);
+      expect(await signedIn(runF, name, LAB), `signed in as ${name}`).toBe(true);
+      return Date.now();
+    };
+    const warned = node.outputMatching(/was not closed before its stop/).length;
+
+    const signedForUser = await signIn("lab-user");
+    const userStopStarted = Date.now();
+    const userStop = await rest("POST", `/computers/${lab}/stop`);
+    const userStopMs = Date.now() - userStopStarted;
+    const afterUserStop = (await labItem())?.state;
+    const started = await rest("POST", `/computers/${lab}/start`);
+    await ready();
+    const keptAfterUserStop = await signedIn(runF, "lab-user", LAB);
+
+    const signedForAgent = await signIn("lab-agent");
+    const agentStopStarted = Date.now();
+    const agentStop = ok(await callAs(runF, "stop_computer", { computerName: LAB }));
+    const agentStopMs = Date.now() - agentStopStarted;
+    const keptAfterAgentStop = await signedIn(runF, "lab-agent", LAB); // the command starts it again
+    const last = ok(await callAs(runF, "stop_computer", { computerName: LAB }));
+
+    const notClosed = node.outputMatching(/was not closed before its stop/).slice(warned);
+    evidence("MKC-07", { image: RELEASE_IMAGE, createMs,
+      userStop: { status: userStop.status, signInToStopMs: userStopStarted - signedForUser, stopMs: userStopMs, state: afterUserStop, start: started.status, kept: keptAfterUserStop },
+      agentStop: { signInToStopMs: agentStopStarted - signedForAgent, stopMs: agentStopMs, state: agentStop.state, kept: keptAfterAgentStop },
+      notClosedWarnings: notClosed.length, lastStop: last.state });
+    expect(userStop.status).toBe(200);
+    expect(afterUserStop).toBe("stopped");
+    expect(keptAfterUserStop, "signed in after the user's Stop right after the sign-in").toBe(true);
+    expect(agentStop.state).toBe("stopped");
+    expect(keptAfterAgentStop, "signed in after the agent's stop right after the sign-in").toBe(true);
+    expect(notClosed, "the browser of this image is closed, not abandoned").toEqual([]);
+    expect(last.state).toBe("stopped");
   }, VM_CASE);
 });

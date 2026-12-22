@@ -2,7 +2,7 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-011)
+- Requirements Doc: `requirements-doc.md` (SR-013; round 1 read SR-011)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
 - Design Spec: `design-spec.md` (DS-005 not built; not in scope)
@@ -14,11 +14,40 @@
 - Code Review Report: `code-review-report.md`
 - Code Review Revision Record: `code-review-revision-record.md` (CRR-001)
 - API/E2E Revision Record: created after the first result
-- Current API/E2E Revision ID: N/A
-- Current Investigation Round: 1
-- Trigger: code review pass CRR-001 on IR-001; branch `codex/autobyteus-910-agent-kept-computers` at `f5d73616c7`, last source or test commit `e57f6d014c`, base `2adb47d78c`
+- Current API/E2E Revision ID: API-REV-002
+- Current Investigation Round: 2 (its plan is the Round 2 section below; the sections after it are round 1's and still hold except where Round 2 says otherwise)
+- Round 2 trigger: code review pass CRR-003 on IR-002 (HEAD `bf2d6a0410`, only source commit since round 1: `e5dec70f34`)
+- Round 1 trigger: code review pass CRR-001 on IR-001; branch `codex/autobyteus-910-agent-kept-computers` at `f5d73616c7`, last source or test commit `e57f6d014c`, base `2adb47d78c`
 - Prior Investigation Reviewed: none
 - Latest Authoritative Investigation: this file
+
+## Round 2 (IR-002, CRR-003, SR-013)
+
+- Basis: requirements and design SR-013 (DS-006, DEC-017); design review ARCH-REV-006 and ARCH-REV-003; CRR-002 (failure origin), CRR-003.
+- Changed source since round 1: `computer-browser-close.ts` (new), `computer-kept.ts` `stop` (closes the browser of a `ready` computer before `docker stop`, 10 s limit, stops anyway), an exported constant, two comments, a comment in `managedComputersStore.ts`, `docs/modules/computers.md`. Restart is Stop then Start; the idle stop calls the same `stop`.
+- Not in scope: a login made just before AutoByteus quits, Restart now, or the engine's Off or Update (FU-910-11, DEC-017).
+- No base merge. No web behavior change (the web edit is a comment), so round 1's browser probes and desktop journey still hold.
+
+### Cases
+
+| Case ID | Use Case And Criteria | Boundary / Surface | Kind | Steps | Status |
+| --- | --- | --- | --- | --- | --- |
+| API-01 to API-04 | AC-001, AC-002, AC-003 | real engine | Durable (MKC-01 to MKC-04) | as round 1; MKC-01 also records how long the stop took | Rerun: API-02 and API-04 failed on the lost sign-in |
+| API-14 (new) | UC-006, UC-011; AC-001, DEC-017 | real engine, user's routes | Durable (MKC-05) | a new sign-in with its own cookie, then at once the user's Stop; the same, then at once the user's Restart; open pages before and after recorded | New: DS-006's other paths |
+| API-15 (new) | DS-006 "browser does not answer"; DEC-017 | real engine | Durable (MKC-06) | the computer's Chromium is frozen (`SIGSTOP` from the test VM); `stop_computer` still stops it, after the 10 s limit, with the warning; it starts again with a working browser | New: only fakes prove the fallback |
+| API-05 | group pick | server E2E of the `computers` group | Existing Test | the group's server E2E files, `env -i`, no live gates | Rerun: the changed code is this group's |
+| API-12 | gates | repository | Existing Test | server typecheck, `check:test-catalog`, `git diff --check` | Rerun: new test code |
+| API-06 to API-11 | UC-007, UC-009, AC-008 | real Docker, browser, desktop | Reused | round 1 results | temporary computers never reach `KeptComputers.stop`; web unchanged |
+| API-16 (added during execution) | UC-006, UC-011; AC-001, DEC-017 | real engine, computer With AutoByteus from the published server image | Durable (MKC-07, gated by `COMPUTER_ENGINE_LIVE_E2E_RELEASE_IMAGE`) | user creates it; sign-in, at once the user's Stop; sign-in, at once `stop_computer` | New: the closing script had run on this image only by itself (DES-01), never through the node |
+| R-01 | AC-001 to AC-013 | unit, integration, web, gates | Reused | IMP-01 to IMP-22 | IMP-19 to IMP-22 reran what `e5dec70f34` reaches |
+| API-13 | diagnostic | real engine | Not rerun | round 1 | its question is answered; API-02, API-04, API-14 prove the fix |
+
+### Coverage decisions
+
+- `computer-engine-shared-kept-live.e2e.test.ts`: the login test site gets one cookie per named sign-in (a later check could otherwise pass on an older, already saved cookie); MKC-05 and MKC-06 added.
+- SKL-06 keeps its 35 s wait. Removing it is the reviewer's suggested adaptation, but the SKL suite cannot run here (it needs older pinned downloads and two node images built with Docker), and MKC-05 runs the same user's Stop on the same `KeptComputers.stop`.
+- Changed during execution: a computer With AutoByteus was first listed as not run (needs node images built with Docker). The published server image makes it runnable, so API-16 was added. MKC-05 was also run once with the closing switched off in the scratch build, to see it fail.
+- Residual after this round, accepted as not run: the idle stop (30 minutes; same `stop`; a login is long written by then).
 
 ## Current Requirement And Design Basis
 
