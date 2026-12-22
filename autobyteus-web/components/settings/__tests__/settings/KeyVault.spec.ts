@@ -286,6 +286,53 @@ describe('Settings → Key Vault', () => {
     expect(has('vault-add')).toBe(true)
   })
 
+  it('keeps the other open row when a first Gemini or search key is saved and the node’s choice is read again', async () => {
+    await open(page([]))
+    for (const [provider, id, choiceThen] of [
+      ['GEMINI', 'provider.google.ai-studio.api-key', { getGeminiSetupConfig: { activeMode: 'AI_STUDIO', vertexProject: null } }],
+      ['WEB_SEARCH', 'search.serper.api-key', { activeSearchProvider: 'serper' }],
+    ] as const) {
+      await click(`vault-provider-${provider}`)
+      await type(0, 'default-typed')
+      await click('vault-add')
+      await type(1, 'work-typed', 'Work')
+      const defaultRow = rows()[0]!.element
+      let readAgain!: (reply: object) => void
+      io.query.mockImplementationOnce(() => new Promise((resolve) => { readAgain = resolve }))
+      answer({ id, keys: [summary('a', 'Work')], inUse: 'a' })
+      await inRow(1, 'vault-save')
+      // The choice is still being read: the saved key is there, and the other row is untouched
+      expect(has('vault-key-Work'), provider).toBe(true)
+      expect(typed()[0], provider).toEqual(['Default', 'default-typed'])
+      readAgain({ data: choiceThen })
+      await flushPromises()
+      expect(typed(), provider).toEqual([['Default', 'default-typed']])
+      expect(rows()[0]!.element, provider).toBe(defaultRow)
+    }
+  })
+
+  it('shows a refusal under its own row only, also for a name another row has just saved', async () => {
+    await open(page([]))
+    await click('vault-provider-OPENAI')
+    await type(0, 'first-typed', 'Same')
+    await click('vault-add')
+    await type(1, '', 'Same')
+    await inRow(1, 'vault-save')
+    expect(panel.findAll(by('vault-form-error'))).toHaveLength(1)
+    expect(rows()[1]!.find(by('vault-form-error')).exists()).toBe(true)
+    await type(1, 'second-typed')
+    answer({ code: 'VAULT_LABEL_TAKEN' }, false)
+    await inRow(1, 'vault-save')
+    expect(rows()[0]!.find(by('vault-form-error')).exists()).toBe(false)
+    expect(rows()[1]!.get(by('vault-form-error')).text()).toContain('already exists')
+    answer(ring([summary('a', 'Same')]))
+    await inRow(1, 'vault-save')
+    await inRow(0, 'vault-save')
+    expect(rows()[0]!.get(by('vault-form-error')).text()).toContain('already exists')
+    expect(typed()).toEqual([['Same', 'first-typed']])
+    expect(io.fetch).toHaveBeenCalledTimes(3)
+  })
+
   it('cancels only the row asked for, and keeps one row while a provider has no key', async () => {
     await open(page([]))
     await click('vault-provider-OPENAI')
