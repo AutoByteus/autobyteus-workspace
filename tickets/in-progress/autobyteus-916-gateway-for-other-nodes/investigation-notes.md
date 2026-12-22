@@ -5,15 +5,17 @@
 - Package identifier: autobyteus-916-gateway-for-other-nodes
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes`, `codex/autobyteus-916-gateway-for-other-nodes`
 - Base: origin/personal @ 08e2a74b86; finalization target: origin/personal
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-003
 - Authorities read (2026-12-22): `requirements-engineering.md`, `ticket-scope.md`, `/DESIGN.md`, `node_access_model.md` (sections 1 to 3 and part of 4), `mcp_gateway.md`
-- Investigation status: requirements investigation done; architecture not started
+- Investigation status: done for requirements and architecture
 
 ## Initial Request
 
 Ryan, 2026-12-22: "Can I make this mcp gateway be accessible from it? Currently the URL is localhost as you can see. We have multiple nodes and I want the other nodes to be able to use this mcp as well. How can we make it work?"
 
 Clarification, Ryan, 2026-12-22: the other node is his Linux node in the local network (192.168.…), not a Docker node. The page should have something like "enable share" that then gives the local-network address, as the Key Vault server does. (He dictated; "NINUX"/"DOCTRON" read as Linux/Docker.)
+
+Third message, Ryan, 2026-12-22, with a screenshot of the page: "I mean the UI should show both local address and the LAN address. I mean if it's already available, why not show it there? Because without showing it, the user doesn't know that they can use it."
 
 ## Code Facts (read)
 
@@ -31,6 +33,16 @@ Clarification, Ryan, 2026-12-22: the other node is his Linux node in the local n
 | `tickets/done/autobyteus-779-vault-server/requirements-doc.md` | Ryan's decisions for Key Vault: DEC-024 switch "Enable sharing", DEC-027 local network, DEC-028 https also locally, DEC-029 all addresses at once, the switch is the permission |
 
 Ryan's Mac, read only, 2026-12-22: local address 192.168.2.158; its current network is the one in `allowed-local-networks.json`. So by the code his Linux node is admitted now over plain http with the token. Not tested from that machine.
+
+### Architecture facts (read)
+
+| Path | Fact |
+| --- | --- |
+| `autobyteus-server-ts/src/remote-access/services/node-network-service.ts` `getNodeNetwork` | `GET /rest/remote-access/network` gives `tailscale.address`, `localNetwork.addresses` and `localNetwork.allowed`. In a container: no addresses. WSL NAT: `localNetwork` null. No local network: null |
+| `autobyteus-server-ts/src/node-access/services/network-admission.ts` `matches` | Accepts Tailscale clients on this computer's Tailscale address always, the local network only while allowed. `NodeNetwork.vpnAddresses` does not say whether a VPN is accepted |
+| `autobyteus-web/types/remoteAccess.ts` `NodeNetwork` | The web's type of that report; read by `phoneAccessStore` and `privateNetworkNodesStore`, each with its own call |
+| `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts` | `portOfBaseUrl` gives the port of a node address. `composeConnectionWays` gives candidates that Phone Setup then probes, among them an unconfirmed Tailscale https name |
+| `autobyteus-web/components/settings/nodes/LocalNetworkVisibility.vue` | Link to where a local network is allowed: `/nodes?nodeTab=phoneSetup` |
 
 ## Probe Findings
 
