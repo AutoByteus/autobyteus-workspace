@@ -21,11 +21,15 @@ const container = (): NodeNetwork => computer({
 
 const offer = async (input: {
   network?: NodeNetwork; window?: string; listen?: McpGatewayAddressSources["listen"]; mac?: boolean;
+  /** Admission's answer per local-network address. Default: the report's Phone Setup answer. */
+  accepts?: McpGatewayAddressSources["acceptsNetworkOf"];
 } = {}) => {
   const ensure = vi.fn(() => FINGERPRINT);
+  const network = input.network ?? computer();
   const list = await mcpGatewayAddresses({
     certificate: { ensure },
-    network: async () => input.network ?? computer(),
+    network: async () => network,
+    acceptsNetworkOf: input.accepts ?? (async () => network.localNetwork?.allowed ?? false),
     listen: input.listen === undefined ? { host: "0.0.0.0", port: 29695 } : input.listen,
     dockerArrivesAsThisComputer: input.mac ?? true,
   }, input.window ?? WINDOW);
@@ -63,6 +67,24 @@ describe("MCP gateway addresses for other nodes", () => {
     await expect(offer({ network })).resolves.toMatchObject({
       addresses: [docker, privateRow], localNetworkRefused: true,
     });
+  });
+
+  it("lists a local network accepted by AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS alone, and says nothing about it", async () => {
+    const network = computer({ localNetwork: { networkId: "lan", addresses: ["192.168.2.158"], allowed: false } });
+
+    await expect(offer({ network, accepts: async () => true })).resolves.toMatchObject({
+      addresses: [docker, localRow, privateRow], localNetworkRefused: false,
+    });
+  });
+
+  it("lists only the accepted one of two local networks, and no line beside it", async () => {
+    const network = computer({ localNetwork: { networkId: "lan", addresses: ["192.168.2.158", "10.0.0.5"], allowed: false } });
+    const accepts = vi.fn(async (address: string) => address === "10.0.0.5");
+
+    await expect(offer({ network, accepts, mac: false })).resolves.toMatchObject({
+      addresses: [{ reach: "local-network", url: gateway("10.0.0.5") }, privateRow], localNetworkRefused: false,
+    });
+    expect(accepts.mock.calls.map(([address]) => address)).toEqual(["192.168.2.158", "10.0.0.5"]);
   });
 
   it("offers no network address, and no line about one, for a server that listens on loopback only", async () => {

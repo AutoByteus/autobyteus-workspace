@@ -10,6 +10,7 @@
  * Command: env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-ts exec vitest run tests/integration/tools/mcp
  * Values: dummy only (`test-dummy-token`); the server logs only whether auth was ok, missing or wrong.
  */
+import net from 'node:net';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { HttpManagedMcpServer } from '../../../../src/tools/mcp/server/http-managed-mcp-server.js';
 import { ServerState } from '../../../../src/tools/mcp/server/base-managed-mcp-server.js';
@@ -70,6 +71,36 @@ for (const { impl, available, reason } of prepareMcpTestServers()) {
 }
 
 const OTHER_COMPUTER = "Another computer answered at this address. Copy the address again from the node's MCP Gateway page.";
+
+/** A computer that takes the TCP connection and stays silent until `answer`, which connects it to the TLS front. */
+const startSilentComputer = async (frontPort: number) => {
+  const held = new Set<net.Socket>();
+  const server = net.createServer((socket) => {
+    held.add(socket);
+    socket.on('close', () => held.delete(socket));
+    socket.on('error', () => socket.destroy());
+    socket.pause();
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  return {
+    origin: `https://127.0.0.1:${(server.address() as net.AddressInfo).port}`,
+    open: () => held.size,
+    answer: () => {
+      for (const socket of held) {
+        const upstream = net.connect(frontPort, '127.0.0.1');
+        upstream.on('error', () => socket.destroy());
+        socket.on('close', () => upstream.destroy());
+        upstream.on('close', () => socket.destroy());
+        socket.pipe(upstream);
+        upstream.pipe(socket);
+      }
+    },
+    close: () => new Promise<void>((resolve) => {
+      for (const socket of held) socket.destroy();
+      server.close(() => resolve());
+    }),
+  };
+};
 
 describe('HttpManagedMcpServer with an address that names a certificate', () => {
   let node: TestCertificate;
@@ -138,6 +169,30 @@ describe('HttpManagedMcpServer with an address that names a certificate', () => 
 
     await expect.poll(async () => (await failure(client!.callTool('echo', { text: 'after' })))?.message).toBe(OTHER_COMPUTER);
     expect(front!.received()).toBe(received);
+  });
+
+  // autobyteus-916 CR-002: stopping an agent or saving the entry must not wait for a computer that does not answer.
+  it('closes at once while the other computer does not answer, and sends nothing when it answers later', async () => {
+    await start(node);
+    const silent = await startSilentComputer(Number(new URL(front!.origin).port));
+    try {
+      client = clientFor(`${silent.origin}/mcp#cert-sha256=${node.fingerprint}`);
+      const connecting = failure(client.connect());
+      await expect.poll(() => silent.open()).toBe(1);
+
+      const started = Date.now();
+      await client.close();
+      await expect(connecting).resolves.toBeInstanceOf(Error);
+      expect(Date.now() - started).toBeLessThan(2_000);
+      expect(client.connectionState).toBe(ServerState.CLOSED);
+
+      silent.answer();
+      await expect.poll(() => silent.open()).toBe(0);
+      expect(front!.received()).toBe('');
+      expect(httpServer!.requests()).toEqual([]);
+    } finally {
+      await silent.close();
+    }
   });
 
   it('still refuses a self-signed https address that names no certificate', async () => {

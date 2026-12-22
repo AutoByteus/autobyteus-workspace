@@ -16,7 +16,10 @@ export class OtherNodeAnsweredError extends Error {
 
 export type PinnedFetch = Readonly<{
   fetch: (input: string | URL, init?: RequestInit) => Promise<Response>;
-  /** Ends the connections. Waits for requests in flight, so whatever holds a stream open is closed first. */
+  /**
+   * Ends the connections at once, a connect that is still pending included. The MCP transport is closed first and has
+   * ended its requests by then.
+   */
   close: () => Promise<void>;
 }>;
 
@@ -45,6 +48,7 @@ export const pinnedFetchFor = (url: string): PinnedFetch | null => {
         throw cause instanceof OtherNodeAnsweredError ? cause : error;
       }
     },
-    close: () => dispatcher.close(),
+    // `destroy`, not `close`: `close` waits for a pending connect, about 10 s when the other computer does not answer.
+    close: () => dispatcher.destroy(),
   };
 };

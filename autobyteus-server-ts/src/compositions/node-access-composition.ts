@@ -153,6 +153,7 @@ export const startNodeAccess = async (input: Readonly<{
     mcpGatewayAddresses: (windowAddress) => mcpGatewayAddresses({
       certificate: input.certificate,
       network: () => getNodeNetworkService().getNodeNetwork(),
+      acceptsNetworkOf: (localAddress) => admission.acceptsNetworkOf(localAddress),
       listen: input.listen ?? null,
       dockerArrivesAsThisComputer: process.platform === "darwin",
     }, windowAddress),

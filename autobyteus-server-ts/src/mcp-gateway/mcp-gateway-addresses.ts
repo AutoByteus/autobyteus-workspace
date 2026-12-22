@@ -20,6 +20,8 @@ export type McpGatewayAddressList = Readonly<{
 export type McpGatewayAddressSources = Readonly<{
   certificate: Pick<NodeCertificate, "ensure">;
   network: () => Promise<NodeNetwork>;
+  /** Whether the node accepts computers of the local network an address of this computer is on (network admission). */
+  acceptsNetworkOf: (localAddress: string) => Promise<boolean>;
   /** Where the node's server listens. Without it, a node outside a container offers no address. */
   listen: ListenAddress | null;
   /** Whether a container on this computer reaches the gateway as this computer does (Docker Desktop on macOS). */
@@ -36,12 +38,12 @@ const baseAddress = (network: NodeNetwork, listen: ListenAddress | null, windowA
   return listen ? `http://${window.hostname}:${listen.port}` : null;
 };
 
-/** The network report with only what this gateway answers: an accepted, listened-on network, and no VPN address. */
-const answeredNetwork = (network: NodeNetwork, listened: (address: string) => boolean): NodeNetwork => ({
+/** The network report with only what this gateway answers: the accepted local addresses, and no VPN address. */
+const answeredNetwork = (
+  network: NodeNetwork, accepted: string[], listened: (address: string) => boolean,
+): NodeNetwork => ({
   ...network,
-  localNetwork: network.localNetwork?.allowed
-    ? { ...network.localNetwork, addresses: network.localNetwork.addresses.filter(listened) }
-    : null,
+  localNetwork: network.localNetwork && { ...network.localNetwork, addresses: accepted },
   tailscale: network.tailscale && listened(network.tailscale.address) ? network.tailscale : null,
   vpnAddresses: [],
 });
@@ -53,8 +55,13 @@ export const mcpGatewayAddresses = async (
   const network = await sources.network();
   const { listen } = sources;
   const listened = (address: string) => listen !== null && listensOn(listen.host, address);
+  // A container's report names no local address. Admission, not `localNetwork.allowed`, says which are accepted: a
+  // network is accepted in Phone Setup or by configuration. Asked together, the answers share one read of its facts.
+  const local = network.localNetwork?.addresses.filter(listened) ?? [];
+  const answers = await Promise.all(local.map((address) => sources.acceptsNetworkOf(address)));
+  const accepted = local.filter((_, index) => answers[index]);
   const base = baseAddress(network, listen, windowAddress);
-  const offered = base === null ? [] : nodeHttpsAddresses(answeredNetwork(network, listened), base).addresses
+  const offered = base === null ? [] : nodeHttpsAddresses(answeredNetwork(network, accepted, listened), base).addresses
     .filter((item): item is { reach: McpGatewayReach; address: string } =>
       item.reach === "local-network" || item.reach === "private-network" ||
       (item.reach === "docker-same-computer" && sources.dockerArrivesAsThisComputer));
@@ -64,7 +71,6 @@ export const mcpGatewayAddresses = async (
     addresses: offered.map(({ reach, address }) =>
       ({ reach, url: withCertificateFingerprint(`${address}/mcp/gateway`, fingerprint) })),
     // A container reports no addresses of its own, so it never offers the line.
-    localNetworkRefused: !network.runsInContainer && network.localNetwork?.allowed === false &&
-      network.localNetwork.addresses.some(listened),
+    localNetworkRefused: !network.runsInContainer && local.length > 0 && accepted.length === 0,
   };
 };
