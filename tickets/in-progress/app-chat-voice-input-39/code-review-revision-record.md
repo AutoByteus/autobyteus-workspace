@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Fail | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-002 | Fail | Pass | CR-001, CR-002, CR-003 (all resolved) |
+| CRR-003 | `api-e2e-test-review-report.md` | Successful API/E2E test-code review, API-REV-001 | Pass (CRR-002, source) | Pass | none |
 
 ## Revision Entries
 
@@ -54,3 +55,24 @@ None.
 - Material score or classification changes: categories 4, 8 and 11 to 10, each from its resolved finding
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real phone, packaged desktop or real transcription; nothing run on the merged tree
+
+### CRR-003 — Test-code review after API/E2E
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the one changed durable test file, `application-voice-input-probe.mjs` (VI-06 extended, VI-15 added)
+- Triggering role, report path, and IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`, API-REV-001 at `cbff7dac68`
+- Relevant revision IDs: SR-002; ARCH-REV-002; IR-002; API-REV-001; delivery `N/A`
+- Prior authoritative result: `Pass` (CRR-002, source review; it stands)
+- Current authoritative result: `Pass`
+- What changed and why: first test-code review; both cases prove approved discard rules through real clicks, and VI-15 fails when the release is removed
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: no real phone, packaged macOS or Windows, or physical microphone; nothing run on the merged tree
