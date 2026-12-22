@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved`. Current solution revision: `SR-001`. Date: 2026-12-22. Owner: Solution Designer.
+- Status: `Approved`. Current solution revision: `SR-002`. Date: 2026-12-22. Owner: Solution Designer.
 - Task autobyteus-912, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`. Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder.
 - Approved by: the Solution Designer within the founder's direction, who is informed in the conversation. His words (2026-12-22): "I think the button should always be there right because when you click it you just add an additional row you just didn't [fill] it." No decision needs him.
 - Supplements: `founder-minimax-no-button.png` (his screenshot).
@@ -30,6 +30,7 @@ Gemini's modes, the web-search services, LM Studio and the test keys use the sam
 ## Scope Guardrail (Mandatory)
 
 - **In scope:** UC-001 to UC-005.
+- **Baseline fix, its own commit (SR-002):** the web catalogs get the English and Chinese description of `AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES`, so the catalog test that is red on `personal` passes. Any other failing test this ticket meets and can fix is fixed the same way (`TESTING.md` rule 9); a product fault too big for this ticket goes to the project task manager.
 - **Out of scope:** saving several rows with one click; the Others and Sharing tabs; how keys are stored or used.
 - **Preserved:** UC-006; the button's look, text and place (header; below the keys when the page has the bar); leaving the provider, or connecting, drops unsaved rows.
 - **Prerequisites:** none.

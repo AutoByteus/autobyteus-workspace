@@ -3,5 +3,6 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements and design | Task autobyteus-912, the founder's words of 2026-12-22 | N/A | N/A | Approved / Ready | UC-001 to UC-006 | Baseline. Small, Low: `/implementation_engineer` |
+| SR-002 | Scope and design | The project task manager, 2026-12-22, with the founder's words "if the agent can fix the test just fix it right" | FU-912-01 | Approved / Ready | Approved / Ready | Scope Guardrail, Change Scope; no UC, REQ or AC | The red catalog test is fixed in this ticket as a baseline fix. Still Small, Low; the route stays |
 
 - Approval: Solution Designer within the direction, the founder informed. Replaces two sentences of rule 2 in the design of autobyteus-779.
