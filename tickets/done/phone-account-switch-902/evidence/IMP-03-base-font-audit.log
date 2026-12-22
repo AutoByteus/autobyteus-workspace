@@ -1,0 +1,20 @@
+Check ID: IMP-03 (base run for FU-902-04)
+Command: a copy of autobyteus-web at the base (git archive e19bc82c07 autobyteus-web), with the worktree's node_modules, an empty
+         tsconfig.json and a plain node-environment config: node node_modules/vitest/vitest.mjs run --config audit.config.mjs
+         (include: tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts)
+Commit: e19bc82c07 (origin/personal, the ticket's base)
+Environment: macOS 26.5.2 arm64, Node 22.23.1, Vitest 3.2.7
+Date: 2026-12-22
+
+   × app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit 5ms
+   × app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing 11ms
+ FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit
+AssertionError: expected [ …(133) ] to include 'components/settings/providerApiKey/Pr…'
+ FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing
+AssertionError: expected [ …(4) ] to deeply equal []
++   "pages/settings.vue -> Tailwind arbitrary text-[Npx] @ line 16: <ol class=\"flex min-w-0 items-center text-[15px]\">",
++   "pages/settings.vue -> Tailwind arbitrary text-[Npx] @ line 42: <p v-if=\"entry.id === 'server-settings'\" class=\"px-3 pb-1 pt-3 text-[15px] text-gray-500\">{{ $t(entry.labelKey) }}</p>",
++   "pages/settings.vue -> Tailwind arbitrary text-[Npx] @ line 45: class=\"flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[15px] active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500\"",
++   "pages/settings.vue -> Tailwind arbitrary text-[Npx] @ line 52: <button type=\"button\" class=\"flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-gray-600 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500\" data-testid=\"settings-sheet-workspace\" @click=\"goBackToWorkspace\"><Icon icon=\"heroicons:arrow-left-20-solid\" class=\"h
+ Test Files  1 failed (1)
+      Tests  2 failed (2)

@@ -1,6 +1,6 @@
 import { RuntimeAccountError } from "../../../runtime-management/runtime-accounts/runtime-account-types.js";
 import { GraphQLError } from "graphql";
-import { Arg, Field, Int, Mutation, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
+import { Arg, Field, FieldResolver, Int, Mutation, ObjectType, Query, Resolver, Root, registerEnumType } from "type-graphql";
 import {
   AgentRuntimeError, getAgentRuntimeStatusService,
 } from "../../../runtime-management/agent-runtimes/agent-runtime-status-service.js";
@@ -143,14 +143,14 @@ export class AgentRuntime {
   @Field(() => AgentRuntimeSkippedVersion, { nullable: true }) skippedVersion!: AgentRuntimeSkippedVersion | null;
   @Field(() => [AgentRuntimeAccountEntry]) accounts!: AgentRuntimeAccountEntry[];
   @Field(() => String) accountsMode!: string;
-  /** Only DeepSeek Harness on an unrelayed node uses a key from this node. */
-  @Field(() => AgentRuntimeKey, { nullable: true }) key!: AgentRuntimeKey | null;
   @Field(() => AgentRuntimeSignInRouteKind) signInRoute!: AgentRuntimeSignInRouteKind;
   @Field(() => String) installInstructionsUrl!: string;
   @Field(() => Int) runningAgentCount!: number;
   @Field(() => AgentRuntimeOperationInfo, { nullable: true }) operation!: AgentRuntimeOperationInfo | null;
   @Field(() => Boolean) checkInProgress!: boolean;
   @Field(() => Date, { nullable: true }) checkedAt!: Date | null;
+  /** A Switch or Remove of one of its accounts is running. */
+  @Field(() => Boolean) accountChangeInProgress!: boolean;
 }
 
 const UPDATE_STATES: Readonly<Record<AgentRuntimeUpdateState, AgentRuntimeUpdateStateKind>> = {
@@ -202,7 +202,7 @@ const toKey = ({ label, problem }: RuntimeKey): AgentRuntimeKey => ({
   },
 });
 
-const toAgentRuntime = (status: AgentRuntimeStatus, key: RuntimeKey | null): AgentRuntime => ({
+const toAgentRuntime = (status: AgentRuntimeStatus): AgentRuntime => ({
   runtimeKind: status.runtimeKind,
   installed: status.installed,
   installedVersion: status.installedVersion,
@@ -219,13 +219,13 @@ const toAgentRuntime = (status: AgentRuntimeStatus, key: RuntimeKey | null): Age
   skippedVersion: status.skippedVersion,
   accounts: status.accounts.map(entry => ({ ...entry, state: ACCOUNT_STATES[entry.state] })),
   accountsMode: status.accountsMode,
-  key: key && toKey(key),
   signInRoute: SIGN_IN_ROUTE_KINDS[status.signInRoute],
   installInstructionsUrl: status.installInstructionsUrl,
   runningAgentCount: status.runningAgentCount,
   operation: status.operation ? toOperation(status.operation) : null,
   checkInProgress: status.checkInProgress,
   checkedAt: status.checkedAt,
+  accountChangeInProgress: status.accountChangeInProgress,
 });
 
 const requireAgentRuntimeKind = (value: string): AgentRuntimeKind => {
@@ -246,13 +246,22 @@ const withRuntimeErrors = async <T>(action: () => T | Promise<T>): Promise<T> =>
   }
 };
 
-/** Settings → Agent Runtimes. The query reads the current state; the mutations start work. */
-@Resolver()
+/** Settings → Agent Runtimes and the phone's Accounts. The query reads the current state; the mutations start work. */
+@Resolver(() => AgentRuntime)
 export class AgentRuntimesResolver {
   @Query(() => [AgentRuntime])
-  agentRuntimes(): Promise<AgentRuntime[]> {
-    const service = getAgentRuntimeStatusService();
-    return Promise.all(service.list().map(async (status) => toAgentRuntime(status, await service.readKey(status.runtimeKind))));
+  agentRuntimes(): AgentRuntime[] {
+    return getAgentRuntimeStatusService().list().map(toAgentRuntime);
+  }
+
+  /**
+   * Only DeepSeek Harness on an unrelayed node uses a key from this node. Looked up only when a query selects it: a
+   * shared Key Vault can be away, and a reading of the accounts must not wait for it.
+   */
+  @FieldResolver(() => AgentRuntimeKey, { nullable: true })
+  async key(@Root() runtime: AgentRuntime): Promise<AgentRuntimeKey | null> {
+    const key = await getAgentRuntimeStatusService().readKey(runtime.runtimeKind as AgentRuntimeKind);
+    return key && toKey(key);
   }
 
   /** Whether this node's runtimes' own logins can open a browser on this node's desktop. Read-only. */

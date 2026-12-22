@@ -1,4 +1,4 @@
-import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperationKind } from '~/types/agentRuntimes'
+import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperationKind, RuntimeAccount } from '~/types/agentRuntimes'
 
 /**
  * What this window may do with the bound node's runtimes. `own`: the desktop's own node. `remoteDesktop`: a remote node
@@ -51,3 +51,25 @@ export const offersSwitch = (runtime: AgentRuntime) =>
 /** Version actions stay visible but do nothing while that runtime has running agents (DEC-003). */
 export const isBlockedByAgents = (runtime: AgentRuntime) =>
   runtime.runningAgentCount > 0 && (offersUpdate(runtime) || offersSwitch(runtime))
+
+/**
+ * What an account's line means, on the desktop page and on the phone. `used`: in use. `ended`: in use, but signed out.
+ * `unread`: in use, but it couldn't be checked. `other`: every other one. Each surface chooses its own colours.
+ */
+export type RuntimeAccountLook = 'used' | 'ended' | 'unread' | 'other'
+export const accountLook = (account: Pick<RuntimeAccount, 'active' | 'state' | 'email'>): RuntimeAccountLook =>
+  !account.active || (account.state === 'UNKNOWN' && !account.email) ? 'other'
+    : account.state === 'SIGNED_IN' ? 'used' : account.state === 'SIGNED_OUT' ? 'ended' : 'unread'
+
+type AccountIdentity = Pick<RuntimeAccount, 'email' | 'organization'>
+
+/** Two accounts with the same email are told apart by their organization; where the program reports none, the email stands alone. */
+export const sharedEmailOrganization = (accounts: readonly AccountIdentity[], who: AccountIdentity): string | null =>
+  who.email !== null && accounts.filter((one) => one.email?.toLowerCase() === who.email?.toLowerCase()).length > 1 ? who.organization : null
+
+/** An account in a sentence: its email, with its organization where two share the email; `unknown` where it has none. */
+export const accountName = (accounts: readonly AccountIdentity[], who: AccountIdentity, unknown: string): string => {
+  if (who.email === null) return unknown
+  const organization = sharedEmailOrganization(accounts, who)
+  return organization ? `${who.email} (${organization})` : who.email
+}

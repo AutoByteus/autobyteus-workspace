@@ -186,7 +186,7 @@
 //                  `mobile-turn-failure-cases.mjs` (its own node foxtrot, a scripted Codex and a scripted LM Studio model).
 //   MSP-60…66, MSP-74 autobyteus-458/506/525  The readable phone conversation at 412 and 360 px (body width − 24, 17 px / 1.5, one
 //                  avatar and speaker line per turn, composer 8 px above the bottom; another agent's message keeps its arrow
-//                  and type line, as on the desktop); the run list's ⋮ → Text size (three steps; the whole phone at
+//                  and type line, as on the desktop); the run list's menu → Text size (three steps; the whole phone at
 //                  16 × step/17 px, the conversation 17/19/21 px, kept over a reload) and every phone screen at Largest;
 //                  ⋮ → Settings on a stopped Team member (Runtime → Grok Build, its model, Save back, the node holds it,
 //                  the run continues on it), a refused Save (the run woken before Save: the node's words in the red card), a
@@ -261,6 +261,9 @@
 //                  re-read of beta closing its Task, stays away after a reopen alone, and returns when the assigner's message
 //                  continues it (SR-010): `mobile-closed-delegation-cases.mjs` (on alpha and beta, after 526's cases; about
 //                  2 minutes).
+//   MSP-902-1…15 autobyteus-902  Accounts on the phone against a node with stand-in runtime programs: the list, a switch, a
+//                  refusal, a lost answer, both failed-turn cards, tablet and Largest text, and every answer the phone got:
+//                  `mobile-accounts-902-cases.mjs` (its own node golf; about 5 minutes).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build` and `pnpm -C autobyteus-web build:mobile-web` (alpha serves
 // `autobyteus-web/dist/public` at /mobile); Chrome. Run: `pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=<fresh>`
@@ -331,6 +334,8 @@ import { runMobileApplications781Cases } from './mobile-applications-781-cases.m
 // MSP-789-1..2 (autobyteus-789): phone Configure, run by the 781 module on its stack (imported here for the case-ID check).
 import { MOBILE_APPLICATIONS_789_CASE_IDS } from './mobile-applications-789-cases.mjs';
 import { runMobileApplications816Cases } from './mobile-applications-816-cases.mjs';
+// MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
+import { runAccountsCases } from './mobile-accounts-902-cases.mjs';
 import { createStopWire } from '../fixtures/stop-generation-wire.mjs';
 import { storedWindowEntries } from '../helpers/history-entries.mjs';
 
@@ -2853,6 +2858,7 @@ const runCases = async () => {
   await runClosedDelegationCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, beta, stack, desktopRunsView });
   await runRunReachability738Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runMobileApplications816Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir });
+  await runAccountsCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, root });
   await runMobileApplications781Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
 
   await runCase('MSP-32', async () => {

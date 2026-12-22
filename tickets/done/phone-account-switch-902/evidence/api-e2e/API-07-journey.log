@@ -1,0 +1,15 @@
+# Case: API-07
+# Command: node journey.mjs <out> (API-07-journey.mjs.txt: web desktop page on nuxt dev and two production phone pages on one node)
+# Commit: 602a31858a
+# Environment: macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers
+# Date: 2026-12-22
+
+[journey] desktop card over its first 20 s {"seen":[{"ms":7,"text":"Codex App Server usage limit reached Switch the model, or continue later. Continue Switch model Show the runtime’s message"},{"ms":3545,"text":"Codex App Server usage limit reached codex-own@example.test · Resets at Oct 30, 07:57 PM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message"}]}
+[journey] desktop limit card before a switch {"card":"Codex App Server usage limit reached codex-own@example.test · Resets at Oct 30, 07:57 PM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message"}
+[journey] the phone lists what the computer lists {"compare":{"codex_app_server":["codex-own@example.test (in use)","codex-second@example.test [Switch]","codex-third@example.test [Switch]"],"claude_agent_sdk":["team@example.test (in use)","team@example.test [Switch]"],"grok_build":["grok-own@example.test (in use)"],"antigravity_cli":["agy-own@example.test (in use)"]}}
+[journey] a phone switch shows on the computer and on the other phone {"note":"Agents use codex-second@example.test from their next message.","desktopWithoutReloadMs":4555,"phoneBMs":4565}
+[journey] desktop card over its first 20 s {"seen":[{"ms":7,"text":"Codex App Server usage limit reached Switch the model, or continue later. Continue Switch model Show the runtime’s message"},{"ms":3284,"text":"Codex App Server usage limit reached codex-own@example.test Agents now use codex-second@example.test. Continue to use it. Continue Switch model Show the runtime’s message"}]}
+[journey] desktop limit card after the phone switch {"card":"Codex App Server usage limit reached codex-own@example.test Agents now use codex-second@example.test. Continue to use it. Continue Switch model Show the runtime’s message"}
+[journey] a computer switch shows on the open phones {"followMs":1530,"noteA":""}
+[journey] claude: the organization chosen on the phone {"note":"Agents use team@example.test (South) from their next message. MCP servers you added in Claude Code stay with team@example.test (North).","desktop":{"id":"aaad3c66-706e-4790-aa54-9c81aca02c4d","active":true,"email":"team@example.test","organization":"South","switchable":false}}
+[journey] result Pass; browser page errors: 0

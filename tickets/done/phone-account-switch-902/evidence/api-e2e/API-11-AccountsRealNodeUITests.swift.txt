@@ -1,0 +1,138 @@
+// Case: API-11. Temporary test of this validation round (copied for evidence, removed from the project).
+// Date: 2026-12-22
+import XCTest
+
+/// Temporary (autobyteus-902 API/E2E, API-11): the Accounts screen in the real iOS app against my stand-in node.
+/// Never committed; removed from the project after the run. The node's control address comes from
+/// `TEST_RUNNER_AUTOBYTEUS_902_CONTROL`, its pairing link from the file in `TEST_RUNNER_AUTOBYTEUS_902_SECRETS`.
+final class AccountsRealNodeUITests: XCTestCase {
+    private let timeout: TimeInterval = 90
+
+    override func setUp() { continueAfterFailure = false }
+
+    private var environment: [String: String] { ProcessInfo.processInfo.environment }
+
+    private func node(_ route: String) throws -> [String: Any] {
+        let control = try XCTUnwrap(environment["AUTOBYTEUS_902_CONTROL"])
+        let url = try XCTUnwrap(URL(string: control + route))
+        let done = DispatchSemaphore(value: 0)
+        var body: [String: Any] = [:]
+        URLSession.shared.dataTask(with: url) { data, _, _ in
+            if let data, let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { body = parsed }
+            done.signal()
+        }.resume()
+        XCTAssertEqual(done.wait(timeout: .now() + 60), .success, "the node's control answered \(route)")
+        return body
+    }
+
+    private func codex() throws -> (inUse: String, changing: Bool, running: Int) {
+        let accounts = try XCTUnwrap(node("/state")["accounts"] as? [String: Any])
+        let row = try XCTUnwrap(accounts["codex_app_server"] as? [String: Any])
+        return (row["inUse"] as? String ?? "", row["changing"] as? Bool ?? false, row["running"] as? Int ?? 0)
+    }
+
+    private func element(_ app: XCUIApplication, _ predicate: String, _ values: CVarArg...) -> XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: predicate, argumentArray: values)).firstMatch
+    }
+
+    private func labelled(_ app: XCUIApplication, _ label: String) -> XCUIElement { element(app, "label == %@", label) }
+
+    private func keep(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func wait(_ seconds: TimeInterval, _ condition: () throws -> Bool) rethrows -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            if try condition() { return true }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        return false
+    }
+
+    private func openAccounts(_ app: XCUIApplication) {
+        let menu = labelled(app, "Menu")
+        XCTAssertTrue(menu.waitForExistence(timeout: timeout), "the run list's menu button")
+        menu.tap()
+        XCTAssertTrue(labelled(app, "Text size").waitForExistence(timeout: 10), "the menu's Text size")
+        XCTAssertTrue(labelled(app, "Applications").exists, "the menu's Applications")
+        keep("902-ios-menu")
+        let accounts = app.webViews.buttons["Accounts"].exists ? app.webViews.buttons["Accounts"] : labelled(app, "Accounts")
+        XCTAssertTrue(accounts.waitForExistence(timeout: 10), "the menu's Accounts")
+        accounts.tap()
+    }
+
+    /// The other accounts' Switch buttons, by the label VoiceOver reads.
+    private func switchButton(_ app: XCUIApplication, to email: String) -> XCUIElement {
+        app.webViews.buttons["Switch Codex App Server to \(email)"]
+    }
+
+    /// AC-001, AC-002, AC-010: pair, menu, Accounts, question, switch; the note and the node agree.
+    func test0SwitchesFromTheMenu() throws {
+        let secretsPath = try XCTUnwrap(environment["AUTOBYTEUS_902_SECRETS"])
+        let secrets = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: secretsPath))) as? [String: Any])
+        let link = try XCTUnwrap(secrets["link"] as? String)
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "60"
+        app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1"
+        app.launch()
+        var components = URLComponents()
+        components.scheme = "autobyteus"
+        components.host = "open"
+        components.queryItems = [URLQueryItem(name: "input", value: link)]
+        XCUIDevice.shared.system.open(components.url!)
+        let open = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"]
+        if open.waitForExistence(timeout: 10) { open.tap() }
+        openAccounts(app)
+        let before = try codex()
+        let target = before.inUse == "codex-second@example.test" ? "codex-third@example.test" : "codex-second@example.test"
+        XCTAssertTrue(switchButton(app, to: target).waitForExistence(timeout: timeout), "a Switch for another signed-in account")
+        keep("902-ios-accounts")
+        switchButton(app, to: target).tap()
+        XCTAssertTrue(element(app, "label CONTAINS %@", "Switch Codex App Server to \(target)?").waitForExistence(timeout: 10), "the question")
+        keep("902-ios-question")
+        app.webViews.buttons.matching(NSPredicate(format: "label == 'Switch'")).firstMatch.tap()
+        XCTAssertTrue(element(app, "label CONTAINS %@", "Agents use \(target) from their next message.").waitForExistence(timeout: 40), "the note")
+        XCTAssertEqual(try codex().inUse, target, "the node uses it")
+        keep("902-ios-switched")
+    }
+
+    /// Observation only (a simulator does not suspend an app as a phone does): switch while an agent is being stopped, leave
+    /// the app, the computer chooses a third account and starts an agent, come back. Records what the node has then.
+    func test1LeavesDuringASwitch() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "60"
+        app.launch()
+        openAccounts(app)
+        _ = try node("/set?file=codex-interrupt&value=hold")
+        _ = try node("/work")
+        let before = try codex()
+        XCTAssertEqual(before.running, 1, "one agent is at work")
+        let sentBefore = try XCTUnwrap(node("/state")["switchRequests"] as? Int)
+        let emails = ["codex-own@example.test", "codex-second@example.test", "codex-third@example.test"]
+        let others = emails.filter { $0 != before.inUse }
+        let phoneChose = others[0], computerChose = others[1]
+        XCTAssertTrue(switchButton(app, to: phoneChose).waitForExistence(timeout: timeout), "a Switch for \(phoneChose)")
+        switchButton(app, to: phoneChose).tap()
+        XCTAssertTrue(element(app, "label CONTAINS %@", "Switch Codex App Server to \(phoneChose)?").waitForExistence(timeout: 10), "the question")
+        app.webViews.buttons.matching(NSPredicate(format: "label == 'Switch'")).firstMatch.tap()
+        XCTAssertTrue(try wait(20) { try codex().changing }, "the node is changing")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 15)
+        _ = try node("/set?file=codex-interrupt&value=")
+        XCTAssertTrue(try wait(30) { try !codex().changing }, "the node is done")
+        let ids = ["codex-own@example.test": "default", "codex-second@example.test": "codexSecond", "codex-third@example.test": "codexThird"]
+        _ = try node("/use?kind=codex_app_server&id=\(ids[computerChose]!)")
+        _ = try node("/work?name=Computer%20task")
+        Thread.sleep(forTimeInterval: 10)
+        app.activate()
+        Thread.sleep(forTimeInterval: 12)
+        let after = try codex()
+        let sent = try XCTUnwrap(node("/state")["switchRequests"] as? Int) - sentBefore
+        keep("902-ios-after-leaving")
+        print("MARK away phoneChose=\(phoneChose) computerChose=\(computerChose) after=\(after.inUse) running=\(after.running) requestsForOneTap=\(sent)")
+    }
+}

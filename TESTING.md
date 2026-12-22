@@ -835,6 +835,8 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
 - **No `uiautomator dump` in landscape.** A UiAutomation session freezes the current rotation: one dump while the
   phone is in landscape sets the system's `user_rotation` to landscape, and the phone then stays there after the app
   releases it. While the app is in landscape, read the window with `dumpsys` and the page through WebView DevTools.
+- **Leaving the app cuts its connections.** A few seconds after the app is left, Android closes its connections, and on
+  return the WebView can send an unanswered request a second time.
 
 ## Browser probes
 
@@ -853,7 +855,8 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
   including the "other window" sockets a case opens from the probe process:
   `autobyteus-web/tests/e2e/fixtures/probe-node-access.mjs` gives the node environment
   (`probeNodeEnvironment`), `ownerHeaders` for HTTP, `ownerSocketUrl` for WebSockets, and
-  `attachToBrowserContext` for a desktop window's context (never a phone's).
+  `attachToBrowserContext` for a desktop window's context (never a phone's). A probe that attaches
+  it needs Google Chrome: `chrome-headless-shell` does not send the added header on WebSockets.
 - Probes fail on browser errors. A probe whose fixture page renders product components must
   supply every boundary those components reach (GraphQL operations, WebSockets). Shared
   fixture helpers live in `autobyteus-web/tests/e2e/fixtures/`.
@@ -991,6 +994,12 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
   not in the repository root.
 - Record in the validation report which layers ran, the exact commands, and anything not
   covered and why.
+- Committed evidence is public once pushed. A probe or fixture that records traffic writes no
+  query string, header or body that can carry a credential: a phone's access token travels in
+  the `?access_token=` of its WebSocket addresses. A throwaway node's token counts too.
+- After committing evidence and before handing it on, run `scripts/check_secrets.sh`
+  ([RELEASE.md, Secret Gate](RELEASE.md#secret-gate)). On a finding, fix what recorded the
+  value and take it out of the unpushed commits; a commit on top leaves it in history.
 
 ## Related documentation
 

@@ -1,0 +1,7 @@
+ARCH-REV-002, autobyteus-902, SR-010, base e19bc82c07 (unchanged). Run 2026-12-22.
+
+1. evidence/design/screen-bar-placement.sh, run again: 0 new two-way folder pairs, exit 0.
+   In its clone: 10 files changed their import of the bar (applications/ 1, views/ 9), as the Target mapping lists them;
+   nothing names the old path; the bar itself imports only @iconify/vue, so common/ reaches no other folder.
+2. evidence/design/settle-rule-prototype.mjs, run again: 16 of 16 ok, control as described. Its noteOf() has the table's rows in the table's order.
+3. note-table.mjs: 7 answers x 4 readings, every combination has a row; "done" never reads as failed.

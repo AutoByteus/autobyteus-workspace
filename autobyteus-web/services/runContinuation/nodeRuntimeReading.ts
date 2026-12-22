@@ -1,3 +1,4 @@
+import { readonly, ref } from 'vue';
 import { forgetAccountIdentities } from './nodeAccountIdentities';
 import { AvailableAgentRuntimes } from '~/graphql/queries/availableAgentRuntimesQueries';
 import { getApolloClient } from '~/utils/apolloClient';
@@ -11,13 +12,16 @@ import type { AvailableAgentRuntimesReport, AvailableModel } from '~/types/avail
  */
 const FRESH_MS = 30_000;
 const JUST_READ_MS = 2_000;
-let generation = 0;
+/** Which readings are current: each time they are forgotten, a new one begins. */
+const generation = ref(0);
+/** Changes when the node's readings are forgotten (a successful Use), so that what shows them reads again. */
+export const nodeRuntimeReadingVersion = readonly(generation);
 let retriedBinding: number | null = null;
 
 let current: { report: AvailableAgentRuntimesReport; at: number; binding: number } | null = null;
 let inFlight: { promise: Promise<AvailableAgentRuntimesReport | null>; binding: number } | null = null;
 
-const fetchReading = async (binding: number, version: number): Promise<AvailableAgentRuntimesReport | null> => {
+const fetchReading = async (binding: number, begun: number): Promise<AvailableAgentRuntimesReport | null> => {
   const node = useWindowNodeContextStore();
   try {
     if (!await node.waitForBoundBackendReady()) return null;
@@ -26,7 +30,7 @@ const fetchReading = async (binding: number, version: number): Promise<Available
     });
     if (errors?.length) return null;
     const report = data.availableAgentRuntimes as AvailableAgentRuntimesReport;
-    if (version !== generation || node.bindingRevision !== binding) return null;
+    if (begun !== generation.value || node.bindingRevision !== binding) return null;
     forgetAccountIdentities();
     current = { report, at: Date.now(), binding };
     return report;
@@ -46,7 +50,7 @@ export const readNodeRuntimes = (options: Readonly<{ force?: boolean; retryMisma
       return Promise.resolve(current.report);
   }
   if (options.retryMismatch) retriedBinding = binding;
-  const promise = fetchReading(binding, generation).finally(() => { if (inFlight?.promise === promise) inFlight = null; });
+  const promise = fetchReading(binding, generation.value).finally(() => { if (inFlight?.promise === promise) inFlight = null; });
   inFlight = { promise, binding };
   return promise;
 };
@@ -72,4 +76,4 @@ export const resetOf = (report: AvailableAgentRuntimesReport | null, runtimeKind
 };
 
 /** A successful Use also invalidates a request still running on the previous account. */
-export const forgetNodeRuntimeReading = (): void => { generation++; forgetAccountIdentities(); current = null; inFlight = null; retriedBinding = null; };
+export const forgetNodeRuntimeReading = (): void => { generation.value++; forgetAccountIdentities(); current = null; inFlight = null; retriedBinding = null; };

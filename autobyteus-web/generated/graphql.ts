@@ -471,6 +471,7 @@ export type AgentRunHistoryRoot = {
 
 export type AgentRuntime = {
   __typename?: 'AgentRuntime';
+  accountChangeInProgress: Scalars['Boolean']['output'];
   accounts: Array<AgentRuntimeAccountEntry>;
   accountsMode: Scalars['String']['output'];
   checkInProgress: Scalars['Boolean']['output'];
@@ -5976,6 +5977,11 @@ export type AgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, accountsMode: string, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkInProgress: boolean, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand?: string | null } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string } | null, accounts: Array<{ __typename?: 'AgentRuntimeAccountEntry', id: string, own: boolean, active: boolean, state: AgentRuntimeAccountState, email?: string | null, organization?: string | null }>, key?: { __typename?: 'AgentRuntimeKey', label?: string | null, problem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, accountId?: string | null, state: AgentRuntimeOperationState, outcome?: string | null, outcomeAccountId?: string | null, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
+
+export type AgentRuntimeAccountsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AgentRuntimeAccountsQuery = { __typename?: 'Query', agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, accountsMode: string, runningAgentCount: number, checkInProgress: boolean, checkedAt?: any | null, accountChangeInProgress: boolean, accounts: Array<{ __typename?: 'AgentRuntimeAccountEntry', id: string, active: boolean, state: AgentRuntimeAccountState, email?: string | null, organization?: string | null }>, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, accountId?: string | null } | null }> };
 
 export type AgentRuntimeAccountIdentitiesQueryVariables = Exact<{
   runtimeKind: Scalars['String']['input'];
@@ -12303,6 +12309,51 @@ export function useAgentRuntimesLazyQuery(options: VueApolloComposable.UseQueryO
   return VueApolloComposable.useLazyQuery<AgentRuntimesQuery, AgentRuntimesQueryVariables>(AgentRuntimesDocument, {}, options);
 }
 export type AgentRuntimesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<AgentRuntimesQuery, AgentRuntimesQueryVariables>;
+export const AgentRuntimeAccountsDocument = gql`
+    query AgentRuntimeAccounts {
+  agentRuntimes {
+    runtimeKind
+    installed
+    accountsMode
+    accounts {
+      id
+      active
+      state
+      email
+      organization
+    }
+    runningAgentCount
+    operation {
+      kind
+      state
+      accountId
+    }
+    checkInProgress
+    checkedAt
+    accountChangeInProgress
+  }
+}
+    `;
+
+/**
+ * __useAgentRuntimeAccountsQuery__
+ *
+ * To run a query within a Vue component, call `useAgentRuntimeAccountsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAgentRuntimeAccountsQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useAgentRuntimeAccountsQuery();
+ */
+export function useAgentRuntimeAccountsQuery(options: VueApolloComposable.UseQueryOptions<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables>(AgentRuntimeAccountsDocument, {}, options);
+}
+export function useAgentRuntimeAccountsLazyQuery(options: VueApolloComposable.UseQueryOptions<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables>(AgentRuntimeAccountsDocument, {}, options);
+}
+export type AgentRuntimeAccountsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<AgentRuntimeAccountsQuery, AgentRuntimeAccountsQueryVariables>;
 export const AgentRuntimeAccountIdentitiesDocument = gql`
     query AgentRuntimeAccountIdentities($runtimeKind: String!) {
   agentRuntimeAccountIdentities(runtimeKind: $runtimeKind) {

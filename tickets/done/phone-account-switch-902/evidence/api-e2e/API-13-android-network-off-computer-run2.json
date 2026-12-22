@@ -1,0 +1,68 @@
+{
+ "evidence": {
+  "case": "API-13",
+  "command": "node android.mjs <out> <step> (API-08-android.mjs.txt: real app on own emulator, Android 15 / WebView 124; held node API-08-hold.mjs.txt), step network-off-during, COMPUTER=switches",
+  "commit": "602a31858a build; tests a25fcacdf6",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": {
+  "samples": [
+   {
+    "afterMs": 8,
+    "visibility": "visible",
+    "list": false,
+    "unreachable": true,
+    "url": "?screen=accounts",
+    "loadedAt": 1797961775174,
+    "section": ""
+   },
+   {
+    "afterMs": 2842,
+    "visibility": "visible",
+    "list": true,
+    "unreachable": false,
+    "url": "?screen=accounts",
+    "loadedAt": 1797961775174,
+    "section": "Codex App Server codex-own@example.test Switch codex-second@example.test Switch In use: codex-third@example.test The connection was lost. Agents use codex-third@example.test now."
+   }
+  ],
+  "away": "Can’t reach Golf Test Node. It isn’t known yet whether Codex App Server switched to codex-second@example.test. You’ll see it here when Golf Test Node answers. Retry",
+  "saidAfterMs": 5842,
+  "said": "The connection was lost. Agents use codex-third@example.test now.",
+  "sent": 1,
+  "was": "codex-own@example.test",
+  "phoneChose": "codex-second@example.test",
+  "computerChose": "codex-third@example.test",
+  "node": {
+   "inUse": "codex-third@example.test",
+   "changing": false,
+   "running": 1
+  },
+  "webView": [
+   {
+    "at": "18:16:12.167",
+    "event": "requestWillBeSent"
+   },
+   {
+    "at": "18:16:12.820",
+    "event": "loadingFailed",
+    "error": "net::ERR_ADDRESS_UNREACHABLE"
+   }
+  ],
+  "relay": [
+   "18:03:22.961 link57 client closed with no answer UseAgentRuntimeAccount after 6190 ms",
+   "18:04:34.609 link63 request UseAgentRuntimeAccount",
+   "18:04:55.200 link63 request UseAgentRuntimeAccount",
+   "18:05:01.526 link63 client closed with no answer UseAgentRuntimeAccount after 6326 ms",
+   "18:10:56.843 link70 request UseAgentRuntimeAccount",
+   "18:12:17.856 link79 request UseAgentRuntimeAccount",
+   "18:13:30.172 link78 client closed with no answer POST /graphql after 92871 ms",
+   "18:13:47.134 link79 client closed with no answer POST /graphql after 107624 ms",
+   "18:14:33.612 link88 request UseAgentRuntimeAccount",
+   "18:14:49.457 link88 client closed with no answer POST /graphql after 16545 ms",
+   "18:15:45.917 link86 client closed with no answer POST /graphql after 73007 ms",
+   "18:16:12.166 link97 request UseAgentRuntimeAccount"
+  ]
+ }
+}

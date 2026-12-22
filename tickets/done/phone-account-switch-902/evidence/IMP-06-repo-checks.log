@@ -1,0 +1,57 @@
+Check ID: IMP-06
+Command: each "==" line below
+Commit: ee6d2b6f55
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2
+Date: 2026-12-22
+
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10210
+exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 128654
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+== pnpm -s check:test-catalog
+check:test-catalog: 3696 test files in 65 groups, 717 folder lines; OK
+exit 0
+== git diff --check e19bc82c07 HEAD
+exit 0
+== pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/phone-account-switch-902
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 08e2a74b8606e572dfb1a5a4147be8ef3614c78d
+base:      e19bc82c076d37ddd7a510d1b892ab72e9f399ba
+candidate: ee6d2b6f55bd13574746958145c55da631b216d4 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4950 source files in 17 scopes (base), 4956 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  autobyteus-web: files 1695 -> 1701; depth 1 21/72/11; depth 2 170/991/70 -> 170/995/70; depth 3 215/1254/79 -> 217/1265/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+    new edge inside the group: components/mobile -> components/settings  T/V/D 0/2/0  autobyteus-web/components/mobile/accounts/MobileAccounts.vue:58 -> autobyteus-web/components/settings/agent-runtimes/agentRuntimesPresentation.ts (V)
+    new edge inside the group: composables/mobile -> services/runContinuation  T/V/D 0/1/0  autobyteus-web/composables/mobile/useMobileAccounts.ts:5 -> autobyteus-web/services/runContinuation/nodeRuntimeReading.ts (V)
+  folders at depth 3 of autobyteus-web: enlarged or merged, 112 members; prior groups [109]; members that were in no cyclic group: components/mobile/accounts, components/settings/agent-runtimes, components/workspace/tools
+    new edge inside the group: components/mobile -> components/mobile/accounts  T/V/D 0/1/0  autobyteus-web/components/mobile/MobilePairedShell.vue:110 -> autobyteus-web/components/mobile/accounts/MobileAccounts.vue (V)
+    new edge inside the group: components/mobile/accounts -> components/settings/agent-runtimes  T/V/D 0/2/0  autobyteus-web/components/mobile/accounts/MobileAccounts.vue:58 -> autobyteus-web/components/settings/agent-runtimes/agentRuntimesPresentation.ts (V)
+    new edge inside the group: components/mobile/accounts -> composables  T/V/D 0/3/0  autobyteus-web/components/mobile/accounts/MobileAccounts.vue:60 -> autobyteus-web/composables/useLocalization.ts (V)
+    new edge inside the group: components/mobile/accounts -> composables/mobile  T/V/D 2/0/0  autobyteus-web/components/mobile/accounts/MobileAccounts.vue:59 -> autobyteus-web/composables/mobile/useMobileAccounts.ts (T)
+    new edge inside the group: components/mobile/accounts -> types  T/V/D 1/0/0  autobyteus-web/components/mobile/accounts/MobileRuntimeAccounts.vue:55 -> autobyteus-web/types/agentRuntimes.ts (T)
+    new edge inside the group: composables/mobile -> services/runContinuation  T/V/D 0/1/0  autobyteus-web/composables/mobile/useMobileAccounts.ts:5 -> autobyteus-web/services/runContinuation/nodeRuntimeReading.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0

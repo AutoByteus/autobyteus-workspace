@@ -263,4 +263,24 @@ describe('useMobileNavigation', () => {
     await again.openApplications();
     expect(queryOf(reloaded)).toEqual({ screen: 'applications' });
   });
+
+  // autobyteus-902 (UC-007): Accounts from the run list's menu, or from a failed turn's card.
+  it('Accounts is an entry over the screen it was opened from; from a card, Back returns to that chat', async () => {
+    const router = await createMobileTestRouter({ row: ROW });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openRun({ rowKey: ROW });
+    await nav.openAccounts();
+    expect(nav.screen.value).toBe('accounts');
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'accounts' });
+    await nav.openAccounts();
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'run' });
+  });
+
+  it('Accounts entered without an entry under it goes back to the run list', async () => {
+    const router = await createMobileTestRouter({ row: ROW, screen: 'accounts' });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.back();
+    expect(queryOf(router)).toEqual({ row: ROW });
+  });
 });

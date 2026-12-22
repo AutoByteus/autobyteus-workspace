@@ -93,7 +93,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import MobileFileViewer from '~/components/mobile/views/MobileFileViewer.vue';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { mobileNodeFileName, useMobileNodeFile, type MobileNodeFileSource } from '~/composables/mobile/useMobileNodeFile';

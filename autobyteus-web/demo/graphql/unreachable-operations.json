@@ -18,7 +18,8 @@
     "cancelPrepared": "Cancelling a prepared run: only when its first message fails to reach the run; the demo node takes every message.",
     "registeredWorkspace": "A folder's metadata: read only for a folder the node's workspace list lacks; every demo run works in demo-workspace, which the list has.",
     "staticCatalog": "Reloading a provider's catalog: only for discovered providers (Ollama, LM Studio, custom endpoints); the demo's one provider is static.",
-    "extensions": "Extensions: the desktop's Settings → Extensions and, in desktop windows, this computer's Voice Input; the phone never reads them (voice on the phone is a later stage)."
+    "extensions": "Extensions: the desktop's Settings → Extensions and, in desktop windows, this computer's Voice Input; the phone never reads them (voice on the phone is a later stage).",
+    "accounts": "The phone's Accounts screen: the demo leaves it out, since it has no provider accounts. Its check and switch are also those of the desktop's Settings → Agent Runtimes, which is not a phone feature."
   },
   "operations": {
     "AcceptPairRequest": "peers",
@@ -28,6 +29,7 @@
     "AddProjectWorkspace": "projects",
     "AddSkillSource": "skills",
     "AgentRunHistoryPage": "tracePages",
+    "AgentRuntimeAccounts": "accounts",
     "AgentRuntimes": "settings",
     "AgentSemanticMemoryFolder": "memory",
     "ArchiveStoredAgentOrgRun": "runAdmin",
@@ -40,7 +42,7 @@
     "CancelPreparedAgentRun": "cancelPrepared",
     "ChangePeerAddress": "peers",
     "CheckAgentPackageUpdates": "definitions",
-    "CheckAgentRuntimes": "settings",
+    "CheckAgentRuntimes": "accounts",
     "EndAgentRuntimeSignIn": "settings",
     "CheckGitHubSkillSourceUpdates": "skills",
     "ClearUpdateNotification": "settings",
@@ -248,7 +250,7 @@
     "UpdateServerSetting": "settings",
     "UpdateSkill": "skills",
     "UploadSkillFile": "skills",
-    "UseAgentRuntimeAccount": "settings",
+    "UseAgentRuntimeAccount": "accounts",
     "UseEmbeddingModel": "settings",
     "UseGeminiMode": "settings",
     "UseSearchProvider": "settings",
