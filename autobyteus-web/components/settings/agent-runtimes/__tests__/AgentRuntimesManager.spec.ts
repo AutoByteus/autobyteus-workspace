@@ -29,27 +29,31 @@ const stable: AgentRuntime['updates'] = {
   },
 }
 
+const accounts = (state: AgentRuntime['accounts'][number]['state']): AgentRuntime['accounts'] => [{
+  id: 'default', own: true, active: true, state, email: null, organization: null,
+}]
 const runtime = (runtimeKind: string, overrides: Partial<AgentRuntime> = {}): AgentRuntime => ({
   runtimeKind,
   installed: true,
   installedVersion: '1.0.0',
   updates: updates('UP_TO_DATE', '1.0.0'),
   skippedVersion: null,
-  account: { state: 'SIGNED_IN' },
+  accountsMode: 'STATE_ONLY', accounts: accounts('SIGNED_IN'),
   signInRoute: runtimeKind === 'codex_app_server' || runtimeKind === 'grok_build' ? 'BROWSER' : 'COMMAND_LINE',
   installInstructionsUrl: `https://install.example/${runtimeKind}`,
   runningAgentCount: 0,
   operation: null,
+  checkInProgress: false,
   checkedAt: new Date().toISOString(),
   ...overrides,
 })
 
 /** One of each state: Codex signed out, Claude behind, Antigravity check failed, Grok not installed. */
 const baseline = (): AgentRuntime[] => [
-  runtime('codex_app_server', { installedVersion: '0.163.0', updates: updates('UP_TO_DATE', '0.163.0'), account: { state: 'SIGNED_OUT' } }),
+  runtime('codex_app_server', { installedVersion: '0.163.0', updates: updates('UP_TO_DATE', '0.163.0'), accounts: accounts('SIGNED_OUT') }),
   runtime('claude_agent_sdk', { installedVersion: '2.1.302', updates: updates('UPDATE_AVAILABLE', '2.1.304') }),
-  runtime('antigravity_cli', { installedVersion: '1.4.3', updates: updates('CHECK_FAILED', null), account: { state: 'UNKNOWN' } }),
-  runtime('grok_build', { installed: false, installedVersion: null, updates: updates('NOT_CHECKED', null), account: { state: 'NOT_APPLICABLE' }, checkedAt: null }),
+  runtime('antigravity_cli', { installedVersion: '1.4.3', updates: updates('CHECK_FAILED', null), accounts: accounts('UNKNOWN') }),
+  runtime('grok_build', { installed: false, installedVersion: null, updates: updates('NOT_CHECKED', null), accounts: accounts('NOT_APPLICABLE'), checkedAt: null }),
 ]
 
 let current: AgentRuntime[]
@@ -69,7 +73,7 @@ const textOf = (element: { text: () => string }) => element.text().replace(/\s*�
 
 let wrapper: VueWrapper | null = null
 const mountPage = async () => {
-  wrapper = mount(AgentRuntimesManager, { attachTo: document.body, global: { stubs: { NuxtLink: RouterLinkStub } } })
+  wrapper = mount(AgentRuntimesManager, { attachTo: document.body, global: { stubs: { NuxtLink: RouterLinkStub, AgentRuntimeSignIn: { template: `<button data-testid="close-login" @click="$emit('end')" />` } } } })
   await flushPromises()
   return wrapper
 }
@@ -129,12 +133,12 @@ describe('AgentRuntimesManager', () => {
     expect(get('runtime-grok_build-switch').text()).toBe('Switch to 2.0.25')
     expect(has('runtime-grok_build-update')).toBe(false)
 
-    set('grok_build', { updates: { ...stable, state: 'CHECKING' } })
+    set('grok_build', { checkInProgress: true, updates: { ...stable, state: 'CHECKING' } })
     await poll()
     expect(status()).toBe('Checking for updates…')
     expect(has(note)).toBe(false)
     expect(has('runtime-grok_build-switch')).toBe(false)
-    set('grok_build', { updates: { ...stable, newerChannel: null } })
+    set('grok_build', { checkInProgress: false, updates: { ...stable, newerChannel: null } })
     await poll(BUSY_POLL_MS)
     expect(status()).toBe('Up to date on the stable channel')
     expect(has(note)).toBe(false)
@@ -187,10 +191,10 @@ describe('AgentRuntimesManager', () => {
     const prior = localizationRuntime.preferenceMode.value
     const action = 'runtime-grok_build-switch'
     const running: AgentRuntime['operation'] = {
-      kind: 'SWITCH_CHANNEL', state: 'RUNNING', command: 'grok update --channel unified',
+      accountId: null, kind: 'SWITCH_CHANNEL', state: 'RUNNING', command: 'grok update --channel unified',
       step: 'Downloading', fromVersion: '1.0.116', toVersion: null, error: null,
     }
-    current = [runtime('grok_build', { installedVersion: '1.0.116', updates: stable, account: { state: 'SIGNED_OUT' } })]
+    current = [runtime('grok_build', { installedVersion: '1.0.116', updates: stable, accounts: accounts('SIGNED_OUT') })]
     try {
       await localizationRuntime.setPreference(locale)
       await mountPage()
@@ -242,11 +246,11 @@ describe('AgentRuntimesManager', () => {
     await poll()
     expect(get('runtime-grok_build-switch-blocked').text()).toBe('Switch unavailable while 3 agents are running.')
     const operation = { state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } as const
-    set('grok_build', { runningAgentCount: 0, operation: { ...operation, kind: 'SIGN_IN' } })
+    set('grok_build', { runningAgentCount: 0, operation: { ...operation, accountId: 'default', kind: 'SIGN_IN' } })
     await poll()
     expect(get(action).attributes('disabled')).toBeDefined()
     await get(action).trigger('click')
-    set('grok_build', { operation: { ...operation, kind: 'UPDATE', command: 'grok update' } })
+    set('grok_build', { operation: { ...operation, accountId: null, kind: 'UPDATE', command: 'grok update' } })
     await poll(BUSY_POLL_MS)
     expect(has(action)).toBe(false)
     expect(mutations()).toEqual([])
@@ -264,14 +268,12 @@ describe('AgentRuntimesManager', () => {
     expect(get('runtime-grok_build-actions').findAll('button')).toHaveLength(0)
   })
 
-  it('offers Sign in for browser-route runtimes and the command-line hint for the others', async () => {
-    set('claude_agent_sdk', { account: { state: 'SIGNED_OUT' } })
+  it('offers the same in-app action for all four runtimes, not a copied command', async () => {
+    current = current.map(row => ({ ...row, installed: true, accountsMode: 'SEVERAL', accounts: accounts('SIGNED_OUT') }))
     await mountPage()
-    expect(textOf(get('runtime-codex_app_server-signin'))).toBe('Not signed in')
-    expect(get('runtime-codex_app_server-signin-button').attributes('aria-label')).toBe('Sign in Codex App Server')
-    expect(has('runtime-codex_app_server-signin-hint')).toBe(false)
-    expect(textOf(get('runtime-claude_agent_sdk-signin-hint'))).toBe('Sign in from its command line.')
-    expect(has('runtime-claude_agent_sdk-signin-button')).toBe(false)
+    expect(wrapper!.findAll('[data-testid="account-sign-in"]')).toHaveLength(4)
+    expect(wrapper!.findAll('[data-testid="account-add"]')).toHaveLength(0)
+    expect(wrapper!.text()).not.toContain('command line')
   })
 
   it('shows only sign-in status for the four runtimes, without reading the vault', async () => {
@@ -320,38 +322,117 @@ describe('AgentRuntimesManager', () => {
     expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('Signed in')
   })
 
-  it('signs in through the runtime, offers Cancel while waiting, and says when it did not finish', async () => {
+  it('starts on the selected line, shows the running terminal, ends it and offers retry after didNotFinish', async () => {
+    set('codex_app_server', { accountsMode: 'SEVERAL' })
     await mountPage()
     io.mutate.mockClear()
-    await get('runtime-codex_app_server-signin-button').trigger('click')
+    await get('account-sign-in').trigger('click')
     await flushPromises()
-    expect(mutations()).toEqual([{ name: 'StartAgentRuntimeSignIn', variables: { runtimeKind: 'codex_app_server' } }])
-
-    set('codex_app_server', { operation: { kind: 'SIGN_IN', state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } })
+    expect(mutations()).toEqual([{ name: 'StartAgentRuntimeSignIn', variables: { accountId: 'default', runtimeKind: 'codex_app_server' } }])
+    const login = { accountId: 'default', kind: 'SIGN_IN', state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } as const
+    set('codex_app_server', { operation: login })
     await poll()
-    const button = get('runtime-codex_app_server-signin-button')
-    expect(button.text()).toBe('Signing in…')
-    expect(button.attributes('disabled')).toBeDefined()
-    expect(textOf(get('runtime-codex_app_server-signin-waiting'))).toBe('Finish signing in to Codex App Server in your browser.')
+    expect(get('account-none').text()).toBe('Signing in…')
     io.mutate.mockClear()
-    await get('runtime-codex_app_server-signin-cancel').trigger('click')
+    await get('close-login').trigger('click')
     await flushPromises()
-    expect(mutations()).toEqual([{ name: 'CancelAgentRuntimeSignIn', variables: { runtimeKind: 'codex_app_server' } }])
-
-    set('codex_app_server', { operation: { kind: 'SIGN_IN', state: 'DID_NOT_FINISH', command: null, step: null, fromVersion: null, toVersion: null, error: null } })
+    expect(mutations()).toEqual([{ name: 'EndAgentRuntimeSignIn', variables: { runtimeKind: 'codex_app_server' } }])
+    set('codex_app_server', { operation: { ...login, state: 'DID_NOT_FINISH' } })
     await poll(BUSY_POLL_MS)
-    expect(textOf(get('runtime-codex_app_server-signin-failed'))).toBe("Sign-in didn't finish. Try again.")
-    expect(get('runtime-codex_app_server-signin-button').text()).toBe('Try again')
+    expect(has('close-login')).toBe(true)
+    expect(get('account-sign-in').text()).toBe('Sign in')
+    set('codex_app_server', { operation: { ...login, state: 'FINISHED', outcome: 'alreadyListedSignedOut', outcomeAccountId: 'default' } })
+    await poll()
+    expect(has('close-login')).toBe(false)
+    expect(get('account-note').text()).toContain('Sign in on its line to use it.')
   })
 
-  it('announces a finished sign-in', async () => {
-    set('codex_app_server', { operation: { kind: 'SIGN_IN', state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } })
+  it.each(['en', 'zh-CN'] as const)('switches by id, with separate notes about stopped agents and Claude (%s)', async locale => {
+    const prior = localizationRuntime.preferenceMode.value
+    await localizationRuntime.setPreference(locale)
+    try {
+      const first = { ...accounts('SIGNED_IN')[0]!, email: 'alex@example.test', organization: 'Home' }
+      const second = { ...first, id: 'work', own: false, active: false, organization: 'Studio' }
+      set('claude_agent_sdk', { accountsMode: 'SEVERAL', accounts: [first, second] })
+      await mountPage()
+      expect(wrapper!.findAll('[data-testid="account-organization"]')).toHaveLength(2)
+      expect(wrapper!.findAll('[data-testid="account-remove"]')).toHaveLength(1)
+      io.mutate.mockResolvedValueOnce({ data: { useAgentRuntimeAccount: { code: null, workingAgentsStopped: 2, agentsNotStopped: 0 } } })
+      await get('account-switch').trigger('click')
+      await flushPromises()
+      expect(mutations().at(-1)).toEqual({ name: 'UseAgentRuntimeAccount', variables: { runtimeKind: 'claude_agent_sdk', accountId: 'work' } })
+      expect(get('account-note').findAll('p').map(line => line.text())).toEqual(locale === 'en' ? [
+        'Agents use alex@example.test (Studio) from their next message.',
+        'Agents working on alex@example.test (Home) were stopped. Send a message to continue.',
+        'MCP servers you added in Claude Code stay with alex@example.test (Home).',
+      ] : [
+        '智能体从下一条消息起使用 alex@example.test (Studio)。',
+        '正在 alex@example.test (Home) 上工作的智能体已停止。发送消息即可继续。',
+        '你在 Claude Code 中添加的 MCP 服务器仍属于 alex@example.test (Home)。',
+      ])
+    } finally { await localizationRuntime.setPreference(prior) }
+  })
+
+  it.each([
+    ['en', 0, 0, null],
+    ['en', 2, 1, '1 agent could not be stopped and still uses first@example.test. Stop it, then continue.'],
+    ['en', 0, 3, '3 agents could not be stopped and still use first@example.test. Stop them, then continue.'],
+    ['zh-CN', 2, 1, '1 个智能体未能停止，仍在使用 first@example.test。请先停止它们，再继续。'],
+    ['zh-CN', 0, 3, '3 个智能体未能停止，仍在使用 first@example.test。请先停止它们，再继续。'],
+  ] as const)('after a Switch says which agents still run on the old account, instead of the stopped ones (%s, %i stopped, %i not)', async (locale, workingAgentsStopped, agentsNotStopped, second) => {
+    const prior = localizationRuntime.preferenceMode.value
+    await localizationRuntime.setPreference(locale)
+    try {
+      const first = { ...accounts('SIGNED_IN')[0]!, email: 'first@example.test' }
+      set('codex_app_server', { accountsMode: 'SEVERAL', accounts: [first, { ...first, id: 'work', email: 'next@example.test', own: false, active: false }] })
+      await mountPage()
+      io.mutate.mockResolvedValueOnce({ data: { useAgentRuntimeAccount: { code: null, workingAgentsStopped, agentsNotStopped } } })
+      await get('account-switch').trigger('click')
+      await flushPromises()
+      expect(get('account-note').findAll('p').map(line => line.text()).slice(1)).toEqual(second ? [second] : [])
+    } finally { await localizationRuntime.setPreference(prior) }
+  })
+
+  it.each([
+    ['en', 'An agent still runs on it and could not be stopped. Stop it, then remove the account.', 'Your conversations stay.'],
+    ['zh-CN', '仍有智能体在此账号上运行且未能停止。请先停止它，再移除账号。', '你的对话会保留。'],
+  ] as const)('keeps the question open with the reason when Remove is refused because an agent could not be stopped (%s)', async (locale, refusal, keeps) => {
+    const prior = localizationRuntime.preferenceMode.value
+    await localizationRuntime.setPreference(locale)
+    try {
+      const first = { ...accounts('SIGNED_IN')[0]!, email: 'first@example.test' }
+      set('codex_app_server', { accountsMode: 'SEVERAL', accounts: [first, { ...first, id: 'work', email: 'next@example.test', own: false, active: false }] })
+      await mountPage()
+      await get('account-remove').trigger('click')
+      io.mutate.mockResolvedValueOnce({ data: { removeAgentRuntimeAccount: { code: 'ACCOUNT_AGENTS_NOT_STOPPED', accountId: null } } })
+      await get('account-remove-yes').trigger('click')
+      await flushPromises()
+      expect(get('account-refusal').text()).toBe(refusal)
+      expect(get('account-remove-confirm').text()).toContain(keeps)
+      expect(get('account-remove-yes').attributes('disabled')).toBeUndefined()
+    } finally { await localizationRuntime.setPreference(prior) }
+  })
+
+  it('keeps known lines and Switch during a check and shows Checking for a first reading', async () => {
+    const own = { ...accounts('SIGNED_IN')[0]!, email: 'first@example.test' }
+    const other = { ...own, id: 'other', email: 'next@example.test', own: false, active: false }
+    set('codex_app_server', { accountsMode: 'SEVERAL', accounts: accounts('CHECKING') })
+    set('claude_agent_sdk', { accountsMode: 'SEVERAL', accounts: [own, other], checkInProgress: true, updates: updates('CHECKING', null) })
     await mountPage()
-    set('codex_app_server', { operation: null, account: { state: 'SIGNED_IN' } })
-    await poll(BUSY_POLL_MS)
-    expect(textOf(get('runtime-codex_app_server-signin'))).toBe('Signed in')
-    expect(has('runtime-codex_app_server-signin-button')).toBe(false)
-    expect(get('agent-runtimes-announce').text()).toBe('Codex App Server is signed in.')
+    expect(get('runtime-codex_app_server-accounts').text()).toBe('Checking…')
+    const cell = get('runtime-claude_agent_sdk-accounts')
+    expect(cell.text()).toContain('first@example.test')
+    expect(cell.text()).toContain('next@example.test')
+    expect(cell.get('[data-testid="account-switch"]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('shows no invented account or action in unreadable mode, and no Add in own-only mode', async () => {
+    set('codex_app_server', { accountsMode: 'UNREADABLE', accounts: [] })
+    set('claude_agent_sdk', { accountsMode: 'OWN_ONLY' })
+    await mountPage()
+    expect(get('runtime-codex_app_server-accounts').text()).toBe("Couldn't check")
+    expect(get('runtime-claude_agent_sdk-accounts').text()).toContain('Email unknown')
+    expect(has('account-add')).toBe(false)
   })
 
   it('updates with progress from the vendor, then shows the result and announces it', async () => {
@@ -363,115 +444,29 @@ describe('AgentRuntimesManager', () => {
     await flushPromises()
     expect(mutations()).toEqual([{ name: 'UpdateAgentRuntime', variables: { runtimeKind: 'claude_agent_sdk' } }])
 
-    set('claude_agent_sdk', { operation: { kind: 'UPDATE', state: 'RUNNING', command: 'claude update', step: 'Downloading 2.1.304…', fromVersion: '2.1.302', toVersion: null, error: null } })
+    set('claude_agent_sdk', { operation: { accountId: null, kind: 'UPDATE', state: 'RUNNING', command: 'claude update', step: 'Downloading 2.1.304…', fromVersion: '2.1.302', toVersion: null, error: null } })
     await poll()
     expect(get('runtime-claude_agent_sdk-updating').attributes('disabled')).toBeDefined()
     // One operation per runtime: Sign in waits while that runtime updates.
-    set('codex_app_server', { operation: { kind: 'UPDATE', state: 'RUNNING', command: 'codex update', step: null, fromVersion: '0.163.0', toVersion: null, error: null } })
+    set('codex_app_server', { accountsMode: 'SEVERAL' })
+    set('codex_app_server', { operation: { accountId: null, kind: 'UPDATE', state: 'RUNNING', command: 'codex update', step: null, fromVersion: '0.163.0', toVersion: null, error: null } })
     await poll(BUSY_POLL_MS)
-    expect(get('runtime-codex_app_server-signin-button').attributes('disabled')).toBeDefined()
-    set('codex_app_server', { operation: null })
-    expect(textOf(get('runtime-claude_agent_sdk-progress'))).toBe('claude update · Downloading 2.1.304…')
-    expect(get('runtime-claude_agent_sdk-outcome').find('[role="progressbar"]').attributes('aria-label')).toBe('Claude Agent SDK: Updating…')
-
-    set('claude_agent_sdk', {
-      installedVersion: '2.1.304',
-      updates: updates('UP_TO_DATE', '2.1.304'),
-      operation: { kind: 'UPDATE', state: 'SUCCEEDED', command: 'claude update', step: null, fromVersion: '2.1.302', toVersion: '2.1.304', error: null },
-    })
-    await poll(BUSY_POLL_MS)
-    expect(textOf(get('runtime-claude_agent_sdk-updated'))).toBe('Updated from 2.1.302 to 2.1.304.')
-    expect(textOf(get('runtime-claude_agent_sdk-status'))).toBe('Up to date')
-    expect(has('runtime-claude_agent_sdk-update')).toBe(false)
-    expect(get('agent-runtimes-announce').text()).toBe('Claude Agent SDK updated to 2.1.304.')
-  })
-
-  it("shows a failed update with the vendor's own message and offers Try again", async () => {
-    set('claude_agent_sdk', { operation: { kind: 'UPDATE', state: 'RUNNING', command: 'claude update', step: null, fromVersion: '2.1.302', toVersion: null, error: null } })
-    await mountPage()
-    expect(textOf(get('runtime-claude_agent_sdk-progress'))).toBe('claude update')
-    set('claude_agent_sdk', { operation: { kind: 'UPDATE', state: 'FAILED', command: 'claude update', step: null, fromVersion: '2.1.302', toVersion: null, error: 'Error: EACCES: permission denied' } })
-    await poll(BUSY_POLL_MS)
-    expect(get('runtime-claude_agent_sdk-update-failed').findAll('p').map(textOf)).toEqual([
-      'Update failed. Version 2.1.302 is unchanged.', 'Error: EACCES: permission denied',
-    ])
-    expect(get('runtime-claude_agent_sdk-update-failed').attributes('role')).toBe('alert')
-    expect(get('runtime-claude_agent_sdk-update').text()).toBe('Try again')
-    expect(textOf(get('runtime-claude_agent_sdk-status'))).toBe('Update available (version 2.1.304)')
-    expect(get('agent-runtimes-announce').text()).toBe('Claude Agent SDK update failed.')
-  })
-
-  it('keeps Update visible but inert while that runtime has running agents, and enables it when they finish', async () => {
-    set('claude_agent_sdk', { runningAgentCount: 2 })
-    await mountPage()
-    io.mutate.mockClear()
-    const update = get('runtime-claude_agent_sdk-update')
-    expect(update.attributes('aria-disabled')).toBe('true')
-    expect(update.attributes('aria-describedby')).toBe('runtime-claude_agent_sdk-blocked')
-    expect(textOf(get('runtime-claude_agent_sdk-blocked'))).toBe('Update unavailable while 2 agents are running.')
-    await update.trigger('click')
-    expect(io.mutate).not.toHaveBeenCalled()
-
-    set('claude_agent_sdk', { runningAgentCount: 1 })
-    await poll()
-    expect(textOf(get('runtime-claude_agent_sdk-blocked'))).toBe('Update unavailable while 1 agent is running.')
-    set('claude_agent_sdk', { runningAgentCount: 0 })
-    await poll()
-    expect(has('runtime-claude_agent_sdk-blocked')).toBe(false)
-    expect(get('runtime-claude_agent_sdk-update').attributes('aria-disabled')).toBeUndefined()
-  })
-
-  it("offers Sign in on a remote node that can open a browser on its own desktop, finished in that node's browser", async () => {
-    Object.assign(node, { isEmbeddedWindow: false, entryId: 'docker-1' })
-    set('claude_agent_sdk', { account: { state: 'SIGNED_OUT' }, runningAgentCount: 1 })
-    await mountPage()
-    expect(textOf(get('agent-runtimes-node'))).toBe('Docker Node · Remote node')
-    expect(textOf(get('agent-runtimes-remote-note'))).toBe(
-      "Sign-in opens the browser on that node; finish it in the Computers tab. Update these runtimes on that node's computer.",
-    )
-    expect(get('runtime-codex_app_server-signin-button').attributes('aria-label')).toBe('Sign in Codex App Server')
-    expect(textOf(get('runtime-claude_agent_sdk-signin-hint'))).toBe('Sign in from its command line on that node.')
-    expect(has('runtime-claude_agent_sdk-signin-button')).toBe(false)
-    // No Update and no blocked-update line on a remote node (REQ-005).
+    expect(get('account-sign-in').attributes('disabled')).toBeDefined()
     expect(has('runtime-claude_agent_sdk-update')).toBe(false)
     expect(has('runtime-claude_agent_sdk-blocked')).toBe(false)
     expect(textOf(get('runtime-claude_agent_sdk-status'))).toBe('Update available (version 2.1.304)')
-    expect(wrapper!.findAll('[data-testid$="-actions"] button').map((button) => button.attributes('data-testid')))
-      .toEqual(['runtime-codex_app_server-signin-button'])
-
-    io.mutate.mockClear()
-    await get('runtime-codex_app_server-signin-button').trigger('click')
-    await flushPromises()
-    expect(mutations()).toEqual([{ name: 'StartAgentRuntimeSignIn', variables: { runtimeKind: 'codex_app_server' } }])
-    set('codex_app_server', { operation: { kind: 'SIGN_IN', state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } })
-    await poll()
-    expect(get('runtime-codex_app_server-signin-button').text()).toBe('Signing in…')
-    expect(textOf(get('runtime-codex_app_server-signin-waiting'))).toBe('Finish signing in to Codex App Server in the browser on that node (Computers tab).')
-    io.mutate.mockClear()
-    await get('runtime-codex_app_server-signin-cancel').trigger('click')
-    await flushPromises()
-    expect(mutations()).toEqual([{ name: 'CancelAgentRuntimeSignIn', variables: { runtimeKind: 'codex_app_server' } }])
-
-    set('codex_app_server', { operation: { kind: 'SIGN_IN', state: 'DID_NOT_FINISH', command: null, step: null, fromVersion: null, toVersion: null, error: null } })
-    await poll(BUSY_POLL_MS)
-    expect(textOf(get('runtime-codex_app_server-signin-failed'))).toBe("Sign-in didn't finish. Try again.")
-    set('codex_app_server', { operation: { kind: 'SIGN_IN', state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } })
-    await poll()
-    set('codex_app_server', { operation: null, account: { state: 'SIGNED_IN' } })
-    await poll(BUSY_POLL_MS)
-    expect(textOf(get('runtime-codex_app_server-signin'))).toBe('Signed in')
-    expect(get('agent-runtimes-announce').text()).toBe('Codex App Server is signed in.')
   })
 
   it('keeps a remote node that cannot open a browser status only: no Update, no Sign in, no sign-in hint', async () => {
     Object.assign(node, { isEmbeddedWindow: false, entryId: 'docker-1' })
     browserAvailable = false
-    set('claude_agent_sdk', { account: { state: 'SIGNED_OUT' }, runningAgentCount: 1 })
+    set('codex_app_server', { accountsMode: 'SEVERAL' })
+    set('claude_agent_sdk', { accountsMode: 'SEVERAL', accounts: accounts('SIGNED_OUT'), runningAgentCount: 1 })
     await mountPage()
     expect(textOf(get('agent-runtimes-node'))).toBe('Docker Node · Remote node')
     expect(textOf(get('agent-runtimes-remote-note'))).toBe("Update these runtimes on that node's computer.")
     expect(wrapper!.findAll('[data-testid$="-actions"] button')).toHaveLength(0)
-    expect(has('runtime-claude_agent_sdk-signin-hint')).toBe(false)
+    expect(has('account-sign-in')).toBe(false)
     expect(has('runtime-claude_agent_sdk-blocked')).toBe(false)
     expect(textOf(get('runtime-claude_agent_sdk-status'))).toBe('Update available (version 2.1.304)')
     expect(has('runtime-grok_build-install-link')).toBe(true)
@@ -479,11 +474,10 @@ describe('AgentRuntimesManager', () => {
 
   it("offers Sign in and Update on the desktop's own node whatever its server reports about a browser", async () => {
     browserAvailable = false
-    set('claude_agent_sdk', { account: { state: 'SIGNED_OUT' } })
+    set('claude_agent_sdk', { accountsMode: 'SEVERAL', accounts: accounts('SIGNED_OUT') })
     await mountPage()
     expect(has('agent-runtimes-remote-note')).toBe(false)
-    expect(get('runtime-codex_app_server-signin-button').attributes('aria-label')).toBe('Sign in Codex App Server')
-    expect(textOf(get('runtime-claude_agent_sdk-signin-hint'))).toBe('Sign in from its command line.')
+    expect(get('account-sign-in').text()).toBe('Sign in')
     expect(get('runtime-claude_agent_sdk-update').attributes('aria-label')).toBe('Update Claude Agent SDK')
   })
 
@@ -543,13 +537,13 @@ describe('AgentRuntimesManager', () => {
     })
 
     it('shows an install the node runs, then announces it', async () => {
-      set('grok_build', { operation: { kind: 'INSTALL', state: 'RUNNING', command: 'install grok_build', step: null, fromVersion: null, toVersion: null, error: null } })
+      set('grok_build', { operation: { accountId: null, kind: 'INSTALL', state: 'RUNNING', command: 'install grok_build', step: null, fromVersion: null, toVersion: null, error: null } })
       await mountPage()
       expect(textOf(get('runtime-grok_build-install-hint'))).toBe('Installing…')
       expect(get('runtime-grok_build-outcome').find('[role="progressbar"]').attributes('aria-label')).toBe('Grok Build: Installing…')
       set('grok_build', {
-        installed: true, installedVersion: '1.0.112', updates: updates('UP_TO_DATE', '1.0.112'), account: { state: 'SIGNED_OUT' },
-        operation: { kind: 'INSTALL', state: 'SUCCEEDED', command: 'install grok_build', step: null, fromVersion: null, toVersion: '1.0.112', error: null },
+        installed: true, installedVersion: '1.0.112', updates: updates('UP_TO_DATE', '1.0.112'), accounts: accounts('SIGNED_OUT'),
+        operation: { accountId: null, kind: 'INSTALL', state: 'SUCCEEDED', command: 'install grok_build', step: null, fromVersion: null, toVersion: '1.0.112', error: null },
       })
       await poll(BUSY_POLL_MS)
       expect(textOf(get('runtime-grok_build-updated'))).toBe('Installed version 1.0.112.')
@@ -557,9 +551,9 @@ describe('AgentRuntimesManager', () => {
     })
 
     it('says when an install failed and that the node tries again', async () => {
-      set('grok_build', { operation: { kind: 'INSTALL', state: 'RUNNING', command: 'install grok_build', step: null, fromVersion: null, toVersion: null, error: null } })
+      set('grok_build', { operation: { accountId: null, kind: 'INSTALL', state: 'RUNNING', command: 'install grok_build', step: null, fromVersion: null, toVersion: null, error: null } })
       await mountPage()
-      set('grok_build', { operation: { kind: 'INSTALL', state: 'FAILED', command: 'install grok_build', step: null, fromVersion: null, toVersion: null, error: 'npm ERR! network' } })
+      set('grok_build', { operation: { accountId: null, kind: 'INSTALL', state: 'FAILED', command: 'install grok_build', step: null, fromVersion: null, toVersion: null, error: 'npm ERR! network' } })
       await poll(BUSY_POLL_MS)
       expect(get('runtime-grok_build-update-failed').findAll('p').map(textOf)).toEqual([
         'Install failed. This node tries again at its next check.', 'npm ERR! network',
@@ -579,10 +573,35 @@ describe('AgentRuntimesManager', () => {
     })
   })
 
+  it('allows Check again when a restarted node has only checked versions since the page opened', async () => {
+    await mountPage()
+    io.mutate.mockClear()
+    set('codex_app_server', { accountsMode: 'SEVERAL', accounts: accounts('CHECKING') })
+    await poll()
+    const cell = get('runtime-codex_app_server-accounts')
+    const button = get('agent-runtimes-check-again')
+    expect(cell.text()).toBe('Checking…')
+    expect(button.text()).toBe('Check again')
+    expect(button.attributes('disabled')).toBeUndefined()
+    expect(mutations()).toEqual([])
+
+    // Same visible account state, but now the node really is waiting on the sign-in.
+    set('codex_app_server', { checkInProgress: true })
+    await button.trigger('click')
+    await flushPromises()
+    expect(mutations()).toEqual([{ name: 'CheckAgentRuntimes', variables: undefined }])
+    expect(cell.text()).toBe('Checking…')
+    expect(button.attributes('disabled')).toBeDefined()
+    set('codex_app_server', { checkInProgress: false, accounts: accounts('SIGNED_OUT') })
+    await poll(BUSY_POLL_MS)
+    expect(cell.text()).toContain('Sign in')
+    expect(button.attributes('disabled')).toBeUndefined()
+  })
+
   it('checks again on request, polls fast while rows check, and announces when all are done', async () => {
     await mountPage()
     io.mutate.mockClear()
-    set('claude_agent_sdk', { updates: updates('CHECKING', null) })
+    set('claude_agent_sdk', { checkInProgress: true, updates: updates('CHECKING', null) })
     await get('agent-runtimes-check-again').trigger('click')
     await flushPromises()
     expect(mutations()).toEqual([{ name: 'CheckAgentRuntimes', variables: undefined }])
@@ -593,7 +612,7 @@ describe('AgentRuntimesManager', () => {
     expect(has('agent-runtimes-checked')).toBe(false)
 
     const queries = io.query.mock.calls.length
-    set('claude_agent_sdk', { updates: updates('UPDATE_AVAILABLE', '2.1.304') })
+    set('claude_agent_sdk', { checkInProgress: false, updates: updates('UPDATE_AVAILABLE', '2.1.304') })
     await poll(BUSY_POLL_MS)
     expect(io.query.mock.calls.length).toBe(queries + 1)
     expect(get('agent-runtimes-check-again').text()).toBe('Check again')

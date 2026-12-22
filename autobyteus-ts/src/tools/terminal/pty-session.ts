@@ -1,3 +1,5 @@
+import type { TerminalCommand } from './terminal-session.js';
+import { closeSync, constants, openSync } from 'node:fs';
 import type { IPty } from 'node-pty';
 import { ensureNodePtySpawnHelperExecutable } from './node-pty-bootstrap.js';
 
@@ -37,6 +39,10 @@ export class PtySession {
   private exitWaiters: Array<() => void> = [];
   private closePromise?: Promise<void>;
   private cwd?: string;
+  private command = false;
+  private exited = false;
+  private endWaiters: Array<() => void> = [];
+  programPid: number | null = null;
 
   constructor(sessionId: string) {
     this.sessionIdValue = sessionId;
@@ -47,10 +53,10 @@ export class PtySession {
   }
 
   get isAlive(): boolean {
-    return this.alive && !this.closed;
+    return (this.alive && !this.closed) || (this.exited && this.dataQueue.length > 0);
   }
 
-  async start(cwd: string, environment?: NodeJS.ProcessEnv): Promise<void> {
+  async start(cwd: string, environment?: NodeJS.ProcessEnv, command?: TerminalCommand): Promise<void> {
     if (this.pty) {
       throw new Error('Session already started');
     }
@@ -77,7 +83,7 @@ export class PtySession {
       throw new Error('Session closed during startup');
     }
 
-    const pty = spawn('bash', ['--norc', '--noprofile', '-i'], {
+    const pty = spawn(command?.file ?? 'bash', command?.args ?? ['--norc', '--noprofile', '-i'], {
       name: 'xterm-256color',
       cwd,
       env,
@@ -85,6 +91,24 @@ export class PtySession {
       rows: DEFAULT_ROWS
     }) as ManagedPty;
     this.pty = pty;
+    this.command = Boolean(command);
+    this.programPid = pty.pid;
+    // Linux drops unread output once nobody holds the terminal's other side. Hold it until node-pty reports the exit.
+    if (command && process.platform === 'linux') {
+      try {
+        const name = (pty as IPty & { ptsName: string }).ptsName;
+        const held = openSync(name, constants.O_RDWR | constants.O_NOCTTY);
+        pty.onExit(() => closeSync(held));
+      } catch {
+        // A program already exists even when opening the slave fails.
+        pty.onExit(() => this.markExited(pty));
+        if (pty.pid > 1) {
+          try { process.kill(-pty.pid, 'SIGKILL'); } catch { /* close also targets the child */ }
+        }
+        await this.close();
+        throw new Error('Could not retain the command terminal');
+      }
+    }
 
     this.rememberDisposable(pty.onData((data) => {
       if (this.closed) {
@@ -111,7 +135,7 @@ export class PtySession {
     }));
 
     await sleep(STARTUP_DELAY_MS);
-    if (this.closed || this.pty !== pty) {
+    if (!this.exited && (this.closed || this.pty !== pty)) {
       await this.close();
       throw new Error('Session closed during startup');
     }
@@ -129,7 +153,23 @@ export class PtySession {
     this.pty.write(text);
   }
 
+  /** One command only: the program ended and everything it printed was read. */
+  async whenEnded(): Promise<void> {
+    if (this.exited && !this.dataQueue.length) return;
+    await new Promise<void>(resolve => this.endWaiters.push(resolve));
+  }
+
+  private settleEnd(): void {
+    if (!this.exited || this.dataQueue.length) return;
+    for (const resolve of this.endWaiters.splice(0)) resolve();
+  }
+
   async read(timeout: number = 0.1): Promise<Buffer | null> {
+    if (this.exited) {
+      const rest = this.dataQueue.shift() ?? null;
+      this.settleEnd();
+      return rest;
+    }
     if (this.closed) {
       return null;
     }
@@ -248,6 +288,7 @@ export class PtySession {
   }
 
   private markExited(pty: ManagedPty): void {
+    if (this.command && !this.closed) this.exited = true;
     this.alive = false;
     this.closed = true;
     if (this.pty === pty) {
@@ -256,6 +297,7 @@ export class PtySession {
     this.flushPending(null);
     this.disposePtyListeners();
     this.resolveExitWaiters();
+    this.settleEnd();
   }
 
   private waitForExit(timeoutMs: number): Promise<void> {

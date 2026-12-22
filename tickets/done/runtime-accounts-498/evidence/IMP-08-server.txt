@@ -1,0 +1,107 @@
+IMP-08 | isolated server Vitest / typecheck; see commands and revisions below | c8a9778d1c + c51c13ee88 | 2026-12-21 | macOS arm64 | Node 22.23.1 pnpm 10.28.2
+
+Script /tmp/ra498/unit (from root; disposable HOME and TMPDIR; unit tests only):
+set -eu
+h=$(mktemp -d)
+trap 'rm -rf "$h"' EXIT
+cd autobyteus-server-ts
+env -i HOME="$h" TMPDIR="$h" PATH="$PATH" NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch "$@"
+
+c8a9778d1c | selected server unit suites. Exit 1: four 5 s timeouts, all team-remote-delegation, while other checks ran. See isolated rerun below. Full log /tmp/ra498/unit5. The prior fixture failures at 6d1a138a95 are corrected: owner and method doubles now include the mover, Codex's account and quiet end; agent tool output compared after filtering.
+bash /tmp/ra498/unit tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts tests/unit/agent-collaboration/collaboration/configured-agent-switch-activation.test.ts tests/unit/agent-execution/agent-runs/agent-run-command-coordinator.test.ts tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts tests/unit/agent-execution/agent-runs/agent-run-restore-service.test.ts tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts tests/unit/agent-execution/agent-runs/root-recovery-command.test.ts tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts tests/unit/agent-execution/agent-runs/standalone-session-renewal.test.ts tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts tests/unit/agent-execution/backends/antigravity/agy-native-argument-lifecycle.test.ts tests/unit/agent-execution/backends/antigravity/agy-native-tool-result-lifecycle.test.ts tests/unit/agent-execution/backends/antigravity/agy-turn-lifecycle.test.ts tests/unit/agent-execution/backends/codex/codex-agent-run-backend.test.ts tests/unit/agent-execution/backends/codex/codex-tool-list-reopen.test.ts tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts tests/unit/agent-execution/backends/codex/thread/codex-thread-manager.test.ts tests/unit/agent-execution/backends/mcp-and-tool-lists/immediate-tool-list-apply.test.ts tests/unit/agent-execution/background-tasks/agent-run-background-task-status.test.ts tests/unit/agent-execution/events/agent-runs/turn-failures.test.ts tests/unit/agent-execution/runtime-switch/runtime-switch-failed-attempts.test.ts tests/unit/agent-execution/turn-failures tests/unit/agent-org-execution/container/org-units-remote-files-and-renewal.test.ts tests/unit/agent-tools/agent-runtimes tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts tests/unit/application-platform/application-scope-session-renewal.test.ts tests/unit/available-agent-runtimes tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts tests/unit/compositions/live-agent-root-of.test.ts tests/unit/compositions/required-host-owners.test.ts tests/unit/credential-proxy/relayed-launch-shapes.test.ts tests/unit/llm-management/codex-model-catalog-deadline.test.ts tests/unit/model-routing/model-router-agent.test.ts tests/unit/model-routing/model-router.test.ts tests/unit/model-routing/usage-limit-router-deadline.test.ts tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts tests/unit/run-history/projection/turn-failure-replay.test.ts tests/unit/runtime-management/agent-runtimes tests/unit/runtime-management/antigravity-cli-capability.test.ts tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts tests/unit/standalone-agent-run-root/runtime-switch/org-unit-runtime-switch.test.ts tests/unit/standalone-agent-run-root/runtime-switch/standalone-runtime-switch-first-message.test.ts tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts
+ ✓ tests/unit/agent-execution/backends/codex/codex-agent-run-backend.test.ts (17 tests) 17ms
+ ✓ tests/unit/llm-management/codex-model-catalog-deadline.test.ts (2 tests) 156ms
+ ✓ tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts (10 tests) 11ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts (16 tests) 9ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts (7 tests) 7ms
+ ✓ tests/unit/runtime-management/antigravity-cli-capability.test.ts (58 tests) 11849ms
+ ✓ tests/unit/agent-execution/agent-runs/root-recovery-command.test.ts (2 tests) 7233ms
+ ✓ tests/unit/agent-execution/background-tasks/agent-run-background-task-status.test.ts (6 tests) 3624ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts (6 tests) 3584ms
+ ✓ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts (4 tests) 3004ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (38 tests) 2394ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts (25 tests) 2134ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts (5 tests) 1453ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (29 tests) 2320ms
+ ❯ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts (16 tests | 4 failed) 49817ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts (24 tests) 894ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts (7 tests) 450ms
+ ✓ tests/unit/agent-org-execution/container/org-units-remote-files-and-renewal.test.ts (4 tests) 400ms
+ ✓ tests/unit/agent-execution/turn-failures/turn-failure-records.test.ts (23 tests) 339ms
+ ✓ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts (42 tests) 332ms
+ ✓ tests/unit/application-platform/application-scope-session-renewal.test.ts (2 tests) 419ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts (9 tests) 350ms
+ ✓ tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts (1 test) 281ms
+ ✓ tests/unit/agent-execution/runtime-switch/runtime-switch-failed-attempts.test.ts (4 tests) 193ms
+ ✓ tests/unit/agent-execution/agent-runs/standalone-session-renewal.test.ts (9 tests) 207ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-turn-lifecycle.test.ts (10 tests) 166ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts (5 tests) 165ms
+ ✓ tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts (4 tests) 163ms
+ ✓ tests/unit/standalone-agent-run-root/runtime-switch/org-unit-runtime-switch.test.ts (5 tests) 128ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts (4 tests) 113ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-native-argument-lifecycle.test.ts (16 tests) 124ms
+ ✓ tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts (14 tests) 131ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (32 tests) 98ms
+ ✓ tests/unit/run-history/projection/turn-failure-replay.test.ts (9 tests) 77ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-command-coordinator.test.ts (10 tests) 66ms
+ ✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts (11 tests) 65ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-native-tool-result-lifecycle.test.ts (9 tests) 64ms
+ ✓ tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts (47 tests) 58ms
+ ✓ tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts (9 tests) 50ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-accounts.test.ts (8 tests) 51ms
+ ✓ tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts (11 tests) 45ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts (17 tests) 48ms
+ ✓ tests/unit/model-routing/model-router.test.ts (27 tests) 40ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (10 tests) 28ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (10 tests) 24ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-dependencies.test.ts (1 test) 13ms
+ ✓ tests/unit/agent-execution/backends/codex/thread/codex-thread-manager.test.ts (19 tests) 19ms
+ ✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (6 tests) 17ms
+ ✓ tests/unit/standalone-agent-run-root/runtime-switch/standalone-runtime-switch-first-message.test.ts (1 test) 11ms
+ ✓ tests/unit/agent-collaboration/collaboration/configured-agent-switch-activation.test.ts (11 tests) 15ms
+ ✓ tests/unit/agent-execution/backends/codex/codex-tool-list-reopen.test.ts (12 tests) 13ms
+ ✓ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests) 12ms
+ ✓ tests/unit/agent-execution/events/agent-runs/turn-failures.test.ts (22 tests) 14ms
+ ✓ tests/unit/agent-execution/turn-failures/status-carriers.test.ts (5 tests) 12ms
+ ✓ tests/unit/credential-proxy/relayed-launch-shapes.test.ts (14 tests) 15ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts (22 tests) 13ms
+ ✓ tests/unit/agent-execution/turn-failures/lazy-failure-flag.test.ts (5 tests) 9ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-restore-service.test.ts (11 tests) 9ms
+ ✓ tests/unit/agent-execution/backends/mcp-and-tool-lists/immediate-tool-list-apply.test.ts (7 tests) 9ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts (18 tests) 5ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-version.test.ts (18 tests) 4ms
+ ✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (3 tests) 5ms
+ ✓ tests/unit/agent-execution/turn-failures/continue-notice.test.ts (1 test) 3ms
+ ✓ tests/unit/available-agent-runtimes/usage-limit-model-matching.test.ts (3 tests) 4ms
+ ✓ tests/unit/runtime-management/agent-runtimes/sign-in-browser-availability.test.ts (4 tests) 11ms
+ ❯ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts:370:3
+ ❯ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts:396:3
+ ❯ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts:421:3
+ ❯ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts:451:3
+ Test Files  1 failed | 64 passed (65)
+      Tests  4 failed | 815 passed (819)
+   Duration  165.37s (transform 15.39s, setup 3.72s, import 60.98s, tests 93.39s, environment 4ms)
+
+c51c13ee88 | transitions now take a release promise, no manager type dependency. New mover tests + affected suites. Exit 0; /tmp/ra498/unit6
+bash /tmp/ra498/unit tests/unit/agent-execution/agent-runs/runtime-account-run-mover.test.ts tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts tests/unit/agent-execution/agent-runs/standalone-session-renewal.test.ts tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts tests/unit/model-routing/model-router-agent.test.ts
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts (47 tests) 91ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (29 tests) 1769ms
+ ✓ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts (42 tests) 339ms
+ ✓ tests/unit/agent-execution/agent-runs/standalone-session-renewal.test.ts (9 tests) 243ms
+ ✓ tests/unit/agent-execution/agent-runs/runtime-account-run-mover.test.ts (7 tests) 11ms
+ Test Files  5 passed (5)
+      Tests  134 passed (134)
+   Duration  13.58s (transform 4.61s, setup 473ms, import 9.60s, tests 2.45s, environment 0ms)
+
+c51c13ee88 | repeat only the timeout suite, unchanged conditions, no concurrent builds. Exit 0; /tmp/ra498/unit7
+bash /tmp/ra498/unit tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts (16 tests) 1617ms
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Duration  8.54s (transform 4.55s, setup 195ms, import 6.20s, tests 1.62s, environment 0ms)
+
+c51c13ee88 | pnpm -C autobyteus-server-ts typecheck | exit 0; /tmp/ra498/tc5
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 14.3s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 40.5s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS

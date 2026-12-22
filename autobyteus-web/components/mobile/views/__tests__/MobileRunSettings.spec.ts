@@ -31,7 +31,7 @@ enableAutoUnmount(afterEach);
 
 const RowsStub = defineComponent({
   name: 'MobileRuntimeModelRows',
-  props: ['runtimeKind', 'llmModelIdentifier', 'seedModelIdentifier', 'llmConfig', 'disabled'],
+  props: ['idPrefix', 'runtimeKind', 'llmModelIdentifier', 'seedModelIdentifier', 'llmConfig', 'disabled'],
   emits: ['update:runtimeKind', 'update:llmModelIdentifier', 'update:llmConfig'],
   setup: (props) => () => h('div', { 'data-testid': 'rows', 'data-disabled': String(Boolean(props.disabled)) },
     `${props.runtimeKind}|${props.llmModelIdentifier || 'Choose'}|seed=${props.seedModelIdentifier}`),
@@ -44,6 +44,12 @@ const makeStore = (draft: any) => {
   const store: any = reactive({
     draft: null, switchedUnderEdit: {}, saving: false, loadingCanonical: false, reconciling: false, reconciliationRequired: false, feedback: null,
     canSave: false,
+    /** As the store's: one patch for each Team or Org scope whose choice differs from the saved one. */
+    get patches() {
+      return Object.entries(store.draft?.planner?.scopesByAddress ?? {})
+        .filter(([, scope]: any) => JSON.stringify(scope.originalSelection) !== JSON.stringify(scope.draftSelection))
+        .map(([scopeAddress, scope]: any) => ({ scopeAddress, ...scope.draftSelection }));
+    },
     loadAgentCanonical: vi.fn(async () => { store.draft = draft; }),
     loadTeamCanonical: vi.fn(async () => { store.draft = draft; }),
     loadAgentOrgCanonical: vi.fn(async () => { store.draft = draft; }),
@@ -338,5 +344,40 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
     const wrapper = await mountSettings(agentTarget());
     wrapper.unmount();
     expect(mocks.store.clear).toHaveBeenCalled();
+  });
+});
+
+describe('the phone Team settings: one member (autobyteus-896)', () => {
+  const selection = { runtimeKind: 'autobyteus', llmModelIdentifier: 'qwen-3', llmConfig: null };
+  const scope = () => ({ originalSelection: { ...selection }, draftSelection: { ...selection }, directlyEdited: false });
+  const teamDraft = (isActive = false) => reactive({ kind: 'team', teamRunId: 'team-1', isActive, editability: { editable: true, reason: null },
+    executionTree: { root_team: { team_definition_name: 'Delivery Team', members: [{ address: '/lead', agent_run_id: 'lead-1' }, { address: '/mate', agent_run_id: 'mate-1' }] } },
+    planner: { scopesByAddress: { '/': scope(), '/lead': scope(), '/mate': scope() } } });
+  const openTeamSettings = async (draft: any) => {
+    mocks.store = makeStore(draft);
+    const wrapper = await mountSettings({ kind: 'standalone_team_member', access: 'live', context: contextOf('lead-1', 'offline'),
+      browse: { kind: 'teamMember', teamRunId: 'team-1', memberAddress: '/lead', agentRunId: 'lead-1' }, workspaceRootPath: null,
+      team: { rootRunId: 'team-1', focusedMemberAddress: '/lead', teamDefinitionName: 'Delivery Team' },
+      collaborationMessages: { memberIdentityByAgentRunId: () => ({}) } }, 'Delivery Team');
+    await wrapper.findAll('[aria-pressed]')[1]!.trigger('click');
+    return wrapper;
+  };
+  const members = (wrapper: any) => wrapper.findAll('ul > li');
+
+  it('AC-001 a tap on the second member opens that member, not the first; another tap closes it', async () => {
+    const wrapper = await openTeamSettings(teamDraft());
+    const buttons = wrapper.findAll('ul > li > button');
+    expect(buttons.map(button => button.attributes('aria-expanded'))).toEqual(['false', 'false']);
+
+    await buttons[1]!.trigger('click');
+    expect(buttons.map(button => button.attributes('aria-expanded'))).toEqual(['false', 'true']);
+    expect(members(wrapper)[0]!.findComponent(RowsStub).exists()).toBe(false);
+    expect(members(wrapper)[1]!.getComponent(RowsStub).props()).toMatchObject({
+      idPrefix: 'mobile-member-mate-1', runtimeKind: 'autobyteus', llmModelIdentifier: 'qwen-3', seedModelIdentifier: 'qwen-3', disabled: false,
+    });
+
+    await buttons[1]!.trigger('click');
+    expect(buttons[1]!.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.findAllComponents(RowsStub)).toHaveLength(1);
   });
 });

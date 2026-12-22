@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -120,7 +121,7 @@ describe("available agent runtimes: concurrent reads and the Codex client (CR-00
       providerUsageReaders: { readerFor: () => null },
     });
     const first = await service.read();
-    expect(strategy.holdClient).toHaveBeenCalledExactlyOnceWith(expect.any(String));
+    expect(strategy.holdClient).toHaveBeenCalledExactlyOnceWith(expect.any(String), expect.objectContaining({ accountId: "default" }));
     expect(await service.read()).toBe(first);
     finishRelease();
     await vi.waitFor(async () => expect(await service.read()).not.toBe(first));
@@ -132,8 +133,8 @@ describe("available agent runtimes: concurrent reads and the Codex client (CR-00
     const acquire = vi.fn();
     const beginAcquire = vi.fn(() => ({ acquire, release }));
     const strategy = createCodexAgentRuntimeStrategy({ codexClientManager: { beginAcquire } as never });
-    const hold = strategy.holdClient!("/home/test");
-    expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/test");
+    const hold = strategy.holdClient!("/home/test", defaultAccount);
+    expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/test", defaultAccount);
     expect(acquire).not.toHaveBeenCalled();
     await hold.release();
     expect(release).toHaveBeenCalledOnce();
@@ -150,10 +151,10 @@ describe("available agent runtimes: concurrent reads and the Codex client (CR-00
       clients.push(client);
       return client;
     } });
-    const run = manager.beginAcquire("/home/test"); await run.acquire();
+    const run = manager.beginAcquire("/home/test", defaultAccount); await run.acquire();
     const closing = run.release(); // the generation is closing now
-    const held = createCodexAgentRuntimeStrategy({ codexClientManager: manager }).holdClient!("/home/test");
-    const read = manager.beginAcquire("/home/test");
+    const held = createCodexAgentRuntimeStrategy({ codexClientManager: manager }).holdClient!("/home/test", defaultAccount);
+    const read = manager.beginAcquire("/home/test", defaultAccount);
     const reading = read.acquire();
     finishClose(); await closing;
     expect(await reading).toBe(clients[1]); // the hold and the read share the successor generation

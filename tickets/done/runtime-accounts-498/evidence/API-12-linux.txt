@@ -1,0 +1,11 @@
+API-12 | bash API-12.sh from repository root, Docker local image
+API-12 Mon Dec 21 18:16:03 CET 2026 624778c60f on sha256:e02691d6c08382940b5a289a8ce4d8ee5290cc8e11b4783e26087d0cc526fb3e
+AgentFactory (Singleton) initialized.
+server image with rebuilt server and engine v22.23.5 linux arm64
+30/30 complete 400 lines + 100004-byte last write and bounded replay
+closed { reason: 'closed', gone: true }
+same-group helper gone, separate browser survived closed
+timeout { reason: 'timeout', gone: true }
+same-group helper gone, separate browser survived timeout
+exited { reason: 'exited', gone: true }
+same-group helper gone, separate browser survived exited

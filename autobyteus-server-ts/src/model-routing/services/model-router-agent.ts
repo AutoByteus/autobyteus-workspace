@@ -22,7 +22,7 @@ export type ModelRouterRunIdleState = Readonly<{
 }>;
 
 export type ModelRouterAgentDependencies = Readonly<{
-  agentRuns: Pick<AgentRunService, "createAgentRun" | "getAgentRun" | "getRunMetadata" | "resolveCommandReadyAgentRun" | "terminateAgentRunAsOwner" | "switchRuntimeInPlaceAsOwner">;
+  agentRuns: Pick<AgentRunService, "createAgentRun" | "getAgentRun" | "getRunMetadata" | "resolveInputReadyAgentRun" | "terminateAgentRunAsOwner" | "switchRuntimeInPlaceAsOwner">;
   internalWorkspaces?: Pick<InternalWorkspaces, "pathFor">;
   /** `<appData>/model-routing/`. */
   stateDir: string;
@@ -138,7 +138,7 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
       }
       let restored: AgentRun;
       try {
-        restored = await this.dependencies.agentRuns.resolveCommandReadyAgentRun(stored.runId);
+        restored = await this.dependencies.agentRuns.resolveInputReadyAgentRun(stored.runId);
       } catch (error) {
         if (error instanceof PreviousRuntimeReleasePendingError) throw error;
         return this.replace(stored.runId, error instanceof Error ? error.message : String(error), launch);
@@ -166,7 +166,7 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
       systemRunOwner: "model_router",
     });
     await this.writeState({ runId, runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig });
-    const run = this.dependencies.agentRuns.getAgentRun(runId) ?? await this.dependencies.agentRuns.resolveCommandReadyAgentRun(runId);
+    const run = await this.dependencies.agentRuns.resolveInputReadyAgentRun(runId);
     if (!run) throw new Error(`The Model Router agent's run ${runId} did not start.`);
     return this.watch(run, launch);
   }

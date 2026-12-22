@@ -11,6 +11,14 @@ const active = reactive({
   canContinueFailedTurn(_runId: string) { return this.canContinue; },
 });
 vi.mock('~/stores/activeContextStore', () => ({ useActiveContextStore: () => active }));
+const identities = vi.hoisted(() => vi.fn(async () => [] as unknown[]));
+const lines = [
+  { email: 'first@example.test', active: false, identityId: 'default', signedOut: true },
+  { email: 'next@example.test', active: true, identityId: 'work-uuid', signedOut: false },
+];
+vi.mock('~/services/runContinuation/nodeAccountIdentities', async original => ({
+  ...await original<typeof import('~/services/runContinuation/nodeAccountIdentities')>(), readAccountIdentities: identities,
+}));
 const reading = vi.hoisted(() => vi.fn());
 vi.mock('~/composables/chat/useChatModelCatalog', async original => ({
   ...await original<typeof import('~/composables/chat/useChatModelCatalog')>(),
@@ -368,4 +376,45 @@ it('keeps the highest revision on the open card despite a late snapshot and remo
   await flushPromises();
   expect(wrapper.text()).not.toContain('Router suggests');
   wrapper.unmount();
+});
+
+describe('account-aware failure card', () => {
+  beforeEach(() => { identities.mockResolvedValue(lines); });
+  it('distinguishes the failed and active organizations when both use the same email', async () => {
+    identities.mockResolvedValueOnce([
+      { ...lines[0], organization: 'North' },
+      { ...lines[1], email: 'first@example.test', organization: 'South' },
+    ]);
+    const wrapper = mountCard(segment({ errorKind: null, code: 'RUNTIME_NOT_SIGNED_IN', accountIdentityId: 'default' }));
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-account"]').text()).toBe('first@example.test · North');
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toBe('Agents now use first@example.test · South. Continue to use it.');
+  });
+
+  it('names the signed-out identity and guides Continue to the active one', async () => {
+    const wrapper = mountCard(segment({ errorKind: null, code: 'RUNTIME_NOT_SIGNED_IN', accountIdentityId: 'default' }));
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-account"]').text()).toBe('first@example.test');
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toBe('Agents now use next@example.test. Continue to use it.');
+    expect(wrapper.get('[data-testid="turn-failure-open-runtimes"]').text()).toBe('Open Agent Runtimes');
+    expect(reading).not.toHaveBeenCalled();
+  });
+
+  const report = (accountIdentityId: string) => ({ ...REPORT, agentRuntimes: [{ ...REPORT.agentRuntimes[0], accountIdentityId }] });
+  it('does not show Work’s reset for a Default failure after Use', async () => {
+    reading.mockResolvedValue(report('work'));
+    const wrapper = mountCard(segment({ accountIdentityId: 'default' }));
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-reset"]').text()).toBe('first@example.test');
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toContain('continue later');
+    expect(reading).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries once for a Work failure after a cached Default reading, never displaying its id', async () => {
+    reading.mockResolvedValueOnce(report('default')).mockResolvedValue(report('work-uuid'));
+    const wrapper = mountCard(segment({ accountIdentityId: 'work-uuid' }));
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-reset"]').text()).toMatch(/^next@example.test · Resets at /);
+    expect(wrapper.text()).not.toContain('work-uuid');
+  });
 });

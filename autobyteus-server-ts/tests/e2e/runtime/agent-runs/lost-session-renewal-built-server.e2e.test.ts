@@ -36,6 +36,8 @@ const AGY_MODEL = "gemini-3.8-flash-low";
 const MARKER_TEXT = "The saved Antigravity CLI session of this run was no longer available, so a new session continues from the work journal.";
 /** The start of the hand-over notice the fresh session's first input carries (AC-008). */
 const HANDOVER_NOTICE_START = "[System: runtime hand-over]";
+/** Every hand-over says it, whatever caused it (autobyteus-498, SR-018). */
+const NOT_REFUSED = "An interrupted step in the journal was cut off before it finished; the user did not refuse it.";
 const EVIDENCE_DIR = process.env.LOST_SESSION_E2E_EVIDENCE_DIR?.trim() || "";
 /** How the scripted CLI answers a lost conversation: agy 1.5.14 (autobyteus-599, PRB-004) or agy 1.5.22 (autobyteus-718). */
 type LostShape = Readonly<{ agy: string; line: (id: string) => string }>;
@@ -197,6 +199,7 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
     expect((await runMetadata(dir())).runtimeKind).toBe(AGY);
     expect(echoed(dir()).at(-1), "the agent answered the message").toContain("ECHO_INPUT after the loss");
     expect(echoed(dir()).at(-1)!.startsWith(HANDOVER_NOTICE_START), "the first input begins with the hand-over notice (AC-008)").toBe(true);
+    expect(echoed(dir()).at(-1)!).toContain(NOT_REFUSED);
 
     await terminate(runId);
     await stop();
@@ -256,6 +259,7 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
     expect((await node("/lead")).platformAgentRunId, "the other member is untouched").toBe(lead);
     expect(echoed(dir()).at(-1)).toContain("ECHO_INPUT after the loss");
     expect(echoed(dir()).at(-1)!.startsWith(HANDOVER_NOTICE_START), "the first input begins with the hand-over notice (AC-008)").toBe(true);
+    expect(echoed(dir()).at(-1)!).toContain(NOT_REFUSED);
 
     await stopTeam();
     const resumes = resumedWith(renewed);

@@ -1,0 +1,7 @@
+G=/h/.grok/bin/grok; export HOME=/w GROK_DISABLE_AUTOUPDATER=1; mkdir -p /w/.grok /acc /tmp/bin; printf '#!/bin/sh\nexec curl -sL "$1" -o /dev/null\n' > /tmp/bin/xdg-open; chmod +x /tmp/bin/xdg-open; export PATH=/tmp/bin:$PATH BROWSER=/tmp/bin/xdg-open DISPLAY=:9
+node /idp.mjs & node -e 'require("http").createServer((q,r)=>{let b="";q.on("data",d=>b+=d);q.on("end",()=>{require("fs").appendFileSync("/tmp/model.log",q.method+" "+q.url+" auth="+(q.headers.authorization?"yes":"no")+" "+(/whoami/.test(b)?"BODY HAS whoami":"")+"\n");r.writeHead(500);r.end("{}")})}).listen(8098,"127.0.0.1")' & sleep 0.5
+if [ "$M" = env ]; then export GROK_OIDC_ISSUER=http://127.0.0.1:8099 GROK_OIDC_CLIENT_ID=test-client; else printf '[grok_com_config.oidc]\nissuer = "http://127.0.0.1:8099"\nclient_id = "test-client"\n' > /w/.grok/config.toml; fi
+export GROK_CLI_CHAT_PROXY_BASE_URL=http://127.0.0.1:8098/v1; $G --version; echo own > /tmp/who
+timeout 12 $G login --oauth </dev/null 2>&1 | grep -v "http" | tail -2 | cut -c1-160; [ -f /w/.grok/auth.json ] && echo "signed in" || echo "no sign-in file"; cat /tmp/idp.log 2>/dev/null | sort | uniq -c
+: > /tmp/model.log; cd /tmp; timeout 14 $G whoami </dev/null > /tmp/o 2>&1; echo "whoami exit $?: $(head -c 160 /tmp/o | tr '\n' ' ')"; echo "requests to the model server:"; sort /tmp/model.log | uniq -c | head; ls /w/.grok/sessions 2>/dev/null | head -3
+kill %1 %2

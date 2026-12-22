@@ -356,10 +356,11 @@ export class RootTeamRun {
         return { accepted: false, code: "RUN_NOT_FOUND", message: `AgentRun '${agentRunId}' is not in root '${this.teamRunId}'.` };
       }
       // DS-15: a delegated team run whose Task is closed takes no input (a message or an approval), as base fenced a delegated run.
-      const refusal = command.kind === "interrupt" || command.kind === "stop" ? null : this.options.closedTasks.refusal(createTeamRootExecutionIdentity(this.teamRunId), Boolean(this.tree.delegatedFrom));
+      const stops = command.kind === "stop" || command.kind === "stop_for_account_change";
+      const refusal = command.kind === "interrupt" || stops ? null : this.options.closedTasks.refusal(createTeamRootExecutionIdentity(this.teamRunId), Boolean(this.tree.delegatedFrom));
       if (refusal) return refusal;
       // autobyteus-729: a member stop where nothing of that member runs is accepted as it is (explicit, not a refusal).
-      if (command.kind === "stop" && !this.members.isLiveAgent(agentRunId)) return { accepted: true };
+      if (stops && !this.members.isLiveAgent(agentRunId)) return { accepted: true };
       if (command.kind !== "post_message" && !this.members.isLiveAgent(agentRunId)) {
         return { accepted: false, code: RUN_NOT_ACTIVE, message: `AgentRun '${agentRunId}' is shut down in root '${this.teamRunId}'.` };
       }
@@ -379,6 +380,9 @@ export class RootTeamRun {
       return (await this.requireContainingTeamRun(agentRunId)).ensureDirectAgentReady(agentRunId);
     });
   }
+
+  /** Stops a member that is on an outdated account; the Team stays live. */
+  async stopAgent(id: string): Promise<boolean> { return (await this.executeAgentCommand(id, { kind: "stop_for_account_change" })).accepted; }
 
   /** autobyteus-729 DS-003: the Save of this live run's model settings, in its gate (`TeamLaunchSave` holds the members' fences). */
   saveLaunches(...input: Parameters<TeamLaunchSave["run"]>): ReturnType<TeamLaunchSave["run"]> {
@@ -528,9 +532,8 @@ export class RootTeamRun {
   }
 
   private assertRootCorrelation(): void {
-    if (
-      this.options.rootRun.teamRunId !== this.tree.rootTeam.teamRunId ||
-      this.options.messages.rootTeamRunId !== this.tree.rootTeam.teamRunId
-    ) throw new Error("RootTeamRun subject identities do not agree.");
+    const id = this.teamRunId;
+    if (this.options.rootRun.teamRunId !== id || this.options.messages.rootTeamRunId !== id)
+      throw new Error("RootTeamRun subject identities do not agree.");
   }
 }

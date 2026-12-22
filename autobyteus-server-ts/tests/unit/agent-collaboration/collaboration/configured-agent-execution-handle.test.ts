@@ -1,3 +1,4 @@
+import { ownRuntimeAccounts } from "../../../helpers/runtime-account-fixtures.js";
 import { keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
 import { keyProblems, wrappedRefusal } from "../../../helpers/key-problem-fixtures.js";
 import type { StoredModelOfferCheck } from "../../../../src/llm-management/services/run-model-selection-service.js";
@@ -9,7 +10,7 @@ import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platfo
 import { buildRestartNotice } from "../../../../src/restart-resume/restart-notice.js";
 import { buildTaskAssigneeWorkPacket } from "../../../../src/agent-collaboration/execution/task/task-execution-input.js";
 import { CollaborationAgentPresentationEventAdapter } from "../../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-event-adapter.js";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { ConfiguredAgentExecutionHandle } from "../../../../src/agent-collaboration/execution/backends/configured-agent-execution-handle.js";
 import { runPartPlacement, type AgentRunMemoryPlacement } from "../../../../src/agent-memory/domain/agent-run-memory-placement.js";
@@ -62,7 +63,7 @@ const build = (
   });
   const activity = { kind: "none" as "none" | "present" };
   const fakeRun = {
-    runId: identity.agentRunId,
+    runId: identity.agentRunId, runtimeKind, processAccount: { accountId: "default", signInRevision: 0 },
     bindExecutionAdmissionFence: vi.fn(),
     getInputStateSnapshot: vi.fn(() => ({ kind: "idle" })),
     isActive: vi.fn(() => true),
@@ -96,6 +97,7 @@ const build = (
     cancel: vi.fn(), commit: () => ({ finish: localFinish }),
   }));
   const tryPrepareAgentRunTerminationIfQuiescent = vi.fn(async () => null);
+  const interruptForAccountChange = vi.fn(async () => undefined);
   const releaseExactRun = vi.fn(async () => { await localFinish(); return { accepted: true }; });
   const publishAgentEvent = vi.fn();
   const commitPlatformBindingChange = vi.fn();
@@ -118,7 +120,7 @@ const build = (
     agentRunManager: testActivationManager({
       newPreparation: prepareNewAgentRun, platformPreparation: prepareRestoreAgentRunFromPlatformState, restorePreparation: prepareRestoreAgentRun,
       getActiveRun, prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent,
-      releaseExactRun,
+      releaseExactRun, interruptForAccountChange,
     }) as never,
     memoryLocator: {
       getMemoryDir: (placement: AgentRunMemoryPlacement, agentRunId: string) => placement.kind === "run_part"
@@ -131,7 +133,7 @@ const build = (
   return {
     activity, commitPlatformBindingChange, prepareRestoreAgentRunFromPlatformState, prepareRestoreAgentRun, handle, root,
     identity, scope, memberExecutionContext, prepareNewAgentRun, fakeRun, abort, publishAgentEvent, getActiveRun,
-    prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent, localFinish, releaseExactRun,
+    prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent, localFinish, releaseExactRun, interruptForAccountChange,
     /** The runtime died: AgentRunManager discovers it inactive and stops publishing it. */
     crash: () => { fakeRun.isActive.mockReturnValue(false); },
   };
@@ -621,3 +623,117 @@ describe("ConfiguredAgentExecutionHandle activation fence with a failed activati
     expect(ran).toBe("ran")
   })
 })
+
+describe("ConfiguredAgentExecutionHandle on an outdated account (autobyteus-498)", () => {
+  const GROK = RuntimeKind.GROK_BUILD;
+  let own: ReturnType<typeof ownRuntimeAccounts>;
+  beforeEach(() => { own = ownRuntimeAccounts(); });
+  afterEach(() => own.restore());
+  let added = 0;
+  const switchAccount = () => { const id = own.add(GROK, `${++added}@example.invalid`); own.accounts.use(GROK, id); return id; };
+  const packet = () => buildTaskAssigneeWorkPacket({ delegator: { agentRunId: "delegator-run" }, delegatorAddress: "/lead", description: "Draft the plan.", referenceFiles: [] });
+  /** A member whose starts take the account in use as they begin; its release ends the run. */
+  const member = async (onStart: (attempt: number) => void = () => undefined) => {
+    const f = build("agent_team", GROK);
+    let live = false;
+    let attempts = 0;
+    f.fakeRun.isActive.mockImplementation(() => live);
+    const start = (publish: () => typeof f.fakeRun) => {
+      const { accountId, signInRevision } = own.accounts.launchFor(GROK);
+      onStart(++attempts);
+      return () => { live = true; f.fakeRun.processAccount = { accountId, signInRevision }; return publish(); };
+    };
+    for (const prepare of [f.prepareNewAgentRun, f.prepareRestoreAgentRunFromPlatformState]) {
+      const original = prepare.getMockImplementation()! as (input: never) => Promise<{ commitPublication(): typeof f.fakeRun }>;
+      prepare.mockImplementation((async (input: never) => { const prepared = await original(input); const commitPublication = start(prepared.commitPublication); return { ...prepared, platformAgentRunId: `external-thread-${attempts}`, commitPublication }; }) as never);
+    }
+    f.localFinish.mockImplementation(async () => { live = false; return { accepted: true as const }; });
+    f.fakeRun.postUserMessage.mockResolvedValue({ accepted: true });
+    const statuses = () => f.publishAgentEvent.mock.calls.map(([, event]) => (event as { snapshot?: { details: { status: string } } }).snapshot?.details.status).filter(Boolean);
+    return { ...f, starts: () => attempts, live: () => live, statuses };
+  };
+
+  it("the stop interrupts, releases and shows the member as offline; its next message starts it on the account in use", async () => {
+    const f = await member();
+    await f.handle.getOrCreateAgentRun();
+    const id = switchAccount();
+    await expect(f.handle.stopForAccountChange()).resolves.toEqual({ accepted: true });
+    expect(f.interruptForAccountChange).toHaveBeenCalledExactlyOnceWith(f.fakeRun);
+    expect(f.interruptForAccountChange.mock.invocationCallOrder[0]).toBeLessThan(f.localFinish.mock.invocationCallOrder[0]!);
+    expect(f.live()).toBe(false);
+    expect(f.starts()).toBe(1);
+    expect(f.statuses().at(-1)).toBe("offline");
+    await expect(f.handle.postMessage(packet())).resolves.toMatchObject({ accepted: true });
+    expect(f.fakeRun.processAccount.accountId).toBe(id);
+    expect(f.fakeRun.postUserMessage).toHaveBeenCalledOnce();
+  });
+
+  it("leaves a member on the account in use, one without an account and one that isn't running", async () => {
+    const f = await member();
+    await expect(f.handle.stopForAccountChange()).resolves.toEqual({ accepted: true });
+    await f.handle.getOrCreateAgentRun();
+    await expect(f.handle.stopForAccountChange()).resolves.toEqual({ accepted: true });
+    switchAccount();
+    f.fakeRun.processAccount = null as never; // a relay run
+    await expect(f.handle.stopForAccountChange()).resolves.toEqual({ accepted: true });
+    expect(f.interruptForAccountChange).not.toHaveBeenCalled();
+    expect(f.live()).toBe(true);
+  });
+
+  it.each(["the interrupt", "the release"])("two messages that meet %s of the stop wait for it and arrive once each, after one start", async (step) => {
+    const f = await member();
+    await f.handle.getOrCreateAgentRun();
+    const id = switchAccount();
+    let release!: () => void;
+    const held = () => new Promise<undefined>((resolve) => { release = () => resolve(undefined); });
+    const end = f.localFinish.getMockImplementation()!;
+    if (step === "the interrupt") f.interruptForAccountChange.mockImplementationOnce(held);
+    else f.localFinish.mockImplementationOnce(async () => { await end(); await held(); return { accepted: true as const }; });
+    const stopping = f.handle.stopForAccountChange();
+    await vi.waitFor(() => expect(release).toBeTypeOf("function"));
+    const sends = [f.handle.postMessage(packet()), f.handle.postMessage(packet())];
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(f.starts()).toBe(1);
+    expect(f.fakeRun.postUserMessage).not.toHaveBeenCalled();
+    release();
+    await expect(stopping).resolves.toEqual({ accepted: true });
+    expect((await Promise.all(sends)).every((result) => result.accepted)).toBe(true);
+    expect(f.starts()).toBe(2);
+    expect(f.fakeRun.processAccount.accountId).toBe(id);
+    expect(f.fakeRun.postUserMessage).toHaveBeenCalledTimes(2);
+  });
+
+  it("a stop that fails lets the messages that waited go on, to the run that is still there", async () => {
+    const f = await member();
+    await f.handle.getOrCreateAgentRun();
+    switchAccount();
+    f.releaseExactRun.mockRejectedValueOnce(new Error("release failed"));
+    const stopping = f.handle.stopForAccountChange();
+    const send = f.handle.postMessage(packet());
+    await expect(stopping).rejects.toThrow("release failed");
+    await expect(send).resolves.toMatchObject({ accepted: true });
+    expect(f.starts()).toBe(1);
+  });
+
+  it.each([1, 2])("a start that %s changes of account overtook is repeated before the message is posted", async (changes) => {
+    const used: string[] = [];
+    const f = await member((attempt) => { if (attempt <= changes) used.push(switchAccount()); });
+    await expect(f.handle.postMessage(packet())).resolves.toMatchObject({ accepted: true });
+    expect(f.starts()).toBe(changes + 1);
+    expect(f.fakeRun.processAccount.accountId).toBe(used.at(-1));
+    expect(f.fakeRun.postUserMessage).toHaveBeenCalledOnce();
+    // The member reads "initializing" until the last start is done, not the released run's own status.
+    expect(new Set(f.statuses().slice(0, -1))).toEqual(new Set(["initializing"]));
+  });
+
+  it("a start whose first run can't be released refuses the message with the reason and posts nothing", async () => {
+    const f = await member(() => { switchAccount(); });
+    f.releaseExactRun.mockResolvedValue({ accepted: false, code: "RUN_TERMINATION_FAILED", message: "still busy" } as never);
+    await expect(f.handle.postMessage(packet())).resolves.toMatchObject({ accepted: false, message: expect.any(String) });
+    expect(f.fakeRun.postUserMessage).not.toHaveBeenCalled();
+    expect(f.starts()).toBe(1);
+    // The member doesn't stay "initializing": it shows its own run, which is still there.
+    expect(f.statuses().at(-1)).toBe("idle");
+    expect(f.live()).toBe(true);
+  });
+});

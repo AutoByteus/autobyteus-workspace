@@ -9,8 +9,9 @@ export const ACCEPTING_MODEL_SELECTION_VALIDATOR = {
     ({ kind: "valid" as const, selection: input.selection, continuation: "hand_over" as const })),
 } as unknown as RunModelSelectionValidator;
 
-/** autobyteus-646: the standalone automatic switch (R-11) a test never reaches; a call fails loudly. */
+/** What a standalone root asks its agent's backend besides start and end, in a test that never reaches it; a call fails loudly. */
 export const UNUSED_IN_PLACE_SWITCH = Object.freeze({
   checkInPlaceRuntimeSwitch: async (): Promise<never> => { throw new Error("unexpected automatic runtime switch check"); },
   switchRuntimeInPlace: async (): Promise<never> => { throw new Error("unexpected automatic runtime switch"); },
+  stopForAccountChange: async (): Promise<never> => { throw new Error("unexpected stop after an account change"); },
 });

@@ -51,7 +51,3 @@ export const offersSwitch = (runtime: AgentRuntime) =>
 /** Version actions stay visible but do nothing while that runtime has running agents (DEC-003). */
 export const isBlockedByAgents = (runtime: AgentRuntime) =>
   runtime.runningAgentCount > 0 && (offersUpdate(runtime) || offersSwitch(runtime))
-
-/** Sign in is offered for a signed-out runtime whose own login runs in the browser (Codex, Grok). */
-export const offersSignIn = (runtime: AgentRuntime) =>
-  runtime.installed && runtime.signInRoute === 'BROWSER' && runtime.account.state === 'SIGNED_OUT'

@@ -1,3 +1,4 @@
+import { setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { testVaultAccessKeyPath } from "autobyteus-ts/secrets/test-shared-vault.js";
 import { nodeCertificateDirectory } from "../node-https/node-certificate.js";
 import { NativeCommandShutdown } from "../compositions/native-command-shutdown.js";
@@ -109,6 +110,7 @@ const initializeStandaloneProcessResources = async (
     // The host's order (design case 39): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data.
     const appConfig = await loadStandaloneDataDirConfig(config);
     const loggingConfig = getLoggingConfigFromEnv(process.env);
+    setRuntimeAccounts(new RuntimeAccounts(appConfig.getAppDataDir()));
     initializeRuntimeLoggerBootstrap({
       logsDir: appConfig.getLogsDir(),
       loggingConfig,

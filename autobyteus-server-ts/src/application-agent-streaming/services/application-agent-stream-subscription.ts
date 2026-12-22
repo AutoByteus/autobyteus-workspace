@@ -68,6 +68,10 @@ export class ApplicationAgentStreamSubscription {
       }
       this.lease = lease;
       this.descriptor = lease.descriptor;
+      await this.input.runtimeSource.whenSettled(lease.descriptor.runtime);
+      if (this.state !== "ESTABLISHING") {
+        throw this.pendingFailure ?? new ApplicationAgentStreamingEstablishmentError("SUBSCRIPTION_ABORTED");
+      }
       const releaseSource = this.input.runtimeSource.attach(lease.descriptor.runtime, (event) => this.onSourceEvent(event));
       if (this.state !== "ESTABLISHING") {
         try { releaseSource(); } catch { /* idempotent cleanup */ }

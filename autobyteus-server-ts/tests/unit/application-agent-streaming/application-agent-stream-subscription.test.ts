@@ -35,6 +35,7 @@ const setup = (addresses: {
       }),
     } as never,
     runtimeSource: {
+      whenSettled: vi.fn(async () => undefined),
       attach: vi.fn((_descriptor, listener) => { sourceListener = listener; return sourceReleased; }),
     } as never,
     mapper: new ApplicationAgentEventMapper(),

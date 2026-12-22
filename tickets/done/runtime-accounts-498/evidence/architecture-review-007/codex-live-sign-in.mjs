@@ -1,0 +1,16 @@
+import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'arch7-home-')); const codexHome = path.join(home, '.codex'); fs.mkdirSync(codexHome);
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const write = (email, id) => { const c = { email, exp: 4102444800, 'https://api.openai.com/auth': { chatgpt_account_id: id, chatgpt_user_id: 'user-' + id, chatgpt_plan_type: 'pro' } };
+  const t = `${b64({ alg: 'none', typ: 'JWT' })}.${b64(c)}.${Buffer.from('invented').toString('base64url')}`;
+  fs.writeFileSync(path.join(codexHome, 'auth.json'), JSON.stringify({ auth_mode: 'apikey', OPENAI_API_KEY: 'invented-' + id }), { mode: 0o600 }) };
+const env = { PATH: process.env.PATH, HOME: home, CODEX_HOME: codexHome, HTTPS_PROXY: 'http://127.0.0.1:9', HTTP_PROXY: 'http://127.0.0.1:9', ALL_PROXY: 'http://127.0.0.1:9' };
+const start = async () => { const p = spawn('codex', ['app-server'], { env, cwd: home, stdio: ['pipe', 'pipe', 'ignore'] }); let buf = '', n = 0; const wait = new Map();
+  p.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); try { const m = JSON.parse(l); wait.get(m.id)?.(m) } catch {} } });
+  const req = (method, params) => new Promise((r, j) => { const id = ++n; wait.set(id, r); p.stdin.write(JSON.stringify({ id, method, params }) + '\n'); setTimeout(() => j(new Error('timeout ' + method)), 10000) });
+  await req('initialize', { clientInfo: { name: 'arch7', version: '0' }, capabilities: { experimentalApi: true } }); p.stdin.write(JSON.stringify({ method: 'initialized', params: {} }) + '\n');
+  return { read: async () => { const m = await req('getAuthStatus', { includeToken: true, refreshToken: false }); return m.result?.authToken ?? JSON.stringify(m.result ?? m.error) }, stop: () => p.kill('SIGKILL') } };
+write('a@x.example', 'acct-a'); const live = await start(); console.log('live app-server, signed in as a :', await live.read());
+write('b@x.example', 'acct-b'); console.log('auth.json now b; live app-server :', await live.read()); await new Promise(r => setTimeout(r, 3000)); console.log('3 s later, live app-server       :', await live.read());
+const fresh = await start(); console.log('a new app-server                 :', await fresh.read()); fs.rmSync(path.join(codexHome, 'auth.json')); console.log('auth.json removed; live          :', await live.read());
+live.stop(); fresh.stop(); setTimeout(() => { fs.rmSync(home, { recursive: true, force: true }); process.exit(0) }, 300);

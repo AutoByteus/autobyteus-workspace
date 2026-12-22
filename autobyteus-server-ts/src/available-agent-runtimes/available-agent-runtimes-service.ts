@@ -1,3 +1,5 @@
+import { accountForRead, usesLocalAccounts } from "../runtime-management/agent-runtimes/runtime-read-account.js";
+import { getRuntimeAccounts, type RuntimeAccountEnvironment } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { modelSettingsView } from "../llm-management/services/model-config-schema-validation.js";
 import os from "node:os";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
@@ -13,7 +15,7 @@ import {
 } from "../runtime-management/read-deadline.js";
 import { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { AgentRuntimeSignInReader } from "../runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
-import type { AgentRuntimeStrategy, RuntimeClientHold } from "../runtime-management/agent-runtimes/agent-runtime-strategy.js";
+import type { AgentRuntimeStrategy } from "../runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "../runtime-management/agent-runtimes/agent-runtime-types.js";
 import type {
   AutoByteusEntry, AutoByteusProviderEntry, AvailableAgentRuntimeEntry, AvailableAgentRuntimesReport, AvailableModel,
@@ -148,6 +150,8 @@ export class AvailableAgentRuntimesService {
   private readonly homeDirectory: string;
   /** The read in progress, shared by every caller until it and its client releases settle (single-flight, SR-006). */
   private inProgress: Promise<NodeRuntimesReading> | null = null;
+  // Focused reads never join or populate the node report. Only identical process accounts can share.
+  private readonly runtimeReads = new Map<string, Promise<ExternalAgentRuntimeEntry | null>>();
 
   constructor(private readonly dependencies: AvailableAgentRuntimesServiceDependencies) {
     this.caps = dependencies.stepCaps ?? AVAILABLE_AGENT_RUNTIMES_STEP_CAPS;
@@ -183,15 +187,36 @@ export class AvailableAgentRuntimesService {
    * One agent runtime's entry, read fresh with the same steps and caps (autobyteus-646: whether a failed turn's model is
    * now blocked by a used-up limit); null when the runtime is unknown, not installed or signed out.
    */
-  async readRuntime(kind: string): Promise<ExternalAgentRuntimeEntry | null> {
+  async readRuntime(kind: string, options?: { accountId: string; identityId: string | null }): Promise<ExternalAgentRuntimeEntry | null> {
     const strategy = this.dependencies.strategies.find((candidate) => candidate.runtimeKind === kind);
     if (!strategy) return null;
+    const target = this.readTarget(strategy.runtimeKind, options?.accountId);
+    if (!target) return null;
+    // A turn may still be under classification when the user selects its account again.
+    const scope = options?.accountId != null ? "failure" : "active";
+    const key = JSON.stringify([scope, kind, target.accountId, target.account.signInRevision, options?.identityId]);
+    const pending = this.runtimeReads.get(key);
+    if (pending) return pending;
     const releases: Promise<void>[] = [];
+    const answer = this.readExternalRuntime(strategy, releases, new Set(), false, target).then(entry => {
+      if (!entry || !options) return entry;
+      if (options.identityId) return entry.accountIdentityId === options.identityId ? entry : null;
+      return getRuntimeAccounts().list(kind).length === 1 ? entry : null;
+    });
+    this.runtimeReads.set(key, answer);
+    void answer.catch(() => undefined)
+      .then(() => Promise.allSettled(releases))
+      .finally(() => this.runtimeReads.delete(key));
+    return answer;
+  }
+
+  private readTarget(kind: AgentRuntimeKind, requestedId?: string | null) {
+    const local = usesLocalAccounts(kind);
+    if (requestedId != null && !local) return null;
     try {
-      return await this.readExternalRuntime(strategy, releases, new Set<AgentRuntimeKind>(), false);
-    } finally {
-      void Promise.allSettled(releases);
-    }
+      const account = accountForRead(kind, requestedId);
+      return { account, accountId: local ? account.accountId : null };
+    } catch { return null; } // Removed account or unreadable metadata: omit only this runtime.
   }
 
   /** The whole report with every model's settings, for a model picker (autobyteus-844); read fresh, not shared. */
@@ -243,6 +268,7 @@ export class AvailableAgentRuntimesService {
     releases: Promise<void>[],
     signedOut: Set<AgentRuntimeKind>,
     withSettings: boolean,
+    selected?: { account: RuntimeAccountEnvironment; accountId: string | null },
   ): Promise<ExternalAgentRuntimeEntry | null> {
     let executable: string;
     try {
@@ -253,17 +279,16 @@ export class AvailableAgentRuntimesService {
     // Installed: the Agent Runtimes page's rule; a failed or timed-out check counts as not installed (REQ-007).
     const install = await runStep(this.caps.installMs, (deadline) => strategy.readVersion(executable, { deadline }));
     if (!install.ok || install.value === null) return null;
-    const hold = this.holdClient(strategy);
+    const target = selected ?? this.readTarget(strategy.runtimeKind);
+    if (!target) return null;
+    const { account } = target;
+    const hold = strategy.holdClient?.(this.homeDirectory, account);
     try {
-      return await this.readInstalledRuntime(strategy, executable, signedOut, withSettings);
+      const entry = await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);
+      return entry;
     } finally {
       if (hold) releases.push(hold.release().catch(() => undefined));
     }
-  }
-
-  /** The runtime's shared client held for this read; null when it has none. */
-  private holdClient(strategy: AgentRuntimeStrategy): RuntimeClientHold | null {
-    return strategy.holdClient?.(this.homeDirectory) ?? null;
   }
 
   private async readInstalledRuntime(
@@ -271,14 +296,21 @@ export class AvailableAgentRuntimesService {
     executable: string,
     signedOut: Set<AgentRuntimeKind>,
     withSettings: boolean,
+    account: RuntimeAccountEnvironment,
   ): Promise<ExternalAgentRuntimeEntry | null> {
     const kind = strategy.runtimeKind;
     const name = agentRuntimeName(kind);
     const signIn = await runStep(this.caps.signInMs, (deadline) =>
-      this.dependencies.signInReader.read(kind, { cwd: this.homeDirectory, deadline }));
+      this.dependencies.signInReader.read(kind, { cwd: this.homeDirectory, deadline, account }));
     if (signIn.ok && signIn.value.state === "signedOut") {
       signedOut.add(kind);
       return null;
+    }
+    let accountIdentityId: string | undefined;
+    if (usesLocalAccounts(kind) && signIn.ok && signIn.value.state === "signedIn") {
+      const recorded = getRuntimeAccounts().recordIdentity(account, signIn.value.identity);
+      if (recorded.ignored) return null;
+      accountIdentityId = recorded.identityId;
     }
     const signInUnknown = !signIn.ok || signIn.value.state === "unknown";
     const [models, limits] = await Promise.all([
@@ -286,12 +318,13 @@ export class AvailableAgentRuntimesService {
         this.dependencies.modelCatalog.runtimeModelSelectionCatalog(kind, this.homeDirectory, { deadline })),
       runStep(this.caps.limitsMs, async (deadline): Promise<UsageLimitsReading> => this.dependencies.signInReader.usesApiKey(kind)
         ? { state: "not_reported" }
-        : strategy.readUsageLimits(executable, this.homeDirectory, { deadline })),
+        : strategy.readUsageLimits(executable, this.homeDirectory, { deadline, account })),
     ]);
     const limitsReading: UsageLimitsReading | null = limits.ok ? limits.value : null;
     return {
       runtime: kind,
       name,
+      ...(accountIdentityId && { accountIdentityId }),
       ...(signInUnknown ? { signIn: "not checked" as const } : {}),
       limits: !limits.ok ? failureText(`${name} usage limits`, limits.error)
         : limits.value.state === "read" ? toLimitViews(limits.value.limits) : "not reported",

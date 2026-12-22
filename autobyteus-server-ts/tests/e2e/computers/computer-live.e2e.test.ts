@@ -452,10 +452,10 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     await gql(nodeUrl, "mutation { checkAgentRuntimes }", {}, credential).catch(() => undefined);
     let states: Json[] = [];
     await until(async () => {
-      states = (await gql(nodeUrl, "{ agentRuntimes { runtimeKind installed account { state } } }", {}, credential)).agentRuntimes;
-      return !states.some((r) => r.account?.state === "CHECKING");
+      states = (await gql(nodeUrl, "{ agentRuntimes { runtimeKind installed accounts { state } } }", {}, credential)).agentRuntimes;
+      return !states.some((r) => r.accounts[0]?.state === "CHECKING");
     }, "computer runtime states", 60_000);
-    const stateOf = Object.fromEntries(states.map((r) => [r.runtimeKind, r.installed ? r.account?.state : "NOT_INSTALLED"]));
+    const stateOf = Object.fromEntries(states.map((r) => [r.runtimeKind, r.installed ? r.accounts[0]?.state : "NOT_INSTALLED"]));
     expect(stateOf).toMatchObject({ claude_agent_sdk: "SIGNED_IN", codex_app_server: "SIGNED_IN", grok_build: "SIGNED_IN", antigravity_cli: "SIGNED_IN" });
 
     const before = activity().length;

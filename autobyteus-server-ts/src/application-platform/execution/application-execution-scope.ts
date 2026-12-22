@@ -135,9 +135,11 @@ export class ApplicationExecutionScope {
     });
     const streamSource = new ApplicationAgentStreamRuntimeSource({
       agentRunManager: access.agentRunReads,
+      agentRuns: access.agentRuns,
       teamRunManager: access.teamRunReads,
     });
     this.streaming = Object.freeze<ApplicationExecutionStreaming>({
+      whenSettled: (descriptor) => streamSource.whenSettled(descriptor),
       attach: (descriptor, listener) => streamSource.attach(descriptor, listener),
     });
     this.history = Object.freeze<ApplicationAgentConversationHistory>({
@@ -215,7 +217,7 @@ export class ApplicationExecutionScope {
     runId: string,
     message: Parameters<ApplicationAgentExecution["postAgentInput"]>[1],
   ): Promise<ApplicationExecutionInputDisposition> {
-    const run = await this.access.agentRuns.resolveAgentRun(runId);
+    const run = await this.access.agentRuns.resolveInputReadyAgentRun(runId).catch(() => null);
     if (!run) return NOT_AVAILABLE;
     const disposition = mapInputDisposition(await run.postUserMessage(message));
     if (disposition === ACCEPTED) {

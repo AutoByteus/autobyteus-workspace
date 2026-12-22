@@ -1,3 +1,5 @@
+import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
+import { relayedNodeSettings } from "../../../../credential-proxy/provider-relays/provider-relay-settings.js";
 import type { CodexAppServerClientLease } from "../../../../runtime-management/codex/client/codex-app-server-client-manager.js";
 import {
   getCodexAppServerClientManager,
@@ -51,6 +53,8 @@ export class CodexThreadManager {
     return this.startThread(runContext, runContext.runtimeContext.threadId, assertAccepting);
   }
 
+  processAccount(runId: string) { return this.preparations.get(runId)?.lease.account ?? null; }
+
   hasThread(runId: string): boolean {
     return this.threads.has(runId);
   }
@@ -96,6 +100,7 @@ export class CodexThreadManager {
     const startedThreadId = await this.startRemoteThread(thread.client, config);
     if (!startedThreadId) throw new Error("Codex thread id was not returned by app server.");
     runtimeContext.threadId = startedThreadId;
+    recordConversationAccount(RuntimeKind.CODEX_APP_SERVER, runContext.config.memoryDir, startedThreadId, owner.lease.account);
   }
 
   async terminateThread(runId: string, expectedThread: CodexThread): Promise<void> {
@@ -122,6 +127,10 @@ export class CodexThreadManager {
       if (thread) {
         try {
           await thread.releaseRuntimeInput();
+          const threadId = context.runtimeContext.threadId;
+          if (owner.settled && threadId && owner.lease.isShared() && !thread.client.isGone) {
+            await thread.client.request("thread/unsubscribe", { threadId });
+          }
           thread.rejectStartupReady(new Error("Codex preparation was closed."));
           thread.flushSegmentTurnRejectionSummaries();
           thread.clearListeners(); thread.clearApprovalRecords(); thread.clearPendingMcpToolCalls(); thread.unbindAll();
@@ -158,8 +167,10 @@ export class CodexThreadManager {
     }
     if (this.preparations.has(runContext.runId)) throw new Error("Codex thread still owns preparation/cleanup.");
     const config = runContext.runtimeContext.codexThreadConfig;
+    const account = config.provider || relayedNodeSettings() ? null : accountForConversation(
+      RuntimeKind.CODEX_APP_SERVER, runContext.config.memoryDir, resumeThreadId);
     const owner: ThreadPreparation = {
-      context: runContext, lease: this.clientManager.beginAcquire(config.workingDirectory),
+      context: runContext, lease: this.clientManager.beginAcquire(config.workingDirectory, account),
       thread: null, cancelled: false, settled: false, releaseAttempt: null,
     };
     this.preparations.set(runContext.runId, owner);
@@ -202,6 +213,7 @@ export class CodexThreadManager {
         throw new Error("Codex thread id was not returned by app server.");
       }
       runContext.runtimeContext.threadId = threadId;
+      recordConversationAccount(RuntimeKind.CODEX_APP_SERVER, runContext.config.memoryDir, threadId, owner.lease.account);
       runContext.runtimeContext.activeTurnId = null;
       if (typeof config.baseInstructions === "string") {
         const capture = this.systemInstructionCaptureService.capture({

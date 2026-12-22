@@ -1,0 +1,15 @@
+ARCH-REV-010, 2026-12-21. The product's runAcpExtensionRequest (ticket branch) against the real Grok 1.0.116 in throwaway containers, --network none.
+Invented account, signed in at evidence/grok-identity/idp.mjs. Bundled with esbuild; mounts: /h the program (read-only), /d this script and idp.mjs.
+=== Grok's servers: none
+[K✓ Signed in as own@x.example
+  6 s step (availability report):  models: exit 0 'You are logged in with grok.com.' after 14611 ms | ACP_DISCOVERY_TIMEOUT: Grok Build discovery timed out. after 7610 ms
+  no deadline (Settings row):      email own@x.example after 7730 ms
+=== Grok's servers: answers
+[K✓ Signed in as own@x.example
+  6 s step (availability report):  models: exit 0 'You are logged in with grok.com.' after 3129 ms | email own@x.example after 1730 ms
+  no deadline (Settings row):      email own@x.example after 1762 ms
+=== Grok's servers: hangs
+[K✓ Signed in as own@x.example
+  6 s step (availability report):  models: exit 0 'You are logged in with grok.com.' after 14610 ms | ACP_DISCOVERY_TIMEOUT: Grok Build discovery timed out. after 7610 ms
+  no deadline (Settings row):      email own@x.example after 7726 ms
+Reading: 'grok models', which decides the sign-in state, is always the slower one, so the email request never changes the state.

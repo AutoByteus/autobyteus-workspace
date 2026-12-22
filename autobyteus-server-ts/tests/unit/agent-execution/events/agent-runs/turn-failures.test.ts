@@ -1,8 +1,12 @@
+import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity } from "../../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
+import { AgentRunPresentationAdapter } from "../../../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
+import { projectAgentPresentationMessage } from "../../../../../src/agent-collaboration/execution/events/agent-presentation-message-projector.js";
+import { toTeamAgentEvent } from "../../../../../src/agent-team-execution/services/team-agent-event-adapter.js";
 import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../../../src/agent-execution/domain/agent-run-context.js";
-import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
+import { AgentRunEventType, stampForDelivery, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../../../../../src/agent-execution/domain/agent-runtime-lifecycle-snapshot.js";
 import { readTurnFailedPayload } from "../../../../../src/agent-execution/domain/turn-failure-payload.js";
 import { AgentRunEventPipeline } from "../../../../../src/agent-execution/events/agent-run-event-pipeline.js";
@@ -321,4 +325,24 @@ describe("C11: the owner's failed turn and every ERROR while the problem is curr
     current = null;
     expect((await process([other]))[0]?.payload).toEqual({ code: "OTHER", message: "other" });
   });
+});
+
+it("keeps the failed process's reset selector when the failure is classified", async () => {
+  const { event, process } = createHarness();
+  const identity = { account_identity_id: "c1729415-5537-4e9e-9882-673ad02dace9" };
+  await process([event(AgentRunEventType.TURN_STARTED, started("turn-1"))]);
+  const first = await process([event(AgentRunEventType.ERROR, terminalError("turn-1", "RUNTIME_ERROR", "Limit", { ...identity, account_id: "folder" }))]);
+  expect(failuresOf(first)[0]).toMatchObject(identity);
+  expect(failuresOf(first)[0]).not.toHaveProperty("account_id");
+  const failure = first.find(e => e.eventType === AgentRunEventType.TURN_FAILED)!;
+  const execution = createCollaborationMemberExecutionIdentity({
+    root: createTeamRootExecutionIdentity("team"), memberAddress: "/worker", agentRunId: failure.runId,
+  });
+  const member = new AgentRunPresentationAdapter(() => execution).adapt(stampForDelivery(failure));
+  if (member.kind !== "publish") throw new Error("Member failure not published");
+  const team = toTeamAgentEvent(member.event, execution);
+  expect(team).toMatchObject({ eventType: "TURN_FAILED", details: { accountIdentityId: identity.account_identity_id } });
+  expect(projectAgentPresentationMessage(member.event).payload).toMatchObject(identity);
+  const second = await process([event(AgentRunEventType.ERROR_CLASSIFIED, { turn_id: "turn-1", error_kind: "usage_limit" })]);
+  expect(failuresOf(second)[0]).toMatchObject({ ...identity, error_kind: "usage_limit" });
 });

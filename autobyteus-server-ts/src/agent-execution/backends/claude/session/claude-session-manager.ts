@@ -5,6 +5,7 @@ import { getWorkspaceManager } from "../../../../workspaces/workspace-manager.js
 import { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
 import { ClaudeSession } from "./claude-session.js";
 import { ClaudeSessionCleanup } from "./claude-session-cleanup.js";
+import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { ClaudeWorkspaceResolver } from "../claude-workspace-resolver.js";
 import {
@@ -97,7 +98,7 @@ export class ClaudeSessionManager {
     if (!state) {
       return;
     }
-    await state.closeProcess("Tool approval cancelled because run was closed.");
+    await state.closeProcess(ToolApprovalStopReason.RUN_CLOSED);
     state.emitRuntimeEvent({
       method: ClaudeSessionEventName.SESSION_TERMINATED,
       params: {
@@ -130,9 +131,6 @@ export class ClaudeSessionManager {
   }
 
 
-  async listModels() {
-    return this.sdkClient.listModels();
-  }
 
   async resolveWorkingDirectory(workspaceId?: string | null): Promise<string> {
     return new ClaudeWorkspaceResolver(this.workspaceManager).resolveWorkingDirectory(workspaceId);

@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../helpers/runtime-account-fixtures.js";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { mkdtemp, writeFile, readFile, chmod, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -83,6 +84,8 @@ const capability = async (mode: string) => {
   vi.stubEnv("AGY_FAKE_COMMAND_LOG", path.join(directory, "commands.log"));
   await writeFile(path.join(directory, "commands.log"), "");
   vi.resetModules();
+  const { RuntimeAccounts, setRuntimeAccounts } = await import("../../../src/runtime-management/runtime-accounts/runtime-accounts.js");
+  setRuntimeAccounts(new RuntimeAccounts(directory, directory));
   return import("../../../src/runtime-management/antigravity-cli-capability.js");
 };
 
@@ -91,7 +94,7 @@ describe("bounded AGY CLI discovery", () => {
     vi.stubEnv("ANTIGRAVITY_CLI_COMMAND", path.join(directory, "private-token-missing-cli"));
     vi.resetModules();
     const { listAntigravityModels } = await import("../../../src/runtime-management/antigravity-cli-capability.js");
-    const error = await listAntigravityModels().catch((value: unknown) => value);
+    const error = await listAntigravityModels({ account: defaultAccount }).catch((value: unknown) => value);
     expect(error).toMatchObject({ diagnostic: { code: "AGY_CLI_UNAVAILABLE",
       message: "Antigravity CLI is not installed or not on this node's PATH. Install it, or set ANTIGRAVITY_CLI_COMMAND, then try again." } });
     expect(String(error)).not.toContain("private-token");
@@ -99,7 +102,7 @@ describe("bounded AGY CLI discovery", () => {
 
   it("accepts a compatible CLI and returns dynamic model slugs", async () => {
     const { listAntigravityModels } = await capability("ready");
-    await expect(listAntigravityModels()).resolves.toEqual([{ id: "gemini-test", name: "Gemini Test" }]);
+    await expect(listAntigravityModels({ account: defaultAccount })).resolves.toEqual([{ id: "gemini-test", name: "Gemini Test" }]);
     const { AntigravityModelCatalog } = await import("../../../src/llm-management/services/antigravity-model-catalog.js");
     await expect(new AntigravityModelCatalog().listModels()).resolves.toEqual([
       expect.objectContaining({ model_identifier: "gemini-test", display_name: "Gemini Test" }),
@@ -110,14 +113,14 @@ describe("bounded AGY CLI discovery", () => {
     "ignores release text %j and never requests --version", async (version) => {
       const { listAntigravityModels } = await capability("ready");
       vi.stubEnv("AGY_FAKE_VERSION", version);
-      await expect(listAntigravityModels()).resolves.toEqual([{ id: "gemini-test", name: "Gemini Test" }]);
+      await expect(listAntigravityModels({ account: defaultAccount })).resolves.toEqual([{ id: "gemini-test", name: "Gemini Test" }]);
       expect(await readFile(path.join(directory, "commands.log"), "utf8")).toBe("--help\nmodels\n");
     },
   );
 
   it("accepts required help flags on stderr", async () => {
     const { listAntigravityModels } = await capability("stderr-help");
-    await expect(listAntigravityModels()).resolves.toHaveLength(1);
+    await expect(listAntigravityModels({ account: defaultAccount })).resolves.toHaveLength(1);
   });
 
   it("enables AGY availability using capabilities rather than release text", async () => {
@@ -151,12 +154,12 @@ describe("bounded AGY CLI discovery", () => {
 
   it("keeps a successful listing usable even when its output mentions signing in", async () => {
     const { listAntigravityModels } = await capability("signin-wording-success");
-    await expect(listAntigravityModels()).resolves.toEqual([{ id: "gemini-test", name: "Gemini Test" }]);
+    await expect(listAntigravityModels({ account: defaultAccount })).resolves.toEqual([{ id: "gemini-test", name: "Gemini Test" }]);
   });
 
   it("names the update step for a CLI missing required options", async () => {
     const { listAntigravityModels } = await capability("bad-flags");
-    await expect(listAntigravityModels()).rejects.toMatchObject({ message:
+    await expect(listAntigravityModels({ account: defaultAccount })).rejects.toMatchObject({ message:
       "Antigravity CLI is too old for AutoByteus (required options are missing). Run `agy update`, then try again." });
   });
 
@@ -175,7 +178,7 @@ describe("bounded AGY CLI discovery", () => {
     ["oversized-models-stderr", "AGY_MODEL_DISCOVERY_FAILED"],
   ])("returns a safe typed diagnostic for %s", async (mode, code) => {
     const { listAntigravityModels } = await capability(mode);
-    const error = await listAntigravityModels().catch((value: unknown) => value);
+    const error = await listAntigravityModels({ account: defaultAccount }).catch((value: unknown) => value);
     expect(error).toMatchObject({ diagnostic: { code } });
     expect(String(error)).not.toMatch(/secret|private|credential-path|token=abc|agy-fake|version|eligibility|proxyconnect/i);
     if (mode === "bad-flags") expect(await readFile(path.join(directory, "commands.log"), "utf8")).toBe("--help\n");
@@ -191,7 +194,7 @@ describe("bounded AGY CLI discovery", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       let outcome: unknown = "pending";
-      void listAntigravityModels().then((value) => { outcome = value; }, (error: unknown) => { outcome = error; });
+      void listAntigravityModels({ account: defaultAccount }).then((value) => { outcome = value; }, (error: unknown) => { outcome = error; });
       await commandStarted(command);
       await vi.advanceTimersByTimeAsync(bound - 1);
       expect(outcome).toBe("pending");
@@ -207,7 +210,7 @@ describe("bounded AGY CLI discovery", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       let outcome: unknown = "pending";
-      void listAntigravityModels().then((value) => { outcome = value; }, (error: unknown) => { outcome = error; });
+      void listAntigravityModels({ account: defaultAccount }).then((value) => { outcome = value; }, (error: unknown) => { outcome = error; });
       await commandStarted("exited --help");
       await realWait(1_500); // the parent processes the child's exit
       expect(outcome).toBe("pending"); // its stdout is still open
@@ -226,7 +229,7 @@ describe("bounded AGY CLI discovery", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       let outcome: unknown = "pending";
-      void listAntigravityModels().then((value) => { outcome = value; }, (error: unknown) => { outcome = error; });
+      void listAntigravityModels({ account: defaultAccount }).then((value) => { outcome = value; }, (error: unknown) => { outcome = error; });
       await commandStarted("exited --help");
       await realWait(1_500);
       await vi.advanceTimersByTimeAsync(10_000 + 999);
@@ -258,7 +261,7 @@ describe("bounded AGY CLI discovery", () => {
     await writeFile(pidLog, "");
     vi.stubEnv("AGY_FAKE_PID_LOG", pidLog);
     const started = Date.now();
-    const error = await listAntigravityModels({ deadline: createReadDeadline(1_500) }).catch((value: unknown) => value);
+    const error = await listAntigravityModels({ account: defaultAccount, deadline: createReadDeadline(1_500) }).catch((value: unknown) => value);
     expect(error).toMatchObject({ diagnostic: { code: "AGY_MODEL_DISCOVERY_TIMEOUT" } });
     // Without the deadline `models` alone may run 30 s; with it the whole step ends at 1.5 s.
     expect(Date.now() - started).toBeLessThan(3_000);
@@ -270,7 +273,7 @@ describe("bounded AGY CLI discovery", () => {
   it("starts no command once the step deadline has passed", async () => {
     const { listAntigravityModels } = await capability("ready");
     const { createReadDeadline } = await import("../../../src/runtime-management/read-deadline.js");
-    const error = await listAntigravityModels({ deadline: createReadDeadline(0) }).catch((value: unknown) => value);
+    const error = await listAntigravityModels({ account: defaultAccount, deadline: createReadDeadline(0) }).catch((value: unknown) => value);
     expect(error).toMatchObject({ diagnostic: { code: "AGY_MODEL_DISCOVERY_TIMEOUT" } });
     expect(await readFile(path.join(directory, "commands.log"), "utf8")).toBe("");
   });
@@ -283,7 +286,7 @@ describe("bounded AGY CLI discovery", () => {
       const address = server.address();
       if (!address || typeof address === "string") throw new Error("Expected TCP address");
       let catalogFinished = false;
-      const models = listAntigravityModels().finally(() => { catalogFinished = true; });
+      const models = listAntigravityModels({ account: defaultAccount }).finally(() => { catalogFinished = true; });
       const health = await Promise.race([
         fetch(`http://127.0.0.1:${address.port}/rest/health`).then((response) => response.text()),
         new Promise<string>((resolve) => setTimeout(() => resolve("timed out"), 250)),

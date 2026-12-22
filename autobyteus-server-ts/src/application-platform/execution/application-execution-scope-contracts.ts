@@ -129,6 +129,8 @@ export type { ApplicationConversationRun, InPlaceRuntimeSwitchInput };
 export type ApplicationExecutionConversationRuns = Pick<ApplicationConversationRuns, "factsOf" | "failureStateOf" | "continuableTurnOf">;
 
 export interface ApplicationExecutionStreaming {
+  /** Resolves when the target's run is not being replaced: its runtime can be attached to, if it is live. */
+  whenSettled(target: ResolvedApplicationAgentExecutionTarget): Promise<void>;
   attach(
     target: ResolvedApplicationAgentExecutionTarget,
     listener: (event: ApplicationAgentStreamSourceEvent) => void,

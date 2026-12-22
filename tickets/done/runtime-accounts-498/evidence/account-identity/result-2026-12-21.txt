@@ -1,0 +1,29 @@
+## codex account/read (default) 
+   json: {"account": {"type": "chatgpt", "email": "<EMAIL>", "planType": "pro", "workspaceName": null}, "userId": "<text>", "requiresOpenaiAuth": true, "workspaceRouting": {"chatgptAccountId": "<text>", "backendOrigin": "<text>", "accountRoutingOverride": "<text>"}}
+## codex account/read (empty folder) 
+   json: {"account": null, "userId": null, "requiresOpenaiAuth": true, "workspaceRouting": null}
+## claude auth status --json (default) | exit 0 | 0.1s
+   json: {"loggedIn": true, "authMethod": "claude.ai", "apiProvider": "firstParty", "analyticsDisabled": false, "projectsDirectory": "<text>", "configDirectory": "<text>", "loginExpiresAt": "<text>", "consoleProfileSignInOffered": true, "consoleProfileSignInFirst": true, "email": "<EMAIL>", "orgId": "<text>", "orgName": "<text>", "subscriptionType": "max", "storedClaudeAiLogin": true, "planTier": "<text>", "storedLoginOrganizationUuid": "<text>"}
+## grok whoami --help | exit 0 | 0.0s
+   out: <w>: grok <w> <w>
+   out: <w>:
+   out:       <w> <w>
+   out:           <w> <w>
+   out:           <w>: <w>
+   out:       <w>
+   out:           <w> <w> <w>
+   out:       <w> <w>
+   out:   <w> <w>
+   out:       <w> <w>
+## grok whoami (default) | exit 0 | 0.7s
+   out: <w> Logged in as <EMAIL>
+## grok whoami --json (default) | exit 2 | 0.0s
+   err: <w>: <w> <w> <w> <w>
+   err: <w>: grok <w> <w>
+   err: <w> <w> <w> <w> <w>
+## grok whoami (empty) | exit 0 | 0.3s
+   out: Not logged in
+## agy login --status (default) | exit 0 | 0.3s
+   out: Signed in as <EMAIL> (Google OAuth)<w>
+## agy login --status (empty) | exit 1 | 0.1s
+   err: <w>: not signed <w> <w> <w> <w> <w> <w> in

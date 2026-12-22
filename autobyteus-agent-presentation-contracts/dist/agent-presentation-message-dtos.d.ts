@@ -91,6 +91,7 @@ export declare const agentPresentationPayloadSchemas: {
         error_kind: z.ZodNullable<z.ZodLiteral<"usage_limit">>;
         runtime_kind: z.ZodString;
         llm_model_identifier: z.ZodString;
+        account_identity_id: z.ZodOptional<z.ZodString>;
         key_problem: z.ZodOptional<z.ZodObject<{
             problem: z.ZodEnum<{
                 NO_KEY_IN_USE: "NO_KEY_IN_USE";

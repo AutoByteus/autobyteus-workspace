@@ -782,12 +782,12 @@ below).
 
 - **Rows.** For each runtime the page shows its installed version or **Not
   installed**, its update state (Checking for updates…, Up to date, Update
-  available (version X), Check failed), and its account (Signed in, Not signed
-  in, Sign-in unknown, or "–" when Codex is set up with a model provider that
-  needs no OpenAI sign-in). On non-relayed nodes Claude, Codex, Grok
-  and Antigravity use their own sign-in. DeepSeek Harness shows the label of
-  its key or the problem and a link to **Key Vault**. On relayed nodes the
-  relay configuration decides and no local key is shown.
+  available (version X), Check failed), and **Accounts**. Codex, Claude,
+  Antigravity and Grok show the emails their own programs report. Where an
+  email is unknown the account can still be used. A matching organization
+  or workspace helps distinguish two lines with the same email. DeepSeek
+  Harness shows the selected key or a link to **Key Vault**. Relayed nodes
+  show only the sign-in state. Neither offers local account actions.
 - **Finding runtimes.** The page uses the same lookup AutoByteus uses to run
   agents (PATH and the existing per-runtime command settings), so it shows
   exactly what agent runs will use. A runtime that is not installed shows
@@ -798,7 +798,7 @@ below).
   runtime. Each one reads `--version`, the sign-in state and the vendor's
   newest version on its own, so a slow or failing source only marks its own
   row ("Couldn't reach the update source. <Runtime> still works."). Checking
-  changes nothing.
+  never switches the account.
 - **Grok update channels.** “Up to date on the stable channel” can be true
   for Grok 1.x even when Grok 2.x is available on `unified`. If Grok names
   no channel for a user install, the row simply says “Up to date”. On
@@ -826,16 +826,25 @@ below).
   Update stays visible but cannot be pressed while that runtime has running
   agents, with the reason "Update unavailable while N agents are running.".
   Application agents count too.
-- **Sign in** exists for Codex (`codex login`) and Grok (`grok login
-  --oauth`), on the desktop's own node and on remote nodes that can open a
-  browser on their own desktop (below). The vendor's command opens the
-  browser. The row shows "Finish signing in to <Runtime> in your browser." with
-  **Cancel**.
-  After 10 minutes it shows "Sign-in didn't finish. Try again.". Claude and
-  Antigravity show "Sign in from its command line." with no button, by vendor
-  policy and the user's decision. An application's setup page offers the same
-  sign-in when its runtime is not signed in (see `applications.md` › When an
-  application cannot run yet).
+- **Sign in** runs the vendor's login command in a terminal under the row.
+  Finish in the browser or follow the terminal prompt. Leaving the page
+  does not cancel it: return to the same node, even from another window.
+  The close button stops the command; it also stops after ten minutes.
+  Sign in on a line to renew it. **Add account** signs in separately,
+  lists a new account only after confirmation and never switches to it.
+  A duplicate is not added. The application's setup button, where
+  available, signs in on the line in use.
+- **Switch** changes the account for that runtime on this node. The line
+  in use is green when signed in. All agents of that runtime stop, also
+  working ones; the note says so. Each continues at its next message on
+  the selected account, in a new session that starts from its work
+  journal. An agent that could not be stopped is counted in the note and
+  keeps the old account until it is stopped; it takes no message before
+  that. MCP servers configured in Claude Code stay with their account.
+- **Remove** is available only on an added account not in use. Confirm to
+  sign it out and delete its local folder. Your chats stay and continue on
+  the account in use. The node refuses if an agent still runs on it and
+  could not be stopped.
 - **Node installs** (`agentRuntimeInstallMode` `NODE`). The description says
   the node installs and updates them itself. **Update** installs the newest
   version beside the one in use and switches to it once it starts; a version
@@ -853,16 +862,9 @@ below).
   from here.", after the sign-in sentence when the node can open a browser). Each node's server reports whether its runtimes' logins can open a
   browser on its own desktop (`agentRuntimeSignInBrowserAvailable`). A Docker
   node from the AutoByteus server image says yes: its logins open in the
-  node's Chromium, which the user sees in the workspace's **Computers** tab. Such
-  a node shows the note "Sign-in opens the browser on that node; finish it in
-  the Computers tab. Update these runtimes on that node's computer.", offers Sign
-  in for Codex and Grok with "Finish signing in to <Runtime> in the browser on
-  that node (Computers tab).", and shows "Sign in from its command line on that
-  node." for Claude and Antigravity. A node without a desktop browser stays
-  status only: the note "Status only. Update these runtimes on that node's
-  computer.", no Sign in and no command-line hint. The manager derives the
-  window's node access (`own`, `remoteDesktop`, `remoteStatusOnly`) once, and
-  each row renders from it.
+  node's Chromium, visible in the workspace's **Computers** tab. Finish
+  there; links in a remote terminal do not open a local browser. On a
+  remote node without a browser there is no Sign in or Add account.
 - **Layout.** The five-column table appears when the runtime list itself is at
   least about 58 rem wide (a CSS container query). Below that, rows stack with
   visible labels. The rule follows the list's width, not the window's, so the
@@ -876,9 +878,10 @@ below).
   updates, switches and sign-ins are announced in a polite live region. Views:
   `components/settings/agent-runtimes/` (`AgentRuntimesManager`,
   `AgentRuntimeRow`). Copy: `localization/messages/{en,zh-CN}/agentRuntimesSettings.ts`.
-- **Privacy.** No sign-in URL, code, token or account detail reaches the page,
-  the GraphQL API, server logs or storage. AutoByteus only asks each runtime
-  for its state and starts the runtime's own commands.
+- **Privacy.** The vendor manages its credentials. The account list and
+  identities stay on the node; Settings and failed-turn cards look up
+  emails there. The terminal keeps only recent output in memory for
+  reconnecting windows, never a saved transcript.
 - `tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs`
   (`pnpm test:e2e:agent-runtimes-settings`) drives the section in a real
   browser against a real server on a fresh data root, with scripted runtime
@@ -1137,7 +1140,8 @@ The saved-run view uses the start surfaces' visual language:
   card or in the Team view while other members work. Team-wide changes require
   the Team stopped. If a changed subject starts again, its draft stays visible
   but Save waits for another stop. The phone uses the same switch and rules,
-  with a read-only list of members and a bottom sheet for confirmation.
+  with a bottom sheet for confirmation. There a tap on a member opens its
+  runtime, model and model settings under its row (autobyteus-896).
   Org changes still follow non-customized members, including placed teams.
 - **Delegated copies**, for Agent, Team and Org runs that have any: reached by
   focusing one in the left tree, never as a list on the run.

@@ -1,0 +1,18 @@
+# API-06 Android app (WebView) on an own emulator, real touches (adb input tap)
+command: ./gradlew :app:assembleDebug; own AVD (system-images;android-35;google_apis;arm64-v8a, pixel_7, -port 5584 -no-window); phone probe --hold stack; pair by ACTION_SEND; node API-06-android-journey.mjs.txt (driver: API-06-android-drive.mjs.txt)
+commit: 90a1a027b9 code; debug APK and phone bundle built from this worktree
+environment: Android 15 (API 35) emulator, 1080x2400 @420dpi; isolated node, scripted runtimes; Team: the probe's 'Delivery Team' (lead, mate)
+date: 2026-12-22
+
+PASS AC-003 the live member opens locked with the sentence
+PASS AC-001 a touch on the second member opens it only
+member row size (CSS px): {"w":396,"h":59}
+PASS AC-001 another touch closes it
+node before: {"isActive":false,"configs":{"/":{"runtimeKind":"antigravity_cli","model":"gemini-3.8-flash-low","llmConfig":null},"/lead":{"runtimeKind":"antigravity_cli","model":"gemini-3.8-flash-low","llmConfig":null},"/mate":{"runtimeKind":"antigravity_cli","model":"gemini-3.8-flash-low","llmConfig":null}}}
+mate row before Save: "Stopped mate Customized · Grok 4.7 · Grok Build · Thinking: Medium"
+node after: {"isActive":false,"configs":{"/":{"runtimeKind":"antigravity_cli","model":"gemini-3.8-flash-low","llmConfig":null},"/lead":{"runtimeKind":"antigravity_cli","model":"gemini-3.8-flash-low","llmConfig":null},"/mate":{"runtimeKind":"grok_build","model":"grok-4.7","llmConfig":{"reasoning_effort":"medium"}}}}
+PASS AC-002 the node holds the member's runtime, model and effort
+PASS AC-002 the Team default and the other member are unchanged
+PASS AC-002 reopened, the row and the member show the saved choice
+shown after reopening: {"row":"Stopped mate Customized · Grok 4.7 · Grok Build · Thinking: Medium","runtime":"Grok Build","model":"Grok 4.7","effort":"medium"}
+PASS Android Back leaves Settings for the conversation

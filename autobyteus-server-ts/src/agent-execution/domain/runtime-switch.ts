@@ -83,14 +83,16 @@ const causeMarkerText = (cause: RuntimeSwitchCause, from: RuntimeSwitchSide, to:
 };
 
 /**
- * The session renewal of a run whose runtime lost its saved session (autobyteus-599): a fresh session of the same runtime
- * and model (`from` = `to`). The key holds the lost session's ID, so a retry after a failure part-way finds the marker and
+ * The session renewal of a run whose runtime lost its saved session (autobyteus-599), or whose session was begun on another
+ * account (autobyteus-498): a fresh session of the same runtime and model (`from` = `to`). The key holds the lost session's ID, so a retry after a failure part-way finds the marker and
  * the segment it wrote, and a later loss of the renewed session is a renewal of its own.
  */
 export const buildSessionRenewal = (input: {
   runId: string;
   side: RuntimeSwitchSide;
   lostPlatformAgentRunId: string;
+  /** The session exists, but was begun on another account of the runtime (`ConversationOnAnotherAccountError`). */
+  accountChanged?: boolean;
 }): RuntimeSwitch => {
   const side: RuntimeSwitchSide = { runtimeKind: input.side.runtimeKind, llmModelIdentifier: input.side.llmModelIdentifier };
   const key = `session_renewal:${input.runId}:${input.lostPlatformAgentRunId}`;
@@ -100,7 +102,8 @@ export const buildSessionRenewal = (input: {
     runId: input.runId,
     from: side,
     to: side,
-    markerText: `The saved ${agentRuntimeName(side.runtimeKind)} session of this run was no longer available, so a new session continues from the work journal.`,
+    markerText: `${input.accountChanged ? `${agentRuntimeName(side.runtimeKind)} account changed`
+      : `The saved ${agentRuntimeName(side.runtimeKind)} session of this run was no longer available`}, so a new session continues from the work journal.`,
   });
 };
 

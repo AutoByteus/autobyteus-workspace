@@ -23,4 +23,11 @@ export type TeamMemberExecutionCommand =
    */
   | Readonly<{
       kind: "stop";
+    }>
+  /**
+   * autobyteus-498: stops this member when it is on an outdated account of its runtime. Unlike the user's stop it holds back
+   * the member's inputs until it is done; they then start it on the account in use.
+   */
+  | Readonly<{
+      kind: "stop_for_account_change";
     }>;

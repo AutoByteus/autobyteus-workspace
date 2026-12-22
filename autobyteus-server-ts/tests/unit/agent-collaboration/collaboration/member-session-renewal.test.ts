@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
-import { SavedRuntimeSessionMissingError } from "../../../../src/agent-execution/errors.js";
+import { ConversationOnAnotherAccountError, SavedRuntimeSessionMissingError } from "../../../../src/agent-execution/errors.js";
 import { buildSessionRenewal } from "../../../../src/agent-execution/domain/runtime-switch.js";
 import { FlatAgentExecutionContext } from "../../../../src/agent-team-execution/local/flat-team-execution-context.js";
 import { FlatTeamAgentExecutionHandle } from "../../../../src/agent-team-execution/local/flat-team-agent-execution-handle.js";
@@ -80,6 +80,21 @@ for (const placement of placements) describe(`${placement}: a member whose saved
       content: "The saved Codex App Server session of this run was no longer available, so a new session continues from the work journal." });
     expect(warn.mock.calls.filter((call: unknown[]) => call[0] === "RUNTIME_SESSION_LOST")).toEqual([
       ["RUNTIME_SESSION_LOST", { runId: f.ids[1], runtimeKind: RuntimeKind.CODEX_APP_SERVER, lostPlatformAgentRunId: LOST }]]);
+  });
+
+  it("continues in a fresh session behind the account marker when its conversation belongs to another account (autobyteus-498)", async () => {
+    const f = await setup();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    f.manager.platformPreparation.mockImplementationOnce(async () => {
+      throw new ConversationOnAnotherAccountError(RuntimeKind.CODEX_APP_SERVER, LOST);
+    });
+
+    expect(await f.send()).toMatchObject({ accepted: true });
+
+    expect(f.members()[1]!.platformAgentRunId).toBe("new-thread-1");
+    expect(active(f)[0]).toMatchObject({ correlation_id: `session_renewal:${f.ids[1]}:${LOST}`,
+      content: "Codex App Server account changed, so a new session continues from the work journal." });
+    expect(warn.mock.calls.map((call: unknown[]) => call[0])).toEqual(["RUNTIME_ACCOUNT_CHANGED"]);
   });
 
   it("a later re-activation restores the renewed session: no second marker, no second fresh session", async () => {

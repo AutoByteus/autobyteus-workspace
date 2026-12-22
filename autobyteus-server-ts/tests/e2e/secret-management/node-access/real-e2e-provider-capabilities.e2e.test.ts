@@ -226,7 +226,7 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
           const opened = await safeExternalOperation(scenarioId, () => execution.createApiKeyClaudeClient(tempDirectory));
           relay = opened;
           for (const [name, value] of Object.entries(opened.env)) vi.stubEnv(name, value);
-          session = await safeExternalOperation(scenarioId, () => opened.client.beginStreamingSession({ resolveOptions: () => ({
+          session = await safeExternalOperation(scenarioId, () => opened.client.beginStreamingSession({ resolveOptions: () => ({ account: null,
             systemPrompt: '',
             sessionBinding: { kind: 'create', sessionId: randomUUID() },
             model: scenario.model!,

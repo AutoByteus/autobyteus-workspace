@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { resolveClaudeSessionQueryOptions } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-query-options.js";
 import { buildRuntimeAgentToolExposure } from "../../../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
+import { defaultAccount } from "../../../../../helpers/runtime-account-fixtures.js";
 import type { IntegrationRunAccess } from "../../../../../../src/credential-proxy/integration-run-access.js";
 
 const API_URL = "http://127.0.0.1:5555/r/rp_test-dummy/github/api";
@@ -29,6 +30,7 @@ const resolveFor = (agentDefinitionId: string, integrationRunAccess: Integration
     toolingCoordinator: {} as never,
     integrationRunAccess,
     providerRelayAccess: null,
+    takeAccount: () => defaultAccount,
   });
 
 describe("Claude run session integration environment", () => {

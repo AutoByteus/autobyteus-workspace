@@ -1,3 +1,6 @@
+import { StandaloneRunTransitions } from "./standalone-run-transitions.js";
+import { isOnOutdatedAccount } from "./outdated-account.js";
+import { getAgentConversationActivityInspector } from "../../agent-memory/services/agent-conversation-activity-inspector.js";
 import { changeRunSelection } from "./change-run-selection.js";
 import { readRunProjectContext } from "../domain/run-project-context.js";
 import { storedModelStartRefusal, type StoredModelStartChecks } from "../../llm-management/services/run-model-selection-refusal.js";
@@ -15,7 +18,7 @@ import type { AgentRunActivationCandidate } from "./agent-run-activation-candida
 import type { AgentRunActivationOperation } from "./agent-run-activation-operation.js";
 import {
   AgentRunActivationError,
-  PreviousRuntimeReleasePendingError,
+  ConversationOnAnotherAccountError,
   SavedRuntimeSessionMissingError,
   isAgentRunActivationQuarantineError,
 } from "../errors.js";
@@ -43,9 +46,6 @@ export type StandaloneRunAgentActivationInput = Readonly<{
   memberExecutionContext: MemberExecutionContext | null;
 }>;
 
-/** Upper bound a send waits for a previous runtime to finish stopping (QR-001); AGY's own stop deadline is 5 s. */
-const PREVIOUS_RUNTIME_RELEASE_WAIT_MS = 30_000;
-
 const requiredRunId = (runId: string): string => {
   const normalized = runId.trim();
   if (!normalized) throw new Error("runId is required.");
@@ -54,7 +54,7 @@ const requiredRunId = (runId: string): string => {
 
 export class StandaloneAgentRunLifecycleService {
   private readonly readiness: RootRunPackageReadinessIndex;
-  private readonly transitionLanes = new Map<string, Promise<void>>();
+  private readonly transitions = new StandaloneRunTransitions();
   private readonly quarantines = new Map<string, Error>();
   private readonly agentRunManager: AgentRunManager;
   private readonly metadataService: AgentRunMetadataService;
@@ -110,12 +110,37 @@ export class StandaloneAgentRunLifecycleService {
   }
 
   /** The plain command path (helpers and application-owned runs): the live run, else its activation. */
-  async resolveCommandReadyAgentRun(runId: string): Promise<AgentRun> {
+  async resolveInputReadyAgentRun(runId: string): Promise<AgentRun> {
     const normalized = requiredRunId(runId);
     await this.readiness.assertAdmitted("agent", normalized);
-    const active = this.agentRunManager.getActiveRun(normalized);
-    if (active) return active;
-    return (await this.activateRunAgent(normalized, { memberExecutionContext: null })).run;
+    return this.transitions.run(normalized, async () => {
+      const active = this.agentRunManager.getActiveRun(normalized);
+      if (active) return active;
+      return (await this.resolveInsideTransition(normalized, { memberExecutionContext: null })).run;
+    });
+  }
+
+  /** Resolves when no transition of the run is under way: a replaced run is live again, or it has ended. */
+  whenSettled(runId: string): Promise<void> {
+    return this.transitions.run(requiredRunId(runId), async () => undefined);
+  }
+
+  /**
+   * Stops the run when it is on an outdated account; `false` when it could not be stopped. It answers once the run is stopped.
+   * An application's bound run must stay live, so it is started again in the same lane turn, after the answer.
+   */
+  stopForAccountChange(id: string): Promise<boolean> {
+    const runId = requiredRunId(id);
+    return new Promise<boolean>((resolve, reject) => {
+      this.transitions.run(runId, async () => {
+        const active = this.agentRunManager.getActiveRun(runId);
+        const stopped = !active || !isOnOutdatedAccount(active) ? null : await this.agentRunManager.stopForAccountChange(active);
+        resolve(stopped ?? true);
+        if (!stopped || active!.executionProfileKind !== "application") return;
+        await this.resolveInsideTransition(runId, { memberExecutionContext: null }).catch((error) =>
+          console.warn("RUNTIME_ACCOUNT_CHANGE_RESTORE_FAILED", { runId, reason: String(error) }));
+      }).catch(reject);
+    });
   }
 
   /**
@@ -125,7 +150,13 @@ export class StandaloneAgentRunLifecycleService {
    */
   activateRunAgent(runId: string, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
     const normalized = requiredRunId(runId);
-    return this.withTransition(normalized, () => this.resolveInsideTransition(normalized, input));
+    return this.transitions.run(normalized, () => this.resolveInsideTransition(normalized, input));
+  }
+
+  /** A non-root owner's Stop queues behind any move and stops its replacement in the same lane. */
+  terminateAsOwner(runId: string): Promise<StandaloneRunAgentTerminationResult> {
+    const id = requiredRunId(runId);
+    return this.transitions.run(id, () => this.terminateRunAgent(id));
   }
 
   /** Stops the run's live agent and records it terminated in the catalog; an agent that is not running is left as is. */
@@ -143,24 +174,24 @@ export class StandaloneAgentRunLifecycleService {
   /** One lane turn: an arriving message cannot restore between the stop and the Save. */
   updateSelection(input: AgentSelectionChange) {
     const id = requiredRunId(input.agentRunId);
-    return this.withTransition(id, () => changeRunSelection(id, input, this.selectionUpdater, this.agentRunManager,
+    return this.transitions.run(id, () => changeRunSelection(id, input, this.selectionUpdater, this.agentRunManager,
       this.historyCatalogService, onFenced => this.terminateRunAgent(id, onFenced)));
   }
 
   /** Saves a stopped run's model settings, serialized with its activation in the transition lane. */
   updateStoppedSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null>> {
     const runId = requiredRunId(input.agentRunId);
-    return this.withTransition(runId, () => this.selectionUpdater.update(runId, input));
+    return this.transitions.run(runId, () => this.selectionUpdater.update(runId, input));
   }
 
   /** autobyteus-646 R-11: the automatic switch's checks, in the transition lane, without writing. */
   checkInPlaceRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null> {
-    return this.withTransition(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.check(input));
+    return this.transitions.run(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.check(input));
   }
 
   /** autobyteus-646 R-11: the automatic switch (its own checks, then the commit primitive), in the transition lane. */
   switchRuntimeInPlace(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult> {
-    return this.withTransition(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.commit(input));
+    return this.transitions.run(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.commit(input));
   }
 
   private async resolveInsideTransition(
@@ -176,52 +207,22 @@ export class StandaloneAgentRunLifecycleService {
     const quarantine = this.quarantines.get(runId);
     if (quarantine) throw quarantine;
     // Its retryable failure is never quarantined, so the next send retries or joins the release.
-    await this.awaitPreviousRuntimeRelease(runId);
+    await this.transitions.awaitPreviousRuntimeRelease(this.agentRunManager.releaseRetiredRun(runId));
     try {
-      return await this.activateOnce(runId, input);
+      let started = await this.activateOnce(runId, input);
+      // The account changed while the program was starting: start once more, before anything is posted.
+      while (isOnOutdatedAccount(started.run)) {
+        if (!await this.agentRunManager.stopForAccountChange(started.run)) {
+          throw new Error(`Run '${runId}' started on an account that is no longer in use and could not be stopped.`);
+        }
+        started = await this.activateOnce(runId, input);
+      }
+      return started;
     } catch (error) {
       if (isAgentRunActivationQuarantineError(error)) {
         this.quarantines.set(runId, error instanceof Error ? error : new Error(String(error)));
       }
       throw error;
-    }
-  }
-
-  /**
-   * Waits a bounded time for the exact release of a runtime that went offline (for example after an
-   * Antigravity interrupt). On timeout the release keeps running; a later activation joins it.
-   */
-  private async awaitPreviousRuntimeRelease(runId: string): Promise<void> {
-    const release = this.agentRunManager.releaseRetiredRun(runId);
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new PreviousRuntimeReleasePendingError(
-        new Error(`Previous runtime release did not finish within ${PREVIOUS_RUNTIME_RELEASE_WAIT_MS} ms.`),
-      )), PREVIOUS_RUNTIME_RELEASE_WAIT_MS);
-    });
-    try {
-      await Promise.race([release, timeout]);
-    } catch (error) {
-      // The release outlives a timed-out wait; its later failure is reported by the next attempt.
-      void release.catch(() => undefined);
-      throw error;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  private async withTransition<T>(runId: string, operation: () => Promise<T>): Promise<T> {
-    const previous = this.transitionLanes.get(runId) ?? Promise.resolve();
-    let release!: () => void;
-    const current = new Promise<void>((resolve) => { release = resolve; });
-    const tail = previous.then(() => current);
-    this.transitionLanes.set(runId, tail);
-    await previous;
-    try {
-      return await operation();
-    } finally {
-      release();
-      if (this.transitionLanes.get(runId) === tail) this.transitionLanes.delete(runId);
     }
   }
 
@@ -243,12 +244,13 @@ export class StandaloneAgentRunLifecycleService {
     return this.restoreStarted(metadata, input);
   }
 
+  /** The first start of a prepared run, or a plain new one of a run nobody spoke with, which keeps its first start time. */
   private async activatePrepared(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
     this.tokenUsageReadiness.assertCurrentSchemaReady();
     const config = await this.buildConfig(metadata, input);
     const candidate = await this.agentRunManager.beginActivation({ kind: "new", runId: metadata.runId, config }).prepare();
     await this.validateCandidateOrAbort(candidate, metadata.runtimeKind, metadata.runId);
-    const startedAt = new Date().toISOString();
+    const startedAt = metadata.startedAt ?? new Date().toISOString();
     return this.persistAndPublish({
       candidate,
       original: metadata,
@@ -287,13 +289,17 @@ export class StandaloneAgentRunLifecycleService {
    * failed restore is confirmed released, the run continues in a fresh session of the same runtime and model through the
    * switch steps, with the lost-session marker; the key holds the lost session, so a retry after a failure part-way finds its
    * marker and segment. A release that is not confirmed, or a lifecycle built without the switch port, keeps the error.
+   * A session of another account (autobyteus-498) is renewed the same way; where nothing was said, there is nothing to hand over.
    */
   private async renewLostSession(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput,
     failed: AgentRunActivationOperation, lost: SavedRuntimeSessionMissingError): Promise<StandaloneAgentRunActivationResult> {
     if (!this.switching || (await failed.releasePrivate()).kind !== "released") throw lost;
-    console.warn("RUNTIME_SESSION_LOST", { runId: metadata.runId, runtimeKind: metadata.runtimeKind, lostPlatformAgentRunId: lost.platformAgentRunId });
+    const accountChanged = lost instanceof ConversationOnAnotherAccountError;
+    if (accountChanged && getAgentConversationActivityInspector()
+      .inspect({ agentRunId: metadata.runId, memoryDir: metadata.memoryDir }).kind === "none") return this.activatePrepared(metadata, input);
+    console.warn(accountChanged ? "RUNTIME_ACCOUNT_CHANGED" : "RUNTIME_SESSION_LOST", { runId: metadata.runId, runtimeKind: metadata.runtimeKind, lostPlatformAgentRunId: lost.platformAgentRunId });
     return this.activateInFreshSession(metadata, input, buildSessionRenewal({ runId: metadata.runId,
-      side: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier }, lostPlatformAgentRunId: lost.platformAgentRunId }));
+      side: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier }, lostPlatformAgentRunId: lost.platformAgentRunId, accountChanged }));
   }
 
   /** The fresh-session steps of a switch or a renewal (the order and failure rules above); needs the switch port. */
@@ -415,14 +421,14 @@ export class StandaloneAgentRunLifecycleService {
     } catch {
       persisted = null;
     }
-    if (!persisted || !this.isExactTarget(persisted, input.target)) {
+    if (!persisted || !this.isExactly(persisted, input.target)) {
       const state = await this.metadataService.readMetadataState(input.target.runId);
-      if (state.kind === "present" && this.isExactTarget(state.metadata, input.target)) {
+      if (state.kind === "present" && this.isExactly(state.metadata, input.target)) {
         persisted = state.metadata;
       } else if (
         input.unchangedIsRetryable &&
         state.kind === "present" &&
-        this.isExactOriginal(state.metadata, input.original)
+        this.isExactly(state.metadata, input.original)
       ) {
         await this.abortForRetry(input.candidate);
         throw new Error(`Run '${input.target.runId}' activation metadata did not commit.`);
@@ -518,14 +524,7 @@ export class StandaloneAgentRunLifecycleService {
     });
   }
 
-  private isExactTarget(
-    metadata: AgentRunMetadata,
-    target: AgentRunMetadata,
-  ): boolean {
-    return JSON.stringify(metadata) === JSON.stringify(target);
-  }
-
-  private isExactOriginal(current: AgentRunMetadata, original: AgentRunMetadata): boolean {
-    return JSON.stringify(current) === JSON.stringify(original);
+  private isExactly(current: AgentRunMetadata, expected: AgentRunMetadata): boolean {
+    return JSON.stringify(current) === JSON.stringify(expected);
   }
 }

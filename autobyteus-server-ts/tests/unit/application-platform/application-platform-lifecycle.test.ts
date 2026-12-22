@@ -231,7 +231,9 @@ describe("ApplicationPlatformLifecycle", () => {
       expect(
         dependencies.preparation.definitionRuntimeReadiness.prepare,
       ).toHaveBeenCalledTimes(1);
-      expect(beginAcquire).toHaveBeenCalledExactlyOnceWith(layout.runtimeDir);
+      expect(beginAcquire).toHaveBeenCalledExactlyOnceWith(layout.runtimeDir, {
+        runtimeKind: RuntimeKind.CODEX_APP_SERVER, accountId: "default", signInRevision: 0, build: expect.any(Function),
+      });
       expect(acquire).toHaveBeenCalledTimes(1);
       expect(release).toHaveBeenCalledTimes(1);
     } finally {

@@ -173,6 +173,14 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
 
   /** The run's agent's real live state (the view's `isActive`). */
   isAgentLive(): boolean { return this.options.agentHandle.readiness === "live"; }
+  /** Stops the run's agent when it is on an outdated account; the root stays live, and the next input restores the agent. */
+  stopAgent(agentRunId: string): Promise<boolean> {
+    return this.operationGate.run(async () => {
+      this.assertAdmitting();
+      return agentRunId === this.agentRunId && this.options.agentHandle.stopForAccountChange();
+    });
+  }
+
   /** The live agent, without making it ready. */
   activeAgentRun(): AgentRun | null { return this.options.agentHandle.getActiveRun(); }
   /** autobyteus-278: each time the agent is made ready (one restored after idle shutdown is a new AgentRun). */

@@ -2,8 +2,11 @@
 
 ## Authentication
 
-On a non-relayed node Antigravity uses the CLI sign-in. If the signed-in
-account does not offer a conversation's old model, choose another model.
+On a non-relayed node Antigravity uses the CLI sign-in of the
+[runtime account](agent_runtimes.md#runtime-accounts) in use. Added accounts
+exist on macOS only: each has its own `HOME`, and AutoByteus reads the CLI's
+files for a run there. If the account in use does not offer a conversation's
+old model, choose another model.
 On a relayed node `agyRelayLaunch` selects Gemini, points
 `GOOGLE_GEMINI_BASE_URL` at the proxy, removes inherited `GOOGLE_API_KEY`
 and puts the pass in `GEMINI_API_KEY`. The relay holds the Google AI Studio

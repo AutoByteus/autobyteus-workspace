@@ -78,7 +78,7 @@ export async function createRecoveryFixture(postResponse = false) {
   run.subscribeToEvents((event:any)=>{ if(event?.eventType==='USER_MESSAGE') rows.push(String(event.payload.content)); });
   const registry=new AgentRunCommandRegistry();
   const coordinator=new AgentRunCommandCoordinator({ standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS, registry, agentRunService: {
-    getAgentRun:()=>run, resolveCommandReadyAgentRun:async()=>run, recordRunActivity:async()=>{},
+    getAgentRun:()=>run, resolveInputReadyAgentRun:async()=>run, recordRunActivity:async()=>{},
   } as any, overlayStore:{clear:()=>{},getOverlay:()=>null} as any,
     projectionService:{getRunStatusProjection:()=>({statusPayload:run.getStatusSnapshot()})} as any,
     broadcaster:{publishToRun:()=>{}} as any });

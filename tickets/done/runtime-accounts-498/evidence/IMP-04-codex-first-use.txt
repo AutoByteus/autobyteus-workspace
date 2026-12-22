@@ -1,0 +1,5 @@
+IMP-04 | bash tickets/in-progress/runtime-accounts-498/evidence/IMP-04-codex-first-use.sh | 4e001802ed | macOS arm64, Node 22.23.1 | 2026-12-21
+codex-cli 0.179.0
+{"initialDefaultSessions":true,"workIsLink":true,"workTurn":"completed","resumeOnDefault":"found","resumeAfterRemove":"found","rolloutPreserved":true}
+{"initialDefaultSessions":false,"workIsLink":true,"workTurn":"completed","resumeOnDefault":"found","resumeAfterRemove":"found","rolloutPreserved":true}
+exit=0

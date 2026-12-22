@@ -55,7 +55,7 @@
           <span>{{ t('settings.agentRuntimes.columns.runtime') }}</span>
           <span>{{ t('settings.agentRuntimes.columns.installed') }}</span>
           <span>{{ t('settings.agentRuntimes.columns.updates') }}</span>
-          <span>{{ t('settings.agentRuntimes.columns.account') }}</span>
+          <span>{{ t('settings.agentRuntimes.columns.accounts') }}</span>
           <span></span>
         </div>
         <ul class="divide-y divide-gray-100" :aria-label="t('settings.agentRuntimes.listLabel')">
@@ -67,8 +67,9 @@
             :install-mode="installMode"
             @update="state.update(runtime.runtimeKind)"
             @switch-channel="state.switchChannel(runtime.runtimeKind)"
-            @sign-in="state.signIn(runtime.runtimeKind)"
-            @cancel-sign-in="state.cancelSignIn(runtime.runtimeKind)"
+            :checking="state.requestingCheck.value"
+            :account-actions="state.accountActions"
+            @announce="(text) => { accountAnnouncement = text }"
           />
         </ul>
       </div>
@@ -133,7 +134,9 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'signedIn': return t('settings.agentRuntimes.announce.signedIn', { name: agentRuntimeName(item.runtimeKind) })
   }
 }
-const announcement = computed(() => state.announcements.value.map(announcementText).join(' '))
+/** What an account action did, for the polite live region. */
+const accountAnnouncement = ref('')
+const announcement = computed(() => [...state.announcements.value.map(announcementText), accountAnnouncement.value].filter(Boolean).join(' '))
 
 // Opening the page checks every runtime on the node, each on its own.
 onMounted(() => {
@@ -148,11 +151,12 @@ onUnmounted(() => { if (clock) clearInterval(clock) })
 .agent-runtimes-list { container: agent-runtimes / inline-size; }
 .agent-runtimes-columns { display: none; }
 
+/* The header's and the rows' columns: Runtime, Installed, Updates, Accounts, actions. */
+.agent-runtimes-list > * { --agent-runtime-columns: 8rem 5.5rem 9.5rem minmax(0, 1fr) 7.5rem; }
+@container agent-runtimes (min-width: 66rem) {
+  .agent-runtimes-list > * { --agent-runtime-columns: 10rem 7rem minmax(0, 2fr) minmax(0, 3fr) 7.5rem; }
+}
 @container agent-runtimes (min-width: 58rem) {
-  .agent-runtimes-columns {
-    display: grid;
-    grid-template-columns: 8rem 9rem minmax(0, 1fr) 15rem 8rem;
-    column-gap: 1.5rem;
-  }
+  .agent-runtimes-columns { display: grid; grid-template-columns: var(--agent-runtime-columns); column-gap: 1.5rem; }
 }
 </style>

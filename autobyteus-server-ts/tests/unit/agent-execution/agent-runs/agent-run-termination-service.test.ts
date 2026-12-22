@@ -1,3 +1,4 @@
+import { StandaloneRunTransitions } from "../../../../src/agent-execution/services/standalone-run-transitions.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentRunService } from "../../../../src/agent-execution/services/agent-run-service.js";
 import { StandaloneAgentRunLifecycleService } from "../../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
@@ -13,6 +14,11 @@ describe("AgentRunService termination", () => {
   const createSubject = (options: { metadata?: Record<string, unknown> | null } = {}) => {
     const agentRunManager = {
       getActiveRun: vi.fn(),
+      followRun(id: string, follow: (run: unknown) => void) {
+        const run = this.getActiveRun(id);
+        if (run) follow(run);
+        return vi.fn();
+      },
       terminateAgentRun: vi.fn().mockResolvedValue(true),
     };
     const metadataService = {
@@ -24,9 +30,9 @@ describe("AgentRunService termination", () => {
       recordPreparedRun: vi.fn(),
       recordRunStarted: vi.fn(),
     };
-    const lifecycleService = Object.create(
-      StandaloneAgentRunLifecycleService.prototype,
-    ) as StandaloneAgentRunLifecycleService;
+    const lifecycleService = Object.assign(Object.create(StandaloneAgentRunLifecycleService.prototype), {
+      transitions: new StandaloneRunTransitions(), agentRunManager, historyCatalogService,
+    }) as StandaloneAgentRunLifecycleService;
     const provisioningService = Object.create(
       AgentRunProvisioningService.prototype,
     ) as AgentRunProvisioningService;
@@ -60,7 +66,7 @@ describe("AgentRunService termination", () => {
       runtimeKind: RuntimeKind.CODEX_APP_SERVER,
     });
     expect(mocks.agentRunManager.getActiveRun).toHaveBeenCalledWith("run-1");
-    expect(mocks.agentRunManager.terminateAgentRun).toHaveBeenCalledWith("run-1");
+    expect(mocks.agentRunManager.terminateAgentRun).toHaveBeenCalledWith("run-1", undefined);
     expect(directTerminate).not.toHaveBeenCalled();
     expect(mocks.historyCatalogService.recordRunTerminated).toHaveBeenCalledWith({ runId: "run-1" });
   });
@@ -82,7 +88,7 @@ describe("AgentRunService termination", () => {
       route: "native",
       runtimeKind: RuntimeKind.AUTOBYTEUS,
     });
-    expect(mocks.agentRunManager.terminateAgentRun).toHaveBeenCalledWith("run-2");
+    expect(mocks.agentRunManager.terminateAgentRun).toHaveBeenCalledWith("run-2", undefined);
     expect(directTerminate).not.toHaveBeenCalled();
     expect(mocks.historyCatalogService.recordRunTerminated).toHaveBeenCalledTimes(1);
   });
@@ -121,7 +127,7 @@ describe("AgentRunService termination", () => {
       route: "not_found",
       runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
     });
-    expect(mocks.agentRunManager.terminateAgentRun).toHaveBeenCalledWith("run-3");
+    expect(mocks.agentRunManager.terminateAgentRun).toHaveBeenCalledWith("run-3", undefined);
     expect(directTerminate).not.toHaveBeenCalled();
     expect(mocks.historyCatalogService.recordRunTerminated).not.toHaveBeenCalled();
   });
@@ -220,7 +226,9 @@ describe("AgentRunService termination", () => {
       metadataService: {} as never,
       historyCatalogService: historyCatalogService as never,
       provisioningService: {} as never,
-      lifecycleService: {} as never,
+      lifecycleService: Object.assign(Object.create(StandaloneAgentRunLifecycleService.prototype), {
+        transitions: new StandaloneRunTransitions(), agentRunManager, historyCatalogService,
+      }) as StandaloneAgentRunLifecycleService,
       standaloneRuns,
     });
     standaloneRuns.stopRoot.mockResolvedValueOnce({ rootEnded: true, agent: { outcome: "terminated", runtimeKind: RuntimeKind.CODEX_APP_SERVER } });

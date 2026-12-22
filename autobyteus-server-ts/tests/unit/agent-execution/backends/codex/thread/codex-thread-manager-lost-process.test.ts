@@ -39,7 +39,7 @@ const createGeneration = () => {
     request: vi.fn(async () => ({ thread: { id: "thread-1" } })),
     get isGone() { return state.gone; },
   } as unknown as CodexAppServerClient;
-  const lease = { acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) };
+  const lease = { isShared: () => false, acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) };
   return { state, client, lease };
 };
 

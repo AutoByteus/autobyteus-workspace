@@ -1,0 +1,50 @@
+IMP-32 | IR-012 / CR-018, SR-018 | unit and architecture suites, 8ea9e3270e
+2026-12-22, macOS arm64, Node 22.23.1 / pnpm 10.28.2. Stand-in programs and synthetic accounts only; no real sign-in, vendor call or real email.
+From autobyteus-server-ts: env -i HOME=<temp> TMPDIR=<temp> PATH="$PATH" NODE_ENV=test CI=true NO_COLOR=1 node_modules/.bin/vitest run --no-watch <filters>
+
+== CR-018 red: the new tests on src/agent-work-journal of 7520383ca2 (before the fix)
+filters: tests/agent-work-journal
+     × says interrupted for every kind of call a Stop ended: a single agent 20ms
+     × says interrupted for every kind of call a Stop ended: a Team member 6ms
+     × says interrupted for a call Claude never answered, because its process was closed (Switch, restart) 4ms
+     × says interrupted for a call that still waited for the person's approval: a Stop 5ms
+     × says interrupted for a call that still waited for the person's approval: closing the run 4ms
+     × says interrupted for a call that still waited for the person's approval: the end of Claude's process 6ms
+     × makes a closed journal of revision 6 again, from the call recorded before the update; the raw file stays 5ms
+     × §6: tool_use_error tags, a stopped call, and the persisted-output wrapper 5ms
+     × reads only Claude's own answer to a stopped call as interrupted, not a refusal with the person's words or a quoted text 1ms
+     × claude: conversation records and built-in tools render byte-identically 8ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed | 17 passed | 1 skipped (21)
+      Tests  10 failed | 262 passed | 2 skipped (274)
+The two refusal cases pass before the fix too: a refusal was already recorded with AutoByteus's reason, without Claude's answer.
+
+== SR-018 red, before the sentence was added
+filters: tests/unit/runtime-handover-notices
+     × explains an interrupted step after a changed account, and names no account (autobyteus-498 SR-018) 52ms
+     × explains an interrupted step after a lost session, and names no account (autobyteus-498 SR-018) 53ms
+     × explains an interrupted step after a changed runtime, and names no account (autobyteus-498 SR-018) 52ms
+     × says once, last, what an interrupted step is, whatever caused the hand-over (autobyteus-498 SR-018) 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 1 passed (3)
+      Tests  4 failed | 20 passed (24)
+
+== green, all affected groups
+filters: tests/agent-work-journal tests/unit/{agent-memory,agent-execution,agent-collaboration,runtime-handover-notices,run-history,memory-search,standalone-application-host,application-platform,agent-org-execution,agent-team-execution} tests/architecture
+      Tests  1 failed | 4550 passed | 13 skipped (4564)
+     × names every scenario of the contract's table (NAS-01…) in at least one test 429ms
+ FAIL  tests/architecture/build-release/server-package-contents.test.ts > the server package
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ Test Files  2 failed | 482 passed | 5 skipped (489)
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
+AssertionError: expected null to be +0 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Both failures are outside this ticket: NAS-83 to 89 (red on personal) and server-package-contents (FU-006).
+
+stdout | tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts
+stdout | tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts > a stopped Claude call in the work journal (autobyteus-498 CR-018) > says interrupted for every kind of call a Stop ended: a single agent
+stderr | tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts > a stopped Claude call in the work journal (autobyteus-498 CR-018) > says interrupted for a call that still waited for the person's approval: the end of Claude's process
+    at Object.exit (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts:107:19)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts:177:87
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts:183:11
+ ✓ tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts (9 tests) 62ms

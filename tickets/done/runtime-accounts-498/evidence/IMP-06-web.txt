@@ -1,0 +1,23 @@
+IMP-06 | Web Vitest + typecheck (exit 0 each) | 0a56b8d4cb | 2026-12-21 | macOS arm64 | Node 22.23.1 pnpm 10.28.2
+
+pnpm -C autobyteus-web exec vitest run AgentRuntimesManager.spec.ts NotificationCenter.automation.spec.ts TurnFailureSegment.spec.ts turnFailureHandler.spec.ts nodeRuntimeReading.spec.ts agentRuntimesSettingsCatalog.spec.ts KeyVault.spec.ts --no-watch
+ ✓ services/runContinuation/__tests__/nodeRuntimeReading.spec.ts (7 tests) 4ms
+ ✓ localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts (2 tests) 2ms
+ ✓ services/agentStreaming/handlers/__tests__/turnFailureHandler.spec.ts (16 tests) 26ms
+ ✓ components/notifications/__tests__/NotificationCenter.automation.spec.ts (11 tests) 283ms
+ ✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts (31 tests) 274ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts (12 tests) 376ms
+ ✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (32 tests) 451ms
+ Test Files  7 passed (7)
+      Tests  111 passed (111)
+   Duration  12.49s (transform 6.61s, setup 70.25s, collect 4.40s, tests 1.42s, environment 2.85s, prepare 1.68s)
+
+pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 55.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 30.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+Full logs: /tmp/ra498/web4 and webtc3 on implementation host.

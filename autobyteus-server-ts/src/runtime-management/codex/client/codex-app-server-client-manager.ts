@@ -1,9 +1,12 @@
+import { type RuntimeAccountEnvironment } from "../../runtime-accounts/runtime-accounts.js";
 import path from "node:path";
 import { resolveCodexAppServerLaunch, resolveLaunchCommand, resolveRequestTimeoutMs } from "./codex-app-server-launch-config.js";
 import { CodexAppServerClient } from "./codex-app-server-client.js";
 
-export interface CodexAppServerClientManagerOptions { createClient?: (cwd: string) => CodexAppServerClient; }
+export interface CodexAppServerClientManagerOptions { createClient?: (cwd: string, account: RuntimeAccountEnvironment | null) => CodexAppServerClient; }
 export interface CodexAppServerClientLease {
+  readonly account: RuntimeAccountEnvironment | null;
+  isShared(): boolean;
   acquire(): Promise<CodexAppServerClient>;
   release(): Promise<void>;
 }
@@ -13,7 +16,7 @@ export interface CodexAppServerClientLease {
  * once its close began or its process exited; gone when it never created a client or its client `isGone`.
  */
 type Generation = {
-  key: string; client: CodexAppServerClient | null; startPromise: Promise<CodexAppServerClient> | null;
+  key: string; cwd: string; account: RuntimeAccountEnvironment | null; client: CodexAppServerClient | null; startPromise: Promise<CodexAppServerClient> | null;
   holders: number; retired: boolean; closeAttempt: Promise<void> | null;
 };
 
@@ -26,21 +29,22 @@ type Generation = {
 export class CodexAppServerClientManager {
   private readonly slots = new Map<string, Generation>();
   private readonly retiring = new Set<Generation>();
-  private readonly createClient: (cwd: string) => CodexAppServerClient;
+  private readonly createClient: NonNullable<CodexAppServerClientManagerOptions["createClient"]>;
   constructor(options: CodexAppServerClientManagerOptions = {}) {
-    this.createClient = options.createClient ?? ((cwd) => {
+    this.createClient = options.createClient ?? ((cwd, account) => {
       const launch = resolveCodexAppServerLaunch();
       return new CodexAppServerClient({
-        command: resolveLaunchCommand(), args: launch.args, env: launch.env, cwd, requestTimeoutMs: resolveRequestTimeoutMs(),
+        command: resolveLaunchCommand(), args: launch.args, env: account ? account.build(launch.env) : launch.env, cwd, requestTimeoutMs: resolveRequestTimeoutMs(),
       });
     });
   }
 
-  beginAcquire(cwd: string): CodexAppServerClientLease {
-    const key = path.resolve(cwd?.trim() || process.cwd());
+  beginAcquire(cwd: string, account: RuntimeAccountEnvironment | null): CodexAppServerClientLease {
+    cwd = path.resolve(cwd?.trim() || process.cwd());
+    const key = [account?.accountId ?? "relay", account?.signInRevision ?? 0, cwd].join("\u0000");
     let generation = this.slots.get(key);
     if (!generation) {
-      generation = { key, client: null, startPromise: null, holders: 0, retired: false, closeAttempt: null };
+      generation = { key, cwd, account, client: null, startPromise: null, holders: 0, retired: false, closeAttempt: null };
       this.slots.set(key, generation);
     }
     const exact = generation;
@@ -48,6 +52,8 @@ export class CodexAppServerClientManager {
     let relinquished = false;
     let released = false;
     return Object.freeze({
+      account: exact.account,
+      isShared: () => exact.holders > 1,
       acquire: () => {
         if (relinquished) return Promise.reject(new Error("Codex client lease has been released."));
         return this.ensureStarted(exact);
@@ -109,7 +115,7 @@ export class CodexAppServerClientManager {
   private async startClient(generation: Generation): Promise<CodexAppServerClient> {
     await this.awaitPredecessors(generation);
     if (generation.retired) throw new Error("Codex client generation is closing.");
-    const client = this.createClient(generation.key);
+    const client = this.createClient(generation.cwd, generation.account);
     generation.client = client; // before start/initialize: a failed startup keeps its client for the close
     client.onClose((error) => this.handleClientClose(generation, client, error));
     await client.start();
@@ -125,7 +131,7 @@ export class CodexAppServerClientManager {
   private async awaitPredecessors(generation: Generation): Promise<void> {
     const startedAt = Date.now();
     let waitedFor: Generation | null = null;
-    for (const predecessor of [...this.retiring].filter((candidate) => candidate.key === generation.key)) {
+    for (const predecessor of [...this.retiring].filter((candidate) => candidate.cwd === generation.cwd && candidate.account?.accountId === generation.account?.accountId)) {
       let cause: unknown = null;
       try {
         if (this.isGone(predecessor)) { this.retiring.delete(predecessor); continue; }
@@ -152,7 +158,7 @@ export class CodexAppServerClientManager {
     const pid = predecessor.client?.processId ?? "none";
     this.log("error", "start-refused", generation, { previousPid: pid, cause });
     this.retire(generation); // it never spawned: the folder's next lease gets a new generation, which checks again
-    throw new Error(`Codex's previous app-server for '${generation.key}' (pid ${pid}) did not exit after it was stopped. `
+    throw new Error(`Codex's previous app-server for '${generation.cwd}' (pid ${pid}) did not exit after it was stopped. `
       + "AutoByteus will try again on the next message; if this keeps happening, restart the AutoByteus server.");
   }
 
@@ -176,7 +182,7 @@ export class CodexAppServerClientManager {
     const details = Object.entries(fields)
       .map(([name, value]) => `${name}=${name === "cause" ? formatCause(value) : value === undefined ? "unknown" : String(value)}`)
       .join(" ");
-    console[level](`[CodexAppServerClientManager] ${event} runtime=codex_app_server cwd=${JSON.stringify(generation.key)} ${details}`);
+    console[level](`[CodexAppServerClientManager] ${event} runtime=codex_app_server cwd=${JSON.stringify(generation.cwd)} ${details}`);
   }
 }
 

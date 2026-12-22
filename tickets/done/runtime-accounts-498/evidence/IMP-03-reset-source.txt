@@ -1,0 +1,6 @@
+IMP-03 | node tickets/in-progress/runtime-accounts-498/evidence/IMP-03-reset-source.cjs | fd3d09f28c | macOS arm64, Node 22.23.1 | 2026-12-21
+{"scenario":"first failure","active":"Default","failed":"Default","queries":1,"actual":"2027-01-02T10:45:00.000Z","expected":"2027-01-02T10:45:00.000Z"}
+{"scenario":"Continue within 30s fails on Work","active":"Work","failed":"Work","queries":1,"actual":"2027-01-02T10:45:00.000Z","expected":"2027-01-02T13:00:00.000Z"}
+{"scenario":"Work after cache reset","active":"Work","failed":"Work","queries":2,"actual":"2027-01-02T13:00:00.000Z","expected":"2027-01-02T13:00:00.000Z"}
+{"scenario":"replayed Default failure after reload, or Default finishes after switch","active":"Work","failed":"Default","queries":3,"actual":"2027-01-02T13:00:00.000Z","expected":"2027-01-02T10:45:00.000Z"}
+probe exit=1

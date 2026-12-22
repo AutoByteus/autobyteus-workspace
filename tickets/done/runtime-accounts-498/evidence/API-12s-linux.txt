@@ -1,0 +1,44 @@
+API-12s | API-REV-002 | bash tickets/in-progress/runtime-accounts-498/evidence/API-12s-linux.sh
+Stand-in vendor programs and synthetic accounts in a container without network; no real sign-in or email.
+The restart test of this commit asked for the vendors' newest versions; without a network no request got out (CR-017, corrected in 0127a5a8f2).
+
+== Linux
+API-12s | Tue Dec 22 00:09:22 CET 2026 | 4e76a2be57 | sha256:e02691d6c08382940b5a289a8ce4d8ee5290cc8e11b4783e26087d0cc526fb3e arm64
+outside address: ENETUNREACH
+Linux aarch64 node v22.23.5 Ubuntu 24.04.5 LTS
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > stops an idle and a working agent; each continues from the work journal in a new conversation, and its chat stays whole 3247ms
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > a Team stays live while its members stop, and each member continues at its next message 2549ms
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > Claude: a working agent is stopped too, and its next message is handed over 1098ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > the message that restores an agent arrives once, on the account in use at the end; the Switch doesn't wait for the start 2605ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a new agent's first message arrives once and without a hand-over, for nobody spoke with it yet 1574ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > two Switches during one message's start: it arrives once, on the account in use at the end 2653ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Team member: the same, new and restored, while another member works 3511ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Task's first packet is taken once 2289ms
+✓ runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a single agent 2486ms
+✓ runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a Team member 2714ms
+✓ runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds another person 3087ms
+✓ runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds the same person 3385ms
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Claude's own program is ended after the time limit: Switch answers, and the agent continues on the account in use 10887ms
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Codex: the agent is counted as not stopped, takes no message and blocks Remove; once the program answers, Stop ends it and the next message is handed over 42168ms
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > a Codex Team member that wasn't stopped is ended by the next Remove, once its program answers 22196ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'codex' PTY sign-in, Use, its own conversations and logout 2181ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'claude' PTY sign-in, Use, its own conversations and logout 1753ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'grok' PTY sign-in, Use, its own conversations and logout 1836ms
+✓ runtime-accounts-graphql.e2e.test.ts > a limit card keeps the account it ran on through Switch and Continue; an expired sign-in never switches 2308ms
+✓ runtime-accounts-graphql.e2e.test.ts > a refused window gets no login output; a cancelled or failed Add leaves no account 860ms
+✓ runtime-accounts-graphql.e2e.test.ts > distinguishes a new organization from a duplicate and retires the old identity 2388ms
+✓ runtime-accounts-graphql.e2e.test.ts > refuses a corrupt account list without changing the selection or signing out 625ms
+✓ runtime-account-switch-org-units.e2e.test.ts > 'codex': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 2072ms
+✓ runtime-account-switch-org-units.e2e.test.ts > 'claude': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 2100ms
+✓ runtime-account-switch-org-units.e2e.test.ts > 'grok': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 26771ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'codex': a conversation goes on through Switch, Switch back while it works, and Remove 2020ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'claude': a conversation goes on through Switch, Switch back while it works, and Remove 1548ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'grok': a conversation goes on through Switch, Switch back while it works, and Remove 10783ms
+✓ runtime-account-switch-restart-built-server.e2e.test.ts > each runtime's agent goes on after a restart: handed over once when the account changed, there and back; the same conversation when not 19668ms
+✓ runtime-account-first-sign-in.e2e.test.ts > 'codex': the first sign-in is in use at once; after it ended, the line says who signed in 2068ms
+✓ runtime-account-first-sign-in.e2e.test.ts > 'claude': the first sign-in is in use at once; after it ended, the line says who signed in 1865ms
+✓ runtime-account-first-sign-in.e2e.test.ts > 'grok': the first sign-in is in use at once; after it ended, the line says who signed in 1928ms
+✓ runtime-account-first-sign-in.e2e.test.ts > 'agy': the first sign-in is in use at once; after it ended, the line says who signed in 1970ms
+Test Files  6 passed (6)
+Tests  33 passed | 1 skipped (34)
+Duration  227.02s (transform 10.23s, setup 436ms, import 23.50s, tests 201.60s, environment 0ms)

@@ -35,7 +35,7 @@ const setup = () => {
   const backend = new AgyAgentRunBackend({ runId: "native-run", config: {
     runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini",
   }, runtimeContext: { conversationId } } as never, process as never, { compactionDetection: false }, stubAgyAgentTools("native-run"),
-    stubAgyCapsuleSkills("native-run"));
+    stubAgyCapsuleSkills("native-run"), { accountId: "default", signInRevision: 0 });
   backends.push(backend);
   const events: AgentRunEvent[] = [];
   backend.subscribeToSourceEventBatches(async (batch) => { events.push(...batch); });

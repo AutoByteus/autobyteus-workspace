@@ -17,7 +17,7 @@ import { ClaudeSessionEventName } from "../../../../../../src/agent-execution/ba
 import { projectClaudeAgentLifecycleSnapshot } from "../../../../../../src/agent-execution/backends/claude/events/claude-status-projector.js";
 import { buildRuntimeAgentToolExposure } from "../../../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
 import { RuntimeKind } from "../../../../../../src/runtime-management/runtime-kind-enum.js";
-import { SavedRuntimeSessionMissingError } from "../../../../../../src/agent-execution/errors.js";
+import { ConversationOnAnotherAccountError, SavedRuntimeSessionMissingError } from "../../../../../../src/agent-execution/errors.js";
 import { CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID } from "../../../../../../src/agent-execution/domain/system-task-notification-senders.js";
 import type { ClaudeSdkStreamingSessionOptions } from "../../../../../../src/runtime-management/claude/client/claude-sdk-client.js";
 import type { SystemInstructionCaptureService } from "../../../../../../src/agent-memory/services/system-instruction-capture-service.js";
@@ -56,6 +56,7 @@ import { createTokenUsageUpdatedPayload } from "../../../../../../src/agent-exec
 import { foldTokenUsageObservation } from "../../../../../../src/token-usage/projections/token-usage-run-fold.js";
 import type { TokenUsageRunRecord } from "../../../../../../src/token-usage/domain/token-usage-run-record.js";
 import { emptyTrustedDimensions, type ResolvedTokenPricingPolicy } from "../../../../../../src/token-usage/pricing/token-pricing-policy.js";
+import { conversationAccountIn, ownRuntimeAccounts } from "../../../../../helpers/runtime-account-fixtures.js";
 import { createTestRunWorkspaceSkills } from "../../../../../fixtures/run-workspace-skills-fixtures.js";
 
 const CLAUDE_TEST_PRICE: ResolvedTokenPricingPolicy = {
@@ -1614,5 +1615,61 @@ describe("ClaudeSession compaction (real SDK frame shapes)", () => {
     expect(events[failedIndex]?.params).toMatchObject({ reason: "process_exited" });
     const memory = await recordIntoMemory(events);
     expect(memory.manifest.segments).toHaveLength(0);
+  });
+});
+
+describe("the account of a Claude run (autobyteus-498)", () => {
+  const KIND = RuntimeKind.CLAUDE_AGENT_SDK;
+  const nodes: ReturnType<typeof ownRuntimeAccounts>[] = [];
+  const onNode = () => { const node = ownRuntimeAccounts(); nodes.push(node); return node; };
+  afterEach(() => { for (const node of nodes.splice(0)) node.restore(); });
+
+  it("has none before its first process, then holds and records the one in use before that program starts", async () => {
+    const node = onNode();
+    let atStart: unknown;
+    const { session, start } = createSession({ memoryDir: path.join(node.root, "run"), openStreamingSession: async (options, open) => {
+      atStart = session.processAccount;
+      return open(options);
+    } });
+    expect(session.processAccount).toBeNull();
+    const added = node.add(KIND);
+    node.accounts.use(KIND, added);
+    await start("first");
+    expect(atStart).toMatchObject({ accountId: added });
+    expect(conversationAccountIn(path.join(node.root, "run")))
+      .toMatchObject({ runtimeKind: KIND, conversationId: RESERVED_SESSION_ID, accountId: added });
+  });
+
+  it("refuses to restore a conversation of another account, and starts no program", async () => {
+    const node = onNode();
+    const memoryDir = path.join(node.root, "run");
+    const first = createSession({ sessionId: RESTORED_SESSION_ID, memoryDir });
+    await first.session.verifyResumable();
+    node.accounts.use(KIND, node.add(KIND));
+    const second = createSession({ sessionId: RESTORED_SESSION_ID, memoryDir });
+    const failure = await second.session.verifyResumable().catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ConversationOnAnotherAccountError);
+    expect(failure).toMatchObject({ platformAgentRunId: RESTORED_SESSION_ID });
+    expect(second.sdkClient.acquireStreamingSession).not.toHaveBeenCalled();
+    expect(second.session.processAccount).toBeNull();
+  });
+
+  it("reopens inside the live run on the run's own account, whoever is signed in or in use now", async () => {
+    const node = onNode();
+    node.signedInAs(KIND, "first@example.invalid");
+    const memoryDir = path.join(node.root, "run");
+    const { session, sdkClient, start } = createSession({ memoryDir });
+    await start("first");
+    const begunOn = conversationAccountIn(memoryDir);
+    sdkClient.current.fail(new Error("the program ended"));
+    await flushClaudeSession();
+    expect(session.processAccount).toMatchObject({ accountId: "default" });
+    node.signedInAs(KIND, "other@example.invalid"); // changed in a terminal outside AutoByteus
+    node.accounts.use(KIND, node.add(KIND));
+    await start("second");
+    expect(sdkClient.sessions).toHaveLength(2);
+    expect(sdkClient.sessions[1]!.options.account).toMatchObject({ accountId: "default" });
+    // The conversation stays the first person's, so the run's next restore hands over.
+    expect(conversationAccountIn(memoryDir)).toEqual(begunOn);
   });
 });

@@ -1,3 +1,7 @@
+import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
+import type { ProcessAccount, RuntimeAccountEnvironment } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
+import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
 import { randomUUID } from "node:crypto";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import {
@@ -47,6 +51,7 @@ import type { AgentBackgroundTask } from "../../../domain/agent-background-task.
 import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import { verifyClaudeSessionResumable } from "./claude-session-resume-check.js";
 import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
+import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
 
 type ClaudeSessionStatus = "OFFLINE" | "IDLE" | "RUNNING" | "ERROR";
 
@@ -66,9 +71,6 @@ type ClaudeOpenProcessState = {
    */
   seriesRestartPending: boolean;
 };
-
-const INTERRUPT_APPROVAL_REASON = "Tool approval interrupted.";
-const EXIT_APPROVAL_REASON = "Tool approval cancelled because the Claude process exited.";
 
 const isFrameOfType = (frame: unknown, type: string, subtype?: string): boolean => {
   const payload = frame && typeof frame === "object" ? (frame as Record<string, unknown>) : null;
@@ -97,6 +99,8 @@ export class ClaudeSession {
   private readonly process: ClaudeSessionProcess;
   private readonly interruptTasks = new Map<string, Promise<void>>();
   private textProjector: ClaudeTextSegmentProjector | null = null;
+  /** The account the run works on, from its first process; it stays while that process is closed, so its last errors name it. */
+  processAccount: ProcessAccount | null = null;
   private openProcess: ClaudeOpenProcessState | null = null;
   private selectedBinding: ClaudeSdkSelectedBinding;
   private closing: Promise<void> | null = null;
@@ -331,7 +335,7 @@ export class ClaudeSession {
       method: ClaudeSessionEventName.STATUS_CHANGED,
       params: { turnId },
     });
-    this.dependencies.toolingCoordinator.clearPendingToolApprovals(this.runId, INTERRUPT_APPROVAL_REASON);
+    this.dependencies.toolingCoordinator.clearPendingToolApprovals(this.runId, ToolApprovalStopReason.INTERRUPTED);
     await this.flushPendingToolApprovalResponses();
     if (this.turnTracker.activeTurnId === turnId) {
       const plan = this.turnTracker.requestInterrupt(turnId);
@@ -360,7 +364,18 @@ export class ClaudeSession {
       toolingCoordinator: this.dependencies.toolingCoordinator,
       integrationRunAccess: this.dependencies.integrationRunAccess ?? null,
       providerRelayAccess: this.dependencies.providerRelayAccess ?? null,
+      takeAccount: () => this.takeAccount(binding),
     }) });
+  }
+
+  /** The first process asks whose conversation this is; a later one stays on the run's own account. */
+  private takeAccount(binding: ClaudeSdkSessionBinding): RuntimeAccountEnvironment {
+    const kind = RuntimeKind.CLAUDE_AGENT_SDK;
+    const runFolder = this.runContext.config.memoryDir;
+    const account = this.processAccount ? getRuntimeAccounts().launchFor(kind, this.processAccount.accountId)
+      : accountForConversation(kind, runFolder, binding.kind === "resume" ? binding.sessionId : null);
+    if (!this.processAccount) recordConversationAccount(kind, runFolder, binding.sessionId, account);
+    return this.processAccount = account;
   }
 
   private handleProcessOpened(opened: ClaudeSessionProcessOpened): void {
@@ -416,7 +431,7 @@ export class ClaudeSession {
   private handleProcessExit(error: Error): void {
     this.openProcess = null;
     this.callUsageTracker.reset();
-    this.dependencies.toolingCoordinator.clearPendingToolApprovals(this.runId, EXIT_APPROVAL_REASON);
+    this.dependencies.toolingCoordinator.clearPendingToolApprovals(this.runId, ToolApprovalStopReason.PROCESS_EXITED);
     logger.warn(`Claude process for run '${this.runId}' exited: ${formatClaudeRuntimeError(error)}`);
     this.turnTracker.processExited({ code: "CLAUDE_PROCESS_EXITED", message: error.message });
   }

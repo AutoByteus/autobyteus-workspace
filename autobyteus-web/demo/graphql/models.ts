@@ -88,6 +88,7 @@ const suggestionFor = (world: DemoWorld, failedRuntimeKind: string, failedModel:
 };
 
 export const modelHandlers = {
+  AgentRuntimeAccountIdentities: () => ({ __typename: 'Query', agentRuntimeAccountIdentities: [] }),
   AvailableAgentRuntimes: (_variables, world) => ({ __typename: 'Query', availableAgentRuntimes: runtimesReport(world) }),
   SwitchProposal: (_variables, world) => {
     const proposal = suggestionFor(world, DEMO_USAGE_LIMIT.runtimeKind, DEMO_USAGE_LIMIT.llmModelIdentifier);

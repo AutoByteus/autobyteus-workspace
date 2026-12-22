@@ -1,0 +1,10 @@
+ARCH-REV-009, 2026-12-21. Throwaway containers of autobyteus/autobyteus-server:beta, --network none, removed afterwards. No account, no vendor program.
+
+1. Which browser gets the page a login program opens (browser-in-image.sh; the full image under supervisord, with SYS_ADMIN and seccomp=unconfined as our nodes run)
+   The program opens it with the image's own xdg-open -> open-vnc-browser-url.sh -> Chromium as vncuser.
+   HOME=/root (the server's)            page opened in the browser that was already open ("Opening in existing browser session"); that browser stays after the program's end
+   HOME=/tmp/acct (an account's folder) the same
+   Without those container rights no page opens at all: Chromium finds no usable sandbox. The image behaves so today.
+2. PID 1 of the image is supervisord; ended processes left uncollected after the runs: 0.
+3. evidence/data-contract-prototype/accounts-file-walk.mjs: all 15 cases pass.
+   evidence/architecture-review-008/unsaved-identity.mjs on it: revision stays 0 over three unsaved readings (was 1, 2, 3).

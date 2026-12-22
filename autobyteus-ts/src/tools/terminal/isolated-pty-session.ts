@@ -1,3 +1,4 @@
+import type { TerminalCommand } from './terminal-session.js';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ISOLATED_PTY_BRIDGE_SOURCE } from './isolated-pty-bridge-source.js';
@@ -23,7 +24,7 @@ type PendingRead = {
 };
 
 type BridgeMessage =
-  | { type: 'ready' }
+  | { type: 'ready'; pid?: number }
   | { type: 'exit'; exitCode?: number; signal?: number }
   | { type: 'error'; message?: string };
 
@@ -38,6 +39,10 @@ export class IsolatedPtySession {
   private startupReject?: (error: Error) => void;
   private startupResolve?: () => void;
   private startupTimer?: NodeJS.Timeout;
+  private command = false;
+  private exited = false;
+  private endWaiters: Array<() => void> = [];
+  programPid: number | null = null;
 
   constructor(sessionId: string) {
     this.sessionIdValue = sessionId;
@@ -48,14 +53,15 @@ export class IsolatedPtySession {
   }
 
   get isAlive(): boolean {
-    return this.alive && !this.closed;
+    return (this.alive && !this.closed) || (this.exited && this.dataQueue.length > 0);
   }
 
   get selectedShell(): string {
     return 'bash';
   }
 
-  async start(cwd: string, environment?: NodeJS.ProcessEnv): Promise<void> {
+  async start(cwd: string, environment?: NodeJS.ProcessEnv, command?: TerminalCommand): Promise<void> {
+    this.command = Boolean(command);
     if (this.child) {
       throw new Error('Session already started');
     }
@@ -69,7 +75,7 @@ export class IsolatedPtySession {
       throw new Error('Session closed during startup');
     }
 
-    const child = spawn(process.execPath, ['--input-type=module', '--eval', ISOLATED_PTY_BRIDGE_SOURCE], {
+    const child = spawn(process.execPath, ['--input-type=module', '--eval', ISOLATED_PTY_BRIDGE_SOURCE, ...(command ? ['--', JSON.stringify(command)] : [])], {
       cwd,
       env: {
         ...(environment ?? process.env),
@@ -108,6 +114,7 @@ export class IsolatedPtySession {
         return;
       }
       if (message.type === 'ready') {
+        this.programPid = message.pid ?? null;
         this.resolveStartup();
         return;
       }
@@ -115,7 +122,7 @@ export class IsolatedPtySession {
         this.rejectStartup(new Error(message.message || 'PTY bridge startup failed'));
         return;
       }
-      if (message.type === 'exit') {
+      if (message.type === 'exit' && !this.command) {
         this.markExited(child);
       }
     });
@@ -125,7 +132,8 @@ export class IsolatedPtySession {
       this.markExited(child);
     });
 
-    child.once('exit', () => {
+    // One command: 'close' comes after the last output was read from the bridge.
+    child.once(this.command ? 'close' : 'exit', () => {
       this.markExited(child);
     });
 
@@ -136,7 +144,7 @@ export class IsolatedPtySession {
       throw await this.createStartupError(error);
     }
 
-    if (this.closed || this.child !== child) {
+    if (!this.exited && (this.closed || this.child !== child)) {
       await this.close().catch(() => undefined);
       throw new Error('Session closed during startup');
     }
@@ -154,7 +162,22 @@ export class IsolatedPtySession {
     this.child.stdin.write(payload);
   }
 
+  async whenEnded(): Promise<void> {
+    if (this.exited && !this.dataQueue.length) return;
+    await new Promise<void>(resolve => this.endWaiters.push(resolve));
+  }
+
+  private settleEnd(): void {
+    if (!this.exited || this.dataQueue.length) return;
+    for (const resolve of this.endWaiters.splice(0)) resolve();
+  }
+
   async read(timeout: number = 0.1): Promise<Buffer | null> {
+    if (this.exited) {
+      const rest = this.dataQueue.shift() ?? null;
+      this.settleEnd();
+      return rest;
+    }
     if (this.closed) {
       return null;
     }
@@ -353,15 +376,17 @@ export class IsolatedPtySession {
   }
 
   private markExited(child: ChildProcess): void {
+    if (this.command && !this.closed) this.exited = true;
     this.alive = false;
     this.closed = true;
     if (this.child === child) {
       this.child = undefined;
     }
     this.flushPending(null);
-    this.dataQueue = [];
+    if (!this.exited) this.dataQueue = [];
     this.resolveStartup();
     this.destroyChildStreams(child);
+    this.settleEnd();
   }
 
   private enqueue(payload: Buffer): void {

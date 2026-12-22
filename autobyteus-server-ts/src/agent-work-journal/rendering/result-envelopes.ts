@@ -113,7 +113,7 @@ export const unwrapResultEnvelope = (value: unknown): UnwrappedResult => {
 export type RecordedResultRules = Readonly<{
   /** Rewrites result and error text (after line endings are normalized). */
   normalizeText?: (text: string) => string;
-  /** A recorded error that means something other than a failure (interrupted, rejected …). */
+  /** A recorded error that means something other than a failure (interrupted …). */
   interpretError?: (error: string) => ToolOutcome | null;
 }>;
 

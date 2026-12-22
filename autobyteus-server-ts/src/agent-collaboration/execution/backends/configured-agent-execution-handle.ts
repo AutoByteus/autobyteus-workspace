@@ -1,4 +1,3 @@
-import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { readRunProjectContext, type RunProjectRoot } from "../../../agent-execution/domain/run-project-context.js";
 import { StoredModelNotOfferedError, storedModelStartRefusal, type StoredModelStartChecks } from "../../../llm-management/services/run-model-selection-refusal.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
@@ -9,15 +8,11 @@ import { AgentRunConfig } from "../../../agent-execution/domain/agent-run-config
 import type { AgentRun } from "../../../agent-execution/domain/agent-run.js";
 import { isAgentRunEvent } from "../../../agent-execution/domain/agent-run-event.js";
 import { createUnsentInputFailureObserver } from "../../../agent-execution/input/unsent-input-failure-observer.js";
-import type {
-  AgentRunInputOptions,
-  AgentRunInputRejectionCode,
-  AgentRunInputReservationResult,
-} from "../../../agent-execution/input/agent-run-input-contract.js";
+import type { AgentRunInputOptions, AgentRunInputReservationResult } from "../../../agent-execution/input/agent-run-input-contract.js";
 import { AgentRunManager } from "../../../agent-execution/services/agent-run-manager.js";
+import { isOnOutdatedAccount } from "../../../agent-execution/services/outdated-account.js";
 import type { AgentConversationActivityInspector } from "../../../agent-memory/services/agent-conversation-activity-inspector.js";
-import type { WorkspaceManager } from "../../../workspaces/workspace-manager.js";
-import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
+import { getWorkspaceManager, type WorkspaceManager } from "../../../workspaces/workspace-manager.js";
 import { AgentRunMemoryLocator } from "../services/agent-run-memory-locator.js";
 import type { AgentRunMemoryPlacement } from "../../../agent-memory/domain/agent-run-memory-placement.js";
 import {
@@ -37,17 +32,14 @@ import type {
   RetainedAgentExecutionControl,
 } from "../domain/configured-agent-execution.js";
 import { CollaborationAgentActivationError } from "../domain/configured-agent-execution.js";
-import { AgentActivationFence, completedLocalTermination, describeActivationFailure, wrapPreparedLocalTermination } from "./configured-agent-execution-support.js";
+import { activationCleanupError, AgentActivationFence, completedLocalTermination, describeActivationFailure, wrapPreparedLocalTermination, type MemberInputFailure } from "./configured-agent-execution-support.js";
 import { platformBindingChangeExecution, platformBindingChangeSessionId } from "../domain/collaboration-agent-platform-binding.js";
 import type { RuntimeSwitchMemory } from "../../../agent-execution/domain/runtime-switch-memory-port.js";
 import type { ConfiguredAgentSwitchAttempt } from "./configured-agent-switch-attempt.js";
-import type {
-  CollaborationAgentStatusSnapshot,
-} from "../domain/collaboration-agent-execution-event.js";
+import type { CollaborationAgentStatusSnapshot } from "../domain/collaboration-agent-execution-event.js";
 import type { PreparedLocalExecutionTermination } from "../domain/prepared-local-execution-termination.js";
 import type { AgentRunActivationOperation } from "../../../agent-execution/services/agent-run-activation-operation.js";
-import type { ConfiguredAgentActivationOperation } from "./configured-agent-activation-planner.js";
-import { ConfiguredAgentActivationPlanner } from "./configured-agent-activation-planner.js";
+import { ConfiguredAgentActivationPlanner, type ConfiguredAgentActivationOperation } from "./configured-agent-activation-planner.js";
 import { beginMemberSessionRenewal } from "./configured-agent-session-renewal.js";
 import { ConfiguredAgentStatusOverlay } from "./configured-agent-status-overlay.js";
 import { turnFailedOf } from "../../../agent-execution/turn-failures/turn-failure-records.js";
@@ -187,15 +179,14 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
    * not-accepting, without an error status. Any other failure is an activation failure: the member
    * shows `error` and the caller gets the cause.
    */
-  private async startForInput(): Promise<
-    | Readonly<{ started: true; run: AgentRun }>
-    | Readonly<{ started: false; code: AgentRunInputRejectionCode; message: string; keyProblem?: KeyProblem }>
-  > {
+  private async startForInput(): Promise<Readonly<{ started: true; run: AgentRun }> | MemberInputFailure> {
+    while (this.activationFence.inputsHeld) await this.activationFence.inputsHeld;
     const initializing = this.publishCommandStatus("initializing");
     try {
       return { started: true, run: await this.ensureReady() };
     } catch (error) {
-      if (this.agentRun?.isActive()) throw error;
+      // A run on an outdated account that could not be released is a failed start, not a live run.
+      if (this.agentRun?.isActive() && !isOnOutdatedAccount(this.agentRun)) throw error;
       const closed = this.inputClosedReason();
       if (closed !== null) {
         // Withdraw only our own `initializing`; never an existing `error`.
@@ -232,7 +223,6 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     return this.activationFence.run(() => this.readinessAttempt, operation);
   }
 
-
   /**
    * User Stop (DS-002): interrupt, then release the exact runtime with input left open (restorable). A member that had a
    * runtime then reads `offline` and says so on its stream (autobyteus-729 V-1: the release itself publishes nothing).
@@ -243,6 +233,17 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     const result = await this.releaseRuntime(false);
     if (result.accepted && hadRuntime) this.publishStatus();
     return result;
+  }
+  /** Stops this member when it is on an outdated account (autobyteus-498). Its inputs wait for that, then start it again. */
+  stopForAccountChange(): Promise<AgentOperationResult> {
+    return this.activationFence.runHoldingInputs(() => this.readinessAttempt, async () => {
+      const run = this.agentRun;
+      if (!run?.isActive() || !isOnOutdatedAccount(run)) return { accepted: true };
+      await this.manager.interruptForAccountChange(run);
+      const result = await this.releaseRuntime(false);
+      if (result.accepted) this.publishStatus();
+      return result;
+    });
   }
   private publishStatus(): void { this.options.callbacks.publishAgentEvent(this.identity, { kind: "status_overlay", snapshot: this.getStatusSnapshot() }); }
 
@@ -343,6 +344,14 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   }
 
   private async initializeReady(markRetrySafe: () => void): Promise<AgentRun> {
+    let run = await this.startRun(markRetrySafe);
+    // The account changed while the program was starting: start once more, before anything is posted.
+    while (isOnOutdatedAccount(run)) { this.assertInputAllowed(); run = await this.startRun(markRetrySafe, true); }
+    return run;
+  }
+
+  /** Releases the previous runtime, then starts this member's run and publishes it. */
+  private async startRun(markRetrySafe: () => void, again = false): Promise<AgentRun> {
     this.unsubscribe?.();
     this.unsubscribe = null;
     if (this.agentRun) {
@@ -352,9 +361,11 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
       } catch (error) {
         // The exact previous run stays retained, so the next work retries the same release.
         markRetrySafe();
+        if (again) { this.overlay.clear(); this.publishStatus(); } // it is no longer starting
         throw error;
       }
       this.agentRun = null; this.dispose();
+      if (again) this.publishCommandStatus("initializing"); // the released run's own status was the last one shown
     }
     let prepared: Awaited<ReturnType<ConfiguredAgentActivationOperation["prepare"]>> | null = null;
     let durabilityCommitted = false;
@@ -394,8 +405,9 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
         : error;
       if (this.activationOperation || this.agentRun) {
         try { cleanupConfirmed = (await this.releaseRuntime(false)).accepted; }
-        catch (error) { cleanupConfirmed = false; failure = this.cleanupError(this.identity.agentRunId, error instanceof Error ? error : new Error(String(error))); }
+        catch (error) { cleanupConfirmed = false; failure = activationCleanupError(this.identity.agentRunId, error instanceof Error ? error : new Error(String(error))); }
       }
+      if (again) this.overlay.clear();
       // A failed switch attempt leaves nothing behind: what its candidate wrote after the watermark goes, once its release is confirmed.
       if (cleanupConfirmed) this.switchAttempt?.discardUnlessRecorded();
       this.switchAttempt = null;
@@ -511,11 +523,4 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
       onFinished: () => { this.agentRun = null; this.dispose(); if (announce) this.publishStatus(); } });
   }
   private get displayName(): string { return this.identity.memberAddress.split("/").at(-1) ?? this.identity.agentRunId; }
-  private cleanupError(runId: string, cause: Error): CollaborationAgentActivationError {
-    return new CollaborationAgentActivationError(
-      "AGENT_RUN_ACTIVATION_CLEANUP_FAILED",
-      `Agent run '${runId}' cleanup could not be confirmed.`,
-      { cause, indeterminate: true },
-    );
-  }
 }

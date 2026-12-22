@@ -1,3 +1,4 @@
+import { accountForRead } from "./agent-runtimes/runtime-read-account.js";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { RuntimeKind } from "./runtime-kind-enum.js";
@@ -110,7 +111,7 @@ const createClaudeAvailabilityProvider = (): RuntimeAvailabilityProvider => ({
 const createAntigravityAvailabilityProvider = (): RuntimeAvailabilityProvider => ({
   runtimeKind: RuntimeKind.ANTIGRAVITY_CLI,
   getRuntimeAvailability: async () => {
-    try { await listAntigravityModels(); return createCapability(RuntimeKind.ANTIGRAVITY_CLI, true); }
+    try { await listAntigravityModels({ account: accountForRead("antigravity_cli") }); return createCapability(RuntimeKind.ANTIGRAVITY_CLI, true); }
     catch (error) {
       const diagnostic = toAgyDiscoveryDiagnostic(error);
       const availability = createCapability(RuntimeKind.ANTIGRAVITY_CLI, false, diagnostic.message);

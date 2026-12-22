@@ -118,7 +118,7 @@ const runCommand = (
  * account the runs use: `agy`'s own sign-in, or an API key through the relay (which needs no sign-in).
  */
 export const listAntigravityModels = async (
-  options: Readonly<{ deadline?: ReadDeadline }> = {},
+  options: Readonly<{ deadline?: ReadDeadline; account: { build(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv } }>,
 ): Promise<{ id: string; name: string }[]> => {
   const help = await runCommand(["--help"], commandBound(options.deadline, SHORT_PROBE_TIMEOUT_MS), SHORT_OUTPUT_LIMIT);
   if (REQUIRED_FLAGS.some((flag) => !(help.stdout + help.stderr).includes(flag)))
@@ -126,7 +126,7 @@ export const listAntigravityModels = async (
   const relay = processNodeRelayAccess("gemini", "antigravity_cli");
   const launch = relay ? agyRelayLaunch(process.env, relay) : null;
   const result = await runCommand([...(launch?.args ?? []), "models"],
-    commandBound(options.deadline, MODELS_TIMEOUT_MS), MODELS_OUTPUT_LIMIT, launch?.env);
+    commandBound(options.deadline, MODELS_TIMEOUT_MS), MODELS_OUTPUT_LIMIT, launch?.env ?? options.account.build(process.env));
   const models = result.stdout.split(/\r?\n/).map((line) => {
     const [id, name] = line.split("\t", 2);
     return id && /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(id) && name ? { id, name } : null;

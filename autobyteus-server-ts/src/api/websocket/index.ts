@@ -1,3 +1,4 @@
+import { registerRuntimeSignInTerminal } from "./runtime-sign-in-terminal.js";
 import type { FastifyInstance } from "fastify";
 import { registerFileExplorerWebsocket } from "./file-explorer.js";
 import { registerTerminalWebsocket } from "./terminal.js";
@@ -59,6 +60,7 @@ export async function registerWebsocketRoutes(
 ): Promise<void> {
   await registerFileExplorerWebsocket(app);
   await registerTerminalWebsocket(app);
+  registerRuntimeSignInTerminal(app);
   // One viewer count for every desktop stream on this node: the node desktop and the computers (data-contract §2.1).
   const desktopViewers = new DesktopViewers();
   await registerNodeDesktopWebsocket(app, { viewers: desktopViewers });

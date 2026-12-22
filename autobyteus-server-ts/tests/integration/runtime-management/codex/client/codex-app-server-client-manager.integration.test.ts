@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -71,8 +72,8 @@ describeCodexManagerIntegration("CodexAppServerClientManager integration (live t
         }),
     });
 
-    const first = await manager.beginAcquire(workspaceRoot).acquire();
-    const second = await manager.beginAcquire(path.join(workspaceRoot, ".", "nested", "..")).acquire();
+    const first = await manager.beginAcquire(workspaceRoot, defaultAccount).acquire();
+    const second = await manager.beginAcquire(path.join(workspaceRoot, ".", "nested", ".."), defaultAccount).acquire();
 
     expect(first).toBe(second);
 
@@ -92,7 +93,7 @@ describeCodexManagerIntegration("CodexAppServerClientManager integration (live t
         }),
     });
 
-    const firstLease = manager.beginAcquire(workspaceRoot);
+    const firstLease = manager.beginAcquire(workspaceRoot, defaultAccount);
     const first = await firstLease.acquire();
     const firstThreadId = await startThread(first, workspaceRoot);
 
@@ -101,7 +102,7 @@ describeCodexManagerIntegration("CodexAppServerClientManager integration (live t
       first.request("thread/read", { threadId: firstThreadId, includeTurns: true }),
     ).rejects.toThrow("not started");
 
-    const second = await manager.beginAcquire(workspaceRoot).acquire();
+    const second = await manager.beginAcquire(workspaceRoot, defaultAccount).acquire();
     const secondThreadId = await startThread(second, workspaceRoot);
 
     expect(second).not.toBe(first);

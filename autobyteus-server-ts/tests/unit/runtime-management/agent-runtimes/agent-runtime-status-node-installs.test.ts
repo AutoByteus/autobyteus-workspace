@@ -41,7 +41,7 @@ describe("AgentRuntimeStatusService on image adoption (CR-002)", () => {
 
     expect(h.row(GROK)).toMatchObject({
       installedVersion: "2.0.25", latestVersion: "2.0.25", channel: "unified", newerChannel: null,
-      updateState: "upToDate", accountState: source === "page" ? "signedIn" : "notApplicable",
+      updateState: "upToDate", accounts: [{ state: source === "page" ? "signedIn" : "checking" }],
     });
     expect(announced).toEqual(["2.0.25 -> 2.0.25"]);
     expect(readVersion).toHaveBeenCalledTimes(2);
@@ -86,12 +86,12 @@ describe("AgentRuntimeStatusService on image adoption (CR-002)", () => {
       strategy.runtimeKind === GROK && readVersion.mock.calls.length === 1 ? oldLatest.promise : readNewest(strategy));
 
     await h.service.checkAll();
-    expect(h.row(GROK)).toMatchObject({ installedVersion: "1.0.106", updateState: "checking", accountState: "checking" });
+    expect(h.row(GROK)).toMatchObject({ installedVersion: "1.0.106", updateState: "checking", accounts: [{ state: "checking" }] });
     h.installer.readings.set(GROK, { version: "2.0.25", channel: "unified", newerChannel: null });
     await h.service.recheckChangedCopy(GROK);
     await settle();
     const current = h.row(GROK);
-    expect(current).toMatchObject({ installedVersion: "2.0.25", channel: "unified", accountState: "signedIn", updateState: "upToDate" });
+    expect(current).toMatchObject({ installedVersion: "2.0.25", channel: "unified", accounts: [{ state: "signedIn" }], updateState: "upToDate" });
 
     const announce = vi.fn();
     h.service.setUpdateStateListener(announce);

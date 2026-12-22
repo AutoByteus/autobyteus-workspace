@@ -1528,7 +1528,7 @@ const requiredObjectCallSnippet = (
 
 const LIVE_AGGREGATE_NAMES = new Set(["AgentRun", "RootTeamRun"]);
 const LIVE_AGGREGATE_METHODS = new Set([
-  "resolveAgentRun",
+  "resolveInputReadyAgentRun",
   "resolveActiveTeamRun",
   "postUserMessage",
   "postMessage",

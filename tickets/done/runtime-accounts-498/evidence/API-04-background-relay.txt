@@ -1,0 +1,38 @@
+Full run (local): /tmp/api498.d0P8fX/r4b
+API-04b | Mon Dec 21 18:31:31 CET 2026 | Darwin arm64 v22.23.1 02377bac49 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 2036ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2826ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6716ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  25.78s (transform 9.81s, setup 157ms, import 12.58s, tests 12.61s, environment 0ms)
+Full run (local): /tmp/api498.d0P8fX/r4r
+API-04r | Mon Dec 21 18:32:01 CET 2026 | Darwin arm64 v22.23.1 02377bac49 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/relay-498.e2e.test.ts
+ ✓ tests/e2e/runtime/runtime-management/relay-498.e2e.test.ts > relayed 'codex' returns only state, no local Add 12ms
+ ✓ tests/e2e/runtime/runtime-management/relay-498.e2e.test.ts > relayed 'claude' returns only state, no local Add 7ms
+ ✓ tests/e2e/runtime/runtime-management/relay-498.e2e.test.ts > relayed 'grok' returns only state, no local Add 20ms
+ ✓ tests/e2e/runtime/runtime-management/relay-498.e2e.test.ts > relayed 'agy' returns only state, no local Add 10ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  10.35s (transform 6.86s, setup 155ms, import 9.05s, tests 700ms, environment 0ms)
+API04r codex_app_server STATE_ONLY AGENT_RUNTIME_SIGN_IN_UNSUPPORTED
+API04r claude_agent_sdk STATE_ONLY AGENT_RUNTIME_SIGN_IN_UNSUPPORTED
+API04r grok_build STATE_ONLY AGENT_RUNTIME_SIGN_IN_UNSUPPORTED
+API04r antigravity_cli STATE_ONLY AGENT_RUNTIME_SIGN_IN_UNSUPPORTED
+Temporary relay probe (file identical to runtime-accounts prelude with changes below, harness as in command above):
+sed '/^function attach/,$d' "$a/runtime-accounts-graphql.e2e.test.ts" | sed '/vi.stubEnv("DISPLAY"/a\
+  vi.stubEnv("AUTOBYTEUS_PROVIDER_RELAY_PEER","srv_"+"9".repeat(32));\
+  vi.stubEnv("AUTOBYTEUS_PROVIDER_RELAYS","openai,anthropic,xai,gemini");
+' >"$f"
+cat >>"$f" <<'TS'
+it.each(providers)("relayed $cli returns only state, no local Add", async ({kind})=>{
+  const row=(await client.rows())[kind]!;
+  expect(row.accountsMode).toBe("STATE_ONLY");
+  expect(row.accounts).toMatchObject([{own:true,active:true,email:null,organization:null}]);
+  const result=await actionsFor(kind)("add");
+  console.log("API04r",kind,row.accountsMode,result.code);
+  expect(result.code).toBe("AGENT_RUNTIME_SIGN_IN_UNSUPPORTED");
+});
+TS

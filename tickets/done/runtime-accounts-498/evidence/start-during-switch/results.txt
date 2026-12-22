@@ -1,0 +1,49 @@
+A start during Switch, a sign-in as somebody else, and a program that doesn't answer: a trial change, 2026-12-21 (SR-016)
+
+A throwaway copy of the ticket branch (code of 0db225ab6f). macOS arm64, clean home, a real HTTP node, stand-in vendor
+programs, invented accounts. No real sign-in, key, network or model. trial-change.patch is the whole change against that
+code and replaces the patch and the two handover-*.case.ts files of ../handover-at-switch/. It is evidence that the design
+works, not the implementation: it keeps old names and leaves code that the design removes.
+stand-in.patch extends tests/fixtures/agent-runtimes-fake-cli.mjs. The three handover-*.case.ts go to
+tests/e2e/runtime/runtime-management/ as *.e2e.test.ts, claude-refusal.case.ts to tests/unit/; run.sh runs them.
+
+RESULT (last run, all together)
+handover-start.case.ts                                                                                   12 of 12 pass
+ S1  a single agent: the message that restores it during Switch arrives once, on the new account; Switch doesn't wait
+ S2  a new agent that is starting at Switch: its first message arrives once, without a hand-over text
+ S3  two Switches during one start: the message arrives once, on the account in use at the end
+ S4  a Team member: the same as S1, while another member works
+ S5  a Task's first packet that starts the agent during Switch is taken once
+ S6  a message that meets the stop itself waits and arrives once: single agent; Team member
+ S7  a message between a sign-in and its reading, then Check again finds: another person (the run is stopped, the next
+     message hands over); the same person (the run stays)
+ S8  Claude: Switch stops a working agent; its next message is handed over on the new account
+ S9  a program that never answers the interrupt: a single Claude agent is stopped, Switch answers after 10.1 s;
+     a Codex Team member is counted as not stopped, Switch answers after 20.1 s
+handover-app.case.ts, with the two cases of ARCH-REV-012 (R4)                                            11 of 11 pass
+handover-agent.case.ts (its case "is stopped once it is live" is replaced by S1 and S2)                    2 of 2 pass
+claude-refusal.case.ts                                                                                     1 of 1 passes
+
+COUNTER-CHECK
+Without the repeated start and without "a reading that finds somebody else makes the runs since the sign-in outdated":
+S1, S4 and S7 (another person) fail; S7 (same person) passes, as it should.
+
+FOUND WHILE TRYING
+S8 first hung: the stand-in didn't answer the interrupt, and Switch waited for ever. The stop had no time limit.
+
+IMPORT CHECK (scripts/module-cycles/check.mjs --base, the trial as one commit): 0 new reciprocal folder pairs, no finding.
+Type check of the server build: clean.
+
+EXISTING UNIT TESTS against the trial (agent-execution, agent-collaboration, agent-team-execution,
+standalone-agent-run-root, runtime-management, agent-org-execution): 3840 pass, 30 fail.
+- 24 state rules that SR-015 and SR-016 replace: shared conversations (runtime-accounts, 6); a working agent is kept, or only
+  a quiet one is ended (runtime-account-run-mover 4, standalone-agent-run-lifecycle-service, team-member-runtime-switch 1,
+  standalone-root-runtime-switch 2); the move at a message (standalone-agent-run-lifecycle-service,
+  configured-agent-execution-handle 1); a live Claude run without an open process has no account (1); the exact arguments
+  of Antigravity's image reader (1). In standalone-agent-run-lifecycle-service that makes 8.
+- 6 fail only because their stand-in backend has no processAccount(): "previous runtime release" (5) and an Org unit's
+  renewal (1). With a tolerant read of that method they pass.
+
+NOT TRIED
+Grok and Antigravity on this path (type-checked only), an Org's units end to end, Linux, real accounts, a message that is
+posted while its run is being stopped (as with the user's Stop today).

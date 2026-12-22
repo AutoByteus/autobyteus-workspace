@@ -1,0 +1,32 @@
+# IMP-07 the rest of the `others` catalog group: scripts-node and server-unit layers (its web-nuxt files are in IMP-03)
+# command: node --test <scripts-node files>; pnpm -C autobyteus-server-ts exec vitest run <server-unit files> --no-watch (both under env -i with a scratch HOME)
+# commit: 90a1a027b9
+# env: macOS 26.5.2, node v22.23.1, date 2026-12-22 06:31, load 26.76 27.73 36.75
+
+== scripts-node exit=0
+
+== server-unit exit=1
+     × names every scenario of the contract's table (NAS-01…) in at least one test 332ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ Test Files  1 failed | 33 passed (34)
+      Tests  1 failed | 160 passed (161)
+   Duration  44.83s (transform 8.03s, setup 1.13s, import 15.68s, tests 24.31s, environment 2ms)
+
+# server-unit failure in IMP-07, already tracked: node-access-boundaries NAS-83..89 (tickets/done/grok-node-managed-channels-884/follow-ups.md FU-006, sent to the Project Task Manager 2026-12-21)
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
+
+scripts-node # tests 116
+scripts-node # pass 116
+scripts-node # fail 0

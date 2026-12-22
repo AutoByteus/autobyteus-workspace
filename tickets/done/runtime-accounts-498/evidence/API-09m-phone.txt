@@ -1,0 +1,36 @@
+API-09m production phone | 0db225ab6f | 2026-12-21 | macOS arm64 Node 22 | real Chrome and built server, synthetic Codex and LM Studio | full output /tmp/api498.d0P8fX/mobile
+Mon Dec 21 19:53:08 CET 2026 | Darwin arm64 v22.23.1 0db225ab6f + working tests
+env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=$cache DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web build:mobile-web
+Mon Dec 21 19:53:34 CET 2026 | Darwin arm64 v22.23.1 0db225ab6f + working tests
+env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=$cache DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6 --output-dir=/tmp/api498.d0P8fX/phone
+[mobile-shell] MSP-83-1 …
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 …
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 …
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 …
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 …
+[mobile-shell] MSP-83-6 Pass
+mobile-shell probe: Pass
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-83-1": "Pass",
+      "MSP-83-2": "Pass",
+      "MSP-83-3": "Pass",
+      "MSP-83-4": "Pass",
+      "MSP-83-5": "Pass",
+      "MSP-83-6": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-21T18:56:17.893Z"
+}

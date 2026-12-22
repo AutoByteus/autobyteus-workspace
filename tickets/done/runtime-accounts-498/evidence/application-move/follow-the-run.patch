@@ -1,0 +1,348 @@
+diff -ruN a/autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts b/autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts
+--- a/autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts	2026-12-21 10:00:42
++++ b/autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts	2026-12-21 18:50:52
+@@ -26,12 +26,12 @@
+   /** The scope's agent run port; `terminateAgentRunAsOwner` because the scope is the owner of its app's runs. */
+   agentRuns: Pick<AgentRunService,
+     | "createAgentRun" | "resolveInputReadyAgentRun" | "observeAgentRunLifecycle" | "terminateAgentRunAsOwner" | "recordRunTitle"
+-    | "restoreAgentRun" | "prepareIdleShutdownAsOwner">;
++    | "restoreAgentRun" | "prepareIdleShutdownAsOwner" | "whenSettled">;
+   teamRuns: Pick<TeamRunService,
+     | "createTeamRun" | "createTeamRunFromRootConfig" | "resolveActiveTeamRun" | "getActiveTeamRun" | "observeTeamRunLifecycle"
+     | "terminateTeamRunAsOwner" | "recordRunTitle" | "restoreForInput" | "prepareIdleShutdownAsOwner">;
+   /** The live runs, for stopping the applications' runs when the platform stops and for the app stream source. */
+-  agentRunReads: Pick<AgentRunManager, "getActiveRun" | "listActiveRuns" | "terminateAgentRun">;
++  agentRunReads: Pick<AgentRunManager, "getActiveRun" | "followRun" | "listActiveRuns" | "terminateAgentRun">;
+   teamRunReads: Pick<AgentTeamRunManager, "getActiveTeamRun" | "listActiveTeamRuns" | "terminateTeamRun">;
+   /** The process's one artifact publisher: the Application authority's sessions publish through it. */
+   publisher: PublishedArtifactPublicationService;
+diff -ruN a/autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts b/autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts
+--- a/autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts	1970-01-01 01:00:00
++++ b/autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts	2026-12-21 18:50:52
+@@ -0,0 +1,73 @@
++import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
++import type { AgentRun } from "../domain/agent-run.js";
++import { AgentRunEventType, isAgentRunEvent } from "../domain/agent-run-event.js";
++import type { AgentStatusPayload } from "../domain/agent-status-payload.js";
++import { AgentRunCanonicalFailureObserver } from "../events/agent-run-canonical-failure-observer.js";
++import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
++
++const END_CHECK_MS = 1_000;
++
++/**
++ * Reports one run's lifecycle by its run id, across an account move, which replaces its `AgentRun`: the new one is followed
++ * from its publication. The run has ended when its `AgentRun` is inactive and no transition of the run brings another.
++ */
++export const observeRunLifecycle = (
++  sources: Readonly<{
++    followRun(runId: string, listener: (run: AgentRun) => void): () => void;
++    whenSettled(runId: string): Promise<void>;
++  }>,
++  initial: AgentRun,
++  listener: (event: ObservedRunLifecycleEvent) => void,
++): (() => void) => {
++  const { runId } = initial;
++  let run: AgentRun | null = null;
++  let offEvents: () => void = () => undefined;
++  let working = false;
++  let done = false;
++  let checkingEnd = false;
++  const emit = (phase: ObservedRunLifecycleEvent["phase"], errorMessage?: string | null): void =>
++    listener({ runtimeSubject: "AGENT_RUN", runId, phase, occurredAt: new Date().toISOString(),
++      ...(errorMessage === undefined ? {} : { errorMessage }) });
++  const setWorking = (next: boolean): void => {
++    if (next === working) return;
++    working = next;
++    emit(working ? "WORKING" : "WAITING");
++  };
++  const follow = (next: AgentRun): void => {
++    if (done || next === run) return;
++    offEvents();
++    run = next;
++    setWorking(next.getStatusSnapshot().status === "running");
++    const failures = new AgentRunCanonicalFailureObserver();
++    offEvents = next.subscribeToEvents((event) => {
++      if (done || !isAgentRunEvent(event)) return;
++      if (event.eventType === AgentRunEventType.AGENT_STATUS) setWorking((event.payload as AgentStatusPayload).status === "running");
++      const failure = failures.observe(event);
++      if (!failure) return;
++      done = true;
++      emit("FAILED", applicationErrorText(failure.message, failure.keyProblem));
++    });
++  };
++  const checkEnd = async (): Promise<void> => {
++    if (done || checkingEnd || run!.isActive()) return;
++    checkingEnd = true;
++    try {
++      await sources.whenSettled(runId);
++      if (done || run!.isActive()) return;
++      done = true;
++      emit("TERMINATED");
++    } finally { checkingEnd = false; }
++  };
++
++  emit("ATTACHED");
++  follow(initial);
++  const offRun = sources.followRun(runId, follow);
++  const timer = setInterval(() => { void checkEnd(); }, END_CHECK_MS);
++  timer.unref?.();
++  return () => {
++    done = true;
++    clearInterval(timer);
++    offRun();
++    offEvents();
++  };
++};
+diff -ruN a/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts b/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
+--- a/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts	2026-12-21 16:25:53
++++ b/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts	2026-12-21 18:50:52
+@@ -64,6 +64,8 @@
+     Promise<PreparedAgentRunTermination | null>
+   >();
+ 
++  private readonly runFollowers = new Map<string, Set<(run: AgentRun) => void>>();
++
+   static getInstance(): AgentRunManager {
+     if (!AgentRunManager.instance) {
+       throw new Error("The process AgentRunManager is not initialized.");
+@@ -170,7 +172,26 @@
+ 
+   closeActivationAdmission(): void { this.activationAdmissionOpen = false; }
+ 
++  /**
++   * Follows one run by its id: `listener` gets its live `AgentRun` now, if any, and each later one when it is published,
++   * before anything is posted to it. Returns the unfollow.
++   */
++  followRun(runId: string, listener: (run: AgentRun) => void): () => void {
++    const id = normalizeRequiredRunId(runId);
++    const followers = this.runFollowers.get(id) ?? new Set();
++    this.runFollowers.set(id, followers.add(listener));
++    const live = this.getActiveRun(id);
++    if (live) listener(live);
++    return () => {
++      followers.delete(listener);
++      if (!followers.size && this.runFollowers.get(id) === followers) this.runFollowers.delete(id);
++    };
++  }
++
+   private notifyPublished(profile: AgentRunExecutionProfile, run: AgentRun, activationKind: AgentRunActivationRequest["kind"]): void {
++    for (const follow of [...this.runFollowers.get(run.runId) ?? []]) {
++      try { follow(run); } catch (error) { logger.warn(`AgentRun follower of '${run.runId}' failed: ${String(error)}`); }
++    }
+     try {
+       profile.lifecycleObserver.runPublished(run, activationKind);
+     } catch (error) {
+diff -ruN a/autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts b/autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts
+--- a/autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts	2026-12-21 16:25:53
++++ b/autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts	2026-12-21 18:50:52
+@@ -1,4 +1,3 @@
+-import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
+ import type { RunIdleShutdownPreparation } from "../domain/run-idle-shutdown-preparation.js";
+ import type { ContainedIn } from "../../agent-collaboration/domain/contained-in.js";
+ import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
+@@ -24,9 +23,7 @@
+   RunOwnedByApplicationError,
+   type ApplicationRunOf,
+ } from "../../runtime-management/domain/application-owned-run.js";
+-import { AgentRunEventType, isAgentRunEvent } from "../domain/agent-run-event.js";
+-import type { AgentStatusPayload } from "../domain/agent-status-payload.js";
+-import { AgentRunCanonicalFailureObserver } from "../events/agent-run-canonical-failure-observer.js";
++import { observeRunLifecycle } from "./agent-run-lifecycle-observer.js";
+ import { AgentRunProvisioningService, type RemovedEmptyNeverStartedRun } from "./agent-run-provisioning-service.js";
+ import type { AgentRunIdentityAllocator } from "./agent-run-identity-allocator.js";
+ import {
+@@ -190,6 +187,7 @@
+       await this.historyCatalogService.recordRunTerminated({ runId });
+       return { success: true, message: "Agent run terminated successfully.", route: "runtime", runtimeKind: null };
+     }
++    await this.lifecycleService.whenSettled(runId);
+     const activeRun = this.agentRunManager.getActiveRun(runId);
+     if (!activeRun) return this.notFound(null);
+ 
+@@ -215,6 +213,7 @@
+    */
+   async prepareIdleShutdownAsOwner(runId: string): Promise<RunIdleShutdownPreparation> {
+     const normalizedRunId = normalizeRequiredRunId(runId);
++    await this.lifecycleService.whenSettled(normalizedRunId);
+     const activeRun = this.agentRunManager.getActiveRun(normalizedRunId);
+     if (!activeRun) return { kind: "not_active" };
+     const prepared = await this.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(activeRun);
+@@ -262,60 +261,12 @@
+       return null;
+     }
+ 
+-    const emit = (phase: ObservedRunLifecycleEvent["phase"]): void =>
+-      listener({ runtimeSubject: "AGENT_RUN", runId: run.runId, phase, occurredAt: new Date().toISOString() });
+-    emit("ATTACHED");
+-    // Working (autobyteus-732): the run's status is `running`; told on change, and at once when it already works.
+-    let working = run.getStatusSnapshot().status === "running";
+-    if (working) emit("WORKING");
+-
+-    let terminalPhase: ObservedRunLifecycleEvent["phase"] | null = null;
+-    const failureObserver = new AgentRunCanonicalFailureObserver();
+-    const unsubscribe = run.subscribeToEvents((event) => {
+-      if (!isAgentRunEvent(event)) {
+-        return;
+-      }
+-      if (terminalPhase) {
+-        return;
+-      }
+-      if (event.eventType === AgentRunEventType.AGENT_STATUS) {
+-        const nextWorking = (event.payload as AgentStatusPayload).status === "running";
+-        if (nextWorking !== working) {
+-          working = nextWorking;
+-          emit(working ? "WORKING" : "WAITING");
+-        }
+-      }
+-      const failure = failureObserver.observe(event);
+-      if (!failure) return;
+-      terminalPhase = "FAILED";
+-      listener({
+-        runtimeSubject: "AGENT_RUN",
+-        runId: run.runId,
+-        phase: "FAILED",
+-        occurredAt: new Date().toISOString(),
+-        errorMessage: applicationErrorText(failure.message, failure.keyProblem),
+-      });
+-    });
+-
+-    const inactivePollHandle = setInterval(() => {
+-      if (terminalPhase || run.isActive()) {
+-        return;
+-      }
+-      terminalPhase = "TERMINATED";
+-      listener({
+-        runtimeSubject: "AGENT_RUN",
+-        runId: run.runId,
+-        phase: "TERMINATED",
+-        occurredAt: new Date().toISOString(),
+-      });
+-    }, 1_000);
+-    inactivePollHandle.unref?.();
+-
+-    return () => {
+-      clearInterval(inactivePollHandle);
+-      unsubscribe();
+-    };
++    return observeRunLifecycle({ followRun: (id, follow) => this.agentRunManager.followRun(id, follow),
++      whenSettled: (id) => this.lifecycleService.whenSettled(id) }, run, listener);
+   }
++
++  /** Resolves when no activation or account move of the run is under way. */
++  whenSettled(runId: string): Promise<void> { return this.lifecycleService.whenSettled(runId); }
+ 
+   async createAgentRun(
+     input: CreateAgentRunInput,
+diff -ruN a/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts b/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+--- a/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts	2026-12-21 16:44:58
++++ b/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts	2026-12-21 18:50:52
+@@ -124,10 +124,22 @@
+     });
+   }
+ 
++  /** Resolves when no transition of the run is under way: a replaced run is live again, or it has ended. */
++  whenSettled(runId: string): Promise<void> {
++    return this.transitions.run(requiredRunId(runId), async () => undefined);
++  }
++
++  /** Remove's quiet end. An application's bound run is live while it is quiet, so it continues at once on the active account. */
+   endIfQuiet(runId: string) {
+     return this.transitions.run(runId, async () => {
+       const active = this.agentRunManager.getActiveRun(runId);
+-      return !active || this.quietEnd(active);
++      if (!active) return true;
++      if (!await this.quietEnd(active)) return false;
++      if (active.executionProfileKind === "application") {
++        await this.resolveInsideTransition(runId, { memberExecutionContext: null }).catch((error: unknown) =>
++          console.warn(`RUNTIME_ACCOUNT_MOVE_RESTORE_FAILED:${runId}: ${String(error)}`));
++      }
++      return true;
+     });
+   }
+ 
+diff -ruN a/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts b/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts
+--- a/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts	2026-12-21 06:59:56
++++ b/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts	2026-12-21 18:50:52
+@@ -1,5 +1,6 @@
+ import type { ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
+ import type { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
++import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
+ import { isAgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
+ import type { AgentTeamRunManager } from "../../agent-team-execution/services/agent-team-run-manager.js";
+ import { TeamRunEventSourceType } from "../../agent-team-execution/domain/team-run-event.js";
+@@ -16,21 +17,30 @@
+ 
+ export class ApplicationAgentStreamRuntimeSource implements ApplicationExecutionStreaming {
+   constructor(private readonly dependencies: {
+-    agentRunManager: Pick<AgentRunManager, "getActiveRun">;
++    agentRunManager: Pick<AgentRunManager, "getActiveRun" | "followRun">;
++    agentRuns: Pick<AgentRunService, "whenSettled">;
+     teamRunManager: Pick<AgentTeamRunManager, "getActiveTeamRun">;
+   }) {}
+ 
++  async whenSettled(target: ResolvedApplicationAgentExecutionTarget): Promise<void> {
++    if (target.subject === "AGENT_RUN") await this.dependencies.agentRuns.whenSettled(target.agentRunId);
++  }
++
+   attach(
+     target: ResolvedApplicationAgentExecutionTarget,
+     listener: (event: ApplicationAgentStreamSourceEvent) => void,
+   ): () => void {
+     if (target.subject === "AGENT_RUN") {
+-      const run = this.dependencies.agentRunManager.getActiveRun(target.agentRunId);
+-      if (!run) throw runtimeNotActive();
+-      return run.subscribeToEvents((event) => {
+-        if (!isAgentRunEvent(event)) return;
+-        try { listener({ source: "AGENT", event, producer: target.producer }); } catch { /* source isolation */ }
++      if (!this.dependencies.agentRunManager.getActiveRun(target.agentRunId)) throw runtimeNotActive();
++      let offEvents: () => void = () => undefined;
++      const offRun = this.dependencies.agentRunManager.followRun(target.agentRunId, (run) => {
++        offEvents();
++        offEvents = run.subscribeToEvents((event) => {
++          if (!isAgentRunEvent(event)) return;
++          try { listener({ source: "AGENT", event, producer: target.producer }); } catch { /* source isolation */ }
++        });
+       });
++      return () => { offRun(); offEvents(); };
+     }
+ 
+     const run = this.dependencies.teamRunManager
+diff -ruN a/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-subscription.ts b/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-subscription.ts
+--- a/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-subscription.ts	2026-12-21 06:59:56
++++ b/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-subscription.ts	2026-12-21 18:50:52
+@@ -68,6 +68,8 @@
+       }
+       this.lease = lease;
+       this.descriptor = lease.descriptor;
++      await this.input.runtimeSource.whenSettled(lease.descriptor.runtime);
++      if (this.state !== "ESTABLISHING") throw this.pendingFailure ?? new ApplicationAgentStreamingEstablishmentError("SUBSCRIPTION_ABORTED");
+       const releaseSource = this.input.runtimeSource.attach(lease.descriptor.runtime, (event) => this.onSourceEvent(event));
+       if (this.state !== "ESTABLISHING") {
+         try { releaseSource(); } catch { /* idempotent cleanup */ }
+diff -ruN a/autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts b/autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts
+--- a/autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts	2026-12-21 06:59:56
++++ b/autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts	2026-12-21 18:50:52
+@@ -129,6 +129,8 @@
+ export type ApplicationExecutionConversationRuns = Pick<ApplicationConversationRuns, "factsOf" | "failureStateOf" | "continuableTurnOf">;
+ 
+ export interface ApplicationExecutionStreaming {
++  /** Resolves when the target's run is not being replaced: its runtime can be attached to, if it is live. */
++  whenSettled(target: ResolvedApplicationAgentExecutionTarget): Promise<void>;
+   attach(
+     target: ResolvedApplicationAgentExecutionTarget,
+     listener: (event: ApplicationAgentStreamSourceEvent) => void,
+diff -ruN a/autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts b/autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts
+--- a/autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts	2026-12-21 10:00:42
++++ b/autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts	2026-12-21 18:50:52
+@@ -135,9 +135,11 @@
+     });
+     const streamSource = new ApplicationAgentStreamRuntimeSource({
+       agentRunManager: access.agentRunReads,
++      agentRuns: access.agentRuns,
+       teamRunManager: access.teamRunReads,
+     });
+     this.streaming = Object.freeze<ApplicationExecutionStreaming>({
++      whenSettled: (descriptor) => streamSource.whenSettled(descriptor),
+       attach: (descriptor, listener) => streamSource.attach(descriptor, listener),
+     });
+     this.history = Object.freeze<ApplicationAgentConversationHistory>({

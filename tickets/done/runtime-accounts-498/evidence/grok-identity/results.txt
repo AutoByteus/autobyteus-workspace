@@ -1,0 +1,69 @@
+Server image, no outside network, invented login server and invented accounts (2026-12-21).
+=== l-one
+grok 1.0.116 (d45bc0d81417)
+--- log in as own, then as added with its own path
+Open this URL to sign in:
+✓ Signed in as own@x.example
+
+Open this URL to sign in:
+✓ Signed in as added@x.example
+
+-rw------- /acc/auth.json
+-rw------- /w/.grok/auth.json
+--- account path: none
+  methods [ 'cached_token', 'oidc' ] default cached_token
+  info {"methodId":"cached_token","email":"own@x.example"} 7613 ms
+  methods [ 'cached_token', 'oidc' ] default cached_token
+  authenticate ok
+  info {"methodId":"cached_token","email":"own@x.example"} 7603 ms
+You are logged in with grok.com.
+--- account path: /acc/auth.json
+  methods [ 'cached_token', 'oidc' ] default cached_token
+  info {"methodId":"cached_token","email":"added@x.example"} 7591 ms
+  methods [ 'cached_token', 'oidc' ] default cached_token
+  authenticate ok
+  info {"methodId":"cached_token","email":"added@x.example"} 7601 ms
+You are logged in with grok.com.
+--- log out of the added one
+Logged out (was signed in as added@x.example)
+  methods [ 'oidc' ] default null
+  info {} 69 ms
+--- own afterwards
+  methods [ 'cached_token', 'oidc' ] default cached_token
+  info {"methodId":"cached_token","email":"own@x.example"} 7588 ms
+GET /authorize
+POST /token
+GET /jwks
+=== m-one-env
+grok 1.0.116 (d45bc0d81417)
+✓ Signed in as own@x.example
+
+signed in
+      1 GET /authorize
+      1 GET /jwks
+      1 GET /.well-known/openid-configuration
+      1 POST /token
+whoami exit 124: 
+requests to the model server:
+      1 GET / auth=no 
+      1 GET /v1/bundle/archive auth=yes 
+      3 GET /v1/models auth=yes 
+      9 GET /v1/settings auth=yes 
+      1 GET /v1/subagents/bundle auth=yes 
+      5 POST /v1/responses auth=yes BODY HAS whoami
+%2Ftmp
+session_search.sqlite
+=== m-two-env
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+
+Waiting for the sign-in to finish...
+no sign-in file
+whoami exit 0: Not logged in 
+requests to the model server:
+=== m-two-file
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+
+Waiting for the sign-in to finish...
+no sign-in file
+whoami exit 0: Not logged in 
+requests to the model server:

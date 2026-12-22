@@ -9,7 +9,7 @@ export type AgentRuntimeAccountState = 'CHECKING' | 'SIGNED_IN' | 'SIGNED_OUT' |
  */
 export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE' | 'API_KEY_SETTING'
 export type AgentRuntimeOperationKind = 'UPDATE' | 'SWITCH_CHANNEL' | 'INSTALL' | 'SIGN_IN'
-export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH'
+export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH' | 'FINISHED'
 
 /** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
 export type AgentRuntimeInstallMode = 'USER' | 'NODE'
@@ -21,6 +21,9 @@ export interface AgentRuntimeSkippedVersion {
 
 /** A running or finished update, switch, install or sign-in. `step`: the installer's latest line; `error`: its failure text. */
 export interface AgentRuntimeOperation {
+  outcome?: 'added' | 'signedIn' | 'signedInAsOther' | 'listedTwice' | 'alreadyListed' | 'alreadyListedSignedOut' | 'notConfirmed' | null
+  outcomeAccountId?: string | null
+  accountId: string | null
   kind: AgentRuntimeOperationKind
   state: AgentRuntimeOperationState
   command: string | null
@@ -37,6 +40,15 @@ export interface AgentRuntimeNewerChannel {
   switchCommand: string | null
 }
 
+export interface RuntimeAccount {
+  id: string
+  own: boolean
+  active: boolean
+  state: AgentRuntimeAccountState
+  email: string | null
+  organization: string | null
+}
+
 export interface AgentRuntime {
   /** `codex_app_server`, `claude_agent_sdk`, `antigravity_cli`, `grok_build` or `deepseek_harness`. */
   runtimeKind: string
@@ -50,12 +62,15 @@ export interface AgentRuntime {
   }
   /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: AgentRuntimeSkippedVersion | null
-  account: { state: AgentRuntimeAccountState }
+  accounts: RuntimeAccount[]
+  accountsMode: 'SEVERAL' | 'OWN_ONLY' | 'STATE_ONLY' | 'UNREADABLE'
   key?: import('~/generated/graphql').AgentRuntimeKey | null
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string
   runningAgentCount: number
   operation: AgentRuntimeOperation | null
+  /** Account CHECKING means no reading yet, not necessarily a running check. */
+  checkInProgress: boolean
   /** ISO time this runtime's last check finished; null before the first one. */
   checkedAt: string | null
 }

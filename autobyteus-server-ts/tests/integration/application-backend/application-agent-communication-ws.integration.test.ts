@@ -175,14 +175,18 @@ describe("Application agent communication WebSocket integration", () => {
       continuation: {} as never,
     });
     const runtimeSource = new ApplicationAgentStreamRuntimeSource({
+      agentRuns: { whenSettled: async () => undefined },
       agentRunManager: {
-        getActiveRun: (runId: string) => runId === "agent-run" ? {
-          subscribeToEvents: (listener: (event: AgentRunEvent) => void) => {
-            agentListeners.add(listener);
-            return () => agentListeners.delete(listener);
-          },
-        } : null,
-      } as never,
+        followRun: (runId, follow) => {
+          if (runId === "agent-run") follow({
+            subscribeToEvents: (listener: (event: AgentRunEvent) => void) => {
+              agentListeners.add(listener);
+              return () => agentListeners.delete(listener);
+            },
+          } as never);
+          return vi.fn();
+        },
+      },
       teamRunManager: {
         getActiveTeamRun: (runId: string) => runId === "team-run" ? {
           subscribeToEvents: (listener: (event: TeamRunEvent) => void) => {

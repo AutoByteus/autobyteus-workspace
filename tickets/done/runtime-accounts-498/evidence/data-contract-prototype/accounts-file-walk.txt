@@ -1,0 +1,76 @@
+ok   one account: no file needed; his own is in use
+{
+  "runtimes": {
+    "claude_agent_sdk": {
+      "activeAccountId": "default",
+      "accounts": [
+        {
+          "id": "default",
+          "identityId": "74751142-e3c0-4276-81fb-faff8cbfba95",
+          "identity": {
+            "email": "alex@gmail.com",
+            "organization": "Personal"
+          }
+        }
+      ]
+    },
+    "codex_app_server": {
+      "activeAccountId": "d7fbbcc5-9d37-4991-ac9a-9de9b0527c1d",
+      "accounts": [
+        {
+          "id": "default",
+          "identityId": "bc58d95e-7df6-4c2c-b75c-44079ba49b57",
+          "identity": {
+            "email": "alex@gmail.com"
+          }
+        },
+        {
+          "id": "d7fbbcc5-9d37-4991-ac9a-9de9b0527c1d",
+          "identityId": "953d46de-a64e-460a-a1eb-578a49af38ba",
+          "identity": {
+            "email": "alex@gmail.com",
+            "workspace": "Northwind"
+          }
+        }
+      ]
+    },
+    "grok_build": {
+      "activeAccountId": "default",
+      "accounts": [
+        {
+          "id": "default",
+          "identityId": "9134c7b7-b43e-4e2b-80d3-e3cb384522a8",
+          "identity": {
+            "email": "alex@gmail.com"
+          }
+        }
+      ]
+    },
+    "antigravity_cli": {
+      "activeAccountId": "default",
+      "accounts": [
+        {
+          "id": "default",
+          "identityId": "e9c1194c-43fb-46e4-b433-eae65f2b19dc",
+          "identity": {
+            "email": "alex@gmail.com"
+          }
+        }
+      ]
+    }
+  }
+}
+ok   each provider keeps only its own fields
+ok   same email: another organization or workspace is another account; the same one is refused
+ok   add never changes the account in use; switch and remove
+ok   a card names the failed account; never another one after the line changed
+ok   signed in without an email, or signed out: the last known stays
+ok   a damaged identity is ignored; the choice still counts
+ok   no id before an identity: a failure before the first reading never gets a name (AR-015)
+ok   sign in on a line: every process started before it is no longer current, whoever signed in (AR-014)
+ok   his own sign-in changed in a terminal outside: noticed at the next reading, then the same rule
+ok   a reading that began before a sign-in records nothing
+ok   a sign-in whose email is not reported: the old email goes, for it can be somebody else
+ok   what the row offers with a damaged file (AR-016)
+ok   one provider's damaged entry stops only that provider
+ok   a damaged file: only his own accounts -> agents run and the file starts anew; with an added one -> refused, left as it is

@@ -1,0 +1,53 @@
+Ubuntu 24.04 in the server image, Chromium, no network. The program starts the browser as its plain child.
+--- no browser open before
+before []
+program group 33 browser while it runs: [
+  '33    21    33    33 /bin/sh -c /usr/bin/chromium --no-sandbox --disable-gpu --disable-dev-shm-usage --no-first-run about:blank >/dev/null 2>&1 & slee',
+  '35    33    33    33 /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --enable-gpu-rasterization --no-default-brow'
+]
+after the program ended by itself (only the PTY closed): [
+  '35     1    33    33 [chromium] <defunct>',
+  '56     1    33    33 [chromium] <defunct>',
+  '57     1    33    33 [chromium] <defunct>',
+  '81     1    33    33 [chromium] <defunct>',
+  '100     1    33    33 [chromium] <defunct>',
+  '127     1    33    33 [chromium] <defunct>',
+  '138     1    33    33 [chromium] <defunct>',
+  '139     1    33    33 [chromium] <defunct>'
+]
+after the group was signalled: [
+  '35     1    33    33 [chromium] <defunct>',
+  '56     1    33    33 [chromium] <defunct>',
+  '57     1    33    33 [chromium] <defunct>',
+  '81     1    33    33 [chromium] <defunct>',
+  '100     1    33    33 [chromium] <defunct>',
+  '127     1    33    33 [chromium] <defunct>',
+  '138     1    33    33 [chromium] <defunct>',
+  '139     1    33    33 [chromium] <defunct>'
+]
+tail "done\r\n"
+--- browser already open
+before [
+  '21     1     1     1 runuser -u vncuser -- env HOME=/home/vncuser DISPLAY=:99 XDG_RUNTIME_DIR=/run/user/1000 setsid /usr/bin/chromium --no-sandbox --d',
+  '23    21    23    23 /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --enable-gpu-rasterization --no-default-brow'
+]
+program group 173 browser while it runs: [
+  '21     1     1     1 runuser -u vncuser -- env HOME=/home/vncuser DISPLAY=:99 XDG_RUNTIME_DIR=/run/user/1000 setsid /usr/bin/chromium --no-sandbox --d',
+  '23    21    23    23 /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --enable-gpu-rasterization --no-default-brow',
+  '173   161   173   173 /bin/sh -c /usr/bin/chromium --no-sandbox --disable-gpu --disable-dev-shm-usage --no-first-run about:blank >/dev/null 2>&1 & sle',
+  '197     1   173   173 [chromium] <defunct>',
+  '198     1   173   173 [chromium] <defunct>'
+]
+after the program ended by itself (only the PTY closed): [
+  '21     1     1     1 runuser -u vncuser -- env HOME=/home/vncuser DISPLAY=:99 XDG_RUNTIME_DIR=/run/user/1000 setsid /usr/bin/chromium --no-sandbox --d',
+  '23    21    23    23 /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --enable-gpu-rasterization --no-default-brow',
+  '197     1   173   173 [chromium] <defunct>',
+  '198     1   173   173 [chromium] <defunct>'
+]
+after the group was signalled: [
+  '21     1     1     1 runuser -u vncuser -- env HOME=/home/vncuser DISPLAY=:99 XDG_RUNTIME_DIR=/run/user/1000 setsid /usr/bin/chromium --no-sandbox --d',
+  '23    21    23    23 /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --enable-gpu-rasterization --no-default-brow',
+  '197     1   173   173 [chromium] <defunct>',
+  '198     1   173   173 [chromium] <defunct>'
+]
+tail "done\r\n"

@@ -1,0 +1,73 @@
+// API-06 driver: the AutoByteus Android app (WebView) on an own emulator, real touches through `adb shell input tap`,
+// DOM read over WebView DevTools. Node reads use the phone's own session, inside the page (never printed).
+// env: SERIAL, CDP_PORT, OUT (evidence folder), APKPKG=org.autobyteus.mobile
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+
+const SERIAL = process.env.SERIAL;
+const PORT = process.env.CDP_PORT;
+const OUT = process.env.OUT;
+export const adb = (...args) => execFileSync('adb', ['-s', SERIAL, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let ws; let seq = 0; const pending = new Map();
+export const connect = async () => {
+  const pages = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+  const page = pages.find((p) => p.type === 'page' && /\/mobile/.test(p.url));
+  if (!page) throw new Error('no /mobile page in the WebView: ' + pages.map((p) => p.url.replace(/\?.*/, '')).join(', '));
+  ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+  ws.onmessage = (event) => { const m = JSON.parse(event.data); pending.get(m.id)?.(m); pending.delete(m.id); };
+};
+export const evaluate = async (expression) => {
+  const id = ++seq;
+  const answer = await new Promise((resolve) => { pending.set(id, resolve); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
+  if (answer.result?.exceptionDetails) throw new Error(JSON.stringify(answer.result.exceptionDetails).slice(0, 600));
+  return answer.result?.result?.value;
+};
+export const waitFor = async (label, expression, timeout = 30_000) => {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const value = await evaluate(expression);
+    if (value) return value;
+    if (Date.now() > end) throw new Error('timed out: ' + label);
+    await sleep(300);
+  }
+};
+
+/** The WebView's top-left corner on the screen, in device pixels (portrait). */
+let origin = null;
+export const webviewOrigin = () => {
+  if (origin) return origin;
+  adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+  const xml = adb('shell', 'cat', '/sdcard/ui.xml');
+  const found = /class="android\.webkit\.WebView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(xml);
+  if (!found) throw new Error('no WebView node in the window');
+  origin = { left: Number(found[1]), top: Number(found[2]) };
+  return origin;
+};
+/** A real touch at the middle of the element this JS expression finds. */
+export const tap = async (label, find) => {
+  await waitFor(label, `(() => { const el = ${find}; if (!el) return false; el.scrollIntoView({ block: 'center' }); return !el.disabled; })()`);
+  await sleep(600);
+  const rect = await evaluate(`(() => { const r = (${find}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, dpr: window.devicePixelRatio }; })()`);
+  const { left, top } = webviewOrigin();
+  adb('shell', 'input', 'tap', String(Math.round(left + rect.x * rect.dpr)), String(Math.round(top + rect.y * rect.dpr)));
+  await sleep(700);
+  return { w: Math.round(rect.w), h: Math.round(rect.h) };
+};
+export const shot = (name) => {
+  writeFileSync(`${OUT}/${name}.png`, execFileSync('adb', ['-s', SERIAL, 'exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 }));
+};
+/** A run's launch configurations as the node stores them, read with the phone's own session. */
+export const launchesOf = (teamRunId) => evaluate(`(async () => {
+  const session = JSON.parse(localStorage.getItem('autobyteus.remote_access.mobile_session') ?? '{}');
+  const token = session.token ?? session.credential ?? session.accessToken ?? Object.values(session).find((v) => typeof v === 'string' && v.startsWith('mra_'));
+  const response = await fetch('/graphql', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+    body: JSON.stringify({ query: 'query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive executionTree}}', variables: { id: ${JSON.stringify(teamRunId)} } }) });
+  const body = await response.json();
+  if (!body.data) return { status: response.status, errors: (body.errors ?? []).map((e) => e.message) };
+  const r = body.data.getTeamRunResumeConfig, root = r.executionTree.root_team;
+  return { isActive: r.isActive, configs: Object.fromEntries([['/', root.default_launch_configuration], ...root.members.map((m) => [m.address, m.launch_configuration])]
+    .map(([a, c]) => [a, { runtimeKind: c.runtime_kind, model: c.llm_model_identifier, llmConfig: c.llm_config }])) };
+})()`);

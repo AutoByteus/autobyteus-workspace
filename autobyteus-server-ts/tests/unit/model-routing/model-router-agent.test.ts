@@ -81,7 +81,7 @@ const setup = async () => {
     }),
     getAgentRun: vi.fn((runId: string) => (runs.get(runId) ?? null) as never),
     /** The platform's command-ready path: the live run, else its restore (a new run object); fails for an unknown run. */
-    resolveCommandReadyAgentRun: vi.fn(async (runId: string) => {
+    resolveInputReadyAgentRun: vi.fn(async (runId: string) => {
       if (!runs.has(runId)) throw new Error(`Agent run '${runId}' not found.`);
       if (active.get(runId) === false) { active.delete(runId); runs.set(runId, makeRun(runId)); }
       return runs.get(runId) as never;
@@ -150,7 +150,7 @@ describe("ModelRouterAgent (REQ-004, SR-012 point 3, AR-001)", () => {
     await expect(agent.storedRunId()).resolves.toBe("router_1");
     // Reused by its stored ID through the command-ready path.
     expect(await agent.ensureRun(CODEX)).toBe(first);
-    expect(agentRuns.resolveCommandReadyAgentRun).toHaveBeenLastCalledWith("router_1");
+    expect(agentRuns.resolveInputReadyAgentRun).toHaveBeenLastCalledWith("router_1");
     expect(agentRuns.createAgentRun).toHaveBeenCalledTimes(1);
   });
 
@@ -369,7 +369,7 @@ describe("when to replace the stored router run", () => {
     const { agent, agentRuns } = await setup();
     const { runId } = await agent.ensureRun(NATIVE);
     const closing = new PreviousRuntimeReleasePendingError();
-    agentRuns.resolveCommandReadyAgentRun.mockRejectedValueOnce(closing);
+    agentRuns.resolveInputReadyAgentRun.mockRejectedValueOnce(closing);
     await expect(agent.ensureRun(MEDIUM)).rejects.toBe(closing);
     expect(await agent.storedRunId()).toBe(runId);
     expect((await agent.ensureRun(MEDIUM)).runId).toBe(runId);
@@ -380,7 +380,7 @@ describe("when to replace the stored router run", () => {
   it("AC-7: warns and replaces an unrestorable run", async () => {
     const { agent, agentRuns } = await setup();
     await agent.ensureRun(CODEX);
-    agentRuns.resolveCommandReadyAgentRun.mockRejectedValueOnce(new Error("history unreadable"));
+    agentRuns.resolveInputReadyAgentRun.mockRejectedValueOnce(new Error("history unreadable"));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect((await agent.ensureRun(CODEX)).runId).toBe("router_2");
     expect(await agent.storedRunId()).toBe("router_2");

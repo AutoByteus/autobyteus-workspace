@@ -14,6 +14,7 @@ export type DemoOperations = {
   AgentOrgRunConfig: [G.AgentOrgRunConfigQueryVariables, G.AgentOrgRunConfigQuery];
   AgentOrgRunModelOptions: [G.AgentOrgRunModelOptionsQueryVariables, G.AgentOrgRunModelOptionsQuery];
   AgentRunModelOptions: [G.AgentRunModelOptionsQueryVariables, G.AgentRunModelOptionsQuery];
+  AgentRuntimeAccountIdentities: [G.AgentRuntimeAccountIdentitiesQueryVariables, G.AgentRuntimeAccountIdentitiesQuery];
   AvailableAgentRuntimes: [G.AvailableAgentRuntimesQueryVariables, G.AvailableAgentRuntimesQuery];
   CollaborationParticipantMessages: [{ rootKind: string; rootRunId: string; agentRunId: string; before?: CollaborationParticipantMessagesCursor | null }, { collaborationParticipantMessages: CollaborationParticipantMessagesDto }];
   CreateWorkspace: [G.CreateWorkspaceMutationVariables, G.CreateWorkspaceMutation];

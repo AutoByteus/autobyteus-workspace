@@ -765,6 +765,22 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 ## Agent Runtimes
 
+- **Account (agent runtime):** one vendor sign-in on one node. The user's
+  own sign-in comes first; added accounts use separate folders. One is in
+  use per runtime. Switching it stops that runtime's agents; it does not
+  switch the model or the runtime.
+- **Identity (agent runtime):** the email and any distinguishing fields
+  reported by the vendor. A different identity on the same line gets a
+  new opaque identity id. It is not a credential.
+- **Process account:** the account, sign-in revision and, if known,
+  identity id a live vendor program started with. A run whose process
+  account is not the present sign-in of the account in use is **outdated**:
+  it is stopped, and continues on the account in use.
+- **Conversation account:** the account a run's vendor conversation was
+  begun on, kept in the run's folder. The conversation is reopened only
+  there; on another account the run continues in a new one, from its
+  work journal.
+
 - **Agent runtime:** what runs an agent (`RuntimeKind`; Settings → Agent
   Runtimes, `list_available_agent_runtimes`). It is not the LLM runtime
   (`LLMRuntime`, `ModelInfo.runtime`: how AutoByteus calls a model, e.g. API or
@@ -839,7 +855,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   Authentication and network errors never trigger renewal.
 - **Session renewal:** continuing a run whose runtime session was lost, in a
   fresh session of the same agent runtime and model, through the steps of an
-  agent runtime switch: the earlier records are kept as a closed segment, the
+  agent runtime switch (a run whose conversation was begun on another account
+  of the runtime is renewed the same way): the earlier records are kept as a closed segment, the
   switch marker starts the new file and the hand-over notice goes with the input
   (`buildSessionRenewal` in code; a user's switch is `buildRuntimeSwitchBetween`).
   It happens at activation, for a standalone run, a Team or Org member and a

@@ -1,3 +1,4 @@
+import { RuntimeAccounts, setRuntimeAccounts } from "../../src/runtime-management/runtime-accounts/runtime-accounts.js";
 import { AppConfigProvider } from "../../src/config/app-config-provider.js";
 import { ensureTestDataDir, getTestDatabaseUrl } from "./prisma-test-config.js";
 import { configureTokenUsageCapability } from "../../src/token-usage/providers/token-usage-capability.js";
@@ -13,6 +14,7 @@ process.env.DATABASE_URL_TEST = process.env.DATABASE_URL;
 // no test opens or creates `<server>/db/*.db`; a test that names its own folder gets exactly that, as before. This is
 // test code: production has no such option (autobyteus-623, DESIGN.md rule 11).
 const testDataDir = ensureTestDataDir();
+setRuntimeAccounts(new RuntimeAccounts(testDataDir, testDataDir));
 const providerState = AppConfigProvider as unknown as { instance: ReturnType<typeof AppConfigProvider.getConfig> | null };
 const initializeProvider = AppConfigProvider.initialize.bind(AppConfigProvider);
 AppConfigProvider.initialize = (options = {}) => {
