@@ -4,9 +4,11 @@
 
 Finalize the ticket into `origin/personal`, then release a new beta (REQ-007, AC-007).
 
+The founder widened the release on 2026-12-22: the product beta, a new application SDK, and Lead Radar rebuilt on it ("we need to release an application SDK ... also need to release a lead radar version and also of course the product itself"). The reason is `autobyteus-39` (dictation in an application's chat), already merged into `personal`, which reaches a user only through all three.
+
 ## Project Release Guide
 
-- Release guide path and revision: `RELEASE.md` on `origin/personal` @ `47e03d9139`
+- Release guide path and revision: `RELEASE.md` on `origin/personal` @ `47e03d9139`; Lead Radar `RELEASE.md` on its `main` @ `e395d8e`
 - Deviations from the guide and why: none so far
 - Proposed guide fixes: none
 
@@ -59,6 +61,12 @@ Module cycles: 0 new reciprocal folder pairs. The 3 review findings are the ones
 
 The phone probes of autobyteus-902 were not rerun: they drive account switching, and this ticket changes no behaviour they exercise (network admission only gained a read-only question).
 
+### Third base move: autobyteus-39 landed before the tag
+
+- New base `origin/personal` @ `a13257553a` (autobyteus-39, dictation in an application's chat). The founder had asked delivery to wait for it so that this release includes it. The finalize branch fast-forwarded to it; nothing of this ticket changed.
+- `autobyteus-39` was verified by its own delivery on a tree that already held this ticket's merge `6303ae9239`, so its results are reused. Run again here only for the tag: frozen install, server `prebuild`, licensing, hygiene, secrets `v1.5.20-beta.10..HEAD`, the two catalog keys, the applications listing check and the release smoke.
+- Release position: `autobyteus-39` authorized no release of its own; the founder's instruction above covers it. Its FU-010 asks that the microphone be tried in the packaged app and on a real phone with a real microphone before it ships. **That was not done**; the founder was told that this release makes the microphone reach users.
+
 ## Verification
 
 - Evidence judged: `Sufficient`
@@ -96,13 +104,75 @@ The phone probes of autobyteus-902 were not rerun: they drive account switching,
 
 ## Version / Tag / Release Commit
 
-Pending.
+Tag `v1.5.20-beta.11` on `14ead34eae` (bump commit on `a13257553a`), pushed to `personal` and then as a tag on 2026-12-22.
+
+### Checks before tagging
+
+| Check | Commit | Result |
+| --- | --- | --- |
+| Licensing, repository hygiene, secrets `v1.5.20-beta.10..HEAD` (136 commits) | `a13257553a` | PASS |
+| Built-in keys equal the extensions and listing repositories' keys; applications listing check | `a13257553a` | PASS |
+| Signing trust (`check-release-trust.mjs`) | `6303ae9239` | exit 0; witness `v1.5.20-beta.10` |
+| Release smoke, 15 rows | `a13257553a` | PASS 15/15: claude haiku, codex gpt-5.6-luna, grok grok-4.7 (2.0.25), Grok 1.x 1.0.116, antigravity, autobyteus (`evidence/delivery/DEL-23-release-smoke.log`) |
+| Signed-in Grok 2.x instruction and turn total | `a13257553a` | exit 0, 1 passed, `GROK_RELEASE_TURN` 2.0.25 passed; plan headroom under the limit before and after, on-demand use not increased |
 
 ## Repository Finalization
 
 - Bootstrap context source: `solution-handoff.md` (target `origin/personal`)
-- Ticket branch: `codex/autobyteus-916-gateway-for-other-nodes`
-- Repository finalization status: pending at the time of this commit; the Finalization Record follows below
+- Ticket branch: `codex/autobyteus-916-gateway-for-other-nodes`; commit and push result: `14e86757cf`, pushed
+- Finalization target: `origin` / `personal`
+- Target advanced after verification: `Yes`, three times (above)
+- Merge into target: `finalize/autobyteus-916-gateway-for-other-nodes`, `--no-ff`, merge `6303ae9239` (`HEAD^2` = `14e86757cf`, tree equal to the verified branch), secret gate PASS (34 commits), pushed
+- Later pushes to `personal`: beta bump `14ead34eae`; application SDK 0.6.0 merge `db3f4fe8cb` (`--no-ff`, second parent `45f539d331`)
+- Repository finalization status: `Completed`
+
+## Release / Publication / Deployment
+
+- Applicable: `Yes`. Method: project release guides (`autobyteus-workspace` `RELEASE.md`, Lead Radar `RELEASE.md`, the listing repository's `README.md`)
+
+### 1. AutoByteus `v1.5.20-beta.11`
+
+- `bash scripts/desktop-release.sh beta --branch finalize/... --no-push`, then pushed `personal` and the tag.
+- Runs: Desktop `51158757133` success; Android `51158757739` success; Server Docker `51158757217` success; iOS App Store Connect `51158757234`: build and tests passed (attempt 4); the upload to App Store Connect **has not run yet**: GitHub gave the job no Mac runner
+- GitHub pre-release with 30 assets; every `latest*.yml` (21:06:24Z) is newer than the server package files (20:23-20:24Z).
+- Beta notes: `## What you need to do` above one Full Changelog line. Added before the iOS upload finished, against the guide's order: that upload writes nothing to the GitHub release, and desktop users were already offered the beta
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| `51158757234` attempts 1, 2, 3, "Build And Test iOS App" | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts" (0 steps ran) | `gh run rerun --failed` each time | Attempt 4 got a runner and passed |
+| `51158757234` attempts 4, 5, "Archive And Upload To App Store Connect" | `Platform` | The same message, 0 steps ran; GitHub status reported no incident | `gh run rerun --failed` | Attempt 6 pending |
+
+### 2. Application SDK 0.6.0 (npm)
+
+- `pnpm application-sdk:version 0.6.0`; minimum AutoByteus `1.5.20-beta.11` (the frontend SDK and contracts gained dictation). No manifest or contract version change.
+- Branch dry run `51158993084` success; merged; tag `application-sdk-v0.6.0` on `db3f4fe8cb`; publish run `51170033601` verify and publish success.
+- `verify-packed --registry` from the tagged commit exit 0 (pnpm 10, 11, 12); each package's `dist.integrity` equals the run's tarball; `latest` = 0.6.0 (`evidence/delivery/DEL-38-sdk-published.log`).
+
+### 3. Lead Radar 1.4.0
+
+- Repository `AutoByteus/autobyteus-lead-radar`: `main` fast-forwarded `e395d8e` -> `c3ba654`, tag `v1.4.0`, release with the package file and its `.sha256` (sha256 `cfca14339c41a3bbf4e67bd87774b3882a32b1b7307a9a10d23891d64425d51c`, 84318 bytes). Application code unchanged since 1.3.0: the SDK, the version, docs and test code.
+- Two tests were out of date against beta.11 (the phone menu, and the removed folder test vault); `/api_e2e_engineer` fixed them and the one-line chat hint check, with no code review of those test commits.
+- Fresh-clone checks (`DEL-39`): typecheck, 284 tests passed (42 gated skipped), build, validate, package, secrets, file names, gitleaks, tar members all clean. CI `51174285088` success.
+- The 42 gated cases on the release file and the released beta.11 server: real-node 24, deletion 7, browser and phone 10, upgrade from 1.1.0 1, all passed; dictation journey passed (`DEL-40-41`).
+- Older AutoByteus: the same code with the SDK packages passed on stable v1.5.19 (real-node, deletion, browser, phone; no microphone) and a no-microphone journey on v1.5.16-beta.9, the listing's minimum (`DEL-34-37`).
+- One real search (real Tavily through the test sharing node, Codex): done, 13 leads, 1 company, 5 drafts, key not in the node's output or answers (`DEL-42`).
+- Published files downloaded without signing in: checksum OK, byte-identical to the tested file. The checked file is also kept outside Git in `autobyteus-delivery-records/autobyteus-916-2026-12-22/held/`.
+
+### 4. Applications list
+
+- PR [autobyteus-applications#12](https://github.com/AutoByteus/autobyteus-applications/pull/12) (version, URL, SHA-256 only), local tests 16/16 and `check-listing` OK, PR check passed, squash-merged `95860fc`; "Release the listing" run `51175258194` success.
+- Public list equals `main`, signature valid with `listing-public-key.pem`: Lead Radar 1.4.0, Proofline 0.3.1 unchanged, `minimumAutoByteus` unchanged.
+- From the public list on a throwaway beta.11 node: 1.3.0 installed and used (no microphone), then offered 1.4.0 and updated; the earlier search kept; the chat took dictation and sent it (`DEL-43`, `UPDATE-01`, `UPDATE-02`).
+
+### Not Proven
+
+- The microphone with a real microphone in the packaged app and on a real phone (`autobyteus-39` FU-010). Dictation was tried here with Chromium's fake device and a stand-in transcription.
+- Lead Radar with a Claude login or a Nebius key.
+
+## Release Notes Handoff
+
+- `release-notes.md` (this ticket) plus one line added by delivery to the beta's action section: update Lead Radar to 1.4.0 to dictate in its chat. `autobyteus-39`, `autobyteus-902` and `autobyteus-150` have no action section of their own.
+- Lead Radar release notes: on the `v1.4.0` release.
 
 ## Environment Or Persisted-Data Transition Notes
 

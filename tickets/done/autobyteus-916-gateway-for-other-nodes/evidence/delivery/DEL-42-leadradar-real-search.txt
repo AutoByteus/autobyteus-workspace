@@ -1,0 +1,12 @@
+# DEL-42 one real Lead Radar search (real Tavily via the test sharing node, Codex), release file cfca1433..., v1.5.20-beta.11 server
+2026-12-22T21:24:11.467Z node up http://127.0.0.1:57140 runtime=codex (package default) tavily=real
+set key 200
+2026-12-22T21:24:14.597Z startSearch 200 
+2026-12-22T21:24:18.611Z running stage=reading_product kind=- leads=0 companies=0 drafts=0
+2026-12-22T21:24:30.644Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0
+2026-12-22T21:26:18.999Z running stage=writing_drafts kind=- leads=13 companies=0 drafts=0
+2026-12-22T21:26:51.085Z running stage=writing_drafts kind=- leads=13 companies=1 drafts=0
+2026-12-22T21:27:03.125Z done stage=writing_drafts kind=- leads=13 companies=1 drafts=5
+the key found in node output or responses: false
+cleaned
+FINAL status=done leads=13 companies=1 drafts=5; lead and company lines are not kept (other people's public posts)

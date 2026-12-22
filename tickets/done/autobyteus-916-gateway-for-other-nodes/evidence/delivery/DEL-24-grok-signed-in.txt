@@ -1,0 +1,4 @@
+# DEL-24 signed-in Grok 2.x check (verdict only; no account values)
+# commit a13257553abd96ef3cd1505aa7ec75f8c9221079
+# 2026-12-22T20:11:55Z grok grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+GROK_RELEASE_TURN 2.0.25 passed; 1 test passed, 6 skipped; exit=0

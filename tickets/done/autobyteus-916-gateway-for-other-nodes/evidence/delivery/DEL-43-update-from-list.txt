@@ -1,0 +1,7 @@
+# DEL-43 update from the public list on a throwaway v1.5.20-beta.11 node: Lead Radar 1.3.0 -> 1.4.0
+listing before: {"status":"VERIFIED","listingId":"autobyteus/lead-radar","version":"1.3.0","installedVersion":null,"updateAvailable":false}
+listing after: {"status":"VERIFIED","listingId":"autobyteus/lead-radar","version":"1.4.0","installedVersion":"1.3.0","updateAvailable":true}
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+# public list after the release: sha256 2bda375fba9bcd8b5451dbf396facd7531f1a128c5db84055d88e5955938735e, Ed25519 signature valid with listing-public-key.pem

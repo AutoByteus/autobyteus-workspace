@@ -1,0 +1,21 @@
+# DEL-34 Lead Radar e395d8e + SDK 0.6.0 packages on released v1.5.19 (stable)
+### group real-node (2026-12-22T20:33:59Z, { 11.20 11.67 12.11 })
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+group real-node exit=0
+### group deletion (2026-12-22T20:38:19Z, { 5.75 9.58 11.19 })
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+group deletion exit=0
+### group page (2026-12-22T20:38:52Z, { 5.08 9.06 10.94 })
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+group page exit=0
+# DEL-35 no-microphone journey on v1.5.19
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+# DEL-37 no-microphone journey on v1.5.16-beta.9 (the listing's minimum)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0

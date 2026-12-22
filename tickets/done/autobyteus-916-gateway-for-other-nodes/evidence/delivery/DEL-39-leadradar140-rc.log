@@ -1,0 +1,36 @@
+# DEL-39 Lead Radar 1.4.0 release candidate, fresh clone
+# commit c3ba65427a02ebb0d52aa7bb462421f96032887f
+2026-12-22T21:16:40Z
+v22.23.1
+
+added 69 packages in 930ms
+ci=0
+> @autobyteus/lead-radar@1.4.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+typecheck=0
+ Test Files  18 passed | 5 skipped (23)
+      Tests  284 passed | 42 skipped (326)
+test=0
+Generated importable package at /private/tmp/dlv916/lr-rc/repo/dist/importable-package
+Generated application root at /private/tmp/dlv916/lr-rc/repo/dist/importable-package/applications/lead-radar
+build=0
+Package is valid: /private/tmp/dlv916/lr-rc/repo/dist/importable-package
+validate=0
+
+lead-radar-1.4.0.tar.gz
+sha256 cfca14339c41a3bbf4e67bd87774b3882a32b1b7307a9a10d23891d64425d51c
+package=0
+No secret-like value in 121 files.
+secrets=0
+bad names: 0
+case duplicates: 0
+10:16PM INF 5 commits scanned.
+10:16PM INF scanned ~10172 bytes (10.17 KB) in 56.7ms
+10:16PM INF no leaks found
+gitleaks=0
+lead-radar-1.4.0.tar.gz: OK
+cfca14339c41a3bbf4e67bd87774b3882a32b1b7307a9a10d23891d64425d51c  lead-radar-1.4.0.tar.gz
+84318 bytes
+members 22 files 13 links/devices [] outside [] sidecars/unsafe []
+root files ['LICENSE', 'README.md']

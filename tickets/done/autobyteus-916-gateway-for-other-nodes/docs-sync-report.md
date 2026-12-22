@@ -53,3 +53,12 @@
 - Result: `Pass`
 - Next delivery action: archive the ticket, finalize into `personal`, release a beta
 - Notes: none
+
+## Later Round: Application SDK 0.6.0 and Lead Radar 1.4.0 (added to this release by the founder)
+
+| Doc | What Changed | Why |
+| --- | --- | --- |
+| `docs/custom-application-development.md` | Compatibility row and note for SDK 0.6.0; "What an existing application needs" now names 0.6.0 and 1.5.20-beta.11 | The release guide asks for the row; "later than 0.5.0" no longer had to be guessed |
+| Lead Radar `README.md` | Version 1.4.0; dictation in a search's chat and what it needs | New behaviour for users |
+| Lead Radar `RELEASE.md`, `TESTING.md` | The real-search key comes from the test sharing node | The folder vault and the `AUTOBYTEUS_TEST_TAVILY_API_KEY` alias no longer exist (`TESTING.md` by API/E2E) |
+
