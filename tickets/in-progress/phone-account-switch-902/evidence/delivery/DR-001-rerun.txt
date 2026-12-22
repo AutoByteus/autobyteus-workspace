@@ -1,0 +1,57 @@
+Delivery rerun after merging origin/personal 47e03d9139 (merge 680da0edde, since renumbered 5b4a252a8f: only five relay logs under tickets/ differ). macOS arm64. Validated candidate before the merge: b9d1d3f38d (now 51252b614d).
+
+tree 680da0eddeac47138aa8cf01199d9a139eaec267 | Tue Dec 22 19:55:59 CET 2026 | 19:55  up 13:54, 7 users, load averages: 6.15 12.80 37.89
+== licensing: python3 scripts/check_licensing.py
+OK licensing
+== hygiene: python3 scripts/check_repository_artifact_hygiene.py
+OK hygiene
+== catalog: pnpm check:test-catalog
+OK catalog
+== cycles: pnpm check:module-cycles
+OK cycles
+== server-typecheck: pnpm -C autobyteus-server-ts typecheck
+OK server-typecheck
+== web-typecheck: pnpm -C autobyteus-web typecheck
+OK web-typecheck
+== codegen: clean pnpm -C autobyteus-web codegen:check
+OK codegen
+== font-audit: pnpm -C autobyteus-web test:nuxt tests/integration/others/app-font-size-fixed-px-audit --run --maxWorkers=2
+OK font-audit
+== server-build: pnpm -C autobyteus-server-ts build
+OK server-build
+== phone-build: clean pnpm -C autobyteus-web build:mobile-web
+OK phone-build
+== phone-probe: clean pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-902-1,MSP-902-2,MSP-902-3,MSP-902-4,MSP-902-5,MSP-902-6,MSP-902-7,MSP-902-8,MSP-902-9,MSP-902-11,MSP-902-12,MSP-902-13,MSP-902-14,MSP-902-15,MSP-902-10 --output-dir=/tmp/dlv902/phone --browser-executable=~/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell
+OK phone-probe
+done Tue Dec 22 20:03:50 CET 2026
+
+== phone cases
+[mobile-shell] MSP-902-1 Pass
+[mobile-shell] MSP-902-2 Pass
+[mobile-shell] MSP-902-3 Pass
+[mobile-shell] MSP-902-4 Pass
+[mobile-shell] MSP-902-5 Pass
+[mobile-shell] MSP-902-6 Pass
+[mobile-shell] MSP-902-7 Pass
+[mobile-shell] MSP-902-8 Pass
+[mobile-shell] MSP-902-9 Pass
+[mobile-shell] MSP-902-11 Pass
+[mobile-shell] MSP-902-12 Pass
+[mobile-shell] MSP-902-13 Pass
+[mobile-shell] MSP-902-14 Pass
+[mobile-shell] MSP-902-15 Pass
+[mobile-shell] MSP-902-10 Pass
+mobile-shell probe: Pass
+"serversLeft": 0
+"unknownBrowserErrors": 0
+== font audit
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+== typechecks
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+== cycles
+base:      47e03d9139d27236b3b6c7b56f2b9ca5ca1e39ab
+candidate: 680da0eddeac47138aa8cf01199d9a139eaec267 (HEAD)
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
