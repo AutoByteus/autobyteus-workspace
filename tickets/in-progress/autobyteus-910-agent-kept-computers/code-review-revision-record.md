@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | CR-001 |
+| CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001) | Pass | Fail | CR-002, CR-001 |
 
 ## Revision Entries
 
@@ -32,3 +33,30 @@ None
 - Material score or classification changes: N/A
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the real-engine case (AC-001, AC-002) is not yet written or run
+
+### CRR-002 — A stop loses a fresh sign-in: Design Impact
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 2
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, API-02 and API-04 (MKC-02, MKC-04), API-13
+- Relevant solution revision IDs: SR-011, SR-012
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-001
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-001)
+- Current authoritative result: Fail, `Design Impact`
+- What changed in the review result and why: on the real engine a sign-in made seconds before a stop is lost, so AC-001 fails. The code follows the design; the design assumed that the existing Stop keeps logins. Category 1 goes from 10 to 7.
+- Supported product scenario / material-premise basis changes: UC-002 and UC-006 are contradicted for a fresh sign-in
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (`Low`) | Open | IR-001 | Both comments are unchanged at `1b0527f031` |
+
+- New or remaining finding IDs: CR-002 (`High`), CR-001 (`Low`)
+- Material score or classification changes: overall 9.7; category 1 at 7
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: why Chromium loses the sign-in with AppArmor off is not known; Restart now and the engine turning off were read, not run
