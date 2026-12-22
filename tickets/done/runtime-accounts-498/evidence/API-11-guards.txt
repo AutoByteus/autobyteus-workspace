@@ -1,0 +1,25 @@
+API-11-guards | commands, platform and date below; test edits at 624778c60f
+Full run (local): /tmp/api498.d0P8fX/r11
+API-11 | Mon Dec 21 18:12:53 CET 2026 | Darwin arm64 v22.23.1 77da47bb13 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'codex' PTY sign-in, Use, shared history and logout 2154ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'claude' PTY sign-in, Use, shared history and logout 1222ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'grok' PTY sign-in, Use, shared history and logout 1218ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'agy' PTY sign-in, Use, shared history and logout 1462ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > a busy turn keeps its limit identity; Continue moves the thread, expiry never moves it 2409ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > a refused window gets no login output; a cancelled or failed Add leaves no account 506ms
+ × tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > distinguishes a new organization from a duplicate and retires the old identity 1794ms
+   → expected { …(10) } to match object { state: 'FINISHED', outcome: 'added' }
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > refuses a corrupt account list and unshared history without changing the selection or signing out 525ms
+ FAIL  tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > distinguishes a new organization from a duplicate and retires the old identity
+AssertionError: expected { …(10) } to match object { state: 'FINISHED', outcome: 'added' }
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Duration  22.78s (transform 7.13s, setup 140ms, import 9.26s, tests 12.99s, environment 0ms)
+Full run (local): /tmp/api498.d0P8fX/r11b
+API-11 | Mon Dec 21 18:13:24 CET 2026 | Darwin arm64 v22.23.1 77da47bb13 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts -t distinguishes
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > distinguishes a new organization from a duplicate and retires the old identity 1882ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Duration  12.81s (transform 7.12s, setup 145ms, import 9.45s, tests 2.80s, environment 0ms)

@@ -37,7 +37,11 @@ panel at a time; the back bar and browser Back return to the previous list and
 scroll position. Narrow layout does not grant Settings access to a paired phone.
 
 - **API keys.** Add a labelled key, click its name to rename it, or use **Use**
-  to select it. Labels must be unique within the keyring. Confirm removal;
+  to select it. **Add key** is shown wherever this node may add keys, also
+  before the first one, when a row named **Default** is already open. Each click
+  opens one more row; a row is saved or cancelled on its own, removing a saved
+  key leaves open rows alone, and leaving the provider drops unsaved ones.
+  Labels must be unique within the keyring. Confirm removal;
   removing the selection leaves no key in use. A running agent keeps the key
   it took until stop or refusal. New runs and stopped runs continued later take
   the current choice. After a refusal, correct the choice and continue.
@@ -691,7 +695,8 @@ node has its own switch on the Nodes page).
   (`UpdateChecksCard.vue`, last card, full width): the node's switch for
   background checks with what it contacts (github.com for packages and skill
   sources; for runtimes GitHub (Codex), downloads.claude.ai, Antigravity's
-  updater, xAI (Grok); GitHub downloads and each runtime's own update command
+  updater, xAI (Grok); nodes that manage their own runtimes check npm,
+  nodejs.org, Antigravity's installer and xAI (Grok); GitHub downloads and each runtime's own update command
   for automatic updates; no account; the node's GitHub token goes only to
   GitHub, only for private repositories; nothing sent to AutoByteus), an
   amber banner while GitHub asks the node to wait (a wait changes no setting and
@@ -702,7 +707,7 @@ node has its own switch on the Nodes page).
   for about 2 s; 30 / 30 / 60 minutes by default) and "Automatic updates" (the
   three switches). Runtime parts show only where the panel shows runtimes. On a
   node that installs its own agent runtimes the card names what that node
-  contacts for them (the npm registry, nodejs.org, Antigravity's installer),
+  contacts for them (the npm registry, nodejs.org, Antigravity's installer and xAI for Grok),
   labels the interval "Agent runtimes (this node)", and the runtime switch
   explains that the node installs the newest version beside the one in use,
   checks that it starts and skips one that does not (on by default there).
@@ -781,40 +786,43 @@ below).
 
 - **Rows.** For each runtime the page shows its installed version or **Not
   installed**, its update state (Checking for updates…, Up to date, Update
-  available (version X), Check failed), and its account (Signed in, Not signed
-  in, Sign-in unknown, or "–" when Codex is set up with a model provider that
-  needs no OpenAI sign-in). On non-relayed nodes choose **Sign-in** or **API key** for
-  Claude, Codex, Grok or Antigravity. Changes apply to the next run. Check the
-  label or missing-key reason here; manage the key in **Key Vault**. DeepSeek
-  Harness always uses a key. On relayed nodes the relay configuration decides.
+  available (version X), Check failed), and **Accounts**. Codex, Claude,
+  Antigravity and Grok show the emails their own programs report. Where an
+  email is unknown the account can still be used. A matching organization
+  or workspace helps distinguish two lines with the same email. DeepSeek
+  Harness shows the selected key or a link to **Key Vault**. Relayed nodes
+  show only the sign-in state. Neither offers local account actions.
 - **Finding runtimes.** The page uses the same lookup AutoByteus uses to run
   agents (PATH and the existing per-runtime command settings), so it shows
   exactly what agent runs will use. A runtime that is not installed shows
   "Install instructions" (the vendor's official page) and "After installing,
   restart AutoByteus.", because a runtime installed while AutoByteus runs may
-  not be found until a restart. AutoByteus never installs a runtime.
+  not be found until a restart. This applies to user installs; see **Node installs** below.
 - **Checks.** Opening the page and **Check again** start one check per
   runtime. Each one reads `--version`, the sign-in state and the vendor's
   newest version on its own, so a slow or failing source only marks its own
   row ("Couldn't reach the update source. <Runtime> still works."). Checking
-  changes nothing.
+  never switches the account.
 - **Grok update channels.** “Up to date on the stable channel” can be true
   for Grok 1.x even when Grok 2.x is available on `unified`. If Grok names
-  no channel, the row simply says “Up to date”. For user installs on
-  `stable` or `alpha`, the row shows a note when it finds a newer version
+  no channel for a user install, the row simply says “Up to date”. On
+  both user and node installs, the row shows a note for `stable` or
+  `alpha` when it finds a version newer than that channel's latest
   on `unified`. If that lookup fails, the regular status still applies.
   Update, automatic updates and notifications follow the installed channel.
-- **Switch to 2.0.25** (example). On the desktop's own node, click the
-  button to switch to the version shown. Only this action runs
-  `grok update --channel unified`. You need to be signed in (`grok login`);
-  check with your administrator first if your organization manages Grok.
-  Finish running Grok agents and any other operation on the row first.
-  The row shows progress, then checks the version again. If Grok refuses,
-  the row shows its message and you can try again. In a remote window,
-  run the command shown in a terminal on that node's computer instead.
-  AutoByteus never switches channels automatically. To return to 1.x, run
-  `grok update --legacy-stable`. See [Grok's release notes](https://docs.grok.com/build/whats-new).
-- **Update** (the desktop's own node only) runs `<runtime> update` (for
+- **Switch to 2.0.25** (example). Finish running Grok agents and any other
+  operation on the row first. The row shows progress and checks again.
+  - **Node installs:** click Switch in any window of the node, even a remote
+    one. The node installs the version shown from xAI. A new level 4 Docker
+    image already includes Grok 2.x on unified, so normally there's no Switch.
+  - **User installs:** on the desktop's own node, Switch runs
+    `grok update --channel unified`. You need to be signed in (`grok login`);
+    check with your administrator first if your organization manages Grok.
+    If Grok refuses, the row shows its message and you can try again.
+    In a remote window, run the command shown on that node's computer
+    instead.
+    See [Grok's release notes](https://docs.grok.com/build/whats-new).
+- **Update** for user installs (the desktop's own node only) runs `<runtime> update` (for
   DeepSeek Harness, `npm install -g @deepseek-ai/dsh@latest`). The row
   shows the command and the vendor's latest output line. Then it shows
   "Updated from X to Y." and checks that runtime again. A failure, or an exit
@@ -822,23 +830,31 @@ below).
   Update stays visible but cannot be pressed while that runtime has running
   agents, with the reason "Update unavailable while N agents are running.".
   Application agents count too.
-- **Sign in** exists for Codex (`codex login`) and Grok (`grok login
-  --oauth`), on the desktop's own node and on remote nodes that can open a
-  browser on their own desktop (below). The vendor's command opens the
-  browser. The row shows "Finish signing in to <Runtime> in your browser." with
-  **Cancel**.
-  After 10 minutes it shows "Sign-in didn't finish. Try again.". Claude and
-  Antigravity show "Sign in from its command line." with no button, by vendor
-  policy and the user's decision. An application's setup page offers the same
-  sign-in when its runtime is not signed in (see `applications.md` › When an
-  application cannot run yet).
+- **Sign in** runs the vendor's login command in a terminal under the row.
+  Finish in the browser or follow the terminal prompt. Leaving the page
+  does not cancel it: return to the same node, even from another window.
+  The close button stops the command; it also stops after ten minutes.
+  Sign in on a line to renew it. **Add account** signs in separately,
+  lists a new account only after confirmation and never switches to it.
+  A duplicate is not added. The application's setup button, where
+  available, signs in on the line in use.
+- **Switch** changes the account for that runtime on this node. The line
+  in use is green when signed in. All agents of that runtime stop, also
+  working ones; the note says so. Each continues at its next message on
+  the selected account, in a new session that starts from its work
+  journal. An agent that could not be stopped is counted in the note and
+  keeps the old account until it is stopped; it takes no message before
+  that. MCP servers configured in Claude Code stay with their account.
+- **Remove** is available only on an added account not in use. Confirm to
+  sign it out and delete its local folder. Your chats stay and continue on
+  the account in use. The node refuses if an agent still runs on it and
+  could not be stopped.
 - **Node installs** (`agentRuntimeInstallMode` `NODE`). The description says
   the node installs and updates them itself. **Update** installs the newest
   version beside the one in use and switches to it once it starts; a version
   that does not start is skipped, and the row shows "Version N skipped: it did
-  not start on this node." with no Update for it. **Use previous version (X)**
-  goes back to the kept previous version; the version left reads "Version N
-  skipped: you went back from it.". Both wait while that runtime's agents run.
+  not start on this node." with no Update for it. Update waits while that
+  runtime's agents run.
   A missing runtime shows "This node installs it at its next check while
   automatic updates are on (Settings → Update checks)." instead of the install
   link, then "Installing…" and "Installed version X." (or "Install failed. This
@@ -850,16 +866,9 @@ below).
   from here.", after the sign-in sentence when the node can open a browser). Each node's server reports whether its runtimes' logins can open a
   browser on its own desktop (`agentRuntimeSignInBrowserAvailable`). A Docker
   node from the AutoByteus server image says yes: its logins open in the
-  node's Chromium, which the user sees in the workspace's **Computers** tab. Such
-  a node shows the note "Sign-in opens the browser on that node; finish it in
-  the Computers tab. Update these runtimes on that node's computer.", offers Sign
-  in for Codex and Grok with "Finish signing in to <Runtime> in the browser on
-  that node (Computers tab).", and shows "Sign in from its command line on that
-  node." for Claude and Antigravity. A node without a desktop browser stays
-  status only: the note "Status only. Update these runtimes on that node's
-  computer.", no Sign in and no command-line hint. The manager derives the
-  window's node access (`own`, `remoteDesktop`, `remoteStatusOnly`) once, and
-  each row renders from it.
+  node's Chromium, visible in the workspace's **Computers** tab. Finish
+  there; links in a remote terminal do not open a local browser. On a
+  remote node without a browser there is no Sign in or Add account.
 - **Layout.** The five-column table appears when the runtime list itself is at
   least about 58 rem wide (a CSS container query). Below that, rows stack with
   visible labels. The rule follows the list's width, not the window's, so the
@@ -873,9 +882,10 @@ below).
   updates, switches and sign-ins are announced in a polite live region. Views:
   `components/settings/agent-runtimes/` (`AgentRuntimesManager`,
   `AgentRuntimeRow`). Copy: `localization/messages/{en,zh-CN}/agentRuntimesSettings.ts`.
-- **Privacy.** No sign-in URL, code, token or account detail reaches the page,
-  the GraphQL API, server logs or storage. AutoByteus only asks each runtime
-  for its state and starts the runtime's own commands.
+- **Privacy.** The vendor manages its credentials. The account list and
+  identities stay on the node; Settings and failed-turn cards look up
+  emails there. The terminal keeps only recent output in memory for
+  reconnecting windows, never a saved transcript.
 - `tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs`
   (`pnpm test:e2e:agent-runtimes-settings`) drives the section in a real
   browser against a real server on a fresh data root, with scripted runtime
@@ -1086,18 +1096,17 @@ Unedited rows follow the switch immediately, even while another row has edits.
 If a switch changes a row you are editing, your draft stays visible. A note
 shows the new model and runtime, naming the member where applicable. Save waits
 until the conflict is resolved. **Refresh** replaces the affected drafts with
-the current values and keeps unrelated edits. A running copy stays locked.
+the current values and keeps unrelated edits. A live Team copy
+locks its Team choice, not its stopped members.
 
 The saved-run view uses the start surfaces' visual language:
 
-- **Header:** icon, run name and a Running/Stopped badge. While the run is
-  running, a small red stop icon after the badge invokes the same terminate
-  action as the workspace tree (`useRunStopAction`), with the tree's wording:
-  Agent "Terminate run", Team "Terminate team", Org "Stop Agent Org". Pending and
-  failure copy use the same verb ("Terminating…" / "Couldn't terminate this run.
-  Try again."; Org "Stopping…" / "Couldn't stop this org. Try again."). On
-  success `existingRunConfigStore.reloadCanonical()` refreshes editability, the
-  badge turns Stopped and model/thinking become editable.
+- **Header:** the name and badge identify the subject of Stop. For a Team,
+  **This agent** stops only that member (`stopTeamRunMember`); **Team settings**
+  stops the whole Team. Both actions say "Stop <name>", show "Stopping…" while
+  pending and report the node's reason on failure. Idle is live: even with all
+  members stopped, a live Team has its own stop. Settings never stops a run
+  automatically. Agent and Org stops keep their workspace actions.
 - **Settings card:** fixed values carry a lock icon. Model, thinking and other
   model settings (such as Codex Fast mode) are editable only when stopped.
   When the runtime is editable, choosing one in the model menu shows its models
@@ -1124,16 +1133,20 @@ The saved-run view uses the start surfaces' visual language:
   - A Team member (the coordinator too) or an Org member (a placed team's too): its
     own card, a line naming its group, and a **Team settings** / **Organization
     settings** switch: the run's card and Members, as below. The header's stop icon
-    stops the Team or Org. The switch returns to the agent when the focus moves.
+    follows the selected Team scope, or stops the Org. The switch returns to the agent when the focus moves.
   - No row for the focused agent (nothing selected, or not loaded yet): the run's
     card and Members.
 - **Save bar.** Edits stay pending across focus changes. The bar names every agent
   with unsaved edits ("Unsaved changes: code reviewer, writer"), since they may be
   off screen; a Team- or Org-wide edit is named by its group, not its followers.
   Save and Cancel act on all of them.
-- **Members** list for Teams and Orgs (the group view). Changing the team- or
-  org-wide model updates every non-customized member, including members of placed
-  teams.
+- **Members**. A stopped member can change runtime, model and options on its
+  card or in the Team view while other members work. Team-wide changes require
+  the Team stopped. If a changed subject starts again, its draft stays visible
+  but Save waits for another stop. The phone uses the same switch and rules,
+  with a bottom sheet for confirmation. There a tap on a member opens its
+  runtime, model and model settings under its row (autobyteus-896).
+  Org changes still follow non-customized members, including placed teams.
 - **Delegated copies**, for Agent, Team and Org runs that have any: reached by
   focusing one in the left tree, never as a list on the run.
   - **Rows.** The nodes are the run's tree rows (`useDelegatedRunRows`, the tree held
@@ -1151,7 +1164,7 @@ The saved-run view uses the start surfaces' visual language:
     - a team-level fallback note is shown once, on the Team;
     - each member shows only its own notes;
     - each member opens to its settings card.
-  - These cards are locked while the copy runs and editable while it is stopped
+  - These cards follow their subject's own stop and edit rules
     (see Editing below). After a Save the card shows what was saved: the saved
     launch reaches the tree as its next change, also when the delegator is stopped
     (CR-461-111).
@@ -1159,7 +1172,10 @@ The saved-run view uses the start surfaces' visual language:
     because one address can hold several copies. A copy is named as its tree row
     names it, its slot from the server (`name`, SR-091); a Team copy's members by
     their addresses.
-  - **Source labels:**
+  - **Source labels:** A delegated Team member's editable Settings card
+    shows its model without the source label or Model Router reason. The
+    conversation notice still shows the router's reason. Where present,
+    source labels mean:
     - Agent default;
     - Team default;
     - Inherited from the run;
@@ -1181,35 +1197,28 @@ The saved-run view uses the start surfaces' visual language:
     origin as the server's tree row carries them (autobyteus-461 SR-084), with this
     edit's unsaved choices applied by the draft rule (`draftLaunch` in
     `utils/runSettings/delegatedLaunchRows.ts`): the row's own choice, else the
-    launch its run has. A Team row's choice is its Team's default only; each member
-    keeps its own launch (CR-461-089). A member's source is its own, else its Team's.
-  - **Stop.** A running copy (any of its agents not offline) has
-    the run's red stop icon in its header; a Team copy's member's header stops its
-    Team copy, never that one member. It
-    calls `delegatedLaunchDraftStore.stop`, the copy's own ordinary Stop
-    (`terminateAgentRun` / `terminateAgentTeamRun`; it replaced
-    `stopDelegatedExecution`): the copy stops and stays restorable, the runs it
-    delegated keep working, and the run keeps running. The same
+    launch its run has. Team copies compare members with their Team's draft.
+  - **Stop.** The header stops the subject on screen: a single agent copy,
+    a Team member, or the whole Team copy. The copy stays restorable; the runs
+    it delegated are separate. The whole-copy
     action is on the copy's sidebar row (`DelegatedStopButton`), whose enabled
     icon is red at rest, darker red on pale red when hovered, and red again on
     leave, like all sidebar root Stops. Disabled/pending sidebar icons are muted
     gray without the enabled-hover accent. Settings stop styling is unchanged.
-  - **Editing (SR-007).** While a copy is stopped (stopped by the user, idled out,
-    or the run is stopped), its rows edit the model and its settings like a stopped
-    run's member (`RunSettingsCard`; approval and workspace locked; the agent runtime opens with the model, see
-    [Existing Run Configuration](#existing-run-configuration)); a
-    Team row edits the Team's choice. While it runs, its model is locked with the
-    hint "Stop this copy to change its model." There is no separate reset: the
-    user picks the model again. Model menus list the copy's own options, read by its
+  - **Editing.** A Team copy follows the same scope, preview, reset and
+    confirmation rules as a Team opened directly. A single agent copy needs to
+    be stopped. Approval and workspace stay locked. Model menus list the copy's own options, read by its
     own run (`AgentRunModelOptions` / `TeamRunModelOptions`; they replaced
     `delegatedLaunchModelOptions`).
   - **Save.** The changes join the run's Save bar (`delegatedLaunchDraftStore`).
     The run's own settings are saved first, then each changed copy by its own
-    stopped-run save, in row order (`updateStoppedAgentRunSelection`, or for a Team
-    copy `updateStoppedTeamRunSelections` with a `CONFIGURED_TEAM` patch at `/` or a
-    `CONFIGURED_AGENT` patch at a member's address; it replaced
-    `updateDelegatedLaunchSelections`). A copy that runs refuses the Save before any
-    write ("This copy is running. Stop it, then change its model."). A failure names
+    save, in row order (`updateStoppedAgentRunSelection`, or for a Team
+    copy `updateTeamRunSelections` with a `CONFIGURED_TEAM` patch at `/` or a
+    `CONFIGURED_AGENT` patch at a member's address). A live target refuses the
+    write, but a stopped member does not require the whole Team to stop.
+    Confirmations appear one at a time just before each Team's write,
+    numbered when more than one is needed. Cancel or refusal keeps this and all
+    later edits; earlier writes stand. A failure names
     the copies saved and the one not saved; nothing is rolled back. Right after Save
     each saved row shows its run's answer, and the saved launch reaches every tree
     that holds the row as the tree's next change, so Member conversations then show
@@ -1229,28 +1238,24 @@ The saved-run view uses the start surfaces' visual language:
     Cancel before Save writes nothing; repeated edits start from the accepted values.
   - **Closed copies.** Copies whose Task is DONE or CANCELLED, and everything
     under them, are left out.
-- **Save bar** only when there are changes: "Unsaved changes · they apply when
-  this run resumes · Cancel · Save". Cancel calls
-  `existingRunConfigStore.discardChanges()`. Save shows "Saving…", then "Saved.
-  Changes apply when this run resumes."
-- **Special states** use only this copy: read-only "This run's settings can't be
+- **Save bar** names changed members or the Team and explains that a saved
+  choice applies from the next message. Cancel discards the edits. After
+  Save, the bar reports success, or the view shows why it could not save.
+- **Other states**: read-only "This run's settings can't be
   changed."; refresh-required "Saved settings need a refresh before you can
   change them. Refresh"; model-unavailable "No longer offered by {runtime}.
   Choose another model before this run resumes." There are no banners or
   standing explanatory lines.
 
-The existing-run surface keeps runtime, automatic-tool policy, definition
+The existing-run surface keeps automatic-tool policy, definition
 identity, provider binding, concrete run IDs, Team topology, and addresses
 fixed. Standalone Agent and Team workspaces remain fixed. For an eligible
 stopped AgentOrg only, the Org root, direct Org Agents, and individual Team
 Agents remain workspace-locked while each mounted Team's row exposes the
 Workspace control. A Team workspace change applies to that Team
-default and all its configured children. A same-runtime model selector and
-current-schema `llmConfig` controls can become editable only when the canonical
-response says the run is present, unarchived, and inactive. The Members list
-remains readable while locked so users can inspect the persisted hierarchy and
-fields. There is no existing-run runtime selector, launch button, per-Agent
-workspace editor, or Reset action.
+default and all its configured children. The Members list remains readable while
+locked. A saved Team member can reset an override to the Team's current choice,
+not to the definition. This is a draft change until saved.
 
 For a saved standalone Team, the canonical root and member
 `workspace_root_path` values are presented directly as fixed, locked workspace
@@ -1297,10 +1302,11 @@ inconsistent evidence fails closed rather than showing a false editable state.
 `existingRunConfigStore` owns one local draft. Leaving the selection or
 Settings discards unsaved values. For a Team,
 `existingTeamModelConfigDraft.ts` starts from the exact V2 execution tree: a
-Team-scope pair edit propagates only through draft-start links based on matching
-runtime, model, and settings. Already-divergent or explicitly directly edited
-branches remain unchanged; direct edits stay sticky for that draft even if they
-later equal the parent. Mixed-runtime branches do not link. The mutation sends
+Team-wide change previews the new choice on every member except those edited
+directly in the same draft. Before replacing saved differences, a confirmation
+lists the members losing their choices and their old settings. Its lead names
+the new choice and any members keeping their own. Cancel or Escape keeps the edit.
+A member-only save never needs that confirmation. The mutation sends
 exact configured-Team/configured-Agent scope pairs; task nodes and fixed
 identity are never patch targets. Every intended scope must pass its own saved
 baseline and target-schema validation; invalid descendants block Save rather
@@ -1323,7 +1329,7 @@ values remain visible as historical residuals instead of being normalized,
 duplicated, or silently written back. Missing catalog/schema state keeps Save
 locked. These residual rules describe the unchanged saved model, not transfer
 of old settings into a replacement. The server revalidates every Agent/Team
-scope against its fixed runtime and selected model, returning field-addressed
+scope against its requested runtime and model, returning field-addressed
 validation errors when applicable. A setting the current schema no longer
 declares cannot be edited and is left out by the server when the run's settings
 are saved (it is not an error); read-only and historical views still show it as
@@ -1332,16 +1338,14 @@ a residual until then.
 A stopped Agent run's root card also lets the user choose another **agent runtime** (and a model of it): saving
 keeps the same run and chat and records a pending agent runtime switch; the new agent runtime takes over with the next
 message (a hint says so while another one is chosen, and the chat shows a marker "Agent runtime changed from … to …").
-The same holds for each member row of a stopped Team or Org run (a direct Agent, a mounted Team and its Agents) and for each
-stopped delegated copy row: the row's agent runtime control opens exactly when its model control does
-(`RunMemberRow`: `runtimeLocked || locked.model`), and a choice names the runtime with the model. A Team or Org
-root's own agent runtime stays fixed; editing a Team default's runtime carries it to the members linked to it (the
-planner's draft-start equality), each switching by itself. A switch for a run that cannot
+The same holds for a stopped Team, a stopped member, an eligible member of
+a stopped Org, and a stopped delegated copy. Model and runtime are chosen together.
+The Org root's runtime stays fixed. A switch for a run that cannot
 switch is refused by the server with a message.
 
-Save is enabled only for a stopped, editable, schema-ready, changed draft. The
+Save requires a changed, schema-ready draft with every edited subject stopped and editable. The
 revision-free mutations are `updateStoppedAgentRunSelection`,
-`updateStoppedTeamRunSelections`, and `updateStoppedAgentOrgRunConfig`. The
+`updateTeamRunSelections`, and `updateStoppedAgentOrgRunConfig`. The
 AgentOrg command carries independent `selectionPatches` and mounted-Team workspace patch
 lists so one validated tree write publishes their aggregate result. Each model
 command/patch requires `runtimeKind`, `llmModelIdentifier` and explicitly present nullable

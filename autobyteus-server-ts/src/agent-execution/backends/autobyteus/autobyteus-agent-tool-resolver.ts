@@ -1,3 +1,4 @@
+import { isDelegatedAgentTool, registerDelegatedAgentsTools } from "../../../agent-tools/delegated-agents/register-delegated-agents-tools.js";
 import type { BaseTool } from "autobyteus-ts/tools/base-tool.js";
 import type { PeerDiscoveryAccess } from "../../../agent-collaboration/execution/remote/peer-discovery-channel.js";
 import { ToolConfig } from "autobyteus-ts/tools/tool-config.js";
@@ -105,7 +106,7 @@ export const resolveAutoByteusAgentTools = (input: {
       continue;
     }
 
-    if (isTaskDelegationToolName(name)) {
+    if (isTaskDelegationToolName(name) || isDelegatedAgentTool(name)) {
       if (!memberExecutionContext) {
         logger.warn(
           `Tool '${name}' defined in agent definition '${agentDefinition.name}' requires a Team-member context. Skipping.`,
@@ -113,7 +114,8 @@ export const resolveAutoByteusAgentTools = (input: {
         continue;
       }
       if (!defaultToolRegistry.getToolDefinition(name)) {
-        registerTaskDelegationTools();
+        if (isDelegatedAgentTool(name)) registerDelegatedAgentsTools();
+        else registerTaskDelegationTools();
       }
       try {
         tools.push(defaultToolRegistry.createTool(name, new ToolConfig({

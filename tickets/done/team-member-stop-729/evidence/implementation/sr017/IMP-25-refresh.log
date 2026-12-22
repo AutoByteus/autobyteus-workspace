@@ -1,0 +1,82 @@
+IMP-25-refresh Mon Dec 21 08:54:31 UTC 2026 f798f77f23 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts -t clears
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.20-beta.5 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts -t clears
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > clears committed edits, locks stale rows with an honest error and retries reads without saving again
+[Vue warn]: injection "Symbol(route location)" not found.
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stdout | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > clears committed edits, locks stale rows with an honest error and retries reads without saving again
+Reconcile 3 1 null { kind: 'success', message: 'Saved.' } new:nullChangeSaved. Changes apply when this run resumes.
+
+ ❯ components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts (15 tests | 1 failed | 14 skipped) 48ms
+   ↓ follows a switch even if it happens while the opening read is in flight
+   ↓ follows a delegated launch only after the held tree reread, preserving an edit until Refresh
+   ↓ stopped Agent same-view canonical saved rows > keeps the accepted saved model in the mounted row after Save, not the stale live view
+   ↓ keeps the mounted Settings view through Save, then uses the new value as the next original
+   × clears committed edits, locks stale rows with an honest error and retries reads without saving again 47ms
+     → expected false to be true // Object.is equality
+   ↓ Cancel writes nothing and rejected Save keeps the recoverable edit without Saved feedback
+   ↓ renders the refreshed canonical settings on the real card of the focused copy
+   ↓ previews a Team choice, confirms replacing an override and leaves neighboring copies alone
+   ↓ edits across focus changes (autobyteus-366, AC-005) > an edit stays pending after the focus moves, the save bar names it, and Save commits exactly it
+   ↓ edits across focus changes (autobyteus-366, AC-005) > Cancel discards the edit of an agent no longer on screen; edits on two agents are both named
+   ↓ an active run's rows are its tree's too: after Save they show the saved value from its next read
+   ↓ the saved model's "no longer offered" label (REQ-016, SR-004) > shows only for a readable answer that lacks the model, never for a list the server could not read (first read included)
+   ↓ saved-run model menus re-read the options through the editor (REQ-010, AC-012) > provides one refresh that re-reads the run's options and its copies' options, and reports success
+   ↓ saved-run model menus re-read the options through the editor (REQ-010, AC-012) > reports a failure when the server answers that the model list could not be read, and keeps the options already shown
+   ↓ saved-run model menus re-read the options through the editor (REQ-010, AC-012) > reports a failure when either read fails, so the menu keeps its last options and offers Retry
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > clears committed edits, locks stale rows with an honest error and retries reads without saving again
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts:193:40
+    191|   await wrapper.get('[data-test="save-existing-model-config"]').trigge…
+    192|   console.log('Reconcile', mocks.ownRead.mock.calls.length, mocks.muta…
+    193|   expect(store.reconciliationRequired).toBe(true)
+       |                                        ^
+    194|   expect(store.dirty).toBe(false)
+    195|   expect(useDelegatedLaunchDraftStore().dirty).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  09:54:35
+   Duration  9.02s (transform 5.01s, setup 8.03s, collect 403ms, tests 48ms, environment 219ms, prepare 141ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

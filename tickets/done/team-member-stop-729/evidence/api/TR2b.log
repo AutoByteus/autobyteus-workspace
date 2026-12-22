@@ -1,0 +1,49 @@
+TR2b Mon Dec 21 12:53:32 UTC 2026 cdc9b0912c + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+cwd: autobyteus-web; real built server, Nuxt dev and paired Chrome with scripted LM Studio and Codex
+node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr2b
+SW-crew: Pass
+turn-failure desktop probe: Pass
+exit=0
+{
+  "startedAt": "2026-12-21T12:53:33.169Z",
+  "result": "Pass",
+  "cases": {
+    "SW-crew": {
+      "result": "Pass",
+      "id": "editorcrew_8fbd9ad9cdfa4e9e9d1a02e1231e4be7",
+      "form": {
+        "initial": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort medium Cancel Switch and continue",
+        "chosen": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort high Cancel Switch and continue",
+        "effort": "high"
+      },
+      "stored": {
+        "model": "gpt-e2e",
+        "settings": {
+          "reasoning_effort": "high"
+        },
+        "source": {
+          "origin": "settings",
+          "fallbacks": []
+        }
+      },
+      "desktop": "E editorcrew Idle In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop editorcrew to change its settings.",
+      "phone": "Settings This agent Team settings editorcrew Idle · in reviewcrew Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Stop editorcrew to change its settings. Save",
+      "reloaded": "E editorcrew Idle In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop editorcrew to change its settings.",
+      "restarted": "E editorcrew Stopped In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Reset Thinking High Tool approval Auto-approve",
+      "restartedPhone": "Settings This agent Team settings editorcrew Stopped · in reviewcrew Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save",
+      "automatic": "E editorcrew Idle In reviewcrew Coordinator This agent Team settings Model editor-820:lmstudio@127.0.0.1:52022 AutoByteus Thinking Not available for this model Tool approval Auto-approve Stop editorcrew to change its settings.",
+      "notice": {
+        "summary": "Switched from Codex App Server · gpt-e2e to AutoByteus · editor-820:lmstudio@127.0.0.1:52022. Codex App Server’s usage limit resets 03:54 PM (local time). Chosen by the Model Router: The editor has capacity.",
+        "inputLength": 1323,
+        "replayedBoth": true
+      }
+    }
+  },
+  "browserErrors": [],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "finishedAt": "2026-12-21T12:54:17.055Z"
+}

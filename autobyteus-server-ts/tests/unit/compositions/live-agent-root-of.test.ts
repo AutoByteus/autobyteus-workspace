@@ -27,13 +27,17 @@ describe("liveAgentRootOf (Model Routing: switch an agent in place)", () => {
   );
 
   it("a standalone agent root reports the switch without a second post", async () => {
-    const root = { rootIdentity: { rootSubjectKind: "agent", rootRunId: "run-1" }, agentRunId: "run-1", postAgentUserMessage: vi.fn(), switchAgentRuntime: vi.fn(async () => ({ kind: "switched" })) };
+    const root = { rootIdentity: { rootSubjectKind: "agent", rootRunId: "run-1" }, agentRunId: "run-1", postAgentUserMessage: vi.fn(), switchAgentRuntime: vi.fn(async () => ({ kind: "switched" })), stopAgent: vi.fn(async () => true) };
     const changed = vi.fn();
     const live = liveAgentRootOf({ kind: "agent", root: root as never }, changed)!;
     expect(await live.switchAgentRuntime("run-1", request)).toEqual({ kind: "switched" });
     expect(root.switchAgentRuntime).toHaveBeenCalledExactlyOnceWith("run-1", request);
     expect(changed).toHaveBeenCalledExactlyOnceWith(root.rootIdentity);
-    expect(Object.keys(live)).toEqual(["switchAgentRuntime"]);
+    expect(Object.keys(live)).toEqual(["switchAgentRuntime", "stopAgent"]);
+    expect(await live.stopAgent("run-1")).toBe(true);
+    expect(root.stopAgent).toHaveBeenCalledExactlyOnceWith("run-1");
+    // A stop changes no launch: nothing more is reported.
+    expect(changed).toHaveBeenCalledOnce();
     expect(root.postAgentUserMessage).not.toHaveBeenCalled();
   });
 
@@ -137,5 +141,16 @@ describe("LiveAgentRoots.switchAgentRuntime", () => {
     expect(await none.switchAgentRuntime("run-1", request)).toEqual({ kind: "failed", reason: "no live run on this node holds the agent" });
     const cannot = new LiveAgentRoots({ roots: { placeOf: () => placed as never }, liveRoot: () => null });
     expect(await cannot.switchAgentRuntime("run-1", request)).toEqual({ kind: "failed", reason: "its agent root cannot switch an agent's runtime" });
+  });
+
+  it("autobyteus-498: stops an agent through the root that holds it, answers null for one no root holds, and no for a root that cannot", async () => {
+    const root = { stopAgent: vi.fn(async () => true) };
+    const roots = new LiveAgentRoots({ roots: { placeOf: () => placed as never }, liveRoot: () => root as never });
+    expect(await roots.stopAgent("run-1")).toBe(true);
+    expect(root.stopAgent).toHaveBeenCalledExactlyOnceWith("run-1");
+    root.stopAgent.mockResolvedValueOnce(false);
+    expect(await roots.stopAgent("run-1")).toBe(false);
+    expect(await new LiveAgentRoots({ roots: { placeOf: () => null }, liveRoot: () => null }).stopAgent("run-1")).toBeNull();
+    expect(await new LiveAgentRoots({ roots: { placeOf: () => placed as never }, liveRoot: () => null }).stopAgent("run-1")).toBe(false);
   });
 });

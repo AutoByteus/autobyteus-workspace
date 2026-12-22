@@ -1,3 +1,4 @@
+import { stampRuntimeFailures } from "../../shared/runtime-account-failures.js";
 import { NO_ACTIVE_TURN, type AgentOperationResult } from "../../../domain/agent-operation-result.js";
 import { LateUsageLimitClassification } from "../../shared/late-usage-limit-classification.js";
 import type {
@@ -54,6 +55,7 @@ export class ClaudeAgentRunBackend implements AgentRunBackend {
     return this.context.runId;
   }
 
+  processAccount() { return this.session.processAccount; }
   get runtimeKind() {
     return this.context.config.runtimeKind;
   }
@@ -217,7 +219,7 @@ export class ClaudeAgentRunBackend implements AgentRunBackend {
       return;
     }
     this.unsubscribeFromSession = this.session.subscribeRuntimeEvents((event) => {
-      const convertedEvents = this.eventConverter.convert(event);
+      const convertedEvents = stampRuntimeFailures(this.eventConverter.convert(event), this.session.processAccount);
       if (convertedEvents.length === 0) {
         return;
       }

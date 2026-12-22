@@ -1,0 +1,44 @@
+A4 Mon Dec 21 11:56:58 UTC 2026 reuse earlier runs and inspect exact tests (not reruns)
+IMP-55-ui.log
+ ✓ stores/__tests__/run-settings/existingRunConfigStore.spec.ts (38 tests) 171ms
+ ✓ components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts (13 tests) 105ms
+ ✓ stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts (19 tests) 37ms
+ ✓ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts (3 tests) 23ms
+ ✓ composables/runSettings/__tests__/useRunStopAction.spec.ts (5 tests) 8ms
+      Tests  92 passed (92)
+exit=0
+IMP-57-settings.log
+ ✓ stores/__tests__/run-settings/existingRunConfigStore.spec.ts (38 tests) 171ms
+ ✓ components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts (13 tests) 112ms
+ ✓ components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts (2 tests) 54ms
+ ✓ stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts (19 tests) 38ms
+ ✓ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts (3 tests) 22ms
+ ✓ services/runConfigEditing/__tests__/existingTeamModelConfigDraft.spec.ts (8 tests) 13ms
+ ✓ composables/runSettings/__tests__/useRunStopAction.spec.ts (5 tests) 8ms
+ ✓ utils/runSettings/__tests__/teamScopeEditable.spec.ts (2 tests) 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 177 passed (178)
+exit=1
+IMP-62-ui.log
+ ✓ components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts (13 tests) 117ms
+ ✓ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts (3 tests) 22ms
+      Tests  44 passed (44)
+exit=0
+composables/runSettings/__tests__/useRunStopAction.spec.ts
+34:    mocks.terminateRun.mockResolvedValue(true)
+36:    expect(mocks.terminateRun).toHaveBeenCalledWith('run-1')
+components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts
+57:    const back = card.get(menu).get('[data-test="chat-model-drill-back"]')
+components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts
+179:  it('shows a stopped copy member as editable and sends its model Reset to the member, not the live Team', async () => {
+190:    expect(wrapper.get('[data-test="existing-run-note"]').text()).toContain('cr started again')
+components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts
+15:  team: 'Review', teamRunId: 'copy', index: 2, total: 3, saving: false, decide: vi.fn(),
+services/runConfigEditing/__tests__/existingTeamModelConfigDraft.spec.ts
+116:it('Reset follows the current team again; undoing the team change restores original values', () => {
+stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+295:  it.each(['cancel', 'restart'])('confirms in row order and keeps the remaining edits on %s at the second Team', async reason => {
+303:      expect(store.teamChange).toMatchObject({ teamRunId: 'two', index: 2, total: 3 })
+stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+950:it('cancels a pending confirmation on restart, preserves edits and locks only changed scopes', async () => {
+976:it('distinguishes a member Reset from a manual undo and a Team-wide edit on restart', async () => {

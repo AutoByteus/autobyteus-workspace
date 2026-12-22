@@ -66,7 +66,7 @@ const fake = await vi.hoisted(async () => {
         ["DEEPSEEK_HARNESS_COMMAND", previous.dsh]] as const) {
         if (value === undefined) delete process.env[key]; else process.env[key] = value;
       }
-      prepared.dispose();
+      return prepared.dispose();
     },
   };
 });
@@ -217,7 +217,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     stub?.restore();
     restoreStreams?.();
     await new Promise((resolve) => setTimeout(resolve, 500));
-    fake.dispose();
+    await fake.dispose();
   }, 120_000);
 
   it("AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009)", async () => {
@@ -241,7 +241,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     // AC-003: Codex weekly window used up, no credits → "Weekly" 0 % and every model blocked until its reset.
     const codexReset = new Date(1793390273 * 1000).toISOString();
     expect(entries[CODEX]).toEqual({
-      runtime: CODEX, name: "Codex App Server",
+      runtime: CODEX, accountIdentityId: expect.stringMatching(/^[0-9a-f-]{36}$/), name: "Codex App Server",
       limits: [{ name: "Weekly", remainingPercent: 0, resetsAt: codexReset }],
       models: [expect.objectContaining({ id: CODEX_MODEL, blocked: { until: codexReset, by: "Weekly" } })],
     });
@@ -276,7 +276,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
 
     // AC-006: Grok "Billing period" resets at the period end; used % absent → null with its note.
     expect(entries[GROK]).toEqual({
-      runtime: GROK, name: "Grok Build",
+      runtime: GROK, accountIdentityId: expect.stringMatching(/^[0-9a-f-]{36}$/), name: "Grok Build",
       limits: [{ name: "Billing period", remainingPercent: null, resetsAt: "2026-10-29T00:00:00.000Z" }],
       limitsNote: "Grok does not report how much of the period is used.",
       models: [{ id: "grok-4.7", name: "Grok 4.7", contextTokens: 256000 }],
@@ -323,7 +323,13 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     for (const secret of [...Object.values(KEYS), ...states.emittedSecrets(), "FAKE-SECRET-xai-user-id", "FAKE-SECRET-xai-team-id"]) {
       expect(text.includes(secret), `answer leaks ${secret}`).toBe(false);
     }
-    expect(text).not.toMatch(/@|subscription|planType|"plan"|credits|email|account|user_?id|team_?id/i);
+    // Only opaque per-identity UUIDs may appear. No vendor account ids.
+    const entriesToScan = report.agentRuntimes.map(({ accountIdentityId, ...entry }) => {
+      if (entry.runtime === "autobyteus") expect(accountIdentityId).toBeUndefined();
+      else expect(accountIdentityId).toMatch(/^[a-f0-9-]{36}$/);
+      return entry;
+    });
+    expect(JSON.stringify({ ...report, agentRuntimes: entriesToScan })).not.toMatch(/@|subscription|planType|"plan"|credits|email|account|user_?id|team_?id/i);
   }, 90_000);
 
   it("AAR-882 reads Grok 2.x limits without confusing rounded zero with exhaustion or using on-demand credit", async () => {
@@ -466,7 +472,8 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     expect(JSON.parse(called.body.result.content[0].text), "text and structured content are the same report").toEqual(viaMcp);
     const viaGraphql = (await read()).report;
     const withoutTime = (report: Report) => ({ ...report, checkedAt: "<time>" });
-    expect(withoutTime(viaMcp), "the page's GraphQL answer by the one tool result rule (nulls left out)")
+    expect(byRuntime(viaGraphql)[CODEX]!.accountIdentityId).toMatch(/^[a-f0-9-]{36}$/);
+    expect(withoutTime(viaMcp), "the page's report without nulls, including its opaque identity ids")
       .toEqual(omitEmptyToolResultFields(withoutTime(viaGraphql)));
     evidence("AAR-04 mcp-report-runtimes", viaMcp.agentRuntimes.map((entry) => entry.runtime));
 
@@ -553,7 +560,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     expect(JSON.stringify(down)).not.toContain(CUSTOM_KEY);
   }, 120_000);
 
-  it("AAR-05 no provider key or account value in any response, the server's log file, its output or its data files (REQ-008, QR-002)", () => {
+  it("AAR-05 no provider key or private account data in responses or logs; emails only in the private account file (REQ-008, QR-002)", () => {
     const secrets = [...Object.values(KEYS), CUSTOM_KEY, ...states.emittedSecrets(), "FAKE-SECRET-xai-user-id", "FAKE-SECRET-xai-team-id"];
     expect(secrets.length).toBeGreaterThan(Object.keys(KEYS).length);
     const files: string[] = [];
@@ -573,7 +580,10 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     ];
     evidence("AAR-05 scanned", { responses: responses.length, outputChunks: captured.length, files: files.map((file) => path.relative(fake.dataDir, file)), secrets: secrets.length });
     for (const [where, text] of haystacks) {
-      for (const secret of secrets) expect(text.includes(secret), `${secret} in ${where}`).toBe(false);
+      for (const secret of secrets) {
+        if (where === path.join("agent-runtime-accounts", "accounts.json") && secret.endsWith("@example.invalid")) continue;
+        expect(text.includes(secret), `${secret} in ${where}`).toBe(false);
+      }
     }
   });
 });

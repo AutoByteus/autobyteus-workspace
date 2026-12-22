@@ -1,0 +1,255 @@
+{
+ "header": {
+  "caseId": "E2E-07 on the base components",
+  "command": "env -i (scratch HOME) node evidence/api-e2e/addkey-probe.mjs --worktree=<worktree> --out=<new folder> --browser=<Google Chrome 159> --cases=E2E-07",
+  "commit": "6e405c901c with VaultKeyList.vue and VaultKeyNewRow.vue from 29e970cd9c (restored afterwards)",
+  "environment": "macOS (Darwin 25.5.0, 10 cores, load 22-40), Node v22.23.1, built server from the worktree, nuxt dev, made-up keys",
+  "date": "2026-12-22T12:13:59.594Z",
+  "paths": "the worktree is written <worktree>"
+ },
+ "startedAt": "2026-12-22T12:13:59.594Z",
+ "commit": "6e405c901c",
+ "cases": {
+  "E2E-07": {
+   "result": "Pass",
+   "checks": 6,
+   "failed": 0,
+   "list": [
+    {
+     "name": "MINIMAX loaded wide: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": false
+      },
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": false
+      },
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": false
+      },
+      {
+       "to": "wide",
+       "rows": 1,
+       "keptText": false
+      }
+     ]
+    },
+    {
+     "name": "MINIMAX loaded stacked: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": true
+      },
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": true
+      }
+     ]
+    },
+    {
+     "name": "MINIMAX loaded phone: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": true
+      },
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": true
+      }
+     ]
+    },
+    {
+     "name": "OPENAI loaded wide: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "stacked",
+       "rows": 0,
+       "keptText": false
+      },
+      {
+       "to": "phone",
+       "rows": 0,
+       "keptText": false
+      },
+      {
+       "to": "stacked",
+       "rows": 0,
+       "keptText": false
+      },
+      {
+       "to": "wide",
+       "rows": 0,
+       "keptText": false
+      }
+     ]
+    },
+    {
+     "name": "OPENAI loaded stacked: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": true
+      },
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": true
+      }
+     ]
+    },
+    {
+     "name": "OPENAI loaded phone: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": true
+      },
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": true
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "MINIMAX loaded wide": [
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": false
+     },
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": false
+     },
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": false
+     },
+     {
+      "to": "wide",
+      "rows": 1,
+      "keptText": false
+     }
+    ],
+    "MINIMAX loaded stacked": [
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": true
+     },
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": true
+     }
+    ],
+    "MINIMAX loaded phone": [
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": true
+     },
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": true
+     }
+    ],
+    "OPENAI loaded wide": [
+     {
+      "to": "stacked",
+      "rows": 0,
+      "keptText": false
+     },
+     {
+      "to": "phone",
+      "rows": 0,
+      "keptText": false
+     },
+     {
+      "to": "stacked",
+      "rows": 0,
+      "keptText": false
+     },
+     {
+      "to": "wide",
+      "rows": 0,
+      "keptText": false
+     }
+    ],
+    "OPENAI loaded stacked": [
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": true
+     },
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": true
+     }
+    ],
+    "OPENAI loaded phone": [
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": true
+     },
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": true
+     }
+    ]
+   },
+   "browserErrors": 0
+  }
+ },
+ "browserErrors": [],
+ "cleanup": {
+  "processes": [
+   "2327:0",
+   "2338:0",
+   "2369:SIGTERM"
+  ],
+  "tempRoot": "removed"
+ },
+ "browser": "159.0.8154.113",
+ "errorLines:frontend.log": {
+  "count": 0,
+  "first": []
+ },
+ "errorLines:node-a.log": {
+  "count": 0,
+  "first": []
+ },
+ "errorLines:node-b.log": {
+  "count": 0,
+  "first": []
+ },
+ "finishedAt": "2026-12-22T12:14:54.066Z"
+}

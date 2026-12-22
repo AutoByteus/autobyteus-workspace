@@ -1,0 +1,25 @@
+141 sections of 49 files read and indexed in 63 ms
+first embedding of all sections: 40789 ms
+
+paraphrased (20 questions): expected file within the first 1 / 3 / 5
+  words           9 / 13 / 16   places 2 1 2 5 1 - 1 1 1 1 2 19 1 5 1 3 5 1 - -
+  nearest         14 / 17 / 18   places 1 3 4 1 1 1 1 1 1 1 1 1 1 3 1 1 1 3 12 34
+  relevant        14 / 17 / 18   places 1 3 4 1 1 1 1 1 1 1 1 1 1 3 1 1 1 3 - -
+  words+nearest   9 / 17 / 18   places 2 1 3 2 1 2 1 1 1 1 2 2 1 5 1 2 2 1 12 34
+  nearest+words   14 / 16 / 18   places 1 2 4 1 1 1 1 1 1 1 1 1 1 5 1 1 1 2 12 34
+  relevant+words  14 / 16 / 18   places 1 2 4 1 1 1 1 1 1 1 1 1 1 5 1 1 1 2 - -
+
+exact (6 questions): expected file within the first 1 / 3 / 5
+  words           6 / 6 / 6   places 1 1 1 1 1 1
+  nearest         4 / 5 / 6   places 1 1 1 4 1 2
+  relevant        4 / 5 / 6   places 1 1 1 4 1 2
+  words+nearest   6 / 6 / 6   places 1 1 1 1 1 1
+  nearest+words   4 / 6 / 6   places 1 1 1 2 1 2
+  relevant+words  4 / 6 / 6   places 1 1 1 2 1 2
+
+unrelated questions: files returned
+  how do I bake sourdough bread: words 0, nearest 35, relevant 0, words+nearest 35, nearest+words 35, relevant+words 0
+  football results of last weekend: words 7, nearest 36, relevant 1, words+nearest 38, nearest+words 38, relevant+words 7
+  best hiking trails in Norway: words 2, nearest 33, relevant 0, words+nearest 34, nearest+words 34, relevant+words 2
+
+sync + relevant per question once embedded: 17 ms

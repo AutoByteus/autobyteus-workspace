@@ -1,0 +1,4 @@
+IMP-30-focused-types Mon Dec 21 09:00:31 UTC 2026 f798f77f23 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web exec vue-tsc --noEmit --pretty false -p .imp-729-tsconfig.json
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+exit=0

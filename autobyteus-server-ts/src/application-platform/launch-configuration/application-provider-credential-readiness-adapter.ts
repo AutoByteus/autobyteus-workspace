@@ -1,3 +1,4 @@
+import { accountForRead } from "../../runtime-management/agent-runtimes/runtime-read-account.js";
 import { resolve as resolvePath } from "node:path";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
 import type { ModelInfo } from "autobyteus-ts/llm/models.js";
@@ -142,17 +143,17 @@ implements ApplicationProviderCredentialReadinessPort {
       case "codex_workspace":
         return toReadiness(agentRuntimeName(RuntimeKind.CODEX_APP_SERVER), await this.dependencies.signInReader.read(
           RuntimeKind.CODEX_APP_SERVER,
-          { cwd: authority.workspaceRootPath },
+          { cwd: authority.workspaceRootPath, account: accountForRead(RuntimeKind.CODEX_APP_SERVER) },
         ), SIGN_IN_MISSING);
       case "runtime_sign_in":
         return toReadiness(agentRuntimeName(authority.runtimeKind), await this.dependencies.signInReader.read(
           authority.runtimeKind,
-          { cwd: process.cwd() },
+          { cwd: process.cwd(), account: accountForRead(authority.runtimeKind) },
         ), SIGN_IN_MISSING);
       case "deepseek_harness_key":
         return toReadiness(agentRuntimeName(RuntimeKind.DEEPSEEK_HARNESS), await this.dependencies.signInReader.read(
           RuntimeKind.DEEPSEEK_HARNESS,
-          { cwd: process.cwd() },
+          { cwd: process.cwd(), account: accountForRead(RuntimeKind.DEEPSEEK_HARNESS) },
         ), RUNTIME_KEY_MISSING);
       case "no_credential":
         return { configured: true, reason: null, missing: null };

@@ -137,9 +137,32 @@ describe('Settings: stop and change a copy (SR-007)', () => {
     expect(card(wrapper).get('[data-test="run-setting-model"]').find('[data-test="run-setting-locked"]').exists()).toBe(true)
   })
 
-  it('a running Team copy\'s member: the header stops its Team copy (never one member)', async () => {
+  it('stops only the focused member of a Team copy', async () => {
+    wrapper = running(copyOf(runningRows(['cr-run']), 'team_member:se-copy:cr-run'))
+    expect(wrapper.get('[data-test="run-member-stop"]').attributes('title')).toContain('cr')
+    await wrapper.get('[data-test="run-member-stop"]').trigger('click')
+    expect(wrapper.emitted('stop-delegated')).toEqual([[{ teamRunId: 'se-copy', memberRunId: 'cr-run' }]])
+  })
+
+  it('keeps the plain Active badge for a live remote Team without local member activity', () => {
+    const focus = copyOf(runningRows(['cr-run']), 'team_member:se-copy:cr-run')
+    const remote = (node: RunMemberNode) => ({ ...node, remoteNode: 'peer', teamScope: undefined, delegated: { ...node.delegated!, stop: null } })
+    const group = { ...remote(focus.group!), children: focus.group!.children.map(remote) }
+    wrapper = settings({ ...focus, subject: remote(focus.subject), group }, { showGroup: true, subjectActive: true })
+    expect(wrapper.get('[data-test="run-subject-status"]').text()).toBe('Active')
+    expect(wrapper.find('[data-test="run-member-stop"]').exists()).toBe(false)
+  })
+
+  it('shows Error for a stopped member with an open failure, but leaves Stop hidden', () => {
+    const focus = copyOf(runningRows([]), 'team_member:se-copy:cr-run')
+    wrapper = settings(focus, { subjectFailed: true })
+    expect(wrapper.get('[data-test="run-subject-status"]').text()).toBe('Error')
+    expect(wrapper.find('[data-test="run-member-stop"]').exists()).toBe(false)
+  })
+
+  it('stops the entire Team copy only on its group view', async () => {
     wrapper = running(copyOf(runningRows(['lead-run']), 'team_member:se-copy:cr-run'))
-    expect(wrapper.get('[data-test="run-member-stop"]').attributes('title')).toContain('se')
+    await wrapper.setProps({ showGroup: true })
     await wrapper.get('[data-test="run-member-stop"]').trigger('click')
     expect(wrapper.emitted('stop-delegated')).toEqual([[{ teamRunId: 'se-copy' }]])
   })
@@ -151,6 +174,22 @@ describe('Settings: stop and change a copy (SR-007)', () => {
     expect(card(wrapper).get('[data-test="run-setting-approval"]').find('[data-test="run-setting-locked"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="run-member-stop"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="run-member-stop-hint"]').exists()).toBe(false)
+  })
+
+  it('shows a stopped copy member as editable and sends its model Reset to the member, not the live Team', async () => {
+    const subject = copyOf(runningRows(['lead-run']), 'team_member:se-copy:cr-run')
+    const member = { ...subject.subject, customized: { model: true } }
+    wrapper = running({ ...subject, subject: member })
+    expect(wrapper.find('[data-test="run-member-stop"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="run-subject-status"]').attributes('data-status')).toBe('stopped')
+    await card(wrapper).get('[data-test="run-setting-model"] [data-test="run-setting-reset"]').trigger('click')
+    expect(wrapper.emitted('reset-member')).toEqual([[member.key, { field: 'model' }]])
+    await wrapper.setProps({ dirty: true, unsavedNames: ['cr'], canSave: true })
+    expect(wrapper.get('[data-test="existing-run-save-text"]').text()).toContain('cr uses them from its next message')
+    await wrapper.setProps({ restarted: 'cr', canSave: false })
+    expect(wrapper.get('[data-test="existing-run-note"]').text()).toContain('cr started again')
+    expect(wrapper.get('[data-test="save-existing-model-config"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-test="existing-run-save-text"]').text()).toBe('Unsaved changes')
   })
 
   it('a remote copy is read-only with its node chip, and has no stop', () => {

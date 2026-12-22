@@ -1,0 +1,29 @@
+IMP-04 Mon Dec 21 04:06:36 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 119a736370
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtime-installs/ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts tests/unit/runtime-management/agent-runtimes/user-installs.test.ts tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-04
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (27 tests) 20304ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (38 tests) 2528ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (32 tests) 78ms
+ ❯ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (12 tests | 1 failed) 756ms
+     × runs npm with the private Node into staging, its own cache beside staging and the Node first on PATH 7ms
+ ✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (6 tests) 15ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (11 tests) 25ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (10 tests) 21ms
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts (12 tests | 1 failed) 14395ms
+     × does not mistake unreadable output for stable or require an optional offer 350ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts (8 tests) 5137ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/home-script-install.test.ts (7 tests) 1181ms
+ ✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (4 tests) 5ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts (13 tests) 169ms
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > does not mistake unreadable output for stable or require an optional offer
+Error: Could not read the installed grok version.
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:69:12
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > package installs (RuntimePackageInstall) > runs npm with the private Node into staging, its own cache beside staging and the Node first on PATH
+AssertionError: expected { …(27) } to match object { …(3) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts:178:27
+ Test Files  2 failed | 10 passed (12)
+      Tests  2 failed | 178 passed (180)
+   Duration  54.50s (transform 3.39s, setup 774ms, import 6.92s, tests 44.61s, environment 1ms)
+exit=1

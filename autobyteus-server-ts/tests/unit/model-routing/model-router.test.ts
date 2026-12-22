@@ -412,7 +412,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
         createAgentRun: vi.fn(async () => { current = makeRun("router_run_1"); return { runId: "router_run_1" }; }),
         terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(), getRunMetadata: vi.fn(),
         getAgentRun: vi.fn(() => (current && current.isActive() ? current : null) as never),
-        resolveCommandReadyAgentRun: vi.fn(async () => {
+        resolveInputReadyAgentRun: vi.fn(async () => {
           if (!current!.isActive()) {
             current!.offline(); // canonical termination of the old activation during restore
             current = makeRun("router_run_1");
@@ -432,7 +432,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
       expect(Date.now() - startedAt).toBeLessThan(2_000);
       expect(posted).toEqual(["1:req_1", "2:req_2"]);
       expect(agentRuns.createAgentRun).toHaveBeenCalledTimes(1);
-      expect(agentRuns.resolveCommandReadyAgentRun).toHaveBeenCalled();
+      expect(agentRuns.resolveInputReadyAgentRun).toHaveBeenCalled();
     } finally {
       await fs.rm(root, { recursive: true, force: true });
     }

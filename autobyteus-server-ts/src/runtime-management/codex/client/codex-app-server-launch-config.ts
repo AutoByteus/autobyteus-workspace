@@ -1,8 +1,8 @@
+import { CODEX_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
 import fs from "node:fs";
 import path from "node:path";
 import { appConfigProvider } from "../../../config/app-config-provider.js";
 import type { ProviderRelayAccessGrant } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
-import { relayedNodeSettings } from "../../../credential-proxy/provider-relays/provider-relay-settings.js";
 import { processNodeRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-process-access.js";
 
 const DEFAULT_APP_SERVER_COMMAND = "codex";
@@ -59,9 +59,6 @@ export const resolveLaunchCommand = (): string =>
 /** One app-server process's arguments and environment. */
 export type CodexAppServerLaunch = Readonly<{ args: string[]; env: NodeJS.ProcessEnv }>;
 
-/** The node's own OpenAI credentials, which a relayed Codex never sees. */
-const CODEX_OWN_CREDENTIAL_ENV = ["OPENAI_API_KEY", "CODEX_API_KEY"] as const;
-
 /** The provider of a relayed app-server on its relay node's login token: the node pass as its bearer. */
 const RELAY_PROVIDER_ID = "autobyteus_relay";
 
@@ -102,14 +99,6 @@ const writePlaceholderCodexLogin = (appDataDir: string, pass: string): string =>
 };
 
 /**
- * The relay access a relayed node's app-server is launched for. Elsewhere `null`, also with an API key: one app-server
- * serves runs on the sign-in and runs on a key, so there each conversation names its own provider
- * (`codex-relay-provider.ts`).
- */
-const relayedNodeAccess = (): ProviderRelayAccessGrant | null =>
-  relayedNodeSettings() ? processNodeRelayAccess("openai", "codex_app_server") : null;
-
-/**
  * The app-server launch (one per working directory). Unrelayed: as configured, in the server's environment. On a
  * relayed node: without the node's own OpenAI keys. With the relay node's API key nothing else (each conversation
  * names the relay itself); with its login token the process has a custom provider on the relay: the ChatGPT login
@@ -118,12 +107,12 @@ const relayedNodeAccess = (): ProviderRelayAccessGrant | null =>
  * provider skips the built-in provider's HTTPS workspace routing (P19-05, P19-06).
  */
 export const resolveCodexAppServerLaunch = (
-  relay: ProviderRelayAccessGrant | null = relayedNodeAccess(),
+  relay: ProviderRelayAccessGrant | null = processNodeRelayAccess("openai", "codex_app_server"),
   appDataDir: () => string = () => appConfigProvider.config.getAppDataDir(),
 ): CodexAppServerLaunch => {
   if (!relay) return { args: parseArgs(), env: { ...process.env } };
   const env: NodeJS.ProcessEnv = { ...process.env };
-  for (const key of CODEX_OWN_CREDENTIAL_ENV) delete env[key];
+  for (const key of CODEX_CREDENTIAL_ENV) delete env[key];
   if (relay.relayCredentialKind === "apiKey") return { args: parseArgs(), env };
   env.CODEX_HOME = writePlaceholderCodexLogin(appDataDir(), relay.pass);
   const provider = `{name=${tomlString("AutoByteus relay")},base_url=${tomlString(`${relay.baseUrl}/backend-api/codex`)},`

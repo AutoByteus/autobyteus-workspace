@@ -1,0 +1,101 @@
+IMP-08 2026-12-21 341a694394 + working tree, macOS Node 22.23.1 in autobyteus-server-ts; changed-file focus
+node -e 'const ts=require("typescript"),cp=require("child_process"),path=require("path"),cwd=process.cwd();
+const cfg=ts.readConfigFile("tsconfig.tests.json",ts.sys.readFile);
+const opts=ts.parseJsonConfigFileContent(cfg.config,ts.sys,cwd).options;
+const files=cp.execSync("git ls-files -m -o --exclude-standard -- src tests").toString().trim().split("\n").filter(f=>f.endsWith(".ts")).map(f=>path.resolve(f));
+const p=ts.createProgram(files,opts); let n=0;
+for(const f of files){ const s=p.getSourceFile(f); if(!s){continue} const ds=[...p.getSyntacticDiagnostics(s),...p.getSemanticDiagnostics(s)]; if(ds.length){n+=ds.length;console.log(ts.formatDiagnostics(ds,{getCanonicalFileName:f=>f,getCurrentDirectory:()=>cwd,getNewLine:()=>"\n"}));}}
+console.log(files.length,"changed TS files;",n,"issues"); if(n)process.exit(1);'
+tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts(179,420): error TS2322: Type 'Readonly<{ validateMany: (inputs: readonly SelectionInput[]) => Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }[]>; validate: Mock<...>; }>' is not assignable to type 'RunModelSelectionValidator'.
+  The types returned by 'validate(...)' are incompatible between these types.
+    Type 'Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }>' is not assignable to type 'Promise<RunModelSelectionValidationResult>'.
+      Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'RunModelSelectionValidationResult'.
+        Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'Readonly<{ kind: "valid"; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>; continuation: RunContinuation; }>'.
+          The types of 'selection.llmConfig' are incompatible between these types.
+            Type 'unknown' is not assignable to type 'Readonly<Record<string, unknown>> | null'.
+tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts(262,420): error TS2322: Type 'Readonly<{ validateMany: (inputs: readonly SelectionInput[]) => Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }[]>; validate: Mock<...>; }>' is not assignable to type 'RunModelSelectionValidator'.
+  The types returned by 'validate(...)' are incompatible between these types.
+    Type 'Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }>' is not assignable to type 'Promise<RunModelSelectionValidationResult>'.
+      Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'RunModelSelectionValidationResult'.
+        Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'Readonly<{ kind: "valid"; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>; continuation: RunContinuation; }>'.
+          The types of 'selection.llmConfig' are incompatible between these types.
+            Type 'unknown' is not assignable to type 'Readonly<Record<string, unknown>> | null'.
+tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts(273,427): error TS2322: Type 'Readonly<{ validateMany: (inputs: readonly SelectionInput[]) => Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }[]>; validate: Mock<...>; }>' is not assignable to type 'RunModelSelectionValidator'.
+  The types returned by 'validate(...)' are incompatible between these types.
+    Type 'Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }>' is not assignable to type 'Promise<RunModelSelectionValidationResult>'.
+      Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'RunModelSelectionValidationResult'.
+        Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'Readonly<{ kind: "valid"; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>; continuation: RunContinuation; }>'.
+          The types of 'selection.llmConfig' are incompatible between these types.
+            Type 'unknown' is not assignable to type 'Readonly<Record<string, unknown>> | null'.
+tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts(280,436): error TS2322: Type 'Readonly<{ validateMany: (inputs: readonly SelectionInput[]) => Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }[]>; validate: Mock<...>; }>' is not assignable to type 'RunModelSelectionValidator'.
+  The types returned by 'validate(...)' are incompatible between these types.
+    Type 'Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }>' is not assignable to type 'Promise<RunModelSelectionValidationResult>'.
+      Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'RunModelSelectionValidationResult'.
+        Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'Readonly<{ kind: "valid"; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>; continuation: RunContinuation; }>'.
+          The types of 'selection.llmConfig' are incompatible between these types.
+            Type 'unknown' is not assignable to type 'Readonly<Record<string, unknown>> | null'.
+tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts(307,420): error TS2322: Type 'Readonly<{ validateMany: (inputs: readonly SelectionInput[]) => Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }[]>; validate: Mock<...>; }>' is not assignable to type 'RunModelSelectionValidator'.
+  The types returned by 'validate(...)' are incompatible between these types.
+    Type 'Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }>' is not assignable to type 'Promise<RunModelSelectionValidationResult>'.
+      Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'RunModelSelectionValidationResult'.
+        Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'Readonly<{ kind: "valid"; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>; continuation: RunContinuation; }>'.
+          The types of 'selection.llmConfig' are incompatible between these types.
+            Type 'unknown' is not assignable to type 'Readonly<Record<string, unknown>> | null'.
+tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts(327,420): error TS2322: Type 'Readonly<{ validateMany: (inputs: readonly SelectionInput[]) => Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }[]>; validate: Mock<...>; }>' is not assignable to type 'RunModelSelectionValidator'.
+  The types returned by 'validate(...)' are incompatible between these types.
+    Type 'Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }>' is not assignable to type 'Promise<RunModelSelectionValidationResult>'.
+      Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'RunModelSelectionValidationResult'.
+        Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'Readonly<{ kind: "valid"; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>; continuation: RunContinuation; }>'.
+          The types of 'selection.llmConfig' are incompatible between these types.
+            Type 'unknown' is not assignable to type 'Readonly<Record<string, unknown>> | null'.
+tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts(372,53): error TS2322: Type 'Readonly<{ validateMany: (inputs: readonly SelectionInput[]) => Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }[]>; validate: Mock<...>; }>' is not assignable to type 'RunModelSelectionValidator'.
+  The types returned by 'validate(...)' are incompatible between these types.
+    Type 'Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }>' is not assignable to type 'Promise<RunModelSelectionValidationResult>'.
+      Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'RunModelSelectionValidationResult'.
+        Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'Readonly<{ kind: "valid"; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>; continuation: RunContinuation; }>'.
+          The types of 'selection.llmConfig' are incompatible between these types.
+            Type 'unknown' is not assignable to type 'Readonly<Record<string, unknown>> | null'.
+tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts(397,53): error TS2322: Type 'Readonly<{ validateMany: (inputs: readonly SelectionInput[]) => Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }[]>; validate: Mock<...>; }>' is not assignable to type 'RunModelSelectionValidator'.
+  The types returned by 'validate(...)' are incompatible between these types.
+    Type 'Promise<{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }>' is not assignable to type 'Promise<RunModelSelectionValidationResult>'.
+      Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'RunModelSelectionValidationResult'.
+        Type '{ kind: "valid"; selection: { llmModelIdentifier: string; llmConfig: unknown; }; continuation: "same_session"; }' is not assignable to type 'Readonly<{ kind: "valid"; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>; continuation: RunContinuation; }>'.
+          The types of 'selection.llmConfig' are incompatible between these types.
+            Type 'unknown' is not assignable to type 'Readonly<Record<string, unknown>> | null'.
+
+tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts(238,7): error TS2741: Property 'listOptionsMany' is missing in type '{ listOptions: Mock<Procedure>; }' but required in type 'Pick<RunModelSelectionService, "listOptions" | "listOptionsMany">'.
+tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts(239,67): error TS2345: Argument of type '{ startupGate: ApplicationOrchestrationStartupGate; lookupStore: ApplicationRunLookupStore; bindingStore: ApplicationRunBindingStore; }' is not assignable to parameter of type 'Readonly<{ startupGate: Pick<ApplicationOrchestrationStartupGate, "awaitReady">; lookupStore: Pick<ApplicationRunLookupStore, "getLookupByRunId">; bindingStore: Pick<...>; teamExecution: Pick<...>; }>'.
+  Property 'teamExecution' is missing in type '{ startupGate: ApplicationOrchestrationStartupGate; lookupStore: ApplicationRunLookupStore; bindingStore: ApplicationRunBindingStore; }' but required in type 'Readonly<{ startupGate: Pick<ApplicationOrchestrationStartupGate, "awaitReady">; lookupStore: Pick<ApplicationRunLookupStore, "getLookupByRunId">; bindingStore: Pick<...>; teamExecution: Pick<...>; }>'.
+tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts(451,65): error TS2345: Argument of type '{ agentRunId: string; llmModelIdentifier: string; llmConfig: null; }' is not assignable to parameter of type 'Readonly<{ agentRunId: string; runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>'.
+  Property 'runtimeKind' is missing in type '{ agentRunId: string; llmModelIdentifier: string; llmConfig: null; }' but required in type 'Readonly<{ agentRunId: string; runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>'.
+
+tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts(147,36): error TS2322: Type 'Mock<() => Promise<{ teamRunId: string; executionTree: any; isActive: boolean; modelConfigEditability: { editable: boolean; reason: null; }; }>>' is not assignable to type '(teamRunId: string) => Promise<TeamRunResumeConfig>'.
+  Type 'Promise<{ teamRunId: string; executionTree: any; isActive: boolean; modelConfigEditability: { editable: boolean; reason: null; }; }>' is not assignable to type 'Promise<TeamRunResumeConfig>'.
+    Type '{ teamRunId: string; executionTree: any; isActive: boolean; modelConfigEditability: { editable: boolean; reason: null; }; }' is missing the following properties from type 'TeamRunResumeConfig': displayName, liveSequenceId, baseChangeSequence, lastMessageChangeSequence
+
+tests/unit/api/graphql/types/teams/agent-team-run.test.ts(57,51): error TS2345: Argument of type '{ teamRunId: string; selectionPatches: { scopeKind: "CONFIGURED_TEAM"; scopeAddress: string; runtimeKind: RuntimeKind; llmConfig: null; }[]; }' is not assignable to parameter of type 'UpdateTeamRunSelectionsInput'.
+  Types of property 'selectionPatches' are incompatible.
+    Type '{ scopeKind: "CONFIGURED_TEAM"; scopeAddress: string; runtimeKind: RuntimeKind; llmConfig: null; }[]' is not assignable to type 'TeamRunSelectionPatchInput[]'.
+      Property 'llmModelIdentifier' is missing in type '{ scopeKind: "CONFIGURED_TEAM"; scopeAddress: string; runtimeKind: RuntimeKind; llmConfig: null; }' but required in type 'TeamRunSelectionPatchInput'.
+
+tests/unit/run-history/services/studio-run-model-config-service.test.ts(63,66): error TS7006: Parameter 'context' implicitly has an 'any' type.
+tests/unit/run-history/services/studio-run-model-config-service.test.ts(77,34): error TS2322: Type 'Mock<() => Promise<Readonly<{ teamRunId: "team-run-1"; displayName: null; isActive: false; executionTree: Readonly<{ applicationBinding: Readonly<{ applicationId: "app-1"; bindingId: "binding-1"; }>; createdAt: string; ... 5 more ...; containedIn?: Readonly<...> | undefined; }>; modelConfigEditability: Readonly<...>...' is not assignable to type '(teamRunId: string) => Promise<TeamRunResumeConfig>'.
+  Type 'Promise<Readonly<{ teamRunId: "team-run-1"; displayName: null; isActive: false; executionTree: Readonly<{ applicationBinding: Readonly<{ applicationId: "app-1"; bindingId: "binding-1"; }>; createdAt: string; ... 5 more ...; containedIn?: Readonly<...> | undefined; }>; modelConfigEditability: Readonly<...>; }>>' is not assignable to type 'Promise<TeamRunResumeConfig>'.
+    Type 'Readonly<{ teamRunId: "team-run-1"; displayName: null; isActive: false; executionTree: Readonly<{ applicationBinding: Readonly<{ applicationId: "app-1"; bindingId: "binding-1"; }>; createdAt: string; ... 5 more ...; containedIn?: Readonly<...> | undefined; }>; modelConfigEditability: Readonly<...>; }>' is missing the following properties from type 'TeamRunResumeConfig': liveSequenceId, baseChangeSequence, lastMessageChangeSequence
+tests/unit/run-history/services/studio-run-model-config-service.test.ts(136,63): error TS2345: Argument of type '{ agentRunId: string; llmModelIdentifier: string; llmConfig: { reasoning_effort: string; }; }' is not assignable to parameter of type 'Readonly<{ agentRunId: string; runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>'.
+  Property 'runtimeKind' is missing in type '{ agentRunId: string; llmModelIdentifier: string; llmConfig: { reasoning_effort: string; }; }' but required in type 'Readonly<{ agentRunId: string; runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>'.
+tests/unit/run-history/services/studio-run-model-config-service.test.ts(164,63): error TS2345: Argument of type '{ agentRunId: string; llmModelIdentifier: string; llmConfig: null; }' is not assignable to parameter of type 'Readonly<{ agentRunId: string; runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>'.
+  Property 'runtimeKind' is missing in type '{ agentRunId: string; llmModelIdentifier: string; llmConfig: null; }' but required in type 'Readonly<{ agentRunId: string; runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>'.
+tests/unit/run-history/services/studio-run-model-config-service.test.ts(189,63): error TS2345: Argument of type '{ agentRunId: string; llmModelIdentifier: string; llmConfig: null; }' is not assignable to parameter of type 'Readonly<{ agentRunId: string; runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>'.
+  Property 'runtimeKind' is missing in type '{ agentRunId: string; llmModelIdentifier: string; llmConfig: null; }' but required in type 'Readonly<{ agentRunId: string; runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null; }>'.
+
+tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts(49,7): error TS2322: Type '(key: string, dependency: unknown) => number' is not assignable to type '(key: string, dependency: unknown) => void | Promise<void>'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts(111,22): error TS2339: Property 'errors' does not exist on type 'AggregateError | AgentToolUnitReadinessResult[]'.
+  Property 'errors' does not exist on type 'AgentToolUnitReadinessResult[]'.
+tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts(111,34): error TS7006: Parameter 'error' implicitly has an 'any' type.
+tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts(125,20): error TS2339: Property 'errors' does not exist on type 'AggregateError | AgentToolUnitReadinessResult[]'.
+  Property 'errors' does not exist on type 'AgentToolUnitReadinessResult[]'.
+tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts(125,32): error TS7006: Parameter 'error' implicitly has an 'any' type.
+
+69 changed TS files; 23 issues

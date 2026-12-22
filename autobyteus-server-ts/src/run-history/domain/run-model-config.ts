@@ -11,6 +11,9 @@ export const RUN_MODEL_CONFIG_UPDATE_OUTCOMES = [
   "PERSISTENCE_FAILED",
   "PERSISTENCE_INDETERMINATE",
   "INTERNAL_ERROR",
+  // Server-only results of a delegated runtime change, never a Settings Save.
+  "MEMBERS_RUNNING",
+  "STOP_FAILED",
 ] as const;
 
 export type RunModelConfigUpdateOutcome = typeof RUN_MODEL_CONFIG_UPDATE_OUTCOMES[number];
@@ -49,3 +52,10 @@ export const runModelConfigEditability = (input: {
       ? "RUN_ACTIVE"
       : null,
 });
+
+/**
+ * A Team run's model settings are editable live or stopped (autobyteus-729 REQ-006); not when archived or not found. A
+ * live application's Team is locked by its Studio wrapper (`StudioRunModelConfigService`), not here.
+ */
+export const teamRunModelConfigEditability = (input: { archived: boolean; available: boolean }): RunModelConfigEditability =>
+  runModelConfigEditability({ isActive: false, ...input });

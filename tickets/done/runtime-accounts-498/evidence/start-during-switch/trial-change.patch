@@ -1,0 +1,855 @@
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-activation-planner.ts b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-activation-planner.ts
+index d0a74aaa28..37738a9295 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-activation-planner.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-activation-planner.ts
+@@ -108,11 +108,11 @@ export class ConfiguredAgentActivationPlanner {
+    * on both sides: a fresh session behind the lost-session marker, committed as a compare-and-set of the lost ID. The plan that
+    * restored it had a conversation (`restore_external`), so there is always a marker to record.
+    */
+-  beginSessionRenewal(config: AgentRunConfig, lostPlatformAgentRunId: string): ConfiguredAgentActivationOperation {
++  beginSessionRenewal(config: AgentRunConfig, lostPlatformAgentRunId: string, accountChanged = false): ConfiguredAgentActivationOperation {
+     const renewal = buildSessionRenewal({
+       runId: this.input.identity.agentRunId,
+       side: { runtimeKind: config.runtimeKind, llmModelIdentifier: config.llmModelIdentifier },
+-      lostPlatformAgentRunId,
++      lostPlatformAgentRunId, accountChanged,
+     });
+     return this.beginFreshSession(config, renewal, (binding) => Object.freeze({
+       kind: "replace_lost_session" as const,
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+index ef950adfb2..f4f77edf93 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+@@ -1,3 +1,4 @@
++import { isOnOutdatedAccount } from "../../../agent-execution/services/outdated-account.js";
+ import type { AccountMove } from "../../../agent-execution/services/runtime-account-run-mover.js";
+ import { readRunProjectContext, type RunProjectRoot } from "../../../agent-execution/domain/run-project-context.js";
+ import { StoredModelNotOfferedError, storedModelStartRefusal, type StoredModelStartChecks } from "../../../llm-management/services/run-model-selection-refusal.js";
+@@ -338,14 +339,26 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
+   }
+ 
+   private async initializeReady(forInput: (() => void) | undefined, markRetrySafe: () => void): Promise<AgentRun> {
+-    const live = this.agentRun;
+-    if (forInput && live?.isActive()) {
+-      // The readiness attempt covers both end and restore. Other inputs join it.
+-      try {
+-        const move = await this.options.accountMover.endIfNotCurrent(live, () => finishQuietEnd(this.prepareQuietEnd(false)));
+-        if (move === "kept") return live;
+-      } catch (error) { markRetrySafe(); throw error; }
+-    }
++    if (forInput && this.agentRun?.isActive()) return this.agentRun;
++    let run = await this.startRun(forInput, markRetrySafe);
++    // The account was changed while the program was starting: start once more, before anything is posted.
++    while (isOnOutdatedAccount(run)) { this.assertInputAllowed(); run = await this.startRun(forInput, markRetrySafe); }
++    return run;
++  }
++
++  /** Stops this member when it is on an outdated account; its inputs wait for it. */
++  stopForAccountChange(): Promise<AgentOperationResult> {
++    return this.withActivationFence(async () => {
++      const run = this.agentRun;
++      if (!run?.isActive() || !isOnOutdatedAccount(run)) return { accepted: true };
++      await this.manager.interruptForAccountChange(run);
++      const result = await this.releaseRuntime(false);
++      if (result.accepted) this.publishStatus();
++      return result;
++    });
++  }
++
++  private async startRun(forInput: (() => void) | undefined, markRetrySafe: () => void): Promise<AgentRun> {
+     this.unsubscribe?.();
+     this.unsubscribe = null;
+     if (this.agentRun) {
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-session-renewal.ts b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-session-renewal.ts
+index 6f99689031..48042e49ab 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-session-renewal.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-session-renewal.ts
+@@ -1,5 +1,5 @@
+ import type { AgentRunConfig } from "../../../agent-execution/domain/agent-run-config.js";
+-import { SavedRuntimeSessionMissingError } from "../../../agent-execution/errors.js";
++import { ConversationOnAnotherAccountError, SavedRuntimeSessionMissingError } from "../../../agent-execution/errors.js";
+ import type {
+   ConfiguredAgentActivationOperation,
+   ConfiguredAgentActivationPlanner,
+@@ -25,5 +25,5 @@ export const beginMemberSessionRenewal = async (input: {
+   if (!lost || !(failure instanceof SavedRuntimeSessionMissingError) || failure.platformAgentRunId !== lost) throw failure;
+   if ((await failed.operation.releasePrivate()).kind !== "released") throw failure;
+   console.warn("RUNTIME_SESSION_LOST", { runId: input.runId, runtimeKind: failure.runtimeKind, lostPlatformAgentRunId: lost });
+-  return input.planner.beginSessionRenewal(input.config, lost);
++  return input.planner.beginSessionRenewal(input.config, lost, failure instanceof ConversationOnAnotherAccountError);
+ };
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts b/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
+index 81c4b440da..3e62b36ec0 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
+@@ -94,7 +94,7 @@ export class AcpAgentRunBackend implements AgentRunBackend {
+   }
+ 
+   get runId(): string { return this.input.context.runId; }
+-  processAccount() { return this.input.owner.process ? this.input.owner.account : null; }
++  processAccount() { return this.input.owner.account; }
+   get runtimeKind() { return this.input.context.config.runtimeKind; }
+   getContext(): AcpRunContext { return this.input.context; }
+   isActive(): boolean { return this.active; }
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-session-launcher.ts b/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-session-launcher.ts
+index a9723a73e0..d1bb29a953 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-session-launcher.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-session-launcher.ts
+@@ -1,5 +1,5 @@
++import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
+ import { type ProcessAccount } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
+-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
+ import type { AgentToolMcpRunToolListReads } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
+ import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
+ import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+@@ -121,7 +121,7 @@ export class AcpSessionLauncher {
+     const readLimitMs = sessionProfile.toolListReadTimeoutMs;
+     const toolListRead = readLimitMs === null ? null : this.deps.toolListReads.nextToolListRead(request.runId);
+     const account = !relayAccess && launchProfile.relay?.hasOwnSignIn
+-      ? getRuntimeAccounts().launchFor(launchProfile.relay.runtimeKind) : null;
++      ? accountForConversation(config.runtimeKind, config.memoryDir, request.mode === "restore" ? request.sessionId : null, owner.account) : null;
+     owner.account = account;
+     const process = AcpAgentProcess.spawn({
+       command: launchProfile.command(),
+@@ -174,6 +174,7 @@ export class AcpSessionLauncher {
+       }
+       assertAccepting();
+       if (session.failure) throw session.failure;
++      recordConversationAccount(config.runtimeKind, config.memoryDir, sessionId, account);
+       return Object.freeze({ sessionId });
+     } catch (error) {
+       if (error instanceof SavedRuntimeSessionMissingError) throw error;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts b/autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts
+index 4c139846c2..b4e48f967d 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts
+@@ -1,4 +1,5 @@
+-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
++import { agyBrainRoot } from "../stream/agy-brain-file.js";
++import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
+ import { accountForRead } from "../../../../runtime-management/agent-runtimes/runtime-read-account.js";
+ import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+ import { agyRelayLaunch } from "../../../../runtime-management/antigravity-relay-launch.js";
+@@ -137,7 +138,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
+     const process = new AgyStreamProcess();
+     ownProcess(process);
+     const integrationVariables = (await this.integrationRunAccess?.environmentForRun(run, globalThis.process.env)) ?? {};
+-    const account = relay ? null : getRuntimeAccounts().launchFor(config.runtimeKind);
++    const account = relay ? null : accountForConversation(config.runtimeKind, config.memoryDir, expectedId);
+     const relayLaunch = relay ? agyRelayLaunch(globalThis.process.env, relay) : null;
+     assertAccepting();
+       const init = await process.start({ capsulePath: capsule.path, agentName: capsule.manifest.agentName,
+@@ -163,9 +164,11 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
+       const unregistered = agyNativeToolsMissingFromRegistry(init.init.tools);
+       if (unregistered.length > 0) console.warn(`AGY_CAPSULE_TOOL_NOT_IN_REGISTRY run=${runId} names=${unregistered.join(",")}`);
+       assertAccepting();
++      recordConversationAccount(config.runtimeKind, config.memoryDir, init.conversation_id, account);
+       return new AgyAgentRunBackend(new AgentRunContext({ runId, config,
+         runtimeContext: new AgyAgentRunContext(init.conversation_id) }), process, { compactionDetection },
+-        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, account);
++        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, account,
++        account ? agyBrainRoot(account.build(globalThis.process.env).HOME) : undefined);
+   }
+ 
+   /** Compaction checkpoints are mapped only on the AGY version proven to stream them. */
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts b/autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts
+index e01a50725c..d365254e98 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts
+@@ -20,6 +20,7 @@ import { AgyStreamProcess } from "../stream/agy-stream-process.js";
+ import { buildAgyUserMessageText } from "../input/agy-user-message-text.js";
+ import { AgyStreamEventConverter, type AgyStreamEventConverterOptions } from "../stream/agy-stream-event-converter.js";
+ import { recordAgyProviderDiagnostic } from "../stream/agy-provider-diagnostic-sink.js";
++import { scanAgyTaskExitMessages } from "../stream/agy-task-exit-message-reader.js";
+ import { readAgyNativeImagePath } from "../stream/agy-step-output-reader.js";
+ import { readAgyNativeToolArguments } from "../stream/agy-native-tool-arguments-reader.js";
+ import { readAgyNativeToolResult } from "../stream/agy-native-tool-result-reader.js";
+@@ -64,13 +65,14 @@ export class AgyAgentRunBackend implements AgentRunBackend {
+ 
+   constructor(private readonly context: AgyRunContext, private readonly process: AgyStreamProcess,
+     converterOptions: AgyStreamEventConverterOptions, agentTools: AgyAgentToolsBinding,
+-    private readonly capsuleSkills: AgyCapsuleSkillsBinding, private readonly account: ProcessAccount | null) {
++    private readonly capsuleSkills: AgyCapsuleSkillsBinding, private readonly account: ProcessAccount | null, private readonly brainRoot?: string) {
+     this.agentToolSessions = agentTools.runSessions;
+     this.lateClassification = new LateUsageLimitClassification({ runId: context.runId, runtimeKind: context.config.runtimeKind,
+       llmModelIdentifier: () => context.config.llmModelIdentifier, deliver: (events) => this.enqueue(() => this.deliver(events)) });
+     const conversationId = context.runtimeContext.conversationId;
+     // Background-task changes arrive between turns, so they bypass turn-scoped message handling.
+     this.backgroundTasks = new AgyBackgroundTaskMonitor({ runId: context.runId, conversationId,
++      scanExitMessages: skipFiles => scanAgyTaskExitMessages(conversationId, skipFiles, brainRoot),
+       emit: (tasks) => this.enqueue(() => this.deliver(tasks.map((task) => this.backgroundTaskEvent(task)))) });
+     this.converter = new AgyStreamEventConverter(context.runId, conversationId, context.config.llmModelIdentifier,
+       (diagnostic) => {
+@@ -78,7 +80,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
+         void recordAgyProviderDiagnostic(context.config.memoryDir, diagnostic)
+           .catch(() => console.warn(`AGY_PROVIDER_DIAGNOSTIC_WRITE_FAILED: run=${context.runId}`));
+       },
+-      (stepIndex) => readAgyNativeImagePath(conversationId, stepIndex),
++      (stepIndex) => readAgyNativeImagePath(conversationId, stepIndex, brainRoot),
+       (steps) => this.backgroundTasks.track(steps), converterOptions);
+     process.subscribe((message) => {
+       if (message.event === "init") return;
+@@ -205,13 +207,13 @@ export class AgyAgentRunBackend implements AgentRunBackend {
+         if (lookup) {
+           try {
+             nativeArguments = await readAgyNativeToolArguments(this.context.runtimeContext.conversationId, lookup,
+-              { signal: controller.signal });
++              { signal: controller.signal, brainRoot: this.brainRoot });
+           } catch { nativeArguments = null; }
+         }
+         if (resultLookup && !controller.signal.aborted) {
+           try {
+             const read = await readAgyNativeToolResult(this.context.runtimeContext.conversationId, resultLookup,
+-              { signal: controller.signal });
++              { signal: controller.signal, brainRoot: this.brainRoot });
+             if ("text" in read) nativeResult = read;
+             else if (!controller.signal.aborted) console.warn(
+               `AGY_TOOL_RESULT_UNRECOVERED run=${this.runId} step=${resultLookup.stepIndex} tool=${resultLookup.toolName} reason=${read.reason}`);
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-brain-file.ts b/autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-brain-file.ts
+index 174d0c43c3..2c2642f368 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-brain-file.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-brain-file.ts
+@@ -9,7 +9,8 @@ import path from "node:path";
+  * a final symlink, only regular files within the caller's size bound are read, and resolved
+  * paths must stay inside the conversation directory.
+  */
+-export const AGY_DEFAULT_BRAIN_ROOT = path.join(os.homedir(), ".gemini", "antigravity-cli", "brain");
++export const agyBrainRoot = (home: string = os.homedir()): string => path.join(home, ".gemini", "antigravity-cli", "brain");
++export const AGY_DEFAULT_BRAIN_ROOT = agyBrainRoot();
+ 
+ const CONVERSATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ 
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-query-options.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-query-options.ts
+index 5419b8a48e..fe8284faa3 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-query-options.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-query-options.ts
+@@ -1,4 +1,6 @@
+-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
++import { accountForConversation } from "../../shared/conversation-account.js";
++import type { ProcessAccount } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
++import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+ import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
+ import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+ import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
+@@ -20,6 +22,7 @@ export const resolveClaudeSessionQueryOptions = async (input: {
+   agentToolsMcpSessionState: ClaudeAgentToolsMcpSessionState;
+   toolingCoordinator: ClaudeSessionToolUseCoordinator;
+   integrationRunAccess: IntegrationRunAccess | null;
++  reopenOn: ProcessAccount | null;
+   /** Decides where the run's model calls go (`null`: this host runs no credential proxy). */
+   providerRelayAccess: ProviderRelayAccess | null;
+ }): Promise<ClaudeSdkStreamingSessionOptions> => {
+@@ -51,7 +54,7 @@ export const resolveClaudeSessionQueryOptions = async (input: {
+   // On a relayed node: the run's pass for the Anthropic relay instead of Claude's own sign-in.
+   const providerRelay = await prepareRunProviderRelay(input.providerRelayAccess, "claude_agent_sdk", run);
+   return {
+-    account: providerRelay ? null : getRuntimeAccounts().launchFor("claude_agent_sdk"),
++    account: providerRelay ? null : accountForConversation(RuntimeKind.CLAUDE_AGENT_SDK, runContext.config.memoryDir, input.binding.kind === "resume" ? input.binding.sessionId : null, input.reopenOn),
+     systemPrompt: runContext.runtimeContext.carpenterSystemPrompt,
+     sessionBinding: input.binding,
+     model: sessionConfig.model,
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+index 32590e22ee..882f96d508 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+@@ -46,6 +46,8 @@ import {
+ import type { ClaudeSdkQueryKind, ClaudeSdkSelectedBinding } from "../../../domain/claude-sdk-usage.js";
+ import type { AgentBackgroundTask } from "../../../domain/agent-background-task.js";
+ import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
++import { recordConversationAccount } from "../../shared/conversation-account.js";
++import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+ import { verifyClaudeSessionResumable } from "./claude-session-resume-check.js";
+ import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
+ 
+@@ -101,7 +103,7 @@ export class ClaudeSession {
+   private generationAccount: ProcessAccount | null = null;
+   // The tracker can emit this generation's terminal error after its process closed.
+   get failureAccount() { return this.generationAccount; }
+-  get processAccount() { return this.openProcess ? this.generationAccount : null; }
++  get processAccount() { return this.generationAccount; }
+   private openProcess: ClaudeOpenProcessState | null = null;
+   private selectedBinding: ClaudeSdkSelectedBinding;
+   private closing: Promise<void> | null = null;
+@@ -360,13 +362,15 @@ export class ClaudeSession {
+     return this.dependencies.sdkClient.beginStreamingSession({ resolveOptions: () => resolveClaudeSessionQueryOptions({
+       runContext: this.runContext,
+       binding,
+-      diagnostics,
++      diagnostics, reopenOn: this.generationAccount,
+       agentToolsMcpSessionState: this.agentToolsMcpSessionState,
+       toolingCoordinator: this.dependencies.toolingCoordinator,
+       integrationRunAccess: this.dependencies.integrationRunAccess ?? null,
+       providerRelayAccess: this.dependencies.providerRelayAccess ?? null,
+     }).then(options => {
++      const first = !this.generationAccount;
+       this.generationAccount = options.account;
++      if (first) recordConversationAccount(RuntimeKind.CLAUDE_AGENT_SDK, this.runContext.config.memoryDir, binding.sessionId, options.account);
+       return options;
+     }) });
+   }
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-manager.ts b/autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-manager.ts
+index 6145c974e4..987532cab8 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-manager.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-manager.ts
+@@ -1,4 +1,4 @@
+-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
++import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
+ import { relayedNodeSettings } from "../../../../credential-proxy/provider-relays/provider-relay-settings.js";
+ import type { CodexAppServerClientLease } from "../../../../runtime-management/codex/client/codex-app-server-client-manager.js";
+ import {
+@@ -166,7 +166,7 @@ export class CodexThreadManager {
+     }
+     if (this.preparations.has(runContext.runId)) throw new Error("Codex thread still owns preparation/cleanup.");
+     const config = runContext.runtimeContext.codexThreadConfig;
+-    const account = config.provider || relayedNodeSettings() ? null : getRuntimeAccounts().launchFor("codex_app_server");
++    const account = config.provider || relayedNodeSettings() ? null : accountForConversation(RuntimeKind.CODEX_APP_SERVER, runContext.config.memoryDir, resumeThreadId ?? null);
+     const owner: ThreadPreparation = {
+       context: runContext, lease: this.clientManager.beginAcquire(config.workingDirectory, account),
+       thread: null, cancelled: false, settled: false, releaseAttempt: null,
+@@ -210,6 +210,7 @@ export class CodexThreadManager {
+       if (!threadId) {
+         throw new Error("Codex thread id was not returned by app server.");
+       }
++      recordConversationAccount(RuntimeKind.CODEX_APP_SERVER, runContext.config.memoryDir, threadId, account);
+       runContext.runtimeContext.threadId = threadId;
+       runContext.runtimeContext.activeTurnId = null;
+       if (typeof config.baseInstructions === "string") {
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/conversation-account.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/conversation-account.ts
+new file mode 100644
+index 0000000000..c959642343
+--- /dev/null
++++ b/autobyteus-server-ts/src/agent-execution/backends/shared/conversation-account.ts
+@@ -0,0 +1,35 @@
++import fs from "node:fs";
++import path from "node:path";
++import type { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
++import { getRuntimeAccounts } from "../../../runtime-management/runtime-accounts/runtime-accounts.js";
++import type { ProcessAccount, RuntimeAccountEnvironment } from "../../../runtime-management/runtime-accounts/runtime-account-types.js";
++import { ConversationOnAnotherAccountError } from "../../errors.js";
++
++type Stored = { runtimeKind: string; conversationId: string; accountId: string; identityId?: string };
++const FILE = "conversation_account.json";
++
++const read = (memoryDir: string): Stored | null => {
++  try { return JSON.parse(fs.readFileSync(path.join(memoryDir, FILE), "utf8")) as Stored; }
++  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
++};
++
++/** The account a run's program starts with: the active one. A saved conversation of another account is refused before any program starts. */
++export const accountForConversation = (kind: RuntimeKind, memoryDir: string | null | undefined, savedConversationId: string | null, reopenOn: ProcessAccount | null = null): RuntimeAccountEnvironment => {
++  if (reopenOn) return getRuntimeAccounts().launchFor(kind, reopenOn.accountId);
++  const account = getRuntimeAccounts().launchFor(kind);
++  if (!savedConversationId || !memoryDir) return account;
++  const stored = read(memoryDir);
++  const sameAccount = !stored ? account.accountId === "default"
++    : stored.runtimeKind === kind && stored.conversationId === savedConversationId && stored.accountId === account.accountId
++      && !(stored.identityId && account.identityId && stored.identityId !== account.identityId);
++  if (!sameAccount) throw new ConversationOnAnotherAccountError(kind, savedConversationId);
++  return account;
++};
++
++export const recordConversationAccount = (kind: RuntimeKind, memoryDir: string | null | undefined, conversationId: string, account: ProcessAccount | null): void => {
++  if (!memoryDir || !account) return;
++  const value: Stored = { runtimeKind: kind, conversationId, accountId: account.accountId, ...(account.identityId ? { identityId: account.identityId } : {}) };
++  fs.mkdirSync(memoryDir, { recursive: true });
++  const temp = path.join(memoryDir, FILE + ".tmp");
++  fs.writeFileSync(temp, JSON.stringify(value)); fs.renameSync(temp, path.join(memoryDir, FILE));
++};
+diff --git a/autobyteus-server-ts/src/agent-execution/domain/runtime-switch.ts b/autobyteus-server-ts/src/agent-execution/domain/runtime-switch.ts
+index 6ecf6ec7c8..2f496dbe5d 100644
+--- a/autobyteus-server-ts/src/agent-execution/domain/runtime-switch.ts
++++ b/autobyteus-server-ts/src/agent-execution/domain/runtime-switch.ts
+@@ -91,6 +91,7 @@ export const buildSessionRenewal = (input: {
+   runId: string;
+   side: RuntimeSwitchSide;
+   lostPlatformAgentRunId: string;
++  accountChanged?: boolean;
+ }): RuntimeSwitch => {
+   const side: RuntimeSwitchSide = { runtimeKind: input.side.runtimeKind, llmModelIdentifier: input.side.llmModelIdentifier };
+   const key = `session_renewal:${input.runId}:${input.lostPlatformAgentRunId}`;
+@@ -100,7 +101,7 @@ export const buildSessionRenewal = (input: {
+     runId: input.runId,
+     from: side,
+     to: side,
+-    markerText: `The saved ${agentRuntimeName(side.runtimeKind)} session of this run was no longer available, so a new session continues from the work journal.`,
++    markerText: input.accountChanged ? `${agentRuntimeName(side.runtimeKind)} account changed, so a new session continues from the work journal.` : `The saved ${agentRuntimeName(side.runtimeKind)} session of this run was no longer available, so a new session continues from the work journal.`,
+   });
+ };
+ 
+diff --git a/autobyteus-server-ts/src/agent-execution/errors.ts b/autobyteus-server-ts/src/agent-execution/errors.ts
+index 50c126dccc..c253a852a3 100644
+--- a/autobyteus-server-ts/src/agent-execution/errors.ts
++++ b/autobyteus-server-ts/src/agent-execution/errors.ts
+@@ -71,6 +71,9 @@ export class SavedRuntimeSessionMissingError extends AgentRunActivationError {
+   }
+ }
+ 
++/** The saved conversation belongs to another account: the run continues in a fresh session, as for a lost one. */
++export class ConversationOnAnotherAccountError extends SavedRuntimeSessionMissingError {}
++
+ /** The message is shown verbatim in the chat error card, so it stays plain language. */
+ export class PreviousRuntimeReleasePendingError extends AgentRunActivationError {
+   constructor(cause?: unknown) {
+diff --git a/autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts b/autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts
+index e0f04a31cc..eac79f1673 100644
+--- a/autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts
++++ b/autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts
+@@ -306,6 +306,7 @@ export class ProcessRunSupervisor {
+           getActiveRun: (agentRunId) => processAgentRuns.getActiveRun(agentRunId),
+           activateRunAgent: (agentRunId, activation) => lifecycleService.activateRunAgent(agentRunId, activation),
+           terminateRunAgent: (agentRunId) => lifecycleService.terminateRunAgent(agentRunId),
++          endIfQuiet: (agentRunId) => lifecycleService.endIfQuiet(agentRunId),
+           checkInPlaceRuntimeSwitch: (input) => lifecycleService.checkInPlaceRuntimeSwitch(input),
+           switchRuntimeInPlace: (input) => lifecycleService.switchRuntimeInPlace(input),
+           readMetadata: (agentRunId) => metadataService.readMetadata(agentRunId),
+diff --git a/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts b/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
+index 7be8d26b94..68b663cbc5 100644
+--- a/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
++++ b/autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
+@@ -314,6 +314,19 @@ export class AgentRunManager {
+     }
+   }
+ 
++  /** Interrupts the run and waits a bounded time for its turn to end; a program that doesn't answer is then released anyway. */
++  async stopForAccountChange(run: AgentRun): Promise<boolean> {
++    await this.interruptForAccountChange(run);
++    return (await this.releaseExactRun(run)).accepted;
++  }
++
++  async interruptForAccountChange(run: AgentRun): Promise<void> {
++    let timer: ReturnType<typeof setTimeout> | undefined;
++    const limit = new Promise<void>(resolve => { timer = setTimeout(resolve, 10_000); });
++    await Promise.race([run.fenceInputAndInterruptForRootShutdown().then(() => undefined, () => undefined), limit]);
++    clearTimeout(timer);
++  }
++
+   async stopAllAgentRuns(): Promise<void> {
+     this.activationRegistry.blockNewClaims();
+     const errors: unknown[] = [];
+diff --git a/autobyteus-server-ts/src/agent-execution/services/outdated-account.ts b/autobyteus-server-ts/src/agent-execution/services/outdated-account.ts
+new file mode 100644
+index 0000000000..81e39cefa7
+--- /dev/null
++++ b/autobyteus-server-ts/src/agent-execution/services/outdated-account.ts
+@@ -0,0 +1,6 @@
++import { getRuntimeAccounts } from "../../runtime-management/runtime-accounts/runtime-accounts.js";
++import type { ProcessAccount } from "../../runtime-management/runtime-accounts/runtime-account-types.js";
++
++/** Whether this live run works on an account, or a sign-in, that is no longer the one in use. */
++export const isOnOutdatedAccount = (run: { readonly runtimeKind: string; readonly processAccount: ProcessAccount | null }): boolean =>
++  Boolean(run.processAccount) && getRuntimeAccounts().isOutdated(run.runtimeKind, run.processAccount!);
+diff --git a/autobyteus-server-ts/src/agent-execution/services/runtime-account-run-mover.ts b/autobyteus-server-ts/src/agent-execution/services/runtime-account-run-mover.ts
+index edde5fabe3..723510b953 100644
+--- a/autobyteus-server-ts/src/agent-execution/services/runtime-account-run-mover.ts
++++ b/autobyteus-server-ts/src/agent-execution/services/runtime-account-run-mover.ts
+@@ -1,3 +1,4 @@
++import { isOnOutdatedAccount } from "./outdated-account.js";
+ type ProcessAccount = { accountId: string; signInRevision: number };
+ type ProcessRun = { readonly runtimeKind: string; readonly processAccount: ProcessAccount | null; readonly runId: string };
+ type BackgroundWork = "none" | "running" | "streamed" | "unknown";
+@@ -33,14 +34,10 @@ export class RuntimeAccountRunMover<R extends ProcessRun = ProcessRun> {
+     return await tryEndQuietly() ? "ended" : "kept";
+   }
+ 
+-  async endIdleRunsOn(kind: string, id: string, endThroughOwner: (run: R) => Promise<boolean>): Promise<boolean> {
+-    const runs = this.runsOn(kind, id);
+-    if (await this.workingRunsOn(kind, id, runs)) return false;
+-    for (const run of runs) {
+-      if (run.processAccount?.accountId !== id) continue;
+-      if (this.accounts.activeEnvironment(kind).accountId === id || !await endThroughOwner(run)) return false;
+-    }
+-    return this.runsOn(kind, id).length === 0;
++  async endIdleRunsOn(kind: string, _id: string, endThroughOwner: (run: R) => Promise<boolean>): Promise<boolean> {
++    const runs = this.liveRuns().filter(run => run.runtimeKind === kind && isOnOutdatedAccount(run as never));
++    const stopped = await Promise.allSettled(runs.map(run => endThroughOwner(run)));
++    return stopped.every(r => r.status === "fulfilled" && r.value);
+   }
+ }
+ 
+diff --git a/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts b/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+index ac88409382..6edae4a220 100644
+--- a/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
++++ b/autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+@@ -1,5 +1,7 @@
+ import { StandaloneRunTransitions } from "./standalone-run-transitions.js";
+ import { type AccountMove } from "./runtime-account-run-mover.js";
++import { isOnOutdatedAccount } from "./outdated-account.js";
++import { getAgentConversationActivityInspector } from "../../agent-memory/services/agent-conversation-activity-inspector.js";
+ import { changeRunSelection } from "./change-run-selection.js";
+ import { readRunProjectContext } from "../domain/run-project-context.js";
+ import { storedModelStartRefusal, type StoredModelStartChecks } from "../../llm-management/services/run-model-selection-refusal.js";
+@@ -18,6 +20,7 @@ import type { AgentRunActivationOperation } from "./agent-run-activation-operati
+ import {
+   AgentRunActivationError,
+   SavedRuntimeSessionMissingError,
++  ConversationOnAnotherAccountError,
+   isAgentRunActivationQuarantineError,
+ } from "../errors.js";
+ import { TokenUsageCapability } from "../../token-usage/providers/token-usage-capability.js";
+@@ -118,8 +121,7 @@ export class StandaloneAgentRunLifecycleService {
+     await this.readiness.assertAdmitted("agent", normalized);
+     return this.transitions.run(normalized, async () => {
+       const active = this.agentRunManager.getActiveRun(normalized);
+-      if (active && (this.placeOf(normalized) || await this.accountMover.endIfNotCurrent(
+-        active, () => this.quietEnd(active)) === "kept")) return active;
++      if (active) return active;
+       return (await this.resolveInsideTransition(normalized, { memberExecutionContext: null })).run;
+     });
+   }
+@@ -132,16 +134,17 @@ export class StandaloneAgentRunLifecycleService {
+   /** Remove's quiet end. An application's bound run is live while it is quiet, so it continues at once on the active account. */
+   endIfQuiet(id: string): Promise<boolean> {
+     const runId = requiredRunId(id);
+-    return this.transitions.run(runId, async () => {
++    // Answers once the old run is stopped; an application's new start goes on in the same lane turn.
++    return new Promise((resolve, reject) => void this.transitions.run(runId, async () => {
+       const active = this.agentRunManager.getActiveRun(runId);
+-      if (!active) return true;
+-      if (!await this.quietEnd(active)) return false;
+-      if (active.executionProfileKind === "application") {
++      if (!active || !isOnOutdatedAccount(active)) return resolve(true);
++      const stopped = await this.agentRunManager.stopForAccountChange(active);
++      resolve(stopped);
++      if (stopped && active.executionProfileKind === "application") {
+         await this.resolveInsideTransition(runId, { memberExecutionContext: null }).catch(() =>
+           console.warn(`RUNTIME_ACCOUNT_MOVE_RESTORE_FAILED:${runId}`));
+       }
+-      return true;
+-    });
++    }).catch(reject));
+   }
+ 
+   private async quietEnd(run: AgentRun) {
+@@ -218,7 +221,13 @@ export class StandaloneAgentRunLifecycleService {
+     // Its retryable failure is never quarantined, so the next send retries or joins the release.
+     await this.transitions.awaitPreviousRuntimeRelease(this.agentRunManager.releaseRetiredRun(runId));
+     try {
+-      return await this.activateOnce(runId, input);
++      let started = await this.activateOnce(runId, input);
++      // The account was changed while the program was starting: start once more, before anything is posted.
++      while (isOnOutdatedAccount(started.run)) {
++        if (!await this.agentRunManager.stopForAccountChange(started.run)) throw new Error("The agent did not stop after the account was changed.");
++        started = await this.activateOnce(runId, input);
++      }
++      return started;
+     } catch (error) {
+       if (isAgentRunActivationQuarantineError(error)) {
+         this.quarantines.set(runId, error instanceof Error ? error : new Error(String(error)));
+@@ -245,12 +254,16 @@ export class StandaloneAgentRunLifecycleService {
+     return this.restoreStarted(metadata, input);
+   }
+ 
+-  private async activatePrepared(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
++  private activatePrepared(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
++    return this.activateNew(metadata, input, null);
++  }
++
++  private async activateNew(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput, startedBefore: string | null): Promise<StandaloneAgentRunActivationResult> {
+     this.tokenUsageReadiness.assertCurrentSchemaReady();
+     const config = await this.buildConfig(metadata, input);
+     const candidate = await this.agentRunManager.beginActivation({ kind: "new", runId: metadata.runId, config }).prepare();
+     await this.validateCandidateOrAbort(candidate, metadata.runtimeKind, metadata.runId);
+-    const startedAt = new Date().toISOString();
++    const startedAt = startedBefore ?? new Date().toISOString();
+     return this.persistAndPublish({
+       candidate,
+       original: metadata,
+@@ -293,9 +306,14 @@ export class StandaloneAgentRunLifecycleService {
+   private async renewLostSession(metadata: AgentRunMetadata, input: StandaloneRunAgentActivationInput,
+     failed: AgentRunActivationOperation, lost: SavedRuntimeSessionMissingError): Promise<StandaloneAgentRunActivationResult> {
+     if (!this.switching || (await failed.releasePrivate()).kind !== "released") throw lost;
++    // Nothing was said yet, so there is nothing to hand over: a plain start.
++    if (lost instanceof ConversationOnAnotherAccountError
++      && getAgentConversationActivityInspector().inspect({ agentRunId: metadata.runId, memoryDir: metadata.memoryDir }).kind === "none") {
++      return this.activateNew(metadata, input, metadata.startedAt!);
++    }
+     console.warn("RUNTIME_SESSION_LOST", { runId: metadata.runId, runtimeKind: metadata.runtimeKind, lostPlatformAgentRunId: lost.platformAgentRunId });
+     return this.activateInFreshSession(metadata, input, buildSessionRenewal({ runId: metadata.runId,
+-      side: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier }, lostPlatformAgentRunId: lost.platformAgentRunId }));
++      side: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier }, lostPlatformAgentRunId: lost.platformAgentRunId, accountChanged: lost instanceof ConversationOnAnotherAccountError }));
+   }
+ 
+   /** The fresh-session steps of a switch or a renewal (the order and failure rules above); needs the switch port. */
+diff --git a/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts b/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+index 23a13a2e12..f12d56e508 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+@@ -380,8 +380,8 @@ export class RootTeamRun {
+     });
+   }
+ 
+-  endAgentIfQuiet(id: string) {
+-    return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.endAgentIfQuiet(id); });
++  async endAgentIfQuiet(id: string) {
++    return (await this.executeAgentCommand(id, { kind: "stop", forAccountChange: true })).accepted ? "ended" as const : "failed" as const;
+   }
+ 
+   /** autobyteus-729 DS-003: the Save of this live run's model settings, in its gate (`TeamLaunchSave` holds the members' fences). */
+diff --git a/autobyteus-server-ts/src/agent-team-execution/domain/team-member-execution-command.ts b/autobyteus-server-ts/src/agent-team-execution/domain/team-member-execution-command.ts
+index 00ec3a8d16..a103ce5109 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/domain/team-member-execution-command.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/domain/team-member-execution-command.ts
+@@ -23,4 +23,5 @@ export type TeamMemberExecutionCommand =
+    */
+   | Readonly<{
+       kind: "stop";
++      forAccountChange?: true;
+     }>;
+diff --git a/autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts b/autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts
+index 85f5fbbee8..c9dba160a5 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts
+@@ -122,6 +122,10 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
+     try { return await operation(); }
+     finally { this.activationFence = null; release(); }
+   }
++  async stopForAccountChange(): Promise<AgentOperationResult> {
++    if (this.construction) await this.construction.catch(() => null);
++    return this.handle ? this.handle.stopForAccountChange() : { accepted: true };
++  }
+   async releaseRuntimeForUserStop(): Promise<AgentOperationResult> {
+     if (this.construction) await this.construction.catch(() => null);
+     return this.handle ? this.handle.releaseRuntimeForUserStop() : { accepted: true };
+diff --git a/autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts b/autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts
+index c86ac772d9..87dea41d32 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts
+@@ -133,7 +133,8 @@ export class FlatTeamExecutionManager {
+       case "approve_tool": return handle.approveToolInvocation(command.invocationId, command.approved, command.reason);
+       case "interrupt": return handle.interrupt();
+       // autobyteus-729: a member already stopped is accepted as it is; otherwise the user's stop of that one member.
+-      case "stop": return handle.isStopped() ? { accepted: true } : handle.releaseRuntimeForUserStop();
++      case "stop": if (command.forAccountChange) return handle.stopForAccountChange();
++        return handle.isStopped() ? { accepted: true } : handle.releaseRuntimeForUserStop();
+     }
+   }
+ 
+diff --git a/autobyteus-server-ts/src/compositions/build-studio-server.ts b/autobyteus-server-ts/src/compositions/build-studio-server.ts
+index 5402579211..7f14375c9a 100644
+--- a/autobyteus-server-ts/src/compositions/build-studio-server.ts
++++ b/autobyteus-server-ts/src/compositions/build-studio-server.ts
+@@ -1,5 +1,5 @@
+ import { composeRuntimeAccountMover } from "./runtime-account-mover.js";
+-import { setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
++import { getRuntimeAccounts, setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
+ import { getCollaboratorAdmission } from "../agent-collaboration/collaborators/collaborator-definition-catalog.js";
+ import { DelegatedAgentStatus } from "../agent-collaboration/execution/task/delegated-agent-status.js";
+ import { DelegatedRuntimeModel } from "../agent-collaboration/execution/task/delegated-runtime-model.js";
+@@ -374,12 +374,14 @@ export const buildStudioServer = async (input: {
+       runViewStreams: taskSide.viewStreams,
+     });
+     const inputs = processRunSupervisor.agentRunService;
++    const stopRun = async (run: { runId: string }) => {
++      const outcome = await runEvents.endAgentIfQuiet(run.runId);
++      return outcome === null ? inputs.endIfQuiet(run.runId) : outcome === "ended";
++    };
++    getRuntimeAccounts().onOutdated = kind => void accountMover.endIdleRunsOn(kind, "", stopRun).catch(() => console.warn("RUNTIME_ACCOUNT_STOP_FAILED", kind));
+     agentRuntimeStatus = composeAgentRuntimeStatus({
+       countWorkingRunsOn: (kind, id) => accountMover.workingRunsOn(kind, id),
+-      endIdleRunsOn: (kind, id) => accountMover.endIdleRunsOn(kind, id, async run => {
+-        const outcome = await runEvents.endAgentIfQuiet(run.runId);
+-        return outcome === null ? inputs.endIfQuiet(run.runId) : outcome === "ended";
+-      }),
++      endIdleRunsOn: (kind, id) => accountMover.endIdleRunsOn(kind, id, stopRun),
+       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
+     });
+     await agentRuntimeStatus.service.discardLeftovers();
+diff --git a/autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts b/autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
+index 863e2b1e70..38cb3def15 100644
+--- a/autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
++++ b/autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
+@@ -229,6 +229,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
+       if (state === "unknown") throw new RuntimeAccountError("ACCOUNT_SIGN_IN_UNREADABLE");
+       if (state !== "signedIn") throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
+       accounts.use(kind, id);
++      if (previous !== id) await this.dependencies.endIdleRunsOn(kind, previous);
+       try {
+         return { workingOnPreviousAccount: previous === id ? 0 : await countWorkingRunsOn(kind, previous) };
+       } catch {
+diff --git a/autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-account-actions.ts b/autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-account-actions.ts
+index dfd8ae3410..2c5455c489 100644
+--- a/autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-account-actions.ts
++++ b/autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-account-actions.ts
+@@ -85,6 +85,7 @@ export class RuntimeAccountActions {
+     if (this.closed) return null;
+     if (id !== null) {
+       accounts.signInEnded(kind, id);
++      await this.dependencies.endIdleRunsOn(kind, id);
+       try {
+         const reading = await row.readings.check(id, () => !this.closed);
+         if (reading.state === "unknown") return done("notConfirmed");
+diff --git a/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/antigravity-account-folder.ts b/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/antigravity-account-folder.ts
+index 37cb77153d..d8a18c92b5 100644
+--- a/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/antigravity-account-folder.ts
++++ b/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/antigravity-account-folder.ts
+@@ -2,7 +2,7 @@ import fs from "node:fs";
+ import path from "node:path";
+ import { ANTIGRAVITY_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
+ import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
+-import { historyEntry, linkSettings, shellValue, UnsharedEntry } from "./link-shared-entries.js";
++import { linkSettings, shellValue, UnsharedEntry } from "./link-shared-entries.js";
+ 
+ export const antigravity: RuntimeAccountFolder = {
+   name: "Antigravity", credentials: ANTIGRAVITY_CREDENTIAL_ENV, supported: platform => platform === "darwin",
+@@ -14,8 +14,6 @@ export const antigravity: RuntimeAccountFolder = {
+       const entry = fs.lstatSync(dir, { throwIfNoEntry: false });
+       if (entry && !entry.isDirectory()) throw new UnsharedEntry(path.basename(dir));
+     }
+-    for (const name of ["conversations", "brain", "implicit"]) historyEntry(source, own, name, checkOnly);
+-    historyEntry(source, own, "conversation_summaries.db", checkOnly, true);
+     if (checkOnly) return;
+     linkSettings(path.dirname(source), path.dirname(own), ["config"]);
+     linkSettings(source, own, ["settings.json"]);
+diff --git a/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/claude-account-folder.ts b/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/claude-account-folder.ts
+index 56ceb60bed..98dc3b8830 100644
+--- a/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/claude-account-folder.ts
++++ b/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/claude-account-folder.ts
+@@ -1,13 +1,12 @@
+ import path from "node:path";
+ import { CLAUDE_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
+ import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
+-import { historyEntry, linkSettings } from "./link-shared-entries.js";
++import { linkSettings } from "./link-shared-entries.js";
+ 
+ export const claude: RuntimeAccountFolder = {
+   name: "Claude Agent SDK", credentials: CLAUDE_CREDENTIAL_ENV, supported: () => true,
+   prepare(folder, home, checkOnly) {
+     const source = process.env.CLAUDE_CONFIG_DIR?.trim() || path.join(home, ".claude");
+-    historyEntry(source, folder, "projects", checkOnly);
+     if (!checkOnly) linkSettings(source, folder, [
+       "settings.json", "CLAUDE.md", "skills", "commands", "agents", "plugins", "output-styles",
+     ]);
+diff --git a/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/codex-account-folder.ts b/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/codex-account-folder.ts
+index 60118a9aad..041eb82d8f 100644
+--- a/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/codex-account-folder.ts
++++ b/autobyteus-server-ts/src/runtime-management/runtime-accounts/account-folders/codex-account-folder.ts
+@@ -1,13 +1,12 @@
+ import path from "node:path";
+ import { CODEX_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
+ import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
+-import { historyEntry, linkSettings } from "./link-shared-entries.js";
++import { linkSettings } from "./link-shared-entries.js";
+ 
+ export const codex: RuntimeAccountFolder = {
+   name: "Codex", credentials: CODEX_CREDENTIAL_ENV, supported: () => true,
+   prepare(folder, home, checkOnly) {
+     const source = process.env.CODEX_HOME?.trim() || path.join(home, ".codex");
+-    for (const name of ["sessions", "archived_sessions"]) historyEntry(source, folder, name, checkOnly);
+     if (!checkOnly) linkSettings(source, folder, [
+       "config.toml", "AGENTS.md", "skills", "rules", "prompts", "plugins", "hooks.json",
+     ]);
+diff --git a/autobyteus-server-ts/src/runtime-management/runtime-accounts/runtime-accounts.ts b/autobyteus-server-ts/src/runtime-management/runtime-accounts/runtime-accounts.ts
+index 15e2394757..833c66c680 100644
+--- a/autobyteus-server-ts/src/runtime-management/runtime-accounts/runtime-accounts.ts
++++ b/autobyteus-server-ts/src/runtime-management/runtime-accounts/runtime-accounts.ts
+@@ -20,7 +20,9 @@ function find(entry: AccountList, id: string) {
+ 
+ export class RuntimeAccounts {
+   private readonly file: RuntimeAccountsFile;
+-  private readonly revisions = new Map<string, { number: number; unread: boolean }>();
++  private readonly revisions = new Map<string, { number: number; unread: boolean; since: number }>();
++  /** Told when a reading makes live runs outdated: nobody waits for that reading. */
++  onOutdated: ((kind: string) => void) | null = null;
+ 
+   constructor(dataFolder: string, private readonly home = os.homedir(), private readonly platform = process.platform) {
+     this.file = new RuntimeAccountsFile(path.resolve(dataFolder, "agent-runtime-accounts"), Object.keys(accountFolders));
+@@ -63,16 +65,23 @@ export class RuntimeAccounts {
+ 
+   private revision(kind: string, id: string) {
+     const key = kind + "/" + id;
+-    if (!this.revisions.has(key)) this.revisions.set(key, { number: 0, unread: false });
++    if (!this.revisions.has(key)) this.revisions.set(key, { number: 0, unread: false, since: 0 });
+     return this.revisions.get(key)!;
+   }
+ 
+   signInEnded(kind: string, id: string) {
+     const revision = this.revision(kind, id);
+-    revision.number++;
++    revision.since = ++revision.number;
+     revision.unread = true;
+   }
+ 
++  isOutdated(kind: string, process: ProcessAccount) {
++    try {
++      return this.file.entry(kind).activeAccountId !== process.accountId
++        || process.signInRevision < this.revision(kind, process.accountId).since;
++    } catch { return false; }
++  }
++
+   isCurrent(kind: string, process: ProcessAccount) {
+     return this.file.entry(kind).activeAccountId === process.accountId && this.isLatest(process, kind);
+   }
+@@ -104,7 +113,9 @@ export class RuntimeAccounts {
+         if (identity && identityId) Object.assign(line, { identity, identityId });
+         else { delete line.identity; delete line.identityId; }
+       });
+-      if (identityId) revision.number++; // AR-019: only a committed new identity invalidates processes.
++      const replaced = revision.unread && !!before.identity;
++      if (identityId || replaced) revision.number++; // AR-019: only a committed new identity invalidates processes.
++      if (replaced) { revision.since = revision.number; this.onOutdated?.(kind); }
+       revision.unread = false;
+       return { ignored, identityId, changed, duplicate };
+     } catch {
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts b/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts
+index 82e5d4b5d6..7a9773158e 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts
+@@ -103,7 +103,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
+     /** The node's received files, placed into this run's folder (autobyteus-587). */
+     receivedFiles: ReceivedFilesPlacement;
+     accountMover: AccountMove;
+-    agentRunManager?: Pick<AgentRunManager, "tryPrepareAgentRunTerminationIfQuiescent">;
++    agentRunManager?: Pick<AgentRunManager, "tryPrepareAgentRunTerminationIfQuiescent" | "terminateAgentRun">;
+     onTerminated?(): void;
+   }>) {
+     const { root, agent } = options;
+@@ -179,7 +179,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
+     return this.operationGate.run(async () => {
+       this.assertAdmitting();
+       if (id !== this.agentRunId) return "failed";
+-      return await this.quietEnd() ? "ended" : "not_quiet";
++      return await this.options.agentHandle.stopForAccountChange() ? "ended" : "failed";
+     });
+   }
+ 
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-run-agent-handle.ts b/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-run-agent-handle.ts
+index f2052afc4c..fc57fabec2 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-run-agent-handle.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-run-agent-handle.ts
+@@ -15,6 +15,8 @@ export type StandaloneRunAgentActivationBackend = Readonly<{
+   getActiveRun(agentRunId: string): AgentRun | null;
+   activateRunAgent(agentRunId: string, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult>;
+   terminateRunAgent(agentRunId: string): Promise<StandaloneRunAgentTerminationResult>;
++  /** Stops the live agent when it is on an outdated account, in its lane; true when none is left. */
++  endIfQuiet(agentRunId: string): Promise<boolean>;
+   /** autobyteus-646 R-11: the automatic switch's checks, without writing; null when it would switch. */
+   checkInPlaceRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null>;
+   /** autobyteus-646 R-11: the automatic switch of the stopped agent, committed with its pending switch and cause. */
+@@ -47,7 +49,14 @@ export class StandaloneRunAgentHandle {
+     return this.activation ? "activating" : "offline";
+   }
+ 
++  private stopping: Promise<boolean> | null = null;
++  stopForAccountChange(): Promise<boolean> {
++    const stop = this.options.backend.endIfQuiet(this.agentRunId).finally(() => { if (this.stopping === stop) this.stopping = null; });
++    return this.stopping = stop;
++  }
++
+   ensureReady(): Promise<AgentRun> {
++    if (this.stopping) return this.stopping.then(() => undefined, () => undefined).then(() => this.ensureReady());
+     const live = this.getActiveRun();
+     if (live) return Promise.resolve(live);
+     if (this.activation) return this.activation;
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts b/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts
+index 24164ad89a..5cfe2e161c 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts
+@@ -213,8 +213,6 @@ export class StandaloneRootMessageDelivery {
+ 
+   /** The run's agent made ready (activated, restored, or the live run). */
+   async readyAgent(): Promise<AgentRun> {
+-    const live = this.options.agent.getActiveRun();
+-    if (live) await this.options.accountMover.endIfNotCurrent(live, this.options.quietEnd);
+     const run = await this.options.agent.ensureReady();
+     this.options.onAgentReady?.(run);
+     return run;

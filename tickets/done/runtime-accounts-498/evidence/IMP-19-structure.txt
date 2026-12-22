@@ -1,0 +1,73 @@
+IR-006 | runtime-accounts-498 | 2026-12-21 | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | IMP-19-structure.txt
+Local logs: /tmp/ra498/s11/ (not committed). Synthetic accounts only. No live provider actions.
+
+git diff --check 4f85e08da4 HEAD: clean. Nonempty lines, churn, path (handwritten source above 480 or churn above 220, excluding tests and generated/dist):
+497 56 autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+492 8 autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+481 1 autobyteus-server-ts/src/agent-execution/domain/agent-run.ts
+498 9 autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts
+482 89 autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+500 11 autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+210 237 autobyteus-server-ts/src/runtime-management/runtime-accounts/runtime-accounts.ts
+242 257 autobyteus-web/components/settings/agent-runtimes/AgentRuntimeAccounts.vue
+58 221 autobyteus-web/composables/useTerminalSession.ts
+
+Size review: RuntimeAccounts delegates persistence, identity and folder layouts. AgentRuntimeAccounts owns the accounts cell, not terminal or transport. useTerminalSession shrank by extracting transport. MemberInputFailure lives with activation support, not another runtime owner.
+At 1eb9c3de02 a type-only support -> AgentRun edge grew a cyclic file group. Removed that dependency in 4996fcd8b8. Final committed-tree result:
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 4f85e08da475de3d765b5894724c8c153cf6488f
+base:      4f85e08da475de3d765b5894724c8c153cf6488f
+candidate: 4996fcd8b8b44c7bc903ad3e956d03b504f58c5b (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4910 source files in 17 scopes (base), 4939 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2435 -> 2459; depth 1 85/682/62; depth 2 311/1999/108 -> 313/2017/108; depth 3 405/2557/128 -> 408/2584/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 478; depth 1 11/30/2; depth 2 64/301/41; depth 3 79/352/46
+  autobyteus-web: files 1689 -> 1694; depth 1 21/72/11; depth 2 170/989/70 -> 170/991/70; depth 3 215/1252/79 -> 215/1254/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (4)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 244 members; prior groups [244]; members that were in no cyclic group: none
+    new edge inside the group: agent-execution/backends -> runtime-management/agent-runtimes  T/V/D 0/2/0  autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts:2 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+    new edge inside the group: api/websocket -> runtime-management/agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/api/websocket/runtime-sign-in-terminal.ts:2 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts (V)
+    new edge inside the group: llm-management/services -> runtime-management/agent-runtimes  T/V/D 0/3/0  autobyteus-server-ts/src/llm-management/services/antigravity-model-catalog.ts:1 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 278 members; prior groups [278]; members that were in no cyclic group: none
+    new edge inside the group: agent-execution/backends/antigravity -> runtime-management/agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts:2 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+    new edge inside the group: agent-execution/backends/codex -> runtime-management/agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-request-planner.ts:1 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+    new edge inside the group: api/websocket -> runtime-management/agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/api/websocket/runtime-sign-in-terminal.ts:2 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts (V)
+    new edge inside the group: llm-management/services -> runtime-management/agent-runtimes  T/V/D 0/3/0  autobyteus-server-ts/src/llm-management/services/antigravity-model-catalog.ts:1 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+    new edge inside the group: components/settings -> components/workspace  T/V/D 0/1/0  autobyteus-web/components/settings/agent-runtimes/AgentRuntimeSignIn.vue:28 -> autobyteus-web/components/workspace/tools/terminalAppearance.ts (V)
+    new edge inside the group: composables/settings -> services/runContinuation  T/V/D 0/1/0  autobyteus-web/composables/settings/useAgentRuntimes.ts:1 -> autobyteus-web/services/runContinuation/nodeRuntimeReading.ts (V)
+  folders at depth 3 of autobyteus-web: unchanged, 109 members; prior groups [109]; members that were in no cyclic group: none
+    new edge inside the group: composables/settings -> services/runContinuation  T/V/D 0/1/0  autobyteus-web/composables/settings/useAgentRuntimes.ts:1 -> autobyteus-web/services/runContinuation/nodeRuntimeReading.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status
+
+Disposition of all four findings, reviewed against SR-012:
+Server depth 2 and depth 3 (unchanged groups): launchers and model catalogs depend on the account selection/environment boundary, not the reverse; the gated websocket adapter attaches to the status service's terminal without the service importing the adapter. Keep these owner calls.
+Web depth 2 and depth 3 (unchanged groups): the settings terminal imports the workspace terminal appearance leaf; account actions invalidate the failure-reading cache through its owner. No second appearance policy, reverse UI import or independent cache. Keep these edges.

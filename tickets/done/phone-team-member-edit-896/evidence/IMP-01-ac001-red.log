@@ -1,0 +1,78 @@
+ 5:44  up 5 days, 10:07, 7 users, load averages: 40.32 51.32 50.03
+# IMP-01 AC-001 unit test on the unchanged view (base 4f85e08da4 source), expected to fail
+# command: pnpm -C autobyteus-web test:nuxt components/mobile/views/__tests__/MobileRunSettings.spec.ts --run --maxWorkers=2
+# commit: 783922940a + the new test only (view unchanged from 4f85e08da4)
+# env: macOS 26.5.2, node v22.23.1, date 2026-12-22 05:44
+
+> autobyteus@1.5.20-beta.7 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/mobile/views/__tests__/MobileRunSettings.spec.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/mobile/views/__tests__/MobileRunSettings.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileRunSettings.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/mobile/views/__tests__/MobileRunSettings.spec.ts (15 tests | 1 failed) 101ms
+   ✓ the phone Settings for the open run (autobyteus-458) > keeps the edit beside the switch notice until Refresh 18ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-005 shows the run's name and status line and New run's rows with the run's saved runtime and model; Save is disabled 5ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-006 another runtime clears the model; Save is enabled only for a changed selection with a model; Save returns to the conversation 5ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-006 a Save that rebuilds the open run's context reads the run again only for another run; Save returns to the conversation 4ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-008 the stop subject stays the same while the open run's context changes (a failed stop keeps its message) 3ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-007 a refused Save shows the node's message in a red card; the screen stays 3ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-008 a live idle run: the red stop icon, rows and Save disabled; one tap stops, the run is read again, the rows open 3ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-008 a live running run: the red stop icon, rows and Save disabled; one tap stops, the run is read again, the rows open 5ms
+   ✓ the phone Settings for the open run (autobyteus-458) > a Team member: its own scope in its Team run; the stop follows the switch; the line says "in <Team>" 16ms
+   ✓ the phone Settings for the open run (autobyteus-458) > an Org member: its scope in its Org run 3ms
+   ✓ the phone Settings for the open run (autobyteus-458) > a task team's member: its address in the task team's own run; the stop names only its member 4ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-005 a task agent opened under a standalone Team's member: its own run, never the member that delegated it 10ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-004 a run on another node: its name and status line, the sentence naming the node; no rows, no Save, no stop 6ms
+   ✓ the phone Settings for the open run (autobyteus-458) > leaving clears the store (unsaved choices are dropped) 2ms
+   × the phone Team settings: one member (autobyteus-896) > AC-001 a tap on the second member opens that member, not the first; another tap closes it 11ms
+     → expected [] to deeply equal [ 'false', 'false' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/mobile/views/__tests__/MobileRunSettings.spec.ts > the phone Team settings: one member (autobyteus-896) > AC-001 a tap on the second member opens that member, not the first; another tap closes it
+AssertionError: expected [] to deeply equal [ 'false', 'false' ]
+
+- Expected
++ Received
+
+- [
+-   "false",
+-   "false",
+- ]
++ []
+
+ ❯ components/mobile/views/__tests__/MobileRunSettings.spec.ts:364:71
+    362|     const wrapper = await openTeamSettings(teamDraft());
+    363|     const buttons = wrapper.findAll('ul > li > button');
+    364|     expect(buttons.map(button => button.attributes('aria-expanded'))).…
+       |                                                                       ^
+    365| 
+    366|     await buttons[1]!.trigger('click');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  05:44:56
+   Duration  11.82s (transform 6.19s, setup 11.00s, collect 186ms, tests 101ms, environment 223ms, prepare 131ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,26 @@
+# ARCH-REV-001: checks run by the architecture reviewer (2026-12-21)
+
+## 1. xAI's installer under the server's RuntimeProcessOperation (AR-001)
+The real script (x.ai/cli/unified/install.sh, version 2.0.25) and the real class, in a throwaway home on a Mac, `env` given explicitly.
+
+a) Real downloads, cancel() 4 s after the start: 8 downloads still ran 4 s after cancel(); `finished` settled 11.5 s after it, when the downloads were done.
+
+b) Downloads that hang (a `curl` first on PATH that sleeps 45 s for the ranged downloads; everything else is the real curl). timeoutMs 6000:
+   25 s after start (time-out 6 s): not finished
+   finished after ms 46455 {"exitCode":null,"output":"Installing Grok 2.0.25...","cancelled":false,"timedOut":true}
+   It ended only because the stand-in downloads ended. The script gives curl no time limit.
+
+c) The same as b), with the class starting the script in its own process group and signalling the group:
+   finished after ms 6008, timedOut true, no download process left
+
+## 2. A server package that needs system level 4 on the local :beta image (AR-002)
+autobyteus/autobyteus-server:beta: /opt/autobyteus/system-level = 3, Grok 1.0.106. Its own server-package.json was mounted with only "systemLevel" changed to 4; the image starter ran in a throwaway container without network:
+
+   {"time":"2026-12-21T03:36:00.598Z","starter":"built-in-package-does-not-fit","version":"1.5.16-beta.1","reason":"it needs system level 4, this image provides 3"}
+   {"time":"2026-12-21T03:36:00.610Z","starter":"needs-new-image","code":"NEEDS_NEW_IMAGE","message":"This node already ran 1.5.16-beta.1; this image can run only 1.5.16-beta.1. Use an image of version 1.5.16-beta.1 or newer: autobyteus-docker upgrade --all --tag 1.5.16-beta.1"}
+   {"time":"2026-12-21T03:36:15.627Z","starter":"stopping","signal":"SIGTERM"}
+   (no server process after 15 s)
+
+## 3. Module cycles
+In a shared clone of 1a66f6c94b with the planned imports (catalog and Grok strategy -> runtime-management/grok/grok-release-feed; grok-build-prompt-signals -> runtime-management/acp/acp-error-message):
+`node scripts/module-cycles/check.mjs --base HEAD~1`: exit 0, new reciprocal folder pairs 0.

@@ -1,0 +1,83 @@
+# API-11 (round 2) repository gates for the new test (clone at 828b11fc85), 2026-12-22
+## pnpm -C autobyteus-server-ts typecheck (test file present, before commit; same content)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.1s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 40.4s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+## pnpm check:test-catalog
+check:test-catalog: 3677 test files in 65 groups, 717 folder lines; OK
+## pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /private/tmp/api512r2/clone
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 2adb47d78c48b6d2d7f455e21f743a29fb9a60c3
+base:      4f85e08da475de3d765b5894724c8c153cf6488f
+candidate: 828b11fc857c0994b6a2c53b2fc88a889a76e836 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4910 source files in 17 scopes (base), 4917 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2435 -> 2442; depth 1 85/682/62 -> 85/684/62; depth 2 311/1999/108 -> 312/2010/108; depth 3 405/2557/128 -> 406/2568/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 478; depth 1 11/30/2; depth 2 64/301/41; depth 3 79/352/46
+  autobyteus-web: files 1689; depth 1 21/72/11; depth 2 170/989/70; depth 3 215/1252/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 78 members; prior groups [78]; members that were in no cyclic group: none
+    new edge inside the group: memory-search -> agent-definition  T/V/D 2/1/0  autobyteus-server-ts/src/memory-search/memory-search.ts:2 -> autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 245 members; prior groups [244]; members that were in no cyclic group: memory-search/semantic
+    new edge inside the group: memory-search -> agent-definition/services  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/memory-search.ts:2 -> autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts (V)
+    new edge inside the group: memory-search -> memory-search/semantic  T/V/D 0/2/0  autobyteus-server-ts/src/memory-search/memory-search.ts:12 -> autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts (V)
+    new edge inside the group: memory-search/semantic -> agent-definition/domain  T/V/D 1/0/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:2 -> autobyteus-server-ts/src/agent-definition/domain/models.ts (T)
+    new edge inside the group: memory-search/semantic -> agent-definition/services  T/V/D 1/0/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:3 -> autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts (T)
+    new edge inside the group: memory-search/semantic -> agent-memory/services  T/V/D 2/0/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:4 -> autobyteus-server-ts/src/agent-memory/services/agent-semantic-memory.ts (T)
+    new edge inside the group: memory-search/semantic -> embeddings  T/V/D 1/0/0  autobyteus-server-ts/src/memory-search/semantic/semantic-memory-search.ts:4 -> autobyteus-server-ts/src/embeddings/embedding-index.ts (T)
+    new edge inside the group: memory-search/semantic -> memory-search/domain  T/V/D 1/0/0  autobyteus-server-ts/src/memory-search/semantic/semantic-memory-search.ts:5 -> autobyteus-server-ts/src/memory-search/domain/memory-search-models.ts (T)
+    new edge inside the group: memory-search/semantic -> memory-search/index  T/V/D 0/2/0  autobyteus-server-ts/src/memory-search/semantic/section-text-match.ts:2 -> autobyteus-server-ts/src/memory-search/index/memory-text-normalizer.ts (V)
+    new edge inside the group: memory-search/semantic -> memory-search/search  T/V/D 0/3/0  autobyteus-server-ts/src/memory-search/semantic/semantic-memory-search.ts:7 -> autobyteus-server-ts/src/memory-search/search/alternate.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 279 members; prior groups [278]; members that were in no cyclic group: memory-search/semantic
+    new edge inside the group: memory-search -> agent-definition/services  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/memory-search.ts:2 -> autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts (V)
+    new edge inside the group: memory-search -> memory-search/semantic  T/V/D 0/2/0  autobyteus-server-ts/src/memory-search/memory-search.ts:12 -> autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts (V)
+    new edge inside the group: memory-search/semantic -> agent-definition/domain  T/V/D 1/0/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:2 -> autobyteus-server-ts/src/agent-definition/domain/models.ts (T)
+    new edge inside the group: memory-search/semantic -> agent-definition/services  T/V/D 1/0/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:3 -> autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts (T)
+    new edge inside the group: memory-search/semantic -> agent-memory/services  T/V/D 2/0/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:4 -> autobyteus-server-ts/src/agent-memory/services/agent-semantic-memory.ts (T)
+    new edge inside the group: memory-search/semantic -> embeddings  T/V/D 1/0/0  autobyteus-server-ts/src/memory-search/semantic/semantic-memory-search.ts:4 -> autobyteus-server-ts/src/embeddings/embedding-index.ts (T)
+    new edge inside the group: memory-search/semantic -> memory-search/domain  T/V/D 1/0/0  autobyteus-server-ts/src/memory-search/semantic/semantic-memory-search.ts:5 -> autobyteus-server-ts/src/memory-search/domain/memory-search-models.ts (T)
+    new edge inside the group: memory-search/semantic -> memory-search/index  T/V/D 0/2/0  autobyteus-server-ts/src/memory-search/semantic/section-text-match.ts:2 -> autobyteus-server-ts/src/memory-search/index/memory-text-normalizer.ts (V)
+    new edge inside the group: memory-search/semantic -> memory-search/search  T/V/D 0/3/0  autobyteus-server-ts/src/memory-search/semantic/semantic-memory-search.ts:7 -> autobyteus-server-ts/src/memory-search/search/alternate.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10150
+exit 0
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 128164
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+What to look for: '[typecheck] PASS' (0 production errors, test errors at baseline 773), catalog OK, 'no new reciprocal folder pair', licensing and hygiene passed. The 3 module-cycle review items come from the source change (same as IMP-12); the new test file adds no source edge.

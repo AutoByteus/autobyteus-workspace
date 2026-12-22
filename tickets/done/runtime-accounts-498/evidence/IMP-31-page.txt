@@ -1,0 +1,47 @@
+IMP-31 | IR-011 / UC-003, UC-005, UC-007 | the Agent Runtimes page, 35d8507f31
+2026-12-21, macOS arm64, Node 22.23.1 / pnpm 10.28.2. Stand-in programs and synthetic accounts only; no real sign-in, vendor call or real email.
+== the page probe: a real node (dist/app.js) and Nuxt in headless Chrome, stand-in programs
+env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=<cache> DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web test:e2e:agent-runtimes-settings --skip-server-build --output-dir=<temp>
+Pass ARP-01 Open: runtime rows; one source failing, one slow, one runtime missing; table at 1440 px (AC-001, AC-002, AC-005, AC-006, AC-009, VIS-001)
+Pass ARP-02 Table/stacked follows the list width (~58 rem), never overflowing: 1280 table; 1024, 739, 390 stacked (SR-012, VIS-022)
+Pass ARP-03 Update stays visible but inert while a Codex agent runs, with the count; enabled after it ends (AC-004)
+Pass ARP-04 Update: Updating… with the command and the vendor step, then "Updated from 0.150.0 to 0.163.0." and Up to date, announced (AC-003, VIS-004/005)
+Pass ARP-05 Check again: Claude's source recovers; its update fails with the vendor's message and Try again (AC-002, AC-003, VIS-006)
+Pass ARP-06 Sign in, cancel, reload, finish in the PTY; add, switch, switch back and remove
+Pass ARP-07 zh-CN: menu, title, hints and statuses in Chinese at 1440 px (table) and 739 px (stacked)
+Not applicable ARP-08 A remote node window on a node without a desktop browser: same rows and statuses, no Update, no Sign in, no hint, the status-only note (AC-010, VIS-019; remote-node-runtime-sign-
+Pass ARP-09 A node that can't be read: the error with Retry (VIS-018)
+Pass ARP-11 Remote desktop: only the bound node signs in, no update actions; running agent and PTY cancel
+Pass ARP-12 zh-CN on a remote node with a desktop browser: note, sign-in and terminal in Chinese at 1440 px (table) and 739 px (stacked)
+Pass ARP-882 Own window: offer → signed-out refusal → retry → switch and check again (AC-001,011,012)
+Pass ARP-498 Stay on Settings across a restart during Add, then check again and confirm pending cleanup
+Pass ARP-card Same email, two workspaces: limit, Switch, Continue, second reset and removal
+Pass ARP-10 Only Settings and the private file carry emails; no terminal marker outside xterm (AC-011)
+Result: Pass (<temp>/probe/result.json)
+ARP-card now expects Continue in a new conversation of the other account, with the hand-over text.
+
+== the notes and the refusal: Nuxt dev in headless Chrome, the production row component with set answers of Switch and Remove (test-only page, removed)
+Answers: Codex 2 stopped; Claude 1 stopped; Grok 1 not stopped; Antigravity 1 stopped and 3 not stopped. Remove by keyboard, refused with ACCOUNT_AGENTS_NOT_STOPPED.
+1280 x 960 and 390 x 844; 'wide' and 'narrow' print the window's and the page's width: nothing overflows. Pictures: IMP-31-*.png
+-- en
+codex_app_server: "Agents use other@example.invalid from their next message.\n\nAgents working on test@example.invalid were stopped. Send a message to continue."
+claude_agent_sdk: "Agents use other@example.invalid from their next message.\n\nAgents working on test@example.invalid were stopped. Send a message to continue.\n\nMCP servers you added in Claude Code stay with test@example.invalid."
+grok_build: "Agents use other@example.invalid from their next message.\n\n1 agent could not be stopped and still uses test@example.invalid. Stop it, then continue."
+antigravity_cli: "Agents use other@example.invalid from their next message.\n\n3 agents could not be stopped and still use test@example.invalid. Stop them, then continue."
+wide [ 1280, 1280 ]
+narrow [ 390, 390 ]
+refused: "An agent still runs on it and could not be stopped. Stop it, then remove the account." dialog open: true
+refused [ 390, 390 ]
+browser errors: []
+cleanup: page removed true server exit null SIGTERM
+-- zh-CN
+codex_app_server: "智能体从下一条消息起使用 other@example.invalid。\n\n正在 test@example.invalid 上工作的智能体已停止。发送消息即可继续。"
+claude_agent_sdk: "智能体从下一条消息起使用 other@example.invalid。\n\n正在 test@example.invalid 上工作的智能体已停止。发送消息即可继续。\n\n你在 Claude Code 中添加的 MCP 服务器仍属于 test@example.invalid。"
+grok_build: "智能体从下一条消息起使用 other@example.invalid。\n\n1 个智能体未能停止，仍在使用 test@example.invalid。请先停止它们，再继续。"
+antigravity_cli: "智能体从下一条消息起使用 other@example.invalid。\n\n3 个智能体未能停止，仍在使用 test@example.invalid。请先停止它们，再继续。"
+wide [ 1280, 1280 ]
+narrow [ 390, 390 ]
+refused: "仍有智能体在此账号上运行且未能停止。请先停止它，再移除账号。" dialog open: true
+refused [ 390, 390 ]
+browser errors: []
+cleanup: page removed true server exit null SIGTERM

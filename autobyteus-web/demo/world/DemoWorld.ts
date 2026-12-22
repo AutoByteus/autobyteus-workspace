@@ -5,7 +5,7 @@
  * Runs are trees as on the node: a run (an agent run, a Team run, an Org run) holds its agents; an agent holds the runs it
  * delegated. Top-level runs are the run list's rows; delegated runs are rows of their root's run tree.
  */
-import { foldTeamAggregateStatus } from '@autobyteus/collaboration-stream-contracts';
+import { foldLiveTeamStatus, foldTeamAggregateStatus } from '@autobyteus/collaboration-stream-contracts';
 import { DemoRuntime, type DemoAgentFrame, type DemoMemberInput } from '../runtime';
 import { DemoContextFiles } from './contextFiles';
 import { DEMO_RUN_SPECS, DEMO_USAGE_LIMIT, SHOWCASE_RUN_KEY, type DemoMemberSpec, type DemoRunSpec, type DemoStatus } from './content/runs';
@@ -111,6 +111,7 @@ export type DemoWorldOptions = Readonly<{ failedTurns?: boolean }>;
 
 export class DemoWorld {
   readonly topLevelRuns: DemoRun[] = [];
+  private readonly liveTeams = new Set<DemoRun>();
   private readonly runsById = new Map<string, DemoRun>();
   private readonly agentsById = new Map<string, DemoAgent>();
   private readonly definitionsById = new Map<string, DemoDefinition>();
@@ -159,7 +160,8 @@ export class DemoWorld {
   /** A run's own status, by the one team status rule over its own agents (its delegated runs have their own). */
   statusOf(run: DemoRun): DemoStatus {
     if (run.kind === 'agent') return run.coordinator.status;
-    return foldTeamAggregateStatus(run.agents.map((agent) => agent.status), 'live') as DemoStatus;
+    const statuses = run.agents.map((agent) => agent.status);
+    return (this.liveTeams.has(run) ? foldLiveTeamStatus(statuses) : foldTeamAggregateStatus(statuses, 'live')) as DemoStatus;
   }
 
   setStatus(agent: DemoAgent, status: DemoStatus): void {
@@ -176,6 +178,11 @@ export class DemoWorld {
   }
 
   emit(change: DemoWorldChange): void {
+    // A member stop does not end the Team, even when it leaves every member offline.
+    if (change.type === 'run_lifecycle' && change.run.kind === 'team') {
+      if (change.live) this.liveTeams.add(change.run);
+      else this.liveTeams.delete(change.run);
+    }
     for (const listener of [...this.listeners]) {
       try { listener(change); } catch (error) { console.error('[demo] a world listener failed', error); }
     }
@@ -239,6 +246,7 @@ export class DemoWorld {
       defaultLaunch: spec.kind === 'agent' ? null : { ...DEMO_DEFAULT_LAUNCH, workspaceRootPath: DEMO_WORKSPACE_ROOT }, terminatedAt: null,
     } as unknown as DemoRun;
     this.runsById.set(run.runId, run);
+    if (spec.kind === 'team' && memberSpecs.some(member => member.status !== 'offline')) this.liveTeams.add(run);
     if (spec.kind === 'agent') {
       run.agents.push(this.buildAgent(run, spec.agent, null, spec.status, spec.minutes, spec.key, spec.failed === true));
     } else {

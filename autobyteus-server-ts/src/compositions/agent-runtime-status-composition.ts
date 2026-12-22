@@ -1,3 +1,4 @@
+import { getRuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
 import { getProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
 import type { CodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
@@ -5,6 +6,7 @@ import { AgentRuntimeSignInReader } from "../runtime-management/agent-runtimes/a
 import {
   AgentRuntimeStatusService, configureAgentRuntimeStatusService,
 } from "../runtime-management/agent-runtimes/agent-runtime-status-service.js";
+import type { AgentRuntimeStatusServiceDependencies } from "../runtime-management/agent-runtimes/runtime-status-row.js";
 import type { AgentRuntimeKind } from "../runtime-management/agent-runtimes/agent-runtime-types.js";
 import { UserInstalls } from "../runtime-management/agent-runtimes/user-installs.js";
 import type { AgentRuntimeNodeInstalls } from "../runtime-management/agent-runtime-installs/agent-runtime-node-installs.js";
@@ -42,6 +44,7 @@ const countProcessAgentRuns = (runtimeKind: AgentRuntimeKind): number => {
 export const composeAgentRuntimeStatus = (input: Readonly<{
   codexClientManager: CodexAppServerClientManager;
   nodeInstalls: AgentRuntimeNodeInstalls | null;
+  stopOutdatedRuns: AgentRuntimeStatusServiceDependencies["stopOutdatedRuns"];
 }>): AgentRuntimeStatusHandle => {
   const strategies = createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager });
   const signInReader = new AgentRuntimeSignInReader(strategies, getProcessProviderRelayAccess);
@@ -49,11 +52,12 @@ export const composeAgentRuntimeStatus = (input: Readonly<{
   const service = new AgentRuntimeStatusService({
     strategies,
     signInReader,
+    accounts: getRuntimeAccounts(), stopOutdatedRuns: input.stopOutdatedRuns,
     countRunningAgents: countProcessAgentRuns,
     installer,
   });
   installer.setCopiesChangedListener((runtimeKind) => {
-    void service.checkInBackground(runtimeKind).catch((error) => console.warn("AGENT_RUNTIME_RECHECK_FAILED", error));
+    void service.recheckChangedCopy(runtimeKind).catch((error) => console.warn("AGENT_RUNTIME_RECHECK_FAILED", error));
   });
   const binding = configureAgentRuntimeStatusService(service);
   const availableBinding = configureAvailableAgentRuntimesService(new AvailableAgentRuntimesService({

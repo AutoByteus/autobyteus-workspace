@@ -1,0 +1,8 @@
+C2 Mon Dec 21 10:30:03 UTC 2026 4e2f800853 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch -t DCM-730 --maxWorkers=1
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (13 tests | 12 skipped) 16776ms
+     ✓ DCM-730: the manager can change a running agent and a whole Team only with permission; reads leave both stopped  15015ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 12 skipped (13)
+   Duration  29.71s (transform 9.19s, setup 132ms, import 12.28s, tests 16.78s, environment 0ms)
+exit=0

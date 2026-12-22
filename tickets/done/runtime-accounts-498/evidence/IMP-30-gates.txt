@@ -1,0 +1,50 @@
+IMP-30 | IR-011 | gates and dependency directions, 35d8507f31
+2026-12-21, macOS arm64, Node 22.23.1 / pnpm 10.28.2. Stand-in programs and synthetic accounts only; no real sign-in, vendor call or real email.
+== DOTENV_CONFIG_PATH=/dev/null node scripts/typecheck.mjs, in autobyteus-server-ts and autobyteus-web (working tree committed as e3f06aca87; afterwards only one blank line, one test stand-in line and an .mjs probe changed)
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files) / PASS   (server)
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files) / PASS   (web)
+== pnpm check:module-cycles
+> autobyteus-workspace@ check:module-cycles ~/autobyteus_org/autobyteus-worktrees/runtime-accounts-498
+> node scripts/module-cycles/check.mjs
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 4f85e08da475de3d765b5894724c8c153cf6488f
+base:      4f85e08da475de3d765b5894724c8c153cf6488f
+candidate: 35d8507f317e5fdeaab7506eed892cf1269bd8f1 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4910 source files in 17 scopes (base), 4941 in 17 (candidate); the working tree and the index are not read
+counts (modules/edges/pairs per depth; base -> candidate):
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2435 -> 2461; depth 1 85/682/62; depth 2 311/1999/108 -> 313/2018/108; depth 3 405/2557/128 -> 408/2584/128
+  autobyteus-ts/src: files 478; depth 1 11/30/2; depth 2 64/301/41; depth 3 79/352/46
+  autobyteus-web: files 1689 -> 1694; depth 1 21/72/11; depth 2 170/989/70 -> 170/991/70; depth 3 215/1252/79 -> 215/1254/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (5)
+  files of autobyteus-server-ts/src: enlarged or merged, 430 members; prior groups [429]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 244 members; prior groups [244]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 278 members; prior groups [278]; members that were in no cyclic group: none
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-web: unchanged, 109 members; prior groups [109]; members that were in no cyclic group: none
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+    new edge inside the group: agent-execution/backends -> runtime-management/agent-runtimes
+    new edge inside the group: agent-execution/backends/antigravity -> runtime-management/agent-runtimes
+    new edge inside the group: agent-execution/backends/codex -> runtime-management/agent-runtimes
+    new edge inside the group: api/websocket -> runtime-management/agent-runtimes
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts
+    new edge inside the group: components/settings -> components/workspace
+    new edge inside the group: composables/settings -> services/runContinuation
+    new edge inside the group: llm-management/services -> runtime-management/agent-runtimes
+== pnpm check:test-catalog
+check:test-catalog: 3682 test files in 65 groups, 717 folder lines; OK
+== python3 scripts/check_licensing.py: Licensing is consistent.   python3 scripts/check_repository_artifact_hygiene.py: exit 0   git diff 15e135ac89 HEAD --check: exit 0
+== pnpm -C autobyteus-web codegen:check: autobyteus-web/generated/graphql.ts is current.   web-generated-graphql-current.test.ts: passed within IMP-27's tests/architecture
+== pnpm -C autobyteus-web guard:web-boundary, guard:localization-boundary, audit:localization-literals: passed
+== NUXT_TEST=true pnpm -C autobyteus-web exec vitest run --maxWorkers=2 scripts/__tests__/build-release/mobileBuildChecks.spec.ts components/settings/agent-runtimes components/conversation composables/settings localization
+ Test Files  44 passed (44)
+      Tests  327 passed (327)
+   Duration  41.40s (transform 5.50s, setup 61.30s, collect 4.89s, tests 2.48s, environment 5.44s, prepare 3.27s)

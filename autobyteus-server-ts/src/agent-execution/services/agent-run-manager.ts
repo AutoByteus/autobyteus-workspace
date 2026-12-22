@@ -30,6 +30,9 @@ import { buildAgentRunRestoreRuntimeContext } from "./agent-run-restore-context-
 
 const logger = console;
 
+/** How long an account change waits for a program to answer the interrupt of its turn. */
+const ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS = 10_000;
+
 const normalizeRequiredRunId = (runId: string): string => {
   const normalized = runId.trim();
   if (!normalized) throw new AgentCreationError("agentRunId is required for agent run creation.");
@@ -63,6 +66,8 @@ export class AgentRunManager {
     AgentRun,
     Promise<PreparedAgentRunTermination | null>
   >();
+
+  private readonly runFollowers = new Map<string, Set<(run: AgentRun) => void>>();
 
   static getInstance(): AgentRunManager {
     if (!AgentRunManager.instance) {
@@ -170,7 +175,29 @@ export class AgentRunManager {
 
   closeActivationAdmission(): void { this.activationAdmissionOpen = false; }
 
+  /**
+   * Follows one run by its id: `listener` gets its live `AgentRun` now, if any, and each later one when it is published,
+   * before anything is posted to it. Returns the unfollow.
+   */
+  followRun(runId: string, listener: (run: AgentRun) => void): () => void {
+    const id = normalizeRequiredRunId(runId);
+    const live = this.getActiveRun(id);
+    const followers = this.runFollowers.get(id) ?? new Set<(run: AgentRun) => void>();
+    const notify = (run: AgentRun): void => {
+      if (!followers.has(notify)) return; // another listener may have unsubscribed it
+      try { listener(run); } catch { logger.warn(`AgentRun follower of '${id}' failed.`); }
+    };
+    this.runFollowers.set(id, followers.add(notify));
+    if (live) notify(live);
+    return () => {
+      followers.delete(notify);
+      if (!followers.size && this.runFollowers.get(id) === followers) this.runFollowers.delete(id);
+    };
+  }
+
   private notifyPublished(profile: AgentRunExecutionProfile, run: AgentRun, activationKind: AgentRunActivationRequest["kind"]): void {
+    const followers = this.runFollowers.get(run.runId);
+    if (followers) for (const follow of [...followers]) follow(run);
     try {
       profile.lifecycleObserver.runPublished(run, activationKind);
     } catch (error) {
@@ -271,13 +298,14 @@ export class AgentRunManager {
     return this.activationRegistry.ownsPublishedOrRetired(expectedRun);
   }
 
-  async terminateAgentRun(runId: string): Promise<boolean> {
+  async terminateAgentRun(runId: string, onFenced?: () => void): Promise<boolean> {
     const normalizedRunId = normalizeRequiredRunId(runId);
     try {
       const activeRun = this.getActiveRun(normalizedRunId);
       if (!activeRun) return false;
       // Stop now: interrupt the active turn and cancel unstarted queued input before preparing.
       if (!(await activeRun.fenceInputAndInterruptForRootShutdown()).accepted) return false;
+      onFenced?.();
       const prepared = await this.prepareAgentRunTermination(activeRun);
       return (await prepared.commit().finish()).accepted;
     } catch (error) {
@@ -287,6 +315,21 @@ export class AgentRunManager {
       }
       throw new AgentTerminationError(String(error));
     }
+  }
+
+  /** Stops a run whose account changed: its turn is interrupted, then its runtime released, also when the interrupt went unanswered. */
+  async stopForAccountChange(run: AgentRun): Promise<boolean> {
+    await this.interruptForAccountChange(run);
+    return (await this.releaseExactRun(run)).accepted;
+  }
+
+  /** Closes the run's input and interrupts its turn; waits a bounded time for the answer of the program. */
+  async interruptForAccountChange(run: AgentRun): Promise<void> {
+    let timer: NodeJS.Timeout | undefined;
+    const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS); });
+    try {
+      await Promise.race([run.fenceInputAndInterruptForRootShutdown().then(() => undefined, () => undefined), limit]);
+    } finally { clearTimeout(timer); }
   }
 
   async stopAllAgentRuns(): Promise<void> {

@@ -1,4 +1,4 @@
-import { metadataSelection } from '~/stores/existingRunLaunchFollow'
+import { followRunLaunches, metadataSelection } from '~/stores/existingRunLaunchFollow'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
@@ -85,6 +85,7 @@ export const existingRunConfigEditActions = {
   async reloadCanonical(this: any, committed = false): Promise<boolean> {
     const target = this.loadTarget
     if (!target || this.saving || this.reconciling) return false
+    const held = !committed && this.draft?.kind === 'team' && this.dirty ? this.draft : null
     if (committed) this.discardChanges()
     const binding = useWindowNodeContextStore().bindingRevision
     const loading = target.kind === 'agent' ? this.loadAgentCanonical(target.runId)
@@ -92,6 +93,10 @@ export const existingRunConfigEditActions = {
     const request = this.canonicalLoadRequestId
     const loaded = await loading
     if (request !== this.canonicalLoadRequestId || binding !== useWindowNodeContextStore().bindingRevision) return false
+    if (loaded && held && this.draft?.kind === 'team' && held.teamRunId === this.draft.teamRunId) {
+      this.draft = followRunLaunches(held, this.draft, this.switchedUnderEdit) ?? { ...this.draft, planner: held.planner }
+      this.deriveSchemaStates()
+    }
     if (!loaded && committed) this.feedback = { kind: 'error', message: localizationRuntime.translate('runSettings.existing.savedRefreshFailed') }
     return loaded
   },

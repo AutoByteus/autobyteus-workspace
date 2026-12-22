@@ -60,7 +60,7 @@ for (;;) {
 // After a start the first search syncs the Meaning index's job (and loads the model): wait until a search answers
 // by meaning too, so every question is measured on both tiers.
 for (let i = 0; i < 120; i++) {
-  const warm = await memory.search("memory search warm-up", { limit: 1 });
+  const warm = await memory.searchEpisodicMemory("memory search warm-up", { limit: 1 });
   if (!warm.coverage) break;
   await new Promise((resolve) => setTimeout(resolve, 1000));
 }

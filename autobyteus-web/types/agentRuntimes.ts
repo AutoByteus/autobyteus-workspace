@@ -8,21 +8,22 @@ export type AgentRuntimeAccountState = 'CHECKING' | 'SIGNED_IN' | 'SIGNED_OUT' |
  * API_KEY_SETTING: the runtime uses a provider key from the AutoByteus vault, saved in Settings → Key Vault.
  */
 export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE' | 'API_KEY_SETTING'
-/** `INSTALL`: the node installs a missing runtime; `USE_PREVIOUS`: it returns to the kept previous version. */
-export type AgentRuntimeOperationKind = 'UPDATE' | 'SWITCH_CHANNEL' | 'INSTALL' | 'USE_PREVIOUS' | 'SIGN_IN'
-export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH'
+export type AgentRuntimeOperationKind = 'UPDATE' | 'SWITCH_CHANNEL' | 'INSTALL' | 'SIGN_IN'
+export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH' | 'FINISHED'
 
 /** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
 export type AgentRuntimeInstallMode = 'USER' | 'NODE'
 
-/** A version the node will not install until a newer one appears: it did not start, or the owner went back from it. */
+/** A version skipped by Update after a failed start. The user can retry it with Switch. */
 export interface AgentRuntimeSkippedVersion {
   version: string
-  reason: 'FAILED_CHECK' | 'WENT_BACK'
 }
 
-/** A running or finished update, switch, install, return or sign-in. `step`: the installer's latest line; `error`: its failure text. */
+/** A running or finished update, switch, install or sign-in. `step`: the installer's latest line; `error`: its failure text. */
 export interface AgentRuntimeOperation {
+  outcome?: 'added' | 'signedIn' | 'signedInAsOther' | 'listedTwice' | 'alreadyListed' | 'alreadyListedSignedOut' | 'notConfirmed' | null
+  outcomeAccountId?: string | null
+  accountId: string | null
   kind: AgentRuntimeOperationKind
   state: AgentRuntimeOperationState
   command: string | null
@@ -36,7 +37,16 @@ export interface AgentRuntimeOperation {
 export interface AgentRuntimeNewerChannel {
   channel: string
   version: string
-  switchCommand: string
+  switchCommand: string | null
+}
+
+export interface RuntimeAccount {
+  id: string
+  own: boolean
+  active: boolean
+  state: AgentRuntimeAccountState
+  email: string | null
+  organization: string | null
 }
 
 export interface AgentRuntime {
@@ -50,16 +60,17 @@ export interface AgentRuntime {
     channel: string | null
     newerChannel: AgentRuntimeNewerChannel | null
   }
-  /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
-  previousVersion: string | null
-  /** Node installs: the version not installed until a newer one appears; null on user installs. */
+  /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: AgentRuntimeSkippedVersion | null
-  account: { state: AgentRuntimeAccountState }
-  auth?: import('~/generated/graphql').AgentRuntimeAuth | null
+  accounts: RuntimeAccount[]
+  accountsMode: 'SEVERAL' | 'OWN_ONLY' | 'STATE_ONLY' | 'UNREADABLE'
+  key?: import('~/generated/graphql').AgentRuntimeKey | null
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string
   runningAgentCount: number
   operation: AgentRuntimeOperation | null
+  /** Account CHECKING means no reading yet, not necessarily a running check. */
+  checkInProgress: boolean
   /** ISO time this runtime's last check finished; null before the first one. */
   checkedAt: string | null
 }

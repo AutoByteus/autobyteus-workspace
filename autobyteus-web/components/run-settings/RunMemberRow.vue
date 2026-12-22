@@ -26,9 +26,13 @@
         </span>
         <span
           v-else
-          class="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[0.6875rem] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100"
-          aria-hidden="true"
-        >{{ initialsFor(node.name) }}</span>
+          class="relative inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[0.6875rem] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100"
+        >
+          <span aria-hidden="true">{{ initialsFor(node.name) }}</span>
+          <span v-if="badge" class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white" :class="badge.dotClass">
+            <span class="sr-only">{{ t(badge.labelKey, badge.labelParams) }}</span>
+          </span>
+        </span>
         <span class="min-w-0 flex-1">
           <span class="flex min-w-0 items-center gap-2">
             <span class="truncate text-sm font-medium text-gray-900">{{ node.name }}</span>
@@ -39,6 +43,14 @@
           </span>
           <span class="mt-0.5 flex min-w-0 items-center gap-1 text-xs" data-test="run-member-summary">
             <span v-if="node.modelRequired" class="truncate font-medium text-amber-700">{{ $t('chat.model.chooseModel') }}</span>
+            <span v-else-if="node.teamScope" class="min-w-0 break-words text-gray-600">
+              <span v-if="node.teamScope.stopping || node.delegated?.stopping">{{ t('runSettings.existing.stopping') }}</span>
+              <template v-else>
+                <span v-if="customized" class="font-medium">{{ t('runSettings.members.customizedLabel') }} · </span>
+                <span :class="{ 'font-medium text-blue-700': node.teamScope.preview }">{{ presentation.settingSummary(node.values) }}</span>
+                <span v-if="node.fields.includes('approval')"> · {{ presentation.approvalLabel(node.values) }}</span>
+              </template>
+            </span>
             <template v-else>
               <span v-if="customized" class="flex-shrink-0 font-medium text-blue-700">{{ $t('runSettings.members.customizedLabel') }}</span>
               <span v-else-if="childCustomizedCount" class="flex-shrink-0 font-medium text-blue-700">{{ $t('runSettings.members.customizedCount', { count: childCustomizedCount }) }}</span>
@@ -133,20 +145,20 @@
         :runtime-locked="runtimeLocked || Boolean((node.locked ?? locked).model)"
         :locked-models="lockedModelsFor?.(node.key) ?? null"
         :model-unavailable="modelUnavailableFor?.(node.key) ?? false"
-        :resettable="!readOnly"
+        :resettable="!readOnly || (!!node.teamScope && !node.locked?.model)"
         :test-suffix="node.key"
         @change="emit('change', node.key, $event)"
         @reset="emit('reset', node.key, $event)"
       />
       <!-- A running copy's model is locked until it is stopped. -->
       <p
-        v-if="node.delegated?.running"
+        v-if="node.teamScope ? node.teamScope.lock?.endsWith('_running') : node.delegated?.running"
         class="mt-1 flex items-center gap-1.5 text-xs text-gray-500"
         role="status"
         data-test="run-member-stop-hint"
       >
         <Icon icon="heroicons:lock-closed" class="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-        <span>{{ $t('runSettings.delegated.stopToChange') }}</span>
+        <span>{{ node.teamScope ? $t('runSettings.team.locked', { name: node.name }) : $t('runSettings.delegated.stopToChange') }}</span>
       </p>
       <template v-if="node.children.length">
         <p class="mb-1 mt-3 text-[0.6875rem] font-medium uppercase tracking-wide text-gray-400">{{ $t('runSettings.members.title') }}</p>
@@ -174,7 +186,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { settingsBadge } from '~/utils/runSettings/teamSettingsActivity'
+import { computed, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { initialsFor } from '~/utils/chat/chatComposerMenus'
@@ -204,7 +217,7 @@ const props = withDefaults(defineProps<{
   lockedModelsFor?: ((key: string) => readonly ChatModelOption[] | null) | null
   /** G-5 (REQ-016): whether a member's saved model is no longer offered by its runtime; the card shows the note. */
   modelUnavailableFor?: ((key: string) => boolean) | null
-  /** Saved runs show what a member sets itself but offer no reset. */
+  /** Saved runs offer per-setting resets only on editable Team members. */
   readOnly?: boolean
   /** autobyteus-774: below 640 px an opened member's rows drop the avatar indent (an application's Configure). */
   narrowFullWidth?: boolean
@@ -218,7 +231,11 @@ const emit = defineEmits<{
 }>()
 
 const presentation = useRunSettingsPresentation()
+watch(() => props.node.teamScope && props.node.values.runtimeKind,
+  runtime => presentation.ensureCatalog(runtime), { immediate: true })
 const { t } = useLocalization()
+const badge = computed(() => props.node.teamScope ? settingsBadge(props.node.teamScope.activity,
+  props.node.teamScope.stopping || props.node.delegated?.stopping) : null)
 const BADGE_KEY: Readonly<Record<NonNullable<RunMemberNode['badge']>, string>> = {
   delegated_run: 'runSettings.delegated.delegatedRun',
 }
@@ -228,7 +245,7 @@ const notesInDetail = computed(() => props.node.kind === 'team' && Boolean(props
 const noteCount = computed(() => countRunMemberNotes(props.node))
 const expanded = computed(() => props.expandedKeys.has(props.node.key))
 /** The copy itself (not one member of a Team) while it runs or is being stopped. */
-const stopVisible = computed(() => Boolean(props.node.delegated?.stop && (props.node.delegated.running || props.node.delegated.stopping)))
+const stopVisible = computed(() => Boolean(!props.node.teamScope && props.node.delegated?.stop && (props.node.delegated.running || props.node.delegated.stopping)))
 const STOP_LABEL_KEY = { idle: 'runSettings.delegated.stop', stopping: 'runSettings.delegated.stopping' } as const
 const stopLabel = computed(() => t(STOP_LABEL_KEY[props.node.delegated?.stopping ? 'stopping' : 'idle'], { name: props.node.name }))
 const customized = computed(() => isRunMemberCustomized(props.node))

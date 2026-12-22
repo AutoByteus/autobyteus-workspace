@@ -1,0 +1,70 @@
+strict
+scope:     integrated (strict)
+target:    origin/personal = 201d765e8827d0c2a210a3d132c53100561477a7
+base:      201d765e8827d0c2a210a3d132c53100561477a7
+candidate: 93b0c1a93e72e0847d92d09cece5e6e7d18b4909 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (5)
+review: a type-only direction of a retained pair now carries value or dynamic imports (7)
+result: no new reciprocal folder pair (exit 0)
+review: 12 finding(s) above need a recorded disposition; they do not change the exit status
+
+licensing
+Licensing is consistent.
+
+hygiene
+Repository artifact hygiene check passed.
+
+catalog
+check:test-catalog: 3673 test files in 65 groups, 717 folder lines; OK
+
+contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+codegen
+autobyteus-web/generated/graphql.ts is current.
+
+server
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+web
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+settings
+ Test Files  5 passed (5)
+      Tests  32 passed (32)
+
+tfc
+     ✓ TFC-01 a Team member, the Team running: one failure, Error on the status frames, Continue accepted once without replaying the failed request; a second is already_continued; a member that never failed has no card  4457ms
+     ✓ TFC-02 the Team stopped, the server restarted: the lists keep the member in Error; Continue on a member that has not started since restarts it and continues once (PRB-002, AC-012 b, AC-013)  4262ms
+     ✓ TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a)  6333ms
+     ✓ TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011)  4523ms
+ Test Files  1 passed (1)
+      Tests  4 passed | 25 skipped (29)
+
+dcm
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (false)  9608ms
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (true)  8709ms
+     ✓ DCM-730: the manager can change a running agent and a whole Team only with permission; reads leave both stopped  14509ms
+     ✓ DCM-731: teammate delivery waits for the live Settings write before activating the stopped worker  1256ms
+     ✓ DCM-732: a user message during a tool's whole-Team Save restores after the end record, on the new choice  1892ms
+     ✓ DCM-733: three-member status, all-or-none validation and a stopped reviewer's runtime switch with effort  23671ms
+     ✓ DCM-734: idle individual change interlocks a user message; the wrong sender and shape cannot update it  2709ms
+     ✓ DCM-735: only the opted-in Team member sees the delegated run tools over MCP  933ms
+     ✓ DCM-736: a teammate cannot wake a stopped member on a retired model; delivery recovers when offered  1250ms
+ Test Files  1 passed (1)
+      Tests  9 passed | 11 skipped (20)
+
+scopes
+     ✓ updates exact stopped Team scopes and preserves the current V2 package across restart  5246ms
+     ✓ SB-03: a Team member Antigravity -> native -> Antigravity with a restart between the save and the message of the third era  5291ms
+     ✓ LTI-1 v2 run late drops the current teams' rows (base); its follow-up restores the delegated team's row, and its Settings save works  5444ms
+ Test Files  3 passed (3)
+      Tests  3 passed | 6 skipped (9)
+
+ul
+     ✓ UL-04 a Team member is switched while the Team runs, and after a graceful restart it answers on AutoByteus  6441ms
+     ✓ UL-12 a Team member is switched by the node fallback (no history); the Team tree holds its new launch  1161ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 36 skipped (38)

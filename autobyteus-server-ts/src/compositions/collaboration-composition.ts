@@ -1,3 +1,4 @@
+import { DelegatedRunResolver } from "../agent-collaboration/execution/task/delegated-run-resolver.js";
 import { callBoundOf } from "../agent-execution/backends/agent-tools-call-bound.js";
 import fs from "node:fs/promises";
 import type { ApplicationRunVisibility } from "../run-history/services/application-run-visibility.js";
@@ -179,6 +180,7 @@ export type Collaboration = Readonly<{
   /** Each run's statuses by run ID, from the run itself, and its rows' change notice (`/ws/run-status`, SR-082, SR-083). */
   runStatus: RunStatusService;
   delegatedRunAgents: DelegatedRunAgentsReader;
+  delegatedRuns: DelegatedRunResolver;
   /** The run history's removal of an application's own runs, for its orchestration host (autobyteus-80 UC-002). */
   applicationRunRemoval: ApplicationRunRemoval;
   /** Releases what steps 4–8 created, in reverse order. */
@@ -305,6 +307,7 @@ export const composeCollaboration = async (input: Readonly<{
     });
     // autobyteus-587 RF-14 (SR-010 R2, SR-011): which node a run is on, and the refusals; read by the router and the delegation.
     const nodes = new PeerRunNodes({ activeRoots: input.activeRoots, tree: () => tree, channel: input.remoteChannel });
+    const delegatedRuns = new DelegatedRunResolver(tree, ownDelegations);
     const delegation = new TaskDelegation({
       callBoundMsOf: id => callBoundOf(runs.agentRunService.getAgentRun(id)?.runtimeKind),
       nodes,
@@ -327,7 +330,7 @@ export const composeCollaboration = async (input: Readonly<{
       conversationOf: createRunConversationAvailability({ memoryDir, inspector: getAgentConversationActivityInspector(),
         liveAgents, teamMembers: createStoredTeamRunExecutionTreeLocationService(memoryDir) }),
       delegatorCatalog: new DelegatorCatalog({ tree, admission: () => getCollaboratorAdmission(), portOf }),
-      ownDelegations,
+      delegatedRuns,
       discard: async (run) => {
         if ("agentRunId" in run) await runs.agentRunService.cancelPreparedAgentRun(run.agentRunId);
         else await runs.teamRunService.terminateTeamRun(run.teamRunId);
@@ -434,7 +437,7 @@ export const composeCollaboration = async (input: Readonly<{
     // A message's reference file, only through a message of the view the list is read from (autobyteus-615, QR-001).
     releases.push(setProcessMessageReferenceContentReader(new MessageReferenceContentReader({ views: runViewMessages })));
     return Object.freeze({
-      tasks, views, runTree, runStatus, delegatedRunAgents,
+      tasks, views, runTree, runStatus, delegatedRunAgents, delegatedRuns,
       applicationRunRemoval: { deleteApplicationRun: (runId: string) => agentRunHistory.deleteApplicationRun(runId),
         deleteApplicationTeamRun: (teamRunId: string) => runs.teamRunHistoryService.deleteApplicationTeamRun(teamRunId) },
       rowChanged: (run: RootExecutionIdentity) => feed.rowChanged(run),

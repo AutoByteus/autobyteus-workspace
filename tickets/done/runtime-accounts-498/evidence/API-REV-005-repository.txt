@@ -1,0 +1,174 @@
+API-REV-005, repository tests | code 8ea9e3270e (IR-012) + the tests committed as e6334366a8 | macOS arm64
+Look for: 05c 6 passed, the last one new; 'red' = the same case with IR-012 taken out: '→ rejected by the user'; 14r 87 passed; 05f LS-02 and LS-05, which fail in the same way on the base commit
+
+== API-05c, every runtime
+API-05c | Tue Dec 22 06:46:12 CET 2026 | Darwin arm64 v22.23.1 afd53e6b82 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true NO_COLOR=1  node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > 'codex': a conversation goes on through Switch, Switch back while it works, and Remove 2150ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > 'claude': a conversation goes on through Switch, Switch back while it works, and Remove 1674ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > 'grok': a conversation goes on through Switch, Switch back while it works, and Remove 11026ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > 'agy': a conversation goes on through Switch, Switch back while it works, and Remove 2219ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > agy: an agent that only a background command keeps busy counts as working, and the command ends with it 1203ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > claude: a command that a Switch stopped is handed over as interrupted, not as refused by the person 856ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+== API-05c, the new case with the fix taken out (source restored after)
+red | Tue Dec 22 06:46:51 CET 2026 | Darwin arm64 v22.23.1 afd53e6b82 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true NO_COLOR=1  node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts -t claude: a command
+ × tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > claude: a command that a Switch stopped is handed over as interrupted, not as refused by the person 1009ms
+   → expected '# Work Journal — run solo_1_03dbf9893…' to match /Command: sleep 600 → interrupted /
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '# Work Journal — run solo_1_03dbf9893…' to match /Command: sleep 600 → interrupted /
+[05:47:01] Command: sleep 600 → rejected by the user [↗](../raw_traces_000001.jsonl#rt_1797918421644_c176fe21-336d-488b-b53b-8a6cf119cd59)
+    176|     expect(journal).toMatch(/Command: sleep 600 → interrupted /);
+    177|     expect(journal).not.toMatch(/rejected|refused|doesn't want to/);
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+
+== The whole runtime-management folder (05b, 05c, 05d, 05e, 03h, 02r)
+API-14r | Tue Dec 22 06:55:17 CET 2026 | Darwin arm64 v22.23.1 afd53e6b82 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true NO_COLOR=1  node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > 'codex': a conversation goes on through Switch, Switch back while it works, and Remove 2122ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > 'claude': a conversation goes on through Switch, Switch back while it works, and Remove 1634ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > 'grok': a conversation goes on through Switch, Switch back while it works, and Remove 10996ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > 'agy': a conversation goes on through Switch, Switch back while it works, and Remove 2230ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > agy: an agent that only a background command keeps busy counts as working, and the command ends with it 1197ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts > claude: a command that a Switch stopped is handed over as interrupted, not as refused by the person 852ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…A
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-882 reads Grok 2.x limits without confusing rounded zero with exhaustion or using on-demand credit 16273ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-02 leaves out signed-out and missing runtimes and providers without a key; marks a sign-in it could not check (REQ-002, REQ-007) 578
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-03 slow steps end at their own deadlines: the answer arrives within 20 s, the hung processes are stopped and the next read works (AC
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-04 over Agent Tools MCP: a Codex run whose definition lists the tool gets the same report; one whose definition does not, does not;
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-06 discovered providers are asked on every read: LM Studio answering is listed, not answering is left out; a keyed custom endpoint n
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-05 no provider key or private account data in responses or logs; emails only in the private account file (REQ-008, QR-002) 13ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > stops an idle and a working agent; each continues from the work journal in a new conversation, and its chat stays whole 3211ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > a Team stays live while its members stop, and each member continues at its next message 2621ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > agents at a Switch > Claude: a working agent is stopped too, and its next message is handed over 955ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > the message that restores an agent arrives once, on the account in use at the end; the Switch doesn't wait for the start 2650ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a new agent's first message arrives once and without a hand-over, for nobody spoke with it yet 1501ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > two Switches during one message's start: it arrives once, on the account in use at the end 2740ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Team member: the same, new and restored, while another member works 3594ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Task's first packet is taken once 2231ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a single agent 2522ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a Team member 2596ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds another person 2948ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds the same person 3195ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Claude's own program is ended after the time limit: Switch answers, and the agent continues on the account in use 10899ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Codex: the agent is counted as not stopped, takes no message and blocks Remove; once the program answers, Stop ends it and the next message is handed over 42083ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > a Codex Team member that wasn't stopped is ended by the next Remove, once its program answers 22185ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false) 3127ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true) 3334ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive 2088ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting 2364ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting 2447ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting 2445ms
+  reason: 'CodexAppServerRpcError: Codex app server RPC error -32603: stand-in start failure'
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened 2445ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false) 1563ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true) 1697ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end 1593ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false) 2593ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true) 2499ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false) 15172ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true) 24505ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'agy' chosen in the application's setup: there, and back while it works (Team: false) 3252ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'agy' chosen in the application's setup: there, and back while it works (Team: true) 3404ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts > 'codex': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 2317ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts > 'claude': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 2401ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts > 'grok': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 27243ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts > 'agy': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 3436ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts > each runtime's agent goes on after a restart: handed over once when the account changed, there and back; the same conversation when not 21646ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-01 lists the five runtimes and checks each on its own: one source failing, one slow, one not installed (AC-001, AC-002, AC-005, AC-006, AC-009, QR-002) 194ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-02 Check again re-reads every row; the source that failed recovers (AC-002, SCN-A1) 162ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-03 Update runs the vendor's updater with progress, then 'Updated from X to Y.' that the automatic re-check keeps (AC-003, AR-006) 2305ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-04 Update that exits 0 without a newer version is a failure with the vendor's text, version unchanged (AC-003) 759ms
+{"level":30,"time":1797919322997,"pid":36237,"hostname":"MacBookPro","reqId":"req-26","err":{"type":"GraphQLError","message":"This runtime is already updating or signing in.","stack":"GraphQLError: This runtime is already updating or signing in.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-05 Update failure shows the vendor's message without terminal codes; Try again runs it again; busy is refused (AC-003) 3261ms
+{"level":30,"time":1797919326253,"pid":36237,"hostname":"MacBookPro","reqId":"req-3t","err":{"type":"GraphQLError","message":"This runtime is not installed.","stack":"GraphQLError: This runtime is not installed.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-server-ts/
+{"level":30,"time":1797919326259,"pid":36237,"hostname":"MacBookPro","reqId":"req-3v","err":{"type":"GraphQLError","message":"Unknown agent runtime 'autobyteus'.","stack":"GraphQLError: Unknown agent runtime 'autobyteus'.\n    at requireAgentRuntimeKind (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autob
+{"level":30,"time":1797919326262,"pid":36237,"hostname":"MacBookPro","reqId":"req-3w","err":{"type":"GraphQLError","message":"Unknown agent runtime 'no_such_runtime'.","stack":"GraphQLError: Unknown agent runtime 'no_such_runtime'.\n    at requireAgentRuntimeKind (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-06 refuses what the page never offers, with codes and safe messages 11ms
+{"level":30,"time":1797919326378,"pid":36237,"hostname":"MacBookPro","reqId":"req-3z","err":{"type":"GraphQLError","message":"This runtime is already updating or signing in.","stack":"GraphQLError: This runtime is already updating or signing in.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-07 Sign in starts the runtime's own login, keeps terminal output out of GraphQL, and ends Signed in (AC-007, AC-011) 453ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-08 Cancel stops the login process and returns the row to Sign in (AC-007 cancel, QR-003) 426ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-09 a runtime installed later appears on the next check; a login that never finishes times out, even ignoring SIGTERM (AC-005, AC-007 time-out, QR-003) 9767ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-10 Codex with no OpenAI sign-in required shows no account state (DEC-008); a signed-in Grok reads Signed in 164ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-11 only Settings and the private account file carry emails; no URL or code in responses, logs or files (AC-011, REQ-008) 179ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-13 the web's AgentRuntimes document reads the rows and the node's sign-in browser fact, which polls and sign-ins never change (remote-node-runtime-sign-in REQ-002
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-14 shows a prerelease as it is and orders it by SemVer precedence: update available, updated to the release, newer than the latest (autobyteus-393 AC-001, AC-002,
+{"level":30,"time":1797919341900,"pid":36237,"hostname":"MacBookPro","reqId":"req-ce","err":{"type":"GraphQLError","message":"This runtime is already updating or signing in.","stack":"GraphQLError: This runtime is already updating or signing in.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-
+{"level":30,"time":1797919341901,"pid":36237,"hostname":"MacBookPro","reqId":"req-cf","err":{"type":"GraphQLError","message":"This runtime is already updating or signing in.","stack":"GraphQLError: This runtime is already updating or signing in.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-
+{"level":30,"time":1797919342291,"pid":36237,"hostname":"MacBookPro","reqId":"req-co","err":{"type":"GraphQLError","message":"There is no newer channel for this runtime.","stack":"GraphQLError: There is no newer channel for this runtime.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-882 separates Grok's own check and Update from the optional unified version (autobyteus-882 AC-001…005) 2028ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-12 closing the server stops a running vendor process (QR-003, SCN-A4) 220ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'codex' PTY sign-in, Use, its own conversations and logout 1696ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'claude' PTY sign-in, Use, its own conversations and logout 1232ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'grok' PTY sign-in, Use, its own conversations and logout 1507ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'agy' PTY sign-in, Use, its own conversations and logout 1454ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > a limit card keeps the account it ran on through Switch and Continue; an expired sign-in never switches 2566ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > a refused window gets no login output; a cancelled or failed Add leaves no account 505ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > distinguishes a new organization from a duplicate and retires the old identity 1851ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > refuses a corrupt account list without changing the selection or signing out 442ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-01 Application launch readiness for Codex keeps its rule and reason text through the sign-in reader (SCN-A3) 1559ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-02 Application launch readiness for Claude: signed out (JSON + exit 1) keeps today's reason, signed in is runnable 2340ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004) 2495ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standal
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts > 'codex': the first sign-in is in use at once; after it ended, the line says who signed in 1516ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts > 'claude': the first sign-in is in use at once; after it ended, the line says who signed in 1324ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts > 'grok': the first sign-in is in use at once; after it ended, the line says who signed in 1484ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts > 'agy': the first sign-in is in use at once; after it ended, the line says who signed in 1496ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-01 starts the login on a runtime no check has read, reading only its installed version 184ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-02 a login that ends without signing in says so, and the next one starts and signs in 669ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-03 still refuses a runtime that is not installed, and starts no login 7ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts > Runtime capability GraphQL e2e > returns backend-owned runtime capability metadata for all six runtime kinds 26ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts > Runtime capability GraphQL e2e > enables grok_build with no reason when a supported Grok CLI answers the bounded probe (AC-001) 369ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts > Runtime capability GraphQL e2e > disables grok_build with a safe classified reason when the Grok command is missing (AC-001, QR-001) 11ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts > Runtime capability GraphQL e2e > disables grok_build as unsupported below the minimum Grok CLI version (AC-001) 47ms
+ Test Files  12 passed | 2 skipped (14)
+      Tests  87 passed | 18 skipped (105)
+
+== API-05f, lost session and changed runtime on a built server
+API-05f | Tue Dec 22 06:47:11 CET 2026 | Darwin arm64 v22.23.1 afd53e6b82 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true NO_COLOR=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts
+ ✓ tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-01: a standalone run continues in a fresh session behind the marker; after a restart the renewed session is restored 4282ms
+ ✓ tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-04: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004) 4290ms
+ × tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005) 120247ms
+   → Timed out: worker era 1: outcome
+ × tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-05: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004) 120282ms
+ ✓ tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-03: a different conversation without the not-found warning is still a conflict: the message fails and nothing changes (AC-003) 2542ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-01: a Team member native -> Antigravity: the save marks that member only, the first message archives exactly the native agent's records and starts the new file with one mar
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-02: a Team member Antigravity -> native with a failed start leaves the previous agent's file as it was, and the retry completes with one marker and one segment 1420ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-03: after a server restart the member keeps its agent runtime with no pending field, restores and answers, and the earlier segments are unchanged 6987ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-05: a Team member native -> Antigravity -> native -> Antigravity: the fourth hop back to Antigravity completes on a fresh capsule, with one segment and one marker per switc
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-04: Org members, a direct Agent and an Agent of a mounted Team, switched in one save: each switches by its own first message with its own segment and marker 3224ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: Timed out: worker era 1: outcome
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 8 passed (10)
+
+== API-05f, LS-02 and LS-05 in a temporary copy that reads the member's own stream (removed)
+own-stream | Tue Dec 22 06:54:12 CET 2026 | Darwin arm64 v22.23.1 afd53e6b82 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true NO_COLOR=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/agent-runs/tmp-498-own-stream.e2e.test.ts -t LS-0[25]
+ ✓ tests/e2e/runtime/agent-runs/tmp-498-own-stream.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005) 2913ms
+ ✓ tests/e2e/runtime/agent-runs/tmp-498-own-stream.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-05: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004) 2905ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 3 skipped (5)
+
+== API-05f on the BASE commit 4f85e08da4: a clean clone, installed and built (its header's 'working tests' does not apply)
+API-05f-base | Tue Dec 22 08:48:11 CET 2026 | Darwin arm64 v22.23.1 4f85e08da4 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true NO_COLOR=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/private/tmp/api498r.UOUHTs/base/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
+ ✓ tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-01: a standalone run continues in a fresh session behind the marker; after a restart the renewed session is restored 4348ms
+ ✓ tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-04: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004) 4332ms
+ × tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005) 120224ms
+   → Timed out: worker era 1: outcome
+ × tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-05: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004) 120230ms
+ ✓ tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-03: a different conversation without the not-found warning is still a conflict: the message fails and nothing changes (AC-003) 2557ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: Timed out: worker era 1: outcome
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+
+== gates
+OK pnpm check:test-catalog: check:test-catalog: 3687 test files in 65 groups, 717 folder lines; OK
+OK pnpm -C autobyteus-server-ts typecheck: [typecheck] PASS

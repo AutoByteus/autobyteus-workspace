@@ -1,4 +1,5 @@
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+import { isToolApprovalStopReason } from "../../../agent-execution/domain/tool-approval-stop-reason.js";
 import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
 import {
   asInteger,
@@ -24,9 +25,9 @@ import {
   writeFileLine,
 } from "../journal-actions.js";
 import { splitLines } from "../output-shortener.js";
-import { compactJson, normalizeRecordedResult } from "../result-envelopes.js";
+import { compactJson, interruptedFromError, normalizeRecordedResult } from "../result-envelopes.js";
 import { diffTexts, type TextDiff } from "../text-diff.js";
-import { NO_RESULT, type NormalizedToolResult } from "../tool-outcome.js";
+import { NO_RESULT, type NormalizedToolResult, type ToolOutcome } from "../tool-outcome.js";
 import type { BodyPart, BuiltInConverter, RecordedResult, RuntimeTranslation } from "./runtime-translation.js";
 
 /** Claude Agent SDK: contract §4 (Claude table) and §6 (Claude runtime texts). */
@@ -34,7 +35,11 @@ import type { BodyPart, BuiltInConverter, RecordedResult, RuntimeTranslation } f
 const PERSISTED_OUTPUT = /<persisted-output>\s*Output too large \(([^)]*)\)\.\s*Full output saved to: ([^\n]+)\n+Preview \([^)]*\):\n([\s\S]*?)\s*<\/persisted-output>/;
 const TOOL_USE_ERROR = /<tool_use_error>([\s\S]*?)<\/tool_use_error>/g;
 const FILE_STATE_NOTE = / ?\(file state is current in your context — no need to Read it back\)/g;
-const USER_REJECTION = "The user doesn't want to proceed with this tool use";
+/**
+ * What Claude Code answers for a call that a Stop ended, as a string or as recorded content blocks. It reads like a refusal, but a
+ * call the person refused is recorded with AutoByteus's own reason and Claude's answer to it is not (autobyteus-498 CR-018).
+ */
+const STOPPED_CALL = /^(?:\[\{"type":"text","text":")?The user doesn't want to (?:proceed with this tool use|take this action right now)\.[^\n]*STOP what you are doing and wait for the user/;
 const EXIT_CODE_PREFIX = /^Exit code (-?\d+)\n?([\s\S]*)$/;
 
 const normalizeClaudeText = (text: string): string => {
@@ -44,9 +49,12 @@ const normalizeClaudeText = (text: string): string => {
   return normalized.replace(FILE_STATE_NOTE, "");
 };
 
+const interruptedClaudeCall = (error: string): ToolOutcome | null =>
+  STOPPED_CALL.test(error) || isToolApprovalStopReason(error) ? { kind: "interrupted" } : interruptedFromError(error);
+
 const normalizeClaudeResult = (result: RecordedResult): NormalizedToolResult => normalizeRecordedResult(result, {
   normalizeText: normalizeClaudeText,
-  interpretError: (error) => error.includes(USER_REJECTION) ? { kind: "rejected" } : null,
+  interpretError: interruptedClaudeCall,
 });
 
 const normalized = (result: RecordedResult | null): NormalizedToolResult | null =>

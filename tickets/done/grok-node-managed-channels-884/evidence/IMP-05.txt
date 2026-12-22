@@ -1,0 +1,7 @@
+IMP-05 Mon Dec 21 04:07:25 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 6038b946d5
+node scripts/server-package/check-system-level.mjs
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-05
+
+System level 4: the system part is unchanged (c56265a29bef0a5cdfd5c1bb488e84f56d159b9b43471201d9d213f944ca121a)
+exit=0

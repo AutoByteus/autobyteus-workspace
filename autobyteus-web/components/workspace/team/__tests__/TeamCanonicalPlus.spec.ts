@@ -63,12 +63,12 @@ beforeEach(async () => {
   })
   io.mutate.mockImplementation(async ({ mutation, variables: { input } }) => {
     const name = mutation.definitions.find((d: any) => d.name)?.name.value
-    if (name === 'UpdateStoppedTeamRunSelections') {
+    if (name === 'UpdateTeamRunSelections') {
       for (const patch of input.selectionPatches) {
         const launch = patch.scopeAddress === '/' ? canonical.root_team.default_launch_configuration : canonical.root_team.members.find((m: any) => m.address === patch.scopeAddress).launch_configuration
         launch.llm_config = patch.llmConfig; launch.llm_model_identifier = patch.llmModelIdentifier
       }
-      return { data: { updateStoppedTeamRunSelections: { success: true, outcome: 'UPDATED', message: 'Saved', isActive: false, editability: { editable: true, reason: null }, fieldErrors: [], canonicalExecutionTree: JSON.parse(JSON.stringify(canonical)) } } }
+      return { data: { updateTeamRunSelections: { success: true, outcome: 'UPDATED', message: 'Saved', isActive: false, editability: { editable: true, reason: null }, fieldErrors: [], canonicalExecutionTree: JSON.parse(JSON.stringify(canonical)) } } }
     }
     // Simulated allocation at the transport only; frontend create/hydration/publication remain real.
     createdTree = JSON.parse(JSON.stringify(canonical))

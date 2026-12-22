@@ -1,3 +1,4 @@
+import { identityOf } from "../runtime-accounts/runtime-account-identity.js";
 import type { CodexAppServerClient } from "./client/codex-app-server-client.js";
 import type { SignInReading } from "../agent-runtimes/agent-runtime-sign-in-reader.js";
 
@@ -8,7 +9,10 @@ import type { SignInReading } from "../agent-runtimes/agent-runtime-sign-in-read
  */
 export const readCodexAccountSignIn = async (client: Pick<CodexAppServerClient, "request">): Promise<SignInReading> => {
   const response = await client.request<{ account?: unknown; requiresOpenaiAuth?: unknown }>("account/read", { refreshToken: false });
-  if (response.account != null) return { state: "signedIn" };
+  if (response.account != null) {
+    const { email, workspaceName } = response.account as Record<string, unknown>;
+    return { state: "signedIn", identity: identityOf("codex_app_server", { email, workspace: workspaceName }) };
+  }
   if (response.requiresOpenaiAuth !== true) return { state: "notRequired" };
   return { state: "signedOut", detail: "no logged-in account." };
 };

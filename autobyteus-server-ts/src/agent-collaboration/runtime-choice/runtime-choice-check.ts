@@ -37,14 +37,14 @@ export class RuntimeChoiceCheck {
     const kinds = new Set(requests.map(({ request }) => request.runtime));
     try {
       const readings = await this.dependencies.reader.read([...kinds]);
-      if (!readings) throw new RuntimeChoiceError(["The runtime report is not available on this server; delegate without runtime_model."]);
+      if (!readings) throw new RuntimeChoiceError(["The runtime report is not available on this server."], "; delegate without runtime_model.");
       return {
         report: { checkedAt: new Date().toISOString(), agentRuntimes: readings.flatMap(r => r?.report.agentRuntimes ?? []) },
         signedOutRuntimes: new Set(readings.flatMap(r => [...(r?.signedOutRuntimes ?? [])])),
       };
     } catch (error) {
       if (error instanceof RuntimeChoiceError) throw error;
-      throw new RuntimeChoiceError(["This node's runtimes could not be read (runtime report failed); try again or delegate without runtime_model."]);
+      throw new RuntimeChoiceError(["This node's runtimes could not be read (runtime report failed); try again."], " or delegate without runtime_model.");
     }
   }
 

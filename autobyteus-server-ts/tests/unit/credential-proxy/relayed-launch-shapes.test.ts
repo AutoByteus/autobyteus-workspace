@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../helpers/runtime-account-fixtures.js";
 /**
  * autobyteus-581 DS-001 / DS-005: each runtime's launch shape on a relayed node, by relay credential kind (P-3, P-4,
  * P-5, P-6, P-13), with none of the node's own credentials; relayed sign-in from C1 alone; and Claude's API-key mode
@@ -146,7 +147,7 @@ describe("runtime sign-in on a relayed node (DS-005)", () => {
 
   it("unrelayed: each runtime's own reading", async () => {
     const reader = new AgentRuntimeSignInReader(strategies, () => providerRelayAccessDouble());
-    expect(await reader.read("grok_build" as never, { cwd: "/" })).toEqual({ state: "signedIn" });
+    expect(await reader.read("grok_build" as never, { cwd: "/", account: defaultAccount })).toEqual({ state: "signedIn" });
     expect(strategies[3]!.readSignIn).toHaveBeenCalled();
   });
 
@@ -158,9 +159,9 @@ describe("runtime sign-in on a relayed node (DS-005)", () => {
         ? { state: "signedOut" as const, detail: "The relay node offers no xAI credential." } : { state: "signedIn" as const }),
     });
     const reader = new AgentRuntimeSignInReader(strategies, () => access);
-    expect(await reader.read("claude_agent_sdk" as never, { cwd: "/" })).toEqual({ state: "signedIn" });
-    expect(await reader.read("grok_build" as never, { cwd: "/" })).toEqual({ state: "signedOut", detail: "The relay node offers no xAI credential." });
-    expect(await reader.read("antigravity_cli" as never, { cwd: "/" })).toMatchObject({ state: "signedIn" });
+    expect(await reader.read("claude_agent_sdk" as never, { cwd: "/", account: defaultAccount })).toEqual({ state: "signedIn" });
+    expect(await reader.read("grok_build" as never, { cwd: "/", account: defaultAccount })).toEqual({ state: "signedOut", detail: "The relay node offers no xAI credential." });
+    expect(await reader.read("antigravity_cli" as never, { cwd: "/", account: defaultAccount })).toMatchObject({ state: "signedIn" });
     expect(strategies[3]!.readSignIn).not.toHaveBeenCalled();
   });
 });
@@ -171,7 +172,7 @@ describe("Claude in API-key mode reads its sign-in from the relay", () => {
     const readSignIn = vi.fn();
     const strategy = { runtimeKind: "claude_agent_sdk", readSignIn } as unknown as AgentRuntimeStrategy;
     const reader = new AgentRuntimeSignInReader([strategy], () => providerRelayAccessDouble({ statusOf: async () => status }));
-    expect(await reader.read(strategy.runtimeKind, { cwd: "/" })).toEqual(status);
+    expect(await reader.read(strategy.runtimeKind, { cwd: "/", account: defaultAccount })).toEqual(status);
     expect(readSignIn).not.toHaveBeenCalled();
   });
 });

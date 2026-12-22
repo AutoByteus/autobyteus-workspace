@@ -1,0 +1,173 @@
+##### part links
+# the 1.x script with the server's PATH: links outside its folder
+install 1.0.116 exit 0: Grok 1.0.116 installed. Run 'grok', 'agent', or 'gork' to get started.
+lrwxrwxrwx 1 root    root           22 Dec 21 03:19 agent -> /tmp/a/.grok/bin/agent
+lrwxrwxrwx 1 root    root           21 Dec 21 03:19 gork -> /tmp/a/.grok/bin/gork
+lrwxrwxrwx 1 root    root           21 Dec 21 03:19 grok -> /tmp/a/.grok/bin/grok
+# the same with its own bin first on PATH
+install 1.0.116 exit 0: Grok 1.0.116 installed. Run 'grok', 'agent', or 'gork' to get started.
+links outside: 0
+##### part mix2
+sign-in and settings before: b688390351df a22a34c55acd
+install 1.0.116 exit 0: Grok 1.0.116 installed. Run 'grok', 'agent', or 'gork' to get started.
+kept: 178M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000
+== 1.0.116 after
+   311 session/new ok
+  1120 >> session/prompt go
+  1122 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  1122 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  1147    MODEL asked, answers sleep 2; echo job2 | reminders in the request: 0
+  1165 _x.ai/task_backgrounded {"update":{"sessionUpdate":"task_backgrounded","tool_call_id":"call_ezccs7","task_id":"U2","command":"sleep 2; echo job2","cwd":"/tmp/ws-1eWmIj","output_file":"/tmp/home/.grok/sessions/%2Ftmp%2Fws-1eWmIj/U3/terminal/call_ezccs7.log","description":"sleep 2; echo job2","background_reason":"requested"},"_meta":{"eventId":"01a2969f-63f7-7653-ba4e-715addb
+  1166 tool completed [bg] sleep 2; echo job2 (4fb29737)
+  1170    MODEL asked, answers STARTED | reminders in the request: 0
+  1171 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"totalTokens":252,"requestTrimmedTokens":0,"eventId":"U3-12","agentTimestampMs":1797823358857,"promptId":"U1","streamStartMs":1797823358857,"turnStartMs":1797823358809,"updateType":"AgentMessageChunk","chunkId":1}}
+  1196 queue/changed {"entries":[]}
+  1196 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","rest":{"elapsed_ms":73}}
+  1197 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  1197 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  3186 queue/changed {"entries":[]}
+  3188 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  3189 _x.ai/task_completed {"update":{"sessionUpdate":"task_completed","task_snapshot":{"task_id":"U2","command":"sleep 2; echo job2","cwd":"/tmp/ws-1eWmIj","start_time":{"secs_since_epoch":1797823358,"nanos_since_epoch":851383930},"end_time":{"secs_since_epoch":1797823360,"nanos_since_epoch":858545709},"output":"job2\n","output_file":"/tmp/home/.grok/sessions/%2Ftmp%2Fws-1eWmIj/01a2969f-63f7-7653-ba4e-715addb
+  3236    MODEL asked, answers SEEN | reminders in the request: 1
+  3242 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN"}} {"paramsMeta":{"totalTokens":186,"requestTrimmedTokens":0,"eventId":"U3-22","agentTimestampMs":1797823360928,"promptId":"task-completed-U2","streamStartMs":1797823360927,"turnStartMs":1797823360873,"updateType":"AgentMessageChunk","chunkId":1}}
+  3286 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","rest":{"elapsed_ms":96}}
+  9826 self-started turns announced: 1
+sign-in and settings: b688390351df 7a4cdc0be760
+install 2.0.25 exit 0: Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
+kept: 292M; links outside: 0; in /tmp: grok-file-lock-0 home node-compile-cache out sessions staging store v8-compile-cache-1000 ws-1eWmIj
+== 2.0.25 after
+  3691 session/new ok
+  4600 >> session/prompt go
+  4744 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  4912    MODEL asked, answers sleep 2; echo job2 | reminders in the request: 0
+  5036    MODEL asked, answers STARTED | reminders in the request: 0
+  5069 _x.ai/task_backgrounded {"update":{"sessionUpdate":"task_backgrounded","tool_call_id":"call_fwvtyv","task_id":"call_fwvtyv","command":"sleep 2; echo job2","cwd":"/tmp/ws-Y8alQm","output_file":"/tmp/home/.grok/agent-host/projects/tmp-ws-Y8alQm/terminals/226238.txt","description":"sleep 2; echo job2","background_reason":"requested"}}
+  5069 tool completed [bg] sleep 2; echo job2 (226238)
+  5070 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1","turnStartMs":1797823402260}}
+  5126 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","rest":{"elapsed_ms":521}}
+  5127 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  5128 queue/changed {"entries":[]}
+  5130 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  7028 _x.ai/task_completed {"update":{"sessionUpdate":"task_completed","task_snapshot":{"task_id":"call_fwvtyv","command":"sleep 2; echo job2","cwd":"/tmp/ws-Y8alQm","start_time":{"secs_since_epoch":1797823402,"nanos_since_epoch":573851214},"end_time":{"secs_since_epoch":1797823404,"nanos_since_epoch":564142840},"output":"job2\n","output_file":"/tmp/home/.grok/agent-host/projects/tmp-ws-Y8alQm/terminals/226238.txt","truncated":false,"output_to
+  7074 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  7094 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system-reminder>\nBackground task \"226238\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse Await(\"226238\") to see the full output.\n</system-reminder>"},"_meta":{"messageId":"U3","hideFromScrollback":true}} {"paramsMeta":{"promptId":"task-completed-call_fwvtyv#U2"}}
+  7106    MODEL asked, answers SEEN | reminders in the request: 1
+  7132 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN"}} {"paramsMeta":{"promptId":"task-completed-call_fwvtyv#U2","turnStartMs":1797823404609}}
+  7169 turn_completed {"prompt_id":"task-completed-call_fwvtyv#U2","stop_reason":"end_turn","rest":{"elapsed_ms":96}}
+  7170 queue/changed {"entries":[]}
+ 13720 self-started turns announced: 1
+sign-in and settings: b688390351df 7a4cdc0be760
+14M	/tmp/home/.grok/bundled
+375M	/tmp/home/.grok/runtime
+.cursor
+.grok
+/tmp/store/grok/1.0.116:
+total 181776
+-rwxr-xr-x 1 root root 186134128 Dec 21 03:22 grok
+
+/tmp/store/grok/2.0.25:
+total 298780
+-rwxr-xr-x 1 root root 305945920 Dec 21 03:23 grok
+##### part two
+sign-in and settings before: b688390351df a22a34c55acd
+install 2.0.25 exit 0: Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
+kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000
+== 2.0.25 own-fails
+  4879 session/new ok
+  5786 >> session/prompt go
+  5847 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  6021    MODEL asked, answers sleep 2; echo job2 | reminders in the request: 0
+  6295    MODEL asked, answers STARTED | reminders in the request: 0
+  6299 _x.ai/task_backgrounded {"update":{"sessionUpdate":"task_backgrounded","tool_call_id":"call_1zakbs","task_id":"call_1zakbs","command":"sleep 2; echo job2","cwd":"/tmp/ws-LbJuBD","output_file":"/tmp/home/.grok/agent-host/projects/tmp-ws-LbJuBD/terminals/494167.txt","description":"sleep 2; echo job2","background_reason":"requested"}}
+  6299 tool completed [bg] sleep 2; echo job2 (494167)
+  6317 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1","turnStartMs":1797823191625}}
+  6400 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","rest":{"elapsed_ms":611}}
+  6400 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  6401 queue/changed {"entries":[]}
+  6401 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  8282 _x.ai/task_completed {"update":{"sessionUpdate":"task_completed","task_snapshot":{"task_id":"call_1zakbs","command":"sleep 2; echo job2","cwd":"/tmp/ws-LbJuBD","start_time":{"secs_since_epoch":1797823192,"nanos_since_epoch":92988672},"end_time":{"secs_since_epoch":1797823194,"nanos_since_epoch":79618173},"output":"job2\n","output_file":"/tmp/home/.grok/agent-host/projects/tmp-ws-LbJuBD/terminals/494167.txt","truncated":false,"output_tota
+  8307 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  8320 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system-reminder>\nBackground task \"494167\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse Await(\"494167\") to see the full output.\n</system-reminder>"},"_meta":{"messageId":"U3","hideFromScrollback":true}} {"paramsMeta":{"promptId":"task-completed-call_1zakbs#U2"}}
+  8334    MODEL asked, answers FAIL | reminders in the request: 1
+  8351 turn_completed {"prompt_id":"task-completed-call_1zakbs#U2","stop_reason":"error","rest":{"agent_result":"API error (status 400 Bad Request): invalid_request_error: stand-in refuses","error":{"code":-32603,"message":"Internal error","data":{"message":"API error (status 400 Bad Request): invalid_request_error: stand-in refuses","http_status":400}},"elapsed_ms":53}}
+  8352 queue/changed {"entries":[]}
+ 14889 self-started turns announced: 1
+sign-in and settings: b688390351df a22a34c55acd
+== 2.0.25 compact-typed
+##### part three
+sign-in and settings before: b688390351df a22a34c55acd
+install 2.0.25 exit 0: Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
+kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000
+== 2.0.25 compact-auto
+  3176 session/new ok
+  4087 >> session/prompt go
+  4523 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  4618    MODEL asked, answers ONE | reminders in the request: 0
+  4875 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ONE"}} {"paramsMeta":{"promptId":"U1","turnStartMs":1797823195373}}
+  4931 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","rest":{"elapsed_ms":539}}
+  4931 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  4931 queue/changed {"entries":[]}
+  4932 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4933 >> session/prompt next
+  4960 queue/changed {"entries":[],"runningPromptId":"U2","runningKind":"prompt"}
+  4987 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":252034,"context_window":256000,"percentage":98,"reason":"Context window 98% full"}
+  5000 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":252034,"tokens_after":252020,"summary_preview":null}
+  5012    MODEL asked, answers TWO | reminders in the request: 0
+  5024 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"TWO"}} {"paramsMeta":{"promptId":"U2","turnStartMs":1797823195824}}
+  5040 turn_completed {"prompt_id":"U2","stop_reason":"end_turn","rest":{"elapsed_ms":105}}
+  5040 _x.ai/session/prompt_complete {"promptId":"U2","stopReason":"end_turn","agentResult":null}
+  5040 queue/changed {"entries":[]}
+  5040 prompt response {"stopReason":"end_turn","promptId":"U2"}
+ 11598 self-started turns announced: 0
+sign-in and settings: b688390351df a22a34c55acd
+== 2.0.25 compact-typed-args
+##### part typed
+sign-in and settings before: b688390351df a22a34c55acd
+install 2.0.25 exit 0: Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
+kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000
+== 2.0.25 compact-typed
+  5170 session/new ok
+  6082 >> session/prompt go
+  6185 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  6378    MODEL asked, answers ONE | reminders in the request: 0
+  6410 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ONE"}} {"paramsMeta":{"promptId":"U1","turnStartMs":1797823390053}}
+  6445 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","rest":{"elapsed_ms":354}}
+  6445 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  6446 queue/changed {"entries":[]}
+  6447 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  6447 >> session/prompt /compact
+  6484 queue/changed {"entries":[],"runningPromptId":"U2","runningKind":"command"}
+  6496 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":120,"context_window":256000,"percentage":0,"reason":"Compacting to fit the context window","no_estimate":true}
+  6514 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":120,"tokens_after":120,"summary_preview":null}
+  6529 turn_completed {"prompt_id":"U2","stop_reason":"end_turn","rest":{"elapsed_ms":75}}
+  6529 _x.ai/session/prompt_complete {"promptId":"U2","stopReason":"end_turn","agentResult":null}
+  6530 queue/changed {"entries":[]}
+  6530 prompt response {"stopReason":"end_turn","promptId":"U2"}
+ 13103 self-started turns announced: 0
+sign-in and settings: b688390351df a22a34c55acd
+== 2.0.25 compact-typed-args
+  1843 session/new ok
+  2753 >> session/prompt go
+  3041 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  3217    MODEL asked, answers ONE | reminders in the request: 0
+  3240 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ONE"}} {"paramsMeta":{"promptId":"U1","turnStartMs":1797823400279}}
+  3276 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","rest":{"elapsed_ms":521}}
+  3276 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  3276 queue/changed {"entries":[]}
+  3276 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  3277 >> session/prompt /compact keep the file names
+  3306 queue/changed {"entries":[],"runningPromptId":"U2","runningKind":"command"}
+  3319 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":120,"context_window":256000,"percentage":0,"reason":"Compacting to fit the context window","no_estimate":true}
+  3334 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":120,"tokens_after":120,"summary_preview":null}
+  3348 turn_completed {"prompt_id":"U2","stop_reason":"end_turn","rest":{"elapsed_ms":68}}
+  3349 _x.ai/session/prompt_complete {"promptId":"U2","stopReason":"end_turn","agentResult":null}
+  3350 queue/changed {"entries":[]}
+  3350 prompt response {"stopReason":"end_turn","promptId":"U2"}
+  9916 self-started turns announced: 0
+sign-in and settings: b688390351df a22a34c55acd
+14M	/tmp/home/.grok/bundled
+375M	/tmp/home/.grok/runtime
+.cursor
+.grok
+total 298780
+-rwxr-xr-x 1 root root 305945920 Dec 21 03:23 grok

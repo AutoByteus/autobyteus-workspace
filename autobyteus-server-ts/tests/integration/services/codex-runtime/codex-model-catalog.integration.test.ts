@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../helpers/runtime-account-fixtures.js";
 import "reflect-metadata";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -99,7 +100,7 @@ const toRawModelCapabilities = (rowValue: unknown): RawModelCapabilities | null 
 
 const collectRawModelCapabilities = async (): Promise<RawModelCapabilities[]> => {
   const clientManager = getCodexAppServerClientManager();
-  const lease = clientManager.beginAcquire(process.cwd());
+  const lease = clientManager.beginAcquire(process.cwd(), defaultAccount);
   const client = await lease.acquire();
   const results: RawModelCapabilities[] = [];
   try {

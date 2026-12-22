@@ -1,0 +1,8 @@
+IMP-26-focused-types Mon Dec 21 08:54:54 UTC 2026 f798f77f23 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web exec vue-tsc --noEmit --pretty false -p .imp-729-tsconfig.json
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+components/run-settings/useRunSettingsPresentation.ts(56,17): error TS2339: Property 'active' does not exist on type 'ChatThinkingMenu'.
+  Property 'active' does not exist on type '{ mode: "hidden"; }'.
+components/run-settings/useRunSettingsPresentation.ts(56,76): error TS2339: Property 'summary' does not exist on type 'ChatThinkingMenu'.
+  Property 'summary' does not exist on type '{ mode: "hidden"; }'.
+exit=2

@@ -1,0 +1,20 @@
+# API-12 data written by the base build, used by this ticket's build (persisted data: Directly Usable - No Migration)
+# Command: env -i PATH TMPDIR HOME node upgrade.mjs <base-clone>/autobyteus-server-ts <clone>/autobyteus-server-ts /private/tmp/api512/upgrade <evidence>   (probe source: API-12-probe.mjs.txt)
+# Commits: base 4f85e08da4 (own clone, frozen install, server build); branch 47ea87ef76 (dist built from e561c6450a; only tests and ticket docs differ). Node v22.23.1, real embedding model, scripted AGY, test-owned data root.
+# Date: 2026-12-22. What to look for: API-12.1..6 PASS lines.
+2026-12-22T07:57:34.602Z base build server pid 52143 on http://127.0.0.1:54939
+2026-12-22T07:57:42.479Z PASS API-12.1 base build: past work found by meaning: {"coverage":null,"results":[{"runId":"sm512_upgrade_f32005_8f739ab583bf4247934dfa8ec310d24f","matches":[{"matchedBy":"MEANING","lineStart":5,"lineEnd":5}]}]}
+2026-12-22T07:57:42.592Z server pid 52143 stopped
+2026-12-22T07:57:42.613Z journal-card vectors written by the base build:
+agents/sm512_upgrade_f32005_8f739ab583bf4247934dfa8ec310d24f/work_journal/work_journal_active.md|granite-embedding-small-english-r2|dd738a05250ac4b0f78693251d1ffad1678d3ee92d85ba9db3a8170a2e3699ca|1536
+2026-12-22T07:57:46.171Z new build server pid 52286 on http://127.0.0.1:54967
+2026-12-22T07:57:46.174Z PASS API-12.2 the index is READY at once (no rebuild): READY
+2026-12-22T07:57:49.349Z PASS API-12.3 new build: past work from the base build found by meaning: {"results":[{"agent":"sm512-upgrade-f32005","runId":"sm512_upgrade_f32005_8f739ab583bf4247934dfa8ec310d24f","workspace":"/private/tmp/api512/upgrade/workspace","firstDay":"2026-12-22","latestDay":"2026-12-22","source":"sm512-upgrade-f32005 · run sm512_upgrade_f32005_8f739ab583bf4247934dfa8ec310d24f · 2026-12-22 · work_journal_active.md:5-5","matches":[{"journalFile":"/private/tmp/api512/upgrade/data/memory/agents/sm512_upgrade_f32005_8f739ab583bf4247934dfa8ec310d24f/work_journal/work_journal_active.md","lines":"5-5","day":"2026-12-22","snippet":"[07:57:41] User: For the record: the harbour crane inspection was postponed to the spring because the hoist cable is frayed.","matchedBy":"meaning"}
+2026-12-22T07:57:49.853Z PASS API-12.4 the new collection works in the existing store: {"results":[{"scope":"own","file":"/private/tmp/api512/upgrade/data/memory/semantic/sm512-upgrade-f32005/rules.md","lines":"3-5","heading":"Reading changes","snippet":"Always read the whole diff before commenting on any single line."}]}
+2026-12-22T07:57:50.019Z server pid 52286 stopped
+2026-12-22T07:57:50.039Z PASS API-12.5 the base build's journal vectors are untouched: 1 base rows, all present unchanged; now 1
+2026-12-22T07:57:50.039Z PASS API-12.6 the store schema is the same: CREATE TABLE embedding_vectors (collection TEXT NOT NULL, item_id TEXT NOT NULL, model_id TEXT NOT NULL,   fingerprint TEXT NOT NULL, vector BLOB NOT NULL, PRIMARY KEY (collection, item_id));
+2026-12-22T07:57:50.039Z collections after:
+memory-journal-cards|1
+semantic-memory/sm512-upgrade-f32005|1
+2026-12-22T07:57:50.039Z RESULT all checks passed

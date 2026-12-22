@@ -1,0 +1,12 @@
+API-03-05-pty | commands, platform and date below; test edits at 624778c60f
+Full run (local): /tmp/api498.d0P8fX/r35
+API-03+05 | Mon Dec 21 18:05:48 CET 2026 | Darwin arm64 v22.23.1 77da47bb13 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'codex' PTY sign-in, Use, shared history and logout 1677ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'claude' PTY sign-in, Use, shared history and logout 1218ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'grok' PTY sign-in, Use, shared history and logout 1223ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'agy' PTY sign-in, Use, shared history and logout 1438ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > a busy turn keeps its limit identity; Continue moves the thread, expiry never moves it 2245ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  18.52s (transform 6.54s, setup 141ms, import 8.52s, tests 9.48s, environment 0ms)

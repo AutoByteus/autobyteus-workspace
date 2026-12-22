@@ -4,6 +4,7 @@ const spawnSync = vi.hoisted(() => vi.fn());
 vi.mock("node:child_process", () => ({ spawnSync }));
 
 import {
+  everyGroupMemberEnded,
   parseProcessTable,
   processGroupsInactive,
   processTableTimedOut,
@@ -142,4 +143,13 @@ describe("process-group signalling", () => {
     expect(processGroupsInactive([300, 500])).toBe(false);
     expect(() => processGroupsInactive([400])).toThrow("denied");
   });
+});
+
+it("accepts only a confirmed zombie-only process group after a kill", () => {
+  for (const [stdout, expected] of [["43 S\n42 Z\n42 Z+", true], ["42 Z\n42 S", false], ["43 Z", false]] as const) {
+    spawnSync.mockReturnValueOnce({ status: 0, stdout });
+    expect(everyGroupMemberEnded(42)).toBe(expected);
+  }
+  spawnSync.mockReturnValueOnce({ status: 1 });
+  expect(everyGroupMemberEnded(42)).toBe(false);
 });

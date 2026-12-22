@@ -1,14 +1,16 @@
+import { forgetNodeRuntimeReading } from '~/services/runContinuation/nodeRuntimeReading'
 import { onScopeDispose, ref, shallowRef, watch } from 'vue'
 import type { DocumentNode } from 'graphql'
 import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { AgentRuntimes } from '~/graphql/queries/agentRuntimesQueries'
 import {
-  CancelAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, SwitchAgentRuntimeChannel, UpdateAgentRuntime, UseAgentRuntimePreviousVersion,
+  EndAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, SwitchAgentRuntimeChannel, UpdateAgentRuntime,
+  AddAgentRuntimeAccount, UseAgentRuntimeAccount, RemoveAgentRuntimeAccount,
 } from '~/graphql/mutations/agentRuntimesMutations'
 import type { AgentRuntime, AgentRuntimeInstallMode } from '~/types/agentRuntimes'
 
-/** While a check, an update, an install, a return or a sign-in runs, the rows are read this often. */
+/** While a check, an update, a switch, an install or a sign-in runs, the rows are read this often. */
 export const BUSY_POLL_MS = 2000
 /** Otherwise this often, which also refreshes running-agent counts so a blocked Update enables itself. */
 export const IDLE_POLL_MS = 10000
@@ -22,14 +24,11 @@ export type AgentRuntimeAnnouncement =
   | { kind: 'switchFailed'; runtimeKind: string }
   | { kind: 'installed'; runtimeKind: string; version: string }
   | { kind: 'installFailed'; runtimeKind: string }
-  | { kind: 'wentBack'; runtimeKind: string; version: string }
-  | { kind: 'goBackFailed'; runtimeKind: string }
   | { kind: 'signedIn'; runtimeKind: string }
 
 type GraphqlErrorLike = { message?: string }
 
-export const isRowChecking = (runtime: AgentRuntime) =>
-  runtime.updates.state === 'CHECKING' || runtime.account.state === 'CHECKING'
+export const isRowChecking = (runtime: AgentRuntime) => runtime.checkInProgress
 
 const isBusy = (runtimes: AgentRuntime[]) =>
   runtimes.some((runtime) => isRowChecking(runtime) || runtime.operation?.state === 'RUNNING')
@@ -55,15 +54,14 @@ const announcementsBetween = (before: AgentRuntime[], after: AgentRuntime[]): Ag
     if (operation && operation.kind !== 'SIGN_IN' && was.operation.kind === operation.kind) {
       const version = operation.toVersion ?? ''
       if (operation.state === 'SUCCEEDED') {
-        done.push(operation.kind === 'INSTALL' ? { kind: 'installed', runtimeKind: runtime.runtimeKind, version }
-          : operation.kind === 'USE_PREVIOUS' ? { kind: 'wentBack', runtimeKind: runtime.runtimeKind, version }
-            : { kind: 'updated', runtimeKind: runtime.runtimeKind, version })
+        const kind = operation.kind === 'INSTALL' ? 'installed' : 'updated'
+        done.push({ kind, runtimeKind: runtime.runtimeKind, version })
       } else if (operation.state === 'FAILED') {
-        const kind = operation.kind === 'INSTALL' ? 'installFailed' : operation.kind === 'USE_PREVIOUS' ? 'goBackFailed' : 'updateFailed'
+        const kind = operation.kind === 'INSTALL' ? 'installFailed' : 'updateFailed'
         done.push({ kind, runtimeKind: runtime.runtimeKind })
       }
     }
-    if (was.operation.kind === 'SIGN_IN' && !runtime.operation && runtime.account.state === 'SIGNED_IN') {
+    if (was.operation.kind === 'SIGN_IN' && operation?.state === 'FINISHED' && runtime.accounts.some(a => a.id === was.operation?.accountId && a.state === 'SIGNED_IN')) {
       done.push({ kind: 'signedIn', runtimeKind: runtime.runtimeKind })
     }
   }
@@ -113,13 +111,17 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     try {
       if (!await node.waitForBoundBackendReady()) throw new Error(node.lastReadyError || 'Bound backend is not ready')
       const { data, errors } = await getApolloClient().query({
-        query: AgentRuntimes, fetchPolicy: 'network-only', context: { queryDeduplication: false },
+        query: AgentRuntimes, fetchPolicy: 'no-cache', context: { queryDeduplication: false },
       })
       if (errors?.length) throw new Error(errors.map((entry: GraphqlErrorLike) => entry.message).join(', '))
       if (!current()) return
       const next = data.agentRuntimes as AgentRuntime[]
       const done = runtimes.value ? announcementsBetween(runtimes.value, next) : []
       if (done.length) announcements.value = done
+      if (next.some(row => row.operation?.kind === 'SIGN_IN' && row.operation.state !== 'RUNNING' &&
+        runtimes.value?.find(old => old.runtimeKind === row.runtimeKind)?.operation?.state !== row.operation.state)) {
+        forgetNodeRuntimeReading()
+      }
       runtimes.value = next
       signInBrowserAvailable.value = data.agentRuntimeSignInBrowserAvailable as boolean
       installMode.value = (data.agentRuntimeInstallMode as AgentRuntimeInstallMode | undefined) ?? null
@@ -168,6 +170,28 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     return ok
   }
 
+  const accountResult = async (mutation: DocumentNode, variables: Record<string, string>) => {
+    const revision = node.bindingRevision
+    try {
+      const { data, errors } = await getApolloClient().mutate({ mutation, variables })
+      const result = Object.values(data ?? {})[0] as { code: string | null; workingAgentsStopped?: number | null; agentsNotStopped?: number | null } | undefined
+      if (errors?.length || !result || revision !== node.bindingRevision) return { code: 'ACCOUNT_ACTION_FAILED' }
+      if (!result.code && [UseAgentRuntimeAccount, RemoveAgentRuntimeAccount, EndAgentRuntimeSignIn].includes(mutation)) forgetNodeRuntimeReading()
+      await refresh()
+      return result
+    } catch { return { code: 'ACCOUNT_ACTION_FAILED' } }
+  }
+  const accountAction = async (mutation: DocumentNode, variables: Record<string, string>) =>
+    (await accountResult(mutation, variables)).code
+  const accountActions = {
+    add: (runtimeKind: string) => accountAction(AddAgentRuntimeAccount, { runtimeKind }),
+    use: (runtimeKind: string, accountId: string) => accountResult(UseAgentRuntimeAccount, { runtimeKind, accountId }),
+    remove: (runtimeKind: string, accountId: string) => accountAction(RemoveAgentRuntimeAccount, { runtimeKind, accountId }),
+    signIn: (runtimeKind: string, accountId: string) => accountAction(StartAgentRuntimeSignIn, { runtimeKind, accountId }),
+    end: (runtimeKind: string) => accountAction(EndAgentRuntimeSignIn, { runtimeKind }),
+    check,
+  }
+
   // Another node bound to this window: start over with its runtimes.
   watch(() => node.bindingRevision, () => {
     runtimes.value = null
@@ -191,8 +215,13 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     refresh,
     update: (runtimeKind: string) => act(UpdateAgentRuntime, runtimeKind),
     switchChannel: (runtimeKind: string) => act(SwitchAgentRuntimeChannel, runtimeKind),
-    usePrevious: (runtimeKind: string) => act(UseAgentRuntimePreviousVersion, runtimeKind),
-    signIn: (runtimeKind: string) => act(StartAgentRuntimeSignIn, runtimeKind),
-    cancelSignIn: (runtimeKind: string) => act(CancelAgentRuntimeSignIn, runtimeKind),
+    accountActions,
+    signIn: async (runtimeKind: string) => {
+      const current = runtimes.value?.find(row => row.runtimeKind === runtimeKind)?.accounts.find(a => a.active)
+      return !!current && (await accountActions.signIn(runtimeKind, current.id)) === null
+    },
+    cancelSignIn: async (runtimeKind: string) => (await accountActions.end(runtimeKind)) === null,
   }
 }
+
+export type RuntimeAccountActions = ReturnType<typeof useAgentRuntimes>['accountActions']

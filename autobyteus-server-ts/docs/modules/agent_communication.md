@@ -665,12 +665,11 @@ Each row is reached as its own run; nothing goes through the delegator (rule 2):
 - **Stop.** A row's Stop is that run's own ordinary Stop (`terminateAgentRun` /
   `terminateAgentTeamRun`); the runs it delegated keep working. A peer run's Stop is
   sent to its node.
-- **Choice.** A row's change is that run's own stopped-run save:
-  `updateStoppedAgentRunSelection` for an agent run; for a delegated team,
-  `updateStoppedTeamRunSelections` with a `CONFIGURED_TEAM` patch at `/` (the team's
-  default only) or a `CONFIGURED_AGENT` patch at a member's address. Another runtime
-  than the run's current one is an agent runtime switch, as for any run. A row whose
-  run is running refuses the Save before any write. Settings save the delegator's own
+- **Choice.** `updateStoppedAgentRunSelection` for an agent; `updateTeamRunSelections` for a team.
+  A stopped member can change on a live team; use `stopTeamRunMember` to stop that member only.
+  A team change needs a stopped team. Settings patches the team and its members in one Save, keeping
+  direct overrides made in the same edit. An agent's tools have separate, explicit
+  [stop permissions](./agent_tools.md#delegated-run-tools). Settings saves the delegator's own
   settings first, then each changed run in row order; a failure names the runs saved
   and the one not saved, and nothing is rolled back. A saved launch changes the row in every tree that holds it
   (`ChildRowsFeed.rowChanged`). A peer run keeps no launch on this node and is not

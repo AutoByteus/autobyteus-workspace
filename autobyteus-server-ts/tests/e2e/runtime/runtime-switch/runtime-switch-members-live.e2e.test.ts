@@ -222,8 +222,8 @@ describe.runIf(ENABLED)("LIVE agent runtime switch of members and a copy between
     await journey("team-member", {
       runId: worker, dirOf: () => findDir(memory("agent_teams", teamRunId), worker)!,
       stopRoot: async () => { expect((await gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: teamRunId })).terminateAgentTeamRun.success).toBe(true); },
-      saveSelection: async (runtimeKind, model) => (await gql(`mutation($input: UpdateStoppedTeamRunSelectionsInput!) { updateStoppedTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
-        { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/worker", runtimeKind, llmModelIdentifier: model, llmConfig: null }] } })).updateStoppedTeamRunSelections as Json,
+      saveSelection: async (runtimeKind, model) => (await gql(`mutation($input: UpdateTeamRunSelectionsInput!) { updateTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
+        { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/worker", runtimeKind, llmModelIdentifier: model, llmConfig: null }] } })).updateTeamRunSelections as Json,
       message: (content, step) => talk(teamStream(teamRunId), worker, content, step),
     });
     expect(findDir(memory("agent_teams", teamRunId), lead), "the other member never ran").toBeNull();

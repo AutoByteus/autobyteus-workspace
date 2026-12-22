@@ -1,0 +1,46 @@
+IMP-72-status-rules | REQ-019,021 / CR-014,015 | autobyteus-agents
+Mon Dec 21 10:47:59 UTC 2026
+Darwin 25.5.0 arm64
+Python 3.9.6
+codex/autobyteus-729-manager-tools
+d1c91f2e87a7bc680feb03ce37aac099dab17ef4
+python3 - <<'PY'
+from pathlib import Path
+lines = Path("agents/project-task-manager/skills/project-task-management/SKILL.md").read_text().splitlines()
+def line(prefix):
+    return next(x for x in lines if x.startswith(prefix))
+section = lines[lines.index("### A copy's runtime and model")+1:lines.index("## 3. Choose the path")]
+stopped = next((x for x in section if 'is `stopped`' in x or 'returns `stopped`' in x), '')
+refused = next((x for x in section if '`get_agent_status` refuses' in x), '')
+print("Status visible:", stopped)
+print("Status refused:", refused or "(no instruction)")
+checks = []
+def check(label, ok):
+    print(label, "present" if ok else "missing")
+    checks.append(ok)
+check("Known stopped: each member and user consent", all(word in stopped for word in
+    ["each member's name, runtime, model and effort", "wait for the user's yes", "message", "delegat"]))
+for case, kind in [('SC-08', 'another node'), ('SC-09', 'earlier manager chat')]:
+    check(case + " ordinary message", all(word in refused for word in
+        [kind, 'send ordinary messages as usual', 'send_message_to', 'run ID', 'node']))
+    for intent in ('a new Task', 'continue a closed'):
+        check(case + " " + intent, all(word in refused for word in
+            [kind, intent, 'cannot see', 'settings', 'ask whether to go on', "user's yes"]))
+for prefix in ['- **Move a Task to another worker:', '| Move a Task to another worker |']:
+    move = line(prefix)
+    check(prefix + ' step 2 before delegation', 0 < move.find('step 2') < move.find('delegate'))
+assert all(checks), "Required wording not present"
+PY
+--- result ---
+Status visible: - **If `get_agent_status` returns `stopped`**, show the user **each member's name, runtime, model and effort** from the current saved choices (say when no effort is set). Ask “Resume this team with these settings?” and wait for the user's yes before any message (including “go on”) or delegation. Approval to dispatch, change settings or stop work is not that yes. If the choices change, show them and ask again.
+Status refused: - **If `get_agent_status` refuses to read the copy** (a team on another node or one delegated by an earlier manager chat), send ordinary messages as usual: `send_message_to` with the coordinator's run ID and, for a peer, `node`. To give that copy a new Task or continue a closed one, tell the user you cannot see the team's settings and ask whether to go on. Wait for the user's yes even if the dispatch was already approved.
+Known stopped: each member and user consent present
+SC-08 ordinary message present
+SC-08 a new Task present
+SC-08 continue a closed present
+SC-09 ordinary message present
+SC-09 a new Task present
+SC-09 continue a closed present
+- **Move a Task to another worker: step 2 before delegation present
+| Move a Task to another worker | step 2 before delegation present
+exit=0

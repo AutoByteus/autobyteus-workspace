@@ -1,0 +1,13 @@
+ARCH-REV-011, 2026-12-21, macOS arm64. follow-the-run.patch and stand-in.patch applied in three throwaway copies of the ticket branch @ 9a8ea4c67a.
+Runner: evidence/application-move/case.sh; my cases: added-cases.patch (GAP = milliseconds between Stop and Remove, passed through case.sh). Invented accounts, stand-in Codex.
+
+Repeated from E-42: slow, remove, removefails, removestop        all pass
+Mine, stopremove: the application's Stop and Remove at the same moment
+  Stop first, Remove 0 ms later            Stop TERMINATED, Remove done,                        0 runs left alive
+  Stop first, Remove 3, 8, 15 ms later     Stop TERMINATED, Remove ACCOUNT_HAS_WORKING_AGENTS,  0 runs left alive
+  Remove first, Stop 5, 15, 40 ms later    Stop TERMINATED, Remove done,                        0 runs left alive
+Mine, removetwice: a message sent while Remove restores the run (1.5 s)
+  the message runs on the account in use, in the same conversation; binding ATTACHED; every turn arrives
+
+Import check on the trial change (scripts/module-cycles/check.mjs --base HEAD~1, committed in a scratch clone):
+  0 new reciprocal folder pairs; 1 review finding: agent-run-lifecycle-observer.ts joins the existing cyclic group (429 -> 430)

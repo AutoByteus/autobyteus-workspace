@@ -10,15 +10,14 @@ import type {
 import { containsTerm, queryTerms, toFtsPhrase, toFtsQuery } from "../index/memory-text-normalizer.js";
 import { MEMORY_CARD_COLLECTION } from "../pipeline/memory-index-pipeline.js";
 import type { MemorySearchStore, StoredCard, TextCandidate } from "../store/memory-search-store.js";
-import { maskSecrets } from "./secret-masker.js";
+import { alternate } from "./alternate.js";
+import { snippetOf } from "./snippet.js";
 
 /** Chunks the text index returns per search (report § 8). */
 const TEXT_CANDIDATES = 4_000;
 /** Cards the meaning index returns per search. */
 const MEANING_CANDIDATES = 300;
 const MATCHES_PER_RUN = 2;
-const SNIPPET_LINES = 3;
-const SNIPPET_LINE_CHARACTERS = 200;
 
 type Journals = Pick<WorkJournalService, "readJournalLines" | "journalFilePath">;
 
@@ -96,27 +95,12 @@ export class MemorySearchService {
     const meaningByRun = bestCardPerRun(nearest.matches, (runKey) => runs.has(runKey) && !isAsking(runKey));
 
     const results: MemorySearchRunResult[] = [];
-    for (const runKey of this.interleave([...textByRun.keys()], [...meaningByRun.keys()], options.limit)) {
+    for (const runKey of alternate([...textByRun.keys()], [...meaningByRun.keys()], options.limit)) {
       results.push(await this.toResult(runs.get(runKey)!, terms, textByRun.get(runKey) ?? [], meaningByRun.get(runKey) ?? null));
     }
     // Absence is a fact about the whole memory: one exact phrase MATCH per term (R-15: the asking run counts).
     const wordsNotFound = terms.filter((term) => !this.deps.store.hasChunk(toFtsPhrase(term)));
     return { results, terms, wordsNotFound, meaning: { collection: nearest.collection, readiness: nearest.readiness } };
-  }
-
-  /** Text and meaning runs, alternated (text first), each run once, at most `limit`. */
-  private interleave(textRuns: readonly string[], meaningRuns: readonly string[], limit: number): string[] {
-    const order: string[] = [];
-    const seen = new Set<string>();
-    for (let i = 0; order.length < limit && (i < textRuns.length || i < meaningRuns.length); i++) {
-      for (const runKey of [textRuns[i], meaningRuns[i]]) {
-        if (runKey && !seen.has(runKey) && order.length < limit) {
-          seen.add(runKey);
-          order.push(runKey);
-        }
-      }
-    }
-    return order;
   }
 
   private async toResult(
@@ -171,13 +155,9 @@ export class MemorySearchService {
 
   private async toMatch(run: MemoryRun, pointer: Pointer, terms: readonly string[]): Promise<MemorySearchMatch> {
     const read = await this.deps.journals.readJournalLines(run.memoryDir, pointer.journalFile, { start: pointer.lineStart, end: pointer.lineEnd });
-    const lines = (read?.lines ?? []).map((line) => line.replace(RAW_LINK, "").trim());
+    const snippet = snippetOf((read?.lines ?? []).map((line) => line.replace(RAW_LINK, "")), terms);
     // The lines as the index holds them (links included), matched by the index's own rule (CR-004).
     const indexed = (read?.lines ?? []).join("\n");
-    const firstHit = Math.max(0, lines.findIndex((line) => terms.some((term) => containsTerm(line, term))));
-    // Masked before a line is cut to its display length, so a cut never leaves part of a secret (C-06).
-    const snippet = lines.slice(firstHit).filter((line) => line.length > 0).slice(0, SNIPPET_LINES)
-      .map((line) => maskSecrets(line).slice(0, SNIPPET_LINE_CHARACTERS)).join("\n");
     return {
       journalFile: this.deps.journals.journalFilePath(run.memoryDir, pointer.journalFile),
       lineStart: pointer.lineStart, lineEnd: pointer.lineEnd, day: pointer.day,

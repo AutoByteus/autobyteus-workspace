@@ -52,8 +52,8 @@ const nextIdle = (agentRunId: string): Promise<boolean> => new Promise((resolve)
 export const composeRunEvents = () => {
   const hub = new RunEventHub();
   // R-16: the backends without a usage-limit signal classify by their runtime's limits read after a terminal error.
-  const blockedReadingBinding = configureModelBlockedReading({ isModelBlocked: async (runtimeKind, llmModelIdentifier) => {
-    const entry = await findAvailableAgentRuntimesService()?.readRuntime(runtimeKind);
+  const blockedReadingBinding = configureModelBlockedReading({ isModelBlocked: async (runtimeKind, llmModelIdentifier, account) => {
+    const entry = await findAvailableAgentRuntimesService()?.readRuntime(runtimeKind, account ?? undefined);
     return Boolean(entry && Array.isArray(entry.models) && entry.models.find((model) => model.id === llmModelIdentifier)?.blocked);
   } });
   let historyBinding: Readonly<{ close(): void }> | null = null;
@@ -66,6 +66,7 @@ export const composeRunEvents = () => {
   });
   let unsubscribeSwitching: (() => void) | null = null;
 
+  let liveRoots: LiveAgentRoots;
   let unsubscribeContinued: (() => void) | null = null;
   const startSwitching = (wiring: Readonly<{
     memoryDir: string; rootResolver: CollaborationRootResolver; launchChanged: LaunchChanged;
@@ -101,7 +102,7 @@ export const composeRunEvents = () => {
     });
     unsubscribeContinued = wiring.turnFailures.onContinued((runId, turnId) => proposals.dropFor(runId, turnId));
     proposalsBinding = configureSwitchProposals({ proposals });
-    const switcher = new LiveAgentRoots({
+    const switcher = liveRoots = new LiveAgentRoots({
       roots: getActiveCollaborationRootDirectory(),
       liveRoot: (root) => {
         const resolved = wiring.rootResolver.resolveActive(root);
@@ -144,6 +145,8 @@ export const composeRunEvents = () => {
 
   return Object.freeze({
     hub, detector, startSwitching,
+    /** Stops an agent on an outdated account through the live root that holds it; `null` when none does. After `startSwitching`. */
+    stopAgent: (agentRunId: string) => liveRoots.stopAgent(agentRunId),
     close: () => { unsubscribeSwitching?.(); unsubscribeContinued?.(); historyBinding?.close(); proposalsBinding?.close(); blockedReadingBinding.close(); },
   });
 };

@@ -1,0 +1,30 @@
+Check ID: IMP-02
+Command: the same spec with the new cases, against the old VaultKeyList.vue
+Commit: 3f8b7eb89c plus the new spec
+Environment: macOS (Darwin 25.5.0, 10 cores, load 20-40), Node v22.23.1, pnpm 10.28.2, env -i with a scratch HOME
+Date: 2026-12-22
+Paths: the worktree is written <worktree>
+
+   ✓ Settings → Key Vault > uses the node’s selection and does not silently select a replacement after removal 54ms
+   ✓ Settings → Key Vault > labels the first key, never echoes its value, and sends only the edited field when renaming 26ms
+   ✓ Settings → Key Vault > checks and saves Qwen in one action, keeping a refused edit private and retryable 21ms
+   ✓ Settings → Key Vault > reads Others only there, preserves owner identity, and updates just the specified field 13ms
+   ✓ Settings → Key Vault > can change the search service without resubmitting its key or asking for the other ones 14ms
+   ✓ Settings → Key Vault > clears a new provider draft on leaving and never shows an old probe result on return 17ms
+   ✓ Settings → Key Vault > never sends a pending edit to a new node 9ms
+   ✓ Settings → Key Vault > opens the exact keyring from a failed turn, even if another Gemini option has keys 7ms
+   ✓ Settings → Key Vault > offers retry instead of reporting a damaged file when the node did not answer 9ms
+   ✓ Settings → Key Vault > gives a connected node a local choice without a key editor or any local fallback 9ms
+   ✓ Settings → Key Vault > names a removed choice even when no key remains, with no Add key action 5ms
+   ✓ Settings → Key Vault > does not present a missing index as an empty vault and shows test keys only when enabled 8ms
+   × Settings → Key Vault > offers Add key for a provider, a Gemini mode and a search service that have no key 11ms
+   × Settings → Key Vault > adds one row on each click and keeps what was typed in the rows already open 17ms
+   × Settings → Key Vault > keeps the Default row and its typed key when the row below it is saved first 10ms
+   × Settings → Key Vault > cancels only the row asked for, and keeps one row while a provider has no key 10ms
+   ✓ Settings → Key Vault > closes the only added row of a provider that has a key 8ms
+   × Settings → Key Vault > keeps an open row and its text while a saved key is removed 11ms
+   × Settings → Key Vault > opens the Default row when the last key is removed, and Add key closes an open Remove question 15ms
+   ✓ Settings → Key Vault > offers no Add key for the Vertex project or a custom provider 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  6 failed | 14 passed (20)

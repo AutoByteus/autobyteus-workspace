@@ -1,0 +1,13 @@
+# API-05c turn-failure cases after the baseline test fix (run6)
+command: env -i PATH HOME=<scratch> TMPDIR PLAYWRIGHT_BROWSERS_PATH pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-1..6 --output-dir=<fresh>
+commit: 90a1a027b9 code, with the API/E2E test edits of this ticket (committed with this file)
+environment: macOS 25.5.0, node v22.23.1, headless Chromium 390x844 touch, isolated nodes, scripted Antigravity/Grok/Codex
+date: 2026-12-22
+
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 Pass
+mobile-shell probe: Pass

@@ -1,0 +1,30 @@
+Case ID: DESK-01 (desktop build, excerpt)
+Command: git clone --no-local <worktree>; pnpm install --frozen-lockfile; cd autobyteus-web; TESTING.md fresh-start macOS build command (pnpm build:electron:mac -- --arm64); then pnpm isolated-app start --from-worktree
+Commit: 6e405c901c (fresh clone)
+Environment: macOS (Darwin 25.5.0, arm64), Node v22.23.1, pnpm 10.28.2, env -i with a scratch HOME, shared package and Electron caches, load 32-40
+Date: 2026-12-22
+
+== install 13:17:07
+install exit=0
+== build 13:17:16
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+[info] [36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+[info] [36mvite v7.3.7 [32mbuilding ssr environment for production...[36m[39m
+Embedding runtime validation passed
+[0;33mRebuilding native modules for Electron...[0m
+[info] [36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+[info] [36mvite v7.3.7 [32mbuilding ssr environment for production...[36m[39m
+[log] [36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+[log] [36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.9.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.9.zip
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.9.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.9.zip.blockmap
+build exit=0
+== done 13:23:53

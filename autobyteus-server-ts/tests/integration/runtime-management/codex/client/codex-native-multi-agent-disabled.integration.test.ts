@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -123,9 +124,9 @@ enabled = false
         } else {
           // No injected factory or hardcoded treatment: exercise the current production owner.
           manager = new CodexAppServerClientManager();
-          lease = manager.beginAcquire(cwd);
+          lease = manager.beginAcquire(cwd, defaultAccount);
           client = await lease.acquire();
-          const secondLease = manager.beginAcquire(path.join(cwd, "."));
+          const secondLease = manager.beginAcquire(path.join(cwd, "."), defaultAccount);
           try { expect(await secondLease.acquire()).toBe(client); }
           finally { await secondLease.release(); }
           receipt.workspaceReusePreserved = true;

@@ -1,3 +1,4 @@
+import { type ProcessAccount } from "../../runtime-management/runtime-accounts/runtime-account-types.js";
 import type { AgentBackgroundTaskInspection } from '../domain/agent-background-task-view.js';
 import type { BackgroundTaskEnd, BackgroundTaskStart } from "autobyteus-ts";
 import type { CompactionRetryRequest, CompactionRecoveryBlock } from "autobyteus-ts/memory/compaction/compaction-recovery.js";
@@ -53,6 +54,7 @@ export type AgentRunToolListApplyResult = Readonly<{
 }>;
 
 export interface AgentRunBackend {
+  processAccount(): ProcessAccount | null;
   readonly runId: string;
   readonly runtimeKind: RuntimeKind;
   readonly inputCapabilities: AgentRunBackendInputCapabilities;

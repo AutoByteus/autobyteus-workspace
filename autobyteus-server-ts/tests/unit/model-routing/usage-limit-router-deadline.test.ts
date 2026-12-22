@@ -41,7 +41,7 @@ it.each(["silent", "starting"])("stores the usage-limit fallback before the card
     stateDir: dir, internalWorkspaces: { pathFor: () => dir },
     agentRuns: { terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(), getRunMetadata: vi.fn(),
       createAgentRun: async () => { entered.resolve(); await ready.promise; return { runId: run.runId } as never; },
-      getAgentRun: () => run as never, resolveCommandReadyAgentRun: async () => run as never,
+      getAgentRun: () => run as never, resolveInputReadyAgentRun: async () => run as never,
     },
   });
   const startup = vi.spyOn(agent, "ensureRun");

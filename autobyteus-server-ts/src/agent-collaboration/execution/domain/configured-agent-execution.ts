@@ -25,6 +25,17 @@ export type ConfiguredAgentSelection = Readonly<
   Pick<ConfiguredAgentExecutionSpec, "runtimeKind" | "llmModelIdentifier" | "llmConfig" | "platformAgentRunId" | "pendingRuntimeSwitch">
 >;
 
+/** A saved member node's selection: the one mapping for a member's switch and a live Team Save (autobyteus-729). */
+export const memberSelectionOf = (node: Readonly<{
+  launchConfiguration: Pick<ConfiguredAgentExecutionSpec, "runtimeKind" | "llmModelIdentifier" | "llmConfig">;
+  platformAgentRunId: string | null;
+  pendingRuntimeSwitch?: PendingRuntimeSwitch;
+}>): ConfiguredAgentSelection => {
+  const { runtimeKind, llmModelIdentifier, llmConfig } = node.launchConfiguration;
+  return { runtimeKind, llmModelIdentifier, llmConfig, platformAgentRunId: node.platformAgentRunId,
+    ...(node.pendingRuntimeSwitch ? { pendingRuntimeSwitch: node.pendingRuntimeSwitch } : {}) };
+};
+
 /**
  * User control of one retained agent execution of a delegated run (DS-001,
  * DS-002): whether it is stopped, a fence that holds its activation, a restorable forced stop

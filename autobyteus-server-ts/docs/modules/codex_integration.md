@@ -11,13 +11,24 @@ Supported Codex paths:
 
 ## Authentication And Environment Boundary
 
-In sign-in mode Codex owns the account and configuration. Agent Runtimes
-uses `account/read` and can start `codex login`. In API-key mode a thread
-uses a provider whose name identifies the selected OpenAI key. The bearer
-is the run pass, not the saved key. The resume path checks the returned
-provider so a conversation cannot silently continue on an obsolete route.
-On a relayed node, the peer supplies the API key or ChatGPT login according
-to its routing policy. See [Credential Proxy](credential_proxy.md#provider-relays).
+On a non-relayed node Codex owns its account and configuration. Agent
+Runtimes uses `account/read` and can start `codex login`. AutoByteus does
+not choose an OpenAI key from Key Vault or override a user's own Codex
+provider. On a relayed node, the peer supplies the API key or ChatGPT
+login according to [relay policy](credential_proxy.md#provider-relays).
+Only the peer API-key route sets a per-thread provider (`autobyteus_relay`).
+
+Before sending a turn on a restored thread, AutoByteus checks Codex's
+reply. A provider mismatch includes a thread still using a beta's
+`autobyteus_key_` provider on the direct route, or a reply that does not
+name the requested relay provider. A mismatch, `modelProviderNotConfigured`
+or an RPC refusal containing “Cannot change this thread's model provider”
+(even after “failed to load configuration: ”) requests session renewal.
+The same run continues on a fresh thread with one handover marker and
+the work journal. It does not retry the old key. Authentication and
+network failures remain errors. A thread begun on another
+[runtime account](agent_runtimes.md#runtime-accounts) is never resumed; the
+run is renewed the same way.
 
 ## Native Runtime Architecture
 
@@ -49,11 +60,11 @@ Codex conversation identity is exact and durability-gated. A fresh standalone
 or Team candidate is private until its returned thread ID has been committed to
 standalone metadata or the authoritative Team execution tree. Restore supplies
 that stored ID to `thread/resume`; a resume error or returned-ID mismatch is
-terminal for the backend, which never falls back to `thread/start`. The one
-error the activation owner acts on is the runtime's own `no rollout found for
-thread id <id>` for exactly the saved thread: it starts a session renewal, a
-fresh thread through the runtime-switch steps, never a fallback of the backend
-(autobyteus-599; see [Agent Execution](./agent_execution.md)). The local AgentRun ID is not a
+terminal for the backend, which never falls back to `thread/start`. The activation
+owner renews the session only for `no rollout found for thread id <id>`
+naming exactly the saved thread or the provider cases above. It uses
+the runtime-switch steps, never a fallback in the backend
+(see [Agent Execution](./agent_execution.md)). The local AgentRun ID is not a
 Codex thread ID. Existing local replay can reopen visible history, but it is not
 a substitute for the canonical provider binding required to continue runtime
 context.
@@ -160,9 +171,10 @@ listed as local reference files.
 
 `CodexAppServerClientManager`
 (`src/runtime-management/codex/client/codex-app-server-client-manager.ts`) keeps
-one app-server **generation** per canonical workspace folder: one
-`CodexAppServerClient` and its process, shared by every Codex run in that folder
-(one lease each, `beginAcquire` then `acquire()`). The folder's slot holds only
+one app-server **generation** per account, sign-in revision and canonical
+workspace folder ([Runtime accounts](agent_runtimes.md#runtime-accounts)): one
+`CodexAppServerClient` and its process, shared by every Codex run with that key
+(one lease each, `beginAcquire` then `acquire()`). The slot holds only
 its starting or live generation. A generation leaves the slot (is retired) in
 three ways:
 
@@ -739,8 +751,8 @@ the user's running app/data. Follow `TESTING.md` isolation and exact cleanup.
   `CODEX_HOME` a throwaway folder that links the login's `auth.json`; model
   `CODEX_E2E_MODEL`, default `gpt-6.1-terra` at medium) and `RUN_DEEPSEEK_E2E=1`
   (the AutoByteus runtime over DeepSeek from the test vault); every case needs the
-  Claude CLI and the test vault (the delegator runs in `api-key` mode with a
-  throwaway `CLAUDE_CONFIG_DIR`). The headers give the commands. The runtimes
+  Claude CLI and the test vault (the delegator uses the test-only loopback
+  provider and a throwaway `CLAUDE_CONFIG_DIR`). The headers give the commands. The runtimes
   covered are Claude (`haiku`), Codex (`gpt-6.1-terra`) and AutoByteus
   (`deepseek-v4-flash`). LM Studio is not covered: a run would load a local model
   into the user's LM Studio, which needs the owner's OK to load it just-in-time and

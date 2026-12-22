@@ -15,8 +15,7 @@
 // RSM-04  Delegated copy: a Writer copy started by a scripted Antigravity host (the copy runs native) is stopped; the host's Settings show the
 //         copy (focused in the sidebar: its own Settings card, autobyteus-366); its runtime is switched and saved; the host wakes the copy;
 //         the copy's chat (opened from the sidebar) shows the marker.
-// RSM-05  Team default: the root card of a stopped Team opens its model menu with the runtime locked (a Team's or Org's own runtime is fixed in
-//         the UI); the Team-default runtime cascade is therefore reachable only through the server API (covered in the built-server suite).
+// RSM-05  Record the runtime choices in the stopped Team's root model menu; Team runtime selection is available in Settings.
 // RSM-06  Delegated copy, comparison: a model-only Save of a stopped copy (same runtime) shows the new model at once and records no switch.
 // RSM-07  Org undo: an Org member that ran on Antigravity (original session set) is switched to native and saved, then switched back and
 //         saved: the original binding and session return, no pending field, no marker or segment after the next message.
@@ -654,7 +653,7 @@ defineCase('RSM-04', 'Delegated copy: switch a stopped copy in its host\'s Setti
   return r
 })
 
-defineCase('RSM-05', 'Team default: the root runtime menu of a stopped Team and of a stopped Org, and what a Team-default edit does to its linked members', async (page, ctx) => {
+defineCase('RSM-05', 'Team settings: inspect the root runtime menu of a stopped Team', async (page, ctx) => {
   const r = { shotPrefix: 'rsm05' }
   const launch = nativeLaunch(ctx.nativeModel, ctx.workspace)
   const created = (await gql('mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}', { input: {

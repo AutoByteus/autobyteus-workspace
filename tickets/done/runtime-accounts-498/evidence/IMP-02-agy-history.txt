@@ -1,0 +1,5 @@
+IMP-02 | env -i PATH="$PATH" python3 tickets/in-progress/runtime-accounts-498/evidence/IMP-02-agy-history.py | fd3d09f28c | macOS arm64, agy 1.6.1 | 2026-12-21
+{"linked": false, "existing": false, "exit": 1, "requests": 0, "init": false, "result": true, "linkIntact": false, "targetCreated": false, "observed": {"Default": [], "Work": ["conversation_summaries.db", "conversation_summaries.db-shm", "conversation_summaries.db-wal"]}}
+{"linked": true, "existing": false, "exit": 1, "requests": 0, "init": false, "result": true, "linkIntact": true, "targetCreated": true, "observed": {"Default": ["conversation_summaries.db", "conversation_summaries.db-journal", "conversation_summaries.db-shm", "conversation_summaries.db-wal"], "Work": []}}
+{"linked": true, "existing": true, "exit": 1, "requests": 0, "init": false, "result": true, "linkIntact": true, "targetCreated": true, "observed": {"Default": ["conversation_summaries.db", "conversation_summaries.db-shm", "conversation_summaries.db-wal"], "Work": []}}
+probe exit=0 (database-location check only, not a model turn)

@@ -31,6 +31,8 @@ const EXCLUDED_BARE_OPENS: Readonly<Record<string, string>> = {
   // Other subsystems, already in WAL mode, never opened by the command.
   "memory-search/store/memory-search-store.ts": "memory search index (WAL)",
   "embeddings/store/embedding-vector-store.ts": "embedding vectors (WAL)",
+  // autobyteus-512: no file at all, so there is nothing to wait for.
+  "memory-search/semantic/section-text-match.ts": "semantic memory's word index, in memory for one search",
 };
 
 const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {

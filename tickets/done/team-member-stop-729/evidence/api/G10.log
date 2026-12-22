@@ -1,0 +1,15 @@
+G10 Mon Dec 21 11:25:18 UTC 2026 fb73d1a498 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+nice -n 15 node -
+tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts 0 errors
+exit=0
+const ts=require('typescript')
+const cfg=ts.readConfigFile('tsconfig.tests.json',ts.sys.readFile)
+const config=ts.parseJsonConfigFileContent(cfg.config,ts.sys,process.cwd())
+const target='tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts'
+const program=ts.createProgram([target],config.options)
+const file=program.getSourceFile(target)
+if(!file)throw Error('Missing test')
+const errors=[...program.getSyntacticDiagnostics(file),...program.getSemanticDiagnostics(file)]
+console.log(target,errors.length,'errors')
+for(const d of errors)console.log(d.code,ts.flattenDiagnosticMessageText(d.messageText,' '))
+process.exitCode=Number(errors.length>0)

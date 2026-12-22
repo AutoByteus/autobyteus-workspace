@@ -1,15 +1,19 @@
+import { SETTINGS_LAUNCH_SOURCE } from "../../../../src/agent-collaboration/domain/launch-configuration-source.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { describe, expect, it } from 'vitest';
 import {
-  applyTeamRunSelectionPatches,
+  applyTeamRunSelectionPatches as applyPatches,
   resolveTeamRunSelectionTargets,
   type TeamRunSelectionTarget,
 } from '../../../../src/agent-team-execution/services/team-run-selection-mutator.js';
 
 /**
- * These tests apply the rule directly, below `planStoppedTeamLaunchSave`'s real continuation decision (autobyteus-53
+ * These tests apply the rule directly, below `planTeamLaunchSave`'s real continuation decision (autobyteus-53
  * REQ-003); each CONFIGURED_AGENT target states the continuation the decision table would give that case.
  */
+const applyTeamRunSelectionPatches = (tree: Parameters<typeof applyPatches>[0], targets: readonly TeamRunSelectionTarget[], id?: () => string) =>
+  applyPatches(tree, targets, SETTINGS_LAUNCH_SOURCE, id);
+
 const withContinuation = (targets: readonly TeamRunSelectionTarget[], continuation: "same_session" | "hand_over") =>
   targets.map((target) => target.patch.scopeKind === "CONFIGURED_AGENT" ? { ...target, continuation } : target);
 

@@ -1,0 +1,7 @@
+IMP-05 integration tests of the touched owners
+Command: pnpm -C autobyteus-server-ts test:integration:prepare; vitest run tests/integration/agent-tools/mcp tests/integration/agent-execution/agent-runs tests/integration/tool-list-updates tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.integration.test.ts --no-watch
+Commit: c4a51296db. Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+ Test Files  10 passed (10)
+      Tests  71 passed (71)
+   Duration  20.04s (transform 3.53s, setup 366ms, import 11.08s, tests 7.35s, environment 0ms)

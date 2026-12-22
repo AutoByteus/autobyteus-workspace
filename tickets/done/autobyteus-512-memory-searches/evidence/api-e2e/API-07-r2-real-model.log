@@ -1,0 +1,44 @@
+API-07 (round 2) — built server with the real embedding model, documents of several agents
+Command: env -i (PATH, HOME, TMPDIR) node probe.mjs <clone>/autobyteus-server-ts <workRoot> <evidenceDir> (source: API-07-r2-probe.mjs.txt)
+Commit: 624fd67c78. Env: macOS arm64, server dist/app.js on Node v22.23.1, granite-embedding-small-english-r2 downloaded by the product into the probe's data root. Date: 2026-12-22.
+What to look for: the PASS lines; 'coverage states in order' (not-ready -> partial -> absent); 'vectors by collection'.
+An earlier run failed two checks of the probe itself: it required rank 1 for the edited section (it ranked 2nd behind another upkeep note) and listed the store before the background journal-card sync had written. Both checks were corrected; this is the full rerun from an empty data root.
+
+2026-12-22T09:43:09.068Z server pid 82043 on http://127.0.0.1:63890 (node v22.23.1)
+2026-12-22T09:43:09.176Z own /private/tmp/api512r2/api07/data/memory/semantic/code-reader-65790b; other agents /private/tmp/api512r2/api07/data/memory/semantic/travel-planner-3a4f28, /private/tmp/api512r2/api07/data/memory/semantic/notebook-clerk-35125e; global /private/tmp/api512r2/api07/data/memory/semantic-global
+2026-12-22T09:43:10.348Z model status before: {"activeModelId":"granite-embedding-small-english-r2","onDiskBytes":0,"models":[{"id":"granite-embedding-small-english-r2","file":{"state":"NOT_DOWNLOADED","done":null,"total":null,"reason":null},"activeDisplay":{"state":"NOT_DOWNLOADED","phase":null,"reason":null}},{"id":"mdbr-leaf-ir","file":{"state":"NOT_DOWNLOADED","done":null,"total":null,"reason":null},"activeDisplay":null},{"id":"embeddinggemma-2","file":{"state":"NOT_DOWNLOADED","done":null,"total":null,"reason":null},"activeDisplay":null}]}
+2026-12-22T09:43:10.599Z PASS API-07.1 words find another agent's document with its owner: ["Travel Planner 3a4f28: travel-desk.md"]
+2026-12-22T09:43:10.599Z PASS API-07.1 coverage without model: Documents were matched by words only: the embedding model is not available.
+2026-12-22T09:43:10.851Z PASS API-07.1 no meaning match without model: [] note=No documents match; try other words.
+2026-12-22T09:43:18.861Z PASS API-07.1 search downloaded nothing: files under embeddings/models: 0; onDiskBytes 0; states granite-embedding-small-english-r2=NOT_DOWNLOADED, mdbr-leaf-ir=NOT_DOWNLOADED, embeddinggemma-2=NOT_DOWNLOADED
+2026-12-22T09:43:24.890Z model granite-embedding-small-english-r2 on disk after 6023 ms
+2026-12-22T09:43:30.862Z coverage states in order: not-ready -> partial -> absent; partial counts: 48/304, 96/304, 136/304, 192/304, 248/304; 7 searches, slowest 252 ms
+2026-12-22T09:43:30.862Z PASS API-07.2 first search says not ready yet: Documents were matched by words only: their meaning index is not ready yet.
+2026-12-22T09:43:30.862Z PASS API-07.2 coverage ends absent: absent
+2026-12-22T09:43:30.863Z PASS API-07.2 states never go back: not-ready -> partial -> absent
+2026-12-22T09:43:30.863Z PASS API-07.3 meaning match in another agent's document: [{"owner":"Travel Planner 3a4f28","file":"/private/tmp/api512r2/api07/data/memory/semantic/travel-planner-3a4f28/travel-desk.md","lines":"3-5","heading":"Holiday booking","snippet":"Book the vacation flights to Lisbon with the company travel card."}]
+2026-12-22T09:43:31.114Z PASS API-07.3 meaning match global: ["Everyone (shared by all agents): node-rules.md"]
+2026-12-22T09:43:31.366Z PASS API-07.3 meaning match own: {"owner":"Code Reader 65790b","file":"/private/tmp/api512r2/api07/data/memory/semantic/code-reader-65790b/review-habits.md","lines":"3-5","heading":"Reading changes","snippet":"Always read the whole diff before commenting on any single line."}
+2026-12-22T09:43:31.367Z PASS API-07.3 at most five documents, each once: ["Travel Planner 3a4f28: travel-desk.md"]
+2026-12-22T09:43:32.070Z PASS API-07.3 another asking agent gets the same semantic answer: ["Code Reader 65790b: review-habits.md"]
+2026-12-22T09:43:32.077Z vectors by collection:
+semantic-memory|304
+2026-12-22T09:43:32.084Z PASS API-07.3 one collection holds all folders: 304 items
+2026-12-22T09:43:32.335Z PASS API-07.4 old text gone after edit: []
+2026-12-22T09:43:32.335Z coverage right after the edit: The meaning index covers 303 of 304 document sections; the others were matched by words only.
+2026-12-22T09:43:32.596Z PASS API-07.4 new text found by meaning with its owner: rank 2 of ["Code Reader 65790b: review-habits.md","Travel Planner 3a4f28: travel-desk.md","Notebook Clerk 35125e: notebook-7.md","Notebook Clerk 35125e: notebook-5.md","Notebook Clerk 35125e: notebook-10.md"]
+2026-12-22T09:43:36.138Z PASS API-07.4 vectors of a removed folder leave the index: 304 -> 4
+2026-12-22T09:43:37.398Z PASS API-07.5 past work by meaning in episodic: ["code_reader_65790b_7f36aaac425645419732d922c7f7b581","travel_planner_3a4f28_5d9170d4fffa496293efcdd72f794860"]
+2026-12-22T09:43:37.399Z PASS API-07.5 groups in order: ["semantic","episodic","ms"]
+2026-12-22T09:43:37.650Z PASS API-07.5 episodic only: ["episodic","ms"]
+2026-12-22T09:43:37.682Z vectors by collection with past work indexed:
+memory-journal-cards|3
+semantic-memory|4
+2026-12-22T09:43:37.726Z PASS API-07.5 journal and semantic vectors in one store: memory-journal-cards|3, semantic-memory|4
+2026-12-22T09:43:37.996Z server pid 82043 stopped (exit 0 signal null)
+2026-12-22T09:43:40.272Z server pid 84107 on http://127.0.0.1:64043 (node v22.23.1)
+2026-12-22T09:43:41.900Z coverage after restart: [{"ms":251,"coverage":"Documents were matched by words only: their meaning index is not ready yet."},{"ms":252,"coverage":null}]
+2026-12-22T09:43:41.900Z PASS API-07.6 meaning match with its owner after restart: ["Everyone (shared by all agents): node-rules.md"]
+2026-12-22T09:43:41.900Z PASS API-07.7 no owner or embedding warning in the server log: none
+2026-12-22T09:43:42.145Z server pid 84107 stopped (exit 0 signal null)
+2026-12-22T09:43:42.147Z RESULT all checks passed

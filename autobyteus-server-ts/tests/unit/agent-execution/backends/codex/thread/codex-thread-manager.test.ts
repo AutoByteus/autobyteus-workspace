@@ -84,7 +84,7 @@ describe("CodexThreadManager", () => {
       }),
     } as unknown as CodexAppServerClient;
     const clientManager = {
-      beginAcquire: vi.fn(() => ({ acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) })),
+      beginAcquire: vi.fn(() => ({ isShared: () => false, acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) })),
     } as unknown as CodexAppServerClientManager;
     const router = { registerThread: vi.fn(() => () => {}) } as unknown as CodexClientThreadRouter;
     const captureService = {
@@ -425,8 +425,8 @@ describe("CodexThreadManager", () => {
   });
 
   describe("resuming with a provider on a shared app-server (DEC-039)", () => {
-    const key = (keyId: string, pass = "rp_run") => codexConversationProvider({
-      keyId, pass, baseUrl: "http://127.0.0.1:5000/relay/openai", relayCredentialKind: "apiKey",
+    const relay = (pass = "rp_run") => codexConversationProvider({
+      pass, baseUrl: "http://127.0.0.1:5000/relay/openai", relayCredentialKind: "apiKey",
     })!;
     const sharedProcess = (answer: string | Error) => {
       const request = vi.fn(async (method: string, params: Record<string, unknown>) => {
@@ -442,10 +442,10 @@ describe("CodexThreadManager", () => {
       return { manager, request };
     };
 
-    it("resumes with a fresh pass for the same key and sends it again when tools change", async () => {
-      const provider = key("111111111111", "rp_fresh");
+    it("resumes with a fresh pass for the same relay and sends it again when tools change", async () => {
+      const provider = relay("rp_fresh");
       const { manager, request } = sharedProcess(provider.name);
-      const other = createRunContext("other", "/tmp/workspace", { provider: key("222222222222", "rp_other") });
+      const other = createRunContext("other", "/tmp/workspace", { provider: relay("rp_other") });
       const run = createRunContext("run", "/tmp/workspace", { threadId: "saved", provider });
       await manager.createThread(other, () => undefined);
       await manager.restoreThread(run, () => undefined);
@@ -468,10 +468,11 @@ describe("CodexThreadManager", () => {
     });
 
     it.each([
-      ["key to sign-in: the old provider remains", null, key("111111111111").name],
-      ["another key: provider change refused", key("222222222222"), new CodexAppServerRpcError("refused", "Cannot change this thread's model provider")],
-      ["sign-in to key: provider not configured", key("111111111111"), new CodexAppServerRpcError("refused", null, "modelProviderNotConfigured")],
-      ["another key: unexpected successful answer", key("222222222222"), key("111111111111").name],
+      ["key to sign-in: the old provider remains", null, "autobyteus_key_aaa"],
+      ["saved key not configured", null, new CodexAppServerRpcError("refused", null, "modelProviderNotConfigured")],
+      ["provider change refused (Codex 0.179.0)", relay(), new CodexAppServerRpcError("refused",
+        "failed to load configuration: Cannot change this thread's model provider from `openai` to `autobyteus_key_aaa` on resume.")],
+      ["relay: unexpected successful answer", relay(), "openai"],
     ] as const)("requests session renewal before a turn: %s", async (_label, provider, answer) => {
       const { manager, request } = sharedProcess(answer);
       const run = createRunContext("run", "/tmp/workspace", { threadId: "saved", provider });

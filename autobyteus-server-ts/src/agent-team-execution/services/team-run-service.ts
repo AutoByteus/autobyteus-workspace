@@ -1,5 +1,6 @@
 import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import type { RunIdleShutdownPreparation } from "../../agent-execution/domain/run-idle-shutdown-preparation.js";
+import { RUN_NOT_ACTIVE, type AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import type { TeamRunCopiedFrom } from "../domain/team-run-execution-tree.js";
 import type { ContainedIn } from "../../agent-collaboration/domain/contained-in.js";
@@ -9,7 +10,6 @@ import type { RemoteInboundQuery, StoredRemoteLinkCheck } from "../../agent-coll
 import type { DelegatedFrom } from "../../run-history/store/agent-run-metadata-types.js";
 import { AgentRunIdentityAllocator } from "../../agent-execution/services/agent-run-identity-allocator.js";
 import { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
-import { appConfigProvider } from "../../config/app-config-provider.js";
 import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
 import {
   RunOwnedByApplicationError,
@@ -31,9 +31,7 @@ import {
 } from "./flat-team-topology-planner.js";
 import { TokenUsageCapability } from "../../token-usage/providers/token-usage-capability.js";
 import { rootRestoreRefusal, unrestorableRoot, type RootRestoreRefusal } from "../../agent-collaboration/execution/services/root-restore-admission.js";
-import type { TeamRunSelectionPatch } from "./team-run-selection-mutator.js";
-import type { RunModelConfigUpdateResult } from "../../run-history/domain/run-model-config.js";
-import type { TeamRunExecutionTreeSnapshot } from "../domain/team-run-execution-tree.js";
+import type { TeamModelConfigUpdateResult } from "./team-model-config-update-result.js";
 import { DefinitionAdmissionService } from "../../collaboration-definition-admission/services/definition-admission-service.js";
 import type { RunAgentAccess } from "../../agent-collaboration/execution/remote/run-agent-access.js";
 import { TeamRunAgentAccess } from "./team-run-agent-access.js";
@@ -336,6 +334,18 @@ export class TeamRunService {
       return result.accepted;
     } };
   }
+  /**
+   * autobyteus-729 (REQ-002, DS-001): the user's stop of one member of a Team run (a Team he started or a Team copy) live on
+   * this node, in its root's gate; the Team and its other members keep running. An application's Team is refused (its host
+   * owns its runs, as `terminateTeamRun`); a Team run not live here: `RUN_NOT_ACTIVE`, never a restore.
+   */
+  async stopTeamRunMember(teamRunId: string, memberRunId: string): Promise<AgentOperationResult> {
+    const normalized = required(teamRunId, "teamRunId");
+    if (await this.applicationRunOf(normalized)) throw new RunOwnedByApplicationError(normalized, "it belongs to an application's team");
+    const root = this.getActiveTeamRun(normalized);
+    if (!root) return { accepted: false, code: RUN_NOT_ACTIVE, message: "its team is not running" };
+    return root.executeAgentCommand(required(memberRunId, "memberRunId"), { kind: "stop" });
+  }
   /** DS-5 (contract T-1, `model.py` `stop`; CR-461-001): as `AgentRunService.stopForTaskClosure`, for a team run. */
   async stopForTaskClosure(teamRunId: string, stillClosed: () => boolean): Promise<"stopped" | "kept_open" | "not_stopped"> {
     const outcome = await this.manager.terminateTeamRunForTaskClosure(teamRunId, stillClosed);
@@ -343,11 +353,11 @@ export class TeamRunService {
     if (!(await this.catalog.getCatalogRow(teamRunId))?.terminatedAt) await this.catalog.recordTeamRunTerminated({ teamRunId });
     return "stopped";
   }
-  updateStoppedSelections(input: {
-    teamRunId: string;
-    selectionPatches: readonly TeamRunSelectionPatch[];
-  }): Promise<RunModelConfigUpdateResult<TeamRunExecutionTreeSnapshot | null>> {
-    return this.manager.updateStoppedSelections(input);
+  /** A Team run's model-settings Save, live or stopped (autobyteus-729); the manager routes it. */
+  async updateSelections(input: Parameters<AgentTeamRunManager["updateSelections"]>[0]): Promise<TeamModelConfigUpdateResult> {
+    return this.manager.updateSelections(input, async () => {
+      await this.catalog.recordTeamRunTerminated({ teamRunId: input.teamRunId });
+    });
   }
   async observeTeamRunLifecycle(teamRunId: string, listener: (event: ObservedRunLifecycleEvent) => void): Promise<(() => void) | null> {
     const root = await this.resolveActiveTeamRun(teamRunId);

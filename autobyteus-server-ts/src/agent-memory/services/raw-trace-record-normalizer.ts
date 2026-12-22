@@ -93,6 +93,8 @@ export const toMemoryTraceEvent = (trace: RawTraceRecord): MemoryTurnTraceEvent 
     if (runtimeKind) event.runtimeKind = runtimeKind;
     if (llmModelIdentifier) event.llmModelIdentifier = llmModelIdentifier;
     const keyProblem = readKeyProblem(trace["key_problem"]);
+    const accountIdentityId = asString(trace["account_identity_id"]);
+    if (accountIdentityId) event.accountIdentityId = accountIdentityId;
     if (keyProblem) event.keyProblem = keyProblem;
   }
   // A notice's one id (autobyteus-526): the conversation shows it once beside its live copy.

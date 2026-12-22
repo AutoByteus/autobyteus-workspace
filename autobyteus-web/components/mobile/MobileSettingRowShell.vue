@@ -20,7 +20,7 @@
       <Icon icon="heroicons:chevron-right-20-solid" class="h-5 w-5 flex-shrink-0 text-slate-300" aria-hidden="true" />
     </button>
     <div v-else class="flex min-h-[3.5rem] w-full items-center gap-3 py-2">
-      <span :id="`${testId}-label`" class="min-w-0 flex-1 text-[0.9375rem] leading-5 text-slate-700">{{ label }}</span>
+      <span :id="`${testId}-label`" class="min-w-0 flex-1 text-[0.9375rem] leading-5" :class="kind === 'switch' && disabled ? 'text-slate-400' : 'text-slate-700'" >{{ label }}</span>
       <button
         v-if="kind === 'switch'"
         type="button"

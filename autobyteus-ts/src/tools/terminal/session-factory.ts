@@ -2,7 +2,7 @@ import { PtySession } from './pty-session.js';
 import { IsolatedPtySession } from './isolated-pty-session.js';
 import { WslTmuxSession } from './wsl-tmux-session.js';
 import { DirectShellSession } from './direct-shell-session.js';
-import type { TerminalSessionFactory } from './terminal-session.js';
+import type { CommandSessionFactory, TerminalSessionFactory } from './terminal-session.js';
 
 let isWindowsImpl = () => process.platform === 'win32';
 let isAndroidImpl = () => (
@@ -34,6 +34,12 @@ export function setIsAndroidForTests(fn: () => boolean): void {
 
 export function setIsDarwinForTests(fn: () => boolean): void {
   isDarwinImpl = fn;
+}
+
+export function getCommandSessionFactory(): CommandSessionFactory | null {
+  if (isAndroid()) return null;
+  if (isDarwin()) return IsolatedPtySession;
+  return process.platform === 'linux' ? PtySession : null;
 }
 
 export function getDefaultSessionFactory(): TerminalSessionFactory {

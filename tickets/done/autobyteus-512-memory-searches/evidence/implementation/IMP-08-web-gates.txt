@@ -1,0 +1,16 @@
+IMP-08 web typecheck and web guards (no web file changed)
+Command: nuxi prepare; pnpm -C autobyteus-web typecheck; guard:web-boundary; guard:localization-boundary; audit:localization-literals
+Commit: c4a51296db. Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 38.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 23.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+== guard:web-boundary (exit 0)
+[guard:web-boundary] Passed.
+== guard:localization-boundary (exit 0)
+[guard:localization-boundary] Passed.
+== audit:localization-literals (exit 0)
+[audit:localization-literals] Passed with zero unresolved findings.

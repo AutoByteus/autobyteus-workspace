@@ -4,6 +4,22 @@ import { createFrozenRootTerminationScope } from "../../../../src/agent-collabor
 type Result = { accepted: boolean; code?: string };
 
 describe("frozen AgentOrg termination scope retry", () => {
+  it("waits for the other members to report interruptions even if one fence throws", async () => {
+    const report = vi.fn();
+    const scope = createFrozenRootTerminationScope({
+      agentHandles: [
+        { fenceForRootShutdown: async () => { throw new Error("failed"); }, terminate: vi.fn() },
+        { fenceForRootShutdown: async notify => {
+          await new Promise(resolve => setTimeout(resolve, 0));
+          notify?.("/working");
+          return { accepted: true };
+        }, terminate: vi.fn() },
+      ], teamScopes: [],
+    });
+    await expect(scope.fenceAgentRunsForRootShutdown(report)).rejects.toThrow("failed");
+    expect(report).toHaveBeenCalledExactlyOnceWith("/working");
+  });
+
   it("re-runs a fence that was not accepted and caches an accepted one", async () => {
     const handle = {
       fenceForRootShutdown: vi.fn<() => Promise<Result>>()

@@ -1,0 +1,54 @@
+--- a/tests/fixtures/agent-runtimes-fake-cli.mjs
++++ b/tests/fixtures/agent-runtimes-fake-cli.mjs
+@@ -139,6 +139,9 @@
+         append("codex-thread-start-instructions.jsonl", JSON.stringify(message.params?.baseInstructions ?? null));
+         thread += 1;
+         result = { thread: { id: `fake-thread-${process.pid}-${thread}` } };
++        append("starts.jsonl", JSON.stringify({ account: addedId ?? "default" }));
++        if (state("codex-start", "") === "fail") { send({ id: message.id, error: { code: -32603, message: "stand-in start failure" } }); return; }
++        if (state("codex-start", "") === "hold") { const held = result; void waitFor("release-start").then(() => send({ id: message.id, result: held })); return; }
+         break;
+       case "thread/backgroundTerminals/list":
+         result = { data: [], nextCursor: null };
+@@ -191,6 +194,15 @@
+         }
+         return;
+       case "turn/interrupt":
++        if (state("codex-interrupt", "") === "hold") {
++          write("interrupt-held", "yes");
++          void waitFor("release-interrupt").then(() => {
++            send({ id: message.id, result: {} });
++            send({ method: "thread/status/changed", params: { threadId: message.params?.threadId, status: { type: "idle" } } });
++            send({ method: "turn/completed", params: { threadId: message.params?.threadId, turn: { id: message.params?.turnId, status: "interrupted", error: null } } });
++          });
++          return;
++        }
+         // Codex 0.160's order for a Stop: the response, then idle, then the interrupted turn.
+         send({ id: message.id, result: {} });
+         send({ method: "thread/status/changed", params: { threadId: message.params?.threadId, status: { type: "idle" } } });
+@@ -245,7 +257,7 @@
+     out(secret("FAKE-SECRET-pty-prompt") + "\n");
+     process.stdout.on("resize", () => out("size:" + process.stdout.columns + "x" + process.stdout.rows + "\n"));
+     readline.createInterface({ input: process.stdin }).once("line", line => {
+-      if (line === "FAKE-SECRET-input") write(accountFile, "signedIn");
++      if (line === "FAKE-SECRET-input") write(accountFile, state(`${name}-login-leaves`, "signedIn"));
+       else process.exitCode = 1;
+       out("login finished\n");
+       process.stdin.pause();
+@@ -295,6 +307,7 @@
+       readline.createInterface({ input: process.stdin }).on("line", (line) => {
+         const frame = JSON.parse(line);
+         append("claude-stdin-frames.log", `${frame.type} ${frame.request?.subtype ?? frame.message?.role ?? "-"}`);
++        if (frame.type === "user") append("claude-turns.jsonl", JSON.stringify({ account: addedId ?? "default", text: frame.message?.content }));
+         if (frame.type !== "control_request") return;
+         if (frame.request?.subtype === "get_usage") {
+           if (state("claude-usage", "recorded") === "hang") { append("hung-pids.log", `claude get_usage ${process.pid}`); return; }
+@@ -302,6 +315,8 @@
+             response: JSON.parse(usageFixture("claude-get-usage.json")) } })}\n`);
+           return;
+         }
++        if (frame.request?.subtype === "interrupt" && state("claude-interrupt", "") !== "ignore") setTimeout(() => out(`${JSON.stringify({ type: "result", subtype: "error_during_execution",
++          is_error: true, duration_ms: 1, duration_api_ms: 1, num_turns: 1, session_id: args[args.indexOf("--session-id") + 1] ?? args[args.indexOf("--resume") + 1], total_cost_usd: 0, usage: {}, permission_denials: [], errors: [] })}\n`), 20);
+         const offered = state("claude-models", "claude-fake-sonnet");
+         const models = offered === "none" ? [] : offered.split(",").map((id) => ({
+           value: id, displayName: id === "claude-fake-sonnet" ? "Claude Fake Sonnet" : id, description: "Scripted test model." }));

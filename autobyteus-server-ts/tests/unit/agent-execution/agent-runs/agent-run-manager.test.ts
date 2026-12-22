@@ -197,6 +197,46 @@ describe("AgentRunManager candidate lifecycle", () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("run-observed"));
   });
 
+  it("delivers the live run and each replacement synchronously, isolating failures and unsubscribe", async () => {
+    const runId = "run-followed";
+    const manager = createManager({
+      codexBackendFactory: { createBackend: async () => createBackend({ runId }), restoreBackend: vi.fn() },
+    });
+    const prepare = () => manager.beginActivation({ kind: "new", runId, config: createConfig() }).prepare();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const broken = vi.fn(() => { throw new Error("not for logs"); });
+    const seen = vi.fn();
+    const unrelated = vi.fn();
+    const offOther = manager.followRun("other", unrelated);
+    const offFirst = manager.followRun(runId, seen);
+    const first = await prepare();
+    expect(seen).not.toHaveBeenCalled();
+    const live = first.commitPublication();
+    expect(seen).toHaveBeenCalledExactlyOnceWith(live);
+    const offBroken = manager.followRun(runId, broken);
+    const offSecond = manager.followRun(runId, seen);
+    expect(seen).toHaveBeenNthCalledWith(2, live);
+    offFirst();
+    await manager.terminateAgentRun(runId);
+
+    const replacement = await prepare();
+    expect(seen).toHaveBeenCalledTimes(2);
+    const next = replacement.commitPublication();
+    expect(seen).toHaveBeenNthCalledWith(3, next);
+    expect(broken).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls.filter(([line]) => String(line).includes(runId))).toEqual([
+      [`AgentRun follower of '${runId}' failed.`], [`AgentRun follower of '${runId}' failed.`],
+    ]);
+    offSecond();
+    offBroken();
+    await manager.terminateAgentRun(runId);
+    (await prepare()).commitPublication();
+    expect(seen).toHaveBeenCalledTimes(3);
+    expect(broken).toHaveBeenCalledTimes(2);
+    expect(unrelated).not.toHaveBeenCalled();
+    offOther();
+  });
+
   it("claims the run id before the first backend await and rejects overlapping preparation", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -976,7 +1016,9 @@ describe("AgentRunManager published-run termination", () => {
     expect(manager.hasActiveRun(run.runId)).toBe(false);
 
     const stuck = await publish({ runId: "run-stays", backend: createBackend({ runId: "run-stays", terminateMakesInactive: false }) });
-    await expect(stuck.manager.terminateAgentRun(stuck.run.runId)).rejects.toThrow("accepted termination but remained active");
+    const fenced = vi.fn();
+    await expect(stuck.manager.terminateAgentRun(stuck.run.runId, fenced)).rejects.toThrow("accepted termination but remained active");
+    expect(fenced).toHaveBeenCalledOnce();
     expect(stuck.manager.hasActiveRun(stuck.run.runId)).toBe(true);
   });
 
@@ -1009,7 +1051,9 @@ describe("AgentRunManager published-run termination", () => {
       .mockResolvedValue({ accepted: false, code: "INTERRUPT_REJECTED", message: "busy" });
     const prepare = vi.spyOn(manager, "prepareAgentRunTermination");
 
-    await expect(manager.terminateAgentRun(run.runId)).resolves.toBe(false);
+    const fenced = vi.fn();
+    await expect(manager.terminateAgentRun(run.runId, fenced)).resolves.toBe(false);
+    expect(fenced).not.toHaveBeenCalled();
 
     expect(prepare).not.toHaveBeenCalled();
     expect(backend.terminate).not.toHaveBeenCalled();
@@ -1065,6 +1109,36 @@ describe("AgentRunManager published-run termination", () => {
     expect(backends[0]!.terminate).not.toHaveBeenCalled();
     expect(backends[1]!.terminate).not.toHaveBeenCalled();
     expect(backends[2]!.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("autobyteus-498: a stop after an account change interrupts the turn, then ends the run, without a record of a Terminate", async () => {
+    const recordTerminated = vi.spyOn(AgentRunHistoryCatalogService.prototype, "recordRunTerminated");
+    const { manager, run, backend } = await publish({ runId: "run-account" });
+    const fence = vi.spyOn(run, "fenceInputAndInterruptForRootShutdown");
+    await expect(manager.stopForAccountChange(run)).resolves.toBe(true);
+    expect(fence.mock.invocationCallOrder[0]).toBeLessThan(backend.terminate.mock.invocationCallOrder[0]!);
+    expect(manager.getActiveRun(run.runId)).toBeNull();
+    expect(recordTerminated).not.toHaveBeenCalled();
+  });
+
+  it.each(["never answers", "refuses", "fails"])("autobyteus-498: a program that %s its interrupt doesn't hold the stop: the run is released after a bounded time", async (answer) => {
+    const { manager, run, backend } = await publish({ runId: "run-silent" });
+    vi.spyOn(run, "fenceInputAndInterruptForRootShutdown").mockImplementation(() => answer === "never answers" ? new Promise(() => {})
+      : answer === "refuses" ? Promise.resolve({ accepted: false, code: "INTERRUPT_REJECTED", message: "busy" }) : Promise.reject(new Error("broken")));
+    const release = vi.spyOn(manager, "releaseExactRun").mockImplementation(async () => { await backend.terminate(); return { accepted: true }; });
+    vi.useFakeTimers();
+    try {
+      const stopping = manager.stopForAccountChange(run);
+      await vi.advanceTimersByTimeAsync(0);
+      if (answer === "never answers") {
+        await vi.advanceTimersByTimeAsync(9_999);
+        expect(release).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+      }
+      await expect(stopping).resolves.toBe(true);
+      expect(release).toHaveBeenCalledExactlyOnceWith(run);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
   });
 
   it("records no terminated history when stopping all runs (shutdown is not Terminate)", async () => {

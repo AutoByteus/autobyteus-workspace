@@ -1,0 +1,8 @@
+C Mon Dec 21 10:25:02 UTC 2026 4e2f800853 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch -t DCM-729 --maxWorkers=1
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (12 tests | 11 skipped) 11534ms
+     ✓ DCM-729: delegated tools refuse a running member, interrupt only with permission and restart on the saved model  9749ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)
+   Duration  26.54s (transform 10.58s, setup 207ms, import 14.24s, tests 11.53s, environment 0ms)
+exit=0

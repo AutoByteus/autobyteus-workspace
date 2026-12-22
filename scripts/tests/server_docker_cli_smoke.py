@@ -27,7 +27,8 @@ test "$(command -v agy)" = /usr/local/bin/agy
 test "$(command -v dsh)" = /usr/local/bin/dsh
 test "$(/opt/autobyteus/agent-runtimes/node/bin/node --version | cut -d. -f1)" = v24
 test -f /etc/profile.d/autobyteus-agent-runtimes.sh
-test "$(readlink -f "$(command -v grok)")" = "$(npm root -g)/@xai-official/grok/bin/grok-native"
+test "$(readlink -f "$(command -v grok)")" = /usr/local/bin/grok
+test ! -e "$(npm root -g)/@xai-official/grok"
 for cli in agy grok; do
   native="$(readlink -f "$(command -v "$cli")")"
   test "$(od -An -tx1 -N4 "$native" | tr -d ' \n')" = 7f454c46
@@ -77,6 +78,8 @@ def versions(output):
     result = dict(re.findall(r'^VERSION (agy|grok|codex|claude|dsh) (.+)$', output, re.M))
     if set(result) != {'agy', 'grok', 'codex', 'claude', 'dsh'}:
         raise AssertionError(f'Missing version records: {result}')
+    if not re.search(r'\b2\.\d+\.\d+.*\[unified\]$', result['grok']):
+        raise AssertionError(f'Expected Grok 2.x on unified: {result["grok"]}')
     return result
 
 

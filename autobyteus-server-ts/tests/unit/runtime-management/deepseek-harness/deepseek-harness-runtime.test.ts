@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -32,7 +33,7 @@ afterEach(() => {
 
 /** A provider relay access double: only the relay's address is read by discovery. */
 const RELAY_ACCESS_DOUBLE = {
-  isRelayed: () => false, routeFor: vi.fn(), routeForNativeProvider: vi.fn(), statusOf: vi.fn(), authOf: vi.fn(),
+  isRelayed: () => false, routeFor: vi.fn(), routeForNativeProvider: vi.fn(), statusOf: vi.fn(), keyOf: vi.fn(),
   prepareForRun: vi.fn(), prepareForNode: vi.fn(), observe: vi.fn(),
 };
 const RELAY_ACCESS = { baseUrl: "http://127.0.0.1:41000/relay/deepseek", pass: "rp_run-pass", relayCredentialKind: "apiKey" as const };
@@ -174,10 +175,10 @@ describe("dsh on the Agent Runtimes page and in availability (DS-006)", () => {
     });
     expect(strategy.signInArgv).toBeUndefined();
     expect(strategy.updateArgv("dsh")).toEqual(["npm", "install", "-g", "@deepseek-ai/dsh@latest"]);
-    expect(await strategy.readSignIn("dsh", "/tmp")).toEqual({
+    expect(await strategy.readSignIn("dsh", "/tmp", { account: defaultAccount })).toEqual({
       state: "signedOut", detail: "DeepSeek Harness needs the AutoByteus credential proxy, which this host does not run.",
     });
-    expect(await strategy.readUsageLimits("dsh", "/tmp", { deadline: { endsAt: Date.now() + 1000 } })).toEqual({ state: "not_reported" });
+    expect(await strategy.readUsageLimits("dsh", "/tmp", { account: defaultAccount, deadline: { endsAt: Date.now() + 1000 } })).toEqual({ state: "not_reported" });
   });
 
   it("is unavailable with the reason in a process without the credential proxy", async () => {

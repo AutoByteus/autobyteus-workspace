@@ -106,3 +106,11 @@ describe("a stored turn failure replays at the end of its turn", () => {
     });
   });
 });
+
+it("preserves only the opaque identity on replay", () => {
+  const identity = { account_identity_id: "c1729415-5537-4e9e-9882-673ad02dace9" };
+  const events = historyRunEvents("run-1", replayOf(userLine("t", 10), failureLine("t", 12, identity)));
+  const failure = readTurnFailedPayload(events.find(event => event.eventType === T.TURN_FAILED)!);
+  expect(failure).toMatchObject(identity);
+  expect(failure?.message).not.toContain(identity.account_identity_id);
+});

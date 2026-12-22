@@ -84,11 +84,11 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
     return (await this.getHandle()).approveToolInvocation(invocationId, approved, reason);
   }
   async interrupt() { return this.handle ? this.handle.interrupt() : { accepted: true as const }; }
-  async fenceForRootShutdown() {
+  async fenceForRootShutdown(onFenced?: (address: string) => void) {
     this.rootShutdownFenced = true;
     const construction = this.construction;
     if (construction) await construction.catch(() => null);
-    return this.handle ? this.handle.fenceForRootShutdown() : { accepted: true as const };
+    return this.handle ? this.handle.fenceForRootShutdown(onFenced) : { accepted: true as const };
   }
   cancelActivation(): void {
     this.rootShutdownFenced = true;
@@ -125,6 +125,10 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
   async releaseRuntimeForUserStop(): Promise<AgentOperationResult> {
     if (this.construction) await this.construction.catch(() => null);
     return this.handle ? this.handle.releaseRuntimeForUserStop() : { accepted: true };
+  }
+  async stopForAccountChange(): Promise<AgentOperationResult> {
+    if (this.construction) await this.construction.catch(() => null);
+    return this.handle ? this.handle.stopForAccountChange() : { accepted: true };
   }
   replaceSelection(selection: ConfiguredAgentSelection): void {
     if (!this.isStopped()) throw new Error(`AgentRun '${this.context.agentRunId}' is running; its selection can change only while it is stopped.`);

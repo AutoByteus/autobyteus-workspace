@@ -143,7 +143,7 @@ describe("the example sequence through the scripted Antigravity backend (event-s
     const context = contextOf("run-agy", RuntimeKind.ANTIGRAVITY_CLI, { conversationId });
     const process = new FakeProcess();
     const backend = new AgyAgentRunBackend(context as never, process as never, { compactionDetection: false },
-      stubAgyAgentTools("run-agy"), stubAgyCapsuleSkills("run-agy"));
+      stubAgyAgentTools("run-agy"), stubAgyCapsuleSkills("run-agy"), { accountId: "default", signInRevision: 0 });
     cleanups.push(() => backend.terminate());
     const { run, shown } = runOver(context, backend);
 

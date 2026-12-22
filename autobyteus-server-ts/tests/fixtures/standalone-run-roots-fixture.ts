@@ -30,6 +30,7 @@ export const createStandaloneRunRootsFixture = (input: Readonly<{
       getActiveRun: (agentRunId) => input.agentRunManager.getActiveRun(agentRunId),
       activateRunAgent: (agentRunId, activation) => input.lifecycleService.activateRunAgent(agentRunId, activation),
       terminateRunAgent: (agentRunId) => input.lifecycleService.terminateRunAgent(agentRunId),
+      stopForAccountChange: (agentRunId) => input.lifecycleService.stopForAccountChange(agentRunId),
       checkInPlaceRuntimeSwitch: (switchInput) => input.lifecycleService.checkInPlaceRuntimeSwitch(switchInput),
       switchRuntimeInPlace: (switchInput) => input.lifecycleService.switchRuntimeInPlace(switchInput),
       readMetadata: (agentRunId) => metadataService.readMetadata(agentRunId),

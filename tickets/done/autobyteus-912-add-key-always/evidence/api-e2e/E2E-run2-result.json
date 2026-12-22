@@ -1,0 +1,1285 @@
+{
+ "header": {
+  "caseId": "E2E-01 (rerun), E2E-07",
+  "command": "env -i (scratch HOME) node evidence/api-e2e/addkey-probe.mjs --worktree=<worktree> --out=<new folder> --browser=<Google Chrome 159> --cases=E2E-01,E2E-07",
+  "commit": "6e405c901c (component code of d59a3a0e22)",
+  "environment": "macOS (Darwin 25.5.0, 10 cores, load 22-40), Node v22.23.1, built server from the worktree, nuxt dev, made-up keys",
+  "date": "2026-12-22T12:12:27.402Z",
+  "paths": "the worktree is written <worktree>"
+ },
+ "startedAt": "2026-12-22T12:12:27.402Z",
+ "commit": "6e405c901c",
+ "cases": {
+  "E2E-01": {
+   "result": "Pass",
+   "checks": 96,
+   "failed": 0,
+   "list": [
+    {
+     "name": "wide-en button text",
+     "ok": true,
+     "got": "Add key"
+    },
+    {
+     "name": "wide-en MINIMAX: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1345,
+       "y": 121,
+       "w": 95,
+       "h": 36
+      },
+      "gapBelowLastRow": -106
+     }
+    },
+    {
+     "name": "wide-en MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-en MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-en GEMINI: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1345,
+       "y": 121,
+       "w": 95,
+       "h": 36
+      },
+      "gapBelowLastRow": -164
+     }
+    },
+    {
+     "name": "wide-en GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-en GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-en WEB_SEARCH: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1345,
+       "y": 121,
+       "w": 95,
+       "h": 36
+      },
+      "gapBelowLastRow": -164
+     }
+    },
+    {
+     "name": "wide-en WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-en WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-zh-CN button text",
+     "ok": true,
+     "got": "添加密钥"
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1344,
+       "y": 121,
+       "w": 96,
+       "h": 36
+      },
+      "gapBelowLastRow": -106
+     }
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-zh-CN GEMINI: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1344,
+       "y": 121,
+       "w": 96,
+       "h": 36
+      },
+      "gapBelowLastRow": -164
+     }
+    },
+    {
+     "name": "wide-zh-CN GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-zh-CN GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1344,
+       "y": 121,
+       "w": 96,
+       "h": 36
+      },
+      "gapBelowLastRow": -164
+     }
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-en button text",
+     "ok": true,
+     "got": "Add key"
+    },
+    {
+     "name": "stacked-en MINIMAX: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 757,
+       "y": 96,
+       "w": 95,
+       "h": 44
+      },
+      "gapBelowLastRow": -116
+     }
+    },
+    {
+     "name": "stacked-en MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-en MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-en GEMINI: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 757,
+       "y": 96,
+       "w": 95,
+       "h": 44
+      },
+      "gapBelowLastRow": -186
+     }
+    },
+    {
+     "name": "stacked-en GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-en GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 757,
+       "y": 96,
+       "w": 95,
+       "h": 44
+      },
+      "gapBelowLastRow": -186
+     }
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-zh-CN button text",
+     "ok": true,
+     "got": "添加密钥"
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 756,
+       "y": 96,
+       "w": 96,
+       "h": 44
+      },
+      "gapBelowLastRow": -116
+     }
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 756,
+       "y": 96,
+       "w": 96,
+       "h": 44
+      },
+      "gapBelowLastRow": -186
+     }
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 756,
+       "y": 96,
+       "w": 96,
+       "h": 44
+      },
+      "gapBelowLastRow": -186
+     }
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-en button text",
+     "ok": true,
+     "got": "Add key"
+    },
+    {
+     "name": "phone-en MINIMAX: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 240,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     }
+    },
+    {
+     "name": "phone-en MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-en MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-en GEMINI: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 310,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     }
+    },
+    {
+     "name": "phone-en GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-en GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-en WEB_SEARCH: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 310,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     }
+    },
+    {
+     "name": "phone-en WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-en WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-zh-CN button text",
+     "ok": true,
+     "got": "添加密钥"
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 240,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     }
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-zh-CN GEMINI: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 310,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     }
+    },
+    {
+     "name": "phone-zh-CN GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-zh-CN GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 310,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     }
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    }
+   ],
+   "observed": {
+    "wide-en": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 1345,
+       "y": 121,
+       "w": 95,
+       "h": 36
+      },
+      "gapBelowLastRow": -117
+     },
+     "text": "Add key",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -106
+      },
+      "threeRows": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -230
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -164
+      },
+      "threeRows": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -288
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -164
+      },
+      "threeRows": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -288
+      }
+     }
+    },
+    "wide-zh-CN": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 1344,
+       "y": 121,
+       "w": 96,
+       "h": 36
+      },
+      "gapBelowLastRow": -117
+     },
+     "text": "添加密钥",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -106
+      },
+      "threeRows": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -230
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -164
+      },
+      "threeRows": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -288
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -164
+      },
+      "threeRows": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -288
+      }
+     }
+    },
+    "stacked-en": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 757,
+       "y": 96,
+       "w": 95,
+       "h": 44
+      },
+      "gapBelowLastRow": -124
+     },
+     "text": "Add key",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -116
+      },
+      "threeRows": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -252
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -186
+      },
+      "threeRows": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -322
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -186
+      },
+      "threeRows": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -322
+      }
+     }
+    },
+    "stacked-zh-CN": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 756,
+       "y": 96,
+       "w": 96,
+       "h": 44
+      },
+      "gapBelowLastRow": -124
+     },
+     "text": "添加密钥",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -116
+      },
+      "threeRows": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -252
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -186
+      },
+      "threeRows": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -322
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -186
+      },
+      "threeRows": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -322
+      }
+     }
+    },
+    "phone-en": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 16,
+       "y": 238,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     },
+     "text": "Add key",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 240,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 592,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 310,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 662,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 310,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 662,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      }
+     }
+    },
+    "phone-zh-CN": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 16,
+       "y": 238,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     },
+     "text": "添加密钥",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 240,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 592,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 310,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 662,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 310,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 662,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 4
+      }
+     }
+    }
+   },
+   "browserErrors": 0
+  },
+  "E2E-07": {
+   "result": "Pass",
+   "checks": 6,
+   "failed": 0,
+   "list": [
+    {
+     "name": "MINIMAX loaded wide: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": false
+      },
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": false
+      },
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": false
+      },
+      {
+       "to": "wide",
+       "rows": 1,
+       "keptText": false
+      }
+     ]
+    },
+    {
+     "name": "MINIMAX loaded stacked: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": true
+      },
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": true
+      }
+     ]
+    },
+    {
+     "name": "MINIMAX loaded phone: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": true
+      },
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": true
+      }
+     ]
+    },
+    {
+     "name": "OPENAI loaded wide: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "stacked",
+       "rows": 0,
+       "keptText": false
+      },
+      {
+       "to": "phone",
+       "rows": 0,
+       "keptText": false
+      },
+      {
+       "to": "stacked",
+       "rows": 0,
+       "keptText": false
+      },
+      {
+       "to": "wide",
+       "rows": 0,
+       "keptText": false
+      }
+     ]
+    },
+    {
+     "name": "OPENAI loaded stacked: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": true
+      },
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": true
+      }
+     ]
+    },
+    {
+     "name": "OPENAI loaded phone: observed",
+     "ok": true,
+     "got": [
+      {
+       "to": "stacked",
+       "rows": 1,
+       "keptText": true
+      },
+      {
+       "to": "phone",
+       "rows": 1,
+       "keptText": true
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "MINIMAX loaded wide": [
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": false
+     },
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": false
+     },
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": false
+     },
+     {
+      "to": "wide",
+      "rows": 1,
+      "keptText": false
+     }
+    ],
+    "MINIMAX loaded stacked": [
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": true
+     },
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": true
+     }
+    ],
+    "MINIMAX loaded phone": [
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": true
+     },
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": true
+     }
+    ],
+    "OPENAI loaded wide": [
+     {
+      "to": "stacked",
+      "rows": 0,
+      "keptText": false
+     },
+     {
+      "to": "phone",
+      "rows": 0,
+      "keptText": false
+     },
+     {
+      "to": "stacked",
+      "rows": 0,
+      "keptText": false
+     },
+     {
+      "to": "wide",
+      "rows": 0,
+      "keptText": false
+     }
+    ],
+    "OPENAI loaded stacked": [
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": true
+     },
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": true
+     }
+    ],
+    "OPENAI loaded phone": [
+     {
+      "to": "stacked",
+      "rows": 1,
+      "keptText": true
+     },
+     {
+      "to": "phone",
+      "rows": 1,
+      "keptText": true
+     }
+    ]
+   },
+   "browserErrors": 0
+  }
+ },
+ "browserErrors": [],
+ "cleanup": {
+  "processes": [
+   "99078:0",
+   "99413:0",
+   "99443:SIGTERM"
+  ],
+  "tempRoot": "removed"
+ },
+ "browser": "159.0.8154.113",
+ "errorLines:frontend.log": {
+  "count": 0,
+  "first": []
+ },
+ "errorLines:node-a.log": {
+  "count": 0,
+  "first": []
+ },
+ "errorLines:node-b.log": {
+  "count": 0,
+  "first": []
+ },
+ "finishedAt": "2026-12-22T12:13:51.232Z"
+}

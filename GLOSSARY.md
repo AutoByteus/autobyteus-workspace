@@ -330,10 +330,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   attribution (`DiscoveredRun`): attributed to an agent definition, unattributed
   (no record names one), or unreadable (the record that would name it cannot be
   read). Memory search keeps a memory run of it.
-- **Memory search:** finding past work in the memory of every run on this
-  node, today through their Work Journals: the tool `search_memory` and the
-  Memory page's Search. It points to where the work is; it does not answer from
-  memory, and it does not search other nodes.
+- **Memory search:** searching memory with the tool `search_memory`, which
+  answers in two groups: semantic (the documents of every agent's semantic
+  memory and of the global one, each result naming its owner) and episodic (episodic memory:
+  past work of every run on this node, today through their Work Journals). The
+  Memory page's Search searches past work only. It points to where to read; it
+  does not answer from memory, and it does not search other nodes.
 - **Memory index:** the derived index memory search reads: the text index and
   the meaning index, built by the indexing pipeline from Work Journals
   (`memory-search/`). It is not a copy of the journals.
@@ -763,6 +765,22 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 ## Agent Runtimes
 
+- **Account (agent runtime):** one vendor sign-in on one node. The user's
+  own sign-in comes first; added accounts use separate folders. One is in
+  use per runtime. Switching it stops that runtime's agents; it does not
+  switch the model or the runtime.
+- **Identity (agent runtime):** the email and any distinguishing fields
+  reported by the vendor. A different identity on the same line gets a
+  new opaque identity id. It is not a credential.
+- **Process account:** the account, sign-in revision and, if known,
+  identity id a live vendor program started with. A run whose process
+  account is not the present sign-in of the account in use is **outdated**:
+  it is stopped, and continues on the account in use.
+- **Conversation account:** the account a run's vendor conversation was
+  begun on, kept in the run's folder. The conversation is reopened only
+  there; on another account the run continues in a new one, from its
+  work journal.
+
 - **Agent runtime:** what runs an agent (`RuntimeKind`; Settings → Agent
   Runtimes, `list_available_agent_runtimes`). It is not the LLM runtime
   (`LLMRuntime`, `ModelInfo.runtime`: how AutoByteus calls a model, e.g. API or
@@ -788,8 +806,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   agent runtime follows (Grok Build: `stable`, `alpha`, `unified`, …).
   "Up to date" is always about this channel. A **newer channel** is another
   channel on which the vendor has a newer version. AutoByteus shows it and
-  switches to it only when the user presses **Switch to &lt;version&gt;**.
-  It is not AutoByteus's own beta channel (Settings → Updates).
+  offers **Switch to &lt;version&gt;** for both user and node installs of Grok.
+  **Update** stays on the installed channel. A node can also change channels when
+  it starts from a newer image. An agent runtime's
+  channel is not AutoByteus's own beta channel (Settings → Updates).
 - **Node installs** (autobyteus-344): a node that runs the AutoByteus server
   image installs and updates its own agent runtimes (`agentRuntimeInstallMode`
   `NODE`); elsewhere the user installs them (**user installs**, `USER`). Say
@@ -800,12 +820,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   use, with the vendor's self-update switched off. The server and login shells
   run agent runtimes only through it.
 - **Image copy / store copy:** an agent runtime the image carries, or one the
-  node installed into its store (`<command>/<version>/`).
-- **Previous version:** the one copy kept besides the one in use, for **Use
-  previous version**.
-- **Skipped version:** a version the node does not install again until a newer
-  one appears: one that did not start on the node (`FAILED_CHECK`), or one the
-  owner went back from (`WENT_BACK`).
+  node installed into its store (`<command>/<version>/`). At startup the node
+  uses the store copy unless it is missing or the image copy is newer.
+- **Skipped version:** a version the node skips on Update because it did
+  not start. An explicit **Switch** can still retry it.
 - **Private Node:** the Node.js the node installs (pinned version and SHA-256)
   to run Codex and DeepSeek Harness from its store.
 - **Temporary computer (node side):** the node of a computer started for a run,
@@ -831,12 +849,14 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Lost runtime session:** a run's saved external runtime session that its
   runtime itself reports as not existing when the run is restored (for example
   Claude Code's "No conversation found with session ID", Codex's "no rollout
-  found for thread id", Antigravity's "conversation … not found"). Only that
-  answer for exactly the saved session counts; an auth, network or any other
-  restore failure is not a lost session (`SavedRuntimeSessionMissingError` in code).
+  found for thread id", Antigravity's "conversation … not found"). Codex also treats
+  the saved thread as unavailable when its provider cannot be used on the
+  current route (see [Codex integration](autobyteus-server-ts/docs/modules/codex_integration.md#authentication-and-environment-boundary)).
+  Authentication and network errors never trigger renewal.
 - **Session renewal:** continuing a run whose runtime session was lost, in a
   fresh session of the same agent runtime and model, through the steps of an
-  agent runtime switch: the earlier records are kept as a closed segment, the
+  agent runtime switch (a run whose conversation was begun on another account
+  of the runtime is renewed the same way): the earlier records are kept as a closed segment, the
   switch marker starts the new file and the hand-over notice goes with the input
   (`buildSessionRenewal` in code; a user's switch is `buildRuntimeSwitchBetween`).
   It happens at activation, for a standalone run, a Team or Org member and a

@@ -1,0 +1,52 @@
+# API-09 the live suite per runtime: SEARCH_MEMORY_LIVE_E2E=<runtime>, real Studio server (in-process), fake embedding model, real model
+# Command: env -i PATH HOME USER LOGNAME TMPDIR SEARCH_MEMORY_LIVE_E2E=<runtime> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts --no-watch
+#   codex also CODEX_HOME=<throwaway with auth.json linked>; autobyteus, deepseek also AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 AUTOBYTEUS_LIVE_STRICT=1, HOME=<throwaway with the vault grant>.
+# Commit: e561c6450a plus this round's test files. Date: 2026-12-22. Look for one passed SM-<runtime> per block; calls and results in API-09-search-memory-<runtime>.json.
+## log claude
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 39583ms
+     ✓ SM-claude: a run of a definition without search_memory finds an earlier run and leaves itself out  38183ms
+ Test Files  1 passed (1)
+   Start at  08:33:20
+   Duration  48.58s (transform 6.52s, setup 107ms, import 8.47s, tests 39.58s, environment 0ms)
+## log codex
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 45595ms
+     ✓ SM-codex: a run of a definition without search_memory finds an earlier run and leaves itself out  44737ms
+ Test Files  1 passed (1)
+   Start at  08:34:19
+   Duration  54.83s (transform 6.75s, setup 107ms, import 8.71s, tests 45.59s, environment 0ms)
+## log grok
+(first Grok run, before the test fix: Grok had saved its own note lighthouse-renovation.md, which the search found; the exact-list assertion was too strict for a real model)
+     × SM-grok: a run of a definition without search_memory finds an earlier run and leaves itself out 36155ms
+     ↓ SM-agy-list: the run's Agent Tools MCP tools/list has search_memory once, listed or not
+     ↓ SM-agy-groups: refusals, a meaning match with its coverage, and a document written between two searches
+     ↓ SM-agy-upgrade: a run from before this build, restored, hears the notice once and has the tool
+AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
+ Test Files  1 failed (1)
+   Start at  08:35:22
+   Duration  50.89s (transform 6.62s, setup 107ms, import 8.51s, tests 41.85s, environment 0ms)
+## log grok2
+(Grok rerun after the test fix)
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 78523ms
+     ✓ SM-grok: a run of a definition without search_memory finds an earlier run and leaves itself out  72202ms
+ Test Files  1 passed (1)
+   Start at  08:36:45
+   Duration  87.78s (transform 6.73s, setup 105ms, import 8.71s, tests 78.52s, environment 0ms)
+## log native
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 38174ms
+     ✓ SM-autobyteus: a run of a definition without search_memory finds an earlier run and leaves itself out  37821ms
+ Test Files  1 passed (1)
+   Start at  08:39:01
+   Duration  47.61s (transform 6.97s, setup 106ms, import 8.94s, tests 38.17s, environment 0ms)
+## log dsh
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 44770ms
+     ✓ SM-deepseek: a run of a definition without search_memory finds an earlier run and leaves itself out  42941ms
+ Test Files  1 passed (1)
+   Start at  08:40:02
+   Duration  55.00s (transform 7.21s, setup 110ms, import 9.73s, tests 44.77s, environment 0ms)
+## log agy, the REAL Antigravity CLI 1.6.2 (model gemini-4-carbon-low, host sign-in), 2026-12-22, commit 47ea87ef76
+# The suite's agy mode drives the scripted CLI, so this ran a temporary copy of the suite whose only edit is 'const scripted = false' (plain-language prompts), with ANTIGRAVITY_CLI_COMMAND=<real agy> SEARCH_MEMORY_E2E_MODEL=gemini-4-carbon-low. Not committed.
+ ✓ tests/e2e/runtime/memory/tmp-search-memory-agy-real.e2e.test.ts (4 tests | 3 skipped) 146817ms
+     ✓ SM-agy: a run of a definition without search_memory finds an earlier run and leaves itself out  143562ms
+ Test Files  1 passed (1)
+   Start at  09:02:08
+   Duration  157.84s (transform 7.54s, setup 118ms, import 10.12s, tests 146.82s, environment 0ms)

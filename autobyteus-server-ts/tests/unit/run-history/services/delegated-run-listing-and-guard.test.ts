@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTopLevelRunRule } from "../../../../src/run-history/services/top-level-run-rule.js";
 import { DelegatedWorkGuard } from "../../../../src/run-history/services/delegated-work-guard.js";
 import type { DelegatedChild } from "../../../../src/agent-collaboration/delegation/delegation-index.js";
+import { runOwnStatus } from "../../../../src/agent-collaboration/execution/task/task-run-control.js";
 
 /** autobyteus-461 DS-11 (where a run shows in the run list) and REQ-007 / AR-007 (archive and delete while a child works). */
 const roots: string[] = [];
@@ -65,6 +66,20 @@ describe("archive and delete while a delegated run works (REQ-007; DS-13, SR-067
     await f.guard.guard(MANAGER, "archived", async () => ({ success: true, message: "Archived." }));
     expect(f.runDeleted).not.toHaveBeenCalled();
     expect(f.sweep).toHaveBeenCalledOnce();
+  });
+
+  it("a live child Team with every member stopped still blocks, by runOwnStatus as the node wires it; after Terminate it does not (autobyteus-729 DEC-004)", async () => {
+    let teamActive = true;
+    const statusOf = (run: DelegatedChild["run"]) => runOwnStatus({ agentRuns: { getAgentRun: () => null },
+      teamRuns: { getActiveTeamRun: () => (teamActive ? { getLeafAgentStatusSnapshots: () => ["a", "b"].map(id => ({ execution: { agentRunId: id, memberAddress: "/" + id }, details: { status: "offline", backgroundTasksRunning: 0 } })) } : null) as never } }, run);
+    const guard = new DelegatedWorkGuard({ tree: { openChildrenOf: () => [child({ teamRunId: "eng" }, "/eng")], runDeleted: vi.fn() },
+      statusOf, peerRunOf: () => null, receivedFiles: { sweep: vi.fn(async () => undefined) } });
+    const archive = vi.fn(async () => ({ success: true, message: "Archived." }));
+    await expect(guard.guard(MANAGER, "archived", archive)).resolves.toEqual({ success: false,
+      message: "This run can't be archived while a run it delegated to is working (/eng). Try again when it has finished, or stop it first." });
+    expect(archive).not.toHaveBeenCalled();
+    teamActive = false;
+    await expect(guard.guard(MANAGER, "archived", archive)).resolves.toEqual({ success: true, message: "Archived." });
   });
 
   it("a peer run whose node does not answer does not block; the result names it as not asked", async () => {

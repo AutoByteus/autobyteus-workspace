@@ -1,0 +1,61 @@
+IMP-48-status-contracts Mon Dec 21 09:21:58 UTC 2026 1e40559254 + working tree; Node v22.23.1; clean env, scratch HOME
+node --test autobyteus-collaboration-stream-contracts/tests/team-aggregate-status.test.mjs autobyteus-collaboration-stream-contracts/tests/run-status-dtos.test.mjs
+TAP version 13
+# Subtest: run-status: a client subscribes and unsubscribes by run (kind and ID)
+ok 1 - run-status: a client subscribes and unsubscribes by run (kind and ID)
+  ---
+  duration_ms: 1.964292
+  type: 'test'
+  ...
+# Subtest: run-status: the server's snapshot, change and tree notice
+ok 2 - run-status: the server's snapshot, change and tree notice
+  ---
+  duration_ms: 1.20025
+  type: 'test'
+  ...
+# Subtest: run-status (SR-086 G-A2 … G-A4): a run's own state: its status, not_found, or unreachable with its node
+ok 3 - run-status (SR-086 G-A2 … G-A4): a run's own state: its status, not_found, or unreachable with its node
+  ---
+  duration_ms: 0.840375
+  type: 'test'
+  ...
+# Subtest: run-status (SR-090): a client asks the nodes of held peer runs again, by run ID
+ok 4 - run-status (SR-090): a client asks the nodes of held peer runs again, by run ID
+  ---
+  duration_ms: 0.310958
+  type: 'test'
+  ...
+# Subtest: run-status (autobyteus-83): an agent's and a run's open failure travel beside the status, a required boolean; status is unchanged
+ok 5 - run-status (autobyteus-83): an agent's and a run's open failure travel beside the status, a required boolean; status is unchanged
+  ---
+  duration_ms: 0.400209
+  type: 'test'
+  ...
+# Subtest: autobyteus-83: the Org stream's CONTINUE_TURN and its result
+ok 6 - autobyteus-83: the Org stream's CONTINUE_TURN and its result
+  ---
+  duration_ms: 1.109541
+  type: 'test'
+  ...
+# Subtest: the shared team status fold ranks offline < idle < error < initializing < running
+ok 7 - the shared team status fold ranks offline < idle < error < initializing < running
+  ---
+  duration_ms: 0.590708
+  type: 'test'
+  ...
+# Subtest: autobyteus-729 DEC-004: a live Team's or Org's own status is never offline; idle when no agent ranks higher
+ok 8 - autobyteus-729 DEC-004: a live Team's or Org's own status is never offline; idle when no agent ranks higher
+  ---
+  duration_ms: 0.145417
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131.20175
+exit=0

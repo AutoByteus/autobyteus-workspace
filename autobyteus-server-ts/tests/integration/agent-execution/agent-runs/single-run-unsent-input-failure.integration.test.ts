@@ -78,7 +78,7 @@ const buildCoordinator = (run: AgentRun) => {
     agentRunService: {
       getAgentRun: vi.fn(() => run),
       getRunMetadata: vi.fn(async () => ({ startedAt: "2026-10-29T00:00:00Z" })),
-      resolveCommandReadyAgentRun: vi.fn(async () => run),
+      resolveInputReadyAgentRun: vi.fn(async () => run),
       recordRunActivity: vi.fn(async () => undefined),
     } as never,
     registry: new AgentRunCommandRegistry(),

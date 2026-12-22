@@ -1,0 +1,608 @@
+diff
+--- a/src/agent-collaboration/execution/backends/configured-agent-activation-planner.ts
++++ b/src/agent-collaboration/execution/backends/configured-agent-activation-planner.ts
+@@ -108,11 +108,11 @@
+    * on both sides: a fresh session behind the lost-session marker, committed as a compare-and-set of the lost ID. The plan that
+    * restored it had a conversation (`restore_external`), so there is always a marker to record.
+    */
+-  beginSessionRenewal(config: AgentRunConfig, lostPlatformAgentRunId: string): ConfiguredAgentActivationOperation {
++  beginSessionRenewal(config: AgentRunConfig, lostPlatformAgentRunId: string, accountChanged = false): ConfiguredAgentActivationOperation {
+     const renewal = buildSessionRenewal({
+       runId: this.input.identity.agentRunId,
+       side: { runtimeKind: config.runtimeKind, llmModelIdentifier: config.llmModelIdentifier },
+-      lostPlatformAgentRunId,
++      lostPlatformAgentRunId, accountChanged,
+     });
+     return this.beginFreshSession(config, renewal, (binding) => Object.freeze({
+       kind: "replace_lost_session" as const,
+diff
+--- a/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
++++ b/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+@@ -338,14 +338,7 @@
+   }
+ 
+   private async initializeReady(forInput: (() => void) | undefined, markRetrySafe: () => void): Promise<AgentRun> {
+-    const live = this.agentRun;
+-    if (forInput && live?.isActive()) {
+-      // The readiness attempt covers both end and restore. Other inputs join it.
+-      try {
+-        const move = await this.options.accountMover.endIfNotCurrent(live, () => finishQuietEnd(this.prepareQuietEnd(false)));
+-        if (move === "kept") return live;
+-      } catch (error) { markRetrySafe(); throw error; }
+-    }
++    if (forInput && this.agentRun?.isActive()) return this.agentRun;
+     this.unsubscribe?.();
+     this.unsubscribe = null;
+     if (this.agentRun) {
+diff
+--- a/src/agent-collaboration/execution/backends/configured-agent-session-renewal.ts
++++ b/src/agent-collaboration/execution/backends/configured-agent-session-renewal.ts
+@@ -1,5 +1,5 @@
+ import type { AgentRunConfig } from "../../../agent-execution/domain/agent-run-config.js";
+-import { SavedRuntimeSessionMissingError } from "../../../agent-execution/errors.js";
++import { ConversationOnAnotherAccountError, SavedRuntimeSessionMissingError } from "../../../agent-execution/errors.js";
+ import type {
+   ConfiguredAgentActivationOperation,
+   ConfiguredAgentActivationPlanner,
+@@ -25,5 +25,5 @@
+   if (!lost || !(failure instanceof SavedRuntimeSessionMissingError) || failure.platformAgentRunId !== lost) throw failure;
+   if ((await failed.operation.releasePrivate()).kind !== "released") throw failure;
+   console.warn("RUNTIME_SESSION_LOST", { runId: input.runId, runtimeKind: failure.runtimeKind, lostPlatformAgentRunId: lost });
+-  return input.planner.beginSessionRenewal(input.config, lost);
++  return input.planner.beginSessionRenewal(input.config, lost, failure instanceof ConversationOnAnotherAccountError);
+ };
+diff
+--- a/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
++++ b/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
+@@ -94,7 +94,7 @@
+   }
+ 
+   get runId(): string { return this.input.context.runId; }
+-  processAccount() { return this.input.owner.process ? this.input.owner.account : null; }
++  processAccount() { return this.input.owner.account; }
+   get runtimeKind() { return this.input.context.config.runtimeKind; }
+   getContext(): AcpRunContext { return this.input.context; }
+   isActive(): boolean { return this.active; }
+diff
+--- a/src/agent-execution/backends/acp/session/acp-session-launcher.ts
++++ b/src/agent-execution/backends/acp/session/acp-session-launcher.ts
+@@ -1,5 +1,5 @@
++import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
+ import { type ProcessAccount } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
+-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
+ import type { AgentToolMcpRunToolListReads } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
+ import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
+ import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+@@ -121,7 +121,7 @@
+     const readLimitMs = sessionProfile.toolListReadTimeoutMs;
+     const toolListRead = readLimitMs === null ? null : this.deps.toolListReads.nextToolListRead(request.runId);
+     const account = !relayAccess && launchProfile.relay?.hasOwnSignIn
+-      ? getRuntimeAccounts().launchFor(launchProfile.relay.runtimeKind) : null;
++      ? accountForConversation(config.runtimeKind, config.memoryDir, request.mode === "restore" ? request.sessionId : null, owner.account) : null;
+     owner.account = account;
+     const process = AcpAgentProcess.spawn({
+       command: launchProfile.command(),
+@@ -174,6 +174,7 @@
+       }
+       assertAccepting();
+       if (session.failure) throw session.failure;
++      recordConversationAccount(config.runtimeKind, config.memoryDir, sessionId, account);
+       return Object.freeze({ sessionId });
+     } catch (error) {
+       if (error instanceof SavedRuntimeSessionMissingError) throw error;
+diff
+--- a/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts
++++ b/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts
+@@ -1,4 +1,5 @@
+-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
++import { agyBrainRoot } from "../stream/agy-brain-file.js";
++import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
+ import { accountForRead } from "../../../../runtime-management/agent-runtimes/runtime-read-account.js";
+ import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+ import { agyRelayLaunch } from "../../../../runtime-management/antigravity-relay-launch.js";
+@@ -137,7 +138,7 @@
+     const process = new AgyStreamProcess();
+     ownProcess(process);
+     const integrationVariables = (await this.integrationRunAccess?.environmentForRun(run, globalThis.process.env)) ?? {};
+-    const account = relay ? null : getRuntimeAccounts().launchFor(config.runtimeKind);
++    const account = relay ? null : accountForConversation(config.runtimeKind, config.memoryDir, expectedId);
+     const relayLaunch = relay ? agyRelayLaunch(globalThis.process.env, relay) : null;
+     assertAccepting();
+       const init = await process.start({ capsulePath: capsule.path, agentName: capsule.manifest.agentName,
+@@ -163,9 +164,11 @@
+       const unregistered = agyNativeToolsMissingFromRegistry(init.init.tools);
+       if (unregistered.length > 0) console.warn(`AGY_CAPSULE_TOOL_NOT_IN_REGISTRY run=${runId} names=${unregistered.join(",")}`);
+       assertAccepting();
++      recordConversationAccount(config.runtimeKind, config.memoryDir, init.conversation_id, account);
+       return new AgyAgentRunBackend(new AgentRunContext({ runId, config,
+         runtimeContext: new AgyAgentRunContext(init.conversation_id) }), process, { compactionDetection },
+-        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, account);
++        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, account,
++        account ? agyBrainRoot(account.build(globalThis.process.env).HOME) : undefined);
+   }
+ 
+   /** Compaction checkpoints are mapped only on the AGY version proven to stream them. */
+diff
+--- a/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts
++++ b/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts
+@@ -20,6 +20,7 @@
+ import { buildAgyUserMessageText } from "../input/agy-user-message-text.js";
+ import { AgyStreamEventConverter, type AgyStreamEventConverterOptions } from "../stream/agy-stream-event-converter.js";
+ import { recordAgyProviderDiagnostic } from "../stream/agy-provider-diagnostic-sink.js";
++import { scanAgyTaskExitMessages } from "../stream/agy-task-exit-message-reader.js";
+ import { readAgyNativeImagePath } from "../stream/agy-step-output-reader.js";
+ import { readAgyNativeToolArguments } from "../stream/agy-native-tool-arguments-reader.js";
+ import { readAgyNativeToolResult } from "../stream/agy-native-tool-result-reader.js";
+@@ -64,13 +65,14 @@
+ 
+   constructor(private readonly context: AgyRunContext, private readonly process: AgyStreamProcess,
+     converterOptions: AgyStreamEventConverterOptions, agentTools: AgyAgentToolsBinding,
+-    private readonly capsuleSkills: AgyCapsuleSkillsBinding, private readonly account: ProcessAccount | null) {
++    private readonly capsuleSkills: AgyCapsuleSkillsBinding, private readonly account: ProcessAccount | null, private readonly brainRoot?: string) {
+     this.agentToolSessions = agentTools.runSessions;
+     this.lateClassification = new LateUsageLimitClassification({ runId: context.runId, runtimeKind: context.config.runtimeKind,
+       llmModelIdentifier: () => context.config.llmModelIdentifier, deliver: (events) => this.enqueue(() => this.deliver(events)) });
+     const conversationId = context.runtimeContext.conversationId;
+     // Background-task changes arrive between turns, so they bypass turn-scoped message handling.
+     this.backgroundTasks = new AgyBackgroundTaskMonitor({ runId: context.runId, conversationId,
++      scanExitMessages: skipFiles => scanAgyTaskExitMessages(conversationId, skipFiles, brainRoot),
+       emit: (tasks) => this.enqueue(() => this.deliver(tasks.map((task) => this.backgroundTaskEvent(task)))) });
+     this.converter = new AgyStreamEventConverter(context.runId, conversationId, context.config.llmModelIdentifier,
+       (diagnostic) => {
+@@ -78,7 +80,7 @@
+         void recordAgyProviderDiagnostic(context.config.memoryDir, diagnostic)
+           .catch(() => console.warn(`AGY_PROVIDER_DIAGNOSTIC_WRITE_FAILED: run=${context.runId}`));
+       },
+-      (stepIndex) => readAgyNativeImagePath(conversationId, stepIndex),
++      (stepIndex) => readAgyNativeImagePath(conversationId, stepIndex, brainRoot),
+       (steps) => this.backgroundTasks.track(steps), converterOptions);
+     process.subscribe((message) => {
+       if (message.event === "init") return;
+@@ -205,13 +207,13 @@
+         if (lookup) {
+           try {
+             nativeArguments = await readAgyNativeToolArguments(this.context.runtimeContext.conversationId, lookup,
+-              { signal: controller.signal });
++              { signal: controller.signal, brainRoot: this.brainRoot });
+           } catch { nativeArguments = null; }
+         }
+         if (resultLookup && !controller.signal.aborted) {
+           try {
+             const read = await readAgyNativeToolResult(this.context.runtimeContext.conversationId, resultLookup,
+-              { signal: controller.signal });
++              { signal: controller.signal, brainRoot: this.brainRoot });
+             if ("text" in read) nativeResult = read;
+             else if (!controller.signal.aborted) console.warn(
+               `AGY_TOOL_RESULT_UNRECOVERED run=${this.runId} step=${resultLookup.stepIndex} tool=${resultLookup.toolName} reason=${read.reason}`);
+diff
+--- a/src/agent-execution/backends/antigravity/stream/agy-brain-file.ts
++++ b/src/agent-execution/backends/antigravity/stream/agy-brain-file.ts
+@@ -9,7 +9,8 @@
+  * a final symlink, only regular files within the caller's size bound are read, and resolved
+  * paths must stay inside the conversation directory.
+  */
+-export const AGY_DEFAULT_BRAIN_ROOT = path.join(os.homedir(), ".gemini", "antigravity-cli", "brain");
++export const agyBrainRoot = (home: string = os.homedir()): string => path.join(home, ".gemini", "antigravity-cli", "brain");
++export const AGY_DEFAULT_BRAIN_ROOT = agyBrainRoot();
+ 
+ const CONVERSATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ 
+diff
+--- a/src/agent-execution/backends/claude/session/claude-session-query-options.ts
++++ b/src/agent-execution/backends/claude/session/claude-session-query-options.ts
+@@ -1,4 +1,6 @@
+-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
++import { accountForConversation } from "../../shared/conversation-account.js";
++import type { ProcessAccount } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
++import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+ import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
+ import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+ import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
+@@ -20,6 +22,7 @@
+   agentToolsMcpSessionState: ClaudeAgentToolsMcpSessionState;
+   toolingCoordinator: ClaudeSessionToolUseCoordinator;
+   integrationRunAccess: IntegrationRunAccess | null;
++  reopenOn: ProcessAccount | null;
+   /** Decides where the run's model calls go (`null`: this host runs no credential proxy). */
+   providerRelayAccess: ProviderRelayAccess | null;
+ }): Promise<ClaudeSdkStreamingSessionOptions> => {
+@@ -51,7 +54,7 @@
+   // On a relayed node: the run's pass for the Anthropic relay instead of Claude's own sign-in.
+   const providerRelay = await prepareRunProviderRelay(input.providerRelayAccess, "claude_agent_sdk", run);
+   return {
+-    account: providerRelay ? null : getRuntimeAccounts().launchFor("claude_agent_sdk"),
++    account: providerRelay ? null : accountForConversation(RuntimeKind.CLAUDE_AGENT_SDK, runContext.config.memoryDir, input.binding.kind === "resume" ? input.binding.sessionId : null, input.reopenOn),
+     systemPrompt: runContext.runtimeContext.carpenterSystemPrompt,
+     sessionBinding: input.binding,
+     model: sessionConfig.model,
+diff
+--- a/src/agent-execution/backends/claude/session/claude-session.ts
++++ b/src/agent-execution/backends/claude/session/claude-session.ts
+@@ -46,6 +46,8 @@
+ import type { ClaudeSdkQueryKind, ClaudeSdkSelectedBinding } from "../../../domain/claude-sdk-usage.js";
+ import type { AgentBackgroundTask } from "../../../domain/agent-background-task.js";
+ import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
++import { recordConversationAccount } from "../../shared/conversation-account.js";
++import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+ import { verifyClaudeSessionResumable } from "./claude-session-resume-check.js";
+ import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
+ 
+@@ -101,7 +103,7 @@
+   private generationAccount: ProcessAccount | null = null;
+   // The tracker can emit this generation's terminal error after its process closed.
+   get failureAccount() { return this.generationAccount; }
+-  get processAccount() { return this.openProcess ? this.generationAccount : null; }
++  get processAccount() { return this.generationAccount; }
+   private openProcess: ClaudeOpenProcessState | null = null;
+   private selectedBinding: ClaudeSdkSelectedBinding;
+   private closing: Promise<void> | null = null;
+@@ -360,13 +362,15 @@
+     return this.dependencies.sdkClient.beginStreamingSession({ resolveOptions: () => resolveClaudeSessionQueryOptions({
+       runContext: this.runContext,
+       binding,
+-      diagnostics,
++      diagnostics, reopenOn: this.generationAccount,
+       agentToolsMcpSessionState: this.agentToolsMcpSessionState,
+       toolingCoordinator: this.dependencies.toolingCoordinator,
+       integrationRunAccess: this.dependencies.integrationRunAccess ?? null,
+       providerRelayAccess: this.dependencies.providerRelayAccess ?? null,
+     }).then(options => {
++      const first = !this.generationAccount;
+       this.generationAccount = options.account;
++      if (first) recordConversationAccount(RuntimeKind.CLAUDE_AGENT_SDK, this.runContext.config.memoryDir, binding.sessionId, options.account);
+       return options;
+     }) });
+   }
+diff
+--- a/src/agent-execution/backends/codex/thread/codex-thread-manager.ts
++++ b/src/agent-execution/backends/codex/thread/codex-thread-manager.ts
+@@ -1,4 +1,4 @@
+-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
++import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
+ import { relayedNodeSettings } from "../../../../credential-proxy/provider-relays/provider-relay-settings.js";
+ import type { CodexAppServerClientLease } from "../../../../runtime-management/codex/client/codex-app-server-client-manager.js";
+ import {
+@@ -166,7 +166,7 @@
+     }
+     if (this.preparations.has(runContext.runId)) throw new Error("Codex thread still owns preparation/cleanup.");
+     const config = runContext.runtimeContext.codexThreadConfig;
+-    const account = config.provider || relayedNodeSettings() ? null : getRuntimeAccounts().launchFor("codex_app_server");
++    const account = config.provider || relayedNodeSettings() ? null : accountForConversation(RuntimeKind.CODEX_APP_SERVER, runContext.config.memoryDir, resumeThreadId ?? null);
+     const owner: ThreadPreparation = {
+       context: runContext, lease: this.clientManager.beginAcquire(config.workingDirectory, account),
+       thread: null, cancelled: false, settled: false, releaseAttempt: null,
+@@ -210,6 +210,7 @@
+       if (!threadId) {
+         throw new Error("Codex thread id was not returned by app server.");
+       }
++      recordConversationAccount(RuntimeKind.CODEX_APP_SERVER, runContext.config.memoryDir, threadId, account);
+       runContext.runtimeContext.threadId = threadId;
+       runContext.runtimeContext.activeTurnId = null;
+       if (typeof config.baseInstructions === "string") {
+diff
+--- a/src/agent-execution/backends/shared/conversation-account.ts	1970-01-01 01:00:00
++++ b/src/agent-execution/backends/shared/conversation-account.ts
+@@ -0,0 +1,35 @@
++import fs from "node:fs";
++import path from "node:path";
++import type { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
++import { getRuntimeAccounts } from "../../../runtime-management/runtime-accounts/runtime-accounts.js";
++import type { ProcessAccount, RuntimeAccountEnvironment } from "../../../runtime-management/runtime-accounts/runtime-account-types.js";
++import { ConversationOnAnotherAccountError } from "../../errors.js";
++
++type Stored = { runtimeKind: string; conversationId: string; accountId: string; identityId?: string };
++const FILE = "conversation_account.json";
++
++const read = (memoryDir: string): Stored | null => {
++  try { return JSON.parse(fs.readFileSync(path.join(memoryDir, FILE), "utf8")) as Stored; }
++  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
++};
++
++/** The account a run's program starts with: the active one. A saved conversation of another account is refused before any program starts. */
++export const accountForConversation = (kind: RuntimeKind, memoryDir: string | null | undefined, savedConversationId: string | null, reopenOn: ProcessAccount | null = null): RuntimeAccountEnvironment => {
++  if (reopenOn) return getRuntimeAccounts().launchFor(kind, reopenOn.accountId);
++  const account = getRuntimeAccounts().launchFor(kind);
++  if (!savedConversationId || !memoryDir) return account;
++  const stored = read(memoryDir);
++  const sameAccount = !stored ? account.accountId === "default"
++    : stored.runtimeKind === kind && stored.conversationId === savedConversationId && stored.accountId === account.accountId
++      && !(stored.identityId && account.identityId && stored.identityId !== account.identityId);
++  if (!sameAccount) throw new ConversationOnAnotherAccountError(kind, savedConversationId);
++  return account;
++};
++
++export const recordConversationAccount = (kind: RuntimeKind, memoryDir: string | null | undefined, conversationId: string, account: ProcessAccount | null): void => {
++  if (!memoryDir || !account) return;
++  const value: Stored = { runtimeKind: kind, conversationId, accountId: account.accountId, ...(account.identityId ? { identityId: account.identityId } : {}) };
++  fs.mkdirSync(memoryDir, { recursive: true });
++  const temp = path.join(memoryDir, FILE + ".tmp");
++  fs.writeFileSync(temp, JSON.stringify(value)); fs.renameSync(temp, path.join(memoryDir, FILE));
++};
+diff
+--- a/src/agent-execution/domain/runtime-switch.ts
++++ b/src/agent-execution/domain/runtime-switch.ts
+@@ -91,6 +91,7 @@
+   runId: string;
+   side: RuntimeSwitchSide;
+   lostPlatformAgentRunId: string;
++  accountChanged?: boolean;
+ }): RuntimeSwitch => {
+   const side: RuntimeSwitchSide = { runtimeKind: input.side.runtimeKind, llmModelIdentifier: input.side.llmModelIdentifier };
+   const key = `session_renewal:${input.runId}:${input.lostPlatformAgentRunId}`;
+@@ -100,7 +101,7 @@
+     runId: input.runId,
+     from: side,
+     to: side,
+-    markerText: `The saved ${agentRuntimeName(side.runtimeKind)} session of this run was no longer available, so a new session continues from the work journal.`,
++    markerText: input.accountChanged ? `${agentRuntimeName(side.runtimeKind)} account changed, so a new session continues from the work journal.` : `The saved ${agentRuntimeName(side.runtimeKind)} session of this run was no longer available, so a new session continues from the work journal.`,
+   });
+ };
+ 
+diff
+--- a/src/agent-execution/errors.ts
++++ b/src/agent-execution/errors.ts
+@@ -71,6 +71,9 @@
+   }
+ }
+ 
++/** The saved conversation belongs to another account: the run continues in a fresh session, as for a lost one. */
++export class ConversationOnAnotherAccountError extends SavedRuntimeSessionMissingError {}
++
+ /** The message is shown verbatim in the chat error card, so it stays plain language. */
+ export class PreviousRuntimeReleasePendingError extends AgentRunActivationError {
+   constructor(cause?: unknown) {
+diff
+--- a/src/agent-execution/services/runtime-account-run-mover.ts
++++ b/src/agent-execution/services/runtime-account-run-mover.ts
+@@ -11,6 +11,20 @@
+     private readonly busyStatusOf: (run: R) => { busy: boolean },
+   ) {}
+ 
++  private stopThroughOwner: ((run: R) => Promise<boolean>) | null = null;
++  bindStop(stop: (run: R) => Promise<boolean>) { this.stopThroughOwner = stop; }
++  takePreface() { return Promise.resolve(null); }
++  prefaceDelivered() {}
++  prefaceReturned() {}
++  runReleased() {}
++  /** Its start began before Switch: it is stopped like one that was live then. */
++  runPublished(run: R) {
++    const process = run.processAccount;
++    if (!process || this.accounts.activeEnvironment(run.runtimeKind).accountId === process.accountId) return;
++    void this.stopThroughOwner?.(run).then(ok => { if (!ok) throw new Error("not stopped"); })
++      .catch(() => console.warn("RUNTIME_ACCOUNT_STOP_FAILED", run.runId));
++  }
++
+   private async working(run: R) {
+     if (this.busyStatusOf(run).busy) return true;
+     const work = await this.backgroundWorkOf(run, 2000);
+@@ -35,11 +49,7 @@
+ 
+   async endIdleRunsOn(kind: string, id: string, endThroughOwner: (run: R) => Promise<boolean>): Promise<boolean> {
+     const runs = this.runsOn(kind, id);
+-    if (await this.workingRunsOn(kind, id, runs)) return false;
+-    for (const run of runs) {
+-      if (run.processAccount?.accountId !== id) continue;
+-      if (this.accounts.activeEnvironment(kind).accountId === id || !await endThroughOwner(run)) return false;
+-    }
++    await Promise.allSettled(runs.map(run => endThroughOwner(run)));
+     return this.runsOn(kind, id).length === 0;
+   }
+ }
+diff
+--- a/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
++++ b/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+@@ -18,6 +18,7 @@
+ import {
+   AgentRunActivationError,
+   SavedRuntimeSessionMissingError,
++  ConversationOnAnotherAccountError,
+   isAgentRunActivationQuarantineError,
+ } from "../errors.js";
+ import { TokenUsageCapability } from "../../token-usage/providers/token-usage-capability.js";
+@@ -118,8 +119,7 @@
+     await this.readiness.assertAdmitted("agent", normalized);
+     return this.transitions.run(normalized, async () => {
+       const active = this.agentRunManager.getActiveRun(normalized);
+-      if (active && (this.placeOf(normalized) || await this.accountMover.endIfNotCurrent(
+-        active, () => this.quietEnd(active)) === "kept")) return active;
++      if (active) return active;
+       return (await this.resolveInsideTransition(normalized, { memberExecutionContext: null })).run;
+     });
+   }
+@@ -135,7 +135,7 @@
+     return this.transitions.run(runId, async () => {
+       const active = this.agentRunManager.getActiveRun(runId);
+       if (!active) return true;
+-      if (!await this.quietEnd(active)) return false;
++      if (!await this.agentRunManager.terminateAgentRun(runId)) return false;
+       if (active.executionProfileKind === "application") {
+         await this.resolveInsideTransition(runId, { memberExecutionContext: null }).catch(() =>
+           console.warn(`RUNTIME_ACCOUNT_MOVE_RESTORE_FAILED:${runId}`));
+@@ -295,7 +295,7 @@
+     if (!this.switching || (await failed.releasePrivate()).kind !== "released") throw lost;
+     console.warn("RUNTIME_SESSION_LOST", { runId: metadata.runId, runtimeKind: metadata.runtimeKind, lostPlatformAgentRunId: lost.platformAgentRunId });
+     return this.activateInFreshSession(metadata, input, buildSessionRenewal({ runId: metadata.runId,
+-      side: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier }, lostPlatformAgentRunId: lost.platformAgentRunId }));
++      side: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier }, lostPlatformAgentRunId: lost.platformAgentRunId, accountChanged: lost instanceof ConversationOnAnotherAccountError }));
+   }
+ 
+   /** The fresh-session steps of a switch or a renewal (the order and failure rules above); needs the switch port. */
+diff
+--- a/src/agent-team-execution/domain/root-team-run.ts
++++ b/src/agent-team-execution/domain/root-team-run.ts
+@@ -380,8 +380,8 @@
+     });
+   }
+ 
+-  endAgentIfQuiet(id: string) {
+-    return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.endAgentIfQuiet(id); });
++  async endAgentIfQuiet(id: string) {
++    return (await this.executeAgentCommand(id, { kind: "stop" })).accepted ? "ended" as const : "failed" as const;
+   }
+ 
+   /** autobyteus-729 DS-003: the Save of this live run's model settings, in its gate (`TeamLaunchSave` holds the members' fences). */
+diff
+--- a/src/compositions/build-studio-server.ts
++++ b/src/compositions/build-studio-server.ts
+@@ -277,7 +277,7 @@
+       orgContainers: taskSide.containers,
+       // One notice slot: the agent runtime hand-over first (a pending tool list notice must not delay it by one input),
+       // then the restart reminder, tool list updates, skill notices and background task notices (one notice per input).
+-      platformInputNotices: new AgentRunPlatformNotices([runtimeHandoverNotices, restartReminders, ...platformNotices.sources, runEvents.detector, taskSide.agentActivity]),
++      platformInputNotices: new AgentRunPlatformNotices([runtimeHandoverNotices, restartReminders, ...platformNotices.sources, runEvents.detector, taskSide.agentActivity, accountMover]),
+       definitionChanges: hostDefinitionServices.agentDefinitionChanges, teamChangeNotices: platformNotices.teamChangeNotices,
+       runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
+       remoteChannel: remote.channel, peerDiscovery: remote.discovery,
+@@ -330,7 +330,7 @@
+       vaultSharing,
+       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
+       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
+-      applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [runEvents.detector],
++      applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [runEvents.detector, accountMover],
+       applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote, computers: computers.manager,
+       runLookupStore: applicationRunLookup,
+     });
+@@ -374,12 +374,14 @@
+       runViewStreams: taskSide.viewStreams,
+     });
+     const inputs = processRunSupervisor.agentRunService;
++    const stopRun = async (run: { runId: string }) => {
++      const outcome = await runEvents.endAgentIfQuiet(run.runId);
++      return outcome === null ? inputs.endIfQuiet(run.runId) : outcome === "ended";
++    };
++    accountMover.bindStop(stopRun);
+     agentRuntimeStatus = composeAgentRuntimeStatus({
+       countWorkingRunsOn: (kind, id) => accountMover.workingRunsOn(kind, id),
+-      endIdleRunsOn: (kind, id) => accountMover.endIdleRunsOn(kind, id, async run => {
+-        const outcome = await runEvents.endAgentIfQuiet(run.runId);
+-        return outcome === null ? inputs.endIfQuiet(run.runId) : outcome === "ended";
+-      }),
++      endIdleRunsOn: (kind, id) => accountMover.endIdleRunsOn(kind, id, stopRun),
+       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
+     });
+     await agentRuntimeStatus.service.discardLeftovers();
+diff
+--- a/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
++++ b/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
+@@ -229,6 +229,7 @@
+       if (state === "unknown") throw new RuntimeAccountError("ACCOUNT_SIGN_IN_UNREADABLE");
+       if (state !== "signedIn") throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
+       accounts.use(kind, id);
++      if (previous !== id) await this.dependencies.endIdleRunsOn(kind, previous);
+       try {
+         return { workingOnPreviousAccount: previous === id ? 0 : await countWorkingRunsOn(kind, previous) };
+       } catch {
+diff
+--- a/src/runtime-management/agent-runtimes/runtime-account-actions.ts
++++ b/src/runtime-management/agent-runtimes/runtime-account-actions.ts
+@@ -85,6 +85,7 @@
+     if (this.closed) return null;
+     if (id !== null) {
+       accounts.signInEnded(kind, id);
++      await this.dependencies.endIdleRunsOn(kind, id);
+       try {
+         const reading = await row.readings.check(id, () => !this.closed);
+         if (reading.state === "unknown") return done("notConfirmed");
+diff
+--- a/src/runtime-management/runtime-accounts/account-folders/antigravity-account-folder.ts
++++ b/src/runtime-management/runtime-accounts/account-folders/antigravity-account-folder.ts
+@@ -2,7 +2,7 @@
+ import path from "node:path";
+ import { ANTIGRAVITY_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
+ import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
+-import { historyEntry, linkSettings, shellValue, UnsharedEntry } from "./link-shared-entries.js";
++import { linkSettings, shellValue, UnsharedEntry } from "./link-shared-entries.js";
+ 
+ export const antigravity: RuntimeAccountFolder = {
+   name: "Antigravity", credentials: ANTIGRAVITY_CREDENTIAL_ENV, supported: platform => platform === "darwin",
+@@ -14,8 +14,6 @@
+       const entry = fs.lstatSync(dir, { throwIfNoEntry: false });
+       if (entry && !entry.isDirectory()) throw new UnsharedEntry(path.basename(dir));
+     }
+-    for (const name of ["conversations", "brain", "implicit"]) historyEntry(source, own, name, checkOnly);
+-    historyEntry(source, own, "conversation_summaries.db", checkOnly, true);
+     if (checkOnly) return;
+     linkSettings(path.dirname(source), path.dirname(own), ["config"]);
+     linkSettings(source, own, ["settings.json"]);
+diff
+--- a/src/runtime-management/runtime-accounts/account-folders/claude-account-folder.ts
++++ b/src/runtime-management/runtime-accounts/account-folders/claude-account-folder.ts
+@@ -1,13 +1,12 @@
+ import path from "node:path";
+ import { CLAUDE_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
+ import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
+-import { historyEntry, linkSettings } from "./link-shared-entries.js";
++import { linkSettings } from "./link-shared-entries.js";
+ 
+ export const claude: RuntimeAccountFolder = {
+   name: "Claude Agent SDK", credentials: CLAUDE_CREDENTIAL_ENV, supported: () => true,
+   prepare(folder, home, checkOnly) {
+     const source = process.env.CLAUDE_CONFIG_DIR?.trim() || path.join(home, ".claude");
+-    historyEntry(source, folder, "projects", checkOnly);
+     if (!checkOnly) linkSettings(source, folder, [
+       "settings.json", "CLAUDE.md", "skills", "commands", "agents", "plugins", "output-styles",
+     ]);
+diff
+--- a/src/runtime-management/runtime-accounts/account-folders/codex-account-folder.ts
++++ b/src/runtime-management/runtime-accounts/account-folders/codex-account-folder.ts
+@@ -1,13 +1,12 @@
+ import path from "node:path";
+ import { CODEX_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
+ import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
+-import { historyEntry, linkSettings } from "./link-shared-entries.js";
++import { linkSettings } from "./link-shared-entries.js";
+ 
+ export const codex: RuntimeAccountFolder = {
+   name: "Codex", credentials: CODEX_CREDENTIAL_ENV, supported: () => true,
+   prepare(folder, home, checkOnly) {
+     const source = process.env.CODEX_HOME?.trim() || path.join(home, ".codex");
+-    for (const name of ["sessions", "archived_sessions"]) historyEntry(source, folder, name, checkOnly);
+     if (!checkOnly) linkSettings(source, folder, [
+       "config.toml", "AGENTS.md", "skills", "rules", "prompts", "plugins", "hooks.json",
+     ]);
+diff
+--- a/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts
++++ b/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts
+@@ -103,7 +103,7 @@
+     /** The node's received files, placed into this run's folder (autobyteus-587). */
+     receivedFiles: ReceivedFilesPlacement;
+     accountMover: AccountMove;
+-    agentRunManager?: Pick<AgentRunManager, "tryPrepareAgentRunTerminationIfQuiescent">;
++    agentRunManager?: Pick<AgentRunManager, "tryPrepareAgentRunTerminationIfQuiescent" | "terminateAgentRun">;
+     onTerminated?(): void;
+   }>) {
+     const { root, agent } = options;
+@@ -179,7 +179,8 @@
+     return this.operationGate.run(async () => {
+       this.assertAdmitting();
+       if (id !== this.agentRunId) return "failed";
+-      return await this.quietEnd() ? "ended" : "not_quiet";
++      if (!this.options.agentHandle.getActiveRun()) return "ended";
++      return await this.options.agentRunManager!.terminateAgentRun(id) ? "ended" : "failed";
+     });
+   }
+ 
+diff
+--- a/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts
++++ b/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts
+@@ -213,8 +213,6 @@
+ 
+   /** The run's agent made ready (activated, restored, or the live run). */
+   async readyAgent(): Promise<AgentRun> {
+-    const live = this.options.agent.getActiveRun();
+-    if (live) await this.options.accountMover.endIfNotCurrent(live, this.options.quietEnd);
+     const run = await this.options.agent.ensureReady();
+     this.options.onAgentReady?.(run);
+     return run;
+--- a/tests/fixtures/agent-runtimes-fake-cli.mjs
++++ b/tests/fixtures/agent-runtimes-fake-cli.mjs
+@@ -139,6 +139,9 @@
+         append("codex-thread-start-instructions.jsonl", JSON.stringify(message.params?.baseInstructions ?? null));
+         thread += 1;
+         result = { thread: { id: `fake-thread-${process.pid}-${thread}` } };
++        append("starts.jsonl", JSON.stringify({ account: addedId ?? "default" }));
++        if (state("codex-start", "") === "fail") { send({ id: message.id, error: { code: -32603, message: "stand-in start failure" } }); return; }
++        if (state("codex-start", "") === "hold") { const held = result; void waitFor("release-start").then(() => send({ id: message.id, result: held })); return; }
+         break;
+       case "thread/backgroundTerminals/list":
+         result = { data: [], nextCursor: null };

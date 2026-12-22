@@ -123,7 +123,7 @@ it("runs 20260901, 20260926 and 20260905 as released on a skip-version install, 
       : definition.id === DELEGATED_COPY_OWN_FILE_COMPLETE_V1_MIGRATION_ID ? new DelegatedCopyOwnFileCompleteV1AppDataMigration(memory, { ledger: repository })
         : definition instanceof LabelSavedKeysMigration
           ? new LabelSavedKeysMigration(() => ({ hasIndex: async () => false, writeFirstIndex: async () => {} }),
-            { read: () => undefined, save: vi.fn(), remove: vi.fn() })
+            { read: () => undefined, remove: vi.fn() })
           : definition));
   const registry = productionRegistry();
   const ids = registry.listDefinitions().map((definition) => definition.id);

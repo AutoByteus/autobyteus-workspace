@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import path from "node:path";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../../../src/agent-execution/domain/agent-run-context.js";
@@ -14,6 +15,8 @@ import type { CodexAppServerClientManager } from "../../../../../src/runtime-man
 import type { CodexClientThreadRouter } from "../../../../../src/agent-execution/backends/codex/thread/codex-client-thread-router.js";
 import type { SystemInstructionCaptureService } from "../../../../../src/agent-memory/services/system-instruction-capture-service.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
+import { conversationAccountIn, ownRuntimeAccounts } from "../../../../helpers/runtime-account-fixtures.js";
+import { ConversationOnAnotherAccountError } from "../../../../../src/agent-execution/errors.js";
 import { createTestRunWorkspaceSkills } from "../../../../fixtures/run-workspace-skills-fixtures.js";
 
 // The Codex reopen sequence (design: "Codex reopen sequence"), measured in evidence/probe/drive-codex-reopen.mjs.
@@ -23,11 +26,12 @@ const runTools = (...definitionToolNames: string[]): string[] => buildRuntimeAge
 
 const createRunContext = (
   runId: string, threadId: string | null, toolNames: string[] = ["alpha"], extraAppServerConfig: Record<string, unknown> = {},
+  memoryDir: string | null = null,
 ) => new AgentRunContext({
   runId,
   config: new AgentRunConfig({
     runtimeKind: RuntimeKind.CODEX_APP_SERVER, agentDefinitionId: "def", llmModelIdentifier: "gpt",
-    autoExecuteTools: false, workspaceId: null, memoryDir: null, llmConfig: null,
+    autoExecuteTools: false, workspaceId: null, memoryDir, llmConfig: null,
   }),
   runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
     codexThreadConfig: {
@@ -42,7 +46,7 @@ const createRunContext = (
   }),
 });
 
-const createManager = (respond: (method: string, params: Record<string, unknown>) => unknown) => {
+const createManager = (respond: (method: string, params: Record<string, unknown>) => unknown, shared = false) => {
   const calls: Array<{ method: string; params: Record<string, unknown> }> = [];
   const client = {
     request: vi.fn(async (method: string, params: Record<string, unknown>) => {
@@ -50,12 +54,13 @@ const createManager = (respond: (method: string, params: Record<string, unknown>
       return respond(method, params);
     }),
   } as unknown as CodexAppServerClient;
+  const beginAcquire = vi.fn((_folder: string, account: unknown) => ({ account, isShared: () => shared, acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) }));
   const manager = new CodexThreadManager(
-    { beginAcquire: vi.fn(() => ({ acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) })) } as unknown as CodexAppServerClientManager,
+    { beginAcquire } as unknown as CodexAppServerClientManager,
     { registerThread: vi.fn(() => () => {}) } as unknown as CodexClientThreadRouter,
     { capture: vi.fn(() => ({ created: false })) } as unknown as SystemInstructionCaptureService,
   );
-  return { manager, calls };
+  return { manager, calls, beginAcquire };
 };
 
 const newConfig = { mcp_servers: { autobyteus_agent_tools: { url: "http://x", enabled_tools: ["alpha", "beta"], startup_timeout_sec: 5 } } };
@@ -258,5 +263,61 @@ describe("CodexAgentRunBackend tool list changes", () => {
     expect(backend.getToolNames()).toEqual(runTools("alpha", droplet));
     expect(await backend.applyDefinitionTools(definition(["alpha", droplet])))
       .toEqual({ kind: "unchanged", toolNames: runTools("alpha", droplet) });
+  });
+});
+
+it.each([true, false])("releasing an account unsubscribes its thread only on a shared client (shared=%s)", async shared => {
+  const { manager, calls } = createManager(method =>
+    method === "thread/unsubscribe" ? { status: "unsubscribed" } : { thread: { id: "thread-1" } }, shared);
+  const context = createRunContext("run-restored", "thread-1");
+  await manager.restoreThread(context, () => undefined);
+  calls.length = 0;
+  await manager.releasePreparation(context);
+  expect(calls).toEqual(shared ? [{ method: "thread/unsubscribe", params: { threadId: "thread-1" } }] : []);
+});
+
+describe("the account of a Codex conversation (autobyteus-498)", () => {
+  const KIND = RuntimeKind.CODEX_APP_SERVER;
+  const onNode = () => {
+    const node = ownRuntimeAccounts();
+    onTestFinished(() => node.restore());
+    return { ...node, run: path.join(node.root, "run") };
+  };
+  const contextOf = (run: string, threadId: string | null) => createRunContext("run-codex", threadId, ["alpha"], {}, run);
+
+  it("is held from the moment the app-server is asked for, and recorded once the thread is known", async () => {
+    const node = onNode();
+    const { manager, beginAcquire } = createManager((method) => {
+      if (method === "thread/start") expect(manager.processAccount("run-codex")).toMatchObject({ accountId: "default" });
+      return { thread: { id: "thread-1" } };
+    });
+    await manager.createThread(contextOf(node.run, null), () => undefined);
+    expect(beginAcquire).toHaveBeenCalledOnce();
+    expect(conversationAccountIn(node.run)).toEqual({ runtimeKind: KIND, conversationId: "thread-1", accountId: "default" });
+  });
+
+  it("refuses a thread of another account before any app-server is asked for", async () => {
+    const node = onNode();
+    const first = createManager(() => ({ thread: { id: "thread-1" } }));
+    await first.manager.createThread(contextOf(node.run, null), () => undefined);
+    node.accounts.use(KIND, node.add(KIND));
+    const second = createManager(() => ({ thread: { id: "thread-1" } }));
+    await expect(second.manager.restoreThread(contextOf(node.run, "thread-1"), () => undefined))
+      .rejects.toBeInstanceOf(ConversationOnAnotherAccountError);
+    expect(second.beginAcquire).not.toHaveBeenCalled();
+    expect(second.manager.processAccount("run-codex")).toBeNull();
+  });
+
+  it("follows the new thread id of a reopen without a conversation, on the run's own account", async () => {
+    const node = onNode();
+    let started = 0;
+    const { manager } = createManager(() => ({ thread: { id: `thread-${++started}` } }));
+    const context = contextOf(node.run, null);
+    await manager.createThread(context, () => undefined);
+    node.accounts.use(KIND, node.add(KIND));
+    await manager.reopenThread(context, newConfig);
+    // One answer was thread/unsubscribe's.
+    expect(conversationAccountIn(node.run)).toMatchObject({ conversationId: context.runtimeContext.threadId, accountId: "default" });
+    expect(context.runtimeContext.threadId).not.toBe("thread-1");
   });
 });

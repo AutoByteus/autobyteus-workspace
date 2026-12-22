@@ -1,0 +1,25 @@
+ARCH-REV-013, 2026-12-21, macOS arm64. evidence/start-during-switch/trial-change.patch and stand-in.patch in throwaway copies of
+0db225ab6f, with the stand-in program of 15e135ac89. Runner: evidence/start-during-switch/run.sh.
+Invented accounts, stand-in programs, clean home. No real sign-in, key, network or model.
+
+Repeated from E-45: handover-start 12, handover-app 11, handover-agent 2, claude-refusal 1          26 of 26 pass
+(S7 failed at first because my copy had the stand-in of 0db225ab6f, which writes no resumes.jsonl. With 15e135ac89's it passes.
+The application cases need the server's dist folder linked too: the worker is started from it.)
+
+Mine: Codex, a working agent whose program doesn't answer the interrupt; Switch counts it as not stopped after 20.1 s.
+U1 What is left of that run (single agent; Team member)
+   A message: refused at once and visibly. Single: ACK "ACTIVATION_FAILED: AGENT_RUN_RELEASED: exact runtime release has fenced
+   input." Member: ERROR "TEAM_SEND_MESSAGE_FAILED: ..." with the same words. No turn, on either account.
+   The program answers later: a single agent's stream shows nothing of it; a member's shows idle. The run stays live and refuses.
+   Remove while silent: refused after 20.0 s (ACCOUNT_HAS_WORKING_AGENTS in the trial). Remove after the program answered: works.
+U2 The user's Stop, without and with Switch's failed stop before it (single agent; Team)
+   The same in all four: no answer within 25 s while the program is silent; answered within about 0.25 s once the program answers;
+   the next message then runs on the account in use. So the failed stop does not make the user's Stop worse.
+U3 The same with a refused message, a refused Remove, or both in between: the same result.
+   One run hung after the program "answered": the stand-in had released only one of three held interrupts. With a stand-in that
+   releases all of them it does not hang (2 of 2).
+
+By reading: Claude's, Grok's and Antigravity's ends are bounded (Grok: SIGKILL after 2 s; Antigravity: gives up after 5 s).
+Every start (beginActivation, commitPublication, activateRunAgent) goes through resolveInsideTransition or initializeReady.
+
+Import check on the committed trial change (scripts/module-cycles/check.mjs --base HEAD~1): 0 new reciprocal folder pairs, no finding.

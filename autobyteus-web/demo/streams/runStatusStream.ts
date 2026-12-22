@@ -32,6 +32,9 @@ export const openRunStatusStream = (context: DemoStreamContext): DemoStreamSessi
   const send = (message: RunStatusServerMessage) => context.send(JSON.stringify(runStatusServerMessageSchema.parse(message)));
 
   const unsubscribeWorld = world.onChange((change) => {
+    if (change.type === 'run_lifecycle' && change.run.kind === 'team' && subscribed.has(change.run.runId)) {
+      send({ type: 'RUN_STATE_CHANGED', payload: { ...refOf(change.run), ...runState(world, change.run) } });
+    }
     if (change.type === 'agent_status') {
       const run = subscribed.get(change.agent.run.runId);
       if (!run) return;

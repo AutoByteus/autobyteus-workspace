@@ -62,7 +62,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
 
   it("before the first build says so, writes no journal and starts nothing", async () => {
     const ensure = vi.spyOn(journals, "ensureCurrent");
-    expect(await memory.search("ddns")).toEqual({ results: [], coverage: MEMORY_INDEX_NOT_BUILT, wordsNotFound: [], note: null });
+    expect(await memory.searchEpisodicMemory("ddns")).toEqual({ results: [], coverage: MEMORY_INDEX_NOT_BUILT, wordsNotFound: [], note: null });
     const status = memory.indexStatus();
     expect(status).toMatchObject({ state: "notIndexed", textIndexHasContent: false, runCount: 0, meaningIndexModelId: null });
     expect(status.steps.map((step) => [step.step, step.state])).toEqual([["findRuns", "waiting"], ["journals", "waiting"], ["textIndex", "waiting"], ["meaningIndex", "waiting"]]);
@@ -89,7 +89,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
   it("finds a run by words: pointer, snippet with secrets masked, days, source; the asking run left out", async () => {
     memory.startIndexing();
     await built(memory);
-    const result = await memory.search("Do you remember that earlier we set up a domain updater / DDNS? Where is it?", { askingRunId: "asker" });
+    const result = await memory.searchEpisodicMemory("Do you remember that earlier we set up a domain updater / DDNS? Where is it?", { askingRunId: "asker" });
     expect(result.results.map((run) => run.runId)).toEqual(["codex_ddns"]);
     const [run] = result.results;
     expect(run).toMatchObject({ agent: "Codex", workspace: "/w/mcps", firstDay: "2026-08-25", latestDay: "2026-08-27",
@@ -101,15 +101,15 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     expect(run!.matches.map((item) => item.snippet).join("\n")).not.toContain("secret123");
     expect(run!.source).toMatch(/^Codex · run codex_ddns · 2026-08-27 · work_journal_active\.md:\d+-\d+$/);
     // Without an asking run, the asking agent's own run is found too.
-    expect((await memory.search("DDNS updater")).results.map((item) => item.runId)).toContain("asker");
+    expect((await memory.searchEpisodicMemory("DDNS updater")).results.map((item) => item.runId)).toContain("asker");
   });
 
   it("finds Chinese by two-character phrases, and a run by meaning only, pointing at its first request", async () => {
     memory.startIndexing();
     await built(memory);
-    expect((await memory.search("兔子和乌龟的游戏")).results[0]!.agent).toBe("Game Maker");
+    expect((await memory.searchEpisodicMemory("兔子和乌龟的游戏")).results[0]!.agent).toBe("Game Maker");
 
-    const meaning = await memory.search("container on a raspberry");
+    const meaning = await memory.searchEpisodicMemory("container on a raspberry");
     expect(meaning.results[0]).toMatchObject({ runId: "designer_1" });
     const [match] = meaning.results[0]!.matches;
     expect(match).toMatchObject({ matchedBy: "meaning", matchedWords: [], day: "2026-09-01" });
@@ -119,19 +119,19 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
   it("names the query words each text match holds, and the words no journal holds (UD-020)", async () => {
     memory.startIndexing();
     await built(memory);
-    const result = await memory.search("DDNS updater rebuilt");
+    const result = await memory.searchEpisodicMemory("DDNS updater rebuilt");
     const wordsOf = (runId: string) => result.results.find((run) => run.runId === runId)?.matches.filter((m) => m.matchedBy === "text").map((m) => m.matchedWords);
     expect(wordsOf("codex_ddns")).toEqual([["ddns", "updater"], ["ddns", "updater"]]);
     expect(wordsOf("designer_1")).toEqual([["rebuilt"]]);
     expect(result).toMatchObject({ wordsNotFound: [], note: null });
     // Some words are in no journal: named, with the matches for the others.
-    const some = await memory.search("updater saxophone");
+    const some = await memory.searchEpisodicMemory("updater saxophone");
     expect(some.results.length).toBeGreaterThan(0);
-    expect(some).toMatchObject({ wordsNotFound: ["saxophone"], note: "Not found in your memory: saxophone." });
+    expect(some).toMatchObject({ wordsNotFound: ["saxophone"], note: "Not found in episodic memory: saxophone." });
     // No word is in any journal: a match by meaning is still shown, without words.
-    const none = await memory.search("container raspberry");
+    const none = await memory.searchEpisodicMemory("container raspberry");
     expect(none.results[0]).toMatchObject({ runId: "designer_1", matches: [{ matchedBy: "meaning", matchedWords: [] }] });
-    expect(none).toMatchObject({ wordsNotFound: ["container", "raspberry"], note: "None of these words appear in your memory: container, raspberry." });
+    expect(none).toMatchObject({ wordsNotFound: ["container", "raspberry"], note: "None of these words appear in episodic memory: container, raspberry." });
   });
 
   it("names a text match's words by the index's rule: separator variants count; punctuation is no word (CR-004, CR-005)", async () => {
@@ -140,14 +140,14 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     ]);
     memory.startIndexing();
     await built(memory);
-    const result = await memory.search("memory_search");
+    const result = await memory.searchEpisodicMemory("memory_search");
     const docs = result.results.find((run) => run.runId === "docs_run")!;
     const textMatches = docs.matches.filter((match) => match.matchedBy === "text");
     expect(textMatches.length).toBeGreaterThan(0);
     for (const match of textMatches) expect(match.matchedWords).toEqual(["memory_search"]);
     expect(result).toMatchObject({ wordsNotFound: [], note: null });
     // "..." and "--" are no search terms: never named as not found.
-    expect(await memory.search("updater ... --")).toMatchObject({ wordsNotFound: [], note: null });
+    expect(await memory.searchEpisodicMemory("updater ... --")).toMatchObject({ wordsNotFound: [], note: null });
   });
 
   it("names no word as not found while the text index is incomplete: a shown pass is still indexing", async () => {
@@ -160,11 +160,11 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     expect(memory.startIndexing()).toBe(true);
     await until(() => held.mock.calls.length > 0);
     expect(memory.indexStatus().steps.find((step) => step.step === "textIndex")?.state).not.toBe("done");
-    const during = await memory.search("updater saxophone");
+    const during = await memory.searchEpisodicMemory("updater saxophone");
     expect(during.results.length).toBeGreaterThan(0);
     expect(during).toMatchObject({ wordsNotFound: [], note: null });
     release();
-    await until(async () => (await memory.search("updater saxophone")).note === "Not found in your memory: saxophone.");
+    await until(async () => (await memory.searchEpisodicMemory("updater saxophone")).note === "Not found in episodic memory: saxophone.");
   });
 
   it("a queued or running live pass does not hold back the words not found: the new word is named until indexed (R-13)", async () => {
@@ -179,16 +179,16 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     await journals.ensureCurrent({ runId: "designer_1", memoryDir: designer, runtimeKind: null });
     await until(() => held.mock.calls.length > 0);
     // The live pass is running (held in its Text step); the index still lacks the new turn.
-    expect((await memory.search("cloudflare updater")).wordsNotFound).toEqual(["cloudflare"]);
+    expect((await memory.searchEpisodicMemory("cloudflare updater")).wordsNotFound).toEqual(["cloudflare"]);
     release();
-    await until(async () => (await memory.search("cloudflare updater")).wordsNotFound.length === 0);
+    await until(async () => (await memory.searchEpisodicMemory("cloudflare updater")).wordsNotFound.length === 0);
   });
 
   it("does not name a word that only the asking run's journal holds as not found (R-15)", async () => {
     memory.startIndexing();
     await built(memory);
     // "searching" is only in asker's journal: its results are left out, but the word is in memory.
-    const result = await memory.search("searching", { askingRunId: "asker" });
+    const result = await memory.searchEpisodicMemory("searching", { askingRunId: "asker" });
     expect(result.results.map((run) => run.runId)).not.toContain("asker");
     expect(result.wordsNotFound).toEqual([]);
     expect(result.note).not.toMatch(/not found|none of these words/i);
@@ -200,7 +200,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     writeRun(memoryDir, "agents/keys_run", [{ day: "2026-09-05", user: `Rotate the deploy key ${"x".repeat(145)} sk-abcdefghijklmnopqrstuvwxyz0123`, agent: "Rotated." }]);
     memory.startIndexing();
     await built(memory);
-    const snippet = (await memory.search("rotate deploy key")).results.find((run) => run.runId === "keys_run")!.matches[0]!.snippet;
+    const snippet = (await memory.searchEpisodicMemory("rotate deploy key")).results.find((run) => run.runId === "keys_run")!.matches[0]!.snippet;
     expect(snippet).toContain("[masked]");
     expect(snippet).not.toMatch(/sk-[a-z]/);
   });
@@ -209,18 +209,18 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     memory.startIndexing();
     await built(memory);
     // "docker" is in designer_1's chunk as text; its meaning card points at that same chunk.
-    const result = await memory.search("docker container on a raspberry");
+    const result = await memory.searchEpisodicMemory("docker container on a raspberry");
     const designer = result.results.find((run) => run.runId === "designer_1")!;
     expect(designer.matches).toHaveLength(1);
     expect(designer.matches[0]).toMatchObject({ matchedBy: "text", matchedWords: ["docker"], pointer: null });
-    expect(result).toMatchObject({ wordsNotFound: ["container", "raspberry"], note: "Not found in your memory: container, raspberry." });
+    expect(result).toMatchObject({ wordsNotFound: ["container", "raspberry"], note: "Not found in episodic memory: container, raspberry." });
   });
 
   it("says when nothing matches, never that memory is empty", async () => {
     memory.startIndexing();
     await built(memory);
     // No text match and no concept word for the meaning tier: no results, whatever was not found.
-    expect(await memory.search("zebra")).toMatchObject({ results: [], wordsNotFound: ["zebra"], note: "No matches; try other words." });
+    expect(await memory.searchEpisodicMemory("zebra")).toMatchObject({ results: [], wordsNotFound: ["zebra"], note: "No matches; try other words." });
   });
 
   it("keeps itself current after a turn: the changed journal is findable by words after the quiet period", async () => {
@@ -229,7 +229,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     appendTurns(path.join(memoryDir, "agents/designer_1"), [{ day: "2026-09-03", user: "Open a cloudflare tunnel", agent: "The cloudflare tunnel is up." }]);
     // What the run updater does after a turn.
     await journals.ensureCurrent({ runId: "designer_1", memoryDir: path.join(memoryDir, "agents/designer_1"), runtimeKind: null });
-    await until(async () => (await memory.search("cloudflare tunnel")).results[0]?.runId === "designer_1");
+    await until(async () => (await memory.searchEpisodicMemory("cloudflare tunnel")).results[0]?.runId === "designer_1");
   });
 
   it("queues a live change made while a pass runs: during the first build and during a later full pass (CR-001)", async () => {
@@ -256,14 +256,14 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     memory.startIndexing();
     await built(memory);
     expect(pending).toBeNull();
-    await until(async () => (await memory.search("cloudflare tunnel")).results[0]?.runId === "designer_1");
+    await until(async () => (await memory.searchEpisodicMemory("cloudflare tunnel")).results[0]?.runId === "designer_1");
 
     // A later full pass: game_bot changed, so the Text step reads it after designer_1 (indexed before).
     appendTurns(path.join(memoryDir, "agents/game_bot"), [{ day: "2026-09-04", user: "Add a high score table", agent: "Added." }]);
     pending = agentTurn("Rotate the wireguard keys");
     expect(memory.startIndexing()).toBe(true);
     await until(() => pending === null);
-    await until(async () => (await memory.search("wireguard keys")).results[0]?.runId === "designer_1");
+    await until(async () => (await memory.searchEpisodicMemory("wireguard keys")).results[0]?.runId === "designer_1");
   });
 
   it("drops only its own Journals step's notifications: a build is not followed by a live pass of every run", async () => {
@@ -295,10 +295,10 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     expect(during.steps.map((step) => [step.step, step.state, step.done, step.total])).toEqual([
       ["findRuns", "done", 4, 4], ["journals", "done", 4, 4], ["textIndex", "done", 4, 4], ["meaningIndex", "done", 4, 4],
     ]);
-    expect((await memory.search("DDNS updater")).coverage).toBeNull();
+    expect((await memory.searchEpisodicMemory("DDNS updater")).coverage).toBeNull();
 
     release();
-    await until(async () => (await memory.search("cloudflare tunnel")).results[0]?.runId === "designer_1");
+    await until(async () => (await memory.searchEpisodicMemory("cloudflare tunnel")).results[0]?.runId === "designer_1");
     // Its one re-embedded card is upkeep: the status keeps saying ready, the meaning step complete.
     expect(memory.indexStatus().steps[3]).toMatchObject({ state: "done", done: 4, total: 4 });
   });
@@ -315,7 +315,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     await until(() => memory.indexStatus().state === "modelChanged");
     const updatedAt = memory.indexStatus().updatedAt;
     const requests = vi.spyOn(MemoryIndexPipeline.prototype, "request");
-    const result = await memory.search("container on a raspberry");
+    const result = await memory.searchEpisodicMemory("container on a raspberry");
     expect(result.coverage).toContain("The meaning index was built with fake-model-a");
     expect(requests).not.toHaveBeenCalled();
     expect(memory.indexStatus()).toMatchObject({ state: "modelChanged", updatedAt });
@@ -331,9 +331,9 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     memory.start();
     await until(() => memory.indexStatus().state === "ready");
     expect(fake.runners).toEqual([]);
-    const first = await memory.search("container on a raspberry");
+    const first = await memory.searchEpisodicMemory("container on a raspberry");
     expect(first.coverage).toBe("The meaning index is loading: these results are by words only.");
-    await until(async () => (await memory.search("container on a raspberry")).results[0]?.runId === "designer_1");
+    await until(async () => (await memory.searchEpisodicMemory("container on a raspberry")).results[0]?.runId === "designer_1");
   });
 
   describe("neutral vocabulary: journals are rendered again after an update, with no migration (AC-008, AC-009)", () => {
@@ -381,9 +381,9 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     const sync = vi.spyOn(fake.index, "sync");
     appendTurns(path.join(memoryDir, "agents/designer_1"), [{ day: "2026-09-03", user: "Open a cloudflare tunnel", agent: "Done." }]);
     await journals.ensureCurrent({ runId: "designer_1", memoryDir: path.join(memoryDir, "agents/designer_1"), runtimeKind: null });
-    await until(async () => (await memory.search("cloudflare tunnel")).results[0]?.runId === "designer_1");
+    await until(async () => (await memory.searchEpisodicMemory("cloudflare tunnel")).results[0]?.runId === "designer_1");
     expect(sync).not.toHaveBeenCalled();
-    expect((await memory.search("cloudflare tunnel")).coverage).toContain("The meaning index was built with fake-model-a");
+    expect((await memory.searchEpisodicMemory("cloudflare tunnel")).coverage).toContain("The meaning index was built with fake-model-a");
 
     activeModel = "fake-model-a";
     expect(memory.rebuild()).toBe(true);

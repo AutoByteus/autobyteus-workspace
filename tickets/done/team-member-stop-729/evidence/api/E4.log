@@ -1,0 +1,9 @@
+E4 Mon Dec 21 12:19:23 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-729-1 --output-dir=/private/tmp/api729.xc5yHvcj/E4-out
+{'cases': {'MSP-729-1': 'Fail'}, 'unknownBrowserErrors': 0}
+MSP-729-1 Fail locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-model-select-sheet"]').locator('[data-testid="mobile-run-model-select-option"]').filter({ hasText: /flash/i }).first() to be visible
+
+[]
+cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}

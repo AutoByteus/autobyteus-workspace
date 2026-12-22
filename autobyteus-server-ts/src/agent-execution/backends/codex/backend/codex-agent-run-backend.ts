@@ -1,3 +1,4 @@
+import { stampRuntimeFailures } from "../../shared/runtime-account-failures.js";
 import type { CodexThreadManager } from "../thread/codex-thread-manager.js";
 import type { CodexThread } from "../thread/codex-thread.js";
 import {
@@ -97,6 +98,7 @@ export class CodexAgentRunBackend implements AgentRunBackend {
     return this.runContext.runId;
   }
 
+  processAccount() { return this.threadManager.processAccount(this.runId); }
   get runtimeKind() {
     return this.runContext.config.runtimeKind;
   }
@@ -309,9 +311,8 @@ export class CodexAgentRunBackend implements AgentRunBackend {
     if (events.length === 0) {
       return;
     }
-    for (const listener of this.sourceListeners) {
-      await listener(events);
-    }
+    const stamped = stampRuntimeFailures(events, this.processAccount());
+    for (const listener of this.sourceListeners) await listener(stamped);
   }
 
   private consumeReadyTokenUsageEvents(): AgentRunEvent[] {

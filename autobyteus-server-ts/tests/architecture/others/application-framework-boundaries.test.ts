@@ -1528,7 +1528,7 @@ const requiredObjectCallSnippet = (
 
 const LIVE_AGGREGATE_NAMES = new Set(["AgentRun", "RootTeamRun"]);
 const LIVE_AGGREGATE_METHODS = new Set([
-  "resolveAgentRun",
+  "resolveInputReadyAgentRun",
   "resolveActiveTeamRun",
   "postUserMessage",
   "postMessage",
@@ -1705,6 +1705,7 @@ describe("application framework architecture boundaries", () => {
       { key: "computers", name: undefined, modulePath: "../agent-tools/computers/computer-native-tools.js", exportName: "registerComputerTools" },
       { key: "browser", name: undefined, modulePath: "../agent-tools/browser/register-browser-tools.js", exportName: "registerBrowserTools" },
       { key: "task_delegation", name: undefined, modulePath: "../agent-tools/task-delegation/register-task-delegation-tools.js", exportName: "registerTaskDelegationTools" },
+      { key: "delegated_agents", name: undefined, modulePath: "../agent-tools/delegated-agents/register-delegated-agents-tools.js", exportName: "registerDelegatedAgentsTools" },
       { key: "agent_communication", name: undefined, modulePath: "../agent-tools/agent-communication/register-agent-communication-tools.js", exportName: "registerAgentCommunicationTools" },
       { key: "agent_discovery", name: undefined, modulePath: "../agent-tools/agent-discovery/register-agent-discovery-tools.js", exportName: "registerAgentDiscoveryTools" },
       { key: "agent_runtimes", name: undefined, modulePath: "../agent-tools/agent-runtimes/register-agent-runtimes-tools.js", exportName: "registerAgentRuntimesTools" },
@@ -2600,6 +2601,9 @@ describe("application framework architecture boundaries", () => {
       "autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts",
       "autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts",
       "autobyteus-server-ts/src/built-in-agents/built-in-agent-bootstrapper.ts",
+      // Default factory of memory search's definition lookup, which names the owners of semantic memory (autobyteus-512):
+      // called at a search, after the host has bound its process instance; MemorySearch takes an injected source.
+      "autobyteus-server-ts/src/memory-search/memory-search.ts",
       "autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts",
     ].sort());
 

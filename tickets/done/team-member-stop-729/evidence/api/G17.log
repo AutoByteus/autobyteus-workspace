@@ -1,0 +1,7 @@
+G17 Mon Dec 21 12:29:00 UTC 2026 b36b758b47 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 14.4s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 43.5s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+exit=0

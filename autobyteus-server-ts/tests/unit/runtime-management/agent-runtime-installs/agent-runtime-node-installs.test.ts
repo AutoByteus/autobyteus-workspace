@@ -16,7 +16,7 @@ const fakeNpm = () => {
   const factory: PackageProcessFactory = (argv, options) => {
     const staging = argv[argv.indexOf("--prefix") + 1]!;
     const spec = argv[argv.length - 1]!;
-    const command = (["codex", "claude", "grok", "dsh"] as const).find((name) => {
+    const command = (["codex", "claude", "dsh"] as const).find((name) => {
       const source = installEntryOfCommand(name).source;
       return source.kind === "npm" && spec.startsWith(`${source.packageName}@`);
     })!;
@@ -45,10 +45,17 @@ const open = async (input: Parameters<typeof harness>[0] = {}) => {
   return h;
 };
 
+const restart = async (server: Harness) => {
+  const next = server.reopen();
+  next.open();
+  await next.reconcile();
+  return next;
+};
+
 describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
-  it("reads Grok from npm without user-install channel information", async () => {
-    const { installs, strategyOf } = await open({ newest: { grok: "1.0.116" } });
-    await expect(installs.readNewestVersion(strategyOf("grok"))).resolves.toEqual({
+  it("returns no channel for an npm source", async () => {
+    const { installs, strategyOf } = await open({ newest: { claude: "1.0.116" } });
+    await expect(installs.readNewestVersion(strategyOf("claude"))).resolves.toEqual({
       version: "1.0.116", channel: null, newerChannel: null,
     });
   });
@@ -77,24 +84,24 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
     expect(announced).toEqual([]);
   });
 
-  it("keeps a newer store copy over an older image copy and refreshes the image reference it keeps as previous", async () => {
+  it("keeps a newer store copy over an older image copy", async () => {
     const { installs, state, strategyOf, run, newest, imageBin, reopen } = await open({ images: { claude: "2.1.330" }, newest: { claude: "2.1.346" } });
     await installs.reconcile();
     const updated = await installs.startUpdate(strategyOf("claude"), "claude", "2.1.330", "2.1.346").finished;
     expect(updated).toEqual({ result: "installed", version: "2.1.346" });
     expect(newest.claude).toBe("2.1.346");
-    // The image is upgraded to 2.1.340: older than the store copy, so no downgrade; previous follows the image.
+    // The image is upgraded to 2.1.340: older than the store copy, so no downgrade.
     versionProgram(path.join(imageBin, "claude"), "claude", "2.1.340");
     const next = reopen();
     next.open();
     await next.reconcile();
-    expect(state().runtimes).toMatchObject({
-      claude: { active: { source: "store", version: "2.1.346" }, previous: { source: "image", version: "2.1.340" } },
+    expect(state().runtimes).toEqual({
+      claude: { active: { source: "store", version: "2.1.346" } },
     });
     expect(await run("claude")).toBe("2.1.346");
   });
 
-  it("switches to a newer image copy, keeps the store copy as previous and re-checks the row (DS-008)", async () => {
+  it("switches to a newer image copy and re-checks the row (DS-008)", async () => {
     const { installs, state, strategyOf, imageBin, reopen, run } = await open({ images: { codex: "0.177.4" }, newest: { codex: "0.178.0" } });
     await installs.reconcile();
     await installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0").finished;
@@ -104,14 +111,14 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
     next.setCopiesChangedListener((kind) => announced.push(kind));
     next.open();
     await next.reconcile();
-    expect(state().runtimes).toMatchObject({
-      codex: { active: { source: "image", version: "0.179.0" }, previous: { source: "store", version: "0.178.0" } },
+    expect(state().runtimes).toEqual({
+      codex: { active: { source: "image", version: "0.179.0" } },
     });
     expect(await run("codex")).toBe("0.179.0");
     expect(announced).toEqual(["codex_app_server"]);
   });
 
-  it("drops a previous copy equal to the active one, and a reference to an image copy that vanished", async () => {
+  it("keeps running the store copy when the image copy vanishes", async () => {
     const { installs, state, strategyOf, imageBin, reopen } = await open({ images: { claude: "2.1.340" }, newest: { claude: "2.1.346" } });
     await installs.reconcile();
     await installs.startUpdate(strategyOf("claude"), "claude", "2.1.340", "2.1.346").finished;
@@ -122,7 +129,7 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
     expect(state().runtimes).toEqual({ claude: { active: { source: "store", version: "2.1.346" } } });
   });
 
-  it("falls back to the previous copy when the active store folder is missing, and prunes leftovers", async () => {
+  it("falls back to the image when the active store folder is missing, and prunes leftovers", async () => {
     const { installs, state, strategyOf, store, reopen, run } = await open({ images: { claude: "2.1.340" }, newest: { claude: "2.1.346" } });
     await installs.reconcile();
     await installs.startUpdate(strategyOf("claude"), "claude", "2.1.340", "2.1.346").finished;
@@ -138,6 +145,46 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
     expect(fs.existsSync(path.join(store, ".staging", "claude-abc"))).toBe(false);
   });
 
+  it("forgets a released state's previous copy and wentBack skip so the update is available again", async () => {
+    const server = await open({ images: { claude: "2.1.340" }, newest: { claude: "2.1.346" } });
+    const active = { source: "image", version: "2.1.340" };
+    const previous = { source: "store", version: "2.1.346" };
+    const skipped = { version: previous.version, reason: "wentBack" };
+    fs.writeFileSync(server.installs.layout.stateFile, JSON.stringify({ runtimes: { claude: { active, previous, skipped } } }));
+    const next = await restart(server);
+    expect(server.state().runtimes).toEqual({ claude: { active } });
+    const strategy = server.strategyOf("claude");
+    const { version } = await next.readNewestVersion(strategy);
+    expect(await next.startUpdate(strategy, "claude", active.version, version).finished)
+      .toEqual({ result: "installed", version: previous.version });
+  });
+
+  it("keeps the active image reference and launcher when its version is temporarily unreadable", async () => {
+    const server = await open({ images: { claude: "2.1.340" } });
+    await server.installs.reconcile();
+    const image = path.join(server.imageBin, "claude");
+    versionProgram(image, "claude", "unknown");
+    await restart(server);
+    expect(server.state().runtimes).toEqual({ claude: { active: { source: "image", version: "2.1.340" } } });
+    versionProgram(image, "claude", "2.1.340");
+    expect(await server.run("claude")).toBe("2.1.340");
+  });
+
+  it("adopts a newer working image even if a download of the same version failed its check", async () => {
+    const server = await open({ images: { claude: "2.1.340" },
+      installs: ({ version }) => version === "2.1.350" ? { prints: "unknown" } : {} });
+    await server.installs.reconcile();
+    const strategy = server.strategyOf("claude");
+    await server.installs.startUpdate(strategy, "claude", "2.1.340", "2.1.346").finished;
+    await server.installs.startUpdate(strategy, "claude", "2.1.346", "2.1.350").finished;
+    const next = await restart(server);
+    expect(next.skippedVersionOf(strategy.runtimeKind)).toEqual({ version: "2.1.350" });
+    versionProgram(path.join(server.imageBin, "claude"), "claude", "2.1.350");
+    await restart(server);
+    expect(server.state().runtimes).toEqual({ claude: { active: { source: "image", version: "2.1.350" } } });
+    expect(await server.run("claude")).toBe("2.1.350");
+  });
+
   it("reads an unreadable state file as empty state and rebuilds it from the image", async () => {
     const { installs, state, store } = await open({ images: { grok: "1.0.112" } });
     fs.writeFileSync(path.join(store, "state.json"), "{ not json");
@@ -150,7 +197,7 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
 });
 
 describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
-  it("installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous", async () => {
+  it("installs beside the image copy with the private Node and switches the shim", async () => {
     const { installs, state, strategyOf, run, shim, store, downloads, packageInstalls } = await open({
       images: { codex: "0.177.4" }, newest: { codex: "0.178.0" },
     });
@@ -163,22 +210,26 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     expect(fs.readFileSync(shim("codex"), "utf8")).toContain(`exec '${store}/node/24.24.0/bin/node' '${store}/codex/0.178.0/node_modules/@openai/codex/bin/codex.js' "$@"`);
     expect(await run("codex")).toBe("0.178.0");
     expect(state().runtimes).toEqual({
-      codex: { active: { source: "store", version: "0.178.0" }, previous: { source: "image", version: "0.177.4" } },
+      codex: { active: { source: "store", version: "0.178.0" } },
     });
-    expect(installs.copiesOf("codex_app_server" as never)).toEqual({ previousVersion: "0.177.4", skipped: null });
+    expect(installs.skippedVersionOf(strategyOf("codex").runtimeKind)).toBeNull();
     expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
   });
 
-  it("keeps one previous copy: a second update prunes the copy two versions back", async () => {
-    const { installs, state, strategyOf, store } = await open({ images: { dsh: "0.2.2" }, newest: { dsh: "0.3.0-rc.1" } });
+  it("spares the replaced folder until the next update or server start", async () => {
+    const server = await open({ images: { dsh: "0.2.2" }, newest: { dsh: "0.3.0-rc.1" } });
+    const { installs, state, strategyOf, store } = server;
     await installs.reconcile();
     await installs.startUpdate(strategyOf("dsh"), "dsh", "0.2.2", "0.3.0-rc.1").finished;
     await installs.startUpdate(strategyOf("dsh"), "dsh", "0.3.0-rc.1", "0.3.0-rc.2").finished;
+    expect(fs.readdirSync(path.join(store, "dsh")).sort()).toEqual(["0.3.0-rc.1", "0.3.0-rc.2"]);
     await installs.startUpdate(strategyOf("dsh"), "dsh", "0.3.0-rc.2", "0.3.0").finished;
     expect(state().runtimes).toEqual({
-      dsh: { active: { source: "store", version: "0.3.0" }, previous: { source: "store", version: "0.3.0-rc.2" } },
+      dsh: { active: { source: "store", version: "0.3.0" } },
     });
     expect(fs.readdirSync(path.join(store, "dsh")).sort()).toEqual(["0.3.0", "0.3.0-rc.2"]);
+    await restart(server);
+    expect(fs.readdirSync(path.join(store, "dsh"))).toEqual(["0.3.0"]);
   });
 
   it("a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check)", async () => {
@@ -197,7 +248,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
   });
 
   it("a version that does not run through the shim is switched back, removed and skipped (post-switch check)", async () => {
-    const { installs, state, strategyOf, run, store } = await open({ images: { grok: "1.0.106" } });
+    const { installs, state, strategyOf, run, store } = await open({ images: { grok: "1.0.106" }, newest: { grok: "1.0.112" } });
     await installs.reconcile();
     let reads = 0;
     const strategy = strategyOf("grok", async () => { reads += 1; return null; });
@@ -232,7 +283,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     expect(await installs.startUpdate(strategyOf("claude"), "claude", "2.1.340", "2.1.351").finished)
       .toEqual({ result: "installed", version: "2.1.351" });
     expect(state().runtimes).toEqual({
-      claude: { active: { source: "store", version: "2.1.351" }, previous: { source: "image", version: "2.1.340" } },
+      claude: { active: { source: "store", version: "2.1.351" } },
     });
   });
 
@@ -248,25 +299,25 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
   it("two installs of different commands at once each use their own npm cache; neither removes the other's (CR-002)", async () => {
     const npm = fakeNpm();
     const { installs, strategyOf, run, store } = await open({
-      images: { codex: "0.177.4", grok: "1.0.106" }, packageInstaller: createPackageInstaller(npm.factory),
+      images: { codex: "0.177.4", claude: "1.0.106" }, packageInstaller: createPackageInstaller(npm.factory),
     });
     await installs.reconcile();
     const codex = installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0");
-    const grok = installs.startUpdate(strategyOf("grok"), "grok", "1.0.106", "1.0.112");
-    await vi.waitFor(() => expect([...npm.running.keys()].sort()).toEqual(["codex", "grok"]));
+    const claude = installs.startUpdate(strategyOf("claude"), "claude", "1.0.106", "1.0.112");
+    await vi.waitFor(() => expect([...npm.running.keys()].sort()).toEqual(["claude", "codex"]));
     const codexCache = npm.running.get("codex")!.cache;
-    const grokCache = npm.running.get("grok")!.cache;
-    expect(codexCache).not.toBe(grokCache);
+    const claudeCache = npm.running.get("claude")!.cache;
+    expect(codexCache).not.toBe(claudeCache);
 
     npm.running.get("codex")!.release();
     expect(await codex.finished).toEqual({ result: "installed", version: "0.178.0" });
     expect(fs.existsSync(codexCache)).toBe(false);
-    expect(fs.readFileSync(path.join(grokCache, "index"), "utf8")).toBe("grok");
+    expect(fs.readFileSync(path.join(claudeCache, "index"), "utf8")).toBe("claude");
 
-    npm.running.get("grok")!.release();
-    expect(await grok.finished).toEqual({ result: "installed", version: "1.0.112" });
+    npm.running.get("claude")!.release();
+    expect(await claude.finished).toEqual({ result: "installed", version: "1.0.112" });
     expect(await run("codex")).toBe("0.178.0");
-    expect(await run("grok")).toBe("1.0.112");
+    expect(await run("claude")).toBe("1.0.112");
     expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
   });
 
@@ -300,39 +351,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
       .toEqual({ result: "installed", version: "1.5.31" });
     expect(downloads).toEqual([]);
     expect(await run("agy")).toBe("1.5.31");
-    expect(state().runtimes).toMatchObject({ agy: { active: { source: "store", version: "1.5.31" } } });
-  });
-});
-
-describe("AgentRuntimeNodeInstalls: use previous (DS-004)", () => {
-  it("swaps active and previous and skips the version left", async () => {
-    const { installs, state, strategyOf, run } = await open({ images: { dsh: "0.2.2" } });
-    await installs.reconcile();
-    await installs.startUpdate(strategyOf("dsh"), "dsh", "0.2.2", "0.3.0-rc.1").finished;
-    const operation = installs.startUsePrevious(strategyOf("dsh"));
-    expect(operation.command).toBe("use dsh 0.2.2");
-    expect(await operation.finished).toEqual({ result: "installed", version: "0.2.2" });
-    expect(await run("dsh")).toBe("0.2.2");
-    expect(state().runtimes).toEqual({
-      dsh: {
-        active: { source: "image", version: "0.2.2" }, previous: { source: "store", version: "0.3.0-rc.1" },
-        skipped: { version: "0.3.0-rc.1", reason: "wentBack" },
-      },
-    });
-    expect(installs.copiesOf("deepseek_harness" as never)).toEqual({
-      previousVersion: "0.3.0-rc.1", skipped: { version: "0.3.0-rc.1", reason: "wentBack" },
-    });
-  });
-
-  it("switches back and fails when the previous copy does not report its version", async () => {
-    const { installs, state, strategyOf, run } = await open({ images: { codex: "0.177.4" } });
-    await installs.reconcile();
-    await installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0").finished;
-    const before = state();
-    const outcome = await installs.startUsePrevious(strategyOf("codex", async () => null)).finished;
-    expect(outcome).toEqual({ result: "failed", error: "codex 0.177.4 did not start on this node; 0.178.0 is in use again." });
-    expect(state()).toEqual(before);
-    expect(await run("codex")).toBe("0.178.0");
+    expect(state().runtimes).toEqual({ agy: { active: { source: "store", version: "1.5.31" } } });
   });
 });
 
@@ -366,6 +385,44 @@ describe("AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009)", (
 });
 
 describe("AgentRuntimeNodeInstalls: the private Node pin (C-6)", () => {
+  it.each(["dsh", "codex"] as const)("retires %s and its private Node one start after image adoption", async (command) => {
+    const server = await open({ images: { [command]: "1.0.0" } });
+    await server.installs.reconcile();
+    await server.installs.startUpdate(server.strategyOf(command), command, "1.0.0", "1.0.1").finished;
+    versionProgram(path.join(server.imageBin, command), command, "1.0.2");
+    const { nodeRoot, commandDir } = server.installs.layout;
+    await restart(server);
+    expect(await server.run(command)).toBe("1.0.2");
+    expect(fs.readdirSync(commandDir(command))).toEqual(["1.0.1"]);
+    expect(fs.readdirSync(nodeRoot)).toEqual([server.pin.version]);
+    await restart(server);
+    expect(fs.readdirSync(commandDir(command))).toEqual([]);
+    expect(fs.readdirSync(nodeRoot)).toEqual([]);
+  });
+
+  it("lets Codex move to a new pin without removing the Node of a replaced dsh", async () => {
+    const first = await open({ images: { dsh: "1.0.0", codex: "1.0.0" }, pin: "24.22.3" });
+    await first.installs.reconcile();
+    for (const command of ["dsh", "codex"] as const) {
+      await first.installs.startUpdate(first.strategyOf(command), command, "1.0.0", "1.0.1").finished;
+    }
+    const second = await harness({ images: { dsh: "1.0.2", codex: "1.0.0" } });
+    try {
+      fs.cpSync(first.store, second.store, { recursive: true });
+      const { nodeRoot } = second.installs.layout;
+      await restart(second);
+      expect(fs.readdirSync(nodeRoot).sort()).toEqual([first.pin.version, second.pin.version]);
+      expect(fs.readFileSync(second.shim("codex"), "utf8")).toContain("/node/24.24.0/bin/node");
+      expect(await second.run("codex")).toBe("1.0.1");
+      expect(await second.run("dsh")).toBe("1.0.2");
+      await restart(second);
+      expect(fs.readdirSync(nodeRoot)).toEqual([second.pin.version]);
+      expect(await second.run("codex")).toBe("1.0.1");
+    } finally {
+      second.cleanup();
+    }
+  });
+
   it("moves node-runner copies to a new pin at the next start and removes the old Node", async () => {
     const first = await open({ images: { codex: "0.177.4" }, pin: "24.22.3" });
     await first.installs.reconcile();

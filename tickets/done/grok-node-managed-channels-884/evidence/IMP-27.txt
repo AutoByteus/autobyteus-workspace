@@ -1,0 +1,7 @@
+IMP-27 Mon Dec 21 04:20:58 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 8d285a3fa8
+python3 -B -c $'from scripts.tests.server_docker_cli_smoke import versions\nprefix = "".join("VERSION %s 1.0.0\\n"%name for name in ("agy","codex","claude","dsh"))+"VERSION grok "\ngood = "grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]"\nassert versions(prefix+good)["grok"]==good\nfor bad in ("grok 1.0.116", "grok 2.0.25 [stable]", "grok 1.0.116 [unified]"):\n    try: versions(prefix+bad)\n    except AssertionError: continue\n    raise AssertionError(bad)\nprint("Accepted 2.x unified; rejected 1.x, wrong channel, and 1.x mislabeled unified.")'
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-27
+
+Accepted 2.x unified; rejected 1.x, wrong channel, and 1.x mislabeled unified.
+exit=0

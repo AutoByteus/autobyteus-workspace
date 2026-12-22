@@ -1,0 +1,8 @@
+C3h Mon Dec 21 12:26:58 UTC 2026 eb0a05fa99 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch -t DCM-736 --maxWorkers=1
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (20 tests | 19 skipped) 3579ms
+     ✓ DCM-736: a teammate cannot wake a stopped member on a retired model; delivery recovers when offered  1762ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 19 skipped (20)
+   Duration  22.76s (transform 13.98s, setup 173ms, import 18.32s, tests 3.58s, environment 0ms)
+exit=0

@@ -1,0 +1,7 @@
+IMP-56 Mon Dec 21 06:08:07 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4a30371c3e
+uptime
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-56
+
+ 7:08  up 4 days, 11:31, 7 users, load averages: 37.09 27.90 25.82
+exit=0

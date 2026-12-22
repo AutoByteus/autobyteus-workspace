@@ -1,0 +1,14 @@
+EPISODIC text tier only; top-10 runs. node = today, team = teamName filter
+node 1704 ms article-team runs 2/10; first at 6 | how did the previous article writing team work: ro
+team 475 ms article-team runs 10/10; first at 1 | how did the previous article writing team work: ro
+node 1202 ms article-team runs 3/10; first at 3 | Universal Application Framework article review rou
+team 333 ms article-team runs 10/10; first at 1 | Universal Application Framework article review rou
+node 277 ms article-team runs 3/10; first at 6 | what corrections did the founder give the previous
+team 101 ms article-team runs 10/10; first at 1 | what corrections did the founder give the previous
+SEMANTIC own+global, sections as units; top-3 files
+article-writer 234 sections, build 17 ms | what writing style does the founder prefer in articles -> ['article-writer/voice-profiles/ryan.md', 'article-writer/reflections/records/2026-12-19.md', 'article-writer/reflections/records/2026-11-16.md']
+article-writer 234 sections, build 5 ms | how much text versus visuals in an article -> ['article-writer/reflections/records/2026-12-08.md', 'article-writer/voice-profiles/ryan.md', 'article-writer/voice-profiles/ryan-examples.md']
+article-writer 234 sections, build 5 ms | lessons about review rounds -> ['article-writer/reflections/records/2026-12-14.md', 'article-writer/reflections/records/2026-12-19.md', 'article-writer/reflections/records/2026-12-08.md']
+solution-designer 136 sections, build 15 ms | when is a design approved by the founder -> ['founder-rule-solution-designer-approves-ui-design.md', 'solution-designer/runtime-account-isolation-facts.md', 'solution-designer/real-device-poc-isolation-lessons.md']
+solution-designer 136 sections, build 4 ms | may I hard code a version number -> ['solution-designer/founder-workflow-preferences.md', 'solution-designer/extensions-voice-network-storage-facts.md', 'solution-designer/vault-and-test-vault-facts.md']
+solution-designer 136 sections, build 5 ms | how is a ticket's Sent cell filled after done -> ['solution-designer/autobyteus-workspace-rules.md', 'solution-designer/reflections/records/2026-11-27.md', 'solution-designer/real-device-poc-isolation-lessons.md']

@@ -1,0 +1,24 @@
+# API-05 memory E2E and existing semantic-memory test on the final test files (scripted AGY, real Studio server in-process, fake embedding model)
+# Command: env -i PATH HOME=<throwaway> TMPDIR RUN_AGY_FAILURE_E2E=1 SEARCH_MEMORY_LIVE_E2E=agy ANTIGRAVITY_CLI_COMMAND=<clone>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/memory tests/e2e/agent-definitions/agent-definitions/agent-semantic-memory.e2e.test.ts --no-watch
+# Commit: e561c6450a plus this round's two test files (the commit that adds this evidence). Date: 2026-12-22. Look for: 4 SM-agy, 4 MR, 10 SM rows; 18 passed. Tool results: API-05-search-memory-agy.json.
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests) 54595ms
+     ✓ SM-agy: a run of a definition without search_memory finds an earlier run and leaves itself out  29447ms
+     ✓ SM-agy-list: the run's Agent Tools MCP tools/list has search_memory once, listed or not  4456ms
+     ✓ SM-agy-groups: refusals, a meaning match with its coverage, and a document written between two searches  10811ms
+     ✓ SM-agy-upgrade: a run from before this build, restored, hears the notice once and has the tool  8583ms
+ ✓ tests/e2e/runtime/memory/search-memory-member-runs.e2e.test.ts (4 tests) 13616ms
+     ✓ MR-01: a standalone run, both Team members, the Org's direct agent and its Team member can each search  4481ms
+     ✓ MR-02: a delegated agent and a delegated team's coordinator can each search  2302ms
+     ✓ MR-03: with past work indexed, each run gets its own and the global documents only, and other runs' past work  3395ms
+     ✓ MR-04: a standalone run and a Team member restored after Stop search as before  2505ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/agent-semantic-memory.e2e.test.ts (10 tests) 5101ms
+       ✓ SM-04 (AC-001, AC-009): a run under Project A is told both folders after the Project section; both exist outside the workspace and the package  430ms
+       ✓ SM-05: a run under Project B, the agent as a shared team member and as a delegated copy are told the same folders; every other agent its own and the same global one  2113ms
+       ✓ SM-06: a team-local agent with the same local name has its own folder  424ms
+       ✓ SM-07 (AC-001): an agent whose package file says false gets both sections; the folders' files are kept across runs  373ms
+       ✓ SM-12 (AC-014, DEC-015): when an agent's folder cannot be made, its run still starts, told only the global folder, and the log names the agent and the reason  412ms
+ ↓ tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts (0 test)
+ Test Files  3 passed | 1 skipped (4)
+      Tests  18 passed (18)      <- summary line copied from the run output (vitest lists only the slower rows above)
+   Start at  08:46:17
+   Duration  91.21s (transform 7.41s, setup 215ms, import 16.97s, tests 73.31s, environment 0ms)

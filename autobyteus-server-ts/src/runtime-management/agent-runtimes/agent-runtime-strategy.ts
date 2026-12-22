@@ -1,3 +1,4 @@
+import { type RuntimeAccountEnvironment } from "../runtime-accounts/runtime-accounts.js";
 import type { ReadDeadline } from "../read-deadline.js";
 import type { AgentRuntimeKind, AgentRuntimeSignInRoute, NewestVersionReading } from "./agent-runtime-types.js";
 import type { SignInReading } from "./agent-runtime-sign-in-reader.js";
@@ -29,20 +30,21 @@ export interface AgentRuntimeStrategy {
   /** Throws if the vendor's own newest version is unreadable, not if another channel is unavailable. */
   readLatestVersion(executable: string): Promise<NewestVersionReading>;
   /** The runtime's own sign-in report; never reads credentials. */
-  readSignIn(executable: string, cwd: string, options?: RuntimeReadOptions): Promise<SignInReading>;
+  readSignIn(executable: string, cwd: string, options: RuntimeReadOptions & { account: RuntimeAccountEnvironment }): Promise<SignInReading>;
   /**
    * The runtime's own usage limits, read with 0 tokens, within the deadline. Throws when they cannot be read (an
    * unusable answer: `UsageLimitsUnreadableError`; the deadline: `DeadlineExceededError`); the caller words it.
    * Which models each limit covers and whether it is exhausted follow the runtime's own rules.
    */
-  readUsageLimits(executable: string, cwd: string, options: Readonly<{ deadline: ReadDeadline }>): Promise<UsageLimitsReading>;
+  readUsageLimits(executable: string, cwd: string, options: Readonly<{ deadline: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<UsageLimitsReading>;
   /**
    * Keeps the runtime's shared client for `cwd` open across one read's steps, so they start it once and no step meets
    * another's close. Only runtimes with a shared client implement it (Codex).
    */
-  holdClient?(cwd: string): RuntimeClientHold;
+  holdClient?(cwd: string, account: RuntimeAccountEnvironment): RuntimeClientHold;
   /** The vendor's own update command (DEC-001). */
   updateArgv(executable: string): readonly string[];
-  /** The vendor's own browser login; present only for the BROWSER route (Codex, Grok). */
+  signOutArgv?(executable: string): readonly string[];
+  /** The vendor's own login. The Applications route does not determine terminal support. */
   signInArgv?(executable: string): readonly string[];
 }

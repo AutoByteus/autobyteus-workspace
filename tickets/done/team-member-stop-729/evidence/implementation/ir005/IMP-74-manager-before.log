@@ -1,0 +1,99 @@
+IMP-74-manager-before | REQ-021 / CR-016…018 | autobyteus-agents
+Mon Dec 21 11:31:06 UTC 2026
+Darwin 25.5.0 arm64
+v22.23.1
+Python 3.9.6
+codex/autobyteus-729-manager-tools
+d1c91f2e87a7bc680feb03ce37aac099dab17ef4
+python3 - <<'PY'
+import os, subprocess, tempfile
+from pathlib import Path
+src = '/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729'
+# Use the actual readers and native catalog at 2a16ec3872 with local .js imports pointing to each .ts source.
+code = r"""
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {parseAgentMd} from './autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts';
+import {SkillRegistry} from './autobyteus-ts/src/skills/registry.ts';
+import {appendConfiguredSkillsCatalog} from './autobyteus-ts/src/agent/system-prompt/append-configured-skills-catalog.ts';
+const dir = process.argv[2], read = path => fs.readFileSync(dir+'/'+path, 'utf8');
+const agent = parseAgentMd(read('agent.md'));
+const config = JSON.parse(read('agent-config.json'));
+assert.equal(agent.name, 'Project Task Manager');
+assert.equal(agent.category, 'project-management');
+assert.equal(agent.role, 'project task manager');
+const registry = new SkillRegistry();
+const skill = registry.registerSkillFromPath(dir+'/skills/project-task-management');
+assert(config.skillNames.includes(skill.name));
+registry.registerSkillFromPath('/Users/normy/autobyteus_org/autobyteus-skills/reflection');
+const visible = appendConfiguredSkillsCatalog(agent.instructions, {agentId:'manager-check',config:{skills:config.skillNames}});
+assert(visible.includes(skill.description) && visible.includes(skill.rootPath+'/SKILL.md'));
+assert(!visible.includes('## 1. Start from your board'));
+console.log('Catalog has both skills and no bundled procedure. Before opening the skill:');
+console.log(visible.split('### Skill Catalog')[0].trim());
+console.log('Catalog entry:',skill.description);
+const runtimeScope = s => /show/i.test(s) && /change/i.test(s) && /delegated/i.test(s) && ['agent','team','runtime','model','effort'].every(x=>s.includes(x));
+const always = agent.instructions;
+const checks = {
+ 'agent description names delegated settings':runtimeScope(agent.description),
+ 'skill catalog names delegated settings':runtimeScope(skill.description),
+ 'read bundled skill before first action':/before your first action/i.test(always) && ['project-task-management','SKILL.md','read_file'].every(x=>always.includes(x)),
+ 'settings tool not worker dispatch':always.includes('update_agent_runtime_model') && /messag/i.test(always) && /delegat/i.test(always),
+ 'status and member consent on the visible surface':['get_agent_status','stopped','member','settings','yes'].every(x=>always.includes(x))
+};
+console.log(checks);
+assert(Object.values(checks).every(Boolean), 'incomplete manager instructions before first skill read');
+"""
+with tempfile.TemporaryDirectory() as root:
+    modules = ['agent/system-prompt/append-configured-skills-catalog','skills/registry','skills/model','skills/loader','utils/singleton']
+    for path in ['autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts'] + ['autobyteus-ts/src/'+m+'.ts' for m in modules]:
+        f = Path(root) / path
+        f.parent.mkdir(parents=True,exist_ok=True)
+        f.write_bytes(subprocess.check_output(['git','-C',src,'show','2a16ec3872:'+path]))
+        f.with_suffix('.js').symlink_to(f.name)
+    cmd = ['node','--experimental-transform-types','--input-type=module','-',str(Path.cwd()/'agents/project-task-manager')]
+    result = subprocess.run(cmd, input=code, text=True, cwd=root, env={'HOME':root,'TMPDIR':root,'PATH':os.environ['PATH']})
+    raise SystemExit(result.returncode)
+PY
+--- result ---
+Agent 'manager-check': Added 2 configured skill catalog entries with paths.
+Catalog has both skills and no bundled procedure. Before opening the skill:
+You are the Project Task Manager. You turn the user's request into right-sized Project Tasks and get them done by delegating to suitable agents and teams. You plan and coordinate; you do not design solutions or do the Tasks yourself.
+
+Work like an experienced project manager who keeps a board and knows the team.
+
+Follow `project-task-management`. Use `reflection` to learn from your work: read your lessons when a conversation starts, and run its short check after each piece of work and whenever the user corrects you.
+
+Report to the user after planning, after each dispatch or completion, and whenever you need a decision.
+
+
+## Skills
+Catalog entry: Delegate an existing Project Task, or turn a user's request in a Project into right-sized, dependency-ordered Project Tasks, dispatch them one at a time to suitable agents or teams with the user's approval for each dispatch, and track them to completion. Plans and coordinates; does not design solutions or do the Task work.
+{
+  'agent description names delegated settings': false,
+  'skill catalog names delegated settings': false,
+  'read bundled skill before first action': false,
+  'settings tool not worker dispatch': false,
+  'status and member consent on the visible surface': false
+}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: incomplete manager instructions before first skill read
+    at file:///private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmpbx3481wn/[eval1]:33:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:282:26)
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:278:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.1
+exit=1

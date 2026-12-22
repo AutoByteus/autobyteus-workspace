@@ -1,0 +1,73 @@
+IMP-02 AC-004: past-work results of 15 fixed queries, before the change and after it
+Command: TEST_AC004_DIR=/tmp/ab512-ac004 TEST_AC004_OUT=<file> pnpm exec vitest run tests/unit/memory-search/zz-ac004-capture.test.ts (temporary test, kept as IMP-02-ac004-capture.ts.txt)
+Commits: before = d2a36835e0 (no product change), after = a7390c0189. Env: macOS arm64, Node 22, fake embedding model, one fixture index. Date: 2026-12-22.
+Compared per query: MemorySearch past-work result (page) and the search_memory result (tool before, tool.episodic after).
+
+== diff before after ==
+210c210
+<    "note": "Not found in your memory: domain."
+---
+>    "note": "Not found in episodic memory: domain."
+254c254
+<    "note": "Not found in your memory: domain."
+---
+>    "note": "Not found in episodic memory: domain."
+544c544
+<    "note": "Not found in your memory: saxophone."
+---
+>    "note": "Not found in episodic memory: saxophone."
+609c609
+<    "note": "Not found in your memory: saxophone."
+---
+>    "note": "Not found in episodic memory: saxophone."
+651c651
+<    "note": "None of these words appear in your memory: container, raspberry."
+---
+>    "note": "None of these words appear in episodic memory: container, raspberry."
+682c682
+<    "note": "None of these words appear in your memory: container, raspberry."
+---
+>    "note": "None of these words appear in episodic memory: container, raspberry."
+726c726
+<    "note": "Not found in your memory: container, raspberry."
+---
+>    "note": "Not found in episodic memory: container, raspberry."
+759c759
+<    "note": "Not found in your memory: container, raspberry."
+---
+>    "note": "Not found in episodic memory: container, raspberry."
+801c801
+<    "note": "None of these words appear in your memory: container, raspberry."
+---
+>    "note": "None of these words appear in episodic memory: container, raspberry."
+832c832
+<    "note": "None of these words appear in your memory: container, raspberry."
+---
+>    "note": "None of these words appear in episodic memory: container, raspberry."
+980c980
+<    "note": "Not found in your memory: game."
+---
+>    "note": "Not found in episodic memory: game."
+1012c1012
+<    "note": "Not found in your memory: game."
+---
+>    "note": "Not found in episodic memory: game."
+1099c1099
+<    "note": "Not found in your memory: game."
+---
+>    "note": "Not found in episodic memory: game."
+1164c1164
+<    "note": "Not found in your memory: game."
+---
+>    "note": "Not found in episodic memory: game."
+1240c1240
+<    "note": "Not found in your memory: much."
+---
+>    "note": "Not found in episodic memory: much."
+1298c1298
+<    "note": "Not found in your memory: much."
+---
+>    "note": "Not found in episodic memory: much."
+
+== diff before <after with 'in episodic memory' written back to 'in your memory'> ==
+identical (no difference)

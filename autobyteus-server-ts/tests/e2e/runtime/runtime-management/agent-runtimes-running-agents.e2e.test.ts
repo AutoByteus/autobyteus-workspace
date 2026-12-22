@@ -20,6 +20,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { assertBriefStudioPackageBuilt, BRIEF_STUDIO_PACKAGE } from "../../helpers/brief-studio-package.js";
 import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type AgentRuntimeRow } from "../../helpers/agent-runtimes-e2e-harness.js";
@@ -37,6 +38,7 @@ const MODEL = "gpt-5.6-luna";
 describe("Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)", () => {
   const states = fakeRuntimeState(fake.stateDir);
   let fastify: FastifyInstance;
+  let closeKeys: (() => Promise<void>) | undefined;
   let url: URL;
   let sources: ReturnType<typeof installVendorSourceStub>;
   let client: ReturnType<typeof createGraphqlClient>;
@@ -70,6 +72,8 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
     states.set("codex-models", MODEL);
     fs.writeFileSync(path.join(fake.dataDir, ".env"), `AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\nAUTOBYTEUS_APPLICATION_PACKAGE_ROOTS=${BRIEF_STUDIO_PACKAGE}\n`);
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
+    // Even a version-only row reads the node's auth choice. Open this fixture's empty vault as startup would.
+    closeKeys = await openFixtureKeyrings();
     sources = installVendorSourceStub();
     const started = await startStudioE2eRuntimeServer();
     fastify = started.fastify;
@@ -80,10 +84,11 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
   afterAll(async () => {
     // The Application's drafting run is still live: closing the server stops it.
     await fastify?.close();
+    await closeKeys?.();
     sources?.restore();
     // Let clients that were still starting finish before their commands are removed.
     await new Promise((resolve) => setTimeout(resolve, 500));
-    fake.dispose();
+    await fake.dispose();
   }, 120_000);
 
   const view = async () => {

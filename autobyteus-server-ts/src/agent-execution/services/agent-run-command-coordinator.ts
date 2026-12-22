@@ -144,7 +144,7 @@ export class AgentRunCommandCoordinator {
       runId: record.runId, message, mentions: input.mentions, postOptions, onActiveRunReady,
     }) ?? null;
     if (owned) return owned;
-    const run = await this.agentRunService.resolveCommandReadyAgentRun(record.runId);
+    const run = await this.agentRunService.resolveInputReadyAgentRun(record.runId);
     onActiveRunReady(run);
     if (input.mentions?.length) {
       return { kind: "admission_rejected", run, admission: {

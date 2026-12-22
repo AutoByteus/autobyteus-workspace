@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -21,7 +22,7 @@ const claudeBinaryReady = spawnSync("claude", ["--version"], {
 }).status === 0;
 // Live: RUN_CLAUDE_E2E=1; each test needs the vault's `provider.anthropic.api-key` (the test vault, AUTOBYTEUS_TEST_VAULT)
 // and is skipped with TESTING.md's reason without it (`requireLiveClaudeKey`, autobyteus-685 E-5). The CLI runs on a
-// throwaway HOME and CLAUDE_CONFIG_DIR with a provider relay, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
+// throwaway HOME and CLAUDE_CONFIG_DIR with a test-owned loopback provider, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
 const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
 let claudeHome: LiveClaudeHome | null = null;
 beforeAll(async () => {
@@ -44,7 +45,7 @@ const createWorkspace = async (label: string): Promise<string> =>
 const createSessionBinding = () => ({ kind: "create" as const, sessionId: randomUUID() });
 
 const resolveHaikuModelIdentifier = async (client: ClaudeSdkClient): Promise<string> => {
-  const models = await client.listModels();
+  const models = await client.listModels({ account: defaultAccount });
   expect(models.length).toBeGreaterThan(0);
   expect(
     models.some(
@@ -79,18 +80,7 @@ const openLiveSession = async (
   options: ClaudeSdkStreamingSessionOptions,
 ): Promise<LiveSession> => {
   if (!claudeHome) throw new Error("Claude live home is not started");
-  const { providerRelayAccess, runPasses } = claudeHome;
-  const runId = randomUUID();
-  const session = await client.beginStreamingSession({
-    resolveOptions: async () => ({
-      ...options,
-      providerRelay: await providerRelayAccess.prepareForRun(
-        { runId, agentDefinitionId: "live-claude" }, "anthropic", "claude_agent_sdk"),
-    }),
-  }).open().catch((error) => {
-    runPasses.revokeForRun(runId);
-    throw error;
-  });
+  const session = await client.beginStreamingSession({ resolveOptions: async () => options }).open();
   const frames: Array<Record<string, unknown>> = [];
   const results: Array<Record<string, unknown>> = [];
   let waiter: (() => void) | null = null;
@@ -124,10 +114,7 @@ const openLiveSession = async (
       }
       return results[consumed++]!;
     },
-    close: () => {
-      session.requestClose();
-      runPasses.revokeForRun(runId);
-    },
+    close: () => session.requestClose(),
   };
 };
 
@@ -167,7 +154,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
       const secondToken = `CLAUDE_SDK_CLIENT_LIVE_B_${Date.now()}`;
       const binding = createSessionBinding();
 
-      const live = await open(client, {
+      const live = await open(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: binding,
         model: modelIdentifier,
@@ -213,7 +200,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
         "utf-8",
       );
 
-      const live = await open(client, {
+      const live = await open(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: createSessionBinding(),
         model: modelIdentifier,
@@ -243,7 +230,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
       const codeword = `PAPAYA${Date.now()}`;
       const binding = createSessionBinding();
 
-      const first = await open(client, {
+      const first = await open(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: binding,
         model: modelIdentifier,
@@ -254,7 +241,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
       await first.nextResult();
       first.close();
 
-      const resumed = await open(client, {
+      const resumed = await open(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: { kind: "resume", sessionId: binding.sessionId },
         model: modelIdentifier,
@@ -285,15 +272,13 @@ describeCancelQueued("Claude CLI Stop contract (interrupt with cancelQueued)", (
   it.each(cliCandidates.map((candidate) => [candidate.label, candidate] as const))(
     "%s cancels a queued message atomically with the interrupt and keeps the process usable",
     async (_label, candidate) => {
-      // Launch like a standalone server (no inherited Claude Code session variables), using the vault via the relay on
-      // the suite's throwaway Claude home (api-key mode), never the CLI's own sign-in in the user's ~/.claude.
+      // Keep the test-owned home and loopback provider, without parent Claude session variables.
       const standaloneEnv = buildStandaloneClaudeProcessEnv();
       for (const key of Object.keys(process.env)) if (!(key in standaloneEnv)) vi.stubEnv(key, undefined);
       vi.stubEnv("CLAUDE_CODE_EXECUTABLE_PATH", candidate.executablePath);
-      vi.stubEnv("AUTOBYTEUS_CLAUDE_AUTH", "api-key");
       const workspaceRoot = await createWorkspace("claude-cancel-queued");
       const client = new ClaudeSdkClient();
-      const live = await openLiveSession(client, {
+      const live = await openLiveSession(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: createSessionBinding(),
         model: "haiku",

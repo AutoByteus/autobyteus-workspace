@@ -15,6 +15,8 @@ export type StandaloneRunAgentActivationBackend = Readonly<{
   getActiveRun(agentRunId: string): AgentRun | null;
   activateRunAgent(agentRunId: string, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult>;
   terminateRunAgent(agentRunId: string): Promise<StandaloneRunAgentTerminationResult>;
+  /** Stops the live agent when it is on an outdated account; `false` when it could not be stopped. */
+  stopForAccountChange(agentRunId: string): Promise<boolean>;
   /** autobyteus-646 R-11: the automatic switch's checks, without writing; null when it would switch. */
   checkInPlaceRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null>;
   /** autobyteus-646 R-11: the automatic switch of the stopped agent, committed with its pending switch and cause. */
@@ -31,6 +33,8 @@ export type StandaloneRunAgentReadiness = "offline" | "activating" | "live";
  */
 export class StandaloneRunAgentHandle {
   private activation: Promise<AgentRun> | null = null;
+  /** The stop after a change of account, which inputs wait for. */
+  private stopping: Promise<boolean> | null = null;
 
   constructor(private readonly options: Readonly<{
     agentRunId: string;
@@ -48,6 +52,7 @@ export class StandaloneRunAgentHandle {
   }
 
   ensureReady(): Promise<AgentRun> {
+    if (this.stopping) return this.stopping.then(() => undefined, () => undefined).then(() => this.ensureReady());
     const live = this.getActiveRun();
     if (live) return Promise.resolve(live);
     if (this.activation) return this.activation;
@@ -72,6 +77,14 @@ export class StandaloneRunAgentHandle {
   async terminate(): Promise<StandaloneRunAgentTerminationResult> {
     await this.activation?.catch(() => undefined);
     return this.options.backend.terminateRunAgent(this.agentRunId);
+  }
+
+  /** Stops the agent when it is on an outdated account. An input that comes meanwhile starts it afterwards. */
+  stopForAccountChange(): Promise<boolean> {
+    const stop = this.options.backend.stopForAccountChange(this.agentRunId)
+      .finally(() => { if (this.stopping === stop) this.stopping = null; });
+    this.stopping = stop;
+    return stop;
   }
 
   private async activateOnce(): Promise<AgentRun> {

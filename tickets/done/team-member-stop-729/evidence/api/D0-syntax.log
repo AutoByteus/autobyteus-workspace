@@ -1,0 +1,5 @@
+D0 Mon Dec 21 10:28:40 UTC 2026 4e2f800853 + working tree macOS v22.23.1 node --check
+autobyteus-web/tests/e2e/collaboration/delegated-copy-own-file-cases.mjs OK
+autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs OK
+autobyteus-web/tests/e2e/settings/agent-settings-focused-cases.mjs OK
+autobyteus-web/tests/e2e/settings/settings-saved-model-refresh-cases.mjs OK

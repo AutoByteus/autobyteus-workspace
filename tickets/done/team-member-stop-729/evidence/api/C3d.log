@@ -1,0 +1,8 @@
+C3d Mon Dec 21 11:10:16 UTC 2026 3ff45a7664 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch -t DCM-733 --maxWorkers=1
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (17 tests | 16 skipped) 23494ms
+     ✓ DCM-733: three-member status, all-or-none validation and a stopped reviewer's runtime switch with effort  21915ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 16 skipped (17)
+   Duration  33.98s (transform 7.30s, setup 116ms, import 9.91s, tests 23.49s, environment 0ms)
+exit=0

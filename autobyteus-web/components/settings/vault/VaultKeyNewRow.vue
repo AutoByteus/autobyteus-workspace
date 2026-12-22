@@ -1,5 +1,5 @@
 <template>
-  <!-- A new key is the same row: name, key, Save. The first key of a provider has no Cancel. -->
+  <!-- A new key is the same row: name, key, Save. The only open row of a provider without a key has no Cancel. -->
   <div class="vault-line" data-testid="vault-form-add">
     <input ref="name" v-model="label" type="text" maxlength="60" class="vault-name" :class="field" :aria-label="t('settings.vault.label')" :placeholder="t('settings.vault.labelPlaceholder')" data-testid="vault-label-input" @keydown.enter.prevent="keyField?.save()" />
     <VaultKeyField ref="keyField" :keyring="keyring" :label="label" @saved="emit('saved')" />

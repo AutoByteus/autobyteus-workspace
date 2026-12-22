@@ -1,0 +1,12 @@
+# API-06 member kinds (each run finds its own and the global documents; restore): first run on its own, 4/4
+# Command: env -i PATH HOME TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<scripted> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/memory/search-memory-member-runs.e2e.test.ts --no-watch
+# Commit: e561c6450a plus this round's new test file. Date: 2026-12-22. Rows per caller: API-06-member-runs.json.
+ ✓ tests/e2e/runtime/memory/search-memory-member-runs.e2e.test.ts (4 tests) 13121ms
+     ✓ MR-01: a standalone run, both Team members, the Org's direct agent and its Team member can each search  4365ms
+     ✓ MR-02: a delegated agent and a delegated team's coordinator can each search  2233ms
+     ✓ MR-03: with past work indexed, each run gets its own and the global documents only, and other runs' past work  3387ms
+     ✓ MR-04: a standalone run and a Team member restored after Stop search as before  2224ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)        <- summary line copied from the run output
+   Start at  08:30:47
+   Duration  23.54s (transform 7.12s, setup 113ms, import 9.51s, tests 13.12s, environment 0ms)

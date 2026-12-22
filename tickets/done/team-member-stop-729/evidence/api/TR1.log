@@ -1,0 +1,122 @@
+TR1 Mon Dec 21 12:51:48 UTC 2026 06cf2e1d45 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web test:e2e:existing-run-model-config --timeout-ms=40000 --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr1
+
+> autobyteus@1.5.20-beta.5 test:e2e:existing-run-model-config /Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-web
+> node tests/e2e/run-settings/existing-run-model-config-probe.mjs --timeout-ms=40000 --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr1
+
+Existing run model-config probe failed with 3 failure(s). Evidence: /private/tmp/729rev4-a4c9ef4a8b/tr1/existing-run-model-config-evidence.json
+- API-E2E-004-E: Timed out waiting for replacement dirty Save; last=false
+- API-E2E-004-F: Timed out waiting for Team replacement Save; last=false
+- BROWSER-PAGE-ERRORS: Unexpected browser page or console errors
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
+{
+  "startedAt": "2026-12-21T12:51:48.589Z",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cleanup": {
+    "context": "closed",
+    "browser": "closed",
+    "devServer": {
+      "status": "terminated",
+      "pid": 37821,
+      "initialExitCode": null,
+      "initialSignalCode": null,
+      "sigtermTarget": "process-group",
+      "exitedAfterSigterm": true,
+      "finalExitCode": 0,
+      "finalSignalCode": null,
+      "processGroupExited": true
+    },
+    "devLog": "closed",
+    "temporaryPage": "removed"
+  },
+  "finishedAt": "2026-12-21T12:53:22.394Z",
+  "result": "Fail",
+  "scenarios": {
+    "API-E2E-004-A": {
+      "mutation": {
+        "input": {
+          "agentRunId": "agent-run-browser-1",
+          "runtimeKind": "autobyteus",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": {
+            "reasoning_effort": "high",
+            "reasoning_summary": "auto"
+          }
+        }
+      },
+      "resumeReads": 1
+    },
+    "API-E2E-004-B": {
+      "mutation": {
+        "input": {
+          "teamRunId": "team-run-browser-1",
+          "selectionPatches": [
+            {
+              "scopeKind": "CONFIGURED_AGENT",
+              "scopeAddress": "/reviewer",
+              "runtimeKind": "autobyteus",
+              "llmModelIdentifier": "gpt-5.6-luna",
+              "llmConfig": {
+                "reasoning_effort": "high",
+                "reasoning_summary": "auto"
+              }
+            }
+          ]
+        }
+      },
+      "memberAddresses": [
+        "/coordinator",
+        "/lead",
+        "/reviewer"
+      ],
+      "savedPaths": [
+        "/workspace/browser-probe",
+        "/workspace/browser-probe",
+        "/workspace/member-not-registered",
+        null
+      ],
+      "resumeReads": 1
+    },
+    "API-E2E-004-C": {
+      "viewportWidth": 390,
+      "documentScrollWidth": 390,
+      "saveRect": {
+        "left": 293.25,
+        "right": 357,
+        "width": 63.75,
+        "top": 782,
+        "bottom": 814
+      }
+    },
+    "API-E2E-004-D": {
+      "mutation": {
+        "input": {
+          "agentRunId": "agent-run-browser-1",
+          "runtimeKind": "autobyteus",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": {
+            "reasoning_effort": "low",
+            "reasoning_summary": "auto"
+          }
+        }
+      },
+      "resumeReadsBeforeSave": 2,
+      "resumeReadsAfterSave": 2,
+      "runState": "active",
+      "alerts": [
+        "A supported external workflow resumed this run. "
+      ]
+    },
+    "API-E2E-004-E": "Fail",
+    "API-E2E-004-F": "Fail"
+  },
+  "errorEvents": [
+    "GET http://127.0.0.1:9/rest/voice-input net::ERR_UNSAFE_PORT",
+    "Failed to load resource: net::ERR_UNSAFE_PORT",
+    "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT",
+    "WebSocket connection to 'ws://127.0.0.1:9/ws/run-status' failed: Error in connection establishment: net::ERR_UNSAFE_PORT",
+    "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#{\"version\":\"3.14.0\",\"message\":13,\"args\":[\"modelListReadable\",\"{\\n  \\\"__typename\\\": \\\"RunModelOptionsObject\\\",\\n  \\\"c",
+    "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#{\"version\":\"3.14.0\",\"message\":13,\"args\":[\"modelListReadable\",\"{\\n  \\\"__typename\\\": \\\"TeamScopeModelOptionsObject\\\",\\"
+  ]
+}

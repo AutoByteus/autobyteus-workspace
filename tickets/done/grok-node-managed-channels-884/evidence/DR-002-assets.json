@@ -1,0 +1,206 @@
+{
+  "url": "https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.20-beta.6",
+  "prerelease": true,
+  "draft": false,
+  "wslManifest": {
+    "version": "1.5.20-beta.6",
+    "format": "tar.gz",
+    "bytes": 2800330384,
+    "sha256": "46fcfe2126bfbe65b5b8c0e9a5833286938179a832e1e68b1bc4545818f7edb2",
+    "unpackedBytes": 7038963712,
+    "parts": [
+      {
+        "file": "autobyteus-wsl-1.5.20-beta.6-x64.tar.gz.001",
+        "bytes": 1900000000,
+        "sha256": "ebc5de4439498fdbc9b4aaa5a93156b2f8f4c9ed90e668f39cceca3695b0a3fe"
+      },
+      {
+        "file": "autobyteus-wsl-1.5.20-beta.6-x64.tar.gz.002",
+        "bytes": 900330384,
+        "sha256": "353b3f14e59d0aa3ed8ee535f9d83433e87f86bdad29dc57b96f525404cdec7e"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "name": "AutoByteus_personal_android-1.5.20-beta.6-release.apk",
+      "size": 4678876,
+      "digest": "sha256:bd178c6dd99fd89666735df6e045aace2b40c3b4bd2f5036971668425af7c971",
+      "createdAt": "2026-12-21T10:19:01Z"
+    },
+    {
+      "name": "AutoByteus_personal_android-1.5.20-beta.6-release.apk.sha256",
+      "size": 120,
+      "digest": "sha256:28b64d0830944f6f7fab2c418e702bf73fe10a4ce9ffcec10e4a486e9832de67",
+      "createdAt": "2026-12-21T10:19:01Z"
+    },
+    {
+      "name": "AutoByteus_personal_linux-arm64-1.5.20-beta.6.AppImage",
+      "size": 354642485,
+      "digest": "sha256:0087010e4ab990e6dfd80039e1fc2b489311970cefdf20868a66891e38797e37",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_linux-arm64-1.5.20-beta.6.AppImage.release.json",
+      "size": 253,
+      "digest": "sha256:6c5232e0dd0408cce25b9e3b117125d72ee887aac81278c42238ce28695f7c3a",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_linux-arm64-1.5.20-beta.6.AppImage.release.json.sig",
+      "size": 88,
+      "digest": "sha256:bcb4a5990e60bef285b171c124fbaf7efb3152c1a465a622939548e7562218d3",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_linux-x64-1.5.20-beta.6.AppImage",
+      "size": 363954596,
+      "digest": "sha256:fb2387829d9d2d773785fcf244a5d8e1c1635cfca6c903ad32c00319c2346fad",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_linux-x64-1.5.20-beta.6.AppImage.release.json",
+      "size": 251,
+      "digest": "sha256:f2b507cc82098d7dfc08b7b4861e0d105a6edd204a17fd86b004bcbee36d4a18",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_linux-x64-1.5.20-beta.6.AppImage.release.json.sig",
+      "size": 88,
+      "digest": "sha256:0627e146f587698c2b8858f98d95f7f792cf75694d9ea52dc0ab5cc8d8fbbc74",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_macos-arm64-1.5.20-beta.6.dmg",
+      "size": 408855962,
+      "digest": "sha256:ea741ecf780c35b9680608bb804bc6ac8ab434e32ceae06824c66f12125308e3",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_macos-arm64-1.5.20-beta.6.dmg.blockmap",
+      "size": 427631,
+      "digest": "sha256:311ca1c43e22280e1da105f095773cbfd5ec88ffcff6c822f0a7d2338094f3c6",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_macos-arm64-1.5.20-beta.6.zip",
+      "size": 407173864,
+      "digest": "sha256:342c49b52ee5c19e34042135fa7d71b18afa9aa7de2c55698261d24c8502b0e2",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_macos-arm64-1.5.20-beta.6.zip.blockmap",
+      "size": 416380,
+      "digest": "sha256:e1d126cc41862ee56a2e513cb7981ab517bc03327e1879f00c717e843fcf619d",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_macos-x64-1.5.20-beta.6.dmg",
+      "size": 433121199,
+      "digest": "sha256:fda1b8208ad39f279d43d602b878413a21666b7a0d4d3b4ac6c03bdbc8346c2b",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_macos-x64-1.5.20-beta.6.dmg.blockmap",
+      "size": 451705,
+      "digest": "sha256:772857dced38dd0f930f0e9e0eaf560fbc537a7c2c67ef59c52036fb458af05c",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_macos-x64-1.5.20-beta.6.zip",
+      "size": 430940106,
+      "digest": "sha256:4e0aa834d9aa366aec70282529101c3a5358e30dc147974fa277133e4e1b5a5d",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_macos-x64-1.5.20-beta.6.zip.blockmap",
+      "size": 438033,
+      "digest": "sha256:be428cca903e5d86e65d021cbb7363babb274700698108175bafe8f9eaae455b",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "AutoByteus_personal_windows-1.5.20-beta.6.exe",
+      "size": 144304679,
+      "digest": "sha256:8c68a04cdea750af2b8d646d957373248a52ecd3f9ef33e09e76668926f4bcf9",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "autobyteus-server-1.5.20-beta.6-linux-arm64.json",
+      "size": 4147,
+      "digest": "sha256:f7767e7b18ed0b54f8edfb893d73e603b84cfc14079a64407cf129d9a72444db",
+      "createdAt": "2026-12-21T10:23:19Z"
+    },
+    {
+      "name": "autobyteus-server-1.5.20-beta.6-linux-arm64.json.sig",
+      "size": 88,
+      "digest": "sha256:14408b0b624fdff8789e32f0d04330e2a31de65ec9a43aeaae205fdee0654c98",
+      "createdAt": "2026-12-21T10:23:20Z"
+    },
+    {
+      "name": "autobyteus-server-1.5.20-beta.6-linux-arm64.tar.gz",
+      "size": 152855590,
+      "digest": "sha256:c75c9d1df34a67bce794f23981a41cba014113465a436187f6a60600fed08dd3",
+      "createdAt": "2026-12-21T10:23:13Z"
+    },
+    {
+      "name": "autobyteus-server-1.5.20-beta.6-linux-x64.json",
+      "size": 4143,
+      "digest": "sha256:904dd1cb26b1d63423bc16be9555a41a9ad893febdb609bfc0279c02468d11b6",
+      "createdAt": "2026-12-21T10:23:06Z"
+    },
+    {
+      "name": "autobyteus-server-1.5.20-beta.6-linux-x64.json.sig",
+      "size": 88,
+      "digest": "sha256:72f01e69bc3e02cdd06121205cf5b11452a26a93b6a0b775dab42e13e9f1c459",
+      "createdAt": "2026-12-21T10:23:07Z"
+    },
+    {
+      "name": "autobyteus-server-1.5.20-beta.6-linux-x64.tar.gz",
+      "size": 153670426,
+      "digest": "sha256:0a6ce356c1af492b221cbcef4924b26b6aebb03eddfa9564c0aaa917c2dd099a",
+      "createdAt": "2026-12-21T10:22:58Z"
+    },
+    {
+      "name": "autobyteus-wsl-1.5.20-beta.6-x64.json",
+      "size": 573,
+      "digest": "sha256:ecfdaf9a80c3ccc6a7e78c38f9ec6edb5ad480713598a375a44b970d087c12b1",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "autobyteus-wsl-1.5.20-beta.6-x64.tar.gz.001",
+      "size": 1900000000,
+      "digest": "sha256:ebc5de4439498fdbc9b4aaa5a93156b2f8f4c9ed90e668f39cceca3695b0a3fe",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "autobyteus-wsl-1.5.20-beta.6-x64.tar.gz.002",
+      "size": 900330384,
+      "digest": "sha256:353b3f14e59d0aa3ed8ee535f9d83433e87f86bdad29dc57b96f525404cdec7e",
+      "createdAt": "2026-12-21T10:47:55Z"
+    },
+    {
+      "name": "latest-linux-arm64.yml",
+      "size": 438,
+      "digest": "sha256:16fd5937a56e61174450a9e432a5a51022f207c8bd64bd7d98a5bc2de3544e67",
+      "createdAt": "2026-12-21T10:51:04Z"
+    },
+    {
+      "name": "latest-linux.yml",
+      "size": 434,
+      "digest": "sha256:53b905b6931f3b42d4d3d984d26474dbda980b7b4c3265c8b1b7ad8eae85af49",
+      "createdAt": "2026-12-21T10:51:04Z"
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 939,
+      "digest": "sha256:1ee3574f16c4b44ff9a463bc819862fd3135741d683182b30888beeb650aae6e",
+      "createdAt": "2026-12-21T10:51:04Z"
+    },
+    {
+      "name": "latest.yml",
+      "size": 375,
+      "digest": "sha256:972589c1e54e48e4430291da608c235ecd6ada192bb3d4d94a112337376dec8d",
+      "createdAt": "2026-12-21T10:51:04Z"
+    }
+  ]
+}

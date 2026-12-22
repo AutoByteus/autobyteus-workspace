@@ -25,7 +25,7 @@ const createRunAccess = () => {
   const access = {
     agentRuns: {
       createAgentRun: vi.fn(),
-      resolveAgentRun: vi.fn(),
+      resolveInputReadyAgentRun: vi.fn(),
       observeAgentRunLifecycle: vi.fn(),
       terminateAgentRunAsOwner: vi.fn(async () => true),
       recordRunTitle: vi.fn(async () => undefined),
@@ -197,7 +197,7 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
     const { scope, runAccess } = createScope();
     const message = wrappedRefusal(keyProblem).message;
     const post = async () => ({ accepted: false, message, keyProblem });
-    runAccess.access.agentRuns.resolveAgentRun.mockResolvedValue({ postUserMessage: post });
+    runAccess.access.agentRuns.resolveInputReadyAgentRun.mockResolvedValue({ postUserMessage: post });
     runAccess.access.teamRuns.resolveActiveTeamRun.mockResolvedValue({ postMessage: post });
     const rejected = { kind: "REJECTED", message, keyProblem };
     try {
@@ -224,7 +224,7 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
         .mockResolvedValueOnce({ accepted: false })
         .mockRejectedValueOnce(teamFailure),
     };
-    runAccess.access.agentRuns.resolveAgentRun.mockResolvedValueOnce(null).mockResolvedValue(agentRun);
+    runAccess.access.agentRuns.resolveInputReadyAgentRun.mockResolvedValueOnce(null).mockResolvedValue(agentRun);
     runAccess.access.teamRuns.resolveActiveTeamRun.mockResolvedValueOnce(null).mockResolvedValue(teamRun);
 
     await expect(scope.agentExecution.postAgentInput("missing", {} as never)).resolves.toEqual({ kind: "NOT_AVAILABLE" });
@@ -245,7 +245,7 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
     const { scope, runAccess } = createScope();
     const agentRun = { postUserMessage: vi.fn().mockResolvedValueOnce({ accepted: false, message: "busy" }).mockResolvedValueOnce({ accepted: true }) };
     const teamRun = { postMessage: vi.fn().mockResolvedValueOnce({ accepted: false }).mockResolvedValueOnce({ accepted: true }) };
-    runAccess.access.agentRuns.resolveAgentRun.mockResolvedValue(agentRun);
+    runAccess.access.agentRuns.resolveInputReadyAgentRun.mockResolvedValue(agentRun);
     runAccess.access.teamRuns.resolveActiveTeamRun.mockResolvedValue(teamRun);
     const agentTitle = runAccess.access.agentRuns.recordRunTitle;
     const teamTitle = runAccess.access.teamRuns.recordRunTitle.mockRejectedValue(new Error("catalog busy"));

@@ -1,0 +1,17 @@
+H1 Mon Dec 21 10:50:39 UTC 2026 a99da8ce6a macOS git -C manager-tools-729 rev-parse + Python json registration and skill
+d1c91f2e87a7bc680feb03ce37aac099dab17ef4
+## codex/autobyteus-729-manager-tools
+get_agent_status 1
+get_agent_runtime_model 1
+update_agent_runtime_model 1
+list_available_agent_runtimes 1
+- **If affected work is running**, name who would be cut off and ask the user whether to wait or stop it. If waiting, leave the work alone. Set `stop_if_running: true` only if the user chooses to stop it. Otherwise omit it, and if the change is refused with `running`, ask the same question rather than forcing it.
+- **Even if the save failed**, check `interrupted`. For a team, recheck its status first: if the team is stopped, show the saved choices and get the user's yes as above. Then message each worker cut off to go on (`send_message_to` with that agent's or member's `target_agent_run_id`).
+An instruction such as "delegate the archive Task to the software team" names the Task and the worker and approves the dispatch. Act on it; do not propose it back. An instruction naming several Tasks approves each of them. Ask only what is unclear: which Task, which worker, or information the worker needs that the Task lacks. Resuming a stopped team still needs the user's yes after seeing the members' setti
+- **On another node:** when the user names a peer node or a worker on one, find it with `list_peer_nodes` and `list_available_agents` with that `node`, and delegate with `node`, the worker's address and the Task's full description: a saved Task (`task_id`) cannot go to another node yet, so set the Task to IN_PROGRESS yourself once the delegation succeeds. Use only a node and worker the user named or approve
+- **Same worker for a follow-up:** when the Task follows up earlier work (for example a cleanup the worker proposed), give it to the copy that did that work, which still knows the context, once that copy's earlier Task is closed. For a stopped team, first show each member's settings and get the user's yes (step 2). Call `delegate_task` with that copy's own ID and the new `task_id` only: `target_team_run_id`
+- **More work on a closed Task:** for a stopped team, first show each member's settings and get the user's yes (step 2). Reopen the Task (TODO or IN_PROGRESS) and move it back to open dispatches, then message its copy's agent run ID (a Team copy's coordinator); that restores the same copy with its conversation. Close the Task again when the work is done. New work is a new Task, given to the same copy as a f
+| Change a copy's runtime or model | Only on request. Check the copy and choices. For running work, ask whether to wait or stop before saving. Message anyone cut off to go on, but for a stopped team first show each member's settings and get the user's yes (step 2). |
+| Follow-up to earlier work | Create the Task depending on the earlier one (`create_task`, `depends_on`). Once the earlier Task is closed, for a stopped team show each member's settings and get the user's yes (step 2). Then delegate to the same copy by ID (`delegate_task`), set IN_PROGRESS (steps 5–6). |
+| More work on a closed Task | For a stopped team, show each member's settings and get the user's yes first (step 2). Reopen it (`update_task`), message its copy (`send_message_to`), close it again when done (step 7). |
+exit=0

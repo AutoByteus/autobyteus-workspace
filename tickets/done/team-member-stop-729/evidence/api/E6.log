@@ -1,0 +1,10 @@
+E6 Mon Dec 21 12:25:02 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-729-1 --output-dir=/private/tmp/api729.xc5yHvcj/E6-out
+{'cases': {'MSP-729-1': 'Fail'}, 'unknownBrowserErrors': 0}
+MSP-729-1 Fail locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-settings"]') to be detached
+    64 × locator resolved to visible <section data-testid="mobile-run-settings" class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900">…</section>
+
+[]
+cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}

@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+import type { LaunchConfigurationSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
 import { randomUUID } from "node:crypto";
 import type { AgentRunMetadata } from "../../run-history/store/agent-run-metadata-types.js";
 import type { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
@@ -23,6 +25,11 @@ export type StoppedRunSelectionInput = Readonly<{
 }>;
 
 type UpdateResult = RunModelConfigUpdateResult<AgentRunMetadata | null>;
+export type AgentSelectionChange = StoppedRunSelectionInput & Readonly<{
+  mayStop: "idle" | "all";
+  launchSource: LaunchConfigurationSource;
+}>;
+export type AgentSelectionChangeResult = UpdateResult & Readonly<{ interrupted: boolean }>;
 
 /**
  * Saves a stopped standalone run's selection (agent runtime, model and model settings): decides model-only edit, switch or
@@ -46,20 +53,27 @@ export class StandaloneStoppedRunSelectionUpdater {
     this.modelSelectionValidator = deps.modelSelectionValidator;
   }
 
-  /** The Save's checks without writing: the refusal, or `null` when it would be saved (SR-039: a delegator checks first). */
-  async check(runId: string, input: StoppedRunSelectionInput): Promise<UpdateResult | null> {
-    const planned = await this.plan(runId, input);
-    return planned.kind === "refused" ? planned.result : null;
+  /** Validate before stopping; an unchanged choice must not interrupt a turn. */
+  async checkChange(runId: string, input: AgentSelectionChange): Promise<UpdateResult | null> {
+    const plan = await this.plan(runId, input, false);
+    if (plan.kind === "refused") return plan.result;
+    const { metadata, selection } = plan;
+    return metadata.runtimeKind === input.runtimeKind && metadata.llmModelIdentifier === selection.llmModelIdentifier &&
+      isDeepStrictEqual(metadata.llmConfig, selection.llmConfig)
+      ? this.result({ outcome: "UNCHANGED", message: "Model settings are already up to date.", metadata,
+          active: !!this.deps.agentRunManager.getActiveRun(runId) })
+      : null;
   }
 
-  async update(runId: string, input: StoppedRunSelectionInput): Promise<UpdateResult> {
-    const planned = await this.plan(runId, input);
+  async update(runId: string, input: StoppedRunSelectionInput, launchSource?: LaunchConfigurationSource): Promise<UpdateResult> {
+    const planned = await this.plan(runId, input, true);
     if (planned.kind === "refused") return planned.result;
     const { metadata, selection, continuation } = planned;
     const committed = await this.deps.historyCatalogService.commitRunRuntimeSwitch({
       runId,
       selection: { runtimeKind: input.runtimeKind, ...selection, continuation },
       switchId: randomUUID(),
+      ...(launchSource ? { launchSource } : {}),
     });
     if (committed.kind === "committed" || committed.kind === "unchanged") {
       const modelHandOver = Boolean(committed.metadata.pendingRuntimeSwitch
@@ -99,7 +113,7 @@ export class StandaloneStoppedRunSelectionUpdater {
     });
   }
 
-  private async plan(runId: string, input: StoppedRunSelectionInput): Promise<
+  private async plan(runId: string, input: StoppedRunSelectionInput, requireStopped: boolean): Promise<
     | Readonly<{ kind: "refused"; result: UpdateResult }>
     | Readonly<{ kind: "planned"; metadata: AgentRunMetadata; selection: Readonly<{ llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null }>; continuation: RunContinuation }>> {
     const refused = (result: UpdateResult) => ({ kind: "refused" as const, result });
@@ -113,7 +127,7 @@ export class StandaloneStoppedRunSelectionUpdater {
         active: false,
       }));
     }
-    if (this.deps.agentRunManager.getActiveRun(runId)) {
+    if (requireStopped && this.deps.agentRunManager.getActiveRun(runId)) {
       return refused(this.result({
         outcome: "RUN_ACTIVE",
         message: "This run became active through another connected workflow. Stop it, reopen Settings, and try again.",

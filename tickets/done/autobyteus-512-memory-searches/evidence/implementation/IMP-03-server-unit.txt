@@ -1,0 +1,31 @@
+IMP-03 server unit, architecture, app-data-migration and work-journal tests
+Command: pnpm -C autobyteus-server-ts test:unit --no-watch (whole suite)
+Commit: 551a16be0c; the one failing file this ticket caused was rerun on c4a51296db (below). Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+ FAIL  tests/architecture/others/application-database-opens.test.ts > application database opens > every other bare open in the server is an explicitly excluded one
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ Test Files  2 failed | 1281 passed | 5 skipped (1288)
+      Tests  2 failed | 11333 passed | 9 skipped (11344)
+   Duration  831.74s (transform 18.56s, setup 36.54s, import 310.15s, tests 381.86s, environment 62ms)
+
+== the two failures
+AssertionError: expected [ …(7) ] to deeply equal [ …(6) ]
++   "memory-search/semantic/section-text-match.ts",
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
+    116|     const unnamed = contractIds.filter((id) => !testNames.some((name) …
+    117|     expect(unnamed).toEqual([]);
+
+== rerun after listing the in-memory open (c4a51296db)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+== NAS-83..89 on the base 4f85e08da4 (node-access-boundaries.test.ts fails there too; tracked as autobyteus-827 part B)
+test or script files naming them: 0
+rows in autobyteus-server-ts/docs/design/node_access_model.md: 7

@@ -1,0 +1,15 @@
+# IMP-08 the specs of the changed view, rows and row users, and of the settings store, on the committed code
+# command: pnpm -C autobyteus-web test:nuxt components/mobile/views/__tests__/MobileRunSettings components/mobile/newRun components/mobile/applications/__tests__/MobileApplicationConfigure components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker stores/__tests__/run-settings/existingRunConfigStore --run --maxWorkers=2
+# commit: 90a1a027b9
+# env: macOS 26.5.2, node v22.23.1, date 2026-12-22 06:34
+
+ ✓ components/mobile/views/__tests__/MobileRunSettings.spec.ts (15 tests) 84ms
+ ✓ stores/__tests__/run-settings/existingRunConfigStore.spec.ts (38 tests) 168ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (6 tests) 63ms
+ ✓ components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts (14 tests) 96ms
+ ✓ components/mobile/views/__tests__/MobileRunSettings.teamMember.spec.ts (5 tests) 91ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts (9 tests) 61ms
+ ✓ components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts (4 tests) 42ms
+ ✓ components/mobile/newRun/__tests__/MobileNewRun.spec.ts (7 tests) 55ms
+ Test Files  8 passed (8)
+      Tests  98 passed (98)

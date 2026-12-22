@@ -1,3 +1,4 @@
+import { StandaloneRunTransitions } from "../../../../src/agent-execution/services/standalone-run-transitions.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentRunService } from "../../../../src/agent-execution/services/agent-run-service.js";
 import { AgentRunProvisioningService } from "../../../../src/agent-execution/services/agent-run-provisioning-service.js";
@@ -33,7 +34,9 @@ const agentRunsWith = (applicationRunOf: ApplicationRunOf) => {
     peerRunOf: NO_PEER_RUNS, applicationRunOf, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
     agentRunManager: agentRunManager as never, metadataService: {} as never, historyCatalogService: historyCatalogService as never,
     provisioningService: Object.create(AgentRunProvisioningService.prototype) as AgentRunProvisioningService,
-    lifecycleService: Object.create(StandaloneAgentRunLifecycleService.prototype) as StandaloneAgentRunLifecycleService,
+    lifecycleService: Object.assign(Object.create(StandaloneAgentRunLifecycleService.prototype), {
+      transitions: new StandaloneRunTransitions(), agentRunManager, historyCatalogService,
+    }) as StandaloneAgentRunLifecycleService,
   });
   return { service, agentRunManager, historyCatalogService };
 };
@@ -77,7 +80,7 @@ describe("owner's and routed Stop (autobyteus-80 UC-011)", () => {
 
     expect(host.applicationRunOf).not.toHaveBeenCalled();
     expect(host.hostTerminate).not.toHaveBeenCalled();
-    expect(runs.agentRunManager.terminateAgentRun).toHaveBeenCalledExactlyOnceWith("app-run");
+    expect(runs.agentRunManager.terminateAgentRun).toHaveBeenCalledExactlyOnceWith("app-run", undefined);
     expect(runs.historyCatalogService.recordRunTerminated).toHaveBeenCalledExactlyOnceWith({ runId: "app-run" });
   });
 
@@ -88,7 +91,7 @@ describe("owner's and routed Stop (autobyteus-80 UC-011)", () => {
     await expect(runs.service.terminateAgentRun("user-run")).resolves.toMatchObject({ success: true });
 
     expect(host.hostTerminate).not.toHaveBeenCalled();
-    expect(runs.agentRunManager.terminateAgentRun).toHaveBeenCalledExactlyOnceWith("user-run");
+    expect(runs.agentRunManager.terminateAgentRun).toHaveBeenCalledExactlyOnceWith("user-run", undefined);
     expect(runs.historyCatalogService.recordRunTerminated).toHaveBeenCalledExactlyOnceWith({ runId: "user-run" });
   });
 
@@ -111,5 +114,22 @@ describe("owner's and routed Stop (autobyteus-80 UC-011)", () => {
     await expect(runs.service.terminateTeamRun("user-team")).resolves.toBe(true);
     expect(runs.agentTeamRunManager.terminateTeamRun).toHaveBeenLastCalledWith("user-team");
     expect(host.hostTerminate).toHaveBeenCalledOnce();
+  });
+
+  it("autobyteus-729: a member's stop goes to its live Team's root as `stop`; an app's Team is refused, a Team not live is RUN_NOT_ACTIVE, nothing is restored", async () => {
+    const host = appHost();
+    const runs = teamRunsWith(host.applicationRunOf);
+    const executeAgentCommand = vi.fn(async () => ({ accepted: true }));
+    const getActiveTeamRun = vi.fn((teamRunId: string) => teamRunId === "user-team" ? { executeAgentCommand } : null);
+    Object.assign(runs.agentTeamRunManager, { getActiveTeamRun });
+
+    await expect(runs.service.stopTeamRunMember("app-run", "m")).rejects.toBeInstanceOf(RunOwnedByApplicationError);
+    await expect(runs.service.stopTeamRunMember("app-member", "m")).rejects.toBeInstanceOf(RunOwnedByApplicationError);
+    await expect(runs.service.stopTeamRunMember("stopped-team", "m")).resolves.toEqual({ accepted: false, code: "RUN_NOT_ACTIVE", message: "its team is not running" });
+    await expect(runs.service.stopTeamRunMember("user-team", " b ")).resolves.toEqual({ accepted: true });
+
+    expect(executeAgentCommand).toHaveBeenCalledExactlyOnceWith("b", { kind: "stop" });
+    expect(host.hostTerminate).not.toHaveBeenCalled();
+    expect(runs.agentTeamRunManager.terminateTeamRun).not.toHaveBeenCalled();
   });
 });

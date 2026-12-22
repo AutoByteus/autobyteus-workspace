@@ -1,0 +1,286 @@
+{
+ "MSP-896-1": {
+  "result": "Pass",
+  "seconds": 12.6,
+  "closed": [
+   "StoppedleadGemini test \u00b7 Antigravity CLI",
+   "StoppedmateGemini test \u00b7 Antigravity CLI"
+  ],
+  "opened": {
+   "lead": "false",
+   "mate": "true",
+   "leadRows": 0
+  },
+  "changed": "Stopped mate Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: Medium",
+  "before": {
+   "/": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/lead": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/mate": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   }
+  },
+  "after": {
+   "/": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/lead": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/mate": {
+    "runtimeKind": "grok_build",
+    "model": "grok-4.7",
+    "llmConfig": {
+     "reasoning_effort": "medium"
+    }
+   }
+  },
+  "reopened": {
+   "row": "Stopped mate Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: Medium",
+   "runtime": "Grok Build",
+   "model": "Grok 4.7",
+   "effort": "medium"
+  },
+  "working": {
+   "disabled": true,
+   "sentence": "Stop lead to change its settings."
+  },
+  "stopped": {
+   "disabled": false,
+   "sentences": 0
+  },
+  "liveBefore": {
+   "/": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/lead": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/mate": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   }
+  },
+  "liveAfter": {
+   "/": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/lead": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/mate": {
+    "runtimeKind": "grok_build",
+    "model": "grok-4.7",
+    "llmConfig": null
+   }
+  },
+  "stillActive": true
+ },
+ "MSP-896-2": {
+  "result": "Pass",
+  "seconds": 37,
+  "started": {
+   "first": {
+    "reply": "OK",
+    "onGrok": false
+   },
+   "changed": {
+    "before": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "llmConfig": null
+    },
+    "after": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.7",
+     "llmConfig": null
+    }
+   },
+   "onNew": {
+    "reply": "PINEAPPLE\ndone",
+    "onGrok": true
+   },
+   "changedBack": {
+    "before": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.7",
+     "llmConfig": null
+    },
+    "after": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "llmConfig": null
+    }
+   },
+   "returned": {
+    "reply": "OK",
+    "onGrok": false
+   },
+   "stored": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   }
+  },
+  "delegated": {
+   "first": {
+    "reply": "OK",
+    "onGrok": false
+   },
+   "changed": {
+    "before": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "llmConfig": null
+    },
+    "after": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.7",
+     "llmConfig": null
+    }
+   },
+   "onNew": {
+    "reply": "PINEAPPLE\ndone",
+    "onGrok": true
+   },
+   "changedBack": {
+    "before": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.7",
+     "llmConfig": null
+    },
+    "after": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "llmConfig": null
+    }
+   },
+   "returned": {
+    "reply": "OK",
+    "onGrok": false
+   },
+   "stored": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   }
+  }
+ },
+ "MSP-896-3": {
+  "result": "Pass",
+  "seconds": 19.9,
+  "noModel": {
+   "team": true,
+   "lead": true,
+   "kept": true,
+   "savable": true
+  },
+  "woken": {
+   "note": "mate started again (a message arrived). Stop it to save your changes.",
+   "disabled": true,
+   "saveOff": true,
+   "row": "Running mate Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: High"
+  },
+  "kept": {
+   "row": "Stopped mate Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: High",
+   "disabled": false,
+   "saveOn": true,
+   "stored": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   }
+  },
+  "saved": {
+   "/": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/lead": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "/mate": {
+    "runtimeKind": "grok_build",
+    "model": "grok-4.7",
+    "llmConfig": null
+   }
+  },
+  "refused": {
+   "answer": {
+    "success": false,
+    "message": "mate is running. Stop it to change settings. Nothing was saved."
+   },
+   "open": true,
+   "notes": [
+    "mate started again (a message arrived). Stop it to save your changes."
+   ],
+   "error": null,
+   "memberRows": 2,
+   "stored": {
+    "runtimeKind": "grok_build",
+    "model": "grok-4.7",
+    "llmConfig": null
+   },
+   "row": "Idle mate Gemini test \u00b7 Antigravity CLI",
+   "saveOff": true
+  },
+  "chosen": {
+   "lead": "Stopped lead Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: Low",
+   "mate": "Stopped mate Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: Medium"
+  },
+  "together": {
+   "/": {
+    "runtimeKind": "grok_build",
+    "model": "grok-4.7",
+    "llmConfig": {
+     "reasoning_effort": "low"
+    }
+   },
+   "/lead": {
+    "runtimeKind": "grok_build",
+    "model": "grok-4.7",
+    "llmConfig": {
+     "reasoning_effort": "low"
+    }
+   },
+   "/mate": {
+    "runtimeKind": "grok_build",
+    "model": "grok-4.7",
+    "llmConfig": {
+     "reasoning_effort": "medium"
+    }
+   }
+  }
+ },
+ "unknownBrowserErrors": [],
+ "cleanup": {
+  "frontendExited": true,
+  "serversLeft": 0,
+  "rootRemoved": true
+ }
+}

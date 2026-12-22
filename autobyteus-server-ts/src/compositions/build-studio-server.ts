@@ -1,3 +1,9 @@
+import { composeRuntimeAccountRunStopper } from "./runtime-account-run-stopper.js";
+import { setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
+import { getCollaboratorAdmission } from "../agent-collaboration/collaborators/collaborator-definition-catalog.js";
+import { DelegatedAgentStatus } from "../agent-collaboration/execution/task/delegated-agent-status.js";
+import { DelegatedRuntimeModel } from "../agent-collaboration/execution/task/delegated-runtime-model.js";
+import { setDelegatedAgentServices } from "../agent-tools/delegated-agents/agent-status-contract.js";
 import { composeVaultSharing } from "./key-vault-composition.js";
 import { installNodeHttpsPort } from "../node-https/node-https-port.js";
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
@@ -109,6 +115,9 @@ export const buildStudioServer = async (input: {
   listen?: ListenAddress; // autobyteus-661: `--host`/`--port`; access codes offer only an address listened on
   onCleanupOwnershipTransferred?: (close: () => Promise<void>) => void;
 }): Promise<StudioServer> => {
+  const runtimeAccounts = new RuntimeAccounts(input.appConfig.getAppDataDir());
+  setRuntimeAccounts(runtimeAccounts);
+  const accountRunStopper = composeRuntimeAccountRunStopper(runtimeAccounts);
   // autobyteus-344 DS-001: on an image node, the agent runtime shims first on PATH before anything can start one.
   const agentRuntimeNodeInstalls = prepareAgentRuntimeNodeInstalls({
     dataDir: input.appConfig.getAppDataDir(),
@@ -146,6 +155,7 @@ export const buildStudioServer = async (input: {
   let studioApiHandle: StudioApiHandle | null = null;
   let agentRuntimeStatus: AgentRuntimeStatusHandle | null = null;
   let applicationRuntime: ApplicationPlatformRuntime | null = null;
+  let releaseDelegatedAgentServices: (() => void) | null = null;
   let releaseApplicationHost: (() => void) | null = null;
   let releaseRemoteCollaboration: (() => void) | null = null;
   let collaboration: Collaboration | null = null;
@@ -166,6 +176,7 @@ export const buildStudioServer = async (input: {
     if (episodicCatalog) releaseProcessEpisodicCatalog(episodicCatalog);
     await nodeAccess?.close();
     releaseRemoteCollaboration?.();
+    releaseDelegatedAgentServices?.();
     collaboration?.release();
     releaseModelRouting?.();
     releaseRunEvents?.();
@@ -337,6 +348,14 @@ export const buildStudioServer = async (input: {
       teamRunService: processRunSupervisor.teamRunService,
       launchSaved: (run) => currentCollaboration.rowChanged(run),
     });
+    releaseDelegatedAgentServices = setDelegatedAgentServices({
+      status: new DelegatedAgentStatus(currentCollaboration.delegatedRuns, {
+        agentRuns: processRunSupervisor.agentRunService, teamRuns: processRunSupervisor.teamRunService,
+      }, runModelConfigService),
+      model: new DelegatedRuntimeModel(currentCollaboration.delegatedRuns, runModelConfigService, {
+        check: input => getCollaboratorAdmission().choiceCheck.check(input),
+      }),
+    });
     studioApiHandle = configureStudioApplicationApiServices({
       bundleService: packages.bundleService,
       packageQueries: packages.packageRegistryService,
@@ -355,8 +374,10 @@ export const buildStudioServer = async (input: {
       runViewStreams: taskSide.viewStreams,
     });
     agentRuntimeStatus = composeAgentRuntimeStatus({
+      stopOutdatedRuns: (kind) => accountRunStopper.stopOutdatedRuns(kind),
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
     });
+    await agentRuntimeStatus.service.discardLeftovers();
     // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).
     const modelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
       modelSelectionValidator });
@@ -365,6 +386,9 @@ export const buildStudioServer = async (input: {
     runEvents.startSwitching({ memoryDir: input.appConfig.getMemoryDir(), rootResolver,
       launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService,
       launchHistory: modelRouting.launchHistory });
+    // A run a live root holds is stopped by that root, any other by the service that starts it.
+    const { agentRunService } = processRunSupervisor;
+    accountRunStopper.bindStop(async (runId) => await runEvents.stopAgent(runId) ?? agentRunService.stopForAccountChange(runId));
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({
       runtimes: agentRuntimeStatus.service, checksAgentRuntimes: checksAgentRuntimes(),

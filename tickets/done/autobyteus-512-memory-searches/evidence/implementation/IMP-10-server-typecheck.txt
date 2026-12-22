@@ -1,0 +1,8 @@
+IMP-10 server typecheck
+Command: pnpm -C autobyteus-server-ts typecheck
+Commit: fe20ca175f. Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.9s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 32.9s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS

@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../helpers/runtime-account-fixtures.js";
 /**
  * The model every live Antigravity (`agy`) test uses, and the two checks that keep a live AGY test honest (autobyteus-706).
  * A live AGY test is one that runs the real `agy` on the host login; scripted suites (`ANTIGRAVITY_CLI_COMMAND` set to a
@@ -42,7 +43,7 @@ export const AGY_RUNTIME_KIND = "antigravity_cli";
  * for a test with no server, the product's own reader of `agy models`.
  */
 export const offeredAgyModels = async (graphql?: AgyGraphql): Promise<string[]> => {
-  if (!graphql) return (await listAntigravityModels()).map((model) => model.id);
+  if (!graphql) return (await listAntigravityModels({ account: defaultAccount })).map((model) => model.id);
   return agyModelsOfCatalog(await graphql(AGY_MODEL_CATALOG_QUERY, { ...AGY_MODEL_CATALOG_VARIABLES }));
 };
 

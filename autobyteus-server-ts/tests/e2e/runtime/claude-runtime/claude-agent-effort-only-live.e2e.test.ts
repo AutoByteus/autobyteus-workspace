@@ -1,4 +1,4 @@
-import { prepareLiveHome } from "../../helpers/live-test-home.js";
+import { testClaudeEnv } from "../../helpers/test-owned-claude.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -33,7 +33,7 @@ import {
  *    data: directly usable).
  *
  * Gate: RUN_CLAUDE_E2E=1 with the Anthropic key in the test vault (`AUTOBYTEUS_TEST_VAULT`, TESTING.md#test-vault; the
- * server reads it read-only, the CLI runs in api-key mode with its own private config folder, so no Claude login or file of
+ * test process reads it; the CLI uses loopback with its own private config folder, so no Claude login or file of
  * the operator is used). Each turn is one short `haiku` reply (a few cents at most for the whole file).
  * Command (from the repository root):
  * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
@@ -101,14 +101,10 @@ describeLive("Claude Agent SDK runtime: effort only reaches the Claude CLI (live
     }
     const logFile = path.join(cliDirectory, "claude-starts.jsonl");
     const wrapper = writeLoggingWrapper(cliDirectory, candidate.executablePath, logFile);
-    prepareLiveHome(privateHome);
     const server = await startBuiltTestServer({
       runtimeRoot,
-      testVaultSetting: vault,
       environment: createSanitizedTestEnvironment({
-        HOME: privateHome,
-        CLAUDE_CONFIG_DIR: path.join(privateHome, "claude-config"),
-        AUTOBYTEUS_CLAUDE_AUTH: "api-key",
+        ...await testClaudeEnv(privateHome),
         CLAUDE_CODE_EXECUTABLE_PATH: wrapper,
       }),
     });

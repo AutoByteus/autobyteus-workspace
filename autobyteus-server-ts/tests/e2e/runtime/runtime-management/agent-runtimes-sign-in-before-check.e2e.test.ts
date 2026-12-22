@@ -25,6 +25,7 @@ import {
   createGraphqlClient, fakeRuntimeState, installVendorSourceStub, isProcessAlive, type AgentRuntimeRow,
 } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 
 // The fakes and the overrides exist before any server module loads (the Antigravity command is read at load).
@@ -51,6 +52,7 @@ const GROK = "grok_build";
 describe("Sign in before any runtime check (real studio server, scripted runtime CLIs)", () => {
   const states = fakeRuntimeState(fake.stateDir);
   let fastify: FastifyInstance;
+  let closeKeys: (() => Promise<void>) | undefined;
   let sources: ReturnType<typeof installVendorSourceStub>;
   let client: ReturnType<typeof createGraphqlClient>;
 
@@ -73,6 +75,8 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
       "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\nENABLE_UPDATE_CHECKS=false\n");
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
     if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
+    // Even a version-only row reads the node's auth choice. Open this fixture's empty vault as startup would.
+    closeKeys = await openFixtureKeyrings();
     sources = installVendorSourceStub();
     const started = await startStudioE2eRuntimeServer("127.0.0.1");
     fastify = started.fastify;
@@ -81,6 +85,7 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
 
   afterAll(async () => {
     await fastify?.close();
+    await closeKeys?.();
     sources?.restore();
     await fake.dispose();
   }, 60_000);
@@ -91,7 +96,7 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
       .toEqual(Object.values(before).map(() => [false, null, null]));
     const callsBefore = cliCalls().length;
 
-    expect(await client.mutate("startAgentRuntimeSignIn", CODEX)).toEqual({ data: { startAgentRuntimeSignIn: true } });
+    expect(await client.mutate("startAgentRuntimeSignIn", CODEX)).toEqual({ data: { startAgentRuntimeSignIn: { code: null, accountId: null } } });
     await until(() => isProcessAlive(states.pid("codex", "login")), "codex login started");
 
     expect(cliCalls().slice(callsBefore), "one version read, then the login").toEqual(["codex --version", "codex login"]);
@@ -100,7 +105,8 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
       installed: true, installedVersion: "0.150.0", checkedAt: null, updates: { state: "NOT_CHECKED", latestVersion: null },
       operation: { kind: "SIGN_IN", state: "RUNNING" },
     });
-    expect(after[CODEX]!.account, "no sign-in reading before the login").toEqual(before[CODEX]!.account);
+    expect(after[CODEX]!.accounts, "no sign-in reading before the login").toEqual([{ ...before[CODEX]!.accounts[0], state: "CHECKING" }]);
+    expect(after[CODEX]!.checkInProgress).toBe(false);
     const others = (rows: Record<string, AgentRuntimeRow>) => Object.values(rows).filter((entry) => entry.runtimeKind !== CODEX);
     expect(others(after), "no other runtime is touched").toEqual(others(before));
     expect(sources.requests, "no latest-version source is asked").toEqual([]);
@@ -110,21 +116,21 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
     const first = states.pid("codex", "login")!;
     process.kill(first, "SIGKILL");
     const failed = await waitRow(CODEX, "did not finish", (r) => r.operation?.state === "DID_NOT_FINISH");
-    expect(failed).toMatchObject({ operation: { kind: "SIGN_IN" }, account: { state: "SIGNED_OUT" }, checkedAt: null });
+    expect(failed).toMatchObject({ operation: { kind: "SIGN_IN" }, accounts: [{ state: "SIGNED_OUT" }], checkedAt: null });
 
     states.clearPid("codex", "login");
-    expect(await client.mutate("startAgentRuntimeSignIn", CODEX)).toEqual({ data: { startAgentRuntimeSignIn: true } });
+    expect(await client.mutate("startAgentRuntimeSignIn", CODEX)).toEqual({ data: { startAgentRuntimeSignIn: { code: null, accountId: null } } });
     await until(() => isProcessAlive(states.pid("codex", "login")), "second codex login started");
     expect((await row(CODEX)).operation).toMatchObject({ kind: "SIGN_IN", state: "RUNNING" });
     states.set("codex-login", "complete");
-    const signedIn = await waitRow(CODEX, "signed in", (r) => r.account.state === "SIGNED_IN");
-    expect(signedIn.operation).toBeNull();
+    const signedIn = await waitRow(CODEX, "signed in", (r) => r.accounts[0]!.state === "SIGNED_IN");
+    expect(signedIn.operation).toMatchObject({ state: "FINISHED", outcome: "signedIn", outcomeAccountId: "default" });
+    expect(signedIn.accounts[0]).toMatchObject({ active: true, email: "codex-own@example.invalid" });
   }, 60_000);
 
   it("SB-03 still refuses a runtime that is not installed, and starts no login", async () => {
     const refused = await client.mutate("startAgentRuntimeSignIn", GROK);
-    expect(refused.errors?.[0]?.extensions?.code, JSON.stringify(refused)).toBe("AGENT_RUNTIME_NOT_INSTALLED");
-    expect(refused.errors![0]!.message).toBe("This runtime is not installed.");
+    expect(refused).toEqual({ data: { startAgentRuntimeSignIn: { code: "AGENT_RUNTIME_NOT_INSTALLED", accountId: null } } });
     expect(await row(GROK)).toMatchObject({ installed: false, installedVersion: null, checkedAt: null, operation: null });
     expect(cliCalls().filter((call) => call.startsWith("grok "))).toEqual([]);
   }, 60_000);

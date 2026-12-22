@@ -1,0 +1,54 @@
+IMP-03 Mon Dec 21 04:03:20 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 c983047624
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-03
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts (12 tests | 12 failed) 4203ms
+     × reads stable even with a cached tag ''; update stays there 355ms
+     × reads stable even with a cached tag ' [stable]'; update stays there 319ms
+     × reads stable even with a cached tag ' [alpha]'; update stays there 338ms
+     × uses unified for a missing program, and re-reads the active channel for a stale Update 66ms
+     × does not mistake unreadable output for stable or require an optional offer 319ms
+     × retains npm copies through stable Update, rollback, Switch and restart 60ms
+     × can retry a failed Switch but rejects a script that gives a different version 323ms
+     × uses a kept copy for Switch even when skipped, without downloading 582ms
+     × A: stays on stable after a second rollback from a newer Switch, until a fresh unskipped image 462ms
+     × B: stays on stable after rolling back a stable update, even after the skipped version changed 454ms
+     × C: an unreadable active image falls back once and is retried at the next start (AR-007) 458ms
+     × C: retains the last seen version if a store copy was active instead 465ms
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > reads stable even with a cached tag ''; update stays there
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > reads stable even with a cached tag ' [stable]'; update stays there
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > reads stable even with a cached tag ' [alpha]'; update stays there
+Error: offline: https://registry.npmjs.org/@xai-official/grok/latest
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:46:18
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > uses unified for a missing program, and re-reads the active channel for a stale Update
+AssertionError: expected { result: 'failed', …(1) } to deeply equal { result: 'installed', …(1) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:56:70
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > does not mistake unreadable output for stable or require an optional offer
+Error: offline: https://registry.npmjs.org/@xai-official/grok/latest
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:69:18
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > retains npm copies through stable Update, rollback, Switch and restart
+AssertionError: expected { result: 'failed', …(1) } to match object { version: '1.0.118' }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:76:33
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > can retry a failed Switch but rejects a script that gives a different version
+Error: Node installs do not offer a newer channel.
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:88:18
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > uses a kept copy for Switch even when skipped, without downloading
+AssertionError: expected { …(2) } to deeply equal { …(3) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:97:19
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > A: stays on stable after a second rollback from a newer Switch, until a fresh unskipped image
+AssertionError: expected { …(2) } to deeply equal { …(3) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:105:19
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > B: stays on stable after rolling back a stable update, even after the skipped version changed
+AssertionError: expected { …(2) } to deeply equal { …(3) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:120:19
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > C: an unreadable active image falls back once and is retried at the next start (AR-007)
+AssertionError: expected { …(2) } to deeply equal { …(3) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:132:5
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > C: retains the last seen version if a store copy was active instead
+AssertionError: expected { …(2) } to deeply equal { …(3) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:143:19
+ Test Files  1 failed (1)
+      Tests  12 failed (12)
+   Duration  5.95s (transform 195ms, setup 132ms, import 124ms, tests 4.20s, environment 0ms)
+exit=1

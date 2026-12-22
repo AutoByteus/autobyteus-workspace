@@ -1,3 +1,5 @@
+import { SETTINGS_LAUNCH_SOURCE } from "../../../src/agent-collaboration/domain/launch-configuration-source.js";
+const settingsSave = { mayStop: "none", launchSource: SETTINGS_LAUNCH_SOURCE } as const;
 import { testViewStreams } from "../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../helpers/team-membership-test-collaborators.js";
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
@@ -33,13 +35,14 @@ const createMemoryDir = async (): Promise<string> => {
   return value;
 };
 
+const validSelection = ({ selection }: Parameters<RunModelSelectionValidator["validate"]>[0]) => ({
+  kind: "valid" as const,
+  selection: { ...selection, llmConfig: selection.llmConfig as Record<string, unknown> | null },
+  continuation: "same_session" as const,
+});
 const modelSelectionValidator = Object.freeze({
-  validateMany: async (inputs: Parameters<RunModelSelectionValidator["validateMany"]>[0]) => inputs.map(({ selection }) => ({ kind: "valid" as const, selection, continuation: "same_session" as const })),
-  validate: vi.fn(async ({ selection }: Parameters<RunModelSelectionValidator["validate"]>[0]) => ({
-    kind: "valid" as const,
-    selection,
-    continuation: "same_session" as const,
-  })),
+  validateMany: async (inputs: Parameters<RunModelSelectionValidator["validateMany"]>[0]) => inputs.map(validSelection),
+  validate: vi.fn(async input => validSelection(input)),
 });
 
 const memberExecutionContextBuilder = Object.freeze({ build: vi.fn() });
@@ -140,6 +143,9 @@ const createFactory = (input: {
 const exactTeamRunService = (
   manager: AgentTeamRunManager,
   memoryDir: string,
+  catalog: Pick<TeamRunHistoryCatalogService, "recordTeamRunTerminated" | "recordTeamRunRestored"> = {
+    recordTeamRunRestored: vi.fn(async () => undefined), recordTeamRunTerminated: vi.fn(async () => undefined),
+  },
 ): TeamRunService => {
   return new TeamRunService({ ...NO_ROUTED_RUNS,
     agentTeamRunManager: manager,
@@ -151,9 +157,7 @@ const exactTeamRunService = (
     agentRunIdentityAllocator: {
       allocateForAgentDefinition: vi.fn(async () => "run-unused-by-stopped-config"),
     },
-    teamRunHistoryCatalogService: {
-      recordTeamRunRestored: vi.fn(async () => undefined),
-    } as never,
+    teamRunHistoryCatalogService: catalog as TeamRunHistoryCatalogService,
     tokenUsageReadiness: {
       assertCurrentSchemaReady: vi.fn(),
       assertExistingRunRestoreReady: vi.fn(),
@@ -450,14 +454,14 @@ describe("AgentTeamRunManager strict current V2 package integration", () => {
       llmConfig: { reasoning_effort: "high", service_tier: "priority" },
     }];
 
-    await expect(manager.updateStoppedSelections({
+    await expect(manager.updateSelections({ ...settingsSave,
       teamRunId: root.teamRunId,
       selectionPatches: patch,
     })).resolves.toMatchObject({ outcome: "RUN_ACTIVE", success: false });
     expect(validate).not.toHaveBeenCalled();
 
     await expect(manager.terminateTeamRun(root.teamRunId)).resolves.toBe(true);
-    const updated = await manager.updateStoppedSelections({
+    const updated = await manager.updateSelections({ ...settingsSave,
       teamRunId: root.teamRunId,
       selectionPatches: patch,
     });
@@ -503,6 +507,56 @@ describe("AgentTeamRunManager strict current V2 package integration", () => {
     );
   });
 
+  it("changes a delegating Team and its copy concurrently; a waiting restore publishes after the stop record", async () => {
+    const memoryDir = await createMemoryDir();
+    const parent = createFactory(), copy = createFactory();
+    const manager = new AgentTeamRunManager({ ...teamMembershipTestCollaborators(), remoteChannel: NO_PEER_CHANNEL,
+      receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(),
+      memoryDir, memberExecutionContextBuilder: memberExecutionContextBuilder as never,
+      activeRootDirectory: isolatedRootDirectory(), modelSelectionValidator,
+      flatTeamExecutionFactory: {
+        beginMaterialization: (request: Parameters<FlatTeamExecutionFactory["beginMaterialization"]>[0]) =>
+          (request.membership.teamNode.teamRunId === "copy" ? copy : parent).factory.beginMaterialization(request),
+      } as FlatTeamExecutionFactory,
+    });
+    const main = await manager.createTeamRun({ config: createConfig([RuntimeKind.CODEX_APP_SERVER]), teamDefinitionName: "Parent" });
+    const child = await manager.createTeamRun({
+      config: testTeamRunConfig({ rootTeamRunId: "copy", coordinatorAddress: "/writer",
+        children: [testAgentNode("/writer", { agentRunId: "copy-writer", runtimeKind: RuntimeKind.CODEX_APP_SERVER })] }),
+      teamDefinitionName: "Copy",
+      delegatedFrom: { delegatingRun: { kind: "agent_team", runId: main.teamRunId }, delegatorAgentRunId: "run-coordinator" },
+    });
+    const events: string[] = [];
+    let release!: () => void;
+    const record = new Promise<void>(resolve => { release = resolve; });
+    const service = exactTeamRunService(manager, memoryDir, {
+      recordTeamRunTerminated: async ({ teamRunId }) => {
+        events.push("stopping:" + teamRunId);
+        await record;
+        events.push("terminated:" + teamRunId);
+      },
+      recordTeamRunRestored: async ({ tree }) => { events.push("restored:" + tree.rootTeam.teamRunId); },
+    });
+    const changes = [main, child].map(root => service.updateSelections({
+      teamRunId: root.teamRunId, mayStop: "all", launchSource: { origin: "delegator", chooser: "lead", fallbacks: [] },
+      selectionPatches: [{ scopeKind: "CONFIGURED_TEAM", scopeAddress: "/", runtimeKind: RuntimeKind.CODEX_APP_SERVER,
+        llmModelIdentifier: "replacement-model", llmConfig: null }],
+    }));
+    try {
+      // Both independent transitions must be in the catalog before either is allowed to leave.
+      await vi.waitFor(() => expect(events).toHaveLength(2));
+      copy.state.active = true;
+      const waiting = service.restoreTeamRun(child.teamRunId);
+      await Promise.resolve();
+      expect(copy.materialize).toHaveBeenCalledOnce();
+      release();
+      expect((await Promise.all(changes)).map(result => result.outcome)).toEqual(["UPDATED", "UPDATED"]);
+      const restored = await waiting;
+      expect(restored.getExecutionTreeSnapshot().rootTeam.defaultLaunchConfiguration.llmModelIdentifier).toBe("replacement-model");
+      expect(events.filter(event => event.endsWith(":copy"))).toEqual(["stopping:copy", "terminated:copy", "restored:copy"]);
+    } finally { release(); }
+  });
+
   it("orders an exact-ID Team restore after an in-flight Save and restores committed config", async () => {
     const memoryDir = await createMemoryDir();
     const config = createConfig([RuntimeKind.CODEX_APP_SERVER]);
@@ -532,7 +586,7 @@ describe("AgentTeamRunManager strict current V2 package integration", () => {
       llmConfig: { reasoning_effort: "high", service_tier: "priority" },
     }];
 
-    const save = teamRunService.updateStoppedSelections({
+    const save = teamRunService.updateSelections({ ...settingsSave,
       teamRunId: root.teamRunId,
       selectionPatches: patch,
     });
@@ -588,7 +642,7 @@ describe("AgentTeamRunManager strict current V2 package integration", () => {
 
     await expect(teamRunService.restoreTeamRun(root.teamRunId))
       .resolves.toMatchObject({ teamRunId: root.teamRunId });
-    await expect(teamRunService.updateStoppedSelections({
+    await expect(teamRunService.updateSelections({ ...settingsSave,
       teamRunId: root.teamRunId,
       selectionPatches: [{
         scopeKind: "CONFIGURED_TEAM",

@@ -1,0 +1,168 @@
+IMP-19-store Mon Dec 21 08:41:51 UTC 2026 f798f77f23 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.20-beta.5 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ stores/__tests__/run-settings/existingRunConfigStore.spec.ts (35 tests | 5 failed) 2092ms
+   × existingRunConfigStore > follows a clean launch without discarding edits on a different scope, then refreshes just the marked one 16ms
+     → expected { '/member': { …(3) } } to deeply equal {}
+   ✓ existingRunConfigStore > leaves a standalone edit untouched until the held launch changes, including while a read is in flight 2ms
+   ✓ existingRunConfigStore > ignores a follow response for the previous run 3ms
+   ✓ existingRunConfigStore > locks Settings until its network load completes and ignores a superseded selection response 2ms
+   ✓ existingRunConfigStore > loads one canonical AgentOrg subject and saves recursive changed scopes as one aggregate command 18ms
+   ✓ existingRunConfigStore > keeps submitted AgentOrg root/member edits correctable after determinate validation failure 3ms
+   ✓ existingRunConfigStore > retains AgentOrg edits for determinate MODEL_UNAVAILABLE without canonical refresh 3ms
+   ✓ existingRunConfigStore > retains AgentOrg edits for determinate MODEL_LIST_UNAVAILABLE without canonical refresh 2ms
+   ✓ existingRunConfigStore > retains AgentOrg edits for determinate SCHEMA_UNAVAILABLE without canonical refresh 2ms
+   ✓ existingRunConfigStore > retains AgentOrg edits for determinate PERSISTENCE_FAILED without canonical refresh 1ms
+   ✓ existingRunConfigStore > replaces an attempted AgentOrg draft only after indeterminate canonical refresh 5ms
+   ✓ existingRunConfigStore > allows cached lifecycle state to relock during loading but never unlocks from cache 1ms
+   ✓ existingRunConfigStore > blocks another Save after an indeterminate result until canonical verification succeeds 1ms
+   × existingRunConfigStore > verifies an indeterminate Team model Save without resubmission (refresh fails: false) 1006ms
+     → expected "spy" to be called with arguments: [ 'team-1' ]
+
+Number of calls: 0
+
+   × existingRunConfigStore > verifies an indeterminate Team model Save without resubmission (refresh fails: true) 1003ms
+     → expected "spy" to be called with arguments: [ 'team-1' ]
+
+Number of calls: 0
+
+   ✓ existingRunConfigStore > fails closed when the server reports that the fixed model or schema is unavailable 2ms
+   × existingRunConfigStore > requires every configured Team scope to be representable before enabling Save 2ms
+     → expected [ '/', '/member' ] to deeply equal [ '/' ]
+   ✓ existingRunConfigStore > saves a Team member under another agent runtime without waiting for the old runtime's replacement list (autobyteus-348) 1ms
+   ✓ existingRunConfigStore > keeps an Agent RUN_ACTIVE draft locked without refresh, rebase, or revision input 1ms
+   ✓ existingRunConfigStore > keeps a Team RUN_ACTIVE plan locked and sends only narrow patches 2ms
+   ✓ saves a model-only change and installs the canonical pair, not the submitted model 1ms
+   ✓ does not let missing replacement metadata block current-model settings 0ms
+   ✓ words an unreadable model list for another model with the server's message, while the run's own model stays editable (SR-004) 0ms
+   ✓ Cancel and reload after a lifecycle change (REQ-014/015) > Cancel restores the saved model, thinking and member cascade without a request 2ms
+   ✓ Cancel and reload after a lifecycle change (REQ-014/015) > reloadCanonical re-reads the current run through its canonical loader 1ms
+   ✓ saves workspace-only and mixed Org intentions independently; invalid destination stays unsavable 3ms
+   ✓ Org destination request guards > ignores superseded destination options and a late response from an old window binding 1ms
+   ✓ Org destination request guards > debounces typed destinations and never queries an invalid blank destination 2ms
+   ✓ Org destination request guards > ignores late Org canonical loads after a window binding change 1ms
+   ✓ Org destination request guards > does not install a late save into a replacement editor for the same Org 1ms
+   ✓ ignores an old agent root-only Save after a node switch with the same run ID 0ms
+   × ignores an old team root-only Save after a node switch with the same run ID 1ms
+     → expected 'refused' to be false // Object.is equality
+   ✓ Agent runtime switch in the saved run settings (autobyteus-316) > choosing another agent runtime is a change that can be saved without the replacement list, and the save names the agent runtime 1ms
+   ✓ Agent runtime switch in the saved run settings (autobyteus-316) > a model or thinking edit keeps the draft agent runtime, and Cancel restores the saved one 0ms
+   ✓ Agent runtime switch in the saved run settings (autobyteus-316) > selecting the original agent runtime again with its model is no change 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  stores/__tests__/run-settings/existingRunConfigStore.spec.ts > existingRunConfigStore > follows a clean launch without discarding edits on a different scope, then refreshes just the marked one
+AssertionError: expected { '/member': { …(3) } } to deeply equal {}
+
+- Expected
++ Received
+
+- {}
++ {
++   "/member": {
++     "llmConfig": {
++       "effort": "high",
++     },
++     "llmModelIdentifier": "different-model",
++     "runtimeKind": "codex_app_server",
++   },
++ }
+
+ ❯ stores/__tests__/run-settings/existingRunConfigStore.spec.ts:163:37
+    161|     mocks.refreshTeam.mockResolvedValue(teamPayload({ memberEffort: 'h…
+    162|     await store.followRunChange()
+    163|     expect(store.switchedUnderEdit).toEqual({})
+       |                                     ^
+    164|     const scopes = () => store.draft?.kind === 'team' ? store.draft.pl…
+    165|     expect(scopes()['/member']?.draftSelection.llmConfig).toEqual({ ef…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  stores/__tests__/run-settings/existingRunConfigStore.spec.ts > existingRunConfigStore > verifies an indeterminate Team model Save without resubmission (refresh fails: false)
+ FAIL  stores/__tests__/run-settings/existingRunConfigStore.spec.ts > existingRunConfigStore > verifies an indeterminate Team model Save without resubmission (refresh fails: true)
+AssertionError: expected "spy" to be called with arguments: [ 'team-1' ]
+
+Number of calls: 0
+
+ ❯ stores/__tests__/run-settings/existingRunConfigStore.spec.ts:497:54
+    495|     mocks.refreshTeam.mockReturnValueOnce(refresh.promise)
+    496|     const saving = store.save()
+    497|     await vi.waitFor(() => expect(mocks.refreshTeam).toHaveBeenCalledW…
+       |                                                      ^
+    498|     expect(store.reconciliationRequired).toBe(true)
+    499|     expect(store.reconciling).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  stores/__tests__/run-settings/existingRunConfigStore.spec.ts > existingRunConfigStore > requires every configured Team scope to be representable before enabling Save
+AssertionError: expected [ '/', '/member' ] to deeply equal [ '/' ]
+
+- Expected
++ Received
+
+  [
+    "/",
++   "/member",
+  ]
+
+ ❯ stores/__tests__/run-settings/existingRunConfigStore.spec.ts:565:62
+    563|     store.updateTeamScopeModelConfig('/', { runtimeKind: 'codex_app_se…
+    564|
+    565|     expect(store.patches.map((patch) => patch.scopeAddress)).toEqual([…
+       |                                                              ^
+    566|     expect(store.schemaStateByAddress['/member']).toEqual({ status: 'i…
+    567|     expect(store.canSave).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  stores/__tests__/run-settings/existingRunConfigStore.spec.ts > ignores an old team root-only Save after a node switch with the same run ID
+AssertionError: expected 'refused' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"refused"
+
+ ❯ stores/__tests__/run-settings/existingRunConfigStore.spec.ts:883:24
+    881|   const current = store.draft
+    882|   pending.resolve({ success: true, message: 'Old node saved', canonica…
+    883|   expect(await saving).toBe(false)
+       |                        ^
+    884|   expect(store.draft).toBe(current)
+    885|   expect(store.feedback?.kind).not.toBe('success')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 30 passed (35)
+   Start at  09:41:56
+   Duration  14.97s (transform 6.72s, setup 11.51s, collect 593ms, tests 2.09s, environment 251ms, prepare 317ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

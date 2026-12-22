@@ -1,0 +1,300 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ❯ tests/unit/agent-collaboration/execution/run-status-service.test.ts (23 tests | 5 failed) 45ms
+     ✓ a local run's own status, and offline when it is not running; one connection serves many runs 4ms
+     ✓ a run's end sets its agents offline; a status the run's delegator would show is never read (no delegator here at all) 0ms
+     ✓ a subscription is exact: a change before the synchronous step is in the snapshot, one after it follows it, none is lost or repeated 0ms
+     ✓ a peer run's status from its handle; its observation is shared and released with the last subscriber 1ms
+     ✓ CR-461-085: a peer run whose link ended reads offline and its node is asked once (AR-403); Retry observes it again, asks again, and its status follows 2ms
+     ✓ CR-461-094: a Retry whose node answers brings that node back: every ended observation on it is observed again (its other runs too); another node's waits 4ms
+     ✓ SR-090: a Retry for a node that stays down settles: its state is told again, unchanged; concurrent Retries make one call 2ms
+     ✓ SR-090: a Retry for a node that comes back settles with its answer; it opens the ended observation again 2ms
+     ✓ SR-090: a client retries only the peer runs it holds; a run it does not hold is not asked 2ms
+     ✓ CR-461-107: a client that newly shows a peer run whose observation ended asks its node again once; a live observation is not asked 5ms
+     ✓ RUN_TREE_CHANGED reaches the run's subscribers only 0ms
+     ✓ SR-086 G-A4: a team's and an org's own status is computed by their root's node from their own agents by the one team rule, never by a client 0ms
+     ✓ autobyteus-448: each agent's background task count is answered and followed; a Team's run state sums its own agents' counts 0ms
+     ✓ SR-086 G-A2: a run the node does not know is answered not_found, with no status; it is answered when its root registers 1ms
+     ✓ SR-086 G-A3, G-B2: a peer run's node's answer is kept with its status: unreachable with the node's name; a changed answer tells its trees 6ms
+     ✓ autobyteus-688 C-8: a run's last activity is its own agents' latest event, told once a minute and never back in time 1ms
+     × a live agent_team whose agents are all offline answers idle, also before its first message 6ms
+     × a live agent_org whose agents are all offline answers idle, also before its first message 1ms
+     × agent_team: the only working agent's Stop (AGY: it goes offline) tells idle; its end tells offline; a restore tells idle 1ms
+     × agent_org: the only working agent's Stop (AGY: it goes offline) tells idle; its end tells offline; a restore tells idle 1ms
+     × a stopped Team reads offline; it reads idle once its root registers 2ms
+     ✓ an agent run's own status is its agent's: a live agent run whose agent is offline reads offline (unchanged) 0ms
+     ✓ a peer Team has no liveness signal here: all offline reads offline (unchanged, FU-729-01) 1ms
+ ❯ tests/unit/agent-collaboration/delegation/task-run-control.test.ts (7 tests | 1 failed) 11ms
+     ✓ a closed Task's run stops through its own run service, by its own identity 3ms
+     ✓ a running run that did not stop is reported with the reason 1ms
+     ✓ the run's own status: its agent's, or its members' folded; null when it is not running 1ms
+     × autobyteus-729 DEC-004: an active team whose members are all offline is idle, never offline; a stopped one is null 3ms
+     ✓ a reopen committed before the stop reaches the run's gate keeps the run running 1ms
+     ✓ a new assignment to the run committed while the stop waits keeps it running too 1ms
+     ✓ a stop that reaches the gate first stops the run; the reopen after it leaves the entry open for the next message 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-collaboration/delegation/task-run-control.test.ts > TaskRunControl > autobyteus-729 DEC-004: an active team whose members are all offline is idle, never offline; a stopped one is null
+AssertionError: expected 'offline' to be 'idle' // Object.is equality
+
+Expected: "idle"
+Received: "offline"
+
+ ❯ tests/unit/agent-collaboration/delegation/task-run-control.test.ts:36:114
+     34|
+     35|   it("autobyteus-729 DEC-004: an active team whose members are all off…
+     36|     expect(control({ teamStatuses: ["offline", "offline", "offline"] }…
+       |                                                                                                                  ^
+     37|     expect(control({ teamStatuses: [] }).control.ownStatus({ teamRunId…
+     38|     expect(control({ teamStatuses: ["offline", "error"] }).control.own…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/unit/agent-collaboration/execution/run-status-service.test.ts > RunStatusService: a live Team's or Org's own status (autobyteus-729) > a live agent_team whose agents are all offline answers idle, also before its first message
+AssertionError: expected { type: 'RUN_STATUS_SNAPSHOT', …(1) } to match object { payload: { runs: [ { …(8) } ] } }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -23,10 +23,10 @@
+          "backgroundTasksRunning": 0,
+          "kind": "agent_team",
+          "lastActivityAt": null,
+          "node": null,
+          "runId": "run",
+-         "status": "idle",
++         "status": "offline",
+        },
+      ],
+    },
+  }
+
+ ❯ tests/unit/agent-collaboration/execution/run-status-service.test.ts:378:21
+    376|     const { sent, connection } = h.client();
+    377|     await connection.subscribe([{ kind, runId: "run" }]);
+    378|     expect(sent[0]).toMatchObject({ payload: { runs: [{ kind, runId: "…
+       |                     ^
+    379|       agents: ["a", "b", "c"].map((agentRunId) => ({ agentRunId, statu…
+    380|     connection.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/agent-collaboration/execution/run-status-service.test.ts > RunStatusService: a live Team's or Org's own status (autobyteus-729) > a live agent_org whose agents are all offline answers idle, also before its first message
+AssertionError: expected { type: 'RUN_STATUS_SNAPSHOT', …(1) } to match object { payload: { runs: [ { …(8) } ] } }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -23,10 +23,10 @@
+          "backgroundTasksRunning": 0,
+          "kind": "agent_org",
+          "lastActivityAt": null,
+          "node": null,
+          "runId": "run",
+-         "status": "idle",
++         "status": "offline",
+        },
+      ],
+    },
+  }
+
+ ❯ tests/unit/agent-collaboration/execution/run-status-service.test.ts:378:21
+    376|     const { sent, connection } = h.client();
+    377|     await connection.subscribe([{ kind, runId: "run" }]);
+    378|     expect(sent[0]).toMatchObject({ payload: { runs: [{ kind, runId: "…
+       |                     ^
+    379|       agents: ["a", "b", "c"].map((agentRunId) => ({ agentRunId, statu…
+    380|     connection.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/unit/agent-collaboration/execution/run-status-service.test.ts > RunStatusService: a live Team's or Org's own status (autobyteus-729) > agent_team: the only working agent's Stop (AGY: it goes offline) tells idle; its end tells offline; a restore tells idle
+AssertionError: expected { type: 'RUN_STATE_CHANGED', …(1) } to deeply equal { type: 'RUN_STATE_CHANGED', …(1) }
+
+- Expected
++ Received
+
+@@ -4,9 +4,9 @@
+      "backgroundTasksRunning": 0,
+      "kind": "agent_team",
+      "lastActivityAt": null,
+      "node": null,
+      "runId": "run",
+-     "status": "idle",
++     "status": "offline",
+    },
+    "type": "RUN_STATE_CHANGED",
+  }
+
+ ❯ tests/unit/agent-collaboration/execution/run-status-service.test.ts:389:33
+    387|     expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "run", …
+    388|     h.listeners.get("run")!("a", frame("offline"));
+    389|     expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", p…
+       |                                 ^
+    390|     // Stopped: every agent was already offline, so no agent changes; …
+    391|     const [statusesBefore, statesBefore] = [changes(sent).length, stat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/unit/agent-collaboration/execution/run-status-service.test.ts > RunStatusService: a live Team's or Org's own status (autobyteus-729) > agent_org: the only working agent's Stop (AGY: it goes offline) tells idle; its end tells offline; a restore tells idle
+AssertionError: expected { type: 'RUN_STATE_CHANGED', …(1) } to deeply equal { type: 'RUN_STATE_CHANGED', …(1) }
+
+- Expected
++ Received
+
+@@ -4,9 +4,9 @@
+      "backgroundTasksRunning": 0,
+      "kind": "agent_org",
+      "lastActivityAt": null,
+      "node": null,
+      "runId": "run",
+-     "status": "idle",
++     "status": "offline",
+    },
+    "type": "RUN_STATE_CHANGED",
+  }
+
+ ❯ tests/unit/agent-collaboration/execution/run-status-service.test.ts:389:33
+    387|     expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "run", …
+    388|     h.listeners.get("run")!("a", frame("offline"));
+    389|     expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", p…
+       |                                 ^
+    390|     // Stopped: every agent was already offline, so no agent changes; …
+    391|     const [statusesBefore, statesBefore] = [changes(sent).length, stat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/unit/agent-collaboration/execution/run-status-service.test.ts > RunStatusService: a live Team's or Org's own status (autobyteus-729) > a stopped Team reads offline; it reads idle once its root registers
+AssertionError: expected [] to deeply equal [ { type: 'RUN_STATE_CHANGED', …(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "payload": {
+-       "answer": "ok",
+-       "backgroundTasksRunning": 0,
+-       "kind": "agent_team",
+-       "lastActivityAt": null,
+-       "node": null,
+-       "runId": "team",
+-       "status": "idle",
+-     },
+-     "type": "RUN_STATE_CHANGED",
+-   },
+- ]
++ []
+
+ ❯ tests/unit/agent-collaboration/execution/run-status-service.test.ts:412:26
+    410|     h.register("team", true);
+    411|     await flush();
+    412|     expect(states(sent)).toEqual([{ type: "RUN_STATE_CHANGED", payload…
+       |                          ^
+    413|     connection.close();
+    414|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 24 passed (30)
+   Start at  10:19:12
+   Duration  1.01s (transform 176ms, setup 161ms, import 192ms, tests 56ms, environment 0ms)
+

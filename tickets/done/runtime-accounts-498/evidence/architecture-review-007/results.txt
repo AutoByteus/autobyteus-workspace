@@ -1,0 +1,27 @@
+Architecture review 007, 2026-12-21, macOS. Invented data only; no sign-in, no real account, no credential read.
+
+1. codex-live-sign-in.mjs (Codex 0.179.0, temporary CODEX_HOME, invented API key in auth.json, outbound network denied with no-network.sb)
+live app-server, signed in as a : invented-acct-a
+auth.json now b; live app-server : invented-acct-a
+3 s later, live app-server       : invented-acct-a
+a new app-server                 : invented-acct-b
+auth.json removed; live          : invented-acct-a
+A first attempt with an invented ChatGPT token was not used: Codex ignored the proxy variables meant to block the network and
+its request was answered 401. Only the invented token can have been sent.
+
+2. first-identity.mjs (the ticket's own accounts-file-walk.mjs classes)
+the card of the turn that failed on a@x.example names: b@x.example
+
+3. terminal-sessions.ts (the terminal sessions of origin/personal 4f85e08da4 in a scratch copy; the only change: they spawn the given
+program instead of bash; output read with terminal-handler.ts's loop)
+Isolated last line kept 10 of 10
+Isolated ignores HUP: running before close 1 after close 1
+Isolated child ignoring HUP/TERM: before 2 after close 1
+Pty last line kept 4 of 10
+Pty ignores HUP: running before close 1 after close 0
+Pty child ignoring HUP/TERM: before 2 after close 1
+
+4. scripts/module-cycles/check.mjs on 4f85e08da4 with planned-imports.py plus the SR-010 imports
+new reciprocal folder pairs: 0
+review: 2 findings (depth 2 and depth 3), one edge inside the existing cyclic group:
+api/websocket -> runtime-management/agent-runtimes (runtime-sign-in-terminal.ts -> agent-runtime-status-service.ts)

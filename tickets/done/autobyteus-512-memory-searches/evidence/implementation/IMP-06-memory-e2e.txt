@@ -1,0 +1,13 @@
+IMP-06 memory E2E files, real server, isolated data
+Command: env -i (PATH, throwaway HOME, USER, LOGNAME, TMPDIR, SEARCH_MEMORY_LIVE_E2E=agy, ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs) vitest run search-memory-default-tool-live, memory-search-graphql, work-journal-neutral-vocabulary .e2e.test.ts
+Commit: c4a51296db. Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (3 tests) 39029ms
+     ✓ SM-agy: a run of a definition without search_memory finds an earlier run and leaves itself out  25361ms
+     ✓ SM-agy-list: the run's Agent Tools MCP tools/list has search_memory once, listed or not  4435ms
+     ✓ SM-agy-upgrade: a run from before this build, restored, hears the notice once and has the tool  8558ms
+ ✓ tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts (5 tests) 494ms
+ ✓ tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts (2 tests) 82ms
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Duration  50.76s (transform 6.33s, setup 156ms, import 10.48s, tests 39.61s, environment 0ms)

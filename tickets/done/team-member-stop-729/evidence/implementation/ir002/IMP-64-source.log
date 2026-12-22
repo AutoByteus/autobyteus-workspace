@@ -1,0 +1,135 @@
+IMP-64 Mon Dec 21 10:09:13 UTC 2026 33757900d1 macOS git and Python; counts = nonempty, added+removed, path
+git diff --check 37759a4616 HEAD -- ':!tickets' && python3 - <<'PY'
+import subprocess,pathlib
+def git(*args):
+ return subprocess.check_output(['git', *args],text=True)
+tracked=git('diff','--no-renames','--diff-filter=AM','--numstat','37759a4616','HEAD','--',':!tickets')
+count=0
+for row in tracked.splitlines():
+ a,d,f=row.split('\t')
+ if not f.endswith(('.vue','.ts')) or any(x in f for x in ('/tests/','/__tests__/','/dist/','/generated/')): continue
+ n=sum(bool(line.strip()) for line in git('show','HEAD:'+f).splitlines())
+ delta=int(a)+int(d)
+ print(n,delta,f)
+ assert n<=500 and delta<=220
+ count+=1
+print(count,'source files within size and delta limits')
+PY
+python3 - <<'PY'
+from pathlib import Path
+w=Path('autobyteus-web')
+a=Path('autobyteus-server-ts/src/agent-team-execution')
+for p in (w/'components/mobile/views/MobileRunSettings.vue',w/'composables/runSettings/useExistingSettingsSave.ts',w/'components/workspace/config/ExistingRunConfigEditor.vue'):
+ assert 'existingTeamModelConfigDraft' not in p.read_text(),p
+print('CR-009: all three draft-module imports removed')
+for p,names in ((a/'backends/team-run-backend.ts',['import type { TeamRun }']),(a/'local/flat-team-execution-manager.ts',['import type { TeamRun }']),(a/'domain/root-team-run.ts',['TeamRunEventSourceType','peerRunLinksOf']),(a/'services/team-run-service.ts',['appConfigProvider']),(w/'stores/delegatedLaunchDraftStore.ts',['changes(state)'])):
+ for name in names: assert name not in p.read_text(),(p,name)
+print('CR-011: five unused imports and unused parameter absent')
+assert 'autobyteus-729 REQ-006' in (a.parent/'run-history/domain/run-model-config.ts').read_text()
+assert 'autobyteus-729 REQ-009' in (a/'services/team-run-selection-mutator.ts').read_text()
+print('CR-012: both corrected requirement IDs present')
+for p in (w/'components/mobile/views/MobileRunSettings.vue',w/'components/mobile/views/MobileTeamChangeSheet.vue',w/'components/run-settings/TeamChangeConfirmDialog.vue'):
+ animations=[l for l in p.read_text().splitlines() if 'animate-spin' in l or 'animate-pulse' in l]
+ assert animations and all('motion-reduce:animate-none' in l for l in animations)
+print('CR-008: reduced motion class present for all three animations')
+PY
+71 4 autobyteus-collaboration-stream-contracts/src/run-status-dtos.ts
+42 9 autobyteus-collaboration-stream-contracts/src/team-aggregate-status.ts
+259 1 autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-admission.ts
+494 28 autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+62 20 autobyteus-server-ts/src/agent-collaboration/execution/backends/frozen-root-termination-scope.ts
+61 11 autobyteus-server-ts/src/agent-collaboration/execution/domain/configured-agent-execution.ts
+428 20 autobyteus-server-ts/src/agent-collaboration/execution/run-status-service.ts
+26 28 autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-agent-status.ts
+85 92 autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-run-resolver.ts
+82 87 autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-runtime-model.ts
+412 61 autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts
+61 28 autobyteus-server-ts/src/agent-collaboration/execution/task/task-run-control.ts
+54 7 autobyteus-server-ts/src/agent-collaboration/running/running-agent-entry.ts
+12 2 autobyteus-server-ts/src/agent-collaboration/runtime-choice/chosen-launch-records.ts
+115 4 autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts
+70 6 autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-matching.ts
+17 4 autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice.ts
+156 6 autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts
+365 3 autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts
+436 14 autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts
+45 46 autobyteus-server-ts/src/agent-execution/services/change-run-selection.ts
+498 21 autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+187 30 autobyteus-server-ts/src/agent-execution/services/standalone-stopped-run-selection-updater.ts
+164 2 autobyteus-server-ts/src/agent-org-execution/container/live-agent-org-container.ts
+52 14 autobyteus-server-ts/src/agent-team-execution/backends/team-run-backend.ts
+6 2 autobyteus-server-ts/src/agent-team-execution/domain/frozen-team-run-termination-scope.ts
+498 45 autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+25 7 autobyteus-server-ts/src/agent-team-execution/domain/team-member-execution-command.ts
+249 4 autobyteus-server-ts/src/agent-team-execution/local/flat-team-agent-execution-handle.ts
+365 9 autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-manager.ts
+459 110 autobyteus-server-ts/src/agent-team-execution/services/agent-team-run-manager.ts
+68 71 autobyteus-server-ts/src/agent-team-execution/services/team-launch-save-plan.ts
+146 155 autobyteus-server-ts/src/agent-team-execution/services/team-launch-save.ts
+67 5 autobyteus-server-ts/src/agent-team-execution/services/team-member-runtime-switch.ts
+30 16 autobyteus-server-ts/src/agent-team-execution/services/team-model-config-update-result.ts
+109 18 autobyteus-server-ts/src/agent-team-execution/services/team-run-selection-mutator.ts
+413 28 autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts
+33 34 autobyteus-server-ts/src/agent-team-execution/services/team-stopped-launch-save.ts
+44 48 autobyteus-server-ts/src/agent-tools/delegated-agents/agent-runtime-model-contract.ts
+41 47 autobyteus-server-ts/src/agent-tools/delegated-agents/agent-status-contract.ts
+21 22 autobyteus-server-ts/src/agent-tools/delegated-agents/delegated-agents-tools.ts
+7 9 autobyteus-server-ts/src/agent-tools/delegated-agents/register-delegated-agents-tools.ts
+35 2 autobyteus-server-ts/src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.ts
+19 20 autobyteus-server-ts/src/agent-tools/mcp/providers/delegated-agents-mcp-adapter-provider.ts
+61 66 autobyteus-server-ts/src/agent-tools/task-delegation/runtime-model-input.ts
+87 45 autobyteus-server-ts/src/agent-tools/task-delegation/task-delegation-tool-input-parsers.ts
+51 29 autobyteus-server-ts/src/agent-tools/task-delegation/task-delegation-tool-parameter-schemas.ts
+82 22 autobyteus-server-ts/src/agent-work-journal/rendering/platform/discovery-tool-converters.ts
+242 55 autobyteus-server-ts/src/api/graphql/types/agent-team-run.ts
+463 14 autobyteus-server-ts/src/compositions/build-studio-server.ts
+442 7 autobyteus-server-ts/src/compositions/collaboration-composition.ts
+55 10 autobyteus-server-ts/src/run-history/domain/run-model-config.ts
+175 36 autobyteus-server-ts/src/run-history/services/studio-run-model-config-service.ts
+221 8 autobyteus-server-ts/src/run-history/services/team-run-history-service.ts
+170 7 autobyteus-server-ts/src/startup/agent-tool-loader.ts
+69 2 autobyteus-web/components/mobile/MobileSettingRowShell.vue
+256 133 autobyteus-web/components/mobile/views/MobileRunSettings.vue
+25 26 autobyteus-web/components/mobile/views/MobileTeamChangeSheet.vue
+324 75 autobyteus-web/components/run-settings/ExistingRunSettings.vue
+262 35 autobyteus-web/components/run-settings/RunMemberRow.vue
+59 12 autobyteus-web/components/run-settings/RunSubjectCard.vue
+48 16 autobyteus-web/components/run-settings/RunSubjectHeader.vue
+34 35 autobyteus-web/components/run-settings/TeamChangeConfirmDialog.vue
+36 37 autobyteus-web/components/run-settings/TeamChangeDetails.vue
+64 11 autobyteus-web/components/run-settings/useRunSettingsPresentation.ts
+493 110 autobyteus-web/components/workspace/config/ExistingRunConfigEditor.vue
+52 2 autobyteus-web/composables/runSettings/useDelegatedRunRows.ts
+39 41 autobyteus-web/composables/runSettings/useExistingSettingsSave.ts
+73 54 autobyteus-web/composables/runSettings/useRunStopAction.ts
+64 3 autobyteus-web/demo/graphql/operations.ts
+157 20 autobyteus-web/demo/graphql/runControl.ts
+114 4 autobyteus-web/demo/graphql/runs.ts
+268 18 autobyteus-web/demo/runtime.ts
+63 3 autobyteus-web/demo/streams/runStatusStream.ts
+238 12 autobyteus-web/demo/world/DemoWorld.ts
+50 2 autobyteus-web/demo/world/projections.ts
+48 16 autobyteus-web/graphql/mutations/agentTeamRunMutations.ts
+101 18 autobyteus-web/localization/messages/en/runSettings.ts
+100 18 autobyteus-web/localization/messages/zh-CN/runSettings.ts
+174 25 autobyteus-web/services/runConfigEditing/delegatedLaunchSelectionClient.ts
+51 8 autobyteus-web/services/runConfigEditing/existingRunModelConfigMutationClient.ts
+73 85 autobyteus-web/services/runConfigEditing/existingTeamModelConfigDraft.ts
+26 29 autobyteus-web/services/runConfigEditing/teamChange.ts
+499 17 autobyteus-web/stores/agentTeamRunStore.ts
+331 195 autobyteus-web/stores/delegatedLaunchDraftStore.ts
+100 7 autobyteus-web/stores/existingRunConfigEditActions.ts
+480 57 autobyteus-web/stores/existingRunConfigStore.ts
+55 56 autobyteus-web/stores/existingTeamConfigActions.ts
+55 10 autobyteus-web/types/runSettings/RunSettings.ts
+243 71 autobyteus-web/utils/runSettings/delegatedLaunchRows.ts
+129 2 autobyteus-web/utils/runSettings/memberOverrides.ts
+392 10 autobyteus-web/utils/runSettings/runMemberTree.ts
+32 36 autobyteus-web/utils/runSettings/teamScopeEditable.ts
+40 44 autobyteus-web/utils/runSettings/teamSettingsActivity.ts
+94 source files within size and delta limits
+CR-009: all three draft-module imports removed
+CR-011: five unused imports and unused parameter absent
+CR-012: both corrected requirement IDs present
+CR-008: reduced motion class present for all three animations
+exit=0

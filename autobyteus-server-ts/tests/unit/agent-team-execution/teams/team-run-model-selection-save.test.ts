@@ -1,3 +1,5 @@
+import { SETTINGS_LAUNCH_SOURCE } from "../../../../src/agent-collaboration/domain/launch-configuration-source.js";
+const settingsSave = { mayStop: "none", launchSource: SETTINGS_LAUNCH_SOURCE } as const;
 import { testViewStreams } from "../../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../../helpers/team-membership-test-collaborators.js";
 import { NOT_DELEGATED } from "../../../helpers/run-collaboration.js";
@@ -72,14 +74,14 @@ const harness = async (physicalOutcome = 'committed', readback = 'ok', runtimeKi
 describe('configured Team model selection Save', () => {
   it('rejects a non-admitted root before model selection or writing', async () => {
     const h = await harness();
-    const result = await h.manager.updateStoppedSelections({ teamRunId: 'not-admitted', selectionPatches: [] });
+    const result = await h.manager.updateSelections({ ...settingsSave, teamRunId: 'not-admitted', selectionPatches: [] });
     expect(result).toMatchObject({ outcome: 'NOT_FOUND', success: false });
     expect(h.write).not.toHaveBeenCalled();
     expect(h.capacity.resolveMany).not.toHaveBeenCalled();
   });
   it('validates every native original baseline independently: a decreasing model on a configured member hands over instead of being refused (autobyteus-53 AC-004, AC-008), while the Team default (no session, DEC-007) is checked but never reads capacity', async () => {
     const h = await harness('committed', 'ok', 'autobyteus');
-    const result = await h.manager.updateStoppedSelections({ teamRunId: 'root', selectionPatches: [
+    const result = await h.manager.updateSelections({ ...settingsSave, teamRunId: 'root', selectionPatches: [
       { scopeKind: 'CONFIGURED_TEAM', scopeAddress: '/', runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: 'equal', llmConfig: null },
       { scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/member', runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: 'equal', llmConfig: null },
     ] });
@@ -96,7 +98,7 @@ describe('configured Team model selection Save', () => {
   it('autobyteus-18 AC-005: a stopped Team run a peer node delegated here saves a configured member\'s runtime switch with its pending switch, as a local Team, and keeps its back-link', async () => {
     const peer: DelegatedFrom = { delegatingRun: { kind: 'agent', runId: 'peer-delegating-run' }, delegatorAgentRunId: 'peer-delegator', nodeId: 'peer-node' };
     const h = await harness('committed', 'ok', 'codex_app_server', peer);
-    const result = await h.manager.updateStoppedSelections({ teamRunId: 'root', selectionPatches: [
+    const result = await h.manager.updateSelections({ ...settingsSave, teamRunId: 'root', selectionPatches: [
       { scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/member', runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: 'large', llmConfig: null },
     ] });
     expect(result).toMatchObject({ outcome: 'UPDATED', success: true, fieldErrors: [] });
@@ -110,7 +112,7 @@ describe('configured Team model selection Save', () => {
   });
   it('an unavailable model on one scope refuses the whole save and writes nothing, independently of another scope’s valid selection (does not omit an incompatible child)', async () => {
     const h = await harness('committed', 'ok', 'autobyteus'); const original = structuredClone(h.saved());
-    const result = await h.manager.updateStoppedSelections({ teamRunId: 'root', selectionPatches: [
+    const result = await h.manager.updateSelections({ ...settingsSave, teamRunId: 'root', selectionPatches: [
       { scopeKind: 'CONFIGURED_TEAM', scopeAddress: '/', runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: 'equal', llmConfig: null },
       { scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/member', runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: 'missing', llmConfig: null },
     ] });
@@ -121,11 +123,11 @@ describe('configured Team model selection Save', () => {
   it('commits one native tree preserving configured identities and task records; later Save uses new baseline, and a decreasing Team default (no session) is still accepted directly (DEC-007)', async () => {
     const h = await harness('committed', 'ok', 'autobyteus'); const original = structuredClone(h.saved());
     const patch = { scopeKind: 'CONFIGURED_TEAM' as const, scopeAddress: '/', runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: 'large', llmConfig: null };
-    expect((await h.manager.updateStoppedSelections({ teamRunId: 'root', selectionPatches: [patch] })).outcome).toBe('UPDATED');
+    expect((await h.manager.updateSelections({ ...settingsSave, teamRunId: 'root', selectionPatches: [patch] })).outcome).toBe('UPDATED');
     expect(h.write).toHaveBeenCalledTimes(1);
     // The edit is the team's own launch, recorded as the Settings edit (V-11).
     expect(h.saved()).toEqual({ ...original, rootTeam: { ...original.rootTeam, defaultLaunchSource: SETTINGS, defaultLaunchConfiguration: { ...original.rootTeam.defaultLaunchConfiguration, llmModelIdentifier: 'large' } } });
-    const decreased = await h.manager.updateStoppedSelections({ teamRunId: 'root', selectionPatches: [{ ...patch, llmModelIdentifier: 'small' }] });
+    const decreased = await h.manager.updateSelections({ ...settingsSave, teamRunId: 'root', selectionPatches: [{ ...patch, llmModelIdentifier: 'small' }] });
     expect(decreased.outcome).toBe('UPDATED');
     expect(h.write).toHaveBeenCalledTimes(2);
     expect(h.saved().rootTeam.defaultLaunchConfiguration).toMatchObject({ llmModelIdentifier: 'small' });
@@ -141,15 +143,16 @@ describe('configured Team model selection Save', () => {
           hasLiveRunOwnership: vi.fn(async () => false),
         },
         agentResumeConfigService: { getAgentRunResumeConfig: vi.fn() },
-        agentRunService: { updateStoppedSelection: vi.fn() },
+        agentRunService: { updateSelection: vi.fn(), updateStoppedSelection: vi.fn() },
         teamResumeConfigService: { getTeamRunResumeConfig: vi.fn(async () => ({
-          teamRunId: 'root', executionTree: original, isActive: false,
+          teamRunId: 'root', executionTree: original, isActive: false, displayName: null,
+          liveSequenceId: null, baseChangeSequence: 0, lastMessageChangeSequence: null,
           modelConfigEditability: { editable: true, reason: null },
         })) },
-        teamRunService: { updateStoppedSelections: input => h.manager.updateStoppedSelections(input) },
+        teamRunService: { updateSelections: input => h.manager.updateSelections(input) },
         launchSaved: () => undefined,
       });
-      const response = await AgentTeamRunResolver.prototype.updateStoppedTeamRunSelections.call(
+      const response = await AgentTeamRunResolver.prototype.updateTeamRunSelections.call(
         { runModelConfigService: service } as never,
         { teamRunId: 'root', selectionPatches: [{ scopeKind: 'CONFIGURED_TEAM', scopeAddress: '/', runtimeKind: RuntimeKind.CODEX_APP_SERVER,
           llmModelIdentifier: 'large', llmConfig: null }] },
@@ -173,4 +176,83 @@ describe('configured Team model selection Save', () => {
     },
   );
 
+});
+
+describe("whole-Team changes under the root transition", () => {
+  const request = (mayStop: "none" | "idle" | "all", model = "large") => ({
+    teamRunId: "root", mayStop, launchSource: { origin: "delegator", chooser: "manager", fallbacks: [] } as const,
+    selectionPatches: [{ scopeKind: "CONFIGURED_TEAM" as const, scopeAddress: "/", runtimeKind: RuntimeKind.CODEX_APP_SERVER,
+      llmModelIdentifier: model, llmConfig: null }],
+  });
+  const live = async (busy = true, outcome = "committed") => {
+    const h = await harness(outcome);
+    const terminate = vi.fn(async (_quiet?: null, fenced?: (address: string) => void) => {
+      fenced?.("/member");
+      return { accepted: true };
+    });
+    const quiet = vi.fn(async () => busy ? null : { finish: terminate, cancel: vi.fn() });
+    const root = { isActive: () => true, terminate, getExecutionTreeSnapshot: h.saved, tryPrepareShutdownIfQuiet: quiet,
+      getLeafAgentStatusSnapshots: () => [{ execution: { memberAddress: "/member" }, details: { status: busy ? "running" : "idle", backgroundTasksRunning: 0 } }] };
+    vi.spyOn(h.manager, "getManagedTeamRun").mockImplementation(() => terminate.mock.calls.length ? null : root as never);
+    return { ...h, terminate, quiet };
+  };
+
+  it("does not stop a live team for Settings, invalid or unchanged choices, or without permission to cut off its work", async () => {
+    const h = await live();
+    expect((await h.manager.updateSelections(request("none"))).outcome).toBe("RUN_ACTIVE");
+    expect((await h.manager.updateSelections(request("all", "missing"))).success).toBe(false);
+    expect((await h.manager.updateSelections(request("all", "small"))).outcome).toBe("UNCHANGED");
+    expect(await h.manager.updateSelections(request("idle"))).toMatchObject({ outcome: "MEMBERS_RUNNING", runningMemberAddresses: ["/member"] });
+    expect(h.terminate).not.toHaveBeenCalled();
+    expect(h.write).not.toHaveBeenCalled();
+  });
+
+  it.each(["idle", "all"] as const)("stops (%s), writes once and releases the transition on the new choice", async permission => {
+    const h = await live(permission === "all");
+    let waiting!: Promise<unknown>;
+    h.terminate.mockImplementationOnce(async (_quiet, fenced) => {
+      fenced?.("/member");
+      waiting = h.manager.withInactiveHistoryMutation("root", async () => h.saved().rootTeam.defaultLaunchConfiguration.llmModelIdentifier);
+      return { accepted: true };
+    });
+    const result = await h.manager.updateSelections(request(permission));
+    expect(result).toMatchObject({ outcome: "UPDATED", stopped: { team: true, interruptedAddresses: permission === "all" ? ["/member"] : [] } });
+    expect(await waiting).toEqual({ kind: "completed", value: "large" });
+    expect(h.saved().rootTeam.defaultLaunchSource).toMatchObject({ origin: "delegator", chooser: "manager" });
+    expect(h.write).toHaveBeenCalledOnce();
+  });
+
+  it.each(["fence", "finish", "throw"])("only reports work cut off before a failed whole-Team stop (%s)", async stage => {
+    const h = await live();
+    const recorded = vi.fn();
+    h.terminate.mockImplementationOnce(async (_quiet, fenced) => {
+      if (stage !== "fence") fenced?.("/member");
+      if (stage === "throw") throw new Error("release failed");
+      return { accepted: false };
+    });
+    expect(await h.manager.updateSelections(request("all"), recorded)).toMatchObject({
+      outcome: "STOP_FAILED", stopped: { team: false, interruptedAddresses: stage === "fence" ? [] : ["/member"] },
+    });
+    expect(h.write).not.toHaveBeenCalled();
+    expect(recorded).not.toHaveBeenCalled();
+  });
+
+  it.each(["committed", "not_committed"])("preserves the write outcome (%s) and interruptions if the end record throws", async outcome => {
+    const h = await live(true, outcome);
+    const recorded = vi.fn(async () => { throw new Error("record failed"); });
+    expect(await h.manager.updateSelections(request("all"), recorded)).toMatchObject({
+      outcome: outcome === "committed" ? "UPDATED" : "PERSISTENCE_FAILED",
+      stopped: { team: true, interruptedAddresses: ["/member"] }, message: expect.stringContaining("Could not record the Team stop"),
+    });
+    expect(h.write).toHaveBeenCalledOnce();
+  });
+
+  it("reports the stop even if the write failed", async () => {
+    const h = await live(true, "not_committed");
+    const recorded = vi.fn(async () => {});
+    expect(await h.manager.updateSelections(request("all"), recorded)).toMatchObject({
+      outcome: "PERSISTENCE_FAILED", stopped: { team: true, interruptedAddresses: ["/member"] },
+    });
+    expect(recorded).toHaveBeenCalledOnce();
+  });
 });

@@ -248,7 +248,7 @@ const startAgentWsHarness = async (options: {
     activeRuns.set(runId, activated);
     return activated;
   });
-  const resolveCommandReadyAgentRun = vi.fn(async (runId: string) => {
+  const resolveInputReadyAgentRun = vi.fn(async (runId: string) => {
     const activeRun = activeRuns.get(runId);
     if (activeRun) {
       return activeRun;
@@ -269,7 +269,7 @@ const startAgentWsHarness = async (options: {
     getRunMetadata: vi.fn(async (runId: string) => metadataByRunId.get(runId) ?? null),
     restoreAgentRun,
     activatePreparedRun,
-    resolveCommandReadyAgentRun,
+    resolveInputReadyAgentRun,
     recordRunActivity: vi.fn(async (run: { runId: string }, activity: { summary?: string | null }) => {
       recordActivities.push({ runId: run.runId, summary: activity.summary });
     }),

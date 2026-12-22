@@ -18,13 +18,9 @@ describe('Agent Runtimes settings localization', () => {
     expect(en['settings.agentRuntimes.node.remoteDesktopNote']).toBe(
       "Sign-in opens the browser on that node; finish it in the Computers tab. Update these runtimes on that node's computer.",
     );
-    expect(en['settings.agentRuntimes.signIn.waitingOnNode']).toBe('Finish signing in to {{name}} in the browser on that node (Computers tab).');
-    expect(en['settings.agentRuntimes.signIn.hintOnNode']).toBe('Sign in from its command line on that node.');
-    for (const key of ['settings.agentRuntimes.node.remoteDesktopNote', 'settings.agentRuntimes.signIn.waitingOnNode']) {
+    for (const key of ['settings.agentRuntimes.node.remoteDesktopNote', 'settings.agentRuntimes.node.remoteDesktopNoteNodeInstalls']) {
       expect(en[key]).toContain(computersTab.en);
       expect(zhCn[key]).toContain(computersTab.zhCn);
     }
-    expect(zhCn['settings.agentRuntimes.signIn.waitingOnNode']).toContain('{{name}}');
-    expect(zhCn['settings.agentRuntimes.signIn.hintOnNode']).toBe('请在该节点的命令行中登录。');
   });
 });

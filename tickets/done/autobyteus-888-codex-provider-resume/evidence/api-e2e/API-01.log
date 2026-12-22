@@ -1,0 +1,33 @@
+API-01 • Mon Dec 21 12:32:17 CET 2026 • a0b73eee27 + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+env -i PATH TMPDIR HOME(throwaway) USER LOGNAME npm_config_workspace_concurrency=1, no live gates. Full logs /private/tmp/ab888-65L0ms/{build,load}.log
+pnpm -C autobyteus-server-ts build
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+node --check model-list-journeys-probe.mjs; node mobile-conversation-order-live-cases.mjs
+Both JS checks exit 0
+Removed-name scan: rg 'AUTOBYTEUS_(CLAUDE|ANTIGRAVITY|CODEX|GROK)_AUTH|CLAUDE_AGENT_SDK_AUTH_MODE|runtime-auth-setting' server and web E2E and test-support
+rg exit 1 (1 = none)
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs RUN_TURN_FAILURE_CONTINUE_E2E=1 RUN_USAGE_LIMIT_SWITCH_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts tests/e2e/computers/computer-desktop-live.e2e.test.ts tests/e2e/computers/computer-live.e2e.test.ts tests/e2e/model-routing/blocked-router-live.e2e.test.ts tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts tests/e2e/runtime/agent-runs/lost-session-renewal-live.e2e.test.ts tests/e2e/runtime/antigravity-runtime/agy-delegated-background-task.e2e.test.ts tests/e2e/runtime/claude-runtime/claude-agent-effort-only-live.e2e.test.ts tests/e2e/runtime/claude-runtime/claude-agent-streaming-session-lifecycle.e2e.test.ts tests/e2e/runtime/claude-runtime/claude-delegated-background-task.e2e.test.ts tests/e2e/runtime/claude-runtime/claude-prompt-cache-ttl-live.e2e.test.ts tests/e2e/runtime/claude-runtime/claude-self-started-turn-lifecycle.e2e.test.ts tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts tests/e2e/runtime/collaboration/mixed-task-delegation-approval-and-team.e2e.test.ts tests/e2e/runtime/collaboration/mixed-task-delegation.e2e.test.ts
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 5 skipped) 416225ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts (29 tests | 2 skipped) 229799ms
+ ↓ tests/e2e/computers/computer-live.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (53 tests | 53 skipped)
+ ↓ tests/e2e/runtime/agent-runs/lost-session-renewal-live.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts (7 tests | 2 skipped) 64856ms
+ ↓ tests/e2e/runtime/claude-runtime/claude-agent-streaming-session-lifecycle.e2e.test.ts (16 tests | 16 skipped)
+ ↓ tests/e2e/runtime/claude-runtime/claude-prompt-cache-ttl-live.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/collaboration/mixed-task-delegation-approval-and-team.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts (8 tests | 6 skipped) 20268ms
+ ↓ tests/e2e/runtime/antigravity-runtime/agy-delegated-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/claude-runtime/claude-agent-effort-only-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/collaboration/mixed-task-delegation.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/claude-runtime/claude-self-started-turn-lifecycle.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/claude-runtime/claude-delegated-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts (0 test)
+ ↓ tests/e2e/model-routing/blocked-router-live.e2e.test.ts (1 test | 1 skipped)
+ Test Files  4 passed | 15 skipped (19)
+      Tests  67 passed | 130 skipped (197)
+   Duration  762.57s (transform 8.15s, setup 678ms, import 28.74s, tests 731.15s, environment 1ms)

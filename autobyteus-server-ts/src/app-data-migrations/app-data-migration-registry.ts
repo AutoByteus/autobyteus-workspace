@@ -246,7 +246,6 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // provider key or one of its three settings. Appended after every released migration.
     new LabelSavedKeysMigration(liveKeyringIndexWriter, {
       read: (setting) => config.get(setting),
-      save: (setting, value) => void config.setDurably(setting, value),
       remove: (setting) => config.deleteDurably(setting),
     }),
   ];

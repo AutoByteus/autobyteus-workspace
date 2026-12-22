@@ -2,11 +2,15 @@
 
 ## Authentication
 
-The default uses the CLI sign-in. In API-key mode `agyRelayLaunch` selects
-Gemini, points `GOOGLE_GEMINI_BASE_URL` at the proxy, removes inherited
-`GOOGLE_API_KEY` and puts the pass in `GEMINI_API_KEY`. The proxy uses the
-Google AI Studio key in use. On a relayed node only the relay holds the
-provider key. A missing key is a refusal, not a request to sign in.
+On a non-relayed node Antigravity uses the CLI sign-in of the
+[runtime account](agent_runtimes.md#runtime-accounts) in use. Added accounts
+exist on macOS only: each has its own `HOME`, and AutoByteus reads the CLI's
+files for a run there. If the account in use does not offer a conversation's
+old model, choose another model.
+On a relayed node `agyRelayLaunch` selects Gemini, points
+`GOOGLE_GEMINI_BASE_URL` at the proxy, removes inherited `GOOGLE_API_KEY`
+and puts the pass in `GEMINI_API_KEY`. The relay holds the Google AI Studio
+key. A missing relay credential does not fall back to local sign-in.
 
 ## Scope and ownership
 

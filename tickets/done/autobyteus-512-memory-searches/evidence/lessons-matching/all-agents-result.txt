@@ -1,0 +1,12 @@
+every agent: 190 documents, 1521 sections; read in 22 ms, both word indexes built in 37 ms
+first embedding, every agent: 213 s, once
+paraphrased, own + global: expected file within the first 1/3/5/10: 9/17/17/18 of 20; places 2 1 3 2 1 2 1 1 1 1 2 2 1 6 1 2 2 1 - -; the first five belong to {"own":64,"global":27}; 8 ms
+paraphrased, every agent: expected file within the first 1/3/5/10: 5/14/15/15 of 20; places 2 1 26 - 1 2 2 1 2 2 3 2 1 23 1 2 2 5 - -; the first five belong to {"other":67,"own":16,"global":11}; 12 ms
+exact, own + global: expected file within the first 1/3/5/10: 6/6/6/6 of 6; places 1 1 1 1 1 1; the first five belong to {"global":7,"own":16}; 6 ms
+exact, every agent: expected file within the first 1/3/5/10: 5/6/6/6 of 6; places 2 1 1 1 1 1; the first five belong to {"other":18,"global":4,"own":7}; 10 ms
+unrelated "how do I bake sourdough bread", own + global: 0 results, 0 by meaning
+unrelated "how do I bake sourdough bread", every agent: 0 results, 0 by meaning
+unrelated "football results of last weekend", own + global: 5 results, 2 by meaning
+unrelated "football results of last weekend", every agent: 5 results, 20 by meaning
+unrelated "best hiking trails in Norway", own + global: 2 results, 0 by meaning
+unrelated "best hiking trails in Norway", every agent: 5 results, 0 by meaning

@@ -7,7 +7,7 @@ import { NODE_INSTALL_COMMANDS, type NodeInstallCommand } from "./agent-runtime-
 /** A copy of one command: the image's (on the start `PATH`) or the store's (`<command>/<version>/`). */
 export type CopyRef = Readonly<{ source: "image" | "store"; version: string }>;
 
-export type CommandState = Readonly<{ active?: CopyRef; previous?: CopyRef; skipped?: RuntimeSkippedVersion }>;
+export type CommandState = Readonly<{ active?: CopyRef; skipped?: RuntimeSkippedVersion }>;
 
 /** `state.json` (C-2); a command without copies has no entry. */
 export type NodeInstallsState = Readonly<Partial<Record<NodeInstallCommand, CommandState>>>;
@@ -24,19 +24,17 @@ const readCopy = (value: unknown): CopyRef | undefined =>
     : undefined;
 
 const readSkipped = (value: unknown): RuntimeSkippedVersion | undefined =>
-  isObject(value) && (value.reason === "failedCheck" || value.reason === "wentBack") && isVersion(value.version)
-    ? { version: value.version, reason: value.reason }
+  isObject(value) && value.reason === "failedCheck" && isVersion(value.version)
+    ? { version: value.version }
     : undefined;
 
-/** Only the fields a command has; absent ones are left out (the writer is exact). */
-export const commandState = (input: Readonly<{ active?: CopyRef | null; previous?: CopyRef | null; skipped?: RuntimeSkippedVersion | null }>): CommandState => ({
-  ...(input.active ? { active: { source: input.active.source, version: input.active.version } } : {}),
-  ...(input.previous ? { previous: { source: input.previous.source, version: input.previous.version } } : {}),
-  ...(input.skipped ? { skipped: { version: input.skipped.version, reason: input.skipped.reason } } : {}),
+export const commandState = ({ active, skipped }: CommandState): CommandState => ({
+  ...(active ? { active: { source: active.source, version: active.version } } : {}),
+  ...(skipped ? { skipped: { version: skipped.version } } : {}),
 });
 
 /**
- * Tolerant: only the five known commands and their three known fields are read; an invalid field reads as absent,
+ * Tolerant: only the five known commands and their known fields are read; an invalid field reads as absent,
  * and a missing or unreadable file as empty state.
  */
 export const readNodeInstallsState = (file: string): NodeInstallsState => {
@@ -51,18 +49,24 @@ export const readNodeInstallsState = (file: string): NodeInstallsState => {
   for (const command of NODE_INSTALL_COMMANDS) {
     const entry = runtimes[command];
     if (!isObject(entry)) continue;
-    const read = commandState({ active: readCopy(entry.active), previous: readCopy(entry.previous), skipped: readSkipped(entry.skipped) });
+    const read = commandState({
+      active: readCopy(entry.active),
+      skipped: readSkipped(entry.skipped),
+    });
     if (Object.keys(read).length) state[command] = read;
   }
   return state;
 };
 
-/** Exact: `{ "runtimes": { <command>: { active?, previous?, skipped? } } }` and nothing else. */
+/** Only failed checks persist. The disk tag distinguishes them from unrelated reasons in older files. */
 export const writeNodeInstallsState = (file: string, state: NodeInstallsState): void => {
-  const runtimes: Partial<Record<NodeInstallCommand, CommandState>> = {};
+  type StoredCommand = { active?: CopyRef; skipped?: { version: string; reason: "failedCheck" } };
+  const runtimes: Partial<Record<NodeInstallCommand, StoredCommand>> = {};
   for (const command of NODE_INSTALL_COMMANDS) {
-    const entry = state[command] ? commandState(state[command]) : null;
-    if (entry && Object.keys(entry).length) runtimes[command] = entry;
+    const entry = state[command];
+    if (!entry?.active && !entry?.skipped) continue;
+    const { active, skipped } = commandState(entry);
+    runtimes[command] = { active, skipped: skipped && { ...skipped, reason: "failedCheck" } };
   }
   writeAtomicJsonSync(file, { runtimes });
 };

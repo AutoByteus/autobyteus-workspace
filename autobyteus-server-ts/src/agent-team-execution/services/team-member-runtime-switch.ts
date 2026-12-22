@@ -6,6 +6,7 @@ import type { RunModelSelectionValidator } from "../../llm-management/services/r
 import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest } from "../../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
 import type { TeamMemberSwitchControl } from "../backends/team-run-backend.js";
 import type { TeamRunExecutionTreeSnapshot } from "../domain/team-run-execution-tree.js";
+import { memberSelectionOf } from "../../agent-collaboration/execution/domain/configured-agent-execution.js";
 import { selectionContextFor } from "../../agent-execution/services/stopped-run-selection-context.js";
 import { inPlaceSwitchRefusal } from "../../agent-execution/services/standalone-in-place-runtime-switch.js";
 import { MemberAlreadySwitchedError, memberStillOn, type TeamMemberRuntimeSwitchCommitter } from "./team-member-runtime-switch-committer.js";
@@ -59,9 +60,7 @@ export class TeamMemberRuntimeSwitch {
         ...(keyProblem ? { keyProblem } : {}),
       };
     }
-    const launch = committed.launchConfiguration;
-    control.replaceSelection({ runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig,
-      platformAgentRunId: committed.platformAgentRunId, ...(committed.pendingRuntimeSwitch ? { pendingRuntimeSwitch: committed.pendingRuntimeSwitch } : {}) });
+    control.replaceSelection(memberSelectionOf(committed));
     if (!request.notice) return { kind: "switched" };
     const posted = await this.dependencies.post(agentRunId, request.notice, request.postOptions);
     return posted.accepted ? { kind: "switched" }

@@ -4,7 +4,7 @@ import type { FrozenTeamRunTerminationScope } from "../../../agent-team-executio
 
 /** Frozen root-hosted executions (Agents and Teams) of an AgentOrg or Agent root, fenced then finished. */
 export type FrozenRootTerminationScope = Readonly<{
-  fenceAgentRunsForRootShutdown(): Promise<AgentOperationResult>;
+  fenceAgentRunsForRootShutdown(onFenced?: (address: string) => void): Promise<AgentOperationResult>;
   finish(): Promise<AgentOperationResult>;
 }>;
 
@@ -16,12 +16,20 @@ export const createFrozenRootTerminationScope = (input: Readonly<{
   let fencing: Promise<AgentOperationResult> | null = null;
   let finishing: Promise<AgentOperationResult> | null = null;
   return Object.freeze({
-    fenceAgentRunsForRootShutdown: () => {
+    fenceAgentRunsForRootShutdown: (onFenced?: (address: string) => void) => {
       if (fencing) return fencing;
-      const attempt = Promise.all([
-        ...input.agentHandles.map((handle) => handle.fenceForRootShutdown()),
-        ...input.teamScopes.map((scope) => scope.fenceAgentRunsForRootShutdown()),
-      ]).then((results) => results.find((result) => !result.accepted) ?? { accepted: true });
+      // Even if one fence throws, let the others report which turns they interrupted.
+      const attempt = Promise.allSettled([
+        ...input.agentHandles.map((handle) => handle.fenceForRootShutdown(onFenced)),
+        ...input.teamScopes.map((scope) => scope.fenceAgentRunsForRootShutdown(onFenced)),
+      ]).then((results) => {
+        let refusal: AgentOperationResult | undefined;
+        for (const result of results) {
+          if (result.status === "rejected") throw result.reason;
+          if (!result.value.accepted) refusal ??= result.value;
+        }
+        return refusal ?? { accepted: true };
+      });
       fencing = attempt;
       void attempt.then((result) => {
         if (!result.accepted && fencing === attempt) fencing = null;

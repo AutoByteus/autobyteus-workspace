@@ -66,6 +66,23 @@ describe('PtySession', () => {
     mockPty.destroy.mockClear();
   });
 
+  it('ends a started Linux command before reporting a failure to retain the terminal', async () => {
+    const original = Object.getOwnPropertyDescriptor(process, 'platform')!;
+    Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
+    try {
+      // The fake pty has no slave path or real pid. Its signal callback stands in for child exit.
+      mockPty.kill.mockImplementationOnce(() => mockState.onExit?.());
+      const session = new PtySession('stand-in');
+      await expect(session.start('/tmp', {}, { file: 'stand-in', args: ['login'] }))
+        .rejects.toThrow('Could not retain the command terminal');
+      expect(spawnMock).toHaveBeenCalledWith('stand-in', ['login'], expect.any(Object));
+      expect(mockPty.kill).toHaveBeenCalledWith('SIGTERM');
+      expect(session.isAlive).toBe(false);
+    } finally {
+      Object.defineProperty(process, 'platform', original);
+    }
+  });
+
   it('exposes sessionId', async () => {
     const session = new PtySession('test-123');
     expect(session.sessionId).toBe('test-123');

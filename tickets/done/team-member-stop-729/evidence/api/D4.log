@@ -1,0 +1,73 @@
+D4 Mon Dec 21 12:16:54 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --desktop --skip-build --cases DC-17,AFS-729 --output-dir /private/tmp/api729.xc5yHvcj/D4-out
+asar 09ac4967ab2390af80b58c86cb8f070856146963c0989f8f2aa99976a4d550c6
+DC-17 Pass 32407
+{
+ "id": "studio_team_e30de68e4d2d4418acdc87cfa81c8a12",
+ "lead": "publisher_a281702cb08a45acb0f5af7a19eb4846",
+ "peerActive": true,
+ "badge": "Running",
+ "activeStatus": "active",
+ "stops": 0
+}
+AFS-729 Pass 24344
+{
+ "locked": {
+  "open": true,
+  "name": "Editorial Five 222a",
+  "status": "active",
+  "group": null,
+  "switchLabel": "Team settings",
+  "switchPressed": "true",
+  "card": false,
+  "rootCard": true,
+  "hint": false,
+  "list": 0,
+  "memberRows": 5,
+  "model": "ModelGemini testAntigravity CLI",
+  "modelLocked": true,
+  "stopHint": null,
+  "copyStop": false,
+  "runStop": true,
+  "saveText": null,
+  "state": "active"
+ },
+ "offline": [
+  "LStoppedleadCoordinatorGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "EStoppededitorGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "RStoppedreporterGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "CStoppedcheckerGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "PStoppedplannerGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ ],
+ "drillBack": true,
+ "preview": [
+  "LStoppedleadCoordinatorAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "EStoppededitorAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "RStoppedreporterAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "CStoppedcheckerAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "PStoppedplannerAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ ],
+ "pinned": [
+  "LStoppedleadCoordinatorCustomized \u00b7 Retiring test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "EStoppededitorAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "RStoppedreporterAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "CStoppedcheckerAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "PStoppedplannerAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ ],
+ "stored": [
+  "dlc-alt-model",
+  "dlc-alt-model",
+  "dlc-alt-model",
+  "dlc-alt-model",
+  "dlc-alt-model",
+  "dlc-alt-model"
+ ],
+ "reopened": [
+  "LStoppedleadCoordinatorAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "EStoppededitorAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "RStoppedreporterAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "CStoppedcheckerAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "PStoppedplannerAlt test model \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ ]
+}
+cleanup [{'desktop': {'instanceId': 'iso-61389-d7b1', 'wasRunning': True, 'forced': True, 'dataRoot': '/private/tmp/api729.xc5yHvcj/tmp/autobyteus-isolated-root-f772l0', 'dataRootRemoved': True, 'controlPortReleased': True, 'serverPortReleased': True, 'logPath': None}}, {'pid': 94366, 'stop': 'SIGTERM'}, {'pid': 93159, 'stop': 'SIGTERM'}, {'removed': '/private/tmp/api729.xc5yHvcj/tmp/delegated-launch-defaults-JEvReQ'}]

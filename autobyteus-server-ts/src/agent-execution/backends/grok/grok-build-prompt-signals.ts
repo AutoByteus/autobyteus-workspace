@@ -1,4 +1,5 @@
-import type { SessionNotification } from "@agentclientprotocol/sdk";
+import { describeAcpError } from "../../../runtime-management/acp/acp-error-message.js";
+import { RequestError, type SessionNotification } from "@agentclientprotocol/sdk";
 import type { AcpPromptNotice, AcpSessionEffect } from "../acp/acp-agent-session-profile.js";
 import { GROK_PROVIDER_TURN_NOTICE_SENDER_ID } from "../../domain/system-task-notification-senders.js";
 
@@ -54,9 +55,23 @@ export const interpretGrokSessionUpdate = ({ update, _meta }: SessionNotificatio
   return notice ? [{ kind: "prompt_notice", promptId: prompt.promptId, notice }] : [];
 };
 
+const failureText = ({ error, agent_result }: Record<string, unknown>): string => {
+  if (error && typeof error === "object") {
+    const { code, message, data } = error as Record<string, unknown>;
+    if (typeof code === "number" && typeof message === "string" && message.trim()) {
+      return describeAcpError(new RequestError(code, message, data));
+    }
+  }
+  return nonEmptyString(agent_result) ?? "Grok gave no reason.";
+};
+
 export const interpretGrokTurnCompleted = (update: Record<string, unknown>): Extract<AcpSessionEffect, { kind: "prompt_completed" }> | null => {
   if (update.sessionUpdate !== "turn_completed") return null;
   const prompt = identity(update.prompt_id);
   const stopReason = nonEmptyString(update.stop_reason);
-  return prompt && stopReason ? { kind: "prompt_completed", promptId: prompt.promptId, stopReason } : null;
+  if (!prompt || !stopReason) return null;
+  return {
+    kind: "prompt_completed", promptId: prompt.promptId, stopReason,
+    failure: stopReason === "error" ? failureText(update) : null,
+  };
 };
