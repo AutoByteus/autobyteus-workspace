@@ -8,7 +8,6 @@ export type ToolOutcome =
   | Readonly<{ kind: "exit"; code: number }>
   | Readonly<{ kind: "failed"; error: string | null }>
   | Readonly<{ kind: "denied"; reason: string | null }>
-  | Readonly<{ kind: "rejected" }>
   | Readonly<{ kind: "interrupted" }>
   | Readonly<{ kind: "timed_out" }>
   | Readonly<{ kind: "no_result" }>
@@ -40,7 +39,6 @@ export const formatOutcome = (outcome: ToolOutcome): Readonly<{ text: string; er
       return inline ? { text: `failed: ${error}`, errorOutput: null } : { text: "failed", errorOutput: error };
     }
     case "denied": return { text: outcome.reason ? `denied: ${outcome.reason}` : "denied", errorOutput: null };
-    case "rejected": return { text: "rejected by the user", errorOutput: null };
     case "interrupted": return { text: "interrupted", errorOutput: null };
     case "timed_out": return { text: "timed out", errorOutput: null };
     case "no_result": return { text: "no result in this file", errorOutput: null };

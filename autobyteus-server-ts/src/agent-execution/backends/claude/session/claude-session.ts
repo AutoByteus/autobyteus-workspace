@@ -51,6 +51,7 @@ import type { AgentBackgroundTask } from "../../../domain/agent-background-task.
 import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import { verifyClaudeSessionResumable } from "./claude-session-resume-check.js";
 import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
+import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
 
 type ClaudeSessionStatus = "OFFLINE" | "IDLE" | "RUNNING" | "ERROR";
 
@@ -70,9 +71,6 @@ type ClaudeOpenProcessState = {
    */
   seriesRestartPending: boolean;
 };
-
-const INTERRUPT_APPROVAL_REASON = "Tool approval interrupted.";
-const EXIT_APPROVAL_REASON = "Tool approval cancelled because the Claude process exited.";
 
 const isFrameOfType = (frame: unknown, type: string, subtype?: string): boolean => {
   const payload = frame && typeof frame === "object" ? (frame as Record<string, unknown>) : null;
@@ -337,7 +335,7 @@ export class ClaudeSession {
       method: ClaudeSessionEventName.STATUS_CHANGED,
       params: { turnId },
     });
-    this.dependencies.toolingCoordinator.clearPendingToolApprovals(this.runId, INTERRUPT_APPROVAL_REASON);
+    this.dependencies.toolingCoordinator.clearPendingToolApprovals(this.runId, ToolApprovalStopReason.INTERRUPTED);
     await this.flushPendingToolApprovalResponses();
     if (this.turnTracker.activeTurnId === turnId) {
       const plan = this.turnTracker.requestInterrupt(turnId);
@@ -433,7 +431,7 @@ export class ClaudeSession {
   private handleProcessExit(error: Error): void {
     this.openProcess = null;
     this.callUsageTracker.reset();
-    this.dependencies.toolingCoordinator.clearPendingToolApprovals(this.runId, EXIT_APPROVAL_REASON);
+    this.dependencies.toolingCoordinator.clearPendingToolApprovals(this.runId, ToolApprovalStopReason.PROCESS_EXITED);
     logger.warn(`Claude process for run '${this.runId}' exited: ${formatClaudeRuntimeError(error)}`);
     this.turnTracker.processExited({ code: "CLAUDE_PROCESS_EXITED", message: error.message });
   }

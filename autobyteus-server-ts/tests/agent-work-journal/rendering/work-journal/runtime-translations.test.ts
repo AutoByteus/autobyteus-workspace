@@ -89,13 +89,13 @@ describe("Claude (contract §4, §6)", () => {
       "Edit file: /w/n.ipynb (+1 −0) (notebook cell c3) → ok", "           +print(1)"]);
   });
 
-  it("§6: tool_use_error tags, the user's rejection, and the persisted-output wrapper", () => {
+  it("§6: tool_use_error tags, a stopped call, and the persisted-output wrapper", () => {
     expect(lines(claude, "Edit", { file_path: "/w/a", old_string: "a", new_string: "b" }, null,
       "<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>")[0])
       .toBe("Edit file: /w/a (+1 −1) → failed: File has not been read yet. Read it first before writing to it.");
     expect(lines(claude, "Grep", { pattern: "x" }, null,
       "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed."))
-      .toEqual(["Command: grep -rlE \"x\" . → rejected by the user"]);
+      .toEqual(["Command: grep -rlE \"x\" . → interrupted"]);
     expect(lines(claude, "Bash", { command: "cat big" },
       "<persisted-output>\nOutput too large (26.5KB). Full output saved to: /tmp/tool-results/b.txt\n\nPreview (first 2KB):\nline one\nline two\n...\n</persisted-output>"))
       .toEqual([
@@ -104,6 +104,18 @@ describe("Claude (contract §4, §6)", () => {
         "           line two",
         "           …[full output (26.5KB) was saved outside the raw trace: /tmp/tool-results/b.txt]",
       ]);
+  });
+
+  it("reads only Claude's own answer to a stopped call as interrupted, not a refusal with the person's words or a quoted text", () => {
+    const outcome = (error: string) => lines(claude, "Bash", { command: "x" }, null, error)[0];
+    const refused = "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file).";
+    const stop = "STOP what you are doing and wait for the user to tell you how to proceed.";
+    expect(outcome(`${refused} ${stop}`)).toBe("Command: x → interrupted");
+    expect(outcome(`The user doesn't want to take this action right now. ${stop}`)).toBe("Command: x → interrupted");
+    expect(outcome("Tool execution interrupted.")).toBe("Command: x → interrupted");
+    expect(outcome(`${refused} To tell you how to proceed, the user said:\nuse the other folder`)).toBe("Command: x → failed");
+    expect(outcome(`Exit code 1\ngrep: ${refused} ${stop}`)).toBe("Command: x → exit 1");
+    expect(outcome("Tool approval timed out.")).toBe("Command: x → failed: Tool approval timed out.");
   });
 
   it("Skill is a skill load; its own text is not repeated", () => {
