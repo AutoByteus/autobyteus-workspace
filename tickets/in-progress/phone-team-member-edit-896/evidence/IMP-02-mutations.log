@@ -1,0 +1,28 @@
+# IMP-02 mutation checks: each removes one behavior from MobileRunSettings.vue; the member tests must fail
+# command: pnpm -C autobyteus-web test:nuxt components/mobile/views/__tests__/MobileRunSettings --run --maxWorkers=2 (after one in-place mutation, view restored after each)
+# commit: 783922940a + uncommitted implementation of autobyteus-896
+# env: macOS 26.5.2, node v22.23.1, date 2026-12-22 06:07, load 135.04 147.20 73.61
+
+=== mutation: Save ignores whether changed members have a model
+   × the phone Team settings: a member's own settings (autobyteus-896) > AC-005 a member left with another runtime and no model keeps Save off in both views until its model is chosen 13ms
+AssertionError: expected false to be true // Object.is equality
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 18 passed (19)
+
+=== mutation: a member follows the Team lock
+   × the phone Team settings: a member's own settings (autobyteus-896) > AC-003 while the Team runs, a running member opens locked with the sentence; a stopped member is changed and saved 33ms
+AssertionError: expected true to be false // Object.is equality
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 18 passed (19)
+
+=== mutation: a change is merged into the row's rendered choice
+   × the phone Team settings: a member's own settings (autobyteus-896) > AC-003 while the Team runs, a running member opens locked with the sentence; a stopped member is changed and saved 49ms
+   × the phone Team settings: a member's own settings (autobyteus-896) > AC-004 a member with an unsaved edit that starts again keeps the edit; its rows lock, the note names it and Save is off 12ms
+   × the phone Team settings: a member's own settings (autobyteus-896) > AC-005 a member left with another runtime and no model keeps Save off in both views until its model is chosen 11ms
+   × the phone Team settings: a member's own settings (autobyteus-896) > AC-006 a member changed and then the Team: the member keeps its own choice, the others get the Team's 31ms
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected 'codex_app_server|model-a' to be 'codex_app_server|model-b' // Object.is equality
+AssertionError: expected { …(3) } to deeply equal { …(3) }
+AssertionError: expected [ …(2) ] to deeply equal [ …(3) ]
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 15 passed (19)
