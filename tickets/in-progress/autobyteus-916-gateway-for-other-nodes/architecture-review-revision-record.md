@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, first handoff | SR-004 | N/A | Fail | 9.6; 8 (Dependency Graph, Design Walk) | AR-001 to AR-006 |
+| ARCH-REV-002 | Round 2, corrected design | SR-005 | Fail | Pass | 10; 10 | None open |
 
 ## Revision Entries
 
@@ -27,3 +28,30 @@ None.
 - Score change: first score
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: AC-002 unproven; the Docker row on the Windows app unproven
+
+### ARCH-REV-002 — All six findings resolved
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 2, SR-005 at `d851dba879`
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`, AR-001 to AR-006
+- Relevant solution revision IDs: SR-005
+- Prior authoritative decision: Fail (ARCH-REV-001)
+- Current authoritative decision: Pass
+- What changed: the corrections and the new `listensOn` rule were checked against the code; the unchanged parts carry over
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open | Resolved | SR-005 | `check:module-cycles` on a scratch clone with the new plan: 0 new pairs, exit 0. The missing edges and the disposition are in Dependency Rules |
+| AR-002 | Open | Resolved | SR-005 | Rule 3 and its table: the row only on macOS. The docs step for Linux holds: a container reaches the local-network address as `172.17.0.3` (probe), which the setting can admit |
+| AR-003 | Open | Resolved | SR-005 | Rules 1 and 5; `listen` reaches the composition root (`server-runtime.ts:212`, `build-studio-server.ts:325`) |
+| AR-004 | Open | Resolved | SR-005 | Pinned Connection: the fetch rejects with the error itself. The same form was run in round 1, at connect and on a tool call |
+| AR-005 | Open | Resolved | SR-005 | Four scenario rows |
+| AR-006 | Open | Resolved | SR-005 | Contract text and walk |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (Medium, High)
+- Score change: 9.6 to 10; Dependency Graph 8 to 10 (AR-001), Design Walk 8 to 10 (AR-002 to AR-006)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: AC-002 unproven; Docker with the Windows app untested
