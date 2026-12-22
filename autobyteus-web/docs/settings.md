@@ -37,7 +37,11 @@ panel at a time; the back bar and browser Back return to the previous list and
 scroll position. Narrow layout does not grant Settings access to a paired phone.
 
 - **API keys.** Add a labelled key, click its name to rename it, or use **Use**
-  to select it. Labels must be unique within the keyring. Confirm removal;
+  to select it. **Add key** is shown wherever this node may add keys, also
+  before the first one, when a row named **Default** is already open. Each click
+  opens one more row; a row is saved or cancelled on its own, removing a saved
+  key leaves open rows alone, and leaving the provider drops unsaved ones.
+  Labels must be unique within the keyring. Confirm removal;
   removing the selection leaves no key in use. A running agent keeps the key
   it took until stop or refusal. New runs and stopped runs continued later take
   the current choice. After a refusal, correct the choice and continue.
