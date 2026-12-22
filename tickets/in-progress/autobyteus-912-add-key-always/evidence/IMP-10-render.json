@@ -1,0 +1,1361 @@
+{
+ "states": {
+  "wide-en-openai-with-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-en-minimax-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 177,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-en-minimax-three-rows": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 177,
+     "width": 884,
+     "height": 38
+    },
+    {
+     "x": 556,
+     "y": 239,
+     "width": 884,
+     "height": 38
+    },
+    {
+     "x": 556,
+     "y": 301,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": 2,
+   "overflowX": 0,
+   "firstKeyKept": true
+  },
+  "wide-en-minimax-row-message": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 177,
+     "width": 884,
+     "height": 38
+    },
+    {
+     "x": 556,
+     "y": 239,
+     "width": 884,
+     "height": 64
+    },
+    {
+     "x": 556,
+     "y": 327,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [
+    "Enter a label."
+   ],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-en-gemini-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 235,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-en-websearch-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 235,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-en-ollama": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-en-vertex-project": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-en-minimax-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 757,
+    "y": 96,
+    "width": 95,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 156,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-en-minimax-three-rows": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 757,
+    "y": 96,
+    "width": 95,
+    "height": 44
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 156,
+     "width": 564,
+     "height": 44
+    },
+    {
+     "x": 288,
+     "y": 224,
+     "width": 564,
+     "height": 44
+    },
+    {
+     "x": 288,
+     "y": 292,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "Default",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": 2,
+   "overflowX": 0,
+   "firstKeyKept": true
+  },
+  "stacked-en-minimax-row-message": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 757,
+    "y": 96,
+    "width": 95,
+    "height": 44
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 156,
+     "width": 564,
+     "height": 44
+    },
+    {
+     "x": 288,
+     "y": 224,
+     "width": 564,
+     "height": 70
+    },
+    {
+     "x": 288,
+     "y": 318,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "Default",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [
+    "Enter a label."
+   ],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-en-gemini-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 757,
+    "y": 96,
+    "width": 95,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 226,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-en-websearch-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 757,
+    "y": 96,
+    "width": 95,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 226,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-en-ollama": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-en-vertex-project": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-en-minimax-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 16,
+    "y": 240,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 72,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-en-minimax-three-rows": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 16,
+    "y": 592,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 72,
+     "width": 358,
+     "height": 152
+    },
+    {
+     "x": 16,
+     "y": 248,
+     "width": 358,
+     "height": 152
+    },
+    {
+     "x": 16,
+     "y": 424,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "Default",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": 2,
+   "overflowX": 0,
+   "firstKeyKept": true
+  },
+  "phone-en-minimax-row-message": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 16,
+    "y": 618,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 72,
+     "width": 358,
+     "height": 152
+    },
+    {
+     "x": 16,
+     "y": 248,
+     "width": 358,
+     "height": 178
+    },
+    {
+     "x": 16,
+     "y": 450,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "Default",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [
+    "Enter a label."
+   ],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-en-gemini-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 16,
+    "y": 310,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 142,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-en-websearch-no-key": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 16,
+    "y": 310,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 142,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-en-ollama": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-en-vertex-project": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-zh-CN-minimax-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 1344,
+    "y": 121,
+    "width": 96,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 177,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-zh-CN-minimax-three-rows": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 1344,
+    "y": 121,
+    "width": 96,
+    "height": 36
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 177,
+     "width": 884,
+     "height": 38
+    },
+    {
+     "x": 556,
+     "y": 239,
+     "width": 884,
+     "height": 38
+    },
+    {
+     "x": 556,
+     "y": 301,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "默认",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": 2,
+   "overflowX": 0,
+   "firstKeyKept": true
+  },
+  "wide-zh-CN-minimax-row-message": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 1344,
+    "y": 121,
+    "width": 96,
+    "height": 36
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 177,
+     "width": 884,
+     "height": 38
+    },
+    {
+     "x": 556,
+     "y": 239,
+     "width": 884,
+     "height": 64
+    },
+    {
+     "x": 556,
+     "y": 327,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "默认",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [
+    "请输入标签。"
+   ],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-zh-CN-gemini-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 1344,
+    "y": 121,
+    "width": 96,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 235,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-zh-CN-websearch-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 1344,
+    "y": 121,
+    "width": 96,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 235,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-zh-CN-ollama": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "wide-zh-CN-vertex-project": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-zh-CN-minimax-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 756,
+    "y": 96,
+    "width": 96,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 156,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-zh-CN-minimax-three-rows": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 756,
+    "y": 96,
+    "width": 96,
+    "height": 44
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 156,
+     "width": 564,
+     "height": 44
+    },
+    {
+     "x": 288,
+     "y": 224,
+     "width": 564,
+     "height": 44
+    },
+    {
+     "x": 288,
+     "y": 292,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "默认",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": 2,
+   "overflowX": 0,
+   "firstKeyKept": true
+  },
+  "stacked-zh-CN-minimax-row-message": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 756,
+    "y": 96,
+    "width": 96,
+    "height": 44
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 156,
+     "width": 564,
+     "height": 44
+    },
+    {
+     "x": 288,
+     "y": 224,
+     "width": 564,
+     "height": 70
+    },
+    {
+     "x": 288,
+     "y": 318,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "默认",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [
+    "请输入标签。"
+   ],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-zh-CN-gemini-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 756,
+    "y": 96,
+    "width": 96,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 226,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-zh-CN-websearch-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 756,
+    "y": 96,
+    "width": 96,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 288,
+     "y": 226,
+     "width": 564,
+     "height": 44
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-zh-CN-ollama": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "stacked-zh-CN-vertex-project": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-zh-CN-minimax-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 16,
+    "y": 240,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 72,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-zh-CN-minimax-three-rows": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 16,
+    "y": 592,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 72,
+     "width": 358,
+     "height": 152
+    },
+    {
+     "x": 16,
+     "y": 248,
+     "width": 358,
+     "height": 152
+    },
+    {
+     "x": 16,
+     "y": 424,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "默认",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": 2,
+   "overflowX": 0,
+   "firstKeyKept": true
+  },
+  "phone-zh-CN-minimax-row-message": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 16,
+    "y": 618,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 3,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 72,
+     "width": 358,
+     "height": 152
+    },
+    {
+     "x": 16,
+     "y": 248,
+     "width": 358,
+     "height": 178
+    },
+    {
+     "x": 16,
+     "y": 450,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "默认",
+    "",
+    ""
+   ],
+   "cancel": 3,
+   "noneInUse": 0,
+   "errors": [
+    "请输入标签。"
+   ],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-zh-CN-gemini-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 16,
+    "y": 310,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 142,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-zh-CN-websearch-no-key": {
+   "addCount": 1,
+   "addText": "添加密钥",
+   "addBox": {
+    "x": 16,
+    "y": 310,
+    "width": 358,
+    "height": 44
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 16,
+     "y": 142,
+     "width": 358,
+     "height": 152
+    }
+   ],
+   "names": [
+    "默认"
+   ],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-zh-CN-ollama": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "phone-zh-CN-vertex-project": {
+   "addCount": 0,
+   "addText": null,
+   "addBox": null,
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "keyboard-enter": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 2,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 177,
+     "width": 884,
+     "height": 38
+    },
+    {
+     "x": 556,
+     "y": 239,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default",
+    ""
+   ],
+   "cancel": 2,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": 1,
+   "overflowX": 0
+  },
+  "keyboard-saved-second": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 250,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 1,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0
+  },
+  "during-refresh-gemini": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 366,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 1,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0,
+   "saved": 1,
+   "refreshHeld": true
+  },
+  "after-refresh-gemini": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0,
+   "saved": 1
+  },
+  "during-refresh-web_search": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 1,
+   "rowBoxes": [
+    {
+     "x": 556,
+     "y": 366,
+     "width": 884,
+     "height": 38
+    }
+   ],
+   "names": [
+    "Default"
+   ],
+   "cancel": 1,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0,
+   "saved": 1,
+   "refreshHeld": true
+  },
+  "after-refresh-web_search": {
+   "addCount": 1,
+   "addText": "Add key",
+   "addBox": {
+    "x": 1345,
+    "y": 121,
+    "width": 95,
+    "height": 36
+   },
+   "rows": 0,
+   "rowBoxes": [],
+   "names": [],
+   "cancel": 0,
+   "noneInUse": 0,
+   "errors": [],
+   "focusedRow": -1,
+   "overflowX": 0,
+   "saved": 1
+  }
+ },
+ "browserErrors": [],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped",
+  "tempRoot": "removed"
+ },
+ "providers": [
+  "ANTHROPIC",
+  "DEEPSEEK",
+  "GEMINI",
+  "GLM",
+  "GROK",
+  "KIMI",
+  "LMSTUDIO",
+  "MINIMAX",
+  "MISTRAL",
+  "OLLAMA",
+  "OPENAI",
+  "QWEN",
+  "__new_custom_provider__",
+  "WEB_SEARCH"
+ ],
+ "keyboard": {
+  "rowsAfterEnter": 2,
+  "focusedRow": 1,
+  "rowsAfterSave": 1,
+  "namesAfterSave": [
+   "Default"
+  ]
+ }
+}
