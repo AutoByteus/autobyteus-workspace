@@ -75,7 +75,9 @@ export const runMobileApplications39Cases = async (ctx) => {
       const origin = new URL(paired.url()).origin;
       await page.goto(`${origin}/mobile/`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
       await page.locator(sel('mobile-run-list')).waitFor({ timeout: 60_000 });
-      await page.locator(sel('mobile-applications-button')).click();
+      // Applications is a row of the run list's menu (autobyteus-902).
+      await page.locator(sel('mobile-menu-button')).click();
+      await page.locator(sel('mobile-menu-applications')).click();
       const row = page.locator(sel(`mobile-application-row-${id}`));
       let frame = null;
       const openApp = async () => {
