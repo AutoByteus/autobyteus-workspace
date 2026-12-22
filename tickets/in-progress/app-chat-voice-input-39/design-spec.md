@@ -4,8 +4,8 @@ Paths: `web/` = `autobyteus-web/`, `sdk/` = `autobyteus-application-frontend-sdk
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-001
-- Approved requirements baseline: SR-001, `requirements-doc.md`, approved by the Solution Designer within the direction (user informed)
+- Current solution revision ID: SR-002 (answers ARCH-REV-001)
+- Approved requirements baseline: SR-002, `requirements-doc.md`, approved by the Solution Designer within the direction (user informed)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -33,8 +33,11 @@ Paths: `web/` = `autobyteus-web/`, `sdk/` = `autobyteus-application-frontend-sdk
 | --- | --- | --- | --- | --- |
 | Probe | `evidence/design-probe/result.txt` | Host can record on a click in the page; page cannot; no click means no user action in the host | Host records; user action is a valid gate | Packaged shell, phone web views (781 proved the tap there) |
 | Contract walk | `evidence/design-probe/contract-walk-result.txt` | All main flows and refusals work with the fields below | Data Contract | Stub transcriber |
-| Code | `web/stores/voiceInputStore.ts` `startRecording`, `finishDictation`, `cleanup` | Target key set synchronously at start and cleared last; a cancelled transcription keeps the store busy until its request ends, and a start then returns silently | Host derives the phase from the store; `busy` field | - |
-| Code | `web/stores/applicationLinksStore.ts:65-90` | "Shown and running" and the user-action check live here for links only | Move both to shared owners | - |
+| Code | `web/stores/voiceInputStore.ts` `startRecording`, `finishDictation`, `cleanup` | Target key set synchronously at start. A finished dictation clears it last (`finishDictation`), a cancel clears it first (`cleanup`), so the host settles by key. A cancelled transcription keeps the store busy until its request ends, and a start then returns silently | Host derives the phase from the store; `busy` field | - |
+| Code | `web/stores/applicationLinksStore.ts:60-81` | "Shown and running", "something of AutoByteus is open" and the user-action check live here for links only | Move all three to shared owners | - |
+| Review probe | `evidence/architecture-review/host-panel-activation-result.txt` | Typing in a field of the host gives the host user action, which a page's timer could use | Nothing starts while something is open | - |
+| Code | `web/components/mobile/applications/MobileApplicationConfigure.vue:6`, `ApplicationFullModeHost.vue` side panel, `ApplicationLinkConfirm.vue`, `ApplicationStopDialog.vue` | Each can cover the notice or its Cancel while the app counts as shown | Discard while the microphone is on | - |
+| Code | `web/components/applications/ApplicationSurface.vue:228-263` | On Reload page the new launch ID arrives at once as a prop; the old frame stays until the node answers | Eligibility compares the two IDs | - |
 | Code | `sdk/application-client.ts:91-101` | Capability kept beside the client for another SDK entry | Same way for voice | - |
 | Code | Lead Radar `src/frontend/app.ts:168-190` | Passes the startup's client; one panel, many conversations | No app source change; drafts per conversation | - |
 
@@ -62,7 +65,7 @@ The app chat asks AutoByteus to dictate. AutoByteus records and transcribes with
 | UC-001 | New | none | Panel microphone -> host -> voice store -> words -> the conversation's draft -> user edits -> existing Send | DS-001, DS-002, DS-003 |
 | UC-002 | New | none | Status `available: false`, or no host answer -> no button | DS-001 |
 | UC-003 | New | none | Store shows its message, target gets nothing -> `ended` with `text: null` | DS-003 |
-| UC-004 | New | none | From the page: `cancel`. From AutoByteus: page not eligible any more, or the notice's Cancel -> store cleanup -> `ended`, `null` | DS-002, DS-003 |
+| UC-004 | New | none | From the page: `cancel`. From AutoByteus: page not current any more, something opens over it while the microphone is on, or the notice's Cancel -> store cleanup -> `ended`, `null` | DS-002, DS-003 |
 | UC-005 | Changed | `setConversation` leaves the box | `setConversation` swaps drafts | DS-004 |
 | UC-006 | New | none | Notice reads the voice store | DS-002 |
 | UC-007 | New | none | Host refuses -> `ended`, `null`, nothing recorded | DS-002 |
@@ -80,7 +83,7 @@ The app chat asks AutoByteus to dictate. AutoByteus records and transcribes with
 - Current design issue found: `Yes`, small
 - Triggers that fire:
   - *Data contract:* two new messages -> Data Contract below, designed and walked first.
-  - *Ownership overlap:* "shown and running" and "recent user action" gain a second reader -> moved out of `applicationLinksStore`.
+  - *Ownership overlap:* "shown and running", "something open over the page" and "recent user action" gain a second reader -> moved out of `applicationLinksStore`.
   - *Hidden dependency:* the panel finds the voice service through the client -> deviation below.
   - *Several kinds or forms:* desktop and phone hosts -> one surface; the notice has two placements.
   - *Derived data:* the page's phase is derived from the store, never kept a second time by the host.
@@ -88,7 +91,7 @@ The app chat asks AutoByteus to dictate. AutoByteus records and transcribes with
 - Deliberate deviations:
   1. Principle 13. The voice service is kept beside the client in a `WeakMap`. Reason: the panel is a separate SDK entry and receives only the client; adding a public client member would publish an API the Task does not ask for. It is set before `onBootstrapped` runs, hides no loop, and "missing" is a real state (standalone page), not an error. Same as `computerDesktopUrlOf`.
   2. Principle 10. The four-line rule for joining words to a draft, and the English status words, exist in the web app and in the SDK. Reason: the SDK is published separately, may not import the web app, and an installed app keeps the copy it was built with in any case. Both copies are tested with the same examples.
-- Root cause classification: `No Design Issue Found` for the feature; `Boundary Or Ownership Issue` for the two link-only checks
+- Root cause classification: `No Design Issue Found` for the feature; `Boundary Or Ownership Issue` for the three link-only checks
 - Refactor needed now: `Yes`, only that move
 - Residual risk: none deferred
 
@@ -110,7 +113,7 @@ Both messages use the existing envelope (`channel`, `contractVersion: "4"`, `eve
 | request `{kind:"start", dictationId}` | `dictationId` | Start this dictation (non-empty string) | SDK voice controls | host dictation |
 | request `{kind:"stop", dictationId}` | same | Recording finished: transcribe | same | same |
 | request `{kind:"cancel", dictationId}` | same | Discard | same | same |
-| update `{kind:"status", available, busy}` | `available` | The window can dictate now | host dictation | button shown or not |
+| update `{kind:"status", available, busy}` | `available` | The window can dictate now | host dictation | button shown when `true`, or while the panel owns a dictation (as `isVoiceButtonShownFor`) |
 | | `busy` | Any dictation in the window runs or is finishing | host dictation | button disabled when the panel owns none |
 | update `{kind:"phase", dictationId, phase}` | `phase` | `"starting"`, `"recording"` or `"transcribing"` | host dictation | button and status row |
 | update `{kind:"ended", dictationId, text}` | `text` | The words, or `null` (refused, cancelled, failed, no speech). AutoByteus has already shown why | host dictation | the draft |
@@ -176,9 +179,25 @@ Refused start: the same `ended` with `"text": null` and no `phase` before it.
 | Spine | Narrative | Owner | Off-Spine Concerns |
 | --- | --- | --- | --- |
 | DS-001 | The panel says `watch`. The host reads availability again through the store and answers `status`, then again whenever `available` or `busy` changes, while this page is bootstrapped. No answer means no button. | `useApplicationDictation` | - |
-| DS-002 | On a click the panel makes an ID, shows "starting" and sends `start`. The host starts only if the app is shown and running, its page is bootstrapped, the user has just acted, and the store is free; otherwise it answers `ended`, `null`. It gives the store a target whose `isCurrent` is that same eligibility. The store does the rest. | store for the dictation; composable for eligibility | Notice, user-action check |
+| DS-002 | On a click the panel makes an ID, shows "starting" and sends `start`. The host starts only if the page is current, nothing of AutoByteus is open over it, the user has just acted, and the store is free; otherwise it answers `ended`, `null`. The store's target is `isCurrent` while the page is current. The store does the rest. See Eligibility below. | store for the dictation; composable for eligibility | Notice, user-action check |
 | DS-003 | The composable watches the store. While the store's target key is this dictation's, it reports the phase. When the key is gone it sends one `ended` with the words `appendTranscript` received, or `null`. The panel accepts only its current ID, and joins the words to the box. | `AgentChatVoice` | Status row, slow note |
 | DS-004 | Drafts are kept by conversation address. Setting the same address again changes neither draft nor dictation. | controller | - |
+
+### Eligibility (two conditions, decided in `useApplicationDictation`)
+
+```text
+page is current   = bootstrapped
+                    AND the frame's launch ID == the launch ID the host store has now for the app (ApplicationSurface's prop)
+                    AND runningApplicationsStore.isShownAndRunning(applicationId)
+page is uncovered = NOT applicationHostStore.isPageCovered AND applicationLinksStore.pending is null
+
+start             : current AND uncovered AND recent user action AND store not busy
+while starting or recording : current AND uncovered, else discard at once
+while transcribing          : current, else discard
+delivering words (isCurrent): current
+```
+
+`isPageCovered` is today's `isSomethingOpen`: controls menu (on the phone also Configure), side panel, Stop question, narrow-window navigation. The link question is separate, because the link opener reads `isPageCovered` itself when its own question is confirmed.
 
 ## Spine Actors / Main-Line Nodes
 
@@ -188,7 +207,8 @@ Refused start: the same `ended` with `"text": null` and no `phase` before it.
 
 ```text
 AgentChatVoice (sdk/agent-chat/agent-chat-voice.ts; planned)
-- Decides: button shown/enabled, which words are accepted (its current ID only)
+- Decides: button shown (available, or it owns a dictation) and enabled (not busy, or it owns one); which words are
+  accepted (its current ID only)
 - Holds: its current dictation {id, phase}, last status, elapsed seconds
 - Creates: the button, the status row, dictation IDs (counter + random; never crypto.randomUUID: missing on plain HTTP)
 - Publishes to: ApplicationVoiceInput (requests); the view's box through one callback
@@ -214,7 +234,7 @@ ApplicationIframeHost (web/components/applications/ApplicationIframeHost.vue; ex
 - Does not own: eligibility
 
 useApplicationDictation (web/composables/applications/useApplicationDictation.ts; planned)
-- Decides: whether this page may dictate now; when to discard because it no longer may
+- Decides: whether this page may dictate now; when to discard because it no longer may (Eligibility)
 - Holds: whether the page watches; this page's dictation {id, key, received words}
 - Starts: voiceInputStore dictations with source 'application-chat'
 - Publishes to: its page, through `post`
@@ -227,6 +247,14 @@ ApplicationMicrophoneNotice (web/components/applications/ApplicationMicrophoneNo
 
 runningApplicationsStore (web/stores/runningApplicationsStore.ts; existing, modified)
 - After: also answers `isShownAndRunning(applicationId)` (moved from applicationLinksStore, same rule)
+
+applicationHostStore (web/stores/applicationHostStore.ts; existing, modified)
+- Now: holds what the shown app's controls open (side panel, Stop question, controls menu)
+- After: also answers `isPageCovered` (moved from applicationLinksStore, same rule; it reads appLayoutStore for the
+  narrow-window navigation)
+
+applicationLinksStore (web/stores/applicationLinksStore.ts; existing, modified)
+- After: uses the three shared checks; still holds its own pending question
 
 voiceInputStore (web/stores/voiceInputStore.ts; existing, unchanged)
 - Decides / holds: the one dictation of the window, availability, messages
@@ -243,6 +271,7 @@ None added.
 | Concern | Spine | Serves | Responsibility | Why It Exists | Risk If Misplaced |
 | --- | --- | --- | --- | --- | --- |
 | Microphone notice | DS-002 | User | Says who is listening; Cancel | REQ-007 | In the page, the app could hide it |
+| Microphone cut-off when something opens | DS-002 | `useApplicationDictation` | Discard while starting or recording | REQ-007, REQ-008 | In each surface, one would be forgotten |
 | User-action check | DS-002 | `useApplicationDictation`, links | `navigator.userActivation.isActive` | REQ-006 | Two copies |
 | Joining words to a draft | DS-003 | `AgentChatVoice` | Trim, space | REQ-002 | - |
 
@@ -252,8 +281,9 @@ None added.
 | --- | --- | --- | --- | --- | --- |
 | Record, transcribe, messages | voice, transcrib, getUserMedia | web, SDK, server | `voiceInputStore.ts` | Reuse | - |
 | Discard an app's dictation from the notice | cancelOperation | web | `voiceInputStore.cancelOperationForSource` | Reuse | - |
-| Shown and running | shownApplicationId, isShown | web | `applicationLinksStore.ts:65` | Move | - |
-| User action | userActivation | web | `applicationLinksStore.ts:86` | Move to `web/utils/userActivation.ts` | - |
+| Shown and running | shownApplicationId, isShown | web | `applicationLinksStore.ts:60` | Move | - |
+| Something open over the page | controlsMenuOpen, sidePanel, isSomethingOpen | web | `applicationLinksStore.ts:67` | Move to `applicationHostStore.isPageCovered`; it already holds three of the four facts | - |
+| User action | userActivation | web | `applicationLinksStore.ts:81` | Move to `web/utils/userActivation.ts` | - |
 | Page message checks | event.source, launch hints | SDK, web | provider and iframe host | Reuse contract helpers | - |
 | Voice controls for the panel | - | SDK | Vue components in web | Create | The SDK has no Vue and cannot import web |
 
@@ -270,10 +300,13 @@ None added.
 | --- | --- | --- | --- | --- | --- |
 | 1 | Shown and running | links store; planned composable | One owner | Same fact | Moves to `runningApplicationsStore` |
 | 1 | Recent user action | links store; planned composable | One owner | Same fact | Moves to a util |
+| 3 (ARCH-REV-001) | Something open over the page | links store; planned composable | One owner | Same fact | Moves to `applicationHostStore.isPageCovered` |
+| 3 | A pending link question | links store | One owner: the links store | The composable only reads `pending` | - |
+| 3 | Current launch of an app | host store; `ApplicationSurface`'s committed descriptor | Separate owners | One is the wanted page, the other the page in the frame; their difference is the reload | - |
 | 1 | Dictation phase | `voiceInputStore`; composable | One owner: the store | The composable derives it | Composable holds only ID, key, words |
 | 1 | Dictation in the page | host; `AgentChatVoice` | Separate owners | The page needs its own ID to drop late words; a change to what the panel shows touches only the page | - |
-| 1 | Cancel when the page stops being eligible | composable; `isCurrent` in the store | Separate owners | `isCurrent` guards the append; the composable turns the microphone off at once. Both read one computed value | - |
-| 2 | - | - | - | Nothing new | Settled |
+| 1 | Cancel when the page stops being eligible | composable; `isCurrent` in the store | Separate owners | `isCurrent` guards the append; the composable turns the microphone off at once. Both read the one "page is current" value | - |
+| 4 | - | - | - | Nothing new | Settled |
 
 ## Ownership Boundaries
 
@@ -292,13 +325,20 @@ None added.
 
 | From | To | Used By | Allowed / Forbidden |
 | --- | --- | --- | --- |
-| `web/composables/applications/useApplicationDictation.ts` | `voiceInputStore`, `runningApplicationsStore`, `web/utils/userActivation.ts`, contract types | DS-001 to DS-003 | Allowed |
+| `web/composables/applications/useApplicationDictation.ts` | `voiceInputStore`, `runningApplicationsStore`, `applicationHostStore`, `applicationLinksStore` (`pending` only), `web/utils/userActivation.ts`, contract types | DS-001 to DS-003 | Allowed |
+| `web/stores/applicationHostStore.ts` | `web/stores/appLayoutStore.ts` | `isPageCovered` | Allowed (that store imports only Pinia) |
+| `web/components/applications/fullMode/ApplicationFullModeHost.vue`, `web/components/mobile/applications/MobileApplicationHost.vue` | `web/components/applications/ApplicationMicrophoneNotice.vue` | Notice | Allowed |
 | `web/components/applications/ApplicationSurface.vue` | `useApplicationDictation` | DS-002 | Allowed |
 | `web/components/applications/ApplicationMicrophoneNotice.vue` | `voiceInputStore` | Notice | Allowed |
-| `web/stores/applicationLinksStore.ts` | `runningApplicationsStore`, `web/utils/userActivation.ts` | Links | Allowed |
+| `web/stores/applicationLinksStore.ts` | `runningApplicationsStore`, `applicationHostStore`, `web/utils/userActivation.ts` (no longer `appLayoutStore`) | Links | Allowed |
 | `sdk/agent-chat/agent-chat.ts` | `sdk/application-voice-input.ts` | DS-001 | Allowed |
 | `sdk/agent-chat/agent-chat-view.ts` | `sdk/agent-chat/agent-chat-voice.ts` | DS-002, DS-003 | Allowed |
-| `sdk/application-startup/*` | `sdk/application-voice-input.ts` | Startup | Allowed |
+| `sdk/agent-chat/agent-chat-voice.ts`, `sdk/agent-chat/agent-chat-view.ts` | `sdk/application-voice-input.ts` (type `ApplicationVoiceInput`) | DS-001 to DS-003 | Allowed |
+| `sdk/application-startup/application-bootstrap-provider.ts` | `sdk/application-voice-input.ts` (type) | `createVoiceInput` | Allowed |
+| `sdk/application-startup/studio-iframe-bootstrap-provider.ts` | `sdk/application-voice-input.ts` (`createStudioIframeVoiceInput`) | Startup | Allowed |
+| `sdk/application-startup/application-startup-coordinator.ts` | `sdk/application-voice-input.ts` (`offerVoiceInput`, type) | Startup | Allowed |
+| `sdk/application-voice-input.ts` | contracts package only | Messages | Allowed |
+| `sdk/application-voice-input.ts` | `sdk/application-startup/*` (types included) | - | Forbidden (cycle with the provider) |
 | `voiceInputStore` | anything of applications | - | Forbidden (back edge) |
 | `sdk/application-voice-input.ts` | `sdk/agent-chat/*` | - | Forbidden (back edge) |
 | SDK | `autobyteus-web` | - | Forbidden |
@@ -315,9 +355,12 @@ Collaborators are passed as arguments. Process-wide bindings: the client `WeakMa
 | --- | --- | --- | --- | --- |
 | `ApplicationVoiceInput { request(request), subscribe(listener) -> unsubscribe, dispose() }` | The page's line to AutoByteus | Send requests, deliver updates | Dictation ID inside the message | Hides envelope, origin and IDs |
 | `ApplicationBootstrapProvider.createVoiceInput(): ApplicationVoiceInput \| null` | Host kind | Studio: a service; standalone: `null` | - | Beside `createExternalLinks` |
+| `createStudioIframeVoiceInput(voiceWindow: ApplicationVoiceWindow, launchHints: ApplicationIframeLaunchHints): ApplicationVoiceInput` | The page in AutoByteus | Create the service; called only by the studio provider with its startup window | - | `ApplicationVoiceWindow` (`parent`, add/remove a `message` listener) is declared in this same file, as `ApplicationLinksWindow` is in `application-external-links.ts` |
 | `offerVoiceInput(client, voiceInput)`, `voiceInputOf(client): ApplicationVoiceInput \| null` | A client's voice service | Attach, find | client object | Not exported from `index.ts` |
 | `createAgentChatVoice(doc, { voiceInput, addWords })` -> `{ button, status, watch(), cancel(), dispose() }` | Panel voice controls | DS-001 to DS-003 in the page | - | With `voiceInput: null` the button never shows |
-| `useApplicationDictation({ applicationId, iframeLaunchId, bootstrapped, post })` -> `{ handle(request) }` | One page's dictations | DS-001 to DS-003 in the host | launch + dictation ID | Cleans up with its component |
+| `useApplicationDictation({ page, post })` -> `{ handle(request) }`; `page` is a ref: `{ applicationId, iframeLaunchId }` of the page in the frame while it is bootstrapped and still the wanted launch, else `null` | One page's dictations | DS-001 to DS-003 in the host | `iframeLaunchId` is the frame's committed one (`launchDescriptor`) + dictation ID | `ApplicationSurface` computes `page`, comparing the descriptor's launch ID with its `iframeLaunchId` prop. Cleans up with its component |
+| `ApplicationMicrophoneNotice` props `{ applicationName: string, placement: 'over-page' \| 'bar' }` | The notice | Text and Cancel | - | Names come from the hosts: `shownName`, `appName` |
+| `applicationHostStore.isPageCovered`, `runningApplicationsStore.isShownAndRunning(applicationId)` | The shown app | Facts for links and dictation | application ID | - |
 | `ApplicationIframeHost`: emit `voiceInput(request)`, exposed `postVoiceInput(update)` | The frame | Transport | frame | - |
 | `AgentChatView`: `draft()`, `setDraft(text)`, `cancelDictation()` | The box | - | - | - |
 
@@ -381,10 +424,11 @@ Observer (store state -> page updates; page listeners) inside `useApplicationDic
 | `web/components/applications/fullMode/ApplicationFullModeHost.vue` | Modify | Notice over the page; its "nothing over the page" comment | - |
 | `web/components/mobile/applications/MobileApplicationHost.vue` | Modify | Notice in the bar | - |
 | `web/stores/runningApplicationsStore.ts` | Modify | `isShownAndRunning` | - |
-| `web/stores/applicationLinksStore.ts` | Modify | Use the two shared checks | Its own copies |
+| `web/stores/applicationHostStore.ts` | Modify | `isPageCovered` | Voice or link rules |
+| `web/stores/applicationLinksStore.ts` | Modify | Use the three shared checks | Its own copies |
 | `web/utils/userActivation.ts` | Add | `hasRecentUserAction()` | - |
 | `web/types/voiceInput.ts` | Modify | Source `'application-chat'` | - |
-| `web/stores/voiceInputStore.ts`, `web/stores/applicationHostStore.ts`, `web/stores/voiceInput/*` | Keep | - | - |
+| `web/stores/voiceInputStore.ts`, `web/stores/appLayoutStore.ts`, `web/stores/voiceInput/*` | Keep | - | - |
 | `web/localization/messages/{en,zh-CN}/applications.ts` | Modify | Notice text | - |
 | web tests beside each file; a browser probe in `web/tests/e2e/app-pages/`; a phone case beside MSP-781/848 | Add / Modify | See Guidance | - |
 | Docs: `web/docs/application-bundle-iframe-contract.md`, `web/docs/applications.md`, `web/docs/remote_access.md`, `web/docs/electron_packaging.md` (source list), `docs/custom-application-development.md` (chat panel, isolation, adoption), SDK `README.md`, `GLOSSARY.md`, test catalog | Modify | REQ-012 | Invented version numbers |
@@ -399,7 +443,7 @@ Page controls -> page service -> window messages -> host page -> voice store. No
 
 ## Legacy Removal Policy (Mandatory)
 
-- Obsolete paths: the links store's own `isShownAndRunning` and inline user-action check.
+- Obsolete paths: the links store's own `isShownAndRunning`, `isSomethingOpen` and inline user-action check.
 - Compatibility wrappers kept: `None`
 
 ## Removal / Decommission Plan (Mandatory)
@@ -407,6 +451,7 @@ Page controls -> page service -> window messages -> host page -> voice store. No
 | Item | Why | Replaced By |
 | --- | --- | --- |
 | `applicationLinksStore` local `isShownAndRunning` | Second reader | `runningApplicationsStore.isShownAndRunning` |
+| Its local `isSomethingOpen` | Second reader | `applicationHostStore.isPageCovered` |
 | Inline `navigator.userActivation` cast there | Second reader | `web/utils/userActivation.ts` |
 
 No dead code was noticed while reading the touched files; no systematic search was made.
@@ -434,13 +479,13 @@ same address as now            -> box and dictation stay
 from a conversation            -> cancel dictation; keep the box's text under its address (forget if empty)
 from none, box has text, and
   next has no kept text        -> the text stays for next
-otherwise                      -> box = kept text of next, or empty
+otherwise                      -> keep the box's text under "no conversation"; box = kept text of next, or empty
 ```
 
 ## Change / Refactor Sequence
 
 1. Contract events and tests.
-2. Move the two checks; links tests stay green.
+2. Move the three checks; links tests stay green.
 3. Host: composable, frame, surface, notice, strings.
 4. SDK: service, startup, voice controls, drafts, styles.
 5. Browser probe with a real page; then the Lead Radar journey.
@@ -449,6 +494,8 @@ otherwise                      -> box = kept text of next, or empty
 ## Key Tradeoffs
 
 - AutoByteus's notice is a small exception to "nothing over the app's page" (749). Without it only the app would say that the microphone is on.
+- Opening AutoByteus's menu while recording discards the recording, even when only a glance was meant. One rule for all surfaces is simpler and safe (DEC-005).
+- Notices that AutoByteus raises by itself (a toast, the phone's connection sheet after a lost connection) do not end a recording: they do not replace the page, and the notice stays visible beside or behind them.
 - Closing the panel discards a dictation also while transcribing, as leaving a draft does in AutoByteus.
 - A page that reloads itself (`location.reload()`) during a recording is not handled separately: such a page never starts again today, and the notice's Cancel and every leave path still end the recording.
 
@@ -465,10 +512,16 @@ otherwise                      -> box = kept text of next, or empty
 | UC-002 | Pass | - |
 | UC-003 | Pass | The store shows the message, clears the target, the watcher sends `ended` |
 | UC-004: page cancels, then starts again at once | Fixed | The store refuses silently while the old request finishes -> `busy` |
-| UC-004: leave, stop, reload, node change | Pass | Eligibility turns false -> cancel by key |
+| UC-004: leave, stop, node change | Pass | Page not current, or its component goes away -> cancel by key |
+| UC-004: Reload page while the node does not answer (AR-005) | Fixed | The old page stayed eligible -> launch IDs are compared; the prop changes at once |
+| UC-001: availability read fails while recording (AR-003) | Fixed | Stop would have vanished -> button stays while the panel owns a dictation |
 | UC-005: Lead Radar A -> B -> A, and no conversation -> first | Fixed | Text typed before the first conversation would have vanished -> rule above |
 | UC-006, UC-008 | Fixed | A pill over the phone's tall sheet would cover the chat's header -> the bar |
+| UC-006 desktop: controls menu, side panel, Stop question, link question, narrow navigation (AR-001) | Fixed | The notice could be covered -> discard while the microphone is on; words of a running transcription still arrive |
+| UC-006, UC-008 phone: menu, Configure, link question (AR-001) | Fixed | Same rule; the phone host already reports menu and Configure through `setControlsMenuOpen` |
+| UC-010: links while something is open, and Open in the link question | Pass | Same rule from its new place; `pending` is not part of it, so confirming still works |
 | UC-007: timer, hidden page, busy | Pass | - |
+| UC-007: page timer while the user types in Configure (AR-002) | Fixed | Refused: page covered |
 | UC-009: SDK 0.5 page, older host, standalone | Pass | - |
 | UC-010 | Pass | Store flow unchanged |
 | Dependencies, inventory, removals | Pass | - |
@@ -482,6 +535,8 @@ otherwise                      -> box = kept text of next, or empty
 - Send updates only through the frame's own `contentWindow`. Log kinds and IDs at most, never `text`.
 - `watch` calls `initialize()` or `refreshAvailability()` as `VoiceInputButton.vue` does.
 - Voice button: keep the element across states. Use `aria-disabled` and ignore clicks in its own starting/transcribing states, so keyboard focus is not lost.
+- Developer docs: `mountAgentChat` needs the very client object from startup; a copied or wrapped client gets no microphone.
+- Notice in the phone bar: the app's name truncates, Cancel never does.
 - `addWords` must also grow the box and redraw Send, as typing does.
 - The panel's `submit` does not touch the dictation: words that arrive after a send go to the now empty box, as in AutoByteus.
 - Tests: use raw mouse or keyboard events for the "no click" browser case; Playwright `evaluate` and locator calls count as a user action.

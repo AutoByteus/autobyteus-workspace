@@ -9,7 +9,7 @@
 - Finalization target: `origin/personal`, **on hold** (see the handoff)
 - Bootstrap result: worktree and `pnpm install --frozen-lockfile` done; no package built
 - Bootstrap blocker: none
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002
 - Authorities read (2026-12-22): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, `design-principles.md`; repo `AGENTS.md`, `DESIGN.md`, `autobyteus-web/AGENTS.md`; `TESTING.md` and `RELEASE.md` (relevant parts)
 - Investigation status: complete for design
 
@@ -98,6 +98,8 @@ None affected.
 
 ## Notes For Architecture Design
 
-- `isShownAndRunning` and the user-action check now serve links only; dictation is a second reader.
+- `isShownAndRunning`, `isSomethingOpen` and the user-action check now serve links only; dictation is a second reader (the second one was missed in SR-001, found by ARCH-REV-001).
+- Typing in a field of AutoByteus's page counts as user action for a page's request (Measured by the reviewer, `evidence/architecture-review/host-panel-activation-result.txt`).
+- `readVoiceInputAvailable` answers `false` for any failed read, also during a recording (`extensionActionClient.ts:51-58`).
 - `voiceInputStore.cancelOperationForSource(source)` already exists for a source-wide cancel.
 - While a cancelled transcription is still running, the store stays busy and refuses a start silently, so the page must be told "busy".

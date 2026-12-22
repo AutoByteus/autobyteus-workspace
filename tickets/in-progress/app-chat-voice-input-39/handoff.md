@@ -1,4 +1,4 @@
-# Handoff — Architecture Design Complete (Solution Designer, SR-001)
+# Handoff — Architecture Design Complete, revised (Solution Designer, SR-002)
 
 - Task: autobyteus-39 "Enable platform Voice Input in shared app agent chats, including Lead Radar", Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for Ryan
@@ -15,10 +15,15 @@
 
 ## The Solution In Short
 
-The app page keeps its isolation. Its chat panel asks AutoByteus to dictate. AutoByteus records with its existing Voice Input and returns only the state and the words. The words go into the box of the conversation that asked, and are never sent by themselves. AutoByteus shows its own "Microphone on for <app>" notice with Cancel. Unsent text is now kept per conversation. Lead Radar needs no source change, but needs a rebuild with the new SDK, and AutoByteus with this change.
+The app page keeps its isolation. Its chat panel asks AutoByteus to dictate. AutoByteus records with its existing Voice Input and returns only the state and the words. The words go into the box of the conversation that asked, and are never sent by themselves. AutoByteus shows its own "Microphone on for <app>" notice with Cancel, and discards the recording if one of its own menus, panels or questions opens over the app while the microphone is on. Unsent text is now kept per conversation. Lead Radar needs no source change, but needs a rebuild with the new SDK, and AutoByteus with this change.
+
+## Changed Since ARCH-REV-001
+
+All five findings and both Lows are accepted; `solution-revision-record.md` SR-002 lists the answer to each. The main additions are the Eligibility block in `design-spec.md` and DEC-005 in `requirements-doc.md`. The two messages, owners and deviations are unchanged.
 
 ## Please Look Hardest At
 
+0. In this round: Eligibility (two conditions), DEC-005, and the move of `isSomethingOpen` to `applicationHostStore.isPageCovered`.
 1. The two messages and their lifecycle (Data Contract; exactly one `ended` per dictation).
 2. Who may start a recording, and DEC-001 (a notice instead of a consent question).
 3. Late words after a change of conversation, app or page; the `busy` case.
