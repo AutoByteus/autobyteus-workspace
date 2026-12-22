@@ -84,7 +84,7 @@ As the template: findings cite an approved REQ, AC or UC; new behavior is a Requ
 | REQ-006 | A named computer's `sharedFolders` are whole entries of the Shared folders list, by name. A path, a subfolder, a waiting or a missing folder is refused with what to do. | UC-005 | Must | A computer that stays keeps list entries, not paths | N/A | DEC-007 |
 | REQ-007 | At most 8 computers can stay, the user's and agent-created together (4 today). At most 4 run at once, unchanged. | UC-005, UC-011 | Must | Agents now also fill the places | Disk facts in the notes | DEC-008 |
 | REQ-008 | The tool texts let an agent choose correctly: name for something to come back to, no name for a quick task, stop when done. The app's texts no longer say that only the user makes computers that stay. | UC-002, UC-005, UC-007 | Must | Agents act on tool texts | N/A | DEC-009 |
-| REQ-009 | Through GraphQL, only the owner saves, changes or removes a stored secret of the node (Key Vault, Memory Sync), changes the server settings, or has a saved secret sent to an address the request itself names. A phone still does what uses a saved secret only with the service it is saved for, such as starting an agent or loading models. | UC-012 | Must | The access table already promises it (DEC-014) |
+| REQ-009 | Through GraphQL, only the owner saves, changes or removes a stored secret of the node (Key Vault, Memory Sync), changes the server settings, or decides where a saved secret is sent. A phone still does what uses a saved secret only with the service it is saved for, such as starting an agent or loading models. | UC-012 | Must | The access table already promises it (DEC-014) |
 
 ## Acceptance Criteria
 

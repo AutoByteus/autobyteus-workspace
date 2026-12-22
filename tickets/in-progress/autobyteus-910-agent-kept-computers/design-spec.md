@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Current solution revision ID: SR-010
-- Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
+- Approved requirements baseline: SR-010, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
 - Design status: `Ready`
@@ -118,7 +118,7 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 | DS-002 | Primary | UC-002, 003, 004, 010 | - | `stop_computer` | Stopped, or refused | `KeptComputers.stop`; admission by `ComputerManager` | The new tool |
 | DS-003 | Primary | UC-001, 009 | - | `run_in_computer` | The command's result | `ComputerManager` | Registers the command |
 | DS-004 | Bounded local | UC-003 | DS-002 and DS-003 at `ComputerManager` | A command arrives | It ended | `ComputerManager` | Orders commands against an agent's stop |
-| DS-005 | Primary | UC-012 | - | A GraphQL request that changes or uses a secret | Refused for a phone, done for the owner | The resolver, with `requireOwner` | The access gap |
+| DS-005 | Primary | UC-012 | - | A GraphQL request that changes a stored secret or decides where one is sent | Refused for a phone, done for the owner | The resolver, with `requireOwner` | The access gap |
 
 **Area:** the files in the mapping below.
 
@@ -169,7 +169,7 @@ Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it en
 | `mcp-server.ts` | `configureMcpServer`, `deleteMcpServer`, `importMcpServerConfigs`, `moveMcpSecretsToVault` | Save or remove MCP secrets |
 | `mcp-server.ts` | `previewMcpServerTools` (a query) | Connects a draft with the saved server's kept secret, so a draft with another URL would send that secret there |
 
-| `server-settings.ts` | `updateServerSetting`, `deleteServerSetting`, `useSearchProvider` | A setting such as `ANTHROPIC_BASE_URL` decides where a saved key is sent (probed). All three, one rule: NA-7 names settings as owner actions. The reads stay open |
+| `server-settings.ts` | `updateServerSetting`, `deleteServerSetting`, `useSearchProvider` | A setting such as `ANTHROPIC_BASE_URL` decides where a saved key is sent (probed). The whole operation, never a list of names: `AppConfig.set` puts almost any name into the node's environment. NA-7 names settings as owner actions. The reads stay open |
 | `llm-provider.ts` | `saveGeminiVertexProject`, `useGeminiMode` | Settings too: the location becomes part of the host that gets the Google credential |
 | `memory-sync.ts` | `updateMemoryHubConfig`, `updateMemorySyncSourceConfig`, `createMemoryHubSourceCredential`, `regenerateMemoryHubSourceCredential`, `revokeMemoryHubSourceCredential` | Give out or change a hub credential; a new hub URL keeps the saved token, so the next sync sends it, and the memory, there |
 
@@ -399,4 +399,4 @@ Dead code in the touched files: none found.
 - The stream check (AC-012): the two account-switch suites do wait. They open streams with `node.open` of `tests/e2e/helpers/runtime-accounts-e2e-node.ts`, which awaits `waitConnected`; the check reads only the suite's own text. Teach the check that a suite using `startRuntimeAccountsNode(` waits, and assert in the same file that this helper's source still calls `waitConnected(`. No exemption: they do not send early.
 - The access scenarios (AC-011): for each row, find the existing Key Vault sharing test whose assertions prove it and put the ID in its name. Write the missing ones at the API. Never name an ID in a test that does not prove it.
 - AC-014, server settings: besides the refusal of each operation, one case repeats the probe: the phone's `updateServerSetting("ANTHROPIC_BASE_URL", <listener>)` is refused, a run then starts from the phone, and the listener gets nothing.
-- DS-005 limits what the phone's credential does directly. It does not limit an agent the phone starts, and `/rest/node-files` is autobyteus-782. Do not claim more in the docs.
+- Known limits of DS-005, stated in `node_access_model.md`: it does not limit an agent the phone starts; a phone still reads any file (`/rest/node-files`, autobyteus-782) and writes files in any existing folder it opens as a workspace, the node's own data folder included (`createWorkspace`, `writeFileContent`; FU-910-05).
