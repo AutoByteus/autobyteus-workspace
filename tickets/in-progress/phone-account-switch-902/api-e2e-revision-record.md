@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | `/code_reviewer`, `code-review-report.md`, round 1 | SR-011, IR-001, CRR-001 | N/A | **Fail** / 79% |
 | API-REV-002 | The user's question about the failing sequence | CRR-001 | Fail / 79% | **Pass** / 92% |
+| API-REV-003 | `/delivery_engineer`, secret gate (`Local Fix`), round 2 | DR-001, CRR-003 | Pass / 92% | **Pass** / 92% |
 
 ## Revision Entries
 
@@ -48,3 +49,21 @@ None.
 - Current result and confidence: **Pass**, 92%
 - Recommended owner: —
 - Remaining risks: no physical phone; real accounts not switched (`K-5`); `FU-902-09`
+
+### API-REV-003 — The relay fixture wrote a test phone's access token into the evidence
+
+- Triggering role: `/delivery_engineer`, `DR-001`: the secret gate blocked the first push (11 findings in five relay logs, one throwaway token). Delivery redacted the unpushed commits.
+- Cause: `network-loss-relay.mjs` recorded each request line with its query. I handed the evidence on without running the gate; the probe strips tokens from its own report, but this log bypassed that.
+- Coverage decisions or durable test paths changed: the relay records no query (`9d54511d89`); `TESTING.md` asks for the secret gate on committed evidence (`abcd269e88`)
+- Cases added, changed, removed, or rechecked: `API-14` added; MSP-902-11…14 rerun, all `Pass`
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| DR-001 secret gate | Local Fix (delivery) | Fixed | API-14 |
+
+- Prior result and confidence: Pass, 92%
+- Current result and confidence: **Pass**, 92%
+- Recommended owner: —
+- Remaining risks: as `API-REV-002`

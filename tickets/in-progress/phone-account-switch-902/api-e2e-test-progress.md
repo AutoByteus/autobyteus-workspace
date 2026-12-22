@@ -30,3 +30,5 @@
 | 19:35 | API-09 | Completed | Pass | ApplicationsRealNodeUITests on iPhone 17 simulator against a real node: 4 tests, 0 failures |
 | 19:37 | API-11 | Completed | Pass | temporary XCUITest in the iOS app: menu, Accounts, question, switch agree with the node; leaving the app on a simulator does not drop connections, so it says nothing about the re-send on iOS |
 | 20:05 | API-13 | Completed | Out of scope | the failing sequence is not real use (user question); FU-902-09; MSP-902-16 removed |
+| 20:11 | API-14 | Started | — | relay records no credential: MSP-902-11 with the unchanged fixture, then 11–14 with the fix |
+| 20:17 | API-14 | Completed | Pass | unchanged fixture: token in MSP-902-11 relay log, gate blocks; fixed: 11–14 pass, no query in any relay log, gate clean |

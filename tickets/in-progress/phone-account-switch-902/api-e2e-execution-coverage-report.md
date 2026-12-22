@@ -3,12 +3,12 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-003`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 1; code review pass (CRR-001, IR-001) handed over by `/code_reviewer`; result revised after the user questioned the failing sequence
-- Prior round reviewed: none
-- Base merged since the prior round: `No`
-- Deviations from the investigation's plan, and why: `API-13` added when the Android run showed two switch requests for one tap; `TESTING.md` got two general rules (`ee67fc98ae`, one shortened in this revision); `MSP-902-16` was added and then removed
+- Round and trigger: 2; delivery's `Local Fix` (DR-001): the relay fixture wrote a test phone's access token into the evidence, and the secret gate blocked the first push. Round 1: code review pass (CRR-001, IR-001); its result was revised after the user questioned the failing sequence
+- Prior round reviewed: round 1 (`API-REV-002`), `code-review-report.md` (CRR-003), `api-e2e-test-review-report.md`, `delivery-revision-record.md` (DR-001)
+- Base merged since the prior round: `Yes`, by delivery (`47e03d9139` in `5b4a252a8f`), whose reruns passed (`evidence/delivery/DR-001-rerun.txt`). Round 2 runs only what the fixture reaches: MSP-902-11…14
+- Deviations from the investigation's plan, and why: `API-13` added when the Android run showed two switch requests for one tap; `TESTING.md` got two general rules (`ee67fc98ae`, one shortened in this revision); `MSP-902-16` was added and then removed. Round 2 added `API-14` and a `TESTING.md` rule
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-account-switch-902/tickets/in-progress/phone-account-switch-902/evidence/api-e2e/`
 
 ## The Double Send That Does Not Block (`FU-902-09`, case `API-13`)
@@ -22,6 +22,18 @@ Why it does not block: the sequence is not real use. I held the node's stop for 
 real switch was never timed), and it needs a second switch on the computer within about a minute. The user questioned it
 on 2026-12-22 ("Why would I even do that? Am I fast enough to do that?"). `API-REV-001` failed the round on it; that
 was wrong and is withdrawn.
+
+## The Token In The Relay Log (`DR-001`, case `API-14`)
+
+The relay fixture recorded each request line with its query, so the throwaway node's phone access token
+(`?access_token=`) went into five relay logs of round 1. Delivery replaced the value with `<redacted>` in the unpushed
+commits; commits from `bd20f35053` on have new numbers (`release-deployment-report.md`). Nothing was pushed.
+
+- Fix: the relay records the method and path, never the query (`9d54511d89`).
+- Proof: the unchanged fixture leaves the token in MSP-902-11's log and gitleaks blocks it; with the fix MSP-902-11…14
+  pass, their logs hold no query and gitleaks finds nothing (`API-14-relay-no-credential.log`).
+- Check for next time (`TESTING.md`, `abcd269e88`): run `scripts/check_secrets.sh` on committed evidence before handing
+  it on. It was missing here: I handed round 1 on without it.
 
 ## Routing Classification
 
@@ -40,6 +52,7 @@ was wrong and is withdrawn.
 | ENV-3 | `602a31858a` | own AVD, Android 15, WebView 124 | app debug APK built from the worktree; phone page from ENV-1 | node on the host behind the relay |
 | ENV-4 | `ca3b71cf80` | own iPhone 17 simulator, iOS 26.1, Xcode 26.1.1 | app built by `xcodebuild` | node at the computer's LAN address |
 | ENV-5 | `ca3b71cf80` | macOS | demo build (`build:mobile-web --demo`) | phone, iPad portrait and landscape |
+| ENV-6 | `beabcfc632`, then with the fix (`9d54511d89`) | macOS 26.5.2 arm64 | server and phone builds of merge `5b4a252a8f`; `chrome-headless-shell` 1208 | clean environment with a temp HOME |
 
 Machine load was high throughout (1-minute 13 to 335, mostly other virtual machines and the Xcode builds).
 
@@ -49,7 +62,7 @@ Machine load was high throughout (1-minute 13 to 335, mostly other virtual machi
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | API-01 | UC-001…008 | unit, server e2e, specs, typechecks, guards, demo, fresh-start build; phone probe groups other than 902 | Reused `IMP-01`…`IMP-08` | — | `Pass` | implementation handoff | — | Product sources unchanged since those runs; only the 902 case file changed after `IMP-08`. Red checks outside this change: `FU-902-04`, `FU-902-05` and the two that pass on `08e2a74b86` |
 | API-02 | AC-001…010 | built phone page, real node | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-902-1…16 --output-dir=<fresh>` | ENV-1 | `Pass` (MSP-902-1…10) | `API-02-phone-probe-run.log`, `-results.json`, `-MSP-902-10-wire.json`, `API-02-MSP-902-*.png` | `MSP-902-10 Pass`; `unknownBrowserErrors: 0`; cleanup `serversLeft: 0` | The run's overall line is `Fail` only because of `MSP-902-16`, removed since (`FU-902-09`) |
-| API-03 | AC-004, RS-1 | real TCP connections, cut by a relay | cases MSP-902-11…14 of the same run | ENV-1 | `Pass` | `API-03-MSP-902-*.png`, `-relay.json` | 11: unanswered readings given up after 5001, 5003, 5001 ms; `saidAfterMs 16448`; 14: the note goes when the late switch lands | 11: the browser sent the never-delivered switch once more when the dead connection closed (`sentAgainByBrowser: 1`) |
+| API-03 | AC-004, RS-1 | real TCP connections, cut by a relay | cases MSP-902-11…14 of the same run | ENV-1 | `Pass` | `API-03-MSP-902-*.png`, `-relay.json` | 11: unanswered readings given up after 5001, 5003, 5001 ms; `saidAfterMs 16448`; 14: the note goes when the late switch lands | 11: the browser sent the never-delivered switch once more when the dead connection closed (`sentAgainByBrowser: 1`). Delivery replaced the token values in these relay logs (`DR-001`) |
 | API-04 | AC-001, AC-006, RS-5 | relayed node to built page | case MSP-902-15 | ENV-1 | `Pass` | `API-04-MSP-902-15-relayed.png` | sign-in lines only, no email, no Switch | |
 | API-05 | AC-005 | failed-turn card, desktop and demo | `turn-failure-desktop-probe.mjs`; `turn-failure-demo-probe.mjs` | ENV-2, ENV-5 | `Pass` | `API-05-*.log` | 6 of 7 unchanged; TF-D-01 passes once the probe waits for the reset line; demo `0 findings, 0 errors` | Probe timing: `FU-902-06`. The temporary wait was removed |
 | API-06 | AC-005, REQ-006 | desktop Agent Runtimes page | `agent-runtimes-settings-probe.mjs --skip-server-build` | ENV-2 | `Pass` | `API-06-*.log`, `.json`, `.png` | `Result: Pass`; ARP-08 not applicable on macOS | |
@@ -60,6 +73,7 @@ Machine load was high throughout (1-minute 13 to 335, mostly other virtual machi
 | API-11 | AC-001, AC-002, AC-010 | Accounts in the iOS app | temporary XCUITest, removed afterwards | ENV-4 | `Pass` | `API-11-ios-accounts.log`, `API-11-*.png`, `.swift.txt` | `test0SwitchesFromTheMenu` passed | Its leave-the-app step says nothing about the re-send (see above) |
 | API-12 | AC-010 | demo menu | temporary demo probe | ENV-5 | `Pass` | `API-12-*.json`, `.png`, `.mjs.txt` | menu text `Text size A A A`; 15px to 18.5px | |
 | API-13 | REQ-002, AC-007, RS-6 | Android app; built page over the relay | device step `away-computer-switches`; `MSP-902-16` | ENV-3, ENV-1 | **`Fail`** | `API-13-android-*.json`, `.png`, `API-13-MSP-902-16-*` | `sentByPhoneForOneTap: 2`, `afterReopening` is the phone's account, `running: 0`; `MSP-902-16 Fail: the computer's later choice stands` | **Out of scope**: not a supported scenario, `FU-902-09`; `MSP-902-16` removed |
+| API-14 | DR-001; `TESTING.md` evidence rule | the relay fixture's log, real node and built page | `test:e2e:mobile-shell --cases=MSP-902-11` with the unchanged fixture, then `--cases=MSP-902-11,12,13,14` with the fix; `gitleaks dir` on each log | ENV-6 | `Pass` | `API-14-relay-no-credential.log`, `API-14-MSP-902-1[1-4]-relay.json` | before: `gitleaks exit: 1`, `Line: 456`; after: four `Pass`, `lines with access_token or '?': 0`, four `exit 0` | |
 
 ## Acceptance-Criteria Proof
 
@@ -126,11 +140,11 @@ Machine load was high throughout (1-minute 13 to 335, mostly other virtual machi
 
 | Path / Test | Change | Case IDs | Note |
 | --- | --- | --- | --- |
-| `autobyteus-web/tests/e2e/fixtures/network-loss-relay.mjs` | `Added` | API-03 | takes the network away under real connections |
+| `autobyteus-web/tests/e2e/fixtures/network-loss-relay.mjs` | `Added`; `Updated` in round 2 | API-03, API-14 | takes the network away under real connections; records no query |
 | `autobyteus-web/tests/e2e/phone/mobile-accounts-902-cases.mjs` | `Updated` | MSP-902-11…15 | |
 | `autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs` | `Updated` | — | comments only |
 
-Commits: `a25fcacdf6` (`ca3b71cf80` added `MSP-902-16` and is reverted). `TESTING.md`: `ee67fc98ae` and this revision.
+Commits: `a25fcacdf6` (`ca3b71cf80` added `MSP-902-16` and is reverted), `9d54511d89`. `TESTING.md`: `ee67fc98ae`, `API-REV-002`, `abcd269e88`.
 
 - Added or updated paths attached for proportional test-code review: `Yes`
 
@@ -158,8 +172,8 @@ Commits: `a25fcacdf6` (`ca3b71cf80` added `MSP-902-16` and is reverted). `TESTIN
 
 ## Latest Authoritative Result
 
-- Result: **`Pass`** (`API-REV-002`)
+- Result: **`Pass`** (`API-REV-003`)
 - Criteria not proven: `None`. For delivery, only the user can check: a switch between two real accounts, then a message to a stopped agent (`K-5`)
 - Evidence decisions requested: `None`
 - Next recipient from `get_handoff_rules`: `/code_reviewer` (proportional test-code review)
-- Notes: `FU-902-09` records the double send. No release or push was made. `CRR-002` and `SR-012` were written from `API-REV-001`; this revision replaces its failure.
+- Notes: `FU-902-09` records the double send. No release or push was made. `CRR-002` and `SR-012` were written from `API-REV-001`; `API-REV-002` replaced its failure. `API-REV-003` changes no product code and no score.

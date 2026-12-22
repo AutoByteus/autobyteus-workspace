@@ -176,6 +176,7 @@ Union, after reading the Test Impact Plan:
 | API-11 | AC-002, AC-010 | Accounts in the iOS app (WKWebView) | Temporary Probe | a temporary XCUITest: menu, Accounts, switch | a line of proof for iOS |
 | API-13 | AC-007, REQ-002, RS-6 | real Android app, own emulator; built phone page over real connections | Temporary Probe (device) + Durable (MSP-902-16) | switch on the phone, leave the app, switch on the computer, start an agent, reopen; the same with the relay closing the phone's dead connection | a switch the user did not ask for would override his later choice and stop an agent |
 | API-12 | AC-010 | demo menu in the demo build | Temporary Probe | open the built demo, open the menu | only Text size; specs cover it with mocks only |
+| API-14 | DR-001; `TESTING.md` evidence rule | the relay fixture's log | Durable fixture fix + temporary scan | round 2: MSP-902-11 with the unchanged fixture, then 11…14 with the fix; `gitleaks dir` on the logs | the secret gate blocked delivery: the log held a test phone's access token |
 
 - Test progress log needed: `Yes`
 
@@ -189,7 +190,9 @@ Union, after reading the Test Impact Plan:
 
 ## Durable Coverage To Update
 
-None.
+| Case ID | Test Path | Change |
+| --- | --- | --- |
+| API-14 | `autobyteus-web/tests/e2e/fixtures/network-loss-relay.mjs` | round 2 (`DR-001`): record the method and path, never the query |
 
 ## Durable Coverage To Remove
 
