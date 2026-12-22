@@ -1,0 +1,85 @@
+DLV-01 rerun plan on the merged state (DR-001)
+Merge: 7367f6469e = ticket 7ac93b8db1 + origin/personal 2adb47d78c (merge-base 4f85e08da4). Date: 2026-12-22. macOS arm64, Node v22.23.1.
+Sets: own 174 files, incoming 579, both 2 (GLOSSARY.md, application-framework-boundaries.test.ts; no conflict).
+
+=== 1a. server typecheck (after prepare:source)
+11:35  up  5:33, 7 users, load averages: 18.57 22.54 20.91
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.7s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 33.4s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+=== 1b. web typecheck
+11:36  up  5:34, 7 users, load averages: 25.64 23.85 21.50
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 48.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+=== 1c. other cheap gates
+=== pnpm -C autobyteus-web codegen:check
+exit 0
+=== pnpm check:contract-dist
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+=== python3 scripts/check_licensing.py
+exit 0
+=== python3 scripts/check_repository_artifact_hygiene.py
+exit 0
+=== pnpm check:test-catalog
+check:test-catalog: 3692 test files in 65 groups, 717 folder lines; OK
+exit 0
+=== pnpm check:module-cycles
+scope:     integrated (strict)
+target:    origin/personal = 2adb47d78c48b6d2d7f455e21f743a29fb9a60c3
+candidate: 7367f6469eb3378dbc86c2073e1954b0bedd6da9 (HEAD)
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+
+=== 2-5. server unit, architecture and incoming tool-list tests (env -i, --maxWorkers=2)
+vitest run tests/unit/memory-search tests/unit/agent-memory tests/unit/agent-tools/memory tests/architecture + 7 incoming test files that name search_memory or semantic memory
+11:38  up  5:36, 7 users, load averages: 28.88 25.03 22.28
+ FAIL  tests/architecture/build-release/server-package-contents.test.ts > the server package
+AssertionError: expected null to be +0 // Object.is equality
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
+ Test Files  2 failed | 55 passed (57)
+      Tests  1 failed | 485 passed | 5 skipped (491)
+=== prompt heading helpers
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+=== memory E2E, tests/e2e/runtime/memory (env -i, scripted AGY, SEARCH_MEMORY_LIVE_E2E=agy)
+ ↓ tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts (0 test)
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests) 54077ms
+     ✓ SM-agy: a run of a definition without search_memory finds an earlier run and leaves itself out  29248ms
+     ✓ SM-agy-list: the run's Agent Tools MCP tools/list has search_memory once, listed or not  4385ms
+     ✓ SM-agy-groups: refusals, a meaning match with its coverage, and a document written between two searches  10788ms
+     ✓ SM-agy-upgrade: a run from before this build, restored, hears the notice once and has the tool  8511ms
+ ✓ tests/e2e/runtime/memory/search-memory-member-runs.e2e.test.ts (4 tests) 19915ms
+     ✓ MR-01: a standalone run, both Team members, the Org's direct agent and its Team member can each search  4550ms
+     ✓ MR-02: a delegated agent and a delegated team's coordinator can each search  2522ms
+     ✓ MR-03: with past work indexed, each run gets every agent's documents with their owners, and other runs' past work  7412ms
+     ✓ MR-04: a standalone run and a Team member restored after Stop search as before  4070ms
+ ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 2523ms
+     ✓ OW-01: an Org's own agents and an application's agents are named with their team or org  363ms
+     ✓ OW-02: a rename shows at once, and a definition that cannot be read never fails the search  402ms
+     ✓ OW-03: a definition that is gone leaves its ID, or its folder name when the folder says none  368ms
+ Test Files  3 passed | 1 skipped (4)
+      Tests  11 passed (11)
+=== memory GraphQL and work journal E2E (env -i, scripted AGY)
+ ✓ tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts (5 tests) 719ms
+ ✓ tests/e2e/runtime/work-journal/work-journal-neutral-vocabulary-scripted-agy.e2e.test.ts (1 test) 1026ms
+     ✓ the platform and server-qualified tools of AGY call steps are journalled in neutral words  543ms
+ ✓ tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts (2 tests) 96ms
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
