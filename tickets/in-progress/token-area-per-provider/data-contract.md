@@ -1,7 +1,7 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-005 (replaces SR-003)
-- Checked against `origin/personal` 37759a4616 (2026-12-21), after the Key Vault rework (autobyteus-779)
+- Package `token-area-per-provider`, solution revision SR-006
+- Checked against `origin/personal` 4f85e08da4 (2026-12-22), after the Key Vault rework (autobyteus-779) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
 
@@ -20,7 +20,7 @@
 | A limit belongs to a provider's single key | To one labelled key | Since autobyteus-779 a provider can hold several keys, for example "Company" and "Private" |
 | Rows know that a key paid, not which | Rows name the key | "How much for this key" is what a limit needs and what the founder asked for |
 | The page adds up live events per row (CR-8) | The page adds nothing; it shows the server's sums | One owner for every total. Removes the cause of F-004 (a call dropped or counted twice) |
-| Whether a runtime's own next call can be stopped was unproven | Proven | All calls paid by a key ask `RunKeys` first, in every runtime |
+| Whether a runtime's own next call can be stopped was unproven | Proven | All calls paid by a key ask `RunKeys` first |
 | Grok's price step comes from a whole turn | From the average call | autobyteus-882 FU-004; Grok 2.x reports `modelCalls` with the turn |
 
 ## 1. Stored Records
@@ -78,7 +78,7 @@ Created, changed and removed by the owner; removed together with its key. The ke
 
 | Runtime | `billing` | `key_id` |
 | --- | --- | --- |
-| Any runtime set to "API key", DeepSeek Harness | `per_token` | The run's key (`RunKeys`) |
+| DeepSeek Harness | `per_token` | The run's key (`RunKeys`) |
 | AutoByteus's own runtime | `per_token`; `local` for Ollama and LM Studio | The run's key; empty for a custom provider and for Gemini through a Google Cloud project (no key exists) |
 | Claude on its sign-in | `subscription` when its start message says `apiKeySource: none`, else `per_token` | Empty |
 | Codex on its sign-in | `subscription` for account type `chatgpt`, `per_token` for `apiKey` | Empty |
@@ -127,7 +127,7 @@ Settings writes: set a limit (`key_id`, `amount_usd`, `period`), remove it (`key
 
 ### C-9 Why a run has no usable key (existing `KeyProblem`, one new reason)
 
-`problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd, resets_at }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, a refused start, and the runtime's row in Settings, Agent Runtimes, which names the key and today says why it can't be used. Applications get the provider's name only, as today.
+`problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd, resets_at }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, a refused start, and the DeepSeek Harness row in Settings, Agent Runtimes, whose `key` names the key or why it can't be used. Applications get the provider's name only, as today.
 
 A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`, reset time when known), so Model Routing offers or makes the switch as for any other limit.
 
@@ -137,8 +137,7 @@ A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`, 
 
 | Added Field | On | Meaning |
 | --- | --- | --- |
-| `paid_by` | External runtime | `sign-in` or `api-key` |
-| `spend` | Runtime on a key, AutoByteus provider | `KeySpend` without the key's ID. The page also shows the label; the tool does not, because an agent cannot choose a key |
+| `spend` | DeepSeek Harness, AutoByteus provider | `KeySpend` without the key's ID. The page also shows the label; the tool does not, because an agent cannot choose a key |
 | `blocked.source` | A block | `your_limit` or `provider` |
 | `blocked.until` | A block (existing) | Also filled from Anthropic's spend limit answer |
 
@@ -164,6 +163,7 @@ The failed turn gets `error_kind: usage_limit` and the reset time when the provi
 
 - A run's usage is the sum of its rows; a key's spend is the sum of its days. Neither total is stored again.
 - Rows, run record and daily rows of one call are written in one transaction.
+- **What can spend on a key of this node:** AutoByteus's own runtime and DeepSeek Harness. The other runtimes use their own sign-in. Usage of a sign-in that bills per token (for example a Claude Console account) is shown as billed per token, but no limit covers it, because its calls do not pass through AutoByteus.
 - **The limit is checked in one place:** where a call gets its key (`RunKeys.keyFor`), before a key the run already holds is given out. Calls outside a run (image, speech, video) and calls a relay node makes for others are checked where they get theirs.
 - At the limit, the call is refused before it leaves the node, the run lets go of the key, and a continued run takes the key then in use. Another key therefore helps at once.
 - Calls already running finish and are counted.
@@ -183,14 +183,14 @@ Copying and dropping are one step, so the copy is always first. A run's totals a
 
 ## 5. Examples
 
-The founder's case: a run on the Anthropic key "Company", then Codex on ChatGPT, then a model without a price.
+A run on AutoByteus's own runtime with the Anthropic key "Company", then Codex on ChatGPT, then a model without a price.
 
 ```json
 { "own_run_count": 1, "delegated_run_count": 0,
   "billed_cost": 4.19, "unbilled_api_price_cost": 1.28, "other_cost": null, "unpriced_tokens": 2309800,
   "latest_runtime_model_key": "…codex…",
   "runtime_models": [
-    { "runtime_kind": "claude_agent_sdk", "model_display_name": "claude-sonnet-5-5", "billing": "per_token",
+    { "runtime_kind": "autobyteus", "model_display_name": "claude-sonnet-5-5", "billing": "per_token",
       "key": { "id": "3f9c0a1b2c4d", "label": "Company" }, "model_call_count": 42, "price_status": "priced", "estimated_api_total_cost": 4.19 },
     { "runtime_kind": "codex_app_server", "model_display_name": "gpt-6.1-terra", "billing": "subscription",
       "key": null, "model_call_count": 37, "price_status": "priced", "estimated_api_total_cost": 1.28 },
@@ -218,10 +218,10 @@ A key near its limit, and the same key after the limit:
 | UC-010, UC-013, UC-014 | W7 spend per key and month | Other keys, subscriptions and last month are left out; unpriced tokens are named; a new month starts at 0 |
 | UC-011 | W8 crossing 80 % | One warning, nothing stored |
 | UC-012 | W9 the limit stops a run that already holds its key; another key lets it go on. W9b shows that today a held key is given out without a question, so the check must come before it | As required |
-| UC-012, Claude | The real Claude Agent SDK 0.3.x against a local fake provider: the first call answered, the second refused | It makes no further call, and shows the refusal's text |
+| UC-012, a relayed node | The real Claude Agent SDK 0.3.x against a local fake provider: the first call answered, the second refused | It makes no further call, and shows the refusal's text |
 | UC-003 | The real Claude and Codex sign-ins | "Claude Max", "chatgpt" / "plus" |
 | UC-014, UC-015 | Anthropic's free check with a key over its limit | Answers with the limit and its end date |
-| UC-012, other runtimes | Read: with an API key, Codex, Grok, Antigravity and DeepSeek Harness send each call through the local relay with the run's pass, which asks `RunKeys` | Same gate. Their behaviour after a refusal is tested in the build |
+| UC-012, DeepSeek Harness | Read: each call goes through the local relay with the run's pass, which asks `RunKeys` (`provider-relay-access.ts` `routeFor`, `provider-relay-proxy-routes.ts`) | Same gate. Its behaviour after a refusal is tested in the build |
 
 Prototype: `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-runtime-model-contract-prototype.test.ts` (10 of 10; real fold, price list and `RunKeys`). Probes: `probes/`.
 
@@ -231,4 +231,4 @@ Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 Corrected on 2026-12-21 after the Product Designer's questions: `api_key` became `per_token`, because Gemini through a Google Cloud project, a Claude Console sign-in and a relay node also cost per token without a key this node knows. Limits exist only for labelled keys of cloud model providers (not LM Studio, custom providers, web search).
 
-Each fact has one store (run total, key spend, key name, limit); each field has a writer and a reader; no field repeats another; nothing is kept for later. Fields considered and left out: a stored spend total, a stored "warned" mark, the key's label or provider in C-1 and C-7, limits per agent, run or employee.
+Each fact has one store (run total, key spend, key name, limit); each field has a writer and a reader; no field repeats another; nothing is kept for later. Fields considered and left out: the account of a subscription (autobyteus-498: an account's email appears only on its page and on the failed-turn card), a stored spend total, a stored "warned" mark, the key's label or provider in C-1 and C-7, limits per agent, run or employee.

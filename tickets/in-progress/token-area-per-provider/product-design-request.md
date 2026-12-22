@@ -60,7 +60,7 @@ Current code: `origin/personal` 37759a4616 of `/Users/normy/autobyteus_org/autob
 
 ### D. Runtimes available now
 
-Per runtime or provider: paid by sign-in or API key, which key, its spend and limit, and blocked by whom and until when. "Not reported" and "unknown, because ..." stay distinct from "0" and from "no limit".
+Per runtime or provider: blocked by whom and until when; for DeepSeek Harness and AutoByteus's providers also the key, its spend and its limit. "Not reported" and "unknown, because ..." stay distinct from "0" and from "no limit".
 
 ### E. Token Statistics
 
@@ -79,7 +79,7 @@ Per runtime or provider: paid by sign-in or API key, which key, its spend and li
 
 1. One runtime on an API key. The most common case.
 2. One runtime on a subscription.
-3. Claude on the key "Company", then Codex on ChatGPT, then a model without a price.
+3. AutoByteus's own runtime on the key "Company", then Codex on ChatGPT, then a model without a price.
 4. One model on "Company", then on "Private".
 5. A Team with members on different runtimes, and an agent with delegated runs.
 6. A run with older usage, and one with a removed key.
@@ -115,3 +115,10 @@ If something here is illogical or cannot be shown well, say so: the requirements
 3. **Where a limit exists:** labelled keys of cloud model providers, Gemini and Qwen included, also from another node's vault. Not custom providers, web search or LM Studio.
 4. **Settings, Agent Runtimes:** include it. When the key's limit is reached, the row shows it the way it shows other key problems, instead of the green "key in use".
 5. **"Billed by API key" becomes "Billed per token".** Some usage costs per token without a key this node knows: Gemini through a Google Cloud project, a custom provider, a relay node. The key's label stands beside it when known.
+
+## Answers Of 2026-12-22
+
+- Source: 4f85e08da4. Only AutoByteus's own runtime and DeepSeek Harness spend on a Key Vault key (autobyteus-888). Your plan for cases 1, 3 and 4 is right.
+- Settings, Agent Runtimes: DeepSeek Harness row only.
+- A row "Billed per token" without a key's label is possible. No limit can cover it, and the row needs no text about that.
+- Subscription rows do not name the account (the founder's decision in autobyteus-498).

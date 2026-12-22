@@ -10,6 +10,7 @@
 | SR-003 | Design (contract) | Founder asked 2026-12-06 whether the contract was validated, consistent and clean; Solution Designer's own review | CR-1–CR-8 | Contract Draft (SR-002) | Contract Draft (SR-003), shown to the founder | REQ-001–005, DEC-006 | Rows become the only usage store with migration M-1; redundant and unsourced fields removed |
 | SR-004 | Requirements | Founder 2026-12-14 (spend limits), 2026-12-17 (autobyteus-873), 2026-12-19 (autobyteus-880 F-004) | P-20 to P-26 | Draft | Ready for Approval | UC-001 to UC-018, REQ-015 to REQ-029, AC-014 to AC-027, DEC-009 to DEC-019 | Waits for the founder's approval with DEC-006 |
 | SR-005 | Design (contract) | Founder 2026-12-21: contract, then the Product Team's UI design; base refreshed to 37759a4616 | autobyteus-779, 882 FU-004 | Ready for Approval | Approved for design and UI design; DEC-006 open | REQ-018 to 023, 030, 031; AC-028, 029; DEC-010, 018, 020 | Contract complete; Product design requested |
+| SR-006 | Design (contract) | Product Designer 2026-12-21 and 22: billing word, languages, autobyteus-888 | - | SR-005 | Corrected; approval unchanged | REQ-003, 007, 018, 019, 024; AC-001, 004, 011 | UI design goes on |
 
 ## Revision Entries
 
@@ -48,3 +49,9 @@
 - Validation: prototype 10 of 10; the real Claude Agent SDK stops after a refused call.
 - The page stops adding up events (F-004 cause); CR-8's event key is withdrawn.
 - Approval: his message orders the contract and the UI work; recorded as approval within the direction. It does not answer DEC-006.
+
+### SR-006 - Corrections from the Product Designer's questions
+
+- `api_key` became `per_token`; two languages, not three; limits only for keys of cloud model providers.
+- autobyteus-888 (`ce4b368274`): only AutoByteus's own runtime and DeepSeek Harness spend on a vault key, so `paid_by` is dropped and the examples changed. Its Codex refusal change concerns reopening saved conversations; UC-015 and C-11 (own runtime) are not affected.
+- autobyteus-498 (in delivery): accounts are not named in usage, by the founder's decision there (D-6, D-7).

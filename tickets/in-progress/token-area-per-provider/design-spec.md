@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005`
-- Approved requirements baseline: `requirements-doc.md` SR-005 (approval reference there).
+- Current solution revision ID: `SR-006`
+- Approved requirements baseline: `requirements-doc.md` SR-006 (approval reference there).
 - Design status: data contract complete; UI design requested from the Product Team (`product-design-request.md`); the remaining sections follow.
 - Canonical investigation notes: `investigation-notes.md` (same folder)
 - Authorities read: `references/design-principles.md` (current version, 2026-12-21; its last tables are read again before the remaining sections), repository `DESIGN.md` (rules 1–13, 2026-12-01; read again with them), `autobyteus-server-ts/docs/design/data_migration_guideline.md` (sections 1–4; 5–10 headings), `GLOSSARY.md` (no token-usage words yet).
