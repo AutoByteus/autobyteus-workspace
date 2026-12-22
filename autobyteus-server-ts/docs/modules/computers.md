@@ -50,6 +50,8 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
     other `DOCKER_*` setting of this process); container environment values go by name, never in a command line;
   - `computer-readiness.ts`: waits until Chromium's debugging port answers inside the container
     (`curl 127.0.0.1:9222/json/version` over `docker exec`, every 500 ms, 60 s deadline);
+  - `computer-browser-close.ts`: closes a kept computer's browser over DevTools before its stop, so that a fresh
+    login is written to disk ([Kept computers](#kept-computers));
   - `computer-pairing.ts`: the node kind's setup code over `docker exec`, its owner credential (memory only), the
     pairing under node keys (a grant made on the computer's node, then `PeerPairing.pair`, saved marked `computer`),
     and the package import;
