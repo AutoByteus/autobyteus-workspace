@@ -123,6 +123,27 @@ Not picked: the other groups. Their code is unchanged, and the change removes no
 
 **Other checks.** AC-001 greps and the flag tool; AC-002 emitted JS; server and web typecheck; unused-name check on the touched files; `check:module-cycles --ticket`; server build before the suites; test catalog, licensing, artifact hygiene, secrets, web guards.
 
+## Test Impact Plan, round 2 (design steps 6–14)
+
+Written at `f73258c208` before changing code. Base `origin/personal` `08e2a74b86`, already merged (fetched 2026-12-22; no newer commit).
+
+**Change.** `evidence/SD-14-increment.diff`: the remaining dead members and exports, 25 source files in all with round 1. No behaviour change. It also changes nine test files and two docs.
+
+**Search.** Every removed or renamed member, searched in tests, specs and `test-support/`: `getDisabledSkills` (`disabled-skills-store.test.ts`), the Team service's `reloadAgentPackageDefinitions` (five files and one stub), the ownership fields (`team-local-agent-discovery.test.ts`). All are among the nine files the diff updates. No test calls `inspectSkillSource`, `buildApplicationOwnedAgentSourcePaths` or `logger.error` of `skill-service.ts`.
+
+**Picked groups** (`TEST-CATALOG.md`): `agent-definitions`, `teams`, `skills`, `agent-packages` (changed code and tests), `collaboration` and `app-runtime` (one changed test each), `others`.
+
+| Decision | Tests | Reason |
+| --- | --- | --- |
+| Update (in the diff) | the nine test files | They name removed members (DEC-007). |
+| Add (in the diff) | `team-local-agent-discovery.test.ts` "does not write a local agent's files when its team.md cannot be read" | REQ-004, AC-004. Check that it fails without the kept read. |
+| Keep, rerun | the 87 suites of `evidence/SD-14-test-files.txt` (22 groups) | All 79 test files that import a changed file directly, and 8 more. |
+| Keep, rerun | 8 suites that reach changed files through `agent-package-definitions-test-support.ts` or `skills/github/fixtures.ts` and are not in that list | The change removes real members on those paths, not only types and `export`. |
+| Keep, rerun | `others`: server files, web `others` specs; `pnpm test:conversation-order`; both typechecks; repository gates | Every ticket; `conversation-order` imports changed modules transitively; my round-1 web specs run was red and the merged base carries the fix. |
+| Still holds | `test:native-input-history` (IMP-10), `scripts/` (IMP-13), `autobyteus-ts` `others` (IMP-14) | Neither the merged base nor this change touches `test-support/`, `scripts/` or `autobyteus-ts`; the harness still cannot load. |
+
+Not picked: the other groups; their code and the names they use are unchanged.
+
 ## Checks Run
 
 All on `61b9af571e`, 2026-12-22, Linux aarch64, Node 22.23.5, pnpm 10.28.2. "iso" = `env -i`, scratch `HOME`/`TMPDIR`, private network namespace (loopback only). S = `autobyteus-server-ts`. Full logs were in scratch; `evidence/` holds them whole or as excerpts.
