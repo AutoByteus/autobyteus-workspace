@@ -164,7 +164,8 @@ export const runMobileApplications39Cases = async (ctx) => {
       const byCancel = await cancels(() => page.locator(sel('application-microphone-notice-cancel')).tap());
       await record();
       const byMenu = await cancels(() => page.locator(sel('mobile-application-menu-button')).tap());
-      await page.locator(sel('mobile-application-menu-button')).tap();
+      // Close the menu as a person does, with a tap outside it (its backdrop lies over the bar).
+      await page.getByRole('button', { name: 'Close menu' }).tap();
       await record();
       const byBack = await cancels(() => page.locator(sel('mobile-application-back')).tap());
       await openApp();
