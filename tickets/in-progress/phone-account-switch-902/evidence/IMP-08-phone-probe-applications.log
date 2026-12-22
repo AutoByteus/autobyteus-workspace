@@ -24,5 +24,5 @@ From mobile-shell-probe.json:
  cleanup: {"frontendExited": true, "serversLeft": 0, "rootRemoved": true}
  browser errors: 29, not marked as known: 0
    4 x MSP-781-5 known=True: the case restarted the node on purpose (the page and the pho
-   4 x MSP-781-5 known=True: the owner stopped the open application on purpose (its page 
+   4 x MSP-781-5 known=True: the owner stopped the open application on purpose (its page
    21 x MSP-781-7 known=True: the owner removed the phone on purpose (its requests and soc
