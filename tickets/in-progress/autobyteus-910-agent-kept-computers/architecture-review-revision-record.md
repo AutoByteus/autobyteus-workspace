@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: Architecture Design Complete (Medium / High) | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.6; categories 1, 11 = 8 | AR-001 to AR-003 |
 | ARCH-REV-002 | Round 2: SR-003, answers ARCH-REV-001 | SR-003 | Fail | Fail (Design Impact) | 9.8; category 11 = 8 | AR-001 to AR-003 resolved; AR-004 new |
+| ARCH-REV-003 | Round 3: SR-004, answers ARCH-REV-002 | SR-004 | Fail | Pass | 9.95; category 7 = 9.5 | AR-004 resolved; AR-005 new (Low) |
 
 ## Revision Entries
 
@@ -51,4 +52,26 @@ None.
 - Material classification changes: none (Medium / High).
 - Score change: 9.6 to 9.8. Category 1: 8 to 10. Category 7: 9.5 to 10. Category 11 stays 8: AR-002 resolved, AR-004 new.
 - Recommended recipient: `/solution_designer`.
+- Remaining risks or uncertainty: nothing was run on a Computer Engine; AC-001 needs its real run.
+
+### ARCH-REV-003 — A computer being deleted counts as gone
+
+- Canonical design review report: `tickets/in-progress/autobyteus-910-agent-kept-computers/design-review-report.md`
+- Review round and trigger: round 3. SR-004 @ `877c1bee45`, `handoff-design.md`.
+- Triggering role, report path, and finding IDs: `/solution_designer`; `design-review-report.md` of ARCH-REV-002; AR-004.
+- Relevant solution revision IDs: SR-004
+- Prior authoritative decision: Fail (ARCH-REV-002)
+- Current authoritative decision: Pass
+- What changed: one read, `KeptComputers.current(id)`, treats `removing` as gone for every answer after a wait.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| AR-004 | Open | Resolved | design spec, DS-001, DS-002, test notes; `computer-kept.ts` `delete` |
+
+- New or remaining finding IDs: AR-005 (Low, category 7), to fix in implementation.
+- Material classification changes: none (Medium / High).
+- Score change: 9.8 to 9.95. Category 11: 8 to 10. Category 7: 10 to 9.5.
+- Recommended recipient: `/implementation_engineer`.
 - Remaining risks or uncertainty: nothing was run on a Computer Engine; AC-001 needs its real run.
