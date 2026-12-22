@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: handoff of 2026-12-22 and the rename in `fa2f5b4ccc` | SR-003 | N/A | Fail (`Design Impact`) | 9.4; 8 (categories 2, 6, 11) | AR-001 to AR-005 |
+| ARCH-REV-002 | Round 2: SR-004 at `c1a0d743b4` | SR-003, SR-004 | Fail | Pass | 10; 10 | None open |
 
 ## Revision Entries
 
@@ -26,4 +27,30 @@ None
 - Material classification changes: none (`Medium` / `High`)
 - Score change and the findings behind it: first score
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: see Residual Risks in the report
+
+### ARCH-REV-002 — The semantic search's rules are stated and hold
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 2, SR-004 (`6db0bd3940`, `c1a0d743b4`)
+- Triggering role, report path, and finding IDs: Solution Designer; `handoff-architecture-review.md` § Round 2; AR-001 to AR-005
+- Relevant solution revision IDs: SR-003, SR-004
+- Prior authoritative decision: Fail (ARCH-REV-001)
+- Current authoritative decision: Pass
+- What changed in the review result: all five findings are resolved. No new finding.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open | Resolved | SR-004 | One text per state from covered and total sections. Checked against `readinessOf`, `progress` and `activeModelOnDisk`: `done` counts the items with a vector for their current text. The walk covers a partly built index and a failed model |
+| AR-002 | Open | Resolved | SR-004 | Item ID is path and hash of the searchable text. Checked against `CollectionIndexingJob.sync`; my round 1 probe measured 1 of 41 for this kind of ID; the walk edits a document and handles equal sections |
+| AR-003 | Open | Resolved | SR-004 | DS-002 states file name, heading-only sections, relevance per folder and the merge by similarity |
+| AR-004 | Open | Resolved | SR-004 | `SemanticMemorySearch` masks headings; the edges are listed; AC-009 plants a key in a heading. The corrected imports add no reciprocal folder pair (exit 0) |
+| AR-005 | Open | Resolved | SR-004 | Listed in the requirements doc and the investigation notes, and named in the design spec |
+
+- New or remaining finding IDs: None
+- Material classification changes: none (`Medium` / `High`)
+- Score change and the findings behind it: categories 1, 2, 6 and 11 raised to 10 by the five resolutions; the others carried
+- Recommended recipient: `/implementation_engineer`; `/solution_designer` for information
 - Remaining risks or uncertainty: see Residual Risks in the report

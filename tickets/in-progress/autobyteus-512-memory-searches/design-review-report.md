@@ -2,18 +2,18 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-003, with `memory_type` from `fa2f5b4ccc`)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-004; approved behavior unchanged since SR-003)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` at `fa2f5b4ccc`
+- Reviewed Design Spec: `design-spec.md` at `c1a0d743b4`
 - Supplemental Task Artifacts Reviewed: `tool-description.txt`, `evidence/contract-walk/`, `evidence/lessons-matching/`, `evidence/EXP-03/new-description.txt`
-- Relevant Solution Revision IDs: SR-003
+- Relevant Solution Revision IDs: SR-003, SR-004
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: handoff from the Solution Designer, 2026-12-22, and its rename message during the review
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-004, the answer to ARCH-REV-001
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail)
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis: source at `4f85e08da4` (no product code changed since); `evidence/architecture-review/`
 
 Code paths below are under `autobyteus-server-ts/src/`.
@@ -35,12 +35,12 @@ Code paths below are under `autobyteus-server-ts/src/`.
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements about existing code opened: A-1 to A-7 and C-9 hold. One claim about the new design does not: "After that only changed parts are done again" (AR-002).
+- Statements about existing code opened: A-1 to A-7, C-9 and the new W-3 hold.
 
 | UC ID | UC Status | Alignment With Approved Intent | Trigger And Current-State Evidence | Spines; Target Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Changed | Pass | Pass | Pass | Confirmed | None |
-| UC-002 | New | Pass | Pass | Pass; rules missing (AR-001 to AR-004) | Confirmed | See findings |
+| UC-002 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-003 | Preserved | Pass | Pass | Pass | Confirmed | None |
 | UC-004 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-005 | Passing through | Pass | Pass | Pass. The page fetches `note` but shows it nowhere, so its new words are not visible | Confirmed | None |
@@ -49,9 +49,9 @@ Code paths below are under `autobyteus-server-ts/src/`.
 
 | Artifact | Purpose And Scope Clear? | Linked? | Complete? | Consistent? | Status And Approval Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `tool-description.txt` | Pass | Fail | Pass | Pass | Fail | AR-005: the text to build from, but in no supplement inventory |
+| `tool-description.txt` | Pass | Pass | Pass | Pass | Pass | None |
 | `evidence/contract-walk/` | Pass | Pass | Pass | Pass | Pass | None |
-| `evidence/lessons-matching/`, `EXP-01` to `EXP-03` | Pass | Pass | Pass | Fail | Pass | AR-003: the measured rule has parts the design does not state |
+| `evidence/lessons-matching/`, `EXP-01` to `EXP-03` | Pass | Pass | Pass | Pass | Pass | None |
 
 ## Task Design Health Assessment Verdict
 
@@ -67,9 +67,9 @@ Code paths below are under `autobyteus-server-ts/src/`.
 | Record / Message | Meaning, Writer, Reader? | Identities And Lifecycle Explicit? | Flows Walked, Examples? | Checked Against Real Dependencies? | Layers Follow It? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | Tool input | Pass | Pass | Pass | Pass | Pass | Pass |
-| `semantic` group | Pass, except `coverage` (AR-001) | Pass | Pass | Pass | Pass | Pass here; AR-001 is scored in category 11 |
+| `semantic` group | Pass; `coverage` has one text per state | Pass | Pass, partly built included | Pass | Pass | Pass |
 | `episodic` group | Pass | Pass | Pass | Pass | Pass | Pass |
-| Vector items of a semantic folder | Pass | Fail: the item's ID is not stated, and the identity given (file and lines) breaks the design's own update claim | Fail: no walk edits a document | Fail | Pass | Fail (AR-002) |
+| Vector items of a semantic folder | Pass | Pass: path and hash of the searchable text; equal sections are one item | Pass, an edited document included | Pass | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
 
@@ -113,9 +113,9 @@ Code paths below are under `autobyteus-server-ts/src/`.
 
 ## Dependency Graph Verdict
 
-Module graph of the current code: `scripts/module-cycles/check.mjs`, type-only imports included, base `fa2f5b4ccc` (source identical to `4f85e08da4`), with the planned imports added in a scratch clone. No new reciprocal folder pair (exit 0) and no new file cycle. `agent-tools/memory` and `agent-execution/services` were already in one cyclic folder group; the new edge lies inside it and follows the spine. `memory-search/semantic` joins the group its parent is in. The checker will list both for a recorded disposition: accepted, for these reasons.
+Module graph of the current code: `scripts/module-cycles/check.mjs`, type-only imports included, base `c1a0d743b4` (source identical to `4f85e08da4`), run again in round 2 with SR-004's planned imports added in a scratch clone. No new reciprocal folder pair (exit 0) and no new file cycle. `agent-tools/memory` and `agent-execution/services` were already in one cyclic folder group; the new edge lies inside it and follows the spine. `memory-search/semantic` joins the group its parent is in. The checker will list both for a recorded disposition: accepted, for these reasons.
 
-The planned graph is explicit: `Fail` (AR-004)
+The planned graph is explicit: `Pass`
 
 | Common Dependency Break | The Change Adds Or Extends It? | Evidence | Ownership Cause And Move | Verdict |
 | --- | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ The planned graph is explicit: `Fail` (AR-004)
 | A lower module depending on a feature | No | `memory-search -> agent-execution`, `agent-tools` forbidden | N/A | Pass |
 | A boundary bypass | No | | N/A | Pass |
 | A hidden dependency | No | `AgentRunManager.getInstance()` is typed, set before any run exists, and throws when absent | N/A | Pass |
-| An unused or a missing edge | Yes: missing edges | `memory-search/semantic` may import only `search/{snippet,alternate}`, but a heading must be masked | AR-004 | Fail |
+| An unused or a missing edge | No | The edges to the masker, the result types and the heading rule are listed | N/A | Pass |
 
 Claims about imports: A-3 (no file cycle through the manager; only the contract file is reachable from it): `Pass`
 
@@ -193,11 +193,11 @@ Derived consumers listed: `Pass`. Vocabulary: `Pass`; `semantic` and `episodic` 
 
 | Topic | Needed? | Present And Clear? | Bad Shape? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Tool results | Yes | Pass | Pass | Pass | No example of a partly built meaning index (AR-001) |
+| Tool results | Yes | Pass | Pass | Pass | |
 
 ## Design Walk Verdict
 
-`Fail`. Walked: both groups found; no index; no model; a new agent; one memory only; every refusal; an agent that has just changed a document. The last one fails: no rule says what `coverage` reports (AR-001), and the vectors of unchanged sections are lost (AR-002). The matching rule that was measured is only partly in the design (AR-003).
+`Pass`. Walked: both groups found; no index; no model; a model that fails to load; a new agent; one folder ready and the other not; a document edited just before; two equal sections; a key in a heading; one memory only; every refusal. Each rule has an owner in `SemanticMemorySearch` or the manifest.
 
 ## Material Premise Validation
 
@@ -209,9 +209,9 @@ Derived consumers listed: `Pass`. Vocabulary: `Pass`; `semantic` and `episodic` 
 - Independent trigger: an agent writes or edits a document in its own or the global semantic folder, as its prompt asks it to
 - Support evidence: agents write these folders during their work; all agents share the global one
 - Forward path: document saved -> nothing indexes it on writing -> the next `search_memory` syncs the collection -> the changed section is pending, the others have vectors -> `EmbeddingIndex.search` answers `preparing/indexing` together with meaning matches (`embeddings/embedding-index.ts`, `query` and `readinessOf`)
-- Lifecycle preconditions and consequence: every first search after an edit. The result's statement about how documents were matched is wrong or missing
+- Lifecycle preconditions and consequence: every first search after an edit. In SR-003 the statement about how documents were matched was wrong or missing; SR-004 states the covered share
 - Reachability: `Reachable`
-- Review consequence: AR-001, AR-002
+- Review consequence: AR-001 and AR-002, both resolved in SR-004
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -219,86 +219,37 @@ None.
 
 ## Review Decision
 
-`Fail`: three categories are below `9.5`. The structure is sound: ownership, boundaries, privacy and placement pass. What is missing are rules of the semantic search that the prototypes contain and the design does not state, or states in a way that does not hold.
+`Pass`: the behavior basis is confirmed, every category is at least `9.5`, and no mechanism rests on an unsupported premise. The design is ready for implementation.
 
 ## Findings
 
-### AR-001 — `semantic.coverage` has no rule for a partly built meaning index or a failed model
-
-- Type: `Design Impact`. Severity: `Medium`, category 11
-- Protects: REQ-007, AC-008, UC-002. Scope: `Within Approved Scope`. Changes approved behavior: No
-- Problem: the contract says `coverage` is present "only when lessons were matched by words only". Three supported states have no rule:
-  1. The own folder is ready and the global one is not, or the reverse.
-  2. One section changed and the others have vectors. Meaning matches are returned.
-  3. The model is on disk but failed to load. `activeModelOnDisk()` answers false for this too (`embedding-index.ts`), so "the embedding model is not downloaded" would be false.
-- Evidence: MP-001. `evidence/contract-walk/walk.mjs` says "matched by words only" whenever either folder is not ready, also when it returns meaning matches. In my probe a search with 40 of 41 sections ready was `preparing` and returned 20 meaning matches. Indexing starts only at a search, so this happens on the first search after every edit to either folder.
-- Required update: write the rule that maps the state of both collections to the text or to nothing: not downloaded, failed (with its reason), loading, nothing built, partly built, ready. Add one example for "partly built". The episodic group already decides the same question: a few pending items after a live update say nothing (`memory-search.ts`, `coverage`).
-- Proportionate: a small table in the contract; no new mechanism.
-
-### AR-002 — The identity of a vector item is not stated, and file plus lines loses the vectors of unchanged sections
-
-- Type: `Design Impact`. Severity: `Medium`, category 2
-- Protects: REQ-007, UC-002. Scope: `Within Approved Scope`. Changes approved behavior: No
-- Problem: the contract stores one item per section but does not say what its ID is. The only identity it gives is "its file and lines", and both prototypes use `file#line`. The embedding index removes every ID that is absent from the new set. One line added near the top therefore gives every later section a new ID, and all of them are embedded again. Until that ends they cannot be found by meaning. This contradicts Key Tradeoffs: "After that only changed parts are done again".
-- Evidence: `embeddings/collection-indexing-job.ts`, `sync` and `remove`. `evidence/architecture-review/result.txt`: a section added at the top of a 40-section document embeds 41 of 41 again and returns 0 meaning matches; with IDs that do not depend on position, 1 of 41 and 20 matches. At the design's 0.3 s per section that is about 12 seconds against 0.3.
-- Required update: state the item's ID, chosen so that it does not change when other parts of the document move, and what happens with two equal sections in one file. Keep lines as something the search reads from the document, not as identity. Add the walk "a document was edited".
-- Proportionate: one line in the contract and a different key; no new state.
-
-### AR-003 — Parts of the measured matching rule are missing from the design
-
-- Type: `Design Impact`. Severity: `Medium`, category 11
-- Protects: REQ-002, REQ-003, UC-002. Scope: `Within Approved Scope`. Changes approved behavior: No
-- Problem: L-1 to L-3 justify the matching, but they measured a rule with parts that DS-002 does not state. An implementer who follows the design builds a different search, and the evidence no longer covers it. The missing parts:
-  1. The document's file name is searched, both by words and in the embedded text.
-  2. A section with only a heading is left out.
-  3. The meaning matches of the two folders are merged by similarity into one list before the alternation. The relevance rule runs per folder.
-- Evidence: `evidence/lessons-matching/contract-probe.mjs` and `contract-walk/walk.mjs` (`name(s)`, the section filter, the sort by `score`). None of the three is in `design-spec.md`.
-- Required update: state the three rules in DS-002 with their owner, or drop one deliberately and measure again.
-- Proportionate: three sentences.
-
-### AR-004 — Masking a heading has no owner, and the planned graph does not allow it
-
-- Type: `Design Impact`. Severity: `Medium`, category 6
-- Protects: REQ-008, AC-009, UC-002. Scope: `Within Approved Scope`. Changes approved behavior: No
-- Problem: REQ-008 requires secrets masked in headings. The contract mentions masking only for `.snippet`, and no owner masks `.heading`. The Dependency Rules let `memory-search/semantic` import only `search/{snippet,alternate}` from `search/`, so it cannot reach `search/secret-masker.ts`. Built as written, a key in a heading reaches the agent. AC-009 checks only snippets and would not notice.
-- Evidence: `design-spec.md`, § 2 What it gets back and § Dependency Rules. Both prototypes do mask the heading.
-- Required update: say that `.heading` is masked and who does it, and add the edge it needs. In the same table add the two other planned edges that are missing: `memory-search/semantic -> memory-search/domain` and `agent-execution/prompt/markdown-heading-containment -> utils/markdown-headings`. Have the test for AC-009 plant a key in a heading too.
-- Proportionate: one contract line and three edges.
-
-### AR-005 — `tool-description.txt` is in no supplement inventory
-
-- Type: `Design Impact`. Severity: `Low`, category 1
-- Protects: REQ-006. Scope: `Within Approved Scope`. Changes approved behavior: No
-- Problem: implementation takes the description from this file, yet the inventories in the requirements doc and the investigation notes do not list it, and the design spec says "Behavior-defining supplements: none".
-- Required update: list it with its purpose and approval.
-
-Recommended recipient for all: `/solution_designer`.
+None open. AR-001 to AR-005 are resolved; the evidence is in `architecture-review-revision-record.md`, ARCH-REV-002.
 
 ## Review Scorecard
 
-| # | Category | Score | Open finding IDs |
-| --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-005 |
-| 2 | `Data Contract And Persisted Data` | 8 | AR-002 |
-| 3 | `Data-Flow Spines` | 10 | |
-| 4 | `Boundary Encapsulation` | 10 | |
-| 5 | `Ownership Overlap And Reuse` | 10 | |
-| 6 | `Dependency Graph` | 8 | AR-004 |
-| 7 | `Interface Boundaries` | 10 | |
-| 8 | `Shared Structures` | 10 | |
-| 9 | `Owner-To-File Mapping` | 10 | |
-| 10 | `Removal And Legacy` | 10 | |
-| 11 | `Design Walk` | 8 | AR-001, AR-003 |
+| # | Category | Score | Open finding IDs | Basis |
+| --- | --- | --- | --- | --- |
+| 1 | `Use Cases And Behavior Basis` | 10 | None | raised: AR-005 resolved |
+| 2 | `Data Contract And Persisted Data` | 10 | None | raised: AR-002 resolved |
+| 3 | `Data-Flow Spines` | 10 | None | carried from ARCH-REV-001 |
+| 4 | `Boundary Encapsulation` | 10 | None | carried from ARCH-REV-001 |
+| 5 | `Ownership Overlap And Reuse` | 10 | None | carried from ARCH-REV-001 |
+| 6 | `Dependency Graph` | 10 | None | raised: AR-004 resolved |
+| 7 | `Interface Boundaries` | 10 | None | carried from ARCH-REV-001 |
+| 8 | `Shared Structures` | 10 | None | carried from ARCH-REV-001 |
+| 9 | `Owner-To-File Mapping` | 10 | None | carried from ARCH-REV-001 |
+| 10 | `Removal And Legacy` | 10 | None | carried from ARCH-REV-001 |
+| 11 | `Design Walk` | 10 | None | raised: AR-001, AR-003 resolved |
 
-Overall: `9.4 / 10`
+Overall: `10 / 10`
 
 ## Classification
 
-`Design Impact`
+N/A: no open finding.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`; `/solution_designer` for information.
 
 ## Residual Risks
 
@@ -308,7 +259,7 @@ Overall: `9.4 / 10`
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.4/10`; category 1: 9.5 (AR-005); 2: 8 (AR-002); 6: 8 (AR-004); 11: 8 (AR-001, AR-003)
-- Notes: the rename to `memory_type` (`fa2f5b4ccc`) is reviewed and has no finding.
+- Score: overall `10/10`; no category below `10`
+- Notes: AC-007's live run with the real tool and the final description is still to be done in validation.
