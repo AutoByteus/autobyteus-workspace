@@ -47,7 +47,7 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 import { onMounted, ref } from 'vue';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import MobileApplicationRow from '~/components/mobile/applications/MobileApplicationRow.vue';
 import MobileUnavailableApplicationRow from '~/components/mobile/applications/MobileUnavailableApplicationRow.vue';
 import { useLocalization } from '~/composables/useLocalization';
