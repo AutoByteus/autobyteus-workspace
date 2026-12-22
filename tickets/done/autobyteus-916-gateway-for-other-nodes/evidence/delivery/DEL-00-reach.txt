@@ -1,0 +1,11 @@
+# DEL-00-reach: which incoming files the ticket's tests import, directly or through other files (merge 1879bb1ab8)
+autobyteus-server-ts/tests/e2e/mcp/mcp-gateway-addresses.e2e.test.ts: 11 files reached, incoming reached: 0
+autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-node-tls.integration.test.ts: 67 files reached, incoming reached: 0
+autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-owner-routes.integration.test.ts: 41 files reached, incoming reached: 0
+autobyteus-server-ts/tests/unit/mcp-gateway/mcp-gateway-addresses.test.ts: 11 files reached, incoming reached: 0
+autobyteus-server-ts/tests/unit/node-access/network-admission.test.ts: 5 files reached, incoming reached: 0
+autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts: 3 files reached, incoming reached: 0
+autobyteus-server-ts/tests/unit/secret-management/node-access/key-vault-sharing-addresses.test.ts: 74 files reached, incoming reached: 0
+autobyteus-ts/tests/integration/tools/mcp/http-managed-mcp-server.test.ts: 11 files reached, incoming reached: 0
+autobyteus-ts/tests/integration/tools/mcp/pinned-fetch.test.ts: 4 files reached, incoming reached: 0
+autobyteus-ts/tests/unit/node-certificate/certificate-fingerprint.test.ts: 2 files reached, incoming reached: 0

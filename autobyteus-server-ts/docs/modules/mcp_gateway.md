@@ -137,6 +137,12 @@ when it first has an address to list (Node Access Model NA-10).
    its start. Then use the local-network address, listed while the node accepts
    its local network (step 4).
 
+**Use the gateway in one direction between two nodes.** If two nodes each add the
+other's gateway, a tool call is passed back and forth between them and never
+reaches the tool; it can leave thousands of connections open until the nodes are
+restarted, and one node's tool can take the place of the other's tool of the same
+name.
+
 An https address is for AutoByteus nodes: other programs refuse the node's own
 certificate. On another computer such a program can use
 `http://<address>:<port>/mcp/gateway`, which over a local network is not
