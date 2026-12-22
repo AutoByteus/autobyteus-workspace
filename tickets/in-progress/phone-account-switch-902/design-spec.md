@@ -4,7 +4,7 @@ Paths are relative to the repository root. `S/` is `autobyteus-server-ts/src/`, 
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-010`
+- Current solution revision ID: `SR-010`; SR-013 corrected only the fact in E-11 and K-1, no decision
 - Approved requirements: `requirements-doc.md`, SR-009. Approved by the Solution Designer on 2026-12-22 under the user's standing rule (SR-006); the menu by the user the same day, after trying it on his phone.
 - Behavior-defining supplement: the Product Team's final `ui-ux-spec.md`, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-account-switch-902/ui-ux-spec.md` @ `e4da8253` (`personal`), approved by the Solution Designer, its menu by the user.
 - User approval of the design: `Not required` (his rule: the architecture review's Pass counts)
@@ -37,7 +37,7 @@ Paths are relative to the repository root. `S/` is `autobyteus-server-ts/src/`, 
 | E-08, code | `changingAccount` covers the whole switch, set before the first wait, cleared before the answer | The list reports it (DD-1) | None |
 | E-09, code | The list waits for a shared vault's key description | `key` is looked up only when asked for (DD-2) | None |
 | E-10, code | `operation.command/step/error`, `newerChannel.switchCommand` and `key` carry paths and vault data | The phone has its own query (DD-3) | None |
-| E-11, code | No request is retried by the Apollo client | A switch is sent once | None |
+| E-11, code; E-16, runs | The page sends a switch once. The browser can send it again when the connection breaks without an answer | None needed: a repeat of the account already in use changes nothing and stops no agent | FU-902-09 |
 | `evidence/design/settle-rule-prototype.mjs` | 16 of 16 cases end with a true note, or none where the rule says so; without the new field one ends wrong | DD-1, DD-5 | Simulated time, not a real phone |
 | `evidence/design/screen-bar-placement.sh` | The planned imports with the bar in `components/mobile/common/`: 0 new two-way folder pairs, exit 0 | DD-9 | None |
 | `evidence/design/lazy-key-prototype.cjs` | A query without `key` looks up none; with it, both | DD-2 | None |
@@ -474,7 +474,7 @@ Dead code in the touched files: none found.
 
 | ID | Risk | Handling |
 | --- | --- | --- |
-| K-1 | A request the phone counts as lost still reaches the node after the settling reading | Very small: the lost case waits for the next regular reading. If it happens, the next reading shows the truth and removes the note (rule 6) |
+| K-1 | A request the phone counts as lost still reaches the node after the settling reading | Very small: the lost case waits for the next regular reading. If it happens, the next reading shows the truth and removes the note (rule 6). The same holds for a repeat by the browser. It would replace a later choice only if another switch were made elsewhere within about a minute; accepted, not a supported scenario (SR-013) |
 | K-2 | A dead connection takes up to about 16 s until "Can't reach" (two readings of 5 s and the waits); a quickly failing one about 6 s | Meanwhile the lines are neutral and nothing is claimed |
 | K-3 | Tests and probes open Applications by its button (`mobile-applications-button`) | They follow the menu. Uses today: `W/tests/e2e/phone/mobile-{applications-781,applications-816,run-settings}-cases.mjs`, `W/components/mobile/runList/__tests__/{MobileRunList,MobileOnThisPhoneMenu}.spec.ts`, `W/localization/messages/__tests__/mobileSettingsCatalog.spec.ts` |
 | K-4 | After a page reload on Accounts opened from a card, Back leads to the run list | Same as Applications; accepted |

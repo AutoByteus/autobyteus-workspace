@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-009 (unchanged by the design revision SR-010)
+- Current solution revision ID: SR-011
 - Package identifier: `phone-account-switch-902`
 - Request / ticket: Task `autobyteus-902`, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for the user, Ryan
@@ -120,4 +120,4 @@ None.
 | DEC-005 | Where do the accounts live on the phone? | They belong to the whole node, not to an agent. On the run list, beside Applications; not in a chat's menu | User, 2026-12-22: "the accounts are global, just like applications" | Decided |
 | DEC-006 | Buttons in the bar, or one menu? | One menu behind a three-lines button at the top right of the run list: Applications, Accounts, then Text size. The bar stays calm, entries have words, and more can join. Cost: one tap more to Applications. Replaces the place in DEC-005; that accounts belong to the node stays | User's proposal, 2026-12-22; Solution Designer | Decided |
 | DEC-007 | The three "A" of Text size look alike | Clearly different sizes, 14, 20 and 28 px instead of 16, 19 and 22 | User, 2026-12-22, on his phone | Decided |
-| DEC-004 | Release? | He needs it on his real phone; he left beta decisions to the Solution Designer ("You decide release") | A beta after delivery, by the release guide and its checks. No stable release | Decided (Solution Designer) |
+| DEC-004 | Release? | No release with this ticket, neither beta nor stable: delivery ends with the merge into `personal`. The feature reaches a phone with the next release made for another reason. Replaces the earlier decision for a beta (Solution Designer, SR-005) | User, 2026-12-22: "this ticket doesn't need a new release version" | Decided |

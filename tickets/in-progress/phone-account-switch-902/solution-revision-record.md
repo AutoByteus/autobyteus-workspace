@@ -14,6 +14,9 @@
 | SR-008 | Mixed | The user: put Applications and Accounts inside the three dots? | U-3 | Design draft | Approved; waits for the UI's final commit | DEC-005, DEC-006; UC-001, UC-004 | One menu at the top right |
 | SR-009 | Mixed | The Product Team's final commit `e4da8253` | N/A | Waits for the UI's final commit | Ready for architecture review | REQ-008, AC-010, DEC-007 | Medium, High |
 | SR-010 | Design | Architecture review ARCH-REV-001, Fail | AR-001, AR-002 | In review | Ready for architecture review, round 2 | DD-5, DD-9 | Bar moved to a folder of its own; note table complete |
+| SR-011 | Requirements | The user: no new release version | U-4 | Approved | Approved | DEC-004 | No release with this ticket |
+| SR-012 | Design | API/E2E round 1 and code review CRR-002, Fail | API-F-001, CR-002 | In validation | Ready for architecture review, round 3 | DD-5, DD-10, DD-11; REQ-002, AC-007 | One tap takes effect at most once. Withdrawn by SR-013 |
+| SR-013 | Design | The user questions the failing sequence; API-REV-002, Pass | API-F-001, CR-002 | SR-012 in review | Ready; the design of SR-010 stands | E-11, K-1 | SR-012 withdrawn before any review result or implementation |
 
 ## Revision Entries
 
@@ -128,3 +131,35 @@
 - Intended behavior changed: No; requirements and UI stay
 - Size and risk: Medium, High, unchanged
 - Next action: review of the difference
+
+### SR-011 — No release with this ticket
+
+- Classification: Refinement
+- Trigger (U-4): the user, 2026-12-22: "this ticket doesn't need a new release version"
+- Change: DEC-004. Delivery ends with the merge into `personal`; no version, tag or publication
+- Intended behavior changed: No. Design, UI, size and risk unchanged; no new review needed
+
+### SR-012 — One tap on Switch takes effect at most once
+
+- Classification: Design Impact
+- Trigger: API-F-001 (API/E2E, round 1) and CR-002 (`code-review-report.md`, CRR-002, High): the browser repeats the phone's unanswered switch, and the node ran it again over a choice made later at the computer
+- Cause: E-11 concluded "a switch is sent once" from the Apollo client's code and left out the browser below it. The design had no rule for a repeat
+- Change in `design-spec.md`: DD-10, an ID for each tap, required on `useAgentRuntimeAccount`, sent by the phone and the desktop; the node carries an ID out once and gives a repeat the first answer. DD-11, the phone ends the request when it counts the answer as lost, now also when the page is hidden without an answer. Settle rule 1, Data Contract, Reuse, Interfaces, Target mapping, Tradeoffs, Risks (K-1, new K-6), Design Walk, Guidance
+- The reviewer's three points: (1) DD-10 and DD-11; (2) a repeat gets the first answer, so the settle rule needs no new row; (3) the desktop is covered by the same ID
+- Evidence: `evidence/design/repeated-switch-prototype.txt` (as built 3 of 3 wrong, both changes 3 of 3 right, each alone 2 of 3); `settle-rule-prototype.txt`, 19 of 19
+- Visible effect: when the app is left during a switch, the phone says on return what is in use, as after any lost answer. It then can't say that an agent could not be stopped
+- Intended behavior changed: No; requirements and UI specification stay
+- Size and risk: Medium, High, unchanged
+- New follow-up: FU-902-08
+- Next action: review of the difference, then implementation with CR-001
+
+### SR-013 — SR-012 withdrawn
+
+- Classification: Refinement
+- Trigger: the user, 2026-12-22, on the sequence behind API-F-001: "Why are you assuming this case will exist? … Why would I even do that? Am I fast enough to do that?" API/E2E withdrew the finding (API-REV-002, Pass)
+- Decision, by the Solution Designer: SR-012 is withdrawn. The harm needs a switch that is still unanswered when the app is left, and another account chosen at the computer before the app is opened again within about a minute. Nobody named a reason to do that, and no requirement asks for it. The repeat alone changes nothing. A new required argument on phone and desktop is out of proportion
+- My error: SR-012 took the failing test as proof that the case matters, and did not ask first whether a person would do it
+- `design-spec.md` is the version of SR-010 that was reviewed and built; only the fact in E-11 and K-1 is corrected. DD-10 and DD-11 don't exist
+- CR-002 is closed as not a supported scenario; the fact stays as FU-902-09. CR-001 (wording of two comments) stays open for the Implementation Engineer
+- If it is ever wanted: an ID per tap and ending the request are both needed, `evidence/design/repeated-switch-prototype.txt`
+- Intended behavior changed: No. No new review and no implementation work
