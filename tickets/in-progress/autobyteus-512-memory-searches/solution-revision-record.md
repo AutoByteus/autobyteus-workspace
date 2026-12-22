@@ -51,3 +51,4 @@ All accepted. No approved behavior changed, so Ryan was not asked again. `eviden
 - Simpler than SR-004: `asking-agent.ts`, the edge to `AgentRunManager` and the merging of two collections are gone.
 - Reviews of SR-004 (ARCH-REV-002, CRR-001, CRR-002, API-REV-001) hold for the unchanged half: the episodic group, `memory_type`, sections, snippets, headings, coverage states. The rest is reviewed again.
 - Holds: implementation, code review and delivery were asked to wait on 2026-12-22 until this decision.
+- After the architecture review passed (ARCH-REV-003), Ryan asked for a beta release for this ticket (2026-12-22, DEC-010). Behavior and design are unchanged, so nothing is reviewed again.

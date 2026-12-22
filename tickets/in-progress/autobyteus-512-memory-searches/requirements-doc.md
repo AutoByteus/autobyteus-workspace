@@ -57,7 +57,7 @@ UC-001, UC-002, UC-004: the tool `search_memory`, its input, result and descript
 
 ### Out Of Scope
 
-The privacy rule (#497); other nodes (#678); building facts from journals (#233); FU-002, FU-003, FU-005; team-level semantic memory; the Memory page; the system prompt; live changes; a release.
+The privacy rule (#497); other nodes (#678); building facts from journals (#233); FU-002, FU-003, FU-005; team-level semantic memory; the Memory page; the system prompt; live changes; a stable release. (A beta release is wanted: DEC-010.)
 
 ### Non-Goals
 
@@ -153,6 +153,7 @@ None.
 | DEC-006 | A filter by own agent or team? | No. | Ryan | Decided |
 | DEC-007 | A category for one memory? | Yes, optional, both by default, named `memory_type`. | Ryan | Decided |
 | DEC-008 | How to say whose memory it is? | `owner`, in words a language model reads directly. | Ryan | Decided |
+| DEC-010 | A release? | A beta release with this ticket, after its merge, by the project's `RELEASE.md`. Ryan, 2026-12-22: "there should be a beta release for this ticket." No stable release and no update of running nodes was asked for. | Ryan | Decided |
 | DEC-009 | Internal agents (the Model Router)? | Searched like the others, as their past work already is. | Solution Designer | Decided |
 
 ## Traceability
