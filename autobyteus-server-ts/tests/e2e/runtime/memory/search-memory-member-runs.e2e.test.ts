@@ -3,11 +3,10 @@
  * server: standalone run, Team members (a shared and a team-local agent), an Org's direct agent and its Team member, a
  * delegated agent, a delegated Team's coordinator, and a run restored after Stop.
  *
- * The tool reads who asks from the active run, so for each of these kinds the call must succeed and its `semantic`
- * group must hold the documents of that agent's own semantic memory folder and the global one, and nothing else,
- * although every other agent's folder holds a document with the same word. The folder expected for each run is the one
- * its own composed system prompt names, and the document is written into it after the run started (as an agent writes
- * it), so it is read at the next search. `episodic` still finds other runs and leaves the asking run out.
+ * Semantic memory is every agent's: from each of these kinds the call must succeed and find the documents of other
+ * agents, of an agent that never runs and the global one, each with its `owner` in words. The folder of each agent is
+ * the one its run's composed system prompt names, and the document is written into it after the run started (as an
+ * agent writes it), so it is read at the next search. `episodic` still finds other runs and leaves the asking run out.
  *
  * Scripted AGY only (no model; `CALL_TOOL:` calls the real tool over the run's Agent Tools MCP session). Only the
  * embedding model is the deterministic stand-in (tests/helpers/fake-embedding-model.ts), so nothing is downloaded.
@@ -50,6 +49,9 @@ const EVIDENCE_DIR = process.env.SEARCH_MEMORY_E2E_EVIDENCE_DIR?.trim() || "";
 const unique = randomUUID().slice(0, 6);
 // One word the text index keeps whole; it stands in every document and in every run's journal.
 const CODEWORD = `wombat${Math.floor(100000 + Math.random() * 900000)}`;
+const EVERYONE = "Everyone (shared by all agents)";
+/** A word of one document only, so that each can be asked for although a search returns five. */
+const wordOf = (definition: string) => `okapi${CODEWORD.slice(-6)}${definition.replace(/\W/g, "")}`;
 
 type Root = Awaited<ReturnType<CollaborationHarness["startRoot"]>>;
 /** One run that calls the tool: the root it lives in, its run, and the key of its agent definition. */
@@ -90,6 +92,17 @@ suite("search_memory from every kind of run (real server, isolated data, scripte
   };
   const ownDocument = (definition: string) => path.join(folders.get(definition)!, `own-${definition}.md`);
   const globalDocument = () => path.join(globalFolder, "product.md");
+  const lesson = (definition: string) => `The ${definition} rule names ${CODEWORD} and ${wordOf(definition)}.`;
+  /** The agent's name as `owner` gives it; only the package's team-local agent has a team of its own definition. */
+  const ownerOf = (definition: string) => ({
+    shared: `sm512-shared-${unique}`, "team-local": `sm512-local-${unique} (sm512-team-${unique})`,
+  } as Record<string, string>)[definition] ?? names[definition]!;
+  /** Every semantic document there is, with the owner its result must name. */
+  const documents = () => [
+    ...[...folders.keys()].map((definition) => ({ definition, owner: ownerOf(definition), file: ownDocument(definition) })),
+    { definition: "everyone", owner: EVERYONE, file: globalDocument() },
+  ];
+  const rowsOf = (result: Rec) => ((result.semantic.results ?? []) as Rec[]).map((row) => ({ owner: row.owner, file: row.file }));
 
   /**
    * The run's first call succeeds; then its own folder (from its prompt) gets this agent's document, unless a run of the
@@ -107,25 +120,29 @@ suite("search_memory from every kind of run (real server, isolated data, scripte
     } else {
       expect([...folders.values()], `${caller.label}: a folder of its own`).not.toContain(own);
       folders.set(caller.definition, own);
-      await writeDocument(own, `own-${caller.definition}.md`, `The ${caller.definition} rule names ${CODEWORD}.`);
+      await writeDocument(own, `own-${caller.definition}.md`, lesson(caller.definition));
     }
     callers.push(caller);
   };
 
-  /** Both groups for one run: exactly its own and the global document; past work of other runs, never its own. */
+  /** Both groups for one run: five of everyone's documents, each with its owner; past work of other runs, never its own. */
   const assertSearch = async (caller: Caller) => {
     const result = await search(caller);
     expect(result.isError, `${caller.label}: ${JSON.stringify(result)}`).toBe(false);
     expect(Object.keys(result).filter((key) => key !== "isError"), caller.label).toEqual(["semantic", "episodic"]);
-    const found = (result.semantic.results as Rec[]).map((row) => ({ scope: row.scope, file: row.file }))
-      .sort((a, b) => a.scope.localeCompare(b.scope));
-    expect(found, `${caller.label}: only its own and the global document`).toEqual([
-      { scope: "global", file: globalDocument() }, { scope: "own", file: ownDocument(caller.definition) }]);
+    const found = rowsOf(result);
+    expect(found, `${caller.label}: five documents`).toHaveLength(5);
+    expect(documents().map(({ owner, file }) => ({ owner, file })), `${caller.label}: each with its owner`)
+      .toEqual(expect.arrayContaining(found));
     for (const row of result.semantic.results as Rec[]) {
       expect(row.lines, caller.label).toBe("1-3");
       expect(row.heading, caller.label).toBe("Lesson");
       expect(row.snippet, caller.label).toContain(CODEWORD);
     }
+    // An agent that never runs: found by its word, from any run.
+    const theirs = await search(caller, { query: wordOf("stranger"), memory_type: "semantic" });
+    expect(rowsOf(theirs), `${caller.label}: another agent's document`).toEqual([
+      { owner: names.stranger, file: ownDocument("stranger") }]);
     const runs = ((result.episodic.results ?? []) as Rec[]).map((row) => row.runId as string);
     expect(runs, `${caller.label}: the asking run is left out`).not.toContain(caller.runId);
     expect(runs.length, `${caller.label}: past work of other runs is found: ${JSON.stringify(result.episodic).slice(0, 800)}`).toBeGreaterThan(0);
@@ -183,10 +200,11 @@ suite("search_memory from every kind of run (real server, isolated data, scripte
       .find((entry) => entry.name === `sm512-team-${unique}`)!.id as string;
 
     // The global document, and a document of an agent that never runs.
-    await writeDocument(globalFolder, "product.md", `Every report names ${CODEWORD}.`);
+    await writeDocument(globalFolder, "product.md", `Every report names ${CODEWORD} and ${wordOf("everyone")}.`);
     const stranger = (await h.graphql<{ agentDefinition: { semanticMemoryPath: string } }>(
       "query($id: String!) { agentDefinition(id: $id) { semanticMemoryPath } }", { id: definitions.stranger })).agentDefinition;
-    await writeDocument(stranger.semanticMemoryPath, "own-stranger.md", `The stranger rule names ${CODEWORD}.`);
+    folders.set("stranger", stranger.semanticMemoryPath);
+    await writeDocument(stranger.semanticMemoryPath, "own-stranger.md", lesson("stranger"));
   }, 240_000);
 
   afterAll(async () => {
@@ -235,10 +253,16 @@ suite("search_memory from every kind of run (real server, isolated data, scripte
       address: "delegated", definition: "coordinator" });
   }, 420_000);
 
-  it("MR-03: with past work indexed, each run gets its own and the global documents only, and other runs' past work", async () => {
+  it("MR-03: with past work indexed, each run gets every agent's documents with their owners, and other runs' past work", async () => {
     await indexNow();
     expect(callers.length, "every kind joined").toBe(7);
     for (const caller of callers) await assertSearch(caller);
+    // Every owner, as a run reads it: each document by its own word.
+    expect(documents(), "six agents that ran, one that never does, and everyone").toHaveLength(8);
+    for (const document of documents()) {
+      const answer = await search(callers[0]!, { query: wordOf(document.definition), memory_type: "semantic" });
+      expect(rowsOf(answer), document.definition).toEqual([{ owner: document.owner, file: document.file }]);
+    }
   }, 600_000);
 
   it("MR-04: a standalone run and a Team member restored after Stop search as before", async () => {

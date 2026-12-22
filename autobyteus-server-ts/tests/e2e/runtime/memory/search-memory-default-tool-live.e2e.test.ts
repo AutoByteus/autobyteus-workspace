@@ -20,7 +20,7 @@ import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 
 import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 /**
- * `search_memory` is given to every agent run (autobyteus-496: REQ-001..003, AC-001, AC-003, AC-004) and searches the
+ * `search_memory` is given to every agent run (autobyteus-496: REQ-001..003, AC-001, AC-003, AC-004) and searches every
  * agent's semantic and the node's episodic memory (autobyteus-512: AC-001, AC-002, AC-005, AC-010), through the real
  * Studio server (GraphQL definitions and runs, the agent WebSocket, the run's Agent Tools MCP endpoint), on a test-owned
  * data root. Every agent definition here has `toolNames: []`, so the tool can only come from the platform.
@@ -29,8 +29,8 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  *  - an earlier run of the agent is told a unique codeword; the user builds the memory index (`startMemoryIndexing`,
  *    the Memory page's Index now); the agent's semantic memory, the global one and another agent's each hold a document
  *    with the codeword;
- *  - a new run of the same definition calls `search_memory` for the codeword: the call succeeds, `semantic` holds the
- *    own and the global document and not the other agent's, and `episodic` names the earlier run;
+ *  - a new run of the same definition calls `search_memory` for the codeword: the call succeeds, `semantic` holds all
+ *    three documents, each with its `owner`, and `episodic` names the earlier run;
  *  - after the asking run's own turn (which holds the codeword too) is indexed, a second call still leaves the asking
  *    run out and still names the earlier run (the tool's behavior, unchanged);
  *  - with `memory_type` `semantic`, then `episodic`, the run's call answers with that one group only (the runtime's own
@@ -38,9 +38,9 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  * Scripted AGY only (no model; it calls tools on request, `LIST_TOOLS` / `CALL_TOOL:` in its `linked_skills` case):
  *  - SM-agy-list: the run's real Agent Tools MCP `tools/list` has `search_memory` exactly once, both for a definition
  *    without it and for one that lists it, with its description and its optional `memory_type` enum;
- *  - SM-agy-groups: an unknown `memory_type` and an unknown argument are refused; a document that shares no word with
- *    the query is found by meaning once its index covers it, and `coverage` says so until then; a document written
- *    after the run's first search is found by words at its next one;
+ *  - SM-agy-groups: an unknown `memory_type` and an unknown argument are refused; documents of the run's agent and of
+ *    another that share no word with the query are found by meaning once the index covers them, and `coverage` says so
+ *    until then; a document written after the run's first search is found by words at its next one;
  *  - SM-agy-upgrade (AC-003): a run whose seen-tool-names record was written before this build (the same
  *    `{version: 1, toolNames}` record without `search_memory`, written while the run is stopped) is restored; its
  *    first input carries "Now available: search_memory." once, the second carries no notice, the record is rewritten
@@ -93,6 +93,7 @@ const STEP_TIMEOUT_MS = Number(process.env.SEARCH_MEMORY_E2E_STEP_TIMEOUT_MS || 
 const EVIDENCE_DIR = process.env.SEARCH_MEMORY_E2E_EVIDENCE_DIR?.trim() || "";
 // One word the text index keeps whole; unique per suite run.
 const CODEWORD = `quokka${Math.floor(100000 + Math.random() * 900000)}`;
+const EVERYONE = "Everyone (shared by all agents)";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const isTool = (entry: Entry, name: string) => entry.kind === "tool_call" && Boolean(entry.toolName)
@@ -120,7 +121,7 @@ const groupsOf = (text: string): Groups => {
   expect(groups, `a search result in: ${text.slice(0, 1500)}`).toBeTruthy();
   return groups!;
 };
-const documentsIn = (groups: Groups) => (groups.semantic?.results ?? []).map((row) => `${row.scope} ${row.file}`).sort();
+const documentsIn = (groups: Groups) => (groups.semantic?.results ?? []).map((row) => `${row.owner}: ${row.file}`).sort();
 const notices = (entries: Entry[]) => entries.filter((entry) => entry.kind === "system_task_notification"
   && (entry.senderId === "system.tool_list_update_notifier" || (entry.content ?? "").startsWith("[Platform notice — tools updated]")));
 
@@ -176,8 +177,9 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     return chosen!;
   };
 
-  const semanticFolderOf = async (definitionId: string) => (await graphql<{ agentDefinition: { semanticMemoryPath: string } }>(
-    "query($id: String!) { agentDefinition(id: $id) { semanticMemoryPath } }", { id: definitionId })).agentDefinition.semanticMemoryPath;
+  /** The definition's name, which is its documents' `owner`, and its semantic memory folder. */
+  const memoryOf = async (definitionId: string) => (await graphql<{ agentDefinition: { name: string; semanticMemoryPath: string } }>(
+    "query($id: String!) { agentDefinition(id: $id) { name semanticMemoryPath } }", { id: definitionId })).agentDefinition;
   const globalFolder = () => path.join(appConfigProvider.config.getMemoryDir(), "semantic-global");
   /** A Markdown document written into a semantic memory folder, as an agent writes it. */
   const writeDocument = async (folder: string, name: string, heading: string, text: string) => {
@@ -188,17 +190,17 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
   };
 
   /**
-   * The semantic group holds the two planted documents and nothing from outside the asking agent's folder and the global
-   * one. A real model may also save notes of its own in its folder during the earlier turn, and they are found too, so
-   * only the scripted agent's list is exact.
+   * The semantic group holds the planted documents, each with its owner, and nothing from outside semantic memory. A real
+   * model may also save notes of its own during the earlier turn, and they are found too, so only the scripted agent's
+   * list is exact.
    */
-  const expectOwnAndGlobal = (groups: Groups, folder: string, own: string, shared: string) => {
-    const planted = [`global ${shared}`, `own ${own}`];
-    if (scripted) return expect(documentsIn(groups)).toEqual(planted);
+  const expectPlanted = (groups: Groups, planted: string[]) => {
+    if (scripted) return expect(documentsIn(groups)).toEqual([...planted].sort());
     expect(documentsIn(groups)).toEqual(expect.arrayContaining(planted));
+    const homes = [path.join(appConfigProvider.config.getMemoryDir(), "semantic"), globalFolder()];
     for (const row of groups.semantic!.results ?? []) {
-      const home = row.scope === "own" ? folder : globalFolder();
-      expect(row.file.startsWith(`${home}${path.sep}`), `a ${row.scope} document lies in its folder: ${row.file}`).toBe(true);
+      expect(row.owner, `an owner for ${row.file}`).toBeTruthy();
+      expect(homes.some((home) => row.file.startsWith(`${home}${path.sep}`)), `a semantic document: ${row.file}`).toBe(true);
     }
   };
 
@@ -335,20 +337,20 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     await buildIndex();
     await waitIndexed(earlier.runId);
 
-    const folder = await semanticFolderOf(definitionId);
-    const own = await writeDocument(folder, "lighthouse.md", "Lighthouse",
+    const asker = await memoryOf(definitionId);
+    const own = await writeDocument(asker.semanticMemoryPath, "lighthouse.md", "Lighthouse",
       `The lighthouse codename is ${CODEWORD}.`);
     const shared = await writeDocument(globalFolder(), "product.md", "Product", `Every lighthouse report names ${CODEWORD}.`);
-    const otherId = await createDefinition("plain-other", []);
-    const others = await writeDocument(await semanticFolderOf(otherId), "another-agents-note.md", "Other",
+    const other = await memoryOf(await createDefinition("plain-other", []));
+    const others = await writeDocument(other.semanticMemoryPath, "another-agents-note.md", "Other",
       `Another agent's note on ${CODEWORD}.`);
+    const planted = [`${asker.name}: ${own}`, `${EVERYONE}: ${shared}`, `${other.name}: ${others}`];
 
     const asking = await startRun(definitionId, "asking");
     const first = await searchThroughAgent(asking.send, "first search");
     const groups = groupsOf(first);
     expect(Object.keys(groups), "semantic first, then episodic").toEqual(["semantic", "episodic"]);
-    expectOwnAndGlobal(groups, folder, own, shared);
-    expect(first, "nothing of another agent's semantic memory").not.toContain(path.basename(others));
+    expectPlanted(groups, planted);
     expect((groups.episodic!.results ?? []).map((row) => row.runId), "episodic names the earlier run").toContain(earlier.runId);
     expect(first, "the result shows the earlier run's line").toContain(CODEWORD);
 
@@ -361,7 +363,7 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     // The optional argument, through this runtime's own conversion of the schema (autobyteus-512 AC-005, AC-010).
     const semantic = groupsOf(await searchThroughAgent(asking.send, "semantic only", { memory_type: "semantic" }));
     expect(Object.keys(semantic)).toEqual(["semantic"]);
-    expectOwnAndGlobal(semantic, folder, own, shared);
+    expectPlanted(semantic, planted);
     const episodic = groupsOf(await searchThroughAgent(asking.send, "episodic only", { memory_type: "episodic" }));
     expect(Object.keys(episodic)).toEqual(["episodic"]);
     expect((episodic.episodic!.results ?? []).map((row) => row.runId)).toContain(earlier.runId);
@@ -412,21 +414,23 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
 
     // The stand-in model's concept groups (tests/helpers/fake-embedding-model.ts): "navigation menu hidden" means what
     // "Keep the sidebar collapsed" says, without sharing a word.
-    const folder = await semanticFolderOf(definitionId);
-    const otherFolder = await semanticFolderOf(await createDefinition("groups-other", []));
+    const asker = await memoryOf(definitionId);
+    const other = await memoryOf(await createDefinition("groups-other", []));
+    const folder = asker.semanticMemoryPath;
     const layout = await writeDocument(folder, "layout.md", "Layout", "Keep the sidebar collapsed by default.");
-    await writeDocument(otherFolder, "their-layout.md", "Layout", "Keep the sidebar collapsed and the panel hidden.");
+    const theirs = await writeDocument(other.semanticMemoryPath, "their-layout.md", "Layout",
+      "Keep the sidebar collapsed and the panel hidden.");
     const query = { query: "navigation menu hidden", memory_type: "semantic" };
     const meaning: Group[] = [];
     await until(async () => {
       meaning.push(groupsOf(await call(query)).semantic!);
       return meaning.at(-1)!.coverage === undefined;
-    }, "the meaning index covers both folders", 60_000);
+    }, "the meaning index covers every folder", 60_000);
     record("meaning", { answers: meaning });
     for (const early of meaning.slice(0, -1)) expect(early.coverage).toMatch(/matched by words only|meaning index covers/);
     const found = meaning.at(-1)!;
-    expect((found.results ?? []).map((row) => row.file), "found by meaning, the other agent's never").toContain(layout);
-    expect((found.results ?? []).map((row) => row.file).some((file) => file.startsWith(otherFolder))).toBe(false);
+    expect(documentsIn({ semantic: found }), "both found by meaning, each with its owner")
+      .toEqual(expect.arrayContaining([`${asker.name}: ${layout}`, `${other.name}: ${theirs}`]));
 
     const later = await writeDocument(folder, "later.md", "Release", `The release word is ${CODEWORD}.`);
     const next = groupsOf(await call({ query: CODEWORD, memory_type: "semantic" })).semantic!;

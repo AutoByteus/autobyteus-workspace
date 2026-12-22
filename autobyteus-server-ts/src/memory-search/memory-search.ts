@@ -1,4 +1,5 @@
 import path from "node:path";
+import { AgentDefinitionService } from "../agent-definition/services/agent-definition-service.js";
 import { AgentSemanticMemory } from "../agent-memory/services/agent-semantic-memory.js";
 import { RunFolderDiscovery } from "../agent-memory/services/run-folder-discovery.js";
 import { getWorkJournalService, type WorkJournalService } from "../agent-work-journal/services/work-journal-service.js";
@@ -8,6 +9,7 @@ import { getEmbeddingIndex, type EmbeddingIndex } from "../embeddings/embedding-
 import type { MemoryIndexStatus, MemorySearchResult, SemanticMemorySearchResult } from "./domain/memory-search-models.js";
 import { MemoryIndexPipeline } from "./pipeline/memory-index-pipeline.js";
 import { MemorySearchService, type MemorySearchOutcome } from "./search/memory-search-service.js";
+import { MemoryOwners } from "./semantic/memory-owners.js";
 import { SemanticMemorySearch } from "./semantic/semantic-memory-search.js";
 import { MEMORY_SEARCH_MAX_LIMIT, resolveMemorySearchDefaultLimit } from "./settings/memory-search-settings.js";
 import { MemorySearchStore } from "./store/memory-search-store.js";
@@ -21,6 +23,8 @@ export type MemorySearchDependencies = Readonly<{
   memoryDir: string;
   journals?: WorkJournalService;
   embeddings?: () => EmbeddingIndex;
+  /** The definitions that name the owners of semantic memory, read at a search. */
+  definitions?: () => Pick<AgentDefinitionService, "getAgentDefinitionById" | "getAgentDefinitionsWithTeamLocal">;
   activeModelId?: () => string;
   discovery?: RunFolderDiscovery;
   quietMs?: number;
@@ -56,7 +60,9 @@ export class MemorySearch {
       quietMs: deps.quietMs,
     });
     this.searchService = new MemorySearchService({ store: this.store, journals, embeddings });
-    this.semanticSearch = new SemanticMemorySearch({ folders: new AgentSemanticMemory({ memoryDir: this.memoryDir }), embeddings });
+    const folders = new AgentSemanticMemory({ memoryDir: this.memoryDir });
+    const owners = new MemoryOwners(folders, deps.definitions ?? (() => AgentDefinitionService.getInstance()));
+    this.semanticSearch = new SemanticMemorySearch({ memoryDir: this.memoryDir, folders, owners, embeddings });
   }
 
   /** Server start (step 9): follow journal changes; catch up when the index was built before. Loads no model. */
@@ -64,10 +70,10 @@ export class MemorySearch {
     this.pipeline.start();
   }
 
-  /** What the agent and the node learned: the matching parts of the agent's own and the global semantic memory. */
-  async searchSemanticMemory(query: string, agentDefinitionId: string): Promise<SemanticMemorySearchResult> {
+  /** What has been learned: the matching parts of every agent's semantic memory and of the global one. */
+  async searchSemanticMemory(query: string): Promise<SemanticMemorySearchResult> {
     if (!query.trim()) throw new Error("Search text is required.");
-    return this.semanticSearch.search(query, agentDefinitionId);
+    return this.semanticSearch.search(query);
   }
 
   async searchEpisodicMemory(query: string, options: MemorySearchOptions = {}): Promise<MemorySearchResult> {

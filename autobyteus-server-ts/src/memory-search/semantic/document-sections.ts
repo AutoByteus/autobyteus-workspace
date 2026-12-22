@@ -3,7 +3,7 @@ import path from "node:path";
 import { markdownHeadings } from "../../utils/markdown-headings.js";
 
 /** Most characters of one part of a document. */
-export const DOCUMENT_SECTION_MAX_CHARACTERS = 2_000;
+const DOCUMENT_SECTION_MAX_CHARACTERS = 2_000;
 
 /** One part of a Markdown document: what stands under one heading, at most 2,000 characters. */
 export type DocumentSection = Readonly<{

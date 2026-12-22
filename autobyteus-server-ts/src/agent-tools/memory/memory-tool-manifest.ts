@@ -6,7 +6,6 @@ import type {
   SemanticMemorySearchResult,
 } from "../../memory-search/domain/memory-search-models.js";
 import { getMemorySearch } from "../../memory-search/memory-search.js";
-import { askingAgentOf } from "./asking-agent.js";
 import {
   MemoryToolArgumentError,
   SEARCH_MEMORY_TOOL_DESCRIPTION,
@@ -31,8 +30,8 @@ const toEpisodicGroup = (result: MemorySearchResult) => ({
   coverage: result.coverage, wordsNotFound: result.wordsNotFound, note: result.note,
 });
 
-const toToolDocument = ({ scope, file, lineStart, lineEnd, heading, snippet }: SemanticMemoryMatch) => ({
-  scope, file, lines: `${lineStart}-${lineEnd}`, heading, snippet,
+const toToolDocument = ({ owner, file, lineStart, lineEnd, heading, snippet }: SemanticMemoryMatch) => ({
+  owner, file, lines: `${lineStart}-${lineEnd}`, heading, snippet,
 });
 
 const toSemanticGroup = (result: SemanticMemorySearchResult) => ({
@@ -49,8 +48,7 @@ const toSemanticGroup = (result: SemanticMemorySearchResult) => ({
  */
 export const executeSearchMemoryTool = async (raw: unknown, askingRunId: string | null) => {
   const { query, limit, memory_type: memoryType } = parseSearchMemoryInput(raw);
-  const searchSemantic = async () =>
-    toSemanticGroup(await getMemorySearch().searchSemanticMemory(query, askingAgentOf(askingRunId).agentDefinitionId));
+  const searchSemantic = async () => toSemanticGroup(await getMemorySearch().searchSemanticMemory(query));
   const searchEpisodic = async () =>
     toEpisodicGroup(await getMemorySearch().searchEpisodicMemory(query, { limit: limit ?? null, askingRunId }));
   const [semantic, episodic] = await Promise.all([

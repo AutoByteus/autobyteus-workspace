@@ -117,8 +117,8 @@ export type MemoryIndexStatus = Readonly<{
 
 /** A matching part of a semantic memory document: whose it is, where it stands and what it says. */
 export type SemanticMemoryMatch = Readonly<{
-  /** Whose semantic memory the document is in: the asking agent's own, or the node's global one. */
-  scope: "own" | "global";
+  /** Whose semantic memory the document is in, in words: an agent, with its team or org, or everyone. */
+  owner: string;
   /** The document's absolute path, to open with a file tool. */
   file: string;
   lineStart: number;

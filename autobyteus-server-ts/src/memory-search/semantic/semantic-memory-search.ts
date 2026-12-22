@@ -8,18 +8,18 @@ import { alternate } from "../search/alternate.js";
 import { maskSecrets } from "../search/secret-masker.js";
 import { snippetOf } from "../search/snippet.js";
 import { readDocumentSections, type DocumentSection } from "./document-sections.js";
+import type { MemoryOwners } from "./memory-owners.js";
 import { matchByWords } from "./section-text-match.js";
 
 const MAX_DOCUMENTS = 5;
 const NO_MATCHES = "No documents match; try other words.";
-const GLOBAL_COLLECTION = "semantic-memory-global";
-const ownCollectionOf = (folder: string): string => `semantic-memory/${path.basename(folder)}`;
+/** One meaning collection for every folder, so a match is judged against the best one anywhere. */
+const COLLECTION = "semantic-memory";
 
-/** One section as it is searched and as the meaning index knows it. */
-type Item = Readonly<{ id: string; text: string; scope: SemanticMemoryMatch["scope"]; section: DocumentSection }>;
-type Folder = Readonly<{ collection: string; items: ReadonlyMap<string, Item> }>;
+/** One section as it is searched and as the meaning index knows it, and the semantic memory folder it is in. */
+type Item = Readonly<{ id: string; text: string; folder: string; section: DocumentSection }>;
 type MeaningMatches = Readonly<{
-  /** Both folders' meaning matches in one list, by similarity. */
+  /** The relevant items by similarity, best first. */
   matches: readonly Item[];
   /** How many of the sections searched have a vector for their current text. */
   covered: number;
@@ -28,22 +28,12 @@ type MeaningMatches = Readonly<{
 }>;
 
 export type SemanticMemorySearchDependencies = Readonly<{
-  folders: Pick<AgentSemanticMemory, "folderOf" | "globalFolder">;
+  /** The node's memory folder; an item is named by its document's path inside it. */
+  memoryDir: string;
+  folders: Pick<AgentSemanticMemory, "agentFolders" | "globalFolder">;
+  owners: Pick<MemoryOwners, "ownerOf">;
   embeddings: () => Pick<EmbeddingIndex, "search" | "activeModelOnDisk">;
 }>;
-
-/** A folder's sections as items, read now. */
-const readFolder = async (scope: Item["scope"], folder: string, collection: string): Promise<Folder> => {
-  const items = new Map<string, Item>();
-  for (const section of await readDocumentSections(folder)) {
-    // What is searched, by words and by meaning: the section with its document's name in front.
-    const text = `${path.basename(section.file, ".md").replace(/[-_]/g, " ")}\n${section.text}`;
-    // The item is its text, never its lines, so it keeps its vector while the document changes around it.
-    const id = `${section.document}#${createHash("sha256").update(text).digest("hex")}`;
-    if (!items.has(id)) items.set(id, { id, text, scope, section });
-  }
-  return { collection, items };
-};
 
 const coverageOf = (covered: number, total: number, available: boolean): string | null => {
   if (covered >= total) return null;
@@ -51,58 +41,64 @@ const coverageOf = (covered: number, total: number, available: boolean): string 
   return `Documents were matched by words only: ${available ? "their meaning index is not ready yet" : "the embedding model is not available"}.`;
 };
 
-const toMatch = ({ scope, section }: Item, terms: readonly string[]): SemanticMemoryMatch => ({
-  scope, file: section.file, lineStart: section.lineStart, lineEnd: section.lineEnd,
-  heading: section.heading === null ? null : maskSecrets(section.heading),
-  snippet: snippetOf(section.lines, terms),
-});
-
 /**
- * The search of semantic memory (DS-002): the Markdown documents of the asking agent's own folder and the global one,
- * and of no other, read at each search, cut at their headings and matched by words and by meaning. The two lists are
- * alternated (words first), one section per document. Secrets are masked in what is returned.
+ * The search of semantic memory (DS-002): the Markdown documents of every agent's semantic memory folder and of the
+ * global one, read at each search, cut at their headings and matched by words and by meaning. The two lists are
+ * alternated (words first), one section per document, so the order is by match alone; each result says whose document
+ * it is. Secrets are masked in what is returned.
  */
 export class SemanticMemorySearch {
   constructor(private readonly deps: SemanticMemorySearchDependencies) {}
 
-  async search(query: string, agentDefinitionId: string): Promise<SemanticMemorySearchResult> {
-    const ownFolder = this.deps.folders.folderOf(agentDefinitionId);
-    const folders = await Promise.all([
-      readFolder("own", ownFolder, ownCollectionOf(ownFolder)),
-      readFolder("global", this.deps.folders.globalFolder(), GLOBAL_COLLECTION),
-    ]);
-    const items = folders.flatMap((folder) => [...folder.items.values()]);
+  async search(query: string): Promise<SemanticMemorySearchResult> {
+    const items = await this.readItems();
     const terms = queryTerms(query);
-    const byWords = matchByWords(items, (item) => item.text, terms);
-    const meaning = await this.matchByMeaning(folders, query);
+    const byWords = matchByWords([...items.values()], (item) => item.text, terms);
+    const meaning = await this.matchByMeaning(items, query);
     const found = alternate(byWords, meaning.matches, MAX_DOCUMENTS, (item) => item.section.file);
     return {
-      results: found.map((item) => toMatch(item, terms)),
-      coverage: coverageOf(meaning.covered, items.length, meaning.available),
+      results: await Promise.all(found.map((item) => this.toMatch(item, terms))),
+      coverage: coverageOf(meaning.covered, items.size, meaning.available),
       note: found.length ? null : NO_MATCHES,
     };
   }
 
-  /** Each folder's relevant matches from the embedding index, which this call also brings in step with the folder. */
-  private async matchByMeaning(folders: readonly Folder[], query: string): Promise<MeaningMatches> {
+  /** Every folder's sections as items, by ID, read now. */
+  private async readItems(): Promise<ReadonlyMap<string, Item>> {
+    const folders = [...await this.deps.folders.agentFolders(), this.deps.folders.globalFolder()];
+    const read = await Promise.all(folders.map(async (folder) => ({ folder, sections: await readDocumentSections(folder) })));
+    const items = new Map<string, Item>();
+    for (const { folder, sections } of read) {
+      const inMemory = path.relative(this.deps.memoryDir, folder).split(path.sep).join("/");
+      for (const section of sections) {
+        // What is searched, by words and by meaning: the section with its document's name in front.
+        const text = `${path.basename(section.file, ".md").replace(/[-_]/g, " ")}\n${section.text}`;
+        // The item is its document and its text, never its lines, so it keeps its vector while the document changes around it.
+        const id = `${inMemory}/${section.document}#${createHash("sha256").update(text).digest("hex")}`;
+        if (!items.has(id)) items.set(id, { id, text, folder, section });
+      }
+    }
+    return items;
+  }
+
+  /** The relevant matches from the embedding index, which this call also brings in step with the folders. */
+  private async matchByMeaning(items: ReadonlyMap<string, Item>, query: string): Promise<MeaningMatches> {
     const index = this.deps.embeddings();
     // Only with the model on disk: a search never starts a download.
     if (!index.activeModelOnDisk()) return { matches: [], covered: 0, available: false };
-    const searched = await Promise.all(folders.map(async (folder) => ({
-      folder,
-      ...await index.search(folder.collection, [...folder.items.values()].map(({ id, text }) => ({ id, text })), query),
-    })));
+    const { matches, readiness } = await index.search(COLLECTION, [...items.values()].map(({ id, text }) => ({ id, text })), query);
     let covered = 0;
-    let available = true;
-    for (const { folder, readiness } of searched) {
-      if (readiness.state === "ready") covered += folder.items.size;
-      else if (readiness.state === "unavailable") available = false;
-      else if (readiness.phase === "indexing") covered += readiness.done;
-    }
-    const matches = searched
-      .flatMap(({ folder, matches: found }) => found.map(({ id, score }) => ({ item: folder.items.get(id)!, score })))
-      .sort((a, b) => b.score - a.score)
-      .map(({ item }) => item);
-    return { matches, covered, available };
+    if (readiness.state === "ready") covered = items.size;
+    else if (readiness.state === "preparing" && readiness.phase === "indexing") covered = readiness.done;
+    return { matches: matches.map(({ id }) => items.get(id)!), covered, available: readiness.state !== "unavailable" };
+  }
+
+  private async toMatch({ folder, section }: Item, terms: readonly string[]): Promise<SemanticMemoryMatch> {
+    return {
+      owner: await this.deps.owners.ownerOf(folder),
+      file: section.file, lineStart: section.lineStart, lineEnd: section.lineEnd,
+      heading: section.heading === null ? null : maskSecrets(section.heading),
+      snippet: snippetOf(section.lines, terms),
+    };
   }
 }

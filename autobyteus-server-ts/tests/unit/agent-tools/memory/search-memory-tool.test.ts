@@ -2,7 +2,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AgentRunManager } from "../../../../src/agent-execution/services/agent-run-manager.js";
 import { AgentSemanticMemory } from "../../../../src/agent-memory/services/agent-semantic-memory.js";
 import { RunFolderDiscovery } from "../../../../src/agent-memory/services/run-folder-discovery.js";
 import { SearchMemoryTool } from "../../../../src/agent-tools/memory/memory-native-tools.js";
@@ -41,27 +40,20 @@ const EPISODIC_GROUP = {
   note: "Not found in episodic memory: porkbun.",
 };
 
+const EVERYONE = "Everyone (shared by all agents)";
 const LESSONS: SemanticMemorySearchResult = {
   results: [
-    { scope: "own", file: "/m/semantic/writer/vault.md", lineStart: 3, lineEnd: 9, heading: "Porkbun", snippet: "The Porkbun key is in the vault." },
-    { scope: "global", file: "/m/semantic-global/dns.md", lineStart: 1, lineEnd: 1, heading: null, snippet: "Home DNS is at Porkbun." },
+    { owner: "Writer (Content Team)", file: "/m/semantic/writer/vault.md", lineStart: 3, lineEnd: 9, heading: "Porkbun", snippet: "The Porkbun key is in the vault." },
+    { owner: EVERYONE, file: "/m/semantic-global/dns.md", lineStart: 1, lineEnd: 1, heading: null, snippet: "Home DNS is at Porkbun." },
   ],
   coverage: null,
   note: null,
 };
 const SEMANTIC_GROUP = {
   results: [
-    { scope: "own", file: "/m/semantic/writer/vault.md", lines: "3-9", heading: "Porkbun", snippet: "The Porkbun key is in the vault." },
-    { scope: "global", file: "/m/semantic-global/dns.md", lines: "1-1", snippet: "Home DNS is at Porkbun." },
+    { owner: "Writer (Content Team)", file: "/m/semantic/writer/vault.md", lines: "3-9", heading: "Porkbun", snippet: "The Porkbun key is in the vault." },
+    { owner: EVERYONE, file: "/m/semantic-global/dns.md", lines: "1-1", snippet: "Home DNS is at Porkbun." },
   ],
-};
-
-/** The active runs the tool reads the asking agent from: run id → agent definition id. */
-const activeRuns = (agentByRunId: Record<string, string>) => {
-  const getActiveRun = vi.fn((runId: string) =>
-    (agentByRunId[runId] ? { runId, config: { agentDefinitionId: agentByRunId[runId] } } : null));
-  vi.spyOn(AgentRunManager, "getInstance").mockReturnValue({ getActiveRun } as unknown as AgentRunManager);
-  return getActiveRun;
 };
 
 const native = async (args: Record<string, unknown>, runId: string) =>
@@ -77,13 +69,11 @@ const mcp = async (rawArguments: Record<string, unknown>) => {
 describe("search_memory", () => {
   let searchSemanticMemory: ReturnType<typeof vi.fn>;
   let searchEpisodicMemory: ReturnType<typeof vi.fn>;
-  let getActiveRun: ReturnType<typeof activeRuns>;
 
   beforeEach(() => {
     searchSemanticMemory = vi.fn(async () => LESSONS);
     searchEpisodicMemory = vi.fn(async () => PAST_WORK);
     resetMemorySearchForTests({ searchSemanticMemory, searchEpisodicMemory } as unknown as MemorySearch);
-    getActiveRun = activeRuns({ asking_run: "writer", mcp_owner_run: "designer" });
   });
   afterEach(() => {
     resetMemorySearchForTests();
@@ -104,12 +94,13 @@ describe("search_memory", () => {
     }
   });
 
-  it("searches both memories and answers in two groups, semantic first, episodic as before (AC-004, AC-005)", async () => {
+  it("searches both memories and answers in two groups, semantic first with each owner, episodic as before (AC-004, AC-005)", async () => {
     const output = await native({ query: "ddns", limit: 3 }, "asking_run");
 
     expect(output).toEqual({ semantic: SEMANTIC_GROUP, episodic: EPISODIC_GROUP });
     expect(Object.keys(output)).toEqual(["semantic", "episodic"]);
-    expect(searchSemanticMemory).toHaveBeenCalledWith("ddns", "writer");
+    // Semantic memory is every agent's: nothing about who asks reaches the search.
+    expect(searchSemanticMemory).toHaveBeenCalledWith("ddns");
     expect(searchEpisodicMemory).toHaveBeenCalledWith("ddns", { limit: 3, askingRunId: "asking_run" });
   });
 
@@ -118,11 +109,8 @@ describe("search_memory", () => {
     expect(searchEpisodicMemory).not.toHaveBeenCalled();
 
     searchSemanticMemory.mockClear();
-    getActiveRun.mockClear();
     expect(await native({ query: "ddns", memory_type: "episodic" }, "asking_run")).toEqual({ episodic: EPISODIC_GROUP });
     expect(searchSemanticMemory).not.toHaveBeenCalled();
-    // Episodic memory is not one agent's: nothing asks who the agent is.
-    expect(getActiveRun).not.toHaveBeenCalled();
 
     await expect(native({ query: "ddns", memory_type: "everything" }, "asking_run")).rejects.toThrow("MEMORY_TOOL_ARGUMENT_INVALID");
   });
@@ -137,10 +125,10 @@ describe("search_memory", () => {
     });
   });
 
-  it("over MCP searches for the session's owner, and answers argument errors as tool errors", async () => {
+  it("over MCP leaves the session owner's run out of past work, and answers argument errors as tool errors", async () => {
     const ok = await mcp({ query: "ddns" });
     expect(ok.structuredContent).toEqual({ semantic: SEMANTIC_GROUP, episodic: EPISODIC_GROUP });
-    expect(searchSemanticMemory).toHaveBeenCalledWith("ddns", "designer");
+    expect(searchSemanticMemory).toHaveBeenCalledWith("ddns");
     expect(searchEpisodicMemory).toHaveBeenCalledWith("ddns", { limit: null, askingRunId: "mcp_owner_run" });
 
     for (const bad of [{ query: "" }, { query: "ddns", memory_type: "everything" }]) {
@@ -150,9 +138,7 @@ describe("search_memory", () => {
     }
   });
 
-  it("fails as a tool error when the asking run is not active or a search fails", async () => {
-    await expect(native({ query: "ddns" }, "gone_run")).rejects.toThrow("Agent run 'gone_run' is not active.");
-
+  it("fails as a tool error when a search fails", async () => {
     searchEpisodicMemory.mockRejectedValue(new Error("the index is broken"));
     await expect(native({ query: "ddns" }, "asking_run")).rejects.toThrow('"code":"MEMORY_SEARCH_FAILED","message":"the index is broken"');
   });
@@ -165,12 +151,16 @@ describe("search_memory", () => {
     // When to use it: before a job like an earlier one, and when the user refers to earlier work.
     expect(description).toMatch(/^Search memory before you start work like something done before/);
     expect(description).toMatch(/do you remember.*last time/);
-    expect(description).toMatch(/semantic: what was learned.*your own and the global semantic memory/);
-    expect(description).toMatch(/episodic: what happened, from the Work Journals/);
-    expect(description).toContain("Results are pointers, not facts: before you start the work or answer, open the files at their lines");
+    // Every agent's lessons, each with its owner, and a warning that another role's lesson may not apply (REQ-006).
+    expect(description).toContain("semantic: rules, preferences, lessons and facts, from the semantic memory documents of every agent on this node and the ones everyone shares.");
+    expect(description).toContain("Each result names its owner (the agent, with its team, or everyone)");
+    expect(description).toContain("What another agent learned for its own role may not hold for yours.");
+    expect(description).toContain("episodic: the Work Journals of the agent runs on this node, best run first.");
+    expect(description).toContain("Before you start such work, open files from both groups");
+    expect(description).toContain("Results are pointers, not facts: open the files at their lines");
     // R-12 and UD-022: one wording for a meaning match; which match to open first, without grades.
     expect(description).toContain("A match without matchedWords was found by meaning");
-    expect(description).toContain("open a run's first match (its newest)");
+    expect(description).toContain("Open a run's first match (its newest)");
     expect(description).not.toMatch(/strong|weak|strength/i);
 
     const schema = SEARCH_MEMORY_TOOL_MANIFEST.parameterSchema.toJsonSchemaDict();
@@ -202,6 +192,10 @@ describe("search_memory over real documents and journals", () => {
     fake = await createFakeEmbeddingIndex({ filesPresent: true, rootDir: path.join(appDataDir, "embeddings") });
     memory = new MemorySearch({
       appDataDir, memoryDir, journals: new WorkJournalService(), embeddings: () => fake.index, activeModelId: () => "fake-model-a", quietMs: 30,
+      definitions: () => ({
+        getAgentDefinitionById: async (id: string) => ({ writer: { id, name: "Article Writer" }, "release-engineer": { id, name: "Release Engineer" } })[id] ?? null,
+        getAgentDefinitionsWithTeamLocal: async () => [],
+      }) as never,
       discovery: new RunFolderDiscovery(memoryDir, {
         teamLocations: { listAgents: async () => [] }, orgLocations: { listAgents: async () => [] },
         agentCatalog: { listCatalogRows: async () => [] as never },
@@ -212,7 +206,6 @@ describe("search_memory over real documents and journals", () => {
     memory.startIndexing();
     await vi.waitFor(() => expect(memory.indexStatus().state).toBe("ready"), { timeout: 5_000 });
     resetMemorySearchForTests(memory);
-    activeRuns({ asking_run: "writer" });
   });
   afterEach(async () => {
     resetMemorySearchForTests();
@@ -222,10 +215,11 @@ describe("search_memory over real documents and journals", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns the learned documents and the past work of one search, with secrets masked (AC-001, AC-009)", async () => {
+  it("returns every agent's lessons and the past work of one search, with secrets masked (AC-001, AC-002, AC-009)", async () => {
     const semanticMemory = new AgentSemanticMemory({ memoryDir });
     const style = write(path.join(semanticMemory.folderOf("writer"), "style.md"), `# Article style ${KEY}\n\nKeep every article under 900 words; key ${KEY}.\n`);
     const product = write(path.join(semanticMemory.globalFolder(), "product.md"), "# Product\n\nThe product helps clinics with an article library.\n");
+    const release = write(path.join(semanticMemory.folderOf("release-engineer"), "notes.md"), "# Release notes\n\nEach release gets one article.\n");
 
     const output = await vi.waitFor(async () => {
       const answer = await native({ query: "article" }, "asking_run");
@@ -234,10 +228,11 @@ describe("search_memory over real documents and journals", () => {
       return answer;
     }, { timeout: 5_000 });
 
-    expect(output.semantic.results).toHaveLength(2);
+    expect(output.semantic.results).toHaveLength(3);
     expect(output.semantic.results).toEqual(expect.arrayContaining([
-      { scope: "own", file: style, lines: "1-3", heading: "Article style [masked]", snippet: expect.stringContaining("[masked]") },
-      { scope: "global", file: product, lines: "1-3", heading: "Product", snippet: "The product helps clinics with an article library." },
+      { owner: "Article Writer", file: style, lines: "1-3", heading: "Article style [masked]", snippet: expect.stringContaining("[masked]") },
+      { owner: EVERYONE, file: product, lines: "1-3", heading: "Product", snippet: "The product helps clinics with an article library." },
+      { owner: "Release Engineer", file: release, lines: "1-3", heading: "Release notes", snippet: "Each release gets one article." },
     ]));
     expect(output.episodic.results.map((run: { runId: string }) => run.runId)).toEqual(["writer_old"]);
     expect(output.episodic.results[0].matches[0].snippet).toContain("article");
