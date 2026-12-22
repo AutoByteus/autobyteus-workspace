@@ -1,0 +1,56 @@
+{
+ "evidence": {
+  "case": "API-13",
+  "command": "node android.mjs <out> <step> (API-08-android.mjs.txt: real app on own emulator, Android 15 / WebView 124; held node API-08-hold.mjs.txt), step away-computer-switches, GAP=<ms>",
+  "commit": "602a31858a build; tests a25fcacdf6",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22",
+  "gapMs": 10000
+ },
+ "data": {
+  "was": "codex-own@example.test",
+  "phoneChose": "codex-second@example.test",
+  "phoneSwitched": "codex-second@example.test",
+  "computerChose": "codex-third@example.test",
+  "computerAnswer": {
+   "code": null
+  },
+  "atComputer": {
+   "inUse": "codex-third@example.test",
+   "changing": false,
+   "running": 1
+  },
+  "tenSecondsLater": {
+   "inUse": "codex-third@example.test",
+   "changing": false,
+   "running": 1
+  },
+  "reopenedAt": "17:53:40.319",
+  "afterReopening": {
+   "inUse": "codex-second@example.test",
+   "changing": false,
+   "running": 0
+  },
+  "phoneSays": "Agents use codex-second@example.test from their next message.",
+  "phoneMarksInUse": "codex-second@example.test",
+  "sentByPhoneForOneTap": 2,
+  "relay": [
+   "17:49:10.254 link3 request UseAgentRuntimeAccount",
+   "17:49:16.743 link3 client closed with no answer UseAgentRuntimeAccount after 6489 ms",
+   "17:49:35.244 link10 request UseAgentRuntimeAccount",
+   "17:50:16.437 link10 request UseAgentRuntimeAccount",
+   "17:50:23.116 link10 client closed with no answer UseAgentRuntimeAccount after 6679 ms",
+   "17:50:23.116 link13 client closed with no answer POST /graphql after 7395 ms",
+   "17:50:23.116 link11 client closed with no answer POST /graphql after 46287 ms",
+   "17:50:33.883 link19 request UseAgentRuntimeAccount",
+   "17:53:14.095 link28 request UseAgentRuntimeAccount",
+   "17:53:20.036 link28 client closed with no answer UseAgentRuntimeAccount after 5941 ms",
+   "17:53:20.036 link29 client closed with no answer POST /graphql after 6874 ms",
+   "17:53:41.703 link31 request UseAgentRuntimeAccount"
+  ],
+  "sockets": [
+   "18:53:20.018   567   875 D InetDiagMessage: Destroyed 8 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14",
+   "18:53:20.018   567   875 D InetDiagMessage: Destroyed live tcp sockets for uids={10207} in 1ms"
+  ]
+ }
+}

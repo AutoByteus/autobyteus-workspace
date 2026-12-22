@@ -1,0 +1,22 @@
+# Case: API-09
+# Command: TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO=… _SECRETS=… xcodebuild … -only-testing:AutoByteusMobileUITests/ApplicationsRealNodeUITests test (node: native-apps-node.mjs of ticket 781, copy with the moved probe path)
+# Commit: ca3b71cf80 (product sources as 602a31858a)
+# Environment: iPhone 17 simulator of my own (iOS 26.1), Xcode 26.1.1, macOS arm64; stand-in programs or made-up secrets only
+# Date: 2026-12-22
+# Excerpt: result lines only; the full xcodebuild log was not committed.
+
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests test0PairsAndListsTheApplications]' passed (19.976 seconds).
+MARK lead-radar-open 1797964491935
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testAOpensLeadRadar]' passed (12.056 seconds).
+MARK proofline-tap 1797964499768
+MARK proofline-open 1797964500874
+MARK proofline-dossier 1797964503947
+MARK proofline-live-run-answered 1797964505319
+MARK proofline-reload 1797964508214
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testBStartsProoflineAndReloadsIt]' passed (17.488 seconds).
+MARK link-open 1797964531422
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testCAnOutsideLinkOpensInSafari]' passed (27.195 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 76.715 (76.722) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 76.715 (76.723) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 76.715 (76.725) seconds
+** TEST SUCCEEDED **

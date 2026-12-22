@@ -1,0 +1,193 @@
+// Case: API-07. Temporary script of this validation round (copied for evidence, not part of the tests).
+// Date: 2026-12-22
+// Temporary (autobyteus-902 API/E2E, API-07): the computer's window and two phones on one node. The window is the web
+// desktop page (`nuxt dev`) in Google Chrome; the phones are the production phone page the node serves at /mobile.
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { createWriteStream } from 'node:fs';
+import { startAccountsStack, load, web, waitFor, assert, sleep, CODEX, CLAUDE, NODE_NAME } from './accounts-stack.mjs';
+
+const { chromium } = createRequire(path.join(web, 'package.json'))('playwright-core');
+const { attachToBrowserContext } = await load('tests/e2e/fixtures/probe-node-access.mjs');
+const out = process.argv[2];
+const root = await fs.mkdtemp('/tmp/api902-journey.');
+await fs.mkdir(out, { recursive: true });
+const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const PHONE_HOST = '192.168.77.31';
+const evidence = { steps: [], browserErrors: [] };
+const step = (name, facts) => { evidence.steps.push({ at: new Date().toISOString(), name, ...facts }); console.log(`[journey] ${name} ${JSON.stringify(facts).slice(0, 700)}`); };
+
+const nodePort = await freePort();
+const frontendPort = await freePort();
+const frontendUrl = `http://127.0.0.1:${frontendPort}`;
+let stack; let frontend; const browsers = [];
+try {
+  stack = await startAccountsStack({ root, port: nodePort, allowedOrigin: frontendUrl });
+  const frontendLog = createWriteStream(path.join(out, 'frontend.log'));
+  frontend = spawn('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], { cwd: web, detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: stack.baseUrl } });
+  frontend.stdout.pipe(frontendLog); frontend.stderr.pipe(frontendLog);
+  await waitFor('frontend', () => fetch(frontendUrl).then(r => r.ok).catch(() => false), 240_000);
+
+  // ---- the computer's window ----
+  const desktopBrowser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox'] });
+  browsers.push(desktopBrowser);
+  const desktopContext = await desktopBrowser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
+  await attachToBrowserContext(desktopContext);
+  await desktopContext.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
+  const desktop = await desktopContext.newPage();
+  desktop.on('pageerror', error => evidence.browserErrors.push(`desktop pageerror ${error.message}`));
+  const runtimesUrl = `${frontendUrl}/settings?section=agent-runtimes`;
+  const openRuntimes = async () => {
+    await desktop.goto(runtimesUrl, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+    await desktop.getByTestId('agent-runtimes-card').waitFor({ timeout: 120_000 });
+  };
+  await openRuntimes();
+  await sleep(4000); // a cold dev server re-optimizes and reloads once
+  await openRuntimes();
+  const deskLines = async kind => desktop.getByTestId(`runtime-${kind}-accounts`).locator('li[data-testid^="account-"]').evaluateAll(list => list.map(li => ({
+    id: li.dataset.testid.replace('account-', ''), active: li.dataset.active === 'true',
+    email: li.querySelector('[data-testid="account-email"]')?.textContent.trim() ?? null,
+    organization: li.querySelector('[data-testid="account-organization"]')?.textContent.replace('·', '').trim() ?? null,
+    switchable: Boolean(li.querySelector('[data-testid="account-switch"]')) })));
+  const deskActive = async kind => (await deskLines(kind)).find(line => line.active)?.email;
+  const deskShows = (kind, email, what) => waitFor(what, async () => await deskActive(kind) === email, 30_000);
+  const shot = (page, name) => page.screenshot({ path: path.join(out, `API-07-${name}.png`) });
+
+  // ---- two phones ----
+  const pairedPhone = async (label) => {
+    const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox', `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
+    browsers.push(browser);
+    const pairing = await stack.rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: `http://${PHONE_HOST}:${nodePort}`, serverName: NODE_NAME, trustedPrivateHttpAcknowledged: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'en-US' });
+    const page = await context.newPage();
+    page.on('pageerror', error => evidence.browserErrors.push(`${label} pageerror ${error.message}`));
+    await page.goto(pairing.body.mobileUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await page.locator('[data-testid="mobile-pair-button"]').click({ timeout: 60_000 });
+    await page.locator('[data-testid="mobile-menu-button"]').waitFor({ timeout: 60_000 });
+    return page;
+  };
+  const openAccounts = async (page) => {
+    await page.locator('[data-testid="mobile-menu-button"]').click();
+    await page.locator('[data-testid="mobile-menu-accounts"]').click();
+    await page.locator('[data-testid="mobile-accounts-list"]').waitFor({ timeout: 60_000 });
+    await waitFor('the check is over', async () => (await page.locator('[data-testid="mobile-accounts-check"]').getAttribute('aria-label')) === 'Check again');
+  };
+  const phoneLines = async (page, kind) => page.locator(`[data-testid="mobile-accounts-${kind}"] li[data-testid^="mobile-account-"]`).evaluateAll(list => list.map(li => ({
+    id: li.dataset.testid.replace('mobile-account-', ''), active: li.dataset.active === 'true', text: li.textContent.replace(/\s+/g, ' ').trim(),
+    switchable: Boolean(li.querySelector('[data-testid="mobile-account-switch"]')) })));
+  const phoneActive = async (page, kind) => (await phoneLines(page, kind)).find(line => line.active)?.text.replace(/^In use:\s*/, '').split(' ')[0];
+  const phoneNote = async (page, kind) => page.locator(`[data-testid="mobile-accounts-note-${kind}"]`).count()
+    .then(async n => n ? (await page.locator(`[data-testid="mobile-accounts-note-${kind}"]`).innerText()).replace(/\s+/g, ' ').trim() : '');
+  const phoneSwitch = async (page, kind, id) => {
+    await page.locator(`[data-testid="mobile-accounts-${kind}"] [data-testid="mobile-account-${id}"] [data-testid="mobile-account-switch"]`).click();
+    await page.locator('[data-testid="mobile-switch-yes"]').click();
+  };
+  const phoneA = await pairedPhone('phone-a');
+  const phoneB = await pairedPhone('phone-b');
+
+  // A limit card on the computer before any switch.
+  const limited = await stack.limitRun('Parcel tracker', 'Find my parcel');
+  const selectRun = async () => {
+    await desktop.goto(`${frontendUrl}/workspace`, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+    const workspace = desktop.locator('[data-test="workspace-row"]', { hasText: /^\s*workspace\s*$/ }).first();
+    await workspace.waitFor({ timeout: 120_000 });
+    if (await workspace.getAttribute('aria-expanded') !== 'true') await workspace.locator('button').first().click();
+    const row = desktop.locator('[data-test="workspace-agent-row"]', { hasText: 'Parcel tracker' }).first();
+    if (await row.getAttribute('aria-expanded') !== 'true') await row.click();
+    await desktop.locator(`[data-test="workspace-agent-run-row"][data-run-id="${limited.runId}"]`).first().click();
+    await desktop.getByTestId('turn-failure-card').first().waitFor({ timeout: 60_000 });
+    // The card reads the node's usage and accounts after it is drawn: record what it says over 20 s.
+    const seen = [];
+    for (const from = Date.now(); Date.now() - from < 20_000; await sleep(250)) {
+      const text = await cardText().catch(() => '');
+      if (seen.at(-1)?.text !== text) seen.push({ ms: Date.now() - from, text });
+    }
+    step('desktop card over its first 20 s', { seen });
+  };
+  const cardText = () => desktop.getByTestId('turn-failure-card').first().innerText().then(t => t.replace(/\s+/g, ' ').trim());
+  await selectRun();
+  const cardBefore = await cardText();
+  await shot(desktop, 'desktop-card-before');
+  assert(!cardBefore.includes('Agents now use') && !cardBefore.includes('codex-second') && !cardBefore.includes('codex-third'), 'the card names no other account before a switch', cardBefore);
+  step('desktop limit card before a switch', { card: cardBefore });
+
+  // AC-001: the phone lists what the computer's page lists.
+  await openRuntimes();
+  await waitFor('the computer lists the accounts', async () => (await deskLines(CODEX)).length === 3 && (await deskLines(CLAUDE)).length === 2, 60_000);
+  await openAccounts(phoneA);
+  await openAccounts(phoneB);
+  const compare = {};
+  for (const kind of [CODEX, CLAUDE, 'grok_build', 'antigravity_cli']) {
+    const [desk, phone] = [await deskLines(kind), await phoneLines(phoneA, kind)];
+    compare[kind] = { desk, phone };
+    assert(desk.length === phone.length, `${kind}: same accounts`, compare[kind]);
+    for (const [i, line] of desk.entries()) {
+      assert(phone[i].id === line.id && phone[i].text.includes(line.email) && phone[i].active === line.active && phone[i].switchable === line.switchable
+        && (!line.organization || phone[i].text.includes(line.organization)), `${kind}: the same line on both`, { desk: line, phone: phone[i] });
+    }
+  }
+  await shot(desktop, 'desktop-accounts');
+  await shot(phoneA, 'phone-accounts');
+  step('the phone lists what the computer lists', { compare: Object.fromEntries(Object.entries(compare).map(([k, v]) => [k, v.desk.map(l => `${l.email}${l.active ? ' (in use)' : ''}${l.switchable ? ' [Switch]' : ''}`)])) });
+
+  // AC-007: a switch on phone A; the computer's open page and phone B show it; and both again after a reopen.
+  await phoneSwitch(phoneA, CODEX, stack.ids.codexSecond);
+  await waitFor('phone A says it', async () => (await phoneNote(phoneA, CODEX)).includes('Agents use codex-second@example.test'), 40_000);
+  const t0 = Date.now();
+  await waitFor('the computer page shows it without a reload', async () => await deskActive(CODEX) === 'codex-second@example.test', 30_000);
+  const deskMs = Date.now() - t0;
+  await waitFor('phone B shows it', async () => await phoneActive(phoneB, CODEX) === 'codex-second@example.test', 30_000);
+  const phoneBMs = Date.now() - t0;
+  assert(await phoneNote(phoneB, CODEX) === '', 'phone B claims nothing it did not do', await phoneNote(phoneB, CODEX));
+  await openRuntimes();
+  await deskShows(CODEX, 'codex-second@example.test', 'the computer page shows it after a reopen');
+  await shot(desktop, 'desktop-after-phone-switch');
+  step('a phone switch shows on the computer and on the other phone', { note: await phoneNote(phoneA, CODEX), desktopWithoutReloadMs: deskMs, phoneBMs });
+
+  // The computer's limit card now says which account agents use.
+  await selectRun();
+  const cardAfter = await cardText();
+  await shot(desktop, 'desktop-card-after-phone-switch');
+  assert(cardAfter.includes('Agents now use codex-second@example.test. Continue to use it.'), 'the desktop card says which account agents use now', cardAfter);
+  step('desktop limit card after the phone switch', { card: cardAfter });
+
+  // The computer switches while both phones are on Accounts.
+  await openRuntimes();
+  await desktop.getByTestId(`runtime-${CODEX}-accounts`).getByTestId(`account-${stack.ids.codexThird}`).getByTestId('account-switch').click();
+  await waitFor('the computer switched', async () => await stack.activeId(CODEX) === stack.ids.codexThird, 30_000);
+  const t1 = Date.now();
+  await waitFor('phone A follows', async () => await phoneActive(phoneA, CODEX) === 'codex-third@example.test', 20_000);
+  const followMs = Date.now() - t1;
+  assert(await phoneNote(phoneA, CODEX) === '', 'phone A keeps no sentence that is no longer true', await phoneNote(phoneA, CODEX));
+  await waitFor('phone B follows', async () => await phoneActive(phoneB, CODEX) === 'codex-third@example.test', 20_000);
+  await shot(phoneA, 'phone-after-desktop-switch');
+  step('a computer switch shows on the open phones', { followMs, noteA: await phoneNote(phoneA, CODEX) });
+
+  // And back: Claude on the phone, same email in two organizations, seen on the computer.
+  await phoneSwitch(phoneA, CLAUDE, stack.ids.claudeSecond);
+  await waitFor('claude switched', async () => (await phoneNote(phoneA, CLAUDE)).includes('Agents use team@example.test'), 40_000);
+  await openRuntimes();
+  await waitFor('the computer lists Claude', async () => (await deskLines(CLAUDE)).length === 2, 30_000);
+  const claude = (await deskLines(CLAUDE)).find(line => line.active);
+  assert(claude?.id === stack.ids.claudeSecond && claude.organization === 'South', 'the computer shows the organization chosen on the phone', claude);
+  step('claude: the organization chosen on the phone', { note: await phoneNote(phoneA, CLAUDE), desktop: claude });
+  evidence.result = 'Pass';
+} catch (error) {
+  evidence.result = 'Fail';
+  evidence.error = stack ? stack.redact(error.message) : error.message;
+  console.log('[journey] FAIL', evidence.error.slice(0, 1500));
+  process.exitCode = 1;
+} finally {
+  await fs.writeFile(path.join(out, 'API-07-journey.json'), JSON.stringify(evidence, null, 1));
+  for (const browser of browsers) await Promise.race([browser.close().catch(() => undefined), sleep(10_000)]);
+  if (frontend && frontend.exitCode === null) { try { process.kill(-frontend.pid, 'SIGTERM'); } catch { /* gone */ } }
+  if (stack) await stack.stop();
+  await fs.rm(root, { recursive: true, force: true });
+  console.log(`[journey] result ${evidence.result}; browser page errors: ${evidence.browserErrors.length}`);
+  process.exit(process.exitCode ?? 0);
+}

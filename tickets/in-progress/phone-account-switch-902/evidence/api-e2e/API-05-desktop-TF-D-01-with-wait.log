@@ -1,0 +1,9 @@
+# Case: API-05
+# Command: node autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --output-dir=<fresh> (Google Chrome)
+# Commit: 602a31858a
+# Environment: macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers; TEMPORARY probe edit (restored): run TF-D-01 only and wait for the reset line before asserting
+# Date: 2026-12-22
+
+DBG reset line after 2103 ms: Resets at 08:32 PM
+TF-D-01: Pass
+turn-failure desktop probe: Pass

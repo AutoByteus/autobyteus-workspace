@@ -1,0 +1,59 @@
+{
+ "evidence": {
+  "case": "API-12",
+  "command": "node demo-menu.mjs --output-dir=<fresh> (API-12-demo-menu.mjs.txt, built demo)",
+  "commit": "ca3b71cf80 (product sources as 602a31858a)",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": [
+  {
+   "size": "iphone-440x956",
+   "findings": [],
+   "errors": [],
+   "log": [
+    {
+     "where": "menu",
+     "text": "Text size A A A"
+    },
+    {
+     "where": "run name size",
+     "before": "15px",
+     "after": "18.5294px"
+    }
+   ]
+  },
+  {
+   "size": "ipad-portrait-820x1180",
+   "findings": [],
+   "errors": [],
+   "log": [
+    {
+     "where": "menu",
+     "text": "Text size A A A"
+    },
+    {
+     "where": "run name size",
+     "before": "15px",
+     "after": "18.5294px"
+    }
+   ]
+  },
+  {
+   "size": "ipad-landscape-1180x820",
+   "findings": [],
+   "errors": [],
+   "log": [
+    {
+     "where": "menu",
+     "text": "Text size A A A"
+    },
+    {
+     "where": "run name size",
+     "before": "15px",
+     "after": "18.5294px"
+    }
+   ]
+  }
+ ]
+}
