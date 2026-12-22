@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-011
+- Current solution revision ID: SR-012
 - Package identifier: autobyteus-910-agent-kept-computers
 - Request / ticket: Project Task autobyteus-910
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction (user informed). Ryan's words are in `investigation-notes.md`; he asked "So is the requirement clear? Yes or no?" and got the three points below as the answer, with the offer to take point 2 out.
-- Exact approved requirements baseline: SR-011 (SR-003 plus AC-010 to AC-013, DEC-011 to DEC-015, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
+- Exact approved requirements baseline: SR-012 (SR-003 plus AC-010 to AC-013, DEC-011 to DEC-016, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -57,7 +57,7 @@
 - A named computer With AutoByteus made by an agent (DEC-003). The user makes one in Settings.
 - The Computer Engine extension, images, idle time, and the limit of 4 running.
 - The public skill `autobyteus-computers` and agent definitions (other repositories): follow-up FU-910-01.
-- autobyteus-843, autobyteus-818, and any release.
+- autobyteus-843, autobyteus-818, and a stable release. A beta release is part of this ticket (DEC-016).
 
 ### Non-Goals
 - Protecting a delegated run inside a computer With AutoByteus from another agent's stop.
@@ -147,6 +147,7 @@ None.
 | DEC-013 | Four web cases are red on the base: fix them here, also the one where the app is wrong? | Yes. The phone settings sheet's four `text-[15px]` (from autobyteus-779) ignore the App font size: they become `text-[0.9375rem]`, the size other files already use. The rest is tests only. | Solution Designer, on Ryan's words (DEC-012), Ryan informed | Decided |
 | DEC-014 | A paired phone can change saved keys, and where they are sent, through GraphQL (found under AC-011). Fix it here? | No. Ryan, 2026-12-22: "If it's some test we want to fix, we found much bigger than we don't do it in this ticket. It doesn't belong to us." NAS-86 stays unnamed and the check red for it, because the row is not true yet; both go with FU-910-06 to autobyteus-782. | Ryan, 2026-12-22 | Decided |
 | DEC-015 | Go on repairing what is already red on `personal`? | No. Ryan, 2026-12-22: "from now on let's do our own tickets … if we fix all the errors on the personal branch I think our scope is becoming bigger and bigger." The repairs already done (AC-010 to AC-013) stay; no new ones. | Ryan, 2026-12-22 | Decided |
+| DEC-016 | Is a release part of this ticket? | Yes, a beta, after the merge and by `RELEASE.md`. Ryan, 2026-12-22: "Do you know that for this ticket we need a beta release?" The Task had said "No release requested". No stable release. | Ryan, 2026-12-22 | Decided |
 
 ## Traceability
 

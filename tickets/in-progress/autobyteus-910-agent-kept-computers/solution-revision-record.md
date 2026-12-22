@@ -15,6 +15,7 @@
 | SR-009 | Mixed | Architecture review round 4, ARCH-REV-004 (Fail 9.6) | AR-006, AR-007 | Needs Revision | Requirements Approved; design Ready | UC-012, REQ-009; DS-005 | Accepted and fixed |
 | SR-010 | Mixed | Implementation Engineer, second probe | N/A | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014; DS-005 | Server settings, Gemini setup and Memory Sync join the owner check |
 | SR-011 | Mixed | Ryan, 2026-12-22 | AR-008 moves with it | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014, DS-005 removed; DEC-014 | The phone's owner check leaves this ticket |
+| SR-012 | Requirements | Ryan, 2026-12-22 | N/A | Ready | Requirements Approved; design unchanged | DEC-016 | A beta release is part of this ticket |
 
 ## Revision Entries
 
@@ -119,3 +120,10 @@
 - Review: ARCH-REV-003 is the valid review. No new one.
 - Next action: Implementation Engineer finishes the computer work.
 - Added the same day, on the Project Task Manager's question: NAS-86 is not named in 910, because the row is not true over GraphQL yet. `node-access-boundaries.test.ts` stays red for it alone, as on the base.
+
+### SR-012 — A beta release is part of this ticket
+
+- Classification: user change of scope
+- Trigger: Ryan: "Do you know that for this ticket we need a beta release? Did you write it? In the requirement"
+- Change: DEC-016. Behavior and design unchanged; the running checks go on.
+- Next action: Delivery Engineer, after API/E2E passes: merge, then the beta by `RELEASE.md`.
