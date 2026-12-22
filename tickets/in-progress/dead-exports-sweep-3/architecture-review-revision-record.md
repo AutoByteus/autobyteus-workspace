@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (Task autobyteus-150, Small/Low, standing user rule) | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.75; Removal And Legacy 8 | AR-001 |
 | ARCH-REV-002 | Round 2 / SR-003 (AR-001 fix) and SR-004 (base refresh) | SR-003, SR-004 | Fail (Design Impact) | Pass | 10; none below 10 | AR-001 resolved |
+| ARCH-REV-003 | Round 3 / SR-005 and SR-006 (code review CRR-001 CR-001) | SR-005, SR-006 | Pass | Fail (Design Impact) | 9.75; Removal And Legacy 8 | AR-002 |
 
 ## Revision Entries
 
@@ -58,3 +59,29 @@ None.
 - Score change and the resolved or new findings behind it: 9.75 → 10. Removal And Legacy 8 → 10, because AR-001 is resolved.
 - Recommended recipient: `/implementation_engineer`; an informational note to `/solution_designer`.
 - Remaining risks or uncertainty: the report's Residual Risks (target drift; whole-object error logs).
+
+### ARCH-REV-003 — CR-001's list holds; one dead returned field remains in a touched file
+
+- Canonical design review report: `tickets/in-progress/dead-exports-sweep-3/design-review-report.md`
+- Review round and trigger: round 3, SR-005 and SR-006 reviewed together at records commit `42d4911ab9`, base `08e2a74b86` (merged as `3bc6316e18`).
+- Triggering role, report path, and finding IDs: Code Reviewer, CRR-001 CR-001, through the Solution Designer's `solution-handoff.md`.
+- Relevant solution revision IDs: SR-005, SR-006
+- Prior authoritative decision: `Pass` (ARCH-REV-002, on SR-004)
+- Current authoritative decision: `Fail`, Design Impact.
+- What changed in the review result or what baseline was established:
+  - CR-001 showed that ARCH-REV-002's "no dead member" rested on a search by name, which misses members that share a name. This round uses a type-aware scan and compares all members of S/src before and after.
+  - Every figure I re-measured on SD-09 matches SD-11. The early `team.md` read is kept, and the new test case fails without it.
+  - DEC-007, DEC-008 and DEC-009 are accepted.
+  - A scan of inferred object literals and ignored return values, which no earlier scan covered, finds `validation` in `inspectSkillSource` (AR-002).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Resolved | Resolved | SR-003 | `getSkills` and both `filePath` fields are still absent |
+
+- New or remaining finding IDs: AR-002 (Medium). The code is older than this ticket; rounds 1 and 2 missed it.
+- Material classification changes: none. Still Small/Low.
+- Score change and the resolved or new findings behind it: 10 → 9.75. Removal And Legacy 10 → 8 for AR-002.
+- Recommended recipient: `/solution_designer`.
+- Remaining risks or uncertainty: the report's Residual Risks. `evidence/AR-04-probe-fix.diff` shows that the fix passes the gate and that its 35 suites have no failure.

@@ -2,28 +2,28 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (Approved SR-001, revised SR-003, base refreshed SR-004)
-- Upstream Investigation Notes: `investigation-notes.md` (E1–E14)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-006)
+- Upstream Investigation Notes: `investigation-notes.md` (E1–E19)
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-004, records commit `e00eb537fc`)
-- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001, FU-002); `evidence/SD-04-trial.diff`, `SD-06-remeasure-merged.log`, `SD-06-test-files.txt`, `SD-06-unused-diagnostics.txt`
-- My evidence: `evidence/AR-01-dead-members.txt`, `evidence/AR-02-probe-fix.diff` (round 1)
-- Relevant Solution Revision IDs: SR-001–SR-004
+- Reviewed Design Spec: `design-spec.md` (steps 6–12, records commit `42d4911ab9`)
+- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001–FU-006); `evidence/SD-09-increment.diff`, `SD-09-test-files.txt`, `SD-10-remeasure-sr006.log`, `SD-11-remeasure-merged.log`, `CR-01-dead-members.txt`
+- My evidence this round: `evidence/AR-03-unread-literal-fields.txt`, `evidence/AR-04-probe-fix.diff`
+- Relevant Solution Revision IDs: SR-005, SR-006
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-003 (Design Impact revision for AR-001) and SR-004 (base refresh), reviewed together
-- Prior Review Round Reviewed: ARCH-REV-001 (Fail 9.75, AR-001)
-- Latest Authoritative Round: 2
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: SR-005 and SR-006, one Design Impact revision for the code review's CRR-001 CR-001
+- Prior Review Round Reviewed: ARCH-REV-002 (Pass 10)
+- Latest Authoritative Round: 3
 - Current-State Evidence Basis:
-  - base `origin/personal` `e19bc82c07`, merged into the branch as `ff3797fcf3` and current at review time. Outside the ticket folder the branch equals it;
-  - my own run in a throwaway worktree, removed afterwards: SD-04 applied to `e00eb537fc` and committed, then a frozen install, `prisma generate` and `prepare:shared`;
-  - S = `autobyteus-server-ts`. All paths above are in this ticket folder.
+  - base `origin/personal` `08e2a74b86`, merged into the branch as `3bc6316e18` and current at review time; steps 1–5 are implemented as `61b9af571e`;
+  - my own run in a throwaway worktree: SD-09 applied to `42d4911ab9` and committed, then a frozen install, `prisma generate` and `prepare:shared`;
+  - S = `autobyteus-server-ts`. All other paths are in this ticket folder.
 
 ## Routing Classification Review
 
-- Task size: `Small`. 23 files (21 source, 1 test, 1 doc), +33 / −92.
-- Architectural risk: `Low`. Interfaces only shrink. Emitted JS loses only `export` keywords, code nothing calls and fields nothing reads.
+- Task size: `Small`. The increment is 19 files, +54 / −91; the whole change is 36 files, +87 / −183.
+- Architectural risk: `Low`. Interfaces only shrink.
 - Independent Architecture Review required by the classification: `No` by size and risk, `Yes` by the standing user rule. This is not a routing inconsistency.
 - Classification evidence or correction required: none.
 
@@ -31,36 +31,33 @@
 
 - Overall Basis Status: `Confirmed`
 
-### Current code (verified on `e19bc82c07` + SD-04)
-
-- **The 30 dropped exports.** In S, each name occurs only in its own file. In round 1 a repository-wide search found only `autobyteus-web`'s two independent declarations besides (E3).
-- **The deleted names.** `getSkills`, `getLocalTeamIdFromSourcePaths` and `validateFlatTeamDefinition` occur nowhere in S.
-- **The parse errors.** Every throw passes one argument. Callers use `instanceof` and the message; tests use `toBeInstanceOf`. The 361 commits merged by SR-004 add no reader of `filePath`.
-- **SD-04 is what round 1 asked for.** File by file it equals SD-00, plus my probe AR-02, plus the phrase at `S/docs/modules/skills.md:225`.
-
 | UC ID | UC Status | Design Alignment | Trigger / Evidence | Spines Coherent | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 (interfaces show only what is used) | Changed | Pass | Pass (E2–E7, E12–E14; my scans) | Pass | Confirmed | None |
-| UC-002 (definitions and skills behave as today) | Passing through | Pass | Pass (emitted JS; 78 suites) | Pass | Confirmed | None |
+| UC-001 (interfaces show only what is used) | Changed | Fail | One returned field that nothing reads stays (AR-002) | Pass | Confirmed | AR-002 |
+| UC-002 (definitions and skills behave as today) | Passing through | Pass | Emitted JS; 81 suites | Pass | Confirmed | None |
+| UC-003 (saving a team-local agent) | Preserved | Pass | `readTeamOwnership` stays at the same place in the emitted JS. With the call removed, the new test case fails because the agent file was written; with it, 2 of 2 pass | Pass | Confirmed | None |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `evidence/SD-04-trial.diff` | Pass | Pass | Pass | Pass. It applies cleanly | Pass | None |
-| `evidence/SD-06-remeasure-merged.log` | Pass | Pass | Pass | Pass. Every figure I re-measured matches. I did not run the flag tool; my own export check stands in for it | Pass | None |
-| `evidence/SD-06-test-files.txt` | Pass | Pass | Pass | Pass. My own search for importers of the 21 files (`src` or `dist`) gives the same 78 | Pass | None |
-| `evidence/SD-06-unused-diagnostics.txt` | Pass | Pass | Pass | Pass. Same 52, of which 9 are in frozen files | Pass | None |
-| `follow-ups.md` | Pass | Pass | Pass | Pass. FU-002's 52 and 9 match my run | Pass | None |
+| `evidence/SD-09-increment.diff` | Pass | Pass | Fail: lacks AR-002's removal | Pass. It applies cleanly | Pass | AR-002 |
+| `evidence/SD-10…`, `SD-11…` | Pass | Pass | Fail: neither scan sees a returned literal's fields | Pass. Every figure I re-measured matches | Pass | AR-002 |
+| `evidence/SD-09-test-files.txt` | Pass | Pass | Pass | Pass. The 81 cover every importer I find | Pass | None |
+| `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | None |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
 | Assessment present | Pass | design-spec | None |
-| Root cause explicit | Pass | Exports with no importer; code nothing calls or reads | None |
-| Decision explicit | Pass | DEC-002, DEC-003, DEC-004, DEC-006 | None |
-| Decision supported | Pass | E3–E14. DEC-003 now covers all members | None |
+| Root cause explicit | Pass | Members and exports that nothing reads | None |
+| Decision explicit | Pass | DEC-007, DEC-008, DEC-009 | None |
+| Decision supported | Pass, with the gap of AR-002 | E15–E19 | AR-002 |
+
+- **DEC-007 accepted.** Both services use the same process-wide package definitions, so the second reloads the tests drop were redundant. The tests still check the owner values on the listed agent.
+- **DEC-008 accepted.** The early `team.md` read keeps today's behaviour; FU-006 holds the question.
+- **DEC-009 accepted.** `kind` is declared by an interface in an untouched file (FU-004).
 
 ## Data Contract Verdict
 
@@ -76,7 +73,7 @@
 
 ## Boundary Encapsulation Verdict
 
-`Pass`. Each module's public interface only shrinks, to what other modules use.
+`Pass`. Each module's interface only shrinks.
 
 ## Existing Capability / Subsystem Reuse Verdict
 
@@ -84,15 +81,15 @@
 
 ## Ownership Overlap Verdict
 
-`Pass`. `assertValidFlatTeamDefinition` is the only flat-team validation entry. With `getSkills` gone, an agent's configured skills are resolved only by the `resolveConfigured…` methods.
+`Pass`. `findAgentSourcePaths` says only where the files are. Who owns an agent is answered once, when it is read. One full-reload method serves production.
 
 ## Dependency Graph Verdict
 
-`Pass`. No import statement changes. `check.mjs --base e19bc82c07`: pairs 76 / 220 / 254, 0 new; review: no finding.
+`Pass`. One type-only import goes. `check.mjs --base 08e2a74b86`: pairs 76 / 220 / 254, 0 new; review: no finding.
 
 ## Interface Boundary Verdict
 
-`Pass`. No dropped export has an importer: the typecheck gate passes, and my name search finds none.
+`Pass`. No removed member or export has a production user; the gate passes.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
@@ -116,21 +113,20 @@
 
 ## Removal / Decommission Completeness Verdict
 
-`Pass`. AR-001 is resolved. Whole-file check of the touched files:
-- every remaining export of the 21 source files has a user in S `src` outside its file;
-- no class member is named only at its declaration;
-- the write-only scan leaves six fields, and each has a reader outside its file or in the runtime (`evidence/AR-01-dead-members.txt`);
-- `--noUnusedLocals --noUnusedParameters` reports nothing in the 21 source files or in `skill-service.test.ts`, so deleting the test case leaves no unused helper or import.
+`Fail` (AR-002). The rest is complete:
+- a comparison of all members of S/src before and after shows nothing orphaned by this change;
+- the declared-member hits in touched files agree with E16;
+- the unused-name check reports nothing in the touched source and test files (52 in server source elsewhere, FU-002).
 
 ## Legacy / Backward-Compatibility Verdict
 
-`Pass`. No alias and no re-export. The rejection log covers every deletion.
+`Pass`. No alias and no re-export.
 
 ## Change / Refactor Safety Verdict
 
 | Area | Realistic | Temporary Seams | Cleanup | Verdict |
 | --- | --- | --- | --- | --- |
-| One commit from `git apply SD-04`, then the cycle check, greps, the gate, the unused-name check, emitted JS, a server rebuild and the suites | Pass | Pass | Pass | Pass |
+| One commit on top of `61b9af571e`, then the checks of the design's sequence | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
@@ -138,16 +134,15 @@
 
 ## Design Walk Verdict
 
-`Pass`. My walk:
-- **AC-001:** all greps as stated; cycles as above.
-- **AC-002:** 9 of 21 files emit identical JS. The other 12 differ only as AC-002 lists. I compared `673baca1f7` with the trial; the 23 files are identical on both bases.
-- **AC-003:**
-  - the gate passes: production 0; tests 773 in 265, the current baseline, and `typecheck-baseline.json` is unchanged;
-  - after the builds, the 78 suites with `--maxWorkers=2`: 70 passed, 7 skipped, 1 failed. In tests: 717 passed, 51 skipped, 2 failed (770). The 2 failures are the known root-only E-002/E-004.
+`Pass`. My walk on `42d4911ab9` + SD-09:
+- **AC-001:** the greps for steps 6–12 are as stated. I did not run the flag tool on this revision.
+- **AC-002:** 6 of 24 files emit identical JS; the rest differ only as AC-002 lists.
+- **AC-003:** the gate passes: production 0, tests 773 in 265, baseline unchanged. The server, devkit and Brief Studio builds exit 0. The 81 suites: 73 passed, 7 skipped, 1 failed; in tests, 738 passed, 51 skipped, 2 failed (791). The 2 failures are the known root-only E-002/E-004.
+- **AC-004:** the new case and its control, as under UC-003.
 
 ## Material Premise Validation
 
-No assumed scenario is involved.
+No assumed scenario is involved. AR-002 rests on references, not on a scenario.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -155,11 +150,26 @@ None.
 
 ## Review Decision
 
-`Pass`.
+`Fail`, Design Impact.
 
 ## Findings
 
-None open. AR-001 (Medium, round 1) is `Resolved`.
+### AR-002 (Medium) — `inspectSkillSource` returns a field that nothing reads
+
+- **Protects:** REQ-001 and UC-001: "no member of a touched source file is without a production reader, except those E16 lists". E16 does not list this one. DESIGN.md's rule on dead code (principle 17) puts it in this ticket, because `skill-service.ts` is a touched file.
+- **Evidence:**
+  - `S/src/skills/services/skill-service.ts:193–194` (with SD-09) stores the result of `assertNoIncomingSkillNameConflicts` and returns it as `validation`.
+  - The two callers, `skill-source-service.ts:163` and `:219`, read only `records` and `warnings`. No test calls the method.
+  - That field is also the only user of the result of `assertNoIncomingSkillNameConflicts`. The other callers (`agent-package-service.ts:401`, `skill-source-service.ts:128`) ignore it, so the return value goes too.
+- **Why it was missed:** the member scan sees fields of declared types only. This object's type is inferred. E15 names that limit for `logger.error`, but no scan covered the other inferred literals.
+- **Required update:** in `skill-service.ts`:
+  - `inspectSkillSource` calls `this.assertNoIncomingSkillNameConflicts(incoming);` at the same place and returns `inspection`;
+  - `assertNoIncomingSkillNameConflicts` returns `void`, without `return validation;`. It still throws on a conflict and logs the notices.
+  - Fold this into the increment, the step list, AC-001, AC-002 and E16, and name the inferred-literal scan as part of the whole-file check.
+- **Tested fix:** `evidence/AR-04-probe-fix.diff` (+3 / −4, one file) applies after SD-09. The increment becomes 19 files, +57 / −95; the whole change 36 files, +90 / −187. The gate passes at the same baseline; of the 35 suites that name these services, 31 passed and 4 are skipped. No test file needs a change: the three stubs that return a value still fit a `void` method.
+- **Is the list complete now?** I scanned every object literal and every ignored return value in the 24 touched files (`evidence/AR-03-unread-literal-fields.txt`). This is the only hit without a reader.
+
+AR-001 (round 1) stays `Resolved`.
 
 ## Review Scorecard
 
@@ -174,27 +184,28 @@ None open. AR-001 (Medium, round 1) is `Resolved`.
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | N/A | — |
 | 9 | Owner-To-File Mapping | 10 | — |
-| 10 | Removal And Legacy | 10 | — |
+| 10 | Removal And Legacy | 8 | AR-002 |
 | 11 | Design Walk | 10 | — |
 
-Overall: **10 / 10** (8 applicable categories).
+Overall: **9.75 / 10** (8 applicable categories). Category 10 is below the bar of 9.5.
 
 ## Classification
 
-N/A (Pass).
+`Design Impact`.
 
 ## Recommended Recipient
 
-`/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
+`/solution_designer`.
 
 ## Residual Risks
 
-- **Target drift.** `origin/personal` moves quickly, and its typecheck baseline has already shrunk once during this ticket. If it moves again before merge, compare the gate with the baseline of that day, and check again for new users of the removed names.
-- **Whole-object error logs.** A log that prints a whole parse-error object no longer shows a separate `filePath`. The message still carries the path (design-spec, Key Tradeoffs).
+- **My own miss.** The field was there in rounds 1 and 2, and I passed round 2 without seeing it. I also did not report it with `logger.error`.
+- **Target drift.** If `origin/personal` moves before merge, compare the gate with the baseline of that day and check again for new users of the removed names.
+- **Not run by me on this revision:** the flag tool, and `github-agent-package-import`, which needs its live gate. Its one-line edit rests on the typecheck.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Fail` (Design Impact)
 - Material-Premise Gate: `Pass`
-- Score: 10 / 10 (8 applicable categories)
-- Notes: AR-001 is resolved. All SD-06 figures I re-measured on `e19bc82c07` + SD-04 match.
+- Score: 9.75 / 10; Removal And Legacy 8 (AR-002)
+- Notes: everything SR-005 and SR-006 change is sound and reproduces. One dead returned field remains in a touched file; a tested fix is attached.
