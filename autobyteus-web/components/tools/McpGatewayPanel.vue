@@ -46,13 +46,14 @@
                   </button>
                 </div>
                 <div
-                  class="mt-1 flex min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-sm leading-6 text-gray-900 shadow-inner"
+                  class="mt-1 flex min-w-0 flex-wrap rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-sm leading-6 text-gray-900 shadow-inner"
                   :title="row.url"
                   data-testid="mcp-gateway-endpoint"
                 >
                   <span class="max-w-full flex-shrink-0 break-all">{{ row.shown }}</span>
-                  <!-- The certificate's fingerprint: one line, cut; Copy and the config always hold all of it. -->
-                  <span v-if="row.fingerprintPart" class="min-w-0 flex-1 truncate text-gray-500">{{ row.fingerprintPart }}</span>
+                  <!-- The certificate's fingerprint: one line, cut, on a line of its own when less than "#cert…" would
+                       fit beside the address. Copy and the config always hold all of it. -->
+                  <span v-if="row.fingerprintPart" class="min-w-[6ch] flex-1 truncate text-gray-500">{{ row.fingerprintPart }}</span>
                 </div>
               </li>
             </ul>
