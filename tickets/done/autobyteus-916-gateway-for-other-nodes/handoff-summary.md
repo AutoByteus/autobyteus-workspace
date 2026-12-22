@@ -8,7 +8,7 @@
 
 **Integrated with** `origin/personal` @ `c5a1c15c5e`, in two merges (`1879bb1ab8`, `ae8db3c52b`); no file changed on both sides. Cheap gates, both typechecks, server build and the affected tests passed: see `release-deployment-report.md`.
 
-**Released** (2026-12-22). AutoByteus beta `v1.5.20-beta.11` (REQ-007, DEC-008); then, on the founder's added instruction, application SDK 0.6.0 and Lead Radar 1.4.0 in the applications list, so that dictation in an application's chat (autobyteus-39) reaches users. Both nodes need the beta before one can use the other's https address. The beta also carries autobyteus-39, autobyteus-902 and autobyteus-150. Still pending: the iOS upload to App Store Connect (GitHub has not given the job a Mac runner).
+**Released** (2026-12-22). AutoByteus beta `v1.5.20-beta.11` (REQ-007, DEC-008); then, on the founder's added instruction, application SDK 0.6.0 and Lead Radar 1.4.0 in the applications list, so that dictation in an application's chat (autobyteus-39) reaches users. Both nodes need the beta before one can use the other's https address. The beta also carries autobyteus-39, autobyteus-902 and autobyteus-150.
 
 **For you to try:** the microphone in Lead Radar's chat with a real microphone, on the desktop and on your phone (update Lead Radar to 1.4.0, Voice Input on). It was tried only with a fake device (autobyteus-39 FU-010).
 

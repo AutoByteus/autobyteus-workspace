@@ -133,14 +133,14 @@ Tag `v1.5.20-beta.11` on `14ead34eae` (bump commit on `a13257553a`), pushed to `
 ### 1. AutoByteus `v1.5.20-beta.11`
 
 - `bash scripts/desktop-release.sh beta --branch finalize/... --no-push`, then pushed `personal` and the tag.
-- Runs: Desktop `51158757133` success; Android `51158757739` success; Server Docker `51158757217` success; iOS App Store Connect `51158757234`: build and tests passed (attempt 4); the upload to App Store Connect **has not run yet**: GitHub gave the job no Mac runner
+- Runs: Desktop `51158757133` success; Android `51158757739` success; Server Docker `51158757217` success; iOS App Store Connect `51158757234`: success on attempt 6: 1.5.20 build 421 uploaded to App Store Connect/TestFlight (`UPLOAD SUCCEEDED with no errors`)
 - GitHub pre-release with 30 assets; every `latest*.yml` (21:06:24Z) is newer than the server package files (20:23-20:24Z).
-- Beta notes: `## What you need to do` above one Full Changelog line. Added before the iOS upload finished, against the guide's order: that upload writes nothing to the GitHub release, and desktop users were already offered the beta
+- Beta notes: `## What you need to do` above one Full Changelog line. Added before the iOS upload had run, against the guide's order: that upload writes nothing to the GitHub release, and desktop users were already offered the beta
 
 | Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
 | --- | --- | --- | --- | --- |
 | `51158757234` attempts 1, 2, 3, "Build And Test iOS App" | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts" (0 steps ran) | `gh run rerun --failed` each time | Attempt 4 got a runner and passed |
-| `51158757234` attempts 4, 5, "Archive And Upload To App Store Connect" | `Platform` | The same message, 0 steps ran; GitHub status reported no incident | `gh run rerun --failed` | Attempt 6 pending |
+| `51158757234` attempts 4, 5, "Archive And Upload To App Store Connect" | `Platform` | The same message, 0 steps ran; GitHub status reported no incident | `gh run rerun --failed` | Attempt 6 success |
 
 ### 2. Application SDK 0.6.0 (npm)
 
@@ -182,3 +182,23 @@ Tag `v1.5.20-beta.11` on `14ead34eae` (bump commit on `a13257553a`), pushed to `
 ## Rollback Criteria
 
 Revert the merge on `personal` and cut the next beta. An address saved with `#cert-sha256=` stops working on an older version (it refuses the node's certificate); other MCP server entries are unaffected.
+
+## Post-Finalization Cleanup
+
+- Ticket worktree `autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes`: removed and pruned.
+- Local branches deleted (all merged): `codex/autobyteus-916-gateway-for-other-nodes`, `finalize/autobyteus-916-gateway-for-other-nodes`, `finalize/application-sdk-0.6.0`, `finalize/application-sdk-0.6.0-merge`.
+- Remote branches deleted and absent in `ls-remote`: the workspace ticket and SDK branches; both Lead Radar release branches; the listing branch.
+- Temporary release checkouts, app copies, clones and scratch under `/tmp/dlv916`: removed.
+- Kept on purpose: the tested Lead Radar 1.4.0 file in `autobyteus-delivery-records/autobyteus-916-2026-12-22/held/`.
+- Docker builder `buildx_buildkit_multi-platform-builder0`: left running. It existed before the ticket, is idle, and two clients are still connected.
+- The user's checkout of `personal` (`autobyteus-workspace-superrepo`): fast-forwarded to the records on `personal`; its 52 uncommitted entries unchanged.
+
+## Final Status
+
+- Verification complete (from the evidence): `Yes`
+- Repository finalization complete: `Yes`
+- Release and deployment complete: `Yes` (beta.11 with all four workflows, application SDK 0.6.0, Lead Radar 1.4.0, applications list)
+- Safe cleanup complete: `Yes`
+- Unresolved blocker: `None`
+- Terminal package eligible for return: `Yes`
+
