@@ -33,7 +33,11 @@ real Computer Engine. The per-criterion record is in `release-deployment-report.
 ## Release
 
 Beta, by Ryan's decision (DEC-016): "Do you know that for this ticket we need a beta release?". No stable release.
-Release notes: `release-notes.md`. No user action is needed.
+
+Released as `v1.5.20-beta.10` on 2026-12-22: merged into `personal` as `4c59bbfbab`, release commit `08e2a74b86`. All
+four workflows succeeded (iOS on the second attempt, after GitHub gave the job no runner). The beta also carries
+autobyteus-912. It is offered to desktop installs with beta updates on. Its GitHub notes are the generated changelog;
+`release-notes.md` holds the user-facing text for the next stable release. No user action is needed.
 
 ## Limits, stated in the release notes
 
@@ -60,4 +64,4 @@ Ryan decided against more repairs of base failures in this ticket (DEC-015).
 ## Follow-ups
 
 `follow-ups.md`, FU-910-01 to FU-910-12. FU-910-01 (the public skill and agent definitions learn `stop_computer` and
-the named `create_computer`) becomes possible once this beta is out. The Solution Designer sends follow-ups.
+the named `create_computer`) can start now that this beta is out. The Solution Designer sends follow-ups.
