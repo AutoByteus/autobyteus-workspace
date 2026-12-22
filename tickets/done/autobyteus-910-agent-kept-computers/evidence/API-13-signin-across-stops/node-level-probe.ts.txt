@@ -1,0 +1,124 @@
+/**
+ * TEMPORARY probe (autobyteus-910 API/E2E), never committed as a test: when is a sign-in in a kept computer's browser
+ * still there after a stop? Same node, engine and login-page method as MKC-01; each trial uses its own cookie.
+ */
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { disposeHarness } from "../applications/helpers/listing-harness.js";
+import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { COMPUTER_ENGINE_ID, TestExtensionCatalog, extensionList, extensionMutation, settledExtension } from "./helpers/test-engine.js";
+import { EngineTestNode, engineOf, enginePackage, evidenceWriter, until, wait, type Json } from "./helpers/engine-test-node.js";
+
+const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE ?? "";
+const EVIDENCE_DIR = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR ?? "";
+const evidence = evidenceWriter(EVIDENCE_DIR);
+
+describe.skipIf(process.env.PROBE_910 !== "1")("probe 910: a sign-in across stops", () => {
+  const NAME = "Probe computer";
+  const catalog = new TestExtensionCatalog();
+  let node: EngineTestNode;
+  let site: http.Server;
+  let sitePort = 0;
+  const checks: { trial: string; kept: boolean }[] = [];
+  const engine = () => engineOf(node, EVIDENCE_DIR);
+
+  beforeAll(async () => {
+    await catalog.start();
+    node = new EngineTestNode("prb", catalog, {}, { evidenceDir: EVIDENCE_DIR,
+      toolNames: ["create_computer", "run_in_computer", "stop_computer", "list_computers"] });
+    await node.start();
+    site = http.createServer((request, response) => {
+      const url = new URL(request.url ?? "/", "http://x");
+      const trial = url.searchParams.get("t") ?? "";
+      const headers: Record<string, string> = { "content-type": "text/html" };
+      if (url.pathname === "/login") headers["set-cookie"] = `probe_${trial}=1; Max-Age=86400; Path=/`;
+      if (url.pathname === "/check") checks.push({ trial, kept: String(request.headers.cookie ?? "").includes(`probe_${trial}=1`) });
+      response.writeHead(200, headers);
+      response.end("<html><body>ok</body></html>");
+    });
+    await new Promise<void>((resolve) => site.listen(0, "127.0.0.1", resolve));
+    sitePort = (site.address() as { port: number }).port;
+    const { description, built } = await enginePackage(PACKAGE, "1.0.0");
+    catalog.publish([catalog.entry(description, built.bytes)]);
+    await extensionList(node.url, true);
+    await extensionMutation(node.url, "installExtension", COMPUTER_ENGINE_ID);
+    const installed = await settledExtension(node.url, COMPUTER_ENGINE_ID, 1_500_000, []);
+    expect(installed).toMatchObject({ state: "installed", ready: true });
+  }, 1_800_000);
+
+  afterAll(async () => {
+    if (node?.node) await node.halt().catch(() => undefined);
+    if (node && fs.existsSync(path.join(node.extensionFolder, "data", "lima", "bin", "limactl")) && fs.existsSync(node.shortDir)) {
+      await engine().limactl("stop", "--force", "c");
+      await engine().limactl("delete", "--force", "c");
+    }
+    site?.close();
+    if (node) evidence("probe-cleanup", { machineProcesses: engine().machineProcesses() });
+    await removeOwnedTestRuntime(node?.runtimeRoot).catch(() => undefined);
+    node?.dispose();
+    await catalog.stop().catch(() => undefined);
+    await disposeHarness().catch(() => undefined);
+  }, 300_000);
+
+  it("trials", async () => {
+    const created = await node.callTool("create_computer", { name: NAME });
+    expect(created.ok, created.text).toBe(true);
+    const id = created.result!.computerId as string;
+    const container = `autobyteus-${id}`;
+    const inside = async (script: string) => {
+      const out = await node.callTool("run_in_computer", { computerName: NAME, timeoutSeconds: 60, argv: ["sh", "-c", script] });
+      expect(out.ok, out.text).toBe(true);
+      return String(out.result!.stdout ?? "");
+    };
+    const open = (page: string, trial: string) =>
+      inside(`curl -s -m 10 -o /dev/null -X PUT "http://127.0.0.1:9222/json/new?http://host.docker.internal:${sitePort}/${page}?t=${trial}"`);
+    const kept = async (trial: string) => {
+      const before = checks.length;
+      await open("check", trial);
+      await until(() => checks.length > before, "the check", 60_000, 300);
+      return checks.at(-1)!.kept;
+    };
+    const inspect = async (format: string) => (await engine().docker("inspect", container, "--format", format)).stdout.trim();
+    const processes = async () => (await engine().docker("exec", "-u", "0", container, "sh", "-c",
+      "for p in /proc/[0-9]*; do printf '%s %s %s\\n' \"${p#/proc/}\" \"$(awk '/^PPid/{print $2}' $p/status 2>/dev/null)\" \"$(tr '\\0' ' ' < $p/cmdline 2>/dev/null | cut -c1-110)\"; done")).stdout;
+    const facts = {
+      stopSignal: await inspect("{{.Config.StopSignal}}"), entrypoint: await inspect("{{json .Config.Entrypoint}}"),
+      cmd: await inspect("{{json .Config.Cmd}}"), init: await inspect("{{json .HostConfig.Init}}"),
+      processes: (await processes()).split("\n").filter((line) => !/--type=|^\d+ \d+ (sh -c for|awk|tr|cut)/.test(line)),
+    };
+    evidence("probe-container", facts);
+
+    const results: Json[] = [];
+    const trial = async (name: string, how: "agent" | "user", opts: { waitMs?: number; closeBrowser?: boolean } = {}) => {
+      await open("login", name);
+      const before = await kept(name);
+      if (opts.waitMs) await wait(opts.waitMs);
+      let closed: string | null = null;
+      if (opts.closeBrowser) {
+        closed = (await engine().docker("exec", "-u", "0", container, "sh", "-c",
+          "for p in /proc/[0-9]*; do a=\"$(tr '\\0' ' ' < $p/cmdline 2>/dev/null)\"; case \"$a\" in *--remote-debugging-port=9222*) case \"$a\" in *--type=*) ;; *) kill -TERM ${p#/proc/} && echo ${p#/proc/};; esac;; esac; done")).stdout.trim();
+        await wait(5_000);
+      }
+      const signedAt = Date.now();
+      const stopped = how === "agent" ? (await node.callTool("stop_computer", { computerName: NAME })).ok
+        : (await node.rest("POST", `/computers/${id}/stop`)).status === 200;
+      const stopMs = Date.now() - signedAt;
+      const exitCode = await inspect("{{.State.ExitCode}}");
+      const after = await kept(name); // the command starts the computer again
+      const result = { name, how, ...opts, closed, before, stopped, stopMs, containerExitCode: exitCode, keptAfterStop: after };
+      results.push(result);
+      evidence("probe-trials", { results });
+    };
+    await trial("agent_at_once_1", "agent");
+    await trial("user_at_once_1", "user");
+    await trial("agent_after_45s", "agent", { waitMs: 45_000 });
+    await trial("agent_at_once_2", "agent");
+    await trial("user_at_once_2", "user");
+    await trial("agent_browser_closed_1", "agent", { closeBrowser: true });
+    await trial("agent_browser_closed_2", "agent", { closeBrowser: true });
+    const log = await engine().docker("logs", "--tail", "60", container);
+    fs.writeFileSync(path.join(EVIDENCE_DIR, "probe-container.log"), `${log.stdout}\n${log.stderr}`);
+  }, 1_800_000);
+});

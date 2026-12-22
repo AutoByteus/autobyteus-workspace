@@ -25,8 +25,9 @@ describe('computerToolResult (autobyteus-739)', () => {
     }
   });
 
-  it('only create_computer and destroy_computer change a run\'s computers, by their bare names', () => {
+  it('only create_computer, stop_computer and destroy_computer change the computers, by their bare names', () => {
     expect(changesRunComputers('create_computer')).toBe(true);
+    expect(changesRunComputers('stop_computer')).toBe(true);
     expect(changesRunComputers('destroy_computer')).toBe(true);
     expect(changesRunComputers('run_in_computer')).toBe(false);
     expect(changesRunComputers('mcp__autobyteus__create_computer')).toBe(false);

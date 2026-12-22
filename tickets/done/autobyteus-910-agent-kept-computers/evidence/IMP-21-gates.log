@@ -1,0 +1,24 @@
+Check: IMP-21
+Command: check_licensing.py, check_repository_artifact_hygiene.py, pnpm check:test-catalog, pnpm check:module-cycles --ticket
+Commit: e5dec70f34
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- ds006-check_licensing (exit 0)
+Licensing is consistent.
+Tracked files scanned: 10192
+
+--- ds006-check_repository_artifact_hygiene (exit 0)
+Repository artifact hygiene check passed.
+Tracked files scanned: 128442
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+--- ds006-catalog (exit 0)
+check:test-catalog: 3690 test files in 65 groups, 717 folder lines; OK
+
+--- ds006-cycles (exit 0)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding

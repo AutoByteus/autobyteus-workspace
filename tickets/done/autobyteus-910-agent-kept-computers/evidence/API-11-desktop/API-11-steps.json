@@ -1,0 +1,79 @@
+{
+  "check": "API-11 desktop journey (third launch)",
+  "command": "DESKTOP_910=1 vitest run tests/e2e/computers/zz-probe-910-desktop.e2e.test.ts (journey-probe.ts.txt), in the clone",
+  "commit": "f5d73616c7 plus this round's test changes; scripted agent patched as scripted-agent-step.diff.txt",
+  "environment": "macOS arm64, packaged desktop 1.5.20-beta.8 built from the clone, isolated instance, real Computer Engine",
+  "date": "2026-12-22",
+  "instance": {
+    "controlPort": 50228,
+    "backendUrl": "http://127.0.0.1:50229"
+  },
+  "catalog": "verified",
+  "engine": {
+    "id": "computer-engine",
+    "state": "installed",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts",
+    "failureMessage": null
+  },
+  "scriptedRuntimeProcesses": 1,
+  "created": {
+    "computerId": "cmp_30811d87eb",
+    "name": "Marketing computer",
+    "error": null
+  },
+  "readyTile": {
+    "text": "Marketing computer Connected · View only Disconnect View only",
+    "temporaryTag": 0
+  },
+  "connected": {
+    "answer": {
+      "computerId": "cmp_30811d87eb",
+      "name": "Marketing computer",
+      "kind": "plain",
+      "state": "stopped",
+      "temporary": false
+    },
+    "answeredMsAfterSend": 2061,
+    "stoppedShownMsAfterAnswer": 2,
+    "lastListRequestMsBeforeSend": 7674,
+    "listRequestMsAfterSend": [
+      1912,
+      2053
+    ],
+    "tile": "Marketing computer Stopped Stopped Start",
+    "readyTiles": 0
+  },
+  "beforeSecondStop": "Marketing computer Disconnected Connect",
+  "disconnected": {
+    "answer": {
+      "computerId": "cmp_30811d87eb",
+      "name": "Marketing computer",
+      "kind": "plain",
+      "state": "stopped",
+      "temporary": false
+    },
+    "answeredMsAfterSend": 1650,
+    "stoppedShownMsAfterAnswer": 2,
+    "lastListRequestMsBeforeSend": 501,
+    "listRequestMsAfterSend": [
+      1574
+    ],
+    "tile": "Marketing computer Stopped Stopped Start",
+    "readyTiles": 0
+  },
+  "stop": {
+    "instanceId": "iso-50228-1c6f",
+    "wasRunning": true,
+    "forced": false,
+    "dataRoot": "/private/tmp/910d",
+    "dataRootRemoved": false,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-app/iso-50228-1c6f.log"
+  },
+  "cleanup": {
+    "dataRootLeft": false,
+    "processesLeft": 0
+  }
+}

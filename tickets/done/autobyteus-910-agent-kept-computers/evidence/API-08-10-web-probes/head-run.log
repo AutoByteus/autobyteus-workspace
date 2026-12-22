@@ -1,0 +1,43 @@
+Check: API-08, API-09, API-10 web browser probes (this branch)
+Command: node autobyteus-web/tests/e2e/<probe>.mjs, one after another (env -i, temporary HOME, host docker blocked); exact arguments in the report
+Commit: f5d73616c7
+Environment: macOS arm64, Node v22.23.1, Google Chrome through playwright-core, clone /private/tmp/910e
+Date: 2026-12-22
+
+--- excerpt
+== display-size-text-probe: exit 0
+{"result":"Pass","failures":[],"presets":{"default":{"rootPx":16,"measured":{"text-[0.625rem]":{"count":0,"sizes":[]},"text-[0.6875rem]":{"count":8,"sizes":[11]},"text-[0.8125rem]":{"count":1,"sizes":[13]}}},"large":{"rootPx":18,"measured":{"text-[0.625rem]":{"count":0,"sizes":[]},"text-[0.6875rem]":{"count":8,"sizes":[12.375]},"text-[0.8125rem]":{"count":1,"sizes":[14.625]}}},"extra-large":{"rootPx":20,"measured":{"text-[0.625rem]":{"count":0,"sizes":[]},"text-[0.6875rem]":{"count":8,"sizes":[13.75]},"text-[0.8125rem]":{"count":1,"sizes":[16.25]}}}}}
+== interrupt-result-presentation-probe: exit 1
+Error: Interrupt result presentation probe failed after cleanup: browser-console:error: 10 console:error event(s): Failed to load resource: net::ERR_CONNECTION_REFUSED | Failed to load resource: net::ERR_CONNECTION_REFUSED 
+== notice-row-presentation-probe: exit 1
+Notice row presentation probe: Fail. Evidence: /private/tmp/910e-mine/web/notice/evidence.json
+== response-blocks-probe: exit 0
+[2026-12-22T13:09:23.639Z] RB-001 start: The standalone, Team member and Org member projections carry turnId on agent output
+[2026-12-22T13:09:24.913Z] RB-001 Pass
+response-blocks probe: 5 passed, 0 failed
+== standalone-messages-probe: exit 0
+SMP-03: Pass
+SMP-04: Pass
+standalone-messages probe: Pass
+== system-instruction-activity-probe: exit 1
+System instruction browser probe failed. Evidence: /private/tmp/910e-mine/web/sysinstr/evidence.json
+== turn-failure-desktop-probe --settings=all: exit 1
+SW-agent: Pass
+SW-team: Pass
+SW-org: Pass
+SW-copy: Pass
+SW-dirty: Fail (locator.click: Timeout 30000ms exceeded.
+  - waiting for getByTestId('turn-failure-switch').last()
+SW-draft: Pass
+SW-crew: Pass
+turn-failure desktop probe: Fail
+== delegated-launch-defaults-probe: exit 0
+AFS-001 Pass AC-001, AC-003, AC-005, D-IMP-1, D-IMP-3: a hub and its copies each show one 
+AFS-002 Pass AC-002, AC-003, REQ-004, D-IMP-2: an Org's direct agent, placed Team member a
+AFS-003 Pass AC-004, AC-005 (Team): one member's edit leaves the others; a Team-wide model
+AFS-729 Pass AC-013,016,022,023: five offline members, live Team lock, drill-in, preview, 
+SSR-001 Pass AC-001/004/005/006 stopped parent -> gear -> Agent copy + a second Agent copy
+SSR-002 Pass 729 AC-017: cancel, confirm, propagate to all members and isolate the neighbo
+SSR-003 Pass AC-003/005/006 write transport failure retains edits; committed read failure 
+SSR-004 Pass AC-001/002/004/006 same-model settings-only Grok member thinking Save, repeat
+TLU-001 Pass AC-001, AC-003, AC-006: tools edited in the app reach the open run: added too

@@ -110,7 +110,7 @@ const newManager = () => {
   });
 };
 const create = async (manager: ComputerManager, sharedFolders: FolderRequest[] = []) => {
-  const created = await manager.create(RUN, { sharedFolders, autobyteus: null });
+  const created = await manager.create(RUN, { name: null, sharedFolders, autobyteus: null });
   createdIds.add(created.computerId);
   return created;
 };
@@ -143,7 +143,7 @@ describe.skipIf(!READY)("plain computers end to end (autobyteus-739)", () => {
     const created = await create(manager, [{ name: "inputs" }]);
     const readyMs = Date.now() - started;
     computerId = created.computerId;
-    expect(created).toEqual({ computerId, workspaceFolder: path.join(DATA_ROOT, "computers", computerId, "workspace"),
+    expect(created).toEqual({ computerId, name: null, workspaceFolder: path.join(DATA_ROOT, "computers", computerId, "workspace"),
       sharedFolders: [{ name: "inputs", pathInComputer: "/home/autobyteus/shared/inputs", access: "read" }], node: null });
     expect(records()).toEqual([expect.objectContaining({ computerId, state: "ready", node: null, image: IMAGE, owner: { kind: "run", runId: RUN.runId } })]);
     expect(readyMs, "QR-001: ready in at most 30 s").toBeLessThanOrEqual(30_000);

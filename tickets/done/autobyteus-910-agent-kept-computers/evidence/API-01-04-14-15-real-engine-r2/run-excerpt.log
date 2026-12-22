@@ -1,0 +1,31 @@
+Check: API-01 to API-04, API-14 (MKC-05) and API-15 (MKC-06) on the real Computer Engine
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts -t MKC --no-watch --reporter=verbose (RUN_COMPUTER_ENGINE_LIVE_E2E=1, COMPUTER_ENGINE_LIVE_E2E_PACKAGE=<extensions>/computer-engine)
+Commit: 00a53463a9 (last source commit e5dec70f34) plus this round's uncommitted e2e test change
+Environment: macOS arm64, Node v22.23.1, env -i with a temporary HOME, host docker blocked, clone /private/tmp/910e (server built there), Computer Engine at extensions commit 16d283b (Lima VM, Ubuntu 26.04, Docker 29.10.2)
+Date: 2026-12-22
+
+--- excerpt
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-06) > MKC-01 (AC-001): a run creates Marketing computer, writes files, signs in and stops it 304486ms
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-06) > MKC-02 (AC-001, AC-002): another run uses it by name; stop by ID; an already stopped one succeeds 27409ms
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-06) > MKC-03 (AC-003): another run's stop is refused while a command runs; the user's Stop is not 57598ms
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-06) > MKC-04 (AC-001): after the node restarts, a run uses it by name and finds the files and the sign-in 29292ms
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-06) > MKC-05 (AC-001, DEC-017): a sign-in followed at once by the user's Stop, or by his Restart, is kept 44266ms
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-06) > MKC-06 (DEC-017): a browser that does not answer does not keep the computer from stopping 25175ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 12 skipped (18)
+   Start at  15:51:52
+   Duration  494.40s (transform 200ms, setup 156ms, import 122ms, tests 493.66s, environment 0ms)
+
+--- node log lines (both node runs)
+[2026-12-22T14:57:01.059Z] [INFO] [computers] Computer Marketing computer stops (agent).
+[2026-12-22T14:57:14.354Z] [INFO] [computers] Computer Marketing computer stops (agent).
+[2026-12-22T14:57:28.477Z] [INFO] [computers] Computer Marketing computer stops (agent).
+[2026-12-22T14:58:12.780Z] [INFO] [computers] Computer Marketing computer stops (agent).
+[2026-12-22T14:58:26.266Z] [INFO] [computers] Computer Marketing computer stops (user).
+[2026-12-22T14:58:40.659Z] [INFO] [computers] Computer Marketing computer stops (agent).
+[2026-12-22T14:58:55.369Z] [INFO] [computers] Computer Marketing computer stops (agent).
+[2026-12-22T14:59:10.278Z] [INFO] [computers] Computer Marketing computer stops (user).
+[2026-12-22T14:59:25.772Z] [INFO] [computers] Computer Marketing computer stops (user).
+[2026-12-22T14:59:41.410Z] [INFO] [computers] Computer Marketing computer stops (agent).
+[2026-12-22T14:59:51.422Z] [WARN] [computers] The browser of computer cmp_8feab88009 was not closed before its stop: Error: The browser did not answer within 10 s.
+[2026-12-22T15:00:04.805Z] [INFO] [computers] Computer Marketing computer stops (agent).

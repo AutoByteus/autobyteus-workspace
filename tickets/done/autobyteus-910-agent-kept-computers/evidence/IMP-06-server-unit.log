@@ -1,0 +1,42 @@
+Check: IMP-06
+Command: pnpm -C autobyteus-server-ts exec vitest run <the picked groups' unit and architecture files, 475> --maxWorkers=2
+Commit: 7174feaeb7
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of server-unit.log (not committed)
+     × names every scenario of the contract's table (NAS-01…) in at least one test 668ms
+     × every E2E and integration test source waits 50ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > every E2E and integration test source waits
+AssertionError: expected [ …(2) ] to deeply equal []
+ Test Files  2 failed | 468 passed | 5 skipped (475)
+      Tests  2 failed | 4472 passed | 9 skipped (4483)
+   Start at  12:15:12
+   Duration  338.76s (transform 14.03s, setup 20.81s, import 151.71s, tests 122.31s, environment 25ms)
+
+Computer suites in this run:
+ ✓ tests/unit/computers/computer-manager.test.ts (39 tests) 6753ms
+ ✓ tests/unit/computers/computer-kept.test.ts (21 tests) 2918ms
+ ✓ tests/unit/computers/computer-agent-kept.test.ts (21 tests) 2330ms
+ ✓ tests/unit/computers/shared-folders.test.ts (14 tests) 692ms
+ ✓ tests/unit/computers/computer-pairing.test.ts (18 tests) 776ms
+ ✓ tests/unit/computers/computer-engine.test.ts (12 tests) 167ms
+ ✓ tests/unit/agent-tools/computers/computer-tool-contract.test.ts (12 tests) 6ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (10 tests) 66ms
+ ✓ tests/unit/computers/computer-engine-role.test.ts (25 tests) 9ms
+ ✓ tests/unit/api/websocket/computers/computer-desktop.test.ts (8 tests) 7ms
+ ✓ tests/unit/application-computers/studio-application-computer-service.test.ts (7 tests) 7ms
+ ✓ tests/unit/application-computers/application-computer-event-relay.test.ts (10 tests) 529ms
+ ✓ tests/unit/computers/computer-docker-pull.test.ts (5 tests) 454ms
+ ✓ tests/unit/computers/computer-container-spec.test.ts (5 tests) 4ms
+ ✓ tests/unit/computers/computer-images-and-records.test.ts (6 tests) 24ms
+ ✓ tests/unit/api/rest/computers/computers-route.test.ts (2 tests) 58ms
+ ✓ tests/unit/computers/computer-docker-endpoint.test.ts (2 tests) 410ms
+ ✓ tests/unit/computers/computer-readiness.test.ts (3 tests) 5ms
+ ✓ tests/unit/api/rest/computers/shared-folders-route.test.ts (2 tests) 76ms
+ ✓ tests/unit/api/websocket/computers/node-desktop.test.ts (5 tests) 5ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 173ms
+
+Both failures are the same on the base (IMP-07). The stream check was fixed afterwards (IMP-16); node-access-boundaries stays red for NAS-86 alone (IMP-17).

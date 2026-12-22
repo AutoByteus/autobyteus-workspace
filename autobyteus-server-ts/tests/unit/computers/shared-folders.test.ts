@@ -254,6 +254,31 @@ describe("the folders the VM gets and how computers' folders resolve (DS-001, DS
       .toBe("COMPUTER_SHARED_FOLDER_NOT_LISTED");
   });
 
+  it("the names a computer that stays is made with: whole listed entries, usable now (autobyteus-910)", async () => {
+    const list = listOf();
+    const tax = make("Documents", "Tax 2025");
+    const fresh = make("Fresh");
+    await list.add({ path: tax });
+    make("AutoByteus-Shared", "Articles");
+    expect(await list.listNamesFor([{ name: "tax-2025" }, { name: "autobyteus-shared" }], null)).toEqual(["Tax 2025", "AutoByteus-Shared"]);
+    expect(await list.listNamesFor([], null)).toEqual([]);
+    const refused = async (requests: Parameters<typeof list.listNamesFor>[0], applied: HostFolder[] | null = null) =>
+      (await refusalOf(list.listNamesFor(requests, applied), ComputerRefusal));
+    expect(await refused([{ path: tax, name: "Tax 2025" }])).toMatchObject({ code: "COMPUTER_SHARED_FOLDER_INVALID" });
+    const inside = await refused([{ name: "articles" }]);
+    expect(inside.code).toBe("COMPUTER_SHARED_FOLDER_INVALID");
+    expect(inside.message).toContain("'articles' is a folder inside AutoByteus-Shared");
+    expect(await refused([{ name: "Invoices" }])).toMatchObject({ code: "COMPUTER_SHARED_FOLDER_NOT_LISTED" });
+    await list.add({ path: fresh });
+    expect(await refused([{ name: "Fresh" }], [hostFolderOf(sharedRoot(), true)])).toMatchObject({ code: "COMPUTER_SHARED_FOLDER_PENDING" });
+    expect(await refused([{ name: "Fresh" }, { name: "fresh" }])).toMatchObject({ code: "COMPUTER_SHARED_FOLDER_INVALID" });
+    // A listed entry that shares its name with a folder inside AutoByteus-Shared is the entry: only whole entries are given.
+    make("AutoByteus-Shared", "Tax 2025");
+    expect(await list.listNamesFor([{ name: "Tax 2025" }], null)).toEqual(["Tax 2025"]);
+    fs.rmSync(tax, { recursive: true });
+    expect(await refused([{ name: "Tax 2025" }])).toMatchObject({ code: "COMPUTER_SHARED_FOLDER_INVALID" });
+  });
+
   it("a kept computer's names: listed and present ones with their access; gone, unlisted or waiting ones left out", async () => {
     const list = listOf();
     const tax = make("Tax");

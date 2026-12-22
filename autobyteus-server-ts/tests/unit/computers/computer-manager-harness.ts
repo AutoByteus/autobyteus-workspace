@@ -171,9 +171,14 @@ export const harness = (root: string, overrides: Partial<ManagerDeps> & {
 };
 export type Harness = ReturnType<typeof harness>;
 
-export const plain = (overrides: Partial<CreateComputerInput> = {}): CreateComputerInput => ({ sharedFolders: [], autobyteus: null, ...overrides });
-export const withNode = (packageFolder: string, overrides: Partial<CreateComputerInput> = {}): CreateComputerInput =>
-  ({ sharedFolders: [], autobyteus: { agentPackages: [packageFolder] }, ...overrides });
+/** A temporary computer's input (no name). */
+export type TemporaryInput = Extract<CreateComputerInput, { name: null }>;
+export const plain = (overrides: Partial<TemporaryInput> = {}): TemporaryInput => ({ name: null, sharedFolders: [], autobyteus: null, ...overrides });
+export const withNode = (packageFolder: string, overrides: Partial<TemporaryInput> = {}): TemporaryInput =>
+  ({ name: null, sharedFolders: [], autobyteus: { agentPackages: [packageFolder] }, ...overrides });
+/** A computer that stays (autobyteus-910): its name and whole listed folders. */
+export const named = (name: string, folders: readonly string[] = []): CreateComputerInput =>
+  ({ name, sharedFolders: folders.map((folder) => ({ name: folder })), autobyteus: null });
 
 export const deferred = <T = void>() => {
   let resolve!: (value: T | PromiseLike<T>) => void;

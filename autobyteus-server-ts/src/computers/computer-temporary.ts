@@ -5,7 +5,7 @@ import { createServerLogger } from "../logging/server-app-logger.js";
 import type { AvailableCollaboratorEntry } from "../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type { PeerDirectory } from "../remote-collaboration/settings/peer-directory.js";
 import type { CollaboratorAddress, ComputerCaller, CreateComputerInput, CreatedComputer } from "./computer-calls.js";
-import { containerSpecOf, environmentOf, pathInComputerOf } from "./computer-container-spec.js";
+import { containerSpecOf, environmentOf } from "./computer-container-spec.js";
 import type { ComputerDocker } from "./computer-docker.js";
 import type { ComputerEngine } from "./computer-engine.js";
 import { computersFolder } from "./computer-folders.js";
@@ -16,9 +16,9 @@ import { ComputerPairingError, type ComputerPairing } from "./computer-pairing.j
 import type { ComputerReadiness } from "./computer-readiness.js";
 import { isActive, keptIds, type ComputerRecordSteps } from "./computer-record-steps.js";
 import type { ComputerRecord } from "./computer-records-store.js";
-import { ComputerRefusal } from "./computer-refusal.js";
+import { ComputerRefusal, runningFullForCreation } from "./computer-refusal.js";
 import { COMPUTER_LIMITS } from "./computer-settings.js";
-import { summaryOf } from "./computer-views.js";
+import { createdComputerOf, summaryOf } from "./computer-views.js";
 import type { SharedFolders } from "./shared-folders.js";
 
 const logger = createServerLogger("computers");
@@ -105,10 +105,7 @@ export class TemporaryComputers {
     const { engineReady } = await this.deps.steps.step((records) => {
       // SR-005 (AR-006): every remover ends the runs first and lists afterwards, so a run that ended writes nothing.
       if (!this.deps.isRunActive(caller.runId)) throw new ComputerRefusal("COMPUTER_RUN_ENDED", "The run that asked for this computer has ended.");
-      if (records.filter(isActive).length >= COMPUTER_LIMITS.maxRunning) {
-        throw new ComputerRefusal("COMPUTER_LIMIT_REACHED", `${COMPUTER_LIMITS.maxRunning} computers are running on this node: `
-          + "destroy one of yours, or ask the user to stop one.");
-      }
+      if (records.filter(isActive).length >= COMPUTER_LIMITS.maxRunning) throw runningFullForCreation();
       // autobyteus-770 DS-002: enqueued in this step (not awaited in it), so the engine sees starts and stops in the order
       // the records changed; a failure is a value here and the start's cleanup below. Wrapped: a promise as the step's
       // value would be awaited inside the tail, so every later step would wait for the engine's start.
@@ -198,14 +195,7 @@ export class TemporaryComputers {
     }
     await this.deps.readiness.waitForBrowser(computerId);
     await this.updateStarting(computerId, (current) => ({ ...current, state: "ready", lastUsedAt: new Date(this.deps.now()).toISOString() }));
-    return Object.freeze({
-      computerId,
-      workspaceFolder: record.workspaceFolder,
-      sharedFolders: applied.folders.map((folder) => Object.freeze({
-        name: folder.name, pathInComputer: pathInComputerOf(folder), access: folder.writable ? "read, write" as const : "read" as const,
-      })),
-      node: createdNode,
-    });
+    return createdComputerOf(record, createdNode);
   }
 
   private announce(event: ComputerLifecycleEvent): void {

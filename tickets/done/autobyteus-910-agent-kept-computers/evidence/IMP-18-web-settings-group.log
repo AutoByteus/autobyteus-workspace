@@ -1,0 +1,25 @@
+Check: IMP-18
+Command: pnpm -C autobyteus-web test:nuxt <the settings group's 27 web-nuxt files> --run --maxWorkers=2
+Commit: e57f6d014c
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of web-settings-group.log (not committed)
+   × server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text 5ms
+ FAIL  tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text
+AssertionError: expected { …(41) } to deeply equal { …(42) }
+ Test Files  1 failed | 26 passed (27)
+      Tests  1 failed | 171 passed (172)
+   Start at  12:52:34
+   Duration  32.73s (transform 7.87s, setup 45.41s, collect 7.94s, tests 1.34s, environment 3.79s, prepare 2.12s)
+
+The failing file on the base 2adb47d78c (copy):
+
+--- excerpt of web-settings-catalog-base.log (not committed)
+   × server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text 6ms
+ FAIL  tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text
+AssertionError: expected { …(41) } to deeply equal { …(42) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  12:53:15
+   Duration  9.20s (transform 5.34s, setup 6.31s, collect 2.36s, tests 8ms, environment 189ms, prepare 117ms)

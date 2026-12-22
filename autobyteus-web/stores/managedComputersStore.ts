@@ -29,10 +29,10 @@ export const shownStateOf = (computer: Pick<NodeComputer, 'state'>): ShownState 
 export const isKept = (computer: NodeComputer): computer is NodeComputer & { owner: { kind: 'user'; name: string } } => computer.owner.kind === 'user';
 
 /**
- * The node's computers (autobyteus-808 C-E, DS-006…DS-012): the kept computers the user made and the runs' temporary
- * ones, asked for while a panel shows them (the Computer Engine's card, the Computers tab), more often while one starts,
- * stops or downloads. Every change is the node's: this store sends the action and shows the node's list again; it keeps
- * only what the window says (dialogs, notes, the screen to go to).
+ * The node's computers (autobyteus-808 C-E, DS-006…DS-012): the user's computers, which stay (he or an agent made
+ * them), and the runs' temporary ones, asked for while a panel shows them (the Computer Engine's card, the Computers
+ * tab), more often while one starts, stops or downloads. Every change is the node's: this store sends the action and
+ * shows the node's list again; it keeps only what the window says (dialogs, notes, the screen to go to).
  */
 export const useManagedComputersStore = defineStore('managedComputers', () => {
   const windowNode = useWindowNodeContextStore();
@@ -58,7 +58,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   const downloadSeen = new Map<string, { at: number; bytes: number }>();
 
   const computers = computed(() => view.value?.computers ?? []);
-  const limits = computed(() => view.value?.limits ?? { running: 4, kept: 4 });
+  const limits = computed(() => view.value?.limits ?? { running: 4, kept: 8 });
   const needsDownload = computed(() => view.value?.firstDownload ?? { plain: false, autobyteus: false });
   const kept = computed(() => computers.value.filter(isKept));
   const temporary = computed(() => computers.value.filter((computer) => computer.owner.kind === 'run'));

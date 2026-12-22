@@ -1,0 +1,20 @@
+{
+  "files": "agent home\ndesktop home\nworkspace\ntax\n",
+  "stillSignedIn": false,
+  "running": "running",
+  "byId": "stopped",
+  "afterById": "stopped",
+  "againById": {
+    "ok": true,
+    "state": "stopped",
+    "code": null
+  },
+  "againByName": {
+    "ok": true,
+    "state": "stopped",
+    "code": null
+  },
+  "next": "up\n",
+  "afterNext": "ready",
+  "stopped": "stopped"
+}

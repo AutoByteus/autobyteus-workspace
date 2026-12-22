@@ -50,8 +50,9 @@ const loopbackPortFree = (port: number): Promise<boolean> => listenOnce(port).th
  * This node's computers and the only reader and writer of their records (739, 752, 770; autobyteus-808): the routes and
  * tools call only it. Temporary computers belong to the run that created them (removed by `destroy_computer`, by the
  * user's Close, after `idleMinutes` without use, by their application, when the engine stops and at this node's start);
- * kept computers belong to the user (`KeptComputers`: stopped, never removed, by idleness, the engine's stops and this
- * node's start; deleted only by the user or with the engine's removal). Every state change is a compare-and-set in the
+ * kept computers belong to the user, made in Settings or by a run with a name (`KeptComputers`: stopped, never removed, by
+ * idleness, the engine's stops, a run's stop when no command runs in it, and this node's start; deleted only by the user
+ * or with the engine's removal). Every state change is a compare-and-set in the
  * serialized records steps; `ready` and `removed` are announced only for temporary computers (DS-R1). The engine stops
  * when no record is `starting | ready | stopping` (`engineIdle`).
  */
@@ -63,6 +64,8 @@ export class ComputerManager {
   private idleSweep: NodeJS.Timeout | null = null;
   private sweeping = false;
   private readonly useNotedAt = new Map<string, number>();
+  /** How many commands run or wait to run in each computer now (autobyteus-910 DS-004): a run's stop is refused meanwhile. */
+  private readonly commands = new Map<string, number>();
   private readonly peerNotedAt = new Map<string, number>();
 
   constructor(private readonly deps: Readonly<{
@@ -76,7 +79,7 @@ export class ComputerManager {
     records: Pick<ComputerRecordsStore, "read" | "write">;
     pairing: Pick<ComputerPairing, "connect" | "pair" | "importPackages" | "readSetupCode" | "waitUntilAnswering">;
     peers: Pick<PeerDirectory, "list" | "remove" | "changeAddress" | "rename">;
-    sharedFolders: Pick<SharedFolders, "resolveForComputer" | "resolveKept" | "listedNames">;
+    sharedFolders: Pick<SharedFolders, "resolveForComputer" | "resolveKept" | "listedNames" | "listNamesFor">;
     hostNodeId: () => Promise<string>;
     /** C1's relay lists this node offers a new computer's node now (DEC-109). */
     relayOffer: () => Promise<Readonly<Record<string, string>>>;
@@ -115,9 +118,14 @@ export class ComputerManager {
     });
   }
 
-  /** An agent's temporary computer (DS-001). */
-  create(caller: ComputerCaller, input: CreateComputerInput): Promise<CreatedComputer> {
-    return this.temporary.create(caller, input);
+  /** An agent's new computer (DS-001): without a name a temporary one, with a name one that stays, the user's. */
+  async create(caller: ComputerCaller, input: CreateComputerInput): Promise<CreatedComputer> {
+    if (input.name === null) return this.temporary.create(caller, input);
+    if (this.deps.isApplicationRun(caller.runId)) {
+      throw new ComputerRefusal("COMPUTER_NOT_YOURS", "An application's agents create only temporary computers: leave out name.");
+    }
+    const folders = await this.deps.sharedFolders.listNamesFor(input.sharedFolders, this.deps.engine.applied());
+    return this.kept.createForRun({ name: input.name, folders }, { isRunActive: () => this.deps.isRunActive(caller.runId) });
   }
 
   /**
@@ -133,20 +141,46 @@ export class ComputerManager {
     if (!Number.isInteger(seconds) || seconds < 1 || seconds > EXEC_MAX_SECONDS) {
       throw new ComputerRefusal("COMPUTER_ARGUMENT_INVALID", `timeoutSeconds must be a whole number from 1 to ${EXEC_MAX_SECONDS}.`);
     }
-    let record = await this.requireUsable(caller, selector);
-    if (record.owner.kind === "user" && (record.state === "stopped" || record.state === "starting")) {
-      record = await this.kept.start(record.computerId, { wait: true });
+    const { computerId } = await this.requireUsable(caller, selector);
+    return this.asCommand(computerId, async () => {
+      // Read in a step, after the command counts: a run's stop claimed before is seen here, one claimed later refuses.
+      let record = await this.steps.step((records) => ({ value: records.find((entry) => entry.computerId === computerId) }));
+      if (!record || record.state === "removing") throw this.noComputer("computerId" in selector ? selector.computerId : selector.computerName);
+      if (record.owner.kind === "user" && (record.state === "stopped" || record.state === "starting")) {
+        record = await this.kept.start(computerId, { wait: true });
+      }
+      if (record.state !== "ready") throw new ComputerRefusal("COMPUTER_NOT_READY", `Computer ${computerId} is ${record.state}.`);
+      await this.recordUse(computerId);
+      const startedAt = this.now();
+      const result = await this.deps.docker.exec(computerId,
+        ["timeout", "--signal=TERM", `--kill-after=${EXEC_KILL_AFTER_SECONDS}`, String(seconds), ...argv],
+        { workdir: WORKSPACE_IN_COMPUTER, timeoutMs: (seconds + EXEC_BACKSTOP_EXTRA_SECONDS) * 1000, maxOutputBytes: EXEC_OUTPUT_MAX_BYTES });
+      const timedOut = result.timedOut
+        || ((result.exitCode === 124 || result.exitCode === 137) && this.now() - startedAt >= seconds * 1000);
+      await this.recordUse(computerId, { force: true });
+      return Object.freeze({ exitCode: timedOut ? null : result.exitCode, timedOut, stdout: result.stdout, stderr: result.stderr, truncated: result.truncated });
+    });
+  }
+
+  /**
+   * A run's stop of a computer that stays (autobyteus-910 DS-002): refused while it starts or a command runs or waits in
+   * it, asked inside the stop's own step, so no run's stop ends a command. A stopped one is answered as it is.
+   */
+  async stopIn(caller: ComputerCaller, selector: ComputerSelector): Promise<UsableComputer> {
+    const { computerId, owner } = await this.requireUsable(caller, selector);
+    if (owner.kind === "run") {
+      throw new ComputerRefusal("COMPUTER_ARGUMENT_INVALID", `Computer ${computerId} is temporary: destroy it with destroy_computer `
+        + "when you are done. Only a computer created with a name can be stopped and used again.");
     }
-    if (record.state !== "ready") throw new ComputerRefusal("COMPUTER_NOT_READY", `Computer ${record.computerId} is ${record.state}.`);
-    await this.recordUse(record.computerId);
-    const startedAt = this.now();
-    const result = await this.deps.docker.exec(record.computerId,
-      ["timeout", "--signal=TERM", `--kill-after=${EXEC_KILL_AFTER_SECONDS}`, String(seconds), ...argv],
-      { workdir: WORKSPACE_IN_COMPUTER, timeoutMs: (seconds + EXEC_BACKSTOP_EXTRA_SECONDS) * 1000, maxOutputBytes: EXEC_OUTPUT_MAX_BYTES });
-    const timedOut = result.timedOut
-      || ((result.exitCode === 124 || result.exitCode === 137) && this.now() - startedAt >= seconds * 1000);
-    await this.recordUse(record.computerId, { force: true });
-    return Object.freeze({ exitCode: timedOut ? null : result.exitCode, timedOut, stdout: result.stdout, stderr: result.stderr, truncated: result.truncated });
+    await this.kept.stop(computerId, "agent", (record) => {
+      if (record.state !== "starting" && !this.commands.has(computerId)) return;
+      throw new ComputerRefusal("COMPUTER_IN_USE", record.state === "starting"
+        ? `${owner.name} is starting: nothing was stopped. Try again when it runs.`
+        : `A command is running in ${owner.name}: nothing was stopped. Try again when it has ended.`);
+    });
+    const left = await this.kept.remaining(computerId);
+    if (!left) throw this.noComputer("computerId" in selector ? selector.computerId : selector.computerName);
+    return usableComputerOf(left);
   }
 
   /** Removes the caller's temporary computer; its folders stay. A kept computer is the user's to delete. */
@@ -450,11 +484,7 @@ export class ComputerManager {
     const record = "computerId" in selector
       ? records.find((entry) => entry.computerId === selector.computerId)
       : records.find((entry) => entry.owner.kind === "user" && entry.owner.name.toLowerCase() === selector.computerName.trim().toLowerCase());
-    const named = "computerId" in selector ? selector.computerId : selector.computerName;
-    if (!record) {
-      throw new ComputerRefusal("COMPUTER_NOT_FOUND", `There is no computer ${named} on this node (list_computers lists the ones you may `
-        + `use; a temporary computer unused for ${this.deps.idleMinutes ?? COMPUTER_LIMITS.idleMinutes} minutes is removed).`);
-    }
+    if (!record) throw this.noComputer("computerId" in selector ? selector.computerId : selector.computerName);
     if (record.owner.kind === "run" && record.owner.runId !== caller.runId) {
       throw new ComputerRefusal("COMPUTER_NOT_YOURS", `Computer ${record.computerId} was created by another run.`);
     }
@@ -462,6 +492,23 @@ export class ComputerManager {
       throw new ComputerRefusal("COMPUTER_NOT_YOURS", `${record.owner.name} is the user's computer: an application's agents do not use it.`);
     }
     return record;
+  }
+
+  /** Counts a command for the computer while `body` runs; counted before anything `body` waits for. */
+  private async asCommand<T>(computerId: string, body: () => Promise<T>): Promise<T> {
+    this.commands.set(computerId, (this.commands.get(computerId) ?? 0) + 1);
+    try {
+      return await body();
+    } finally {
+      const left = this.commands.get(computerId)! - 1;
+      if (left > 0) this.commands.set(computerId, left);
+      else this.commands.delete(computerId);
+    }
+  }
+
+  private noComputer(named: string): ComputerRefusal {
+    return new ComputerRefusal("COMPUTER_NOT_FOUND", `There is no computer ${named} on this node (list_computers lists the ones you may `
+      + `use; a temporary computer unused for ${this.deps.idleMinutes ?? COMPUTER_LIMITS.idleMinutes} minutes is removed).`);
   }
 
   private now(): number {

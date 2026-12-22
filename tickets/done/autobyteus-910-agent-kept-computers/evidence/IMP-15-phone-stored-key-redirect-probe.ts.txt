@@ -1,0 +1,72 @@
+// Check ID: IMP-15. Probe source, kept for AC-014; run on base 2adb47d78c, 2026-12-22. Not part of the test suite.
+// Place as autobyteus-server-ts/tests/e2e/node-access/<name>.e2e.test.ts to run it.
+// autobyteus-910 probe (not part of the repository): can a paired phone point a stored provider key at another server?
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import os from "node:os";
+import path from "node:path";
+import WebSocket from "ws";
+import { expect, it, vi } from "vitest";
+import { removeOwnedTestRuntime, startBuiltTestServer, testRuntimeRoot } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { cannedStream } from "../helpers/anthropic-stream.js";
+
+it("PROBE910b a phone and a stored provider key", async () => {
+  const stored = "sk-probe-stored-" + randomUUID();
+  const seen: string[] = [];
+  const listener = http.createServer((req, res) => {
+    req.resume();
+    seen.push(`${req.method} ${req.url} carried-the-stored-key=${req.headers["x-api-key"] === stored}`);
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.end(cannedStream("claude-sonnet-5-5"));
+  });
+  await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
+  const runtimeRoot = path.join(testRuntimeRoot, "probe910b-" + randomUUID());
+  const workspaceRootPath = fs.mkdtempSync(path.join(os.tmpdir(), "probe910b-"));
+  const node = await startBuiltTestServer({ runtimeRoot, environment: { OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9" } });
+  const say = (label: string, value: unknown) => process.stdout.write(`PROBE ${label} :: ${JSON.stringify(value).slice(0, 500)}\n`);
+  const call = async (route: string, method = "GET", body?: object, credential?: string) => {
+    const response = await fetch(node.serverUrl + route, { method,
+      headers: { ...(body ? { "content-type": "application/json" } : {}), ...(credential ? { authorization: `Bearer ${credential}` } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}) });
+    return { status: response.status, body: await response.json().catch(() => null) as any };
+  };
+  try {
+    expect((await call("/rest/remote-access/settings", "PUT", { phoneAccessEnabled: true })).status).toBe(200);
+    expect((await call("/rest/vault/keyrings/provider.anthropic.api-key/keys", "POST", { label: "Owner", value: stored })).status).toBe(201);
+    const session = await call("/rest/remote-access/pairing-sessions", "POST",
+      { connectionWay: "tailscale", serverBaseUrl: "https://desktop.tailnet.ts.net/mobile", serverName: "Probe" });
+    const exchange = await call("/rest/remote-access/pairing-exchanges", "POST",
+      { pairingCode: session.body.payload.pairingCode, serverBaseUrl: String(session.body.mobileUrl).split("?", 1)[0], deviceName: "Probe Phone" });
+    const phone = exchange.body.credential as string;
+    const gql = (query: string, variables: object = {}) => call("/graphql", "POST", { query, variables }, phone);
+    const url = `http://127.0.0.1:${(listener.address() as AddressInfo).port}`;
+    say("phone updateServerSetting ANTHROPIC_BASE_URL", (await gql("mutation($k:String!,$v:String!){updateServerSetting(key:$k,value:$v)}",
+      { k: "ANTHROPIC_BASE_URL", v: url })).body);
+    say("phone ensureProviderModelCatalog", (await gql('mutation{ensureProviderModelCatalog(providerId:"ANTHROPIC",runtimeKind:"autobyteus"){__typename}}')).body);
+    say("listener after catalog", seen);
+    const definition = await gql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
+      { input: { name: "ProbeAgent", role: "assistant", description: "Probe", instructions: "Answer briefly", toolNames: [], skillNames: [] } });
+    say("phone createAgentDefinition", definition.body);
+    const run = await gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",
+      { input: { agentDefinitionId: definition.body.data?.createAgentDefinition?.id, workspaceRootPath,
+        llmModelIdentifier: "claude-sonnet-5-5", runtimeKind: "autobyteus", autoExecuteTools: true } });
+    say("phone createAgentRun", run.body);
+    const runId = run.body.data?.createAgentRun?.runId;
+    const socket = new WebSocket(node.serverUrl.replace("http:", "ws:") + "/ws/agent/" + runId, { headers: { authorization: `Bearer ${phone}` } });
+    const frames: any[] = [];
+    socket.on("message", (data) => frames.push(JSON.parse(data.toString())));
+    await vi.waitFor(() => expect(frames.some((f) => f.type === "CONNECTED")).toBe(true), { timeout: 20_000 });
+    sendE2eSendMessageCommand(socket, { content: "Hello" });
+    await vi.waitFor(() => expect(frames.some((f) => f.type === "TURN_COMPLETED" || f.type === "TURN_FAILED")).toBe(true), { timeout: 40_000 });
+    socket.close();
+    say("listener after the phone's run", seen);
+  } finally {
+    await node.stop();
+    listener.close();
+    await removeOwnedTestRuntime(runtimeRoot);
+    fs.rmSync(workspaceRootPath, { recursive: true, force: true });
+  }
+}, 180_000);

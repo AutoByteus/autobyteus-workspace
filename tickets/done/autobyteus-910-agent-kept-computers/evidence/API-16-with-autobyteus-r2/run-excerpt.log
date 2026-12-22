@@ -1,0 +1,19 @@
+Check: API-16 (MKC-07): a computer With AutoByteus that stays keeps a sign-in through the user's Stop and the agent's stop
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts -t "MKC-0(1|7) \(AC-001" --no-watch --reporter=verbose (RUN_COMPUTER_ENGINE_LIVE_E2E=1, COMPUTER_ENGINE_LIVE_E2E_PACKAGE=<extensions>/computer-engine, COMPUTER_ENGINE_LIVE_E2E_RELEASE_IMAGE=autobyteus/autobyteus-server:1.5.20-beta.9)
+Commit: 00a53463a9 (last source commit e5dec70f34) plus this round's uncommitted e2e test change
+Environment: macOS arm64, Node v22.23.1, env -i with a temporary HOME, host docker blocked, clone /private/tmp/910e, Computer Engine at extensions commit 16d283b; node of this branch, computer from the published server image
+Date: 2026-12-22
+
+--- excerpt
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-07) > MKC-01 (AC-001): a run creates Marketing computer, writes files, signs in and stops it 287343ms
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-07) > MKC-07 (AC-001, DEC-017): a computer With AutoByteus that stays keeps a sign-in through both stops 202200ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 17 skipped (19)
+   Start at  16:10:30
+   Duration  495.49s (transform 214ms, setup 183ms, import 114ms, tests 494.33s, environment 0ms)
+
+--- node log lines
+[2026-12-22T15:15:21.039Z] [INFO] [computers] Computer Marketing computer stops (agent).
+[2026-12-22T15:18:16.004Z] [INFO] [computers] Computer Lab computer stops (user).
+[2026-12-22T15:18:30.188Z] [INFO] [computers] Computer Lab computer stops (agent).
+[2026-12-22T15:18:44.050Z] [INFO] [computers] Computer Lab computer stops (agent).

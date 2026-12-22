@@ -3,8 +3,8 @@
 A **computer** is a Linux desktop that a node runs for an agent (autobyteus-739, which renamed and extended
 autobyteus-581's sandbox nodes): one container with a real Chromium on a virtual screen, a workspace folder on this
 computer, the shared folders it was given, and nothing else of the user's. A **temporary** computer is an agent's: it
-creates it and it is removed when unused or closed. A **kept** computer is one the user made in Settings (autobyteus-808):
-it keeps its files across stops and starts, and only the user deletes it. Computers get the user's folders only through
+creates it and it is removed when unused or closed. A **kept** computer is the user's, made in Settings (autobyteus-808) or
+by an agent under a name (autobyteus-910): it keeps its files across stops and starts, and only the user deletes it. Computers get the user's folders only through
 the **Shared folders list** ([Shared folders](#shared-folders)). Computers run in the **Computer Engine**
 (autobyteus-770): the extension `computer-engine`, a small Linux virtual machine on this computer with Docker inside.
 No Docker Desktop is used; see [The Computer Engine](#the-computer-engine). The agent runs commands in it, drives its
@@ -19,14 +19,14 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
 
 - `src/computers/`
   - `computer-manager.ts`: `ComputerManager`, the one owner of a computer's lifecycle and the only reader and writer
-    of its records, through one serialized queue: the tools' calls (create, run a command, destroy, the agent's list),
-    the owner routes' calls, idle stops and removals, use recording, the desktop target, the start sweep, the removal by
+    of its records, through one serialized queue: the tools' calls (create, run a command, stop, destroy, the agent's
+    list), the commands running in each computer now (in memory, for an agent's stop), the owner routes' calls, idle stops and removals, use recording, the desktop target, the start sweep, the removal by
     another owner (`remove(id, reason)`), the engine's stops, and the lifecycle announcements (`onLifecycle`: `ready`,
     `removed` with its reason);
   - `computer-temporary.ts`: `TemporaryComputers`, an agent's computer: creation (start, for the node kind pairing and
     package import, readiness);
-  - `computer-kept.ts`: `KeptComputers`, the user's computers: New, Start (with its start generation), Stop, Restart,
-    Edit, Delete, the access code, the forgetting when the engine is removed;
+  - `computer-kept.ts`: `KeptComputers`, the user's computers: New (from Settings or an agent's named creation), Start
+    (with its start generation), Stop, Restart, Edit, Delete, the access code, the forgetting when the engine is removed;
   - `computer-record-steps.ts`: the queue's steps over the records (a step's writes, its answer, what follows them);
   - `computer-container-spec.ts`: what a container is made with (image, folders, environment, a kept computer's named
     volumes) and whether a kept computer's container still matches it;
@@ -36,7 +36,7 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
   - `computer-lifecycle.ts`: the computer summary, the removal and stop reasons and the lifecycle events;
   - `computer-inputs.ts`: the agent packages a computer with AutoByteus imports;
   - `shared-folders.ts`: `SharedFolders`, the Shared folders list's one owner: the app's view, add, access, remove,
-    the folders a computer gets (`resolveForComputer`, `resolveKept`) and the folders the engine's machine shares
+    the folders a computer gets (`resolveForComputer`, `listNamesFor`, `resolveKept`) and the folders the engine's machine shares
     (`hostFolders`); `shared-folders-store.ts` stores it;
   - `computer-folder-refusals.ts`: where a folder may not be shared from, and where it may be "Read, write";
   - `computer-engine.ts`: `ComputerEngine`, core's view of the engine: whether it runs, the folders its machine got
@@ -50,6 +50,8 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
     other `DOCKER_*` setting of this process); container environment values go by name, never in a command line;
   - `computer-readiness.ts`: waits until Chromium's debugging port answers inside the container
     (`curl 127.0.0.1:9222/json/version` over `docker exec`, every 500 ms, 60 s deadline);
+  - `computer-browser-close.ts`: closes a kept computer's browser over DevTools before its stop, so that a fresh
+    login is written to disk ([Kept computers](#kept-computers));
   - `computer-pairing.ts`: the node kind's setup code over `docker exec`, its owner credential (memory only), the
     pairing under node keys (a grant made on the computer's node, then `PeerPairing.pair`, saved marked `computer`),
     and the package import;
@@ -60,7 +62,7 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
   - `computer-settings.ts`: the node image setting, the release setting and the limits;
   - `computer-refusal.ts`: the `COMPUTER_*` refusals;
   - `computer-process-binding.ts`: the studio's manager for the tools.
-- `src/agent-tools/computers/`: the four tools' contract, manifest and native tools; the Agent Tools MCP adapter is
+- `src/agent-tools/computers/`: the five tools' contract, manifest and native tools; the Agent Tools MCP adapter is
   `src/agent-tools/mcp/providers/computer-tools-mcp-adapter-provider.ts`.
 - `src/desktop-streams/`: the desktop stream shared with the node desktop ([node_desktop.md](./node_desktop.md)):
   one viewer's WebSocket bridged to an RFB server through the View/Control input filter, and one viewer count for
@@ -77,21 +79,23 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
 ## Tools
 
 Opt-in per agent through its definition's tool list (`create_computer`, `list_computers`, `run_in_computer`,
-`destroy_computer`), on every runtime (native tools, Agent Tools MCP for the others). Only the creating run may use or
-remove a temporary computer. Any run may use the user's kept computers, except an application's run
-(`COMPUTER_NOT_YOURS`); no agent deletes one.
+`stop_computer`, `destroy_computer`), on every runtime (native tools, Agent Tools MCP for the others). Only the creating
+run may use or remove a temporary computer. Any run may use and stop the user's kept computers, whoever created them,
+except an application's run (`COMPUTER_NOT_YOURS`); no agent deletes one.
 
 ```jsonc
 create_computer {
   "sharedFolders": [{ "name": "tax-2025" }, { "path": "/Users/u/AutoByteus-Shared/Invoices", "name": "invoices" }], // optional
-  "autobyteus":    { "agentPackages": ["/abs/path/package"] }  // optional: a computer with AutoByteus
+  "autobyteus":    { "agentPackages": ["/abs/path/package"] }, // optional: a computer with AutoByteus
+  "name":          "Marketing computer"                        // optional: a computer that stays; not with autobyteus
 }
-→ { "computerId", "workspaceFolder", "sharedFolders": [{ "name", "pathInComputer", "access": "read" | "read, write" }],
+→ { "computerId", "name": string | null, "workspaceFolder", "sharedFolders": [{ "name", "pathInComputer", "access": "read" | "read, write" }],
     "node": null | { "peerName", "runMemoryFolder", "agents": [{ "name", "address" }], "teams": [{ "name", "address" }] } }
 list_computers {}
 → { "computers": [{ "computerId", "name": string | null, "kind", "state": "starting" | "running" | "stopped", "temporary", "folders" }] }
 run_in_computer { "computerId" | "computerName", "argv": ["…"], "timeoutSeconds": 60 }
 → { "exitCode", "timedOut", "stdout", "stderr", "truncated" }
+stop_computer { "computerId" | "computerName" } → the computer as list_computers shows it
 destroy_computer { "computerId" } → { "removed": true, "foldersKept": true }
 ```
 
@@ -103,7 +107,8 @@ in. A folder that is not in the list refuses `COMPUTER_SHARED_FOLDER_NOT_LISTED`
 engine runs refuses `COMPUTER_SHARED_FOLDER_PENDING` until the engine restarts. `list_computers` gives the caller's
 temporary computers and the user's kept ones (not to an application's run). `run_in_computer` takes exactly one of
 `computerId` and `computerName`; a stopped kept computer is started first. `destroy_computer` refuses a kept computer
-(`COMPUTER_NOT_YOURS`: only the user deletes it).
+(`COMPUTER_NOT_YOURS`: only the user deletes it). What a `name` changes and how `stop_computer` works are in
+[Kept computers](#kept-computers).
 
 `create_computer` returns only once the computer is ready: Chromium answers inside it, and for the node kind the
 node is paired and the packages imported. A command runs in `/home/autobyteus/workspace` (the `workspaceFolder` on
@@ -120,12 +125,15 @@ A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_EN
 `COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_SHARED_FOLDER_PENDING`,
 `COMPUTER_SHARED_FOLDER_AMBIGUOUS`, `COMPUTER_START_FAILED`, `COMPUTER_START_INTERRUPTED` (a kept computer's start
 ended by a stop), `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,
-`COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument),
+`COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument, or a stop of a temporary
+computer), `COMPUTER_IN_USE` (`stop_computer` only: the computer starts, or a command runs in it),
+`COMPUTER_NAME_INVALID`, `COMPUTER_NAME_TAKEN` and `COMPUTER_KEPT_LIMIT_REACHED` (a named creation),
 `COMPUTER_REMOVED_WHILE_STARTING` (`create_computer` only: the computer was removed while it started because its
 application was stopped or removed it, autobyteus-752), `COMPUTER_RUN_ENDED` (`create_computer` only: the run that asked
 for the computer ended before its record was written, autobyteus-752). Any other error a
 tool raises is reported as `COMPUTER_TOOL_FAILED` with its message (`computerToolError`). A refused or failed creation
-leaves nothing behind. A tool result leaves out empty fields.
+leaves nothing behind (a named one whose start a Stop or the engine ended stays, see
+[Kept computers](#kept-computers)). A tool result leaves out empty fields.
 
 ## Shared folders
 
@@ -273,11 +281,28 @@ next start sweep, as before.
 
 ## Kept computers
 
-A kept computer (autobyteus-808) is made by the user in Settings → Extensions → Computer Engine (`POST
-/rest/computers`): a name (1–40 characters, letters of any language, digits, spaces, `'` and `-`, unique among kept
-computers), a kind, and the Shared folders entries it gets (`owner: { kind: "user", name, folders }`). At most 4 kept
-computers; at most 4 computers run at once, kept and temporary together. `KeptComputers` does the work inside the
-manager's queue.
+A kept computer (autobyteus-808) is the user's: made in Settings → Extensions → Computer Engine (`POST
+/rest/computers`), or by an agent with `create_computer { name }` (autobyteus-910). It has a name (1–40 characters,
+letters of any language, digits, spaces, `'` and `-`, unique among kept computers), a kind, and the Shared folders
+entries it gets (`owner: { kind: "user", name, folders }`). At most 8 kept computers; at most 4 computers run at once,
+kept and temporary together. `KeptComputers` does the work inside the manager's queue.
+
+**An agent's named creation.** The same record as Settings makes, for a plain computer. `sharedFolders` are whole list
+entries by `{ name }` (`SharedFolders.listNamesFor`): a `path`, or a folder inside AutoByteus-Shared, refuses
+`COMPUTER_SHARED_FOLDER_INVALID`, and a waiting or missing one refuses as for a temporary computer. The step that
+writes the record also refuses an ended run (`COMPUTER_RUN_ENDED`) and a fifth running computer
+(`COMPUTER_LIMIT_REACHED`: an agent needs a ready one, so none is made stopped for it). The folders are made after
+that step, and the tool returns once the computer is ready. A creation that is refused or fails leaves nothing: the
+record, the new folder, and the container and volumes (with the engine stopped, at its next start). A start that the
+user's Stop or the engine's stop ends leaves the computer, stopped, and `COMPUTER_START_INTERRUPTED` says so; one the
+user's Delete ends says it no longer exists. An application's agents cannot use `name` (`COMPUTER_NOT_YOURS`).
+
+**An agent's stop.** `stop_computer` stops a computer that stays as the user's Stop does; a stopped one succeeds, and a
+temporary one refuses `COMPUTER_ARGUMENT_INVALID`. It refuses `COMPUTER_IN_USE` while the computer starts or a
+`run_in_computer` command runs or waits in it. The manager counts each command from before its record step until its
+last write, and the stop asks inside its own step, so an agent's stop never ends a command. The user's Stop, idle
+stops and the engine's stops are never refused. A person on its screen, or a delegated run inside one with AutoByteus,
+does not block the stop; the tool's description asks the agent to look out for both.
 
 - **States**: `stopped → starting → ready → stopping → stopped`; Delete from any of them goes through `removing`. A
   start that fails goes back to `stopped` with its reason shown (`note: startFailed`); the record stays. A new computer
@@ -286,6 +311,11 @@ manager's queue.
   packages) is in named volumes `autobyteus-<computerId>-<part>`, labelled like its container, and the container is
   kept stopped. Stop, idleness, the engine's stops (Off, Update, Remove, Restart now) and this node's start stop it;
   none removes it.
+  A Stop of a running one (an agent's, the user's, the idle stop, Restart) first closes its browser over DevTools
+  (`computer-browser-close.ts`): Chromium writes a login to disk only every half minute or so, and a container's stop
+  ends it before that. When the browser does not answer within 10 s, the computer stops all the same. The engine's own
+  stops do not close it, so a login made just before one can be lost (FU-910-11). A login a site keeps only for the
+  browser's session ends with any stop.
 - **Start**: the container is started as it is when it still matches what the computer should have now: the current
   image of its kind, its listed folders as they resolve now, its environment (`applied` in the record). Otherwise it is
   rebuilt with the same volumes: a new node release, a folder change, a changed relay offer, or a port another program
