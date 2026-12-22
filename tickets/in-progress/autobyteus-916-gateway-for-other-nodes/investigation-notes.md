@@ -5,13 +5,15 @@
 - Package identifier: autobyteus-916-gateway-for-other-nodes
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes`, `codex/autobyteus-916-gateway-for-other-nodes`
 - Base: origin/personal @ 08e2a74b86; finalization target: origin/personal
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002
 - Authorities read (2026-12-22): `requirements-engineering.md`, `ticket-scope.md`, `/DESIGN.md`, `node_access_model.md` (sections 1 to 3 and part of 4), `mcp_gateway.md`
 - Investigation status: requirements investigation done; architecture not started
 
 ## Initial Request
 
 Ryan, 2026-12-22: "Can I make this mcp gateway be accessible from it? Currently the URL is localhost as you can see. We have multiple nodes and I want the other nodes to be able to use this mcp as well. How can we make it work?"
+
+Clarification, Ryan, 2026-12-22: the other node is his Linux node in the local network (192.168.…), not a Docker node. The page should have something like "enable share" that then gives the local-network address, as the Key Vault server does. (He dictated; "NINUX"/"DOCTRON" read as Linux/Docker.)
 
 ## Code Facts (read)
 
@@ -25,6 +27,10 @@ Ryan, 2026-12-22: "Can I make this mcp gateway be accessible from it? Currently 
 | `autobyteus-web/services/nodeCollaboration/nodeCollaborationApi.ts` | The app already calls operations on its other nodes |
 | `McpServerFormModal.vue`, `McpBulkImportView.vue` | Add Server discovers tools on save (default on); Bulk Import saves only, then Discover tools is a separate click |
 | `autobyteus-ts/src/tools/registry/tool-registry.ts` `registerTool` | A same-named tool overwrites the earlier one with a warning |
+| `node-access-gate.ts`, `node-https/node-https-port.ts` | The node's port answers http and https; Key Vault's two shared reads over the node's own https skip network admission |
+| `tickets/done/autobyteus-779-vault-server/requirements-doc.md` | Ryan's decisions for Key Vault: DEC-024 switch "Enable sharing", DEC-027 local network, DEC-028 https also locally, DEC-029 all addresses at once, the switch is the permission |
+
+Ryan's Mac, read only, 2026-12-22: local address 192.168.2.158; its current network is the one in `allowed-local-networks.json`. So by the code his Linux node is admitted now over plain http with the token. Not tested from that machine.
 
 ## Probe Findings
 

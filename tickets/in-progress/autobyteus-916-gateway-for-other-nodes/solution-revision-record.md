@@ -3,6 +3,7 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Ready for Approval | UC-001 to UC-005, REQ-001 to REQ-006 | Waiting for Ryan on DEC-001 |
+| SR-002 | Requirements | Ryan's answer to SR-001 | N/A | Ready for Approval | Ready for Approval | UC-001, 002; REQ-001, 003, 005; AC-001 to 003; DEC-001, 003 | A sharing switch as in Key Vault; DEC-003 needs Ryan |
 
 ### SR-001 — Requirements baseline
 
@@ -12,3 +13,11 @@
 - Design, review and classification: N/A
 - Remaining gaps: second-machine proof (AC-002)
 - Next action: Ryan's answer, then architecture design
+
+### SR-002 — A sharing switch instead of one-click adding
+
+- Classification: Refinement (user feedback)
+- Trigger: Ryan, 2026-12-22: his Linux node in the local network, "enable share", as the Key Vault server
+- Intended behavior changed: Yes. One-click adding dropped; the switch, the local-network address and encrypted connections added
+- Approval impact: DEC-001 decided by Ryan; DEC-003 (who is let in with the switch on and off) needs him
+- Next action: Ryan's yes, then architecture design with an https prototype
