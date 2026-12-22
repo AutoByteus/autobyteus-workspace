@@ -1,0 +1,30 @@
+# API-05 affected phone cases together (run4)
+command: env -i PATH HOME=<scratch> TMPDIR PLAYWRIGHT_BROWSERS_PATH pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-07,38,61..73,729-1,896-1..3,13,32,83-1,781-3 --output-dir=<fresh>
+commit: 90a1a027b9 code, with the API/E2E test edits of this ticket (committed with this file)
+environment: macOS 25.5.0, node v22.23.1, headless Chromium 390x844 touch, isolated nodes, scripted Antigravity/Grok/Codex
+date: 2026-12-22
+
+[mobile-shell] MSP-07 Pass
+[mobile-shell] MSP-38 Pass
+[mobile-shell] MSP-73 Pass
+[mobile-shell] MSP-66 Pass
+[mobile-shell] MSP-61 Pass
+[mobile-shell] MSP-62 Pass
+[mobile-shell] MSP-63 Pass
+[mobile-shell] MSP-64 Pass
+[mobile-shell] MSP-65 Pass
+[mobile-shell] MSP-67 Pass
+[mobile-shell] MSP-68 Pass
+[mobile-shell] MSP-69 Pass
+[mobile-shell] MSP-70 Pass
+[mobile-shell] MSP-729-1 Pass
+[mobile-shell] MSP-896-1 Pass
+[mobile-shell] MSP-896-3 Pass
+[mobile-shell] MSP-71 Pass
+[mobile-shell] MSP-72 Pass
+[mobile-shell] MSP-896-2 Pass
+[mobile-shell] MSP-13 Pass
+[mobile-shell] MSP-83-1 Fail: live: the reset time in the viewer's zone (Europe/Berlin)
+mobile-shell probe: Fail
+
+MSP-83-1 failed here (see API-05c) and the run stopped in MSP-781-3's setup: the application frontend SDK was not built (API-05b).

@@ -1,0 +1,86 @@
+// API-06 journey: open a Team's member in the app, Team settings, change one member by real touch, Save, reopen.
+import { readFileSync } from 'node:fs';
+import { adb, sleep, connect, evaluate, waitFor, tap, shot, launchesOf } from './android-drive.mjs';
+
+const run = JSON.parse(readFileSync(process.env.HOLD, 'utf8')).runs.delivery;
+const q = (selector) => `document.querySelector(${JSON.stringify(selector)})`;
+const id = (testid) => q(`[data-testid="${testid}"]`);
+const settings = '[data-testid="mobile-run-settings"]';
+const member = (name) => `[...document.querySelectorAll('${settings} ul > li > button')].find((b) => b.querySelector('.truncate')?.textContent.trim() === '${name}')`;
+const text = (expr) => evaluate(`(${expr})?.innerText?.replace(/\\s+/g, ' ').trim() ?? null`);
+const log = (label, value) => console.log(`${label}: ${JSON.stringify(value)}`);
+const check = (label, ok, value) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${ok ? '' : ' ' + JSON.stringify(value)}`); if (!ok) process.exitCode = 1; };
+const memberId = (name) => evaluate(`(${member(name)}).parentElement.querySelector('[data-testid$="-runtime-select-toggle"]').dataset.testid.replace(/^mobile-member-|-runtime-select-toggle$/g, '')`);
+const choose = async (prefix, row, pattern) => {
+  await tap(`${row} row`, id(`${prefix}-${row}-toggle`));
+  await tap(`${row} option ${pattern}`, `[...document.querySelectorAll('[data-testid="${prefix}-${row}-option"]')].find((o) => ${pattern}.test(o.innerText))`);
+  await waitFor('sheet closed', `!${id(`${prefix}-${row}-sheet`)}`);
+};
+const openTeamSettings = async () => {
+  await tap('menu', id('mobile-run-menu-button'));
+  await tap('Settings entry', id('mobile-run-menu-settings'));
+  await waitFor('settings', `!!${q(settings)}`);
+  await tap('Team settings', `[...document.querySelectorAll('${settings} button')].find((b) => b.innerText.trim() === 'Team settings')`);
+  await waitFor('members', `!!(${member('mate')})`);
+};
+
+await connect();
+await waitFor('run list', `!!${id('mobile-run-tree')}`, 90_000);
+const row = `[data-testid="mobile-run-row-team:${run}"]`;
+for (let i = 0; i < 3 && !(await evaluate(`!!${q(row)}`)); i += 1) await tap('Show older', id('mobile-run-list-show-older'));
+if (await evaluate(`${q(row)}.getAttribute('aria-expanded') === 'false'`)) await tap('unfold the Team', `${q(row)}.querySelector('[data-testid="mobile-run-toggle"]')`);
+await tap('open lead', `(() => { const rows = [...document.querySelectorAll('[data-test="mobile-run-row"]')]; const at = rows.indexOf(${q(row)});
+  return rows.slice(at + 1).find((r) => r.querySelector('[data-testid="mobile-run-name"]')?.textContent.trim() === 'lead')?.querySelector('[data-testid="mobile-run-open"]'); })()`);
+await waitFor('conversation', `!!${id('mobile-run-conversation')}`);
+await openTeamSettings();
+shot('API-06-1-team-settings-live');
+
+// AC-003 on the device: a member of the live Team opens locked with the sentence.
+await tap('lead row', member('lead'));
+await waitFor('lead open', `(${member('lead')}).getAttribute('aria-expanded') === 'true'`);
+const lockedLead = await evaluate(`(() => { const li = (${member('lead')}).parentElement; return { disabled: li.querySelector('[data-testid$="-runtime-select-toggle"]').disabled, sentence: li.querySelector('[role="status"]')?.innerText.trim() ?? null }; })()`);
+check('AC-003 the live member opens locked with the sentence', lockedLead.disabled && lockedLead.sentence === 'Stop lead to change its settings.', lockedLead);
+shot('API-06-2-live-member-locked');
+await tap('lead row closes', member('lead'));
+await tap('Stop Team', id('mobile-run-settings-stop'));
+await waitFor('Team stopped', `!${id('mobile-run-settings-stop')} && ${id('mobile-run-runtime-select-toggle')}?.disabled === false`, 90_000);
+
+// AC-001: the second member opens, not the first; another tap closes it.
+const size = await tap('mate row', member('mate'));
+const opened = await evaluate(`({ mate: (${member('mate')}).getAttribute('aria-expanded'), lead: (${member('lead')}).getAttribute('aria-expanded'), rows: document.querySelectorAll('${settings} ul [data-testid$="-runtime-model"]').length })`);
+check('AC-001 a touch on the second member opens it only', opened.mate === 'true' && opened.lead === 'false' && opened.rows === 1, opened);
+log('member row size (CSS px)', size);
+shot('API-06-3-mate-open');
+await tap('mate row again', member('mate'));
+const closed = await evaluate(`({ mate: (${member('mate')}).getAttribute('aria-expanded'), rows: document.querySelectorAll('${settings} ul [data-testid$="-runtime-model"]').length })`);
+check('AC-001 another touch closes it', closed.mate === 'false' && closed.rows === 0, closed);
+
+// AC-002
+await tap('mate row once more', member('mate'));
+const mate = await memberId('mate');
+const before = await launchesOf(run);
+log('node before', before);
+await choose(`mobile-member-${mate}`, 'runtime-select', '/Grok/i');
+await choose(`mobile-member-${mate}`, 'model-select', '/grok/i');
+await choose(`mobile-member-${mate}`, 'model-setting-reasoning_effort', '/^\\s*medium\\s*$/i');
+log('mate row before Save', await text(member('mate')));
+shot('API-06-4-mate-changed');
+await tap('Save', id('mobile-run-settings-save'));
+await waitFor('back in the conversation', `!${q(settings)} && !!${id('mobile-run-conversation')}`, 60_000);
+const after = await launchesOf(run);
+log('node after', after);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+check('AC-002 the node holds the member\'s runtime, model and effort', after.configs['/mate'].runtimeKind === 'grok_build' && after.configs['/mate'].model === 'grok-4.7' && after.configs['/mate'].llmConfig?.reasoning_effort === 'medium', after);
+check('AC-002 the Team default and the other member are unchanged', same(after.configs['/'], before.configs['/']) && same(after.configs['/lead'], before.configs['/lead']), { before, after });
+await openTeamSettings();
+await tap('mate reopened', member('mate'));
+await waitFor('effort shown', `!!${id(`mobile-member-${mate}-model-setting-reasoning_effort-value`)}`);
+const shown = { row: await text(member('mate')), runtime: await text(id(`mobile-member-${mate}-runtime-select-value`)), model: await text(id(`mobile-member-${mate}-model-select-value`)), effort: await text(id(`mobile-member-${mate}-model-setting-reasoning_effort-value`)) };
+check('AC-002 reopened, the row and the member show the saved choice', /Grok Build/.test(shown.row) && /Grok Build/.test(shown.runtime) && /grok/i.test(shown.model) && /medium/i.test(shown.effort), shown);
+log('shown after reopening', shown);
+shot('API-06-5-reopened');
+// Android's own Back returns from Settings to the conversation.
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+await sleep(1_000);
+check('Android Back leaves Settings for the conversation', await evaluate(`!${q(settings)} && !!${id('mobile-run-conversation')}`), null);
+process.exit(process.exitCode ?? 0);
