@@ -37,6 +37,17 @@ const get = (id: string) => panel.get(by(id))
 const has = (id: string) => panel.find(by(id)).exists()
 const click = async (id: string) => { await get(id).trigger('click'); await flushPromises() }
 const enter = async (id: string, value: string) => { await get(id).setValue(value) }
+/** The open rows for new keys, and what is typed in them: [name, key]. */
+const rows = () => panel.findAll(by('vault-form-add'))
+const nameOf = (index: number) => rows()[index]!.get(by('vault-label-input')).element as HTMLInputElement
+const keyOf = (index: number) => rows()[index]!.get(by('vault-key-input')).element as HTMLInputElement
+const typed = () => rows().map((_, index) => [nameOf(index).value, keyOf(index).value])
+const type = async (index: number, key: string, name?: string) => {
+  if (name !== undefined) await rows()[index]!.get(by('vault-label-input')).setValue(name)
+  await rows()[index]!.get(by('vault-key-input')).setValue(key)
+}
+const inRow = async (index: number, id: string) => { await rows()[index]!.get(by(id)).trigger('click'); await flushPromises() }
+const askToRemove = async (label: string) => { await get(`vault-key-${label}`).get(by('vault-remove')).trigger('click') }
 const open = async (initial: KeyVaultView) => {
   answer(initial)
   panel = mount(VaultManager, { attachTo: document.body, global: { stubs: { teleport: true, NuxtLink: true } } })
@@ -196,6 +207,7 @@ describe('Settings → Key Vault', () => {
     expect(get('vault-connection').text()).toContain('Studio')
     expect(has('vault-key-input')).toBe(false)
     expect(has('vault-remove')).toBe(false)
+    expect(has('vault-add')).toBe(false)
     expect(get('vault-key-Personal').find(by('vault-in-use')).exists()).toBe(true)
     expect(get('vault-key-Work').find(by('vault-others-use')).exists()).toBe(true)
     answer({ ...ring(), choice: null })
@@ -210,6 +222,7 @@ describe('Settings → Key Vault', () => {
     await click('vault-provider-OPENAI')
     expect(get('vault-choice-removed').text()).toContain('Studio')
     expect(has('vault-key-input')).toBe(false)
+    expect(has('vault-add')).toBe(false)
   })
 
   it('does not present a missing index as an empty vault and shows test keys only when enabled', async () => {
@@ -223,5 +236,130 @@ describe('Settings → Key Vault', () => {
     await click('vault-provider-OLLAMA')
     expect(has('vault-ollama')).toBe(true)
     expect(has('vault-key-input')).toBe(false)
+    expect(has('vault-add')).toBe(false)
+  })
+
+  it('offers Add key for a provider, a Gemini mode and a search service that have no key', async () => {
+    await open(page([]))
+    for (const provider of ['OPENAI', 'GEMINI', 'WEB_SEARCH']) {
+      await click(`vault-provider-${provider}`)
+      expect(has('vault-add'), provider).toBe(true)
+      expect(typed(), provider).toEqual([['Default', '']])
+      expect(has('vault-add-cancel'), provider).toBe(false)
+      expect(has('vault-no-key-in-use'), provider).toBe(false)
+    }
+  })
+
+  it('adds one row on each click and keeps what was typed in the rows already open', async () => {
+    await open(page([]))
+    await click('vault-provider-OPENAI')
+    await type(0, 'first-typed')
+    await click('vault-add')
+    expect(document.activeElement).toBe(nameOf(1))
+    await type(1, 'second-typed', 'Second')
+    await click('vault-add')
+    expect(document.activeElement).toBe(nameOf(2))
+    expect(typed()).toEqual([['Default', 'first-typed'], ['Second', 'second-typed'], ['', '']])
+    expect(has('vault-add')).toBe(true)
+    expect(has('vault-no-key-in-use')).toBe(false)
+  })
+
+  it('keeps the Default row and its typed key when the row below it is saved first', async () => {
+    await open(page([]))
+    await click('vault-provider-OPENAI')
+    await type(0, 'default-typed')
+    await click('vault-add')
+    await type(1, 'work-typed', 'Work')
+    const defaultRow = rows()[0]!.element
+    answer(ring([summary('a', 'Work')]))
+    await inRow(1, 'vault-save')
+    expect(lastWrite().body).toEqual({ label: 'Work', value: 'work-typed' })
+    expect(get('vault-key-Work').find(by('vault-in-use')).exists()).toBe(true)
+    expect(typed()).toEqual([['Default', 'default-typed']])
+    expect(rows()[0]!.element).toBe(defaultRow)
+    expect(has('vault-add-cancel')).toBe(true)
+    answer(ring([summary('a', 'Work'), summary('b', 'Default')]))
+    await inRow(0, 'vault-save')
+    expect(lastWrite().body).toEqual({ label: 'Default', value: 'default-typed' })
+    expect(has('vault-key-Default')).toBe(true)
+    expect(rows()).toHaveLength(0)
+    expect(has('vault-add')).toBe(true)
+  })
+
+  it('cancels only the row asked for, and keeps one row while a provider has no key', async () => {
+    await open(page([]))
+    await click('vault-provider-OPENAI')
+    await click('vault-add')
+    await click('vault-add')
+    await type(0, 'one', 'One')
+    await type(1, 'two', 'Two')
+    await type(2, 'three', 'Three')
+    expect(panel.findAll(by('vault-add-cancel'))).toHaveLength(3)
+    await inRow(1, 'vault-add-cancel')
+    expect(typed()).toEqual([['One', 'one'], ['Three', 'three']])
+    await inRow(0, 'vault-add-cancel')
+    expect(typed()).toEqual([['Three', 'three']])
+    expect(has('vault-add-cancel')).toBe(false)
+    await click('vault-provider-WEB_SEARCH')
+    await click('vault-provider-OPENAI')
+    expect(typed()).toEqual([['Default', '']])
+  })
+
+  it('closes the only added row of a provider that has a key', async () => {
+    await open(page())
+    expect(rows()).toHaveLength(0)
+    await click('vault-add')
+    await inRow(0, 'vault-add-cancel')
+    expect(rows()).toHaveLength(0)
+    expect(has('vault-add')).toBe(true)
+  })
+
+  it('keeps an open row and its text while a saved key is removed', async () => {
+    await open(page())
+    await click('vault-add')
+    await type(0, 'third-typed', 'Third')
+    await askToRemove('Personal')
+    expect(typed()).toEqual([['Third', 'third-typed']])
+    answer(ring([summary('a', 'Work')]))
+    await click('vault-remove-yes')
+    expect(typed()).toEqual([['Third', 'third-typed']])
+    await askToRemove('Work')
+    answer(ring([], null))
+    await click('vault-remove-yes')
+    expect(typed()).toEqual([['Third', 'third-typed']])
+    expect(has('vault-add-cancel')).toBe(false)
+  })
+
+  it('opens the Default row when the last key is removed, and Add key closes an open Remove question', async () => {
+    await open(page([ring([summary('a', 'Work')])]))
+    await askToRemove('Work')
+    await click('vault-add')
+    expect(has('vault-remove-confirm')).toBe(false)
+    await inRow(0, 'vault-add-cancel')
+    await askToRemove('Work')
+    answer(ring([], null))
+    await click('vault-remove-yes')
+    expect(typed()).toEqual([['Default', '']])
+    expect(has('vault-add-cancel')).toBe(false)
+    expect(has('vault-no-key-in-use')).toBe(false)
+    expect(has('vault-add')).toBe(true)
+  })
+
+  it('offers no Add key for the Vertex project or a custom provider', async () => {
+    io.query.mockResolvedValue({ data: {
+      providerCredentialSettings: [...['OPENAI', 'GEMINI'].map(credential),
+        { apiKeyConfigured: true, provider: { ...credential('custom-1').provider, name: 'Mine', isCustom: true, baseUrl: 'https://mine.invalid' } }],
+      providerModelCatalogSnapshots: [],
+      activeSearchProvider: null,
+      getGeminiSetupConfig: { activeMode: null, vertexProject: null },
+    } })
+    await open(page())
+    await click('vault-provider-GEMINI')
+    await click('vault-choice-VERTEX_PROJECT')
+    expect(has('vault-vertex-project')).toBe(true)
+    expect(has('vault-add')).toBe(false)
+    await click('vault-provider-custom-1')
+    expect(has('custom-provider-address')).toBe(true)
+    expect(has('vault-add')).toBe(false)
   })
 })
