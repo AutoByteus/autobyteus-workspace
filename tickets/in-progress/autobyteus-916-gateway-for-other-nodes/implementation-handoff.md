@@ -111,7 +111,7 @@ Paths are under the worktree.
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
 - Dead code in the touched files and modules removed: `Yes`
-- Dead code found elsewhere, added to `follow-ups.md`: FU-003 (FU-004 is a broken test command, not dead code)
+- Dead code found elsewhere, added to `follow-ups.md`: FU-003
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance was reapplied: `Yes`
 - Deviations from a design principle: `None`
@@ -226,7 +226,7 @@ rules. No new reciprocal folder pair.
 - `node-access-boundaries` names exactly `NAS-86`: deliberate until autobyteus-782.
 - `pnpm test:native-input-history` cannot load
   `~/services/agentCollaboration/agentRunCollaborationChildHydration`, removed on the base by `c17a11f2ef`
-  (autobyteus-461): FU-004.
+  (autobyteus-461). Already recorded as autobyteus-823 FU-001 (Task autobyteus-827), so no new row here.
 
 - Base merged this round: `No`
 - Not run, and why:
