@@ -1,0 +1,10 @@
+import fs from 'node:fs'; import { NetworkAdmission } from './adm/node-access/services/network-admission.js'; import { classifyInterfaces, flattenNetworkInterfaces } from './adm/remote-access/services/network-interface-classifier.js'; import { nodeHttpsAddresses } from './adm/node-https/node-https-addresses.js';
+const log = fs.readFileSync('linux.log', 'utf8').split('\n'); const ifs = JSON.parse(log.find(l => l.startsWith('IFACES')).slice(7)); const conn = JSON.parse(log.find(l => l.startsWith('CONN')).slice(5));
+const c = classifyInterfaces({ entries: flattenNetworkInterfaces(ifs), reverseNames: new Map(), wslNetworking: null, defaultRouteInterfaceName: 'eth0' });
+const a = new NetworkAdmission({ readAdmissionFacts: async () => ({ runsInContainer: false, tailscaleAddresses: [], localNetwork: { subnets: c.localSubnets, allowed: true }, vpnNetwork: null }), onAdmissionFactsChanged: () => () => {} }, []);
+console.log('subnets', c.localSubnets, conn, 'admitted even with the local network allowed:', await a.admits(conn)); 
+const rule1 = (n, w) => nodeHttpsAddresses({ ...n, localNetwork: n.localNetwork?.allowed ? n.localNetwork : null, vpnAddresses: [] }, w).addresses.filter(x => ['docker-same-computer', 'local-network', 'private-network'].includes(x.reach));
+const base = { computerName: 'x', wslNetworking: null, configuredBaseUrl: null, vpnAddresses: ['10.8.0.2'] };
+const host = { ...base, runsInContainer: false, tailscale: { address: '100.100.1.1', dnsName: null }, localNetwork: { networkId: 'g', addresses: ['192.168.2.158'], allowed: true } }, box = { ...base, vpnAddresses: [], runsInContainer: true, tailscale: null, localNetwork: { networkId: 'this-computer', addresses: [], allowed: false } };
+console.log('Linux/any host, loopback window', rule1(host, 'http://127.0.0.1:29695')); console.log('host, LAN window', rule1(host, 'http://192.168.2.158:29695')); console.log('container, loopback window', rule1(box, 'http://localhost:38001')); console.log('container, Tailscale window', rule1(box, 'http://100.100.1.9:38001'));
+a.stop();
