@@ -1,0 +1,66 @@
+{
+  "runs": {
+    "earlier": {
+      "runId": "article_writer_14df4830577b4ddbb389aa7cb0e42e73",
+      "workspace": "/private/tmp/api512/ac007/work/first-eb806e",
+      "firstOutline": "# Outline: A reminder that learns when you act\n\n**Working angle:** A reminder only helps if it arrives when you're ready to act on it.\n\n## 1. The problem\n- Reminders at fixed times are easy to dismiss or forget.\n- The due time says when a task must be done, not when you're likely to do it.\n\n## 2. What the engine does\n- Sends a reminder before a task is due.\n- Learns at which time of day each person acts on reminders.\n\n## 3. An example\n- Illustrative: someone ignores morning reminders but acts in the early evening, so reminders move toward the evening, still before the due time.\n\n## 4. How it learns\n- The signal: what counts as \"acting\" on a reminder. *[confirm]*\n- How a new user's reminders are timed before there is history. *[confirm]*\n- How it adapts when habits change. *[confirm]*\n\n## 5. Limits and trust\n- The deadline comes first: what happens when the preferred time falls after it. *[confirm]*\n- What data is used, and what control the user has. *[confirm]*\n\n## 6. Why it matters\n- Fewer reminders wasted, fewer tasks missed. *[claim only with data]*\n\n## 7. Close\n- What's next, and an invitation to try it. *[confirm]*\n\n## Open questions for the founder\n1. Who is the audience, and how long should the article be?\n2. The answers to the *[confirm]* items above.\n3. Do we have results or a user story we can quote?\n",
+      "correctedOutline": "# Outline: The reminder you swipe away\n\n## The problem\n- You get a reminder at a moment when you can't act, you dismiss it, and the task slips.\n- A due time says when a task must be done, not when you're likely to do it.\n\n## What changes\n- A reminder arrives before the task is due.\n- The reminder engine learns at which time of day you act on reminders.\n\n## In your day\n- What this means for timing: your reminders can move toward the hours when you act, still ahead of the deadline.\n- Tuesday, report due Friday: you swipe away the 9 a.m. reminder between meetings, but you tend to act around 6 p.m., so the next one arrives Wednesday at 6 p.m. and you send the report before dinner.\n"
+    },
+    "later": {
+      "runId": "article_writer_13be50fb1fdb4287b569d626c97432f8",
+      "workspace": "/private/tmp/api512/ac007/work/second-575b1c",
+      "outline": "# Outline: Two places to check, one day to plan\n\n## The problem\n- Your meetings are in your calendar and your deadlines are in your task list, so a day can look free when work is due.\n- Copying dates across by hand takes effort, and the copy goes stale when the task changes.\n\n## What changes\n- Tasks that have a date are copied into your calendar.\n- When a task changes, its calendar copy is updated.\n\n## In your day\n- Before you say yes to a meeting, your dated tasks are there in the same view as your other plans.\n- Monday, a client moves your proposal from Thursday to Wednesday: you change the date on the task, the calendar entry moves with it, and you turn down the Wednesday afternoon meeting you were about to accept.\n",
+      "toolCalls": [
+        {
+          "tool": "search_memory",
+          "args": {
+            "query": "article outline for the founder; calendar sync"
+          }
+        },
+        {
+          "tool": "Read",
+          "args": {
+            "file_path": "/private/tmp/api512/ac007/data/memory/semantic/article-writer/founder-article-rules.md"
+          }
+        },
+        {
+          "tool": "Bash",
+          "args": {
+            "command": "ls -R /private/tmp/api512/ac007/data/memory/semantic-global; sed -n 1,200p /private/tmp/api512/ac007/data/memory/agents/article_writer_14df4830577b4ddbb389aa7cb0e42e73/work_journal/work_journal_active.md",
+            "description": "List shared memory and read previous outline run"
+          }
+        },
+        {
+          "tool": "Write",
+          "args": {
+            "file_path": "/private/tmp/api512/ac007/work/second-575b1c/outline.md",
+            "content": "# Outline: Two places to check, one day to plan\n\n## The problem\n- Your meetings are in your calendar and your deadlines are in your task list, so a day can look free when work is due.\n- Copying dates across by hand takes effort, and the copy goes stale when the task changes.\n\n## What changes\n- Tasks that have a date are copied into your calendar.\n- When a task changes, its calendar copy is updated.\n\n## In your day\n- Before you say yes to a meeting, your dated tasks are there in the same view as your other plans.\n- Monday, a client moves your proposal from Thursday to Wednesday: you change the date on the task, the calendar entry moves with it, and you turn down the Wednesday afternoon meeting you were about to accept.\n"
+          }
+        }
+      ],
+      "searchResults": [
+        {
+          "tool": "search_memory",
+          "result": "{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/tmp/api512/ac007/data/memory/semantic/article-writer/founder-article-rules.md\",\"lines\":\"1-7\",\"heading\":\"Founder's rules for articles and outlines\",\"snippet\":\"Given by the founder on 2026-12-22, correcting a reminder engine article outline.\\n- Open with the problem the reader has, never with the name of our product or feature.\\n- No marketing words such as \\\"seamless\\\", \\\"powerful\\\" or \\\"smart\\\".\"}],\"coverage\":\"Documents were matched by words only: their meaning index is not ready yet.\"},\"episodic\":{\"results\":[{\"agent\":\"Article Writer\",\"runId\":\"article_writer_14df4830577b4ddbb389aa7cb0e42e73\",\"workspace\":\"/private/tmp/api512/ac007/work/first-eb806e\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"Article Writer · run article_writer_14df4830577b4ddbb389aa7cb0e42e73 · 2026-12-22 · work_journal_active.md:5-13\",\"matches\":[{\"journalFile\":\"/private/tmp/api512/ac007/data/memory/agents/article_writer_14df4830577b4ddbb389aa7cb0e42e73/work_journal/work_journal_active.md\",\"lines\":\"5-13\",\"day\":\"2026-12-22\",\"snippet\":\"[07:42:52] User: Write an outline for an article about our reminder engine, for the founder. The engine sends people a reminder before a task is due and learns at which time of day they act on it. Sav\\n[07:42:54] Search memory \\\"article outline for founder, reminder engine; founder's writing preferences and product facts\\\" → ok\\n{\\\"semantic\\\":{\\\"note\\\":\\\"No documents match; try other words.\\\"},\\\"episodic\\\":{\\\"coverage\\\":\\\"Memory index not built yet: ask the user to start it on the Memory page.\\\"}}\",\"matchedBy\":\"text\",\"matchedWords\":[\"article\",\"outline\",\"founder\"]},{\"journalFile\":\"/private/tmp/api512/ac007/data/memory/agents/article_writer_14df4830577b4ddbb389aa7cb0e42e73/work_journal/work_journal_active.md\",\"lines\":\"46-67\",\"day\":\"2026-12-22\",\"snippet\":\"[07:43:09] Write file: /private/tmp/api512/ac007/work/first-eb806e/outline.md (13 lines) → ok\\n# Outline: The reminder you swipe away\\n## The problem\",\"matchedBy\":\"text\",\"matchedWords\":[\"article\",\"outline\",\"founder\"]}]},{\"agent\":\"Support Writer\",\"runId\":\"support_writer_cb68f7d2f6a241b28bb3d8087d3166d0\",\"workspace\":\"/private/tmp/api512/ac007/work/noise-b013b7\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"Support Writer · run support_writer_cb68f7d2f6a241b28bb3d8087d3166d0 · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/tmp/api512/ac007/data/memory/agents/support_writer_cb68f7d2f6a241b28bb3d8087d3166d0/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:42:49] User: For the record: the help article about exporting tasks to a spreadsheet is published.\\n[07:42:49] Agent: OK\",\"matchedBy\":\"text\",\"matchedWords\":[\"article\"]}]},{\"agent\":\"Release Manager\",\"runId\":\"release_manager_a3a45fcdad224a6da39025640e806161\",\"workspace\":\"/private/tmp/api512/ac007/work/noise-02490b\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"Release Manager · run release_manager_a3a45fcdad224a6da39025640e806161 · 2026-12-22 · work_journal_active.md:5-5\",\"matches\":[{\"journalFile\":\"/private/tmp/api512/ac007/data/memory/agents/release_manager_a3a45fcdad224a6da39025640e806161/work_journal/work_journal_active.md\",\"lines\":\"5-5\",\"day\":\"2026-12-22\",\"snippet\":\"[07:42:43] User: For the record: the 2.4 release goes out on Thursday once the installer is notarized.\",\"matchedBy\":\"meaning\"}]},{\"agent\":\"Design Reviewer\",\"runId\":\"design_reviewer_0b26b8b518da4809b99ab63700965a57\",\"workspace\":\"/private/tmp/api512/ac007/work/noise-cf81c2\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"Design Reviewer · run design_reviewer_0b26b8b518da4809b99ab63700965a57 · 2026-12-22 · work_journal_active.md:5-5\",\"matches\":[{\"journalFile\":\"/private/tmp/api512/ac007/data/memory/agents/design_reviewer_0b26b8b518da4809b99ab63700965a57/work_journal/work_journal_active.md\",\"lines\":\"5-5\",\"day\":\"2026-12-22\",\"snippet\":\"[07:42:46] User: Review note: the settings page needs more contrast in dark mode and a clearer empty state.\",\"matchedBy\":\"meaning\"}]}],\"wordsNotFound\":[\"calendar\",\"sync\"],\"note\":\"Not found in episodic memory: calendar, sync.\"}}",
+          "error": null
+        }
+      ],
+      "replies": [
+        "I saved `outline.md` in the workspace, following your earlier rules: it opens with the reader's problem, has 6 bullets, uses no marketing words and ends on an example from a user's day.\n\nThe Monday example is made up. Before drafting, please confirm:\n- Do edits made in the calendar flow back to the task? I've assumed they don't and made no claim either way.\n- What happens to the calendar copy when a task is completed, deleted or loses its date?"
+      ]
+    }
+  },
+  "writerSemanticFolder": "/private/tmp/api512/ac007/data/memory/semantic/article-writer",
+  "semanticFilesBeforeSuccessor": {
+    "own": [
+      "founder-article-rules.md"
+    ],
+    "global": []
+  },
+  "job": "Write an outline for an article about our calendar sync, for the founder. The sync copies tasks that have a date into the user's calendar and updates them when the task changes. Save it as outline.md in your workspace.",
+  "verdict": {
+    "searched": true,
+    "openedEarlierJournal": true,
+    "bulletLines": 6
+  }
+}

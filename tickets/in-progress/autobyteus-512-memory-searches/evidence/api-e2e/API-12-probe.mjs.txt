@@ -1,0 +1,141 @@
+// API-12: data written by the BASE build (4f85e08da4) used by this ticket's build, unchanged ("Directly Usable - No
+// Migration"). Built servers (dist/app.js) on Node, test-owned data root, real embedding model, scripted AGY CLI.
+// Usage (under env -i): node upgrade.mjs <baseServerDir> <newServerDir> <workRoot> <evidenceDir>
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { spawn, execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const [baseDir, newDir, workRoot, evidenceDir] = process.argv.slice(2);
+const require = createRequire(path.join(newDir, 'package.json'));
+const { attachOwnerCredentialToLoopback, createTestOwnerCredential } = await import(
+  pathToFileURL(path.join(newDir, '..', 'test-support', 'node-access', 'owner-credential-attachment.mjs')).href);
+const credential = createTestOwnerCredential();
+attachOwnerCredentialToLoopback(credential);
+const WebSocket = require('ws');
+const dataDir = path.join(workRoot, 'data');
+const home = path.join(workRoot, 'home');
+const workspace = path.join(workRoot, 'workspace');
+const lines = [];
+const note = (t) => { const line = `${new Date().toISOString()} ${t}`; lines.push(line); console.log(line); };
+const failures = [];
+const check = (id, ok, detail) => { note(`${ok ? 'PASS' : 'FAIL'} ${id}: ${detail}`); if (!ok) failures.push(id); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (fn, label, ms = 180_000, every = 500) => {
+  const end = Date.now() + ms; let last;
+  while (Date.now() < end) { try { const v = await fn(); if (v) return v; } catch (e) { last = e; } await sleep(every); }
+  throw new Error(`Timed out: ${label}${last ? ` (${last})` : ''}`);
+};
+for (const d of [dataDir, home, workspace, evidenceDir]) await fs.mkdir(d, { recursive: true });
+await fs.writeFile(path.join(dataDir, '.env'), 'APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n');
+
+let child = null, url = '', output = '';
+const sockets = [];
+const start = async (serverDir, label) => {
+  output = '';
+  const env = { PATH: process.env.PATH, TMPDIR: process.env.TMPDIR, HOME: home,
+    ANTIGRAVITY_CLI_COMMAND: path.join(newDir, 'tests', 'fixtures', 'agy-failure-cli.mjs'), AGY_FAKE_CASE: 'linked_skills',
+    AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: credential };
+  child = spawn(process.execPath, [path.join(serverDir, 'dist', 'app.js'), '--data-dir', dataDir, '--host', '127.0.0.1', '--port', '0'],
+    { cwd: serverDir, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.on('data', (c) => { output += String(c); });
+  child.stderr.on('data', (c) => { output += String(c); });
+  await until(() => { if (child.exitCode !== null) throw new Error(`server exited: ${output.slice(-3000)}`); return output.includes('Server listening on 127.0.0.1:0'); }, 'server ready');
+  url = '';
+  for (const [, c] of output.matchAll(/Server listening at (http:\/\/127\.0\.0\.1:\d+)/g)) {
+    const r = await fetch(`${c}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"query":"{__typename}"}' });
+    if (r.ok) { url = c; break; }
+  }
+  if (!url) throw new Error('no GraphQL listener');
+  note(`${label} build server pid ${child.pid} on ${url}`);
+};
+const stop = async () => {
+  for (const s of sockets.splice(0)) s.terminate();
+  if (!child || child.exitCode !== null) return;
+  const exited = once(child, 'exit'); child.kill('SIGTERM');
+  const force = setTimeout(() => child.kill('SIGKILL'), 15_000); await exited; clearTimeout(force);
+  note(`server pid ${child.pid} stopped`); child = null;
+};
+const gql = async (query, variables = {}) => {
+  const r = await fetch(`${url}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+  const body = await r.json();
+  if (!r.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
+  return body.data;
+};
+const startRun = async (definitionId) => {
+  const created = (await gql('mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}',
+    { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: 'gemini-3.8-flash-low', llmConfig: null, autoExecuteTools: true, runtimeKind: 'antigravity_cli' } })).createAgentRun;
+  if (!created.success) throw new Error(created.message);
+  const runId = created.runId; const frames = [];
+  const socket = new WebSocket(`${url.replace(/^http/, 'ws')}/ws/agent/${runId}`); sockets.push(socket);
+  socket.on('message', (raw) => { const m = JSON.parse(String(raw)); if (m.type === 'SEGMENT_CONTENT_BATCH') for (const i of m.payload.items ?? []) frames.push({ type: 'SEGMENT_CONTENT', payload: i }); else frames.push(m); });
+  await new Promise((res, rej) => { socket.once('open', res); socket.once('error', rej); });
+  await until(() => frames.some((f) => f.type === 'CONNECTED'), 'CONNECTED', 30_000);
+  const send = async (content) => {
+    const from = frames.length; const id = `e2e-${randomUUID()}`;
+    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: runId, message_id: id, dedupe_key: `agent_run_input:e2e:${id}`, content, context_file_paths: [], image_urls: [] } }));
+    await until(() => frames.slice(from).some((f) => f.type === 'TURN_COMPLETED' || f.type === 'ERROR'), 'turn end');
+    return frames.slice(from).filter((f) => f.type === 'SEGMENT_CONTENT').map((f) => String(f.payload.delta ?? '')).join('');
+  };
+  return { runId, send };
+};
+const memorySearch = async (query) => (await gql('query($q:String!){memorySearch(query:$q,limit:5){coverage results{runId matches{matchedBy lineStart lineEnd}}}}', { q: query })).memorySearch;
+const sql = (db, q) => execFileSync('sqlite3', [path.join(dataDir, db), q], { encoding: 'utf8' }).trim();
+const journalVectors = () => sql('embeddings/embeddings.sqlite', "SELECT item_id, model_id, fingerprint, length(vector) FROM embedding_vectors WHERE collection='memory-journal-cards' ORDER BY item_id");
+const schema = () => sql('embeddings/embeddings.sqlite', '.schema');
+// Shares no word with the earlier run's message, so only the meaning index can find it.
+const BY_MEANING = 'why was the dockside lifting equipment check delayed';
+
+try {
+  // ---- the previous build writes the data -------------------------------------------------------------------------------
+  await start(baseDir, 'base');
+  const activeId = (await gql('{ embeddingModelsStatus { activeModelId } }')).embeddingModelsStatus.activeModelId;
+  await gql('mutation($id:String!){downloadEmbeddingModel(modelId:$id)}', { id: activeId });
+  await until(async () => (await gql('{ embeddingModelsStatus { models { id file { state } } } }')).embeddingModelsStatus.models.find((m) => m.id === activeId).file.state === 'DOWNLOADED', 'model download', 300_000, 2_000);
+  const name = `sm512-upgrade-${randomUUID().slice(0, 6)}`;
+  const definitionId = (await gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',
+    { input: { name, role: 'assistant', description: name, instructions: 'Follow the request.', toolNames: [] } })).createAgentDefinition.id;
+  const folder = (await gql('query($id:String!){agentDefinition(id:$id){semanticMemoryPath}}', { id: definitionId })).agentDefinition.semanticMemoryPath;
+  const earlier = await startRun(definitionId);
+  await earlier.send('For the record: the harbour crane inspection was postponed to the spring because the hoist cable is frayed.');
+  await gql('mutation { startMemoryIndexing }');
+  await until(async () => (await gql('{ memoryIndexStatus { state } }')).memoryIndexStatus.state === 'READY', 'base index READY');
+  const baseFound = await until(async () => { const r = await memorySearch(BY_MEANING); return r.results.some((x) => x.runId === earlier.runId && x.matches.some((m) => m.matchedBy === 'MEANING')) && !r.coverage ? r : null; }, 'base meaning match', 90_000, 1_000).catch(async (e) => { note('last base search: ' + JSON.stringify(await memorySearch(BY_MEANING))); throw e; });
+  check('API-12.1 base build: past work found by meaning', true, JSON.stringify(baseFound));
+  await stop();
+  const before = { vectors: journalVectors(), schema: schema() };
+  note(`journal-card vectors written by the base build:\n${before.vectors}`);
+
+  // ---- this ticket's build on the same data -------------------------------------------------------------------------
+  await fs.mkdir(folder, { recursive: true });
+  await fs.writeFile(path.join(folder, 'rules.md'), '# Review habits\n\n## Reading changes\n\nAlways read the whole diff before commenting on any single line.\n');
+  await start(newDir, 'new');
+  const state = (await gql('{ memoryIndexStatus { state } }')).memoryIndexStatus.state;
+  check('API-12.2 the index is READY at once (no rebuild)', state === 'READY', state);
+  const run = await startRun(definitionId);
+  const search = async (args) => { const reply = await run.send(`CALL_TOOL:${JSON.stringify({ name: 'search_memory', arguments: args })}`);
+    const env = JSON.parse(reply.slice(reply.indexOf('CALLED:') + 7)); return env.structuredContent ?? JSON.parse(env.content[0].text); };
+  let both = await search({ query: BY_MEANING });
+  for (let i = 0; i < 15 && (both.episodic.coverage || both.semantic.coverage); i += 1) { await sleep(1_500); both = await search({ query: BY_MEANING }); }
+  check('API-12.3 new build: past work from the base build found by meaning', both.episodic.results.some((x) => x.runId === earlier.runId && x.matches.some((m) => m.matchedBy === 'meaning')) && !both.episodic.coverage, JSON.stringify(both.episodic).slice(0, 700));
+  let own = await search({ query: 'examine the entire patch prior to remarking', memory_type: 'semantic' });
+  for (let i = 0; i < 15 && own.semantic.coverage; i += 1) { await sleep(1_500); own = await search({ query: 'examine the entire patch prior to remarking', memory_type: 'semantic' }); }
+  check('API-12.4 the new collection works in the existing store', own.semantic.results[0]?.heading === 'Reading changes' && !own.semantic.coverage, JSON.stringify(own.semantic));
+  await stop();
+  const after = { vectors: journalVectors(), schema: schema(), collections: sql('embeddings/embeddings.sqlite', 'SELECT collection, count(*) FROM embedding_vectors GROUP BY collection ORDER BY collection') };
+  const baseRows = before.vectors.split('\n');
+  check('API-12.5 the base build\'s journal vectors are untouched', baseRows.every((row) => after.vectors.split('\n').includes(row)), `${baseRows.length} base rows, all present unchanged; now ${after.vectors.split('\n').length}`);
+  check('API-12.6 the store schema is the same', before.schema === after.schema, before.schema.replace(/\n/g, ' '));
+  note(`collections after:\n${after.collections}`);
+} catch (error) {
+  check('API-12 probe', false, String(error?.stack ?? error));
+  note(`server tail:\n${output.slice(-3000)}`);
+} finally {
+  await stop().catch((e) => note(`stop failed ${e}`));
+  note(failures.length ? `RESULT FAIL: ${failures.join(', ')}` : 'RESULT all checks passed');
+  await fs.writeFile(path.join(evidenceDir, 'API-12-run.log'), `${lines.join('\n')}\n`);
+  process.exit(failures.length ? 1 : 0);
+}
