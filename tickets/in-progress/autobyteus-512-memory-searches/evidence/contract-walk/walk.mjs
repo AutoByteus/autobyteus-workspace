@@ -40,7 +40,7 @@ const semantic = async (agent, query, index = E) => { const terms = N.queryTerms
     rs.forEach(({ readiness: r }, i) => { if (r.state === "ready") covered += byId[i].size; else if (r.state === "unavailable") available = false; else if (r.phase === "indexing") covered += r.done; });
     m = rs.flatMap((r, i) => r.matches.map((x) => ({ s: byId[i].get(x.id), score: x.score }))).sort((a, b) => b.score - a.score).map((x) => x.s); }
   if (total && covered < total) coverage = covered ? `The meaning index covers ${covered} of ${total} document sections; the others were matched by words only.`
-    : `Documents were matched by words only: ${available ? "their meaning index is still being built" : "the embedding model is not available"}.`;
+    : `Documents were matched by words only: ${available ? "their meaning index is not ready yet" : "the embedding model is not available"}.`;
   const seen = new Set(), out = []; for (let i = 0; i < Math.max(w.length, m.length); i++) for (const s of [w[i], m[i]]) if (s && !seen.has(s.file) && out.length < 5) { seen.add(s.file); out.push(s); }
   return { results: out.map((s) => { const ls = s.text.split("\n").filter((l) => l.trim() && !/^#/.test(l)), at = Math.max(0, ls.findIndex((l) => terms.some((t) => N.containsTerm(l, t)))); return { scope: s.scope, file: s.file, lines: `${s.from}-${s.to}`, heading: s.heading && maskSecrets(s.heading), snippet: ls.slice(at, at + 3).map((l) => maskSecrets(l).slice(0, 200)).join("\n") }; }), coverage, note: out.length ? null : "No documents match; try other words." }; };
 const ACTIVE = { writer_now: "article-writer", newcomer: "brand-new-agent" }; let journalSearches = 0;
@@ -50,7 +50,7 @@ const call = async (runId, a, index) => { if (Object.keys(a).some((k) => !["quer
 // --- the walk
 let bad = 0; const ok = (what, pass, shown) => { if (!pass) bad++; console.log(`${pass ? "ok  " : "FAIL"} ${what}${pass && !shown ? "" : "\n     " + JSON.stringify(shown)}`); }; const files = (r) => (r.semantic?.results ?? []).map((x) => path.basename(x.file));
 let r = await call("writer_now", { query: "article length" }); ok("journal index never built: said, and documents are found", /not built/.test(r.episodic.coverage) && files(r).includes("style.md"), r.episodic);
-ok("documents' meaning index not ready yet: said", /still being built/.test(r.semantic.coverage ?? ""));
+ok("documents' meaning index not ready yet: said", /not ready yet/.test(r.semantic.coverage ?? ""));
 memory.startIndexing(); for (let i = 0; i < 600 && !(memory.indexStatus().state === "ready" && (await E.nearest("memory-journal-cards", "x", { limit: 1 })).readiness.state === "ready"); i++) await new Promise((f) => setTimeout(f, 100));
 for (let i = 0; i < 300 && (await call("writer_now", { query: "article" })).semantic.coverage; i++) await new Promise((f) => setTimeout(f, 100));
 r = await call("writer_now", { query: "article length" }); ok("both groups, semantic first", Object.keys(r).join() === "semantic,episodic" && files(r).includes("style.md") && files(r).includes("product.md") && r.episodic.results[0].runId === "writer_old");

@@ -111,7 +111,7 @@ With `memory_type` set, only that group is in the answer.
 | --- | --- |
 | covered = total, also when there is no document | absent |
 | 0 < covered < total: a document was just written or edited, or one folder is ready and the other is not | "The meaning index covers 139 of 141 document sections; the others were matched by words only." |
-| covered = 0, the model is on disk: loading, or nothing embedded yet | "Documents were matched by words only: their meaning index is still being built." |
+| covered = 0, the model is on disk: loading, or nothing embedded yet | "Documents were matched by words only: their meaning index is not ready yet." |
 | covered = 0, the model is not on disk, or it failed to load | "Documents were matched by words only: the embedding model is not available." |
 
 One text serves "not on disk" and "failed", because `activeModelOnDisk()` answers false for both and the agent can do nothing about either; the reason is in the log and in Settings. A few pending sections are named, unlike in the episodic group: a semantic folder is small, so one missing section matters more.
@@ -175,7 +175,7 @@ A word no journal holds, but a document does; nothing is embedded yet:
 
 ```json
 {"semantic":{"results":[{"scope":"own","file":"/…/vault.md","lines":"3-9","heading":"Porkbun","snippet":"…"}],
-            "coverage":"Documents were matched by words only: their meaning index is still being built."},
+            "coverage":"Documents were matched by words only: their meaning index is not ready yet."},
  "episodic":{"results":[…],"wordsNotFound":["porkbun"],"note":"Not found in episodic memory: porkbun."}}
 ```
 
