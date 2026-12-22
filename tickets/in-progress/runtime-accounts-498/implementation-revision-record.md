@@ -15,6 +15,7 @@
 | IR-009 | Architecture Reviewer round 10, API-10g evidence question | AR-022 | Rework / Implementation Completed | SR-013; ARCH-REV-010; prior CRR-006; API-REV-001; DR N/A | Return for independent source review |
 | IR-010 | Architecture Reviewer round 11 after API-05a and Code Reviewer rounds 7–8 | CR-016, AR-023 (text) | Rework / Implementation Completed | SR-014; ARCH-REV-011; CRR-007/008; API-REV-001; DR N/A | Return for independent source review |
 | IR-011 | Architecture Reviewer round 13 after the changed Switch rule | AR-024 to AR-027 | Rework / Implementation Completed | SR-015, SR-016; ARCH-REV-012, ARCH-REV-013; prior CRR-009; API-REV-001; DR N/A | Return for independent source review |
+| IR-012 | Code Reviewer CRR-013 after API-REV-004, and Solution Designer SR-018 | CR-018 | Rework / Local Fix completed | SR-017 (replaced), SR-018; ARCH-REV-013; CRR-013; API-REV-004; DR-001 (held) | Return for independent source review |
 
 ### IR-001 — First-use history retention
 
@@ -88,3 +89,13 @@
   - Removed: quiet ends, the move at a message, shared conversations and their refusals.
 - Evidence `09343558fd`, IMP-27 to IMP-31. 4,639 server tests, 66 end-to-end cases, 85 conversation-order cases and 327 web tests passed; types, catalog, guards and cycles passed (0 new pairs). Two architecture tests stay red for reasons outside this ticket (NAS-83 to 89, FU-006). A member's message during a stop was refused; reproduced, fixed and covered.
 - Not run: Grok, Antigravity and an Org's units end to end on this path, Linux, real accounts. Current result: implementation complete, return for source review.
+
+### IR-012 — A stopped Claude call reads "interrupted", and every hand-over says that nobody refused it
+
+- Prior IR-011: passed Code Reviewer (`code-review-report.md`, `code-review-revision-record.md` CRR-010). Trigger: CRR-013 Fail, CR-018 (High), from the check on real accounts (API-REV-004, API-13k); then the user's feedback as SR-017 and SR-018 (`solution-revision-record.md`). Large / High confirmed.
+- UC-004, UC-005; REQ-006; AC-005, AC-006. Delta `7520383ca2..8ea9e3270e`.
+  - `36049fb2f2`: the journal reads Claude's texts for a stopped call, an approval that a stop ended and the recorder's interruption as interrupted; outcome `rejected` removed; renderer revision 7.
+  - `8ea9e3270e`: the hand-over text ends with one sentence about interrupted steps.
+  - `ef1ae92db1` (SR-017) was replaced by the user's decision and reverted in `4500ca4def`; nothing of it remains.
+- Evidence `365421ca7b`, IMP-32 to IMP-34. 4,550 unit and architecture tests and 91 end-to-end cases passed; types, catalog, guards and cycles passed (0 new pairs). The two architecture tests that were red before stay red (NAS-83 to 89, FU-006).
+- Remaining: the real Claude and the stand-in Claude's own wording are API/E2E's. Current result: return for source review.

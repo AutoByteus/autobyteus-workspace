@@ -2,13 +2,69 @@
 
 ## Current implementation and upstream basis
 
-**IR-011 · Switch stops every agent of the runtime; each continues from its work journal · ready for independent source review.** It implements SR-015 and SR-016 together. Node-local accounts are listed by the identity the vendor reports; Add and Sign in run the vendor's command in a terminal under the runtime row. Since IR-011 a Switch ends the runtime's agents at once, idle or working, and each goes on in a new conversation of the account in use. Conversations are no longer shared between accounts.
+**IR-012 · A stopped Claude call reads "interrupted", and every hand-over says that nobody refused it · ready for source review.** It fixes CR-018 and adds SR-018. SR-017 was built in between and is taken back. All else is IR-011, which passed review (CRR-010).
 
-- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498`, branch `codex/runtime-accounts-498`. Source `e3f06aca87`, page probe `35d8507f31`, evidence `09343558fd` (IMP-27 to IMP-31). **Delta to review: `15e135ac89..35d8507f31`**; cumulative `4f85e08da4..35d8507f31`. No rebase, push, merge into `personal` or release. `origin/personal` is still `4f85e08da4`.
-- Basis: `requirements-doc.md`, `investigation-notes.md` through E-45, `solution-revision-record.md` and `design-spec.md` through SR-016, `design-review-report.md` ARCH-REV-013 Pass (AR-026 and AR-027, Low, are already in the design text). By the user's standing rule that pass is the approval. Earlier: CRR-009 passed IR-010; API-REV-001 is still Fail on API-05a until API/E2E runs again. DR N/A.
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498`, branch `codex/runtime-accounts-498`. **Delta to review: `7520383ca2..8ea9e3270e`**, best read as two commits: `36049fb2f2` (CR-018) and `8ea9e3270e` (SR-018). `ef1ae92db1` (SR-017) and its revert `4500ca4def` cancel each other exactly. Evidence `365421ca7b` (IMP-32 to IMP-34). No rebase, push, merge into `personal` or release.
+- Basis: `code-review-report.md` CRR-013 (CR-018, from API-REV-004, API-13k); `design-spec.md` DS-004 and `solution-revision-record.md` SR-018. DR-001 is held.
 - UI authority: the approved redesign at `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-accounts-redesign-498/`, with the changed note texts from the design spec.
 - **Confirmed task_size=Large, architectural_risk=High**: four runtimes, process lifetime, concurrency, protected folders, typed contracts and UI. Independent source review applies.
 - The sections of IR-010 and earlier describe those rounds. Where they speak of quiet ends, a move at the next message or shared conversations, IR-011 replaces them.
+
+## IR-012 — CR-018 and SR-018: a stopped step is not a refused one
+
+### What changed, and where
+
+Paths are relative to `autobyteus-server-ts/src`.
+
+| Outcome asked for | What happens now | Where |
+| --- | --- | --- |
+| 1. A Claude call that a Switch, Stop or restart ended reads as interrupted, for every tool | The one rule all Claude lines use reads three things as `interrupted`: Claude's own text for a stopped call, an approval that a stop ended, and the recorder's own "Tool execution interrupted." (before, that one read `failed: …`) | `agent-work-journal/rendering/runtimes/claude-translation.ts`; `agent-execution/domain/tool-approval-stop-reason.ts` |
+| 2. Also for calls recorded before | The rule reads the stored call, and the revision is 7, so existing journal files are made again. Raw files stay | `agent-work-journal/domain/work-journal-models.ts` |
+| 3. A real refusal never reads as interrupted | It is recorded with AutoByteus's reason and reads `failed: Tool execution denied by user.` or the person's own words. Claude's later answer is not recorded. **Your reading was right; a test now proves it** | no change; test |
+| 4. No order to stop reaches the next conversation | Both of Claude's texts, and the first one with its "Correction", are replaced by `interrupted` | the same rule |
+| 5. Wrong assertions and the document | Changed; the outcome kind `rejected` is gone, because nothing else used it | tests, `docs/modules/agent_work_journal.md` |
+| SR-018 | The hand-over text ends with "An interrupted step in the journal was cut off before it finished; the user did not refuse it." It is the same after every kind of hand-over | `runtime-handover-notices/services/runtime-handover-notice-builder.ts` |
+
+**Stored data:** Directly Usable, no migration; the journal is derived. After the update every run's journal is made again once.
+
+### For the reviewer to look at
+
+1. **The rule matches only an answer that starts with Claude's text and holds its order to stop.** Command output that quotes the text keeps its own reading. So does Claude's refusal "the user said: …", which AutoByteus never triggers.
+2. **The three reasons for an approval that a stop ended** were loose strings in four Claude files. They are now one small list, so the journal can recognize them. "Tool approval timed out." is not among them. `claude-session.ts` went from 500 to 499 lines.
+3. **A refusal still reads `failed: <reason>`, not "rejected"**, as before this ticket for Claude's own approvals. SR-018 says "reads as rejected"; I took that as the meaning, not as the word.
+4. **A server that is killed records nothing for the open call.** Its line then says `no result in this file`, as on every runtime. An ordered shutdown records the interruption.
+5. Codex and Grok say `failed: Tool execution interrupted.`. I left that; FU-012 covers it.
+
+### IR-012 test impact plan
+
+CRR-013, SR-018; UC-004, UC-005; REQ-006; AC-005, AC-006.
+
+| Group | Why |
+| --- | --- |
+| `work-journal` | The rule, the outcome kinds and the revision |
+| `claude-runtime`, `agent-memory` | The approval reasons, and what is recorded for a stop and a refusal |
+| `runtime-switch`, `runtime-management` | The hand-over text, and a Switch end to end |
+
+- **Needs Update:** `runtime-translations.test.ts`, `synthetic-run-traces.ts` (now with Claude's full text) and one line of `unchanged-groups-before.json`; all three asserted the wrong reading. `runtime-account-switch-agents.e2e.test.ts` also asks for SR-018's sentence.
+- **Add:** `work-journal-claude-stopped-call.test.ts`, from Claude's frames through the real session, approvals, event converter and recorder to the journal's line. Cases for the hand-over text after a changed account, a lost session and a changed runtime.
+- **Still Valid:** the other tests of these groups. **Stale / Remove:** none.
+
+### IR-012 checks run
+
+Only stand-in programs and synthetic accounts; no real sign-in, vendor call or real email. All on `8ea9e3270e` unless noted.
+
+| Check | What it runs | Result |
+| --- | --- | --- |
+| [IMP-32](evidence/IMP-32-unit.txt) red | The new and changed tests on the source before each fix | CR-018: 10 failed. The two refusal cases passed already, which is your point about refusals. SR-018: 4 failed |
+| IMP-32 green | All affected unit groups and `tests/architecture` | 4,550 passed, 13 skipped, 1 failed case and 1 failed suite. **Both are known and not from this ticket:** NAS-83 to 89 (red on `personal`) and `server-package-contents` (FU-006) |
+| [IMP-33](evidence/IMP-33-e2e.txt) end to end | The whole `runtime-management` folder and the work-journal folders, on the built server. A Switch of a single agent, a Team member and Claude, and the hand-over text each program received | 91 passed, 36 skipped |
+| [IMP-34](evidence/IMP-34-gates.txt) gates | Server types, catalog, licensing, hygiene, module cycles | All passed; production type errors 0, test baseline 773 unchanged; **0 new reciprocal pairs** |
+
+The skipped cases are live suites, the container suite, and suites that need a scripted Antigravity program; among them are the lost-session and runtime-switch suites on the built server. So the hand-over text after those two causes is covered by unit tests only.
+
+**Not run:** the real Claude (API-13k is API/E2E's), and the stand-in Claude still answers a stopped tool in its own words, which you left to API/E2E. The new unit test uses the real texts of 2.1.354. Linux; web tests, since no web file changed. The test app `iso-55051-a1ae` was not touched, and neither `electron-dist` nor `resources/server` was rebuilt.
+
+**Frontend feedback loop:** Not Applicable; no rendered surface changed.
 
 ## IR-011 — SR-015 and SR-016: stop at Switch, hand over, repeat an overtaken start
 
@@ -270,7 +326,7 @@ Used the approved redesign's row and account cell, manager container columns, ad
 
 ## Independent coverage still required
 
-- Independent source review of IR-011 first. API-REV-001 (`api-e2e-execution-coverage-report.md`, `api-e2e-revision-record.md`) remains Fail until revalidated. Recheck API-05a on the installed application under IR-011's rules: a working and an idle agent at Switch, later messages, Continue, delayed subscription, Stop/Remove, failed restore and reopen. Include the application's Team (API-05b) and remaining applicable runtime/platform checks. No independent pass or delivery authorization inferred.
+- Independent source review of IR-012 first, then API/E2E: API-13k again on the real accounts, API-05c's journal assertion and the stand-in Claude's answer to a stopped tool. The rest of this point is from IR-011. API-REV-001 (`api-e2e-execution-coverage-report.md`, `api-e2e-revision-record.md`) remains Fail until revalidated. Recheck API-05a on the installed application under IR-011's rules: a working and an idle agent at Switch, later messages, Continue, delayed subscription, Stop/Remove, failed restore and reopen. Include the application's Team (API-05b) and remaining applicable runtime/platform checks. No independent pass or delivery authorization inferred.
 - DEC-010's two fenced Grok lines passed separately in the API/E2E checkpoint f762d9aa61. Reuse unchanged results only. DEC-009, ASM-001/002 remain the user's checks together with API/E2E, after automation and only with the user ready. Antigravity multi-account remains disabled outside macOS (ASM-003).
 
 ---
