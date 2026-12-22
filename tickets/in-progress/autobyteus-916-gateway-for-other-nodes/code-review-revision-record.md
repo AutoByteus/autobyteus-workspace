@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review of IR-001 | N/A | Fail (Design Impact, with one Local Fix) | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation review of IR-002 | Fail | Pass | CR-001, CR-002 (both resolved) |
+| CRR-003 | `api-e2e-test-review-report.md` | Test-code review after API-REV-001 | Pass (CRR-002) | Pass | None |
 
 ## Revision Entries
 
@@ -51,3 +52,23 @@ None.
 - Material score or classification changes: category 1, 7 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: AC-002, AC-003, closing against a silent computer through a running node, real Linux, WSL and Windows, installed app
+
+### CRR-003 — test-code review of the composed-server address test
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1. Scope: one added test file
+- Trigger: `/api_e2e_engineer`, API-REV-001 Pass, `33f098d7c2`
+- Relevant revisions: SR-007; ARCH-REV-003; IR-002; API-REV-001; delivery `N/A`
+- Prior authoritative result: `Pass` (CRR-002, implementation review; stays in force)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: first test-code review
+- Supported scenario basis changes: None
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: those of API-REV-001 (no second physical computer, unsigned desktop package, Docker node on the published image with this server package mounted)
