@@ -66,7 +66,7 @@ export const createAgentChatVoice = (doc: Document, options: AgentChatVoiceOptio
   const mark = el("span", "abc-voice-mark");
   const text = el("span", "abc-voice-text");
   const note = el("span", "abc-voice-slow");
-  note.textContent = `· ${SLOW_NOTE}`;
+  note.textContent = SLOW_NOTE;
   const time = el("span", "abc-voice-time");
   mark.setAttribute("aria-hidden", "true");
   time.setAttribute("aria-hidden", "true"); // the state is announced, not each second
@@ -88,7 +88,7 @@ export const createAgentChatVoice = (doc: Document, options: AgentChatVoiceOptio
       status.replaceChildren();
       return;
     }
-    if (status.children.length === 0) status.append(mark, text, note, time);
+    if (status.children.length === 0) status.append(mark, text, time, note);
     status.classList.toggle("abc-voice-recording", phase === "recording");
     if (text.textContent !== STATUS_TEXTS[phase]) text.textContent = STATUS_TEXTS[phase];
     note.hidden = !slow;

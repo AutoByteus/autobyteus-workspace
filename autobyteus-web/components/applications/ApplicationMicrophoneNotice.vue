@@ -13,7 +13,8 @@
       data-testid="application-microphone-notice"
     >
       <span class="h-2 w-2 flex-shrink-0 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none" aria-hidden="true"></span>
-      <span class="min-w-0 truncate" data-testid="application-microphone-notice-text">
+      <!-- A narrow window wraps the application's name; the phone's bar has a fixed height and shortens it. -->
+      <span class="min-w-0" :class="placement === 'bar' ? 'truncate' : 'break-words'" data-testid="application-microphone-notice-text">
         {{ t('applications.microphoneNotice.on', { name: applicationName }) }}
       </span>
       <button

@@ -107,12 +107,12 @@ export const AGENT_CHAT_STYLES = `
 .abc-mic:focus-visible { outline: 2px solid var(--agent-chat-accent, #2563eb); outline-offset: 2px; }
 .abc-mic[aria-disabled="true"] { opacity: .6; cursor: default; }
 .abc-mic.abc-mic-recording, .abc-mic.abc-mic-recording:hover { border-color: transparent; background: var(--agent-chat-danger, #dc2626); color: #fff; }
-.abc-voice-status { flex: 1 0 100%; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.4; color: var(--agent-chat-muted, #64748b); }
+.abc-voice-status { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; font-size: 13px; line-height: 1.4; color: var(--agent-chat-muted, #64748b); }
 .abc-voice-status:not(:empty) { padding: 0 4px 8px 0; }
 .abc-voice-mark { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--agent-chat-accent, #2563eb); }
 .abc-voice-recording .abc-voice-mark { background: var(--agent-chat-danger, #dc2626); animation: abc-blink 1.2s steps(1) infinite; }
 .abc-voice-text { min-width: 0; }
-.abc-voice-slow { min-width: 0; font-size: 12px; }
+.abc-voice-slow { box-sizing: border-box; flex: 0 0 100%; margin-top: 2px; padding-left: 16px; font-size: 12px; }
 .abc-voice-time { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
 
 .abc-spin { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--agent-chat-accent-soft, #eff6ff); border-top-color: var(--agent-chat-accent, #2563eb); animation: abc-spin .8s linear infinite; }
