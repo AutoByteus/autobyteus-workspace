@@ -261,9 +261,9 @@
 //                  re-read of beta closing its Task, stays away after a reopen alone, and returns when the assigner's message
 //                  continues it (SR-010): `mobile-closed-delegation-cases.mjs` (on alpha and beta, after 526's cases; about
 //                  2 minutes).
-//   MSP-902-1…10 autobyteus-902  Accounts on the phone against a node with stand-in runtime programs: the list, a switch, a
+//   MSP-902-1…15 autobyteus-902  Accounts on the phone against a node with stand-in runtime programs: the list, a switch, a
 //                  refusal, a lost answer, both failed-turn cards, tablet and Largest text, and every answer the phone got:
-//                  `mobile-accounts-902-cases.mjs` (its own node golf; about 3 minutes).
+//                  `mobile-accounts-902-cases.mjs` (its own node golf; about 5 minutes).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build` and `pnpm -C autobyteus-web build:mobile-web` (alpha serves
 // `autobyteus-web/dist/public` at /mobile); Chrome. Run: `pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=<fresh>`
@@ -334,7 +334,7 @@ import { runMobileApplications781Cases } from './mobile-applications-781-cases.m
 // MSP-789-1..2 (autobyteus-789): phone Configure, run by the 781 module on its stack (imported here for the case-ID check).
 import { MOBILE_APPLICATIONS_789_CASE_IDS } from './mobile-applications-789-cases.mjs';
 import { runMobileApplications816Cases } from './mobile-applications-816-cases.mjs';
-// MSP-902-1..10 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
+// MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
 import { runAccountsCases } from './mobile-accounts-902-cases.mjs';
 import { createStopWire } from '../fixtures/stop-generation-wire.mjs';
 import { storedWindowEntries } from '../helpers/history-entries.mjs';

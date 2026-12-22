@@ -26,12 +26,23 @@
 //   MSP-902-8  AC-009, AC-010  Tablet with two panes (the open screen's row is marked, no ←); Largest text; Chinese.
 //   MSP-902-9  AC-001, AC-010  The node can't be reached: said so with Retry, the menu keeps both rows; Retry reads again.
 //   MSP-902-10 AC-008  Everything the phone sent and received above: no sign-in, add or remove; no secret and no path.
+//   MSP-902-11…14 AC-004: the network is taken away under real connections (`fixtures/network-loss-relay.mjs`), so requests
+//              stay open with no answer, as on a phone whose Wi-Fi drops; they run before MSP-902-10, which reads their wire.
+//   MSP-902-11 The line goes silent before the node gets the switch: nothing is claimed, each unanswered reading is given up
+//              after 5 s, "Can't reach" with what isn't known; when the line is back, the node's account. When the dead
+//              connection is closed at last (the browser may then send the switch again), the screen still shows the node's.
+//   MSP-902-12 The node switches and only that answer never arrives: settled from readings, not claimed before them.
+//   MSP-902-13 The node switches and the line goes silent with its answer: not claimed; when the line is back, settled.
+//   MSP-902-14 The switch is held on the way and reaches the node after the phone settled (accepted risk K-1): the screen
+//              follows the node again at its next reading.
+//   MSP-902-15 AC-001, AC-006  A relayed node: each runtime says its sign-in only, no email, no Switch, no closing line.
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { startNetworkLossRelay } from '../fixtures/network-loss-relay.mjs';
 import { ownerSocketUrl } from '../fixtures/probe-node-access.mjs';
 
 const PHONE_HOST = '192.168.77.31';
@@ -50,7 +61,7 @@ const NODE_ROWS = '{agentRuntimes{runtimeKind installed runningAgentCount accoun
 
 export const runAccountsCases = async (probe) => {
   const { runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, sleep, waitFor, assert, redact, root } = probe;
-  const ids = Array.from({ length: 10 }, (_, index) => `MSP-902-${index + 1}`);
+  const ids = Array.from({ length: 15 }, (_, index) => `MSP-902-${index + 1}`);
   if (probe.selected && !ids.some(id => probe.selected.has(id))) return;
 
   // ---- stand-in programs ----------------------------------------------------------------------------------------------
@@ -83,13 +94,14 @@ export const runAccountsCases = async (probe) => {
 
   const port = await freePort();
   await fs.writeFile(path.join(fakeRoot, 'data', '.env'), `AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:${port}\nAPP_ENV=test\nLOG_LEVEL=WARN\nENABLE_UPDATE_CHECKS=false\n`);
-  const golf = await serverAt('golf', port, {
+  const nodeEnv = {
     PATH: `${binDir}:${process.env.PATH}`, DISPLAY: ':42', CODEX_HOME: path.join(fakeRoot, 'codex-home'), CLAUDE_CONFIG_DIR: path.join(stateDir, 'claude-config'),
     FAKE_RUNTIME_STATE_DIR: stateDir, CODEX_APP_SERVER_COMMAND: path.join(binDir, 'codex'), CLAUDE_CODE_EXECUTABLE_PATH: path.join(binDir, 'claude'),
     ANTIGRAVITY_CLI_COMMAND: path.join(binDir, 'agy'), GROK_BUILD_COMMAND: path.join(binDir, 'grok'), DEEPSEEK_HARNESS_COMMAND: path.join(fakeRoot, 'missing', 'dsh'),
     NODE_OPTIONS: `--import ${pathToFileURL(vendorStub).href}`, FAKE_VENDOR_SOURCES_FILE: vendorAnswers, CHECKPOINT_DISABLE: '1',
     ENABLE_UPDATE_CHECKS: 'false', AUTOBYTEUS_EXTENSIONS_CATALOG_URL: 'http://127.0.0.1:1/catalog.json',
-  });
+  };
+  const golf = await serverAt('golf', port, nodeEnv);
   const origin = `http://${PHONE_HOST}:${port}`;
   const rows = async () => Object.fromEntries((await golf.gql(NODE_ROWS)).agentRuntimes.map(row => [row.runtimeKind, row]));
   const activeId = async kind => (await rows())[kind].accounts.find(account => account.active)?.id;
@@ -135,18 +147,24 @@ export const runAccountsCases = async (probe) => {
   const browsers = [];
   let currentCase = 'MSP-902-setup';
   let dropping = false;
+  /** The network is deliberately taken away under a phone (MSP-902-11…14): its failed requests and streams are expected. */
+  let cutting = false;
+  let relay = null;
   /** Every GraphQL request a phone sent and answer it got (AC-008). */
   const wire = [];
-  const pairedPhone = async (label, { viewport = { width: 390, height: 844 }, locale = 'en-US' } = {}) => {
-    const browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage', `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
+  const pairedPhone = async (label, { viewport = { width: 390, height: 844 }, locale = 'en-US', node = golf, name = NODE_NAME, via = null } = {}) => {
+    // `via`: the phone's connections to the node go through that local port (the network-loss relay).
+    const hosts = [via ? `MAP ${PHONE_HOST}:${node.port} 127.0.0.1:${via}` : null, `MAP ${PHONE_HOST} 127.0.0.1`].filter(Boolean).join(', ');
+    const browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage', `--host-resolver-rules=${hosts}`] });
     browsers.push(browser);
-    const pairing = await golf.rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: origin, serverName: NODE_NAME, trustedPrivateHttpAcknowledged: true });
-    assert(pairing.status === 201 && pairing.body.mobileUrl, `golf pairing session for ${label}`, pairing.status);
+    const pairing = await node.rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: `http://${PHONE_HOST}:${node.port}`, serverName: name, trustedPrivateHttpAcknowledged: true });
+    assert(pairing.status === 201 && pairing.body.mobileUrl, `${node.name} pairing session for ${label}`, pairing.status);
     const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale });
     const page = await context.newPage();
     const browserError = (text) => {
       const line = redact(`phone-${label} console: ${text}`);
       const cause = dropping && /ERR_CONNECTION|Failed to fetch|Network error/i.test(line) ? 'the probe drops the connection on purpose'
+        : cutting && /ERR_|WebSocket|Failed to fetch|Network error|abort/i.test(line) ? 'the probe takes the network away on purpose'
         : /status of 401 \(Unauthorized\)$/.test(line) ? 'the browser\'s favicon request at the origin root (401, no credential)' : null;
       evidence.browserErrors.push({ case: currentCase, line, known: Boolean(cause), ...(cause ? { cause } : {}) });
     };
@@ -166,12 +184,12 @@ export const runAccountsCases = async (probe) => {
   };
 
   /** What a person does and reads on one phone. */
-  const driver = (page) => {
+  const driver = (page, nodeOrigin = origin) => {
     const byId = id => page.locator(`[data-testid="${id}"]`);
     const textOf = async selector => (await page.locator(selector).first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
     const shot = name => page.screenshot({ path: path.join(outputDir, `${name}.png`) }).catch(() => undefined);
     const toList = async () => {
-      await page.goto(`${origin}/mobile/`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+      await page.goto(`${nodeOrigin}/mobile/`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
       await byId('mobile-menu-button').waitFor({ timeout: 60_000 });
     };
     const openMenu = async () => {
@@ -595,6 +613,178 @@ export const runAccountsCases = async (probe) => {
       return { away };
     });
 
+    // ---- the network itself goes away (AC-004) ----------------------------------------------------------------------
+    let lossyPhone = null;
+    /** A second phone whose connections go through the relay; the network is back after each case, whatever it did. */
+    const runLossy = async (id, body) => {
+      currentCase = id;
+      await runCase(id, async () => {
+        if (!lossyPhone) {
+          relay = await startNetworkLossRelay({ targetPort: port });
+          lossyPhone = driver(await pairedPhone('lossy', { via: relay.port }));
+        }
+        const from = Date.now();
+        try {
+          await freshAccounts();
+          await lossyPhone.toList();
+          await lossyPhone.openAccounts();
+          return await body(lossyPhone);
+        } finally {
+          relay.restore();
+          relay.dropDead();
+          await sleep(1000);
+          cutting = false;
+          await fs.writeFile(path.join(outputDir, `${id}-relay.json`), JSON.stringify(relay.events.filter(entry => entry.at >= from)
+            .map(entry => ({ ...entry, at: entry.at - from })), null, 1));
+        }
+      });
+    };
+    const SECOND = 'codex-second@example.test';
+    const THIRD = 'codex-third@example.test';
+    const unreachableText = async (lossy) => {
+      await lossy.byId('mobile-accounts-unreachable').waitFor({ timeout: 40_000 });
+      return lossy.textOf('[data-testid="mobile-accounts-unreachable"]');
+    };
+    const notKnown = who => `It isn’t known yet whether Codex App Server switched to ${who}. You’ll see it here when ${NODE_NAME} answers.`;
+    // What the phone says once it can read the node again: the usual sentence when the node did switch, else what it uses.
+    const lostThenUses = who => `The connection was lost. Agents use ${who} now.`;
+    const switched = who => `Agents use ${who} from their next message.`;
+    const switchRequests = since => relay.events.filter(entry => entry.at >= since && entry.event === 'request' && entry.what === 'UseAgentRuntimeAccount').length;
+
+    await runLossy('MSP-902-11', async (lossy) => {
+      const started = Date.now();
+      cutting = true;
+      const cut = relay.cutBefore('UseAgentRuntimeAccount');
+      await lossy.switchTo(CODEX, codexSecond);
+      await cut;
+      const early = await lossy.section(CODEX);
+      assert(early.includes('Switching…') && !early.includes('from their next message') && !(await lossy.isGreen(CODEX, codexSecond)), 'nothing is claimed while the line is silent', early);
+      const away = await unreachableText(lossy);
+      const saidAfterMs = Date.now() - started;
+      assert(away.includes(`Can’t reach ${NODE_NAME}.`) && away.includes(notKnown(SECOND)) && !away.includes('from their next message'), 'the node is away and the switch not known', away);
+      await lossy.shot('MSP-902-11-away');
+      await sleep(15_000);
+      assert((await lossy.textOf('[data-testid="mobile-accounts-unreachable"]')).includes(notKnown(SECOND)), 'it stays that way while the line is silent');
+      const givenUp = relay.givenUp('AgentRuntimeAccounts', started);
+      assert(givenUp.length >= 3 && givenUp.every(ms => ms >= 4_000 && ms <= 7_500), 'every unanswered reading is given up after 5 s', givenUp);
+      // Two sockets a connection (phone's side and node's side), at most 6 connections a host and the live streams.
+      const open = relay.openConnections();
+      assert(open <= 20, 'unanswered connections do not pile up', open);
+      assert(await activeId(CODEX) === 'default', 'the node never got the switch');
+      relay.restore();
+      const back = Date.now();
+      await lossy.byId('mobile-accounts-list').waitFor({ timeout: 30_000 });
+      const settled = await lossy.expectNote(CODEX, lostThenUses('codex-own@example.test'));
+      const settledMs = Date.now() - back;
+      assert(await lossy.isGreen(CODEX, 'default') && await lossy.switchable(CODEX, codexSecond).count() === 1 && await activeId(CODEX) === 'default',
+        'the account in use is the one from before, and the switch can be made again', await lossy.section(CODEX));
+      await lossy.shot('MSP-902-11-back');
+      relay.dropDead();
+      await sleep(8_000);
+      const sentAgain = switchRequests(started) - 1;
+      const nodeNow = await activeId(CODEX);
+      assert(nodeNow === (sentAgain > 0 ? codexSecond : 'default'), 'the node has what reached it', { nodeNow, sentAgain });
+      await waitFor('the screen shows the account the node uses', () => lossy.isGreen(CODEX, nodeNow), 12_000);
+      const noteAfter = await lossy.byId(`mobile-accounts-note-${CODEX}`).count() ? await lossy.note(CODEX) : '';
+      assert(nodeNow === 'default' || noteAfter === '', 'no sentence is left that the node has made untrue', noteAfter);
+      return { away, saidAfterMs, givenUpMs: givenUp, openSockets: open, settled, settledMs, sentAgainByBrowser: sentAgain, nodeAfter: nodeNow === codexSecond ? 'switched' : 'unchanged' };
+    });
+
+    await runLossy('MSP-902-12', async (lossy) => {
+      const started = Date.now();
+      cutting = true;
+      const lost = relay.loseAnswer('UseAgentRuntimeAccount');
+      await lossy.switchTo(CODEX, codexSecond);
+      await lost;
+      await waitFor('the node switched', async () => await activeId(CODEX) === codexSecond, 30_000);
+      const first = await lossy.section(CODEX);
+      assert(!first.includes('from their next message'), 'no success is claimed without the answer', first);
+      const settled = await lossy.expectNote(CODEX, switched(SECOND));
+      const settledMs = Date.now() - started;
+      // Two readings that find no change running, then one begun after the answer counts as lost.
+      assert(settledMs >= 5_000 && settledMs <= 25_000, 'settled from the readings, after two said that no change runs', settledMs);
+      assert(await lossy.isGreen(CODEX, codexSecond) && !(await lossy.section(CODEX)).includes('Switching…'), 'the account the node uses now', await lossy.section(CODEX));
+      assert(switchRequests(started) === 1, 'the switch was sent once', switchRequests(started));
+      await lossy.shot('MSP-902-12-settled');
+      return { first, settled, settledMs };
+    });
+
+    await runLossy('MSP-902-13', async (lossy) => {
+      cutting = true;
+      const cut = relay.cutAfter('UseAgentRuntimeAccount');
+      await lossy.switchTo(CODEX, codexThird);
+      await cut;
+      await waitFor('the node switched', async () => await activeId(CODEX) === codexThird, 30_000);
+      const away = await unreachableText(lossy);
+      assert(away.includes(notKnown(THIRD)) && !away.includes('from their next message'), 'the node acted, and the phone claims nothing', away);
+      await lossy.shot('MSP-902-13-away');
+      relay.restore();
+      await lossy.byId('mobile-accounts-list').waitFor({ timeout: 30_000 });
+      const settled = await lossy.expectNote(CODEX, switched(THIRD));
+      assert(await lossy.isGreen(CODEX, codexThird), 'the account the node uses now', await lossy.section(CODEX));
+      await lossy.shot('MSP-902-13-back');
+      return { away, settled };
+    });
+
+    await runLossy('MSP-902-14', async (lossy) => {
+      cutting = true;
+      const held = relay.holdRequest('UseAgentRuntimeAccount');
+      await lossy.switchTo(CODEX, codexSecond);
+      const link = await held;
+      const first = await lossy.expectNote(CODEX, lostThenUses('codex-own@example.test'));
+      assert(await activeId(CODEX) === 'default' && await lossy.isGreen(CODEX, 'default'), 'the node has not switched', await lossy.section(CODEX));
+      relay.deliver(link);
+      await waitFor('the node switched late', async () => await activeId(CODEX) === codexSecond, 30_000);
+      const late = Date.now();
+      await waitFor('the screen follows the node, and the note that is no longer true goes', async () =>
+        await lossy.isGreen(CODEX, codexSecond) && await lossy.byId(`mobile-accounts-note-${CODEX}`).count() === 0, 12_000);
+      const followedMs = Date.now() - late;
+      await lossy.shot('MSP-902-14-followed');
+      return { first, followedMs, section: await lossy.section(CODEX) };
+    });
+
+    await run('MSP-902-15', async () => {
+      // A relayed node: its runtimes sign in on the relay (here golf, which offers it nothing), so it has no accounts.
+      const relayedState = path.join(fakeRoot, 'relayed-state');
+      await fs.mkdir(path.join(relayedState, 'claude-config'), { recursive: true });
+      for (const name of ['codex', 'claude', 'grok', 'agy']) {
+        await fs.writeFile(path.join(relayedState, `${name}-account`), name === 'grok' ? 'signedOut' : 'signedIn');
+        await fs.writeFile(path.join(relayedState, `${name}-account-email`), `${name}-relayed@example.test`);
+      }
+      const hotel = await serverAt('hotel', await freePort(), { ...nodeEnv, FAKE_RUNTIME_STATE_DIR: relayedState,
+        CODEX_HOME: path.join(relayedState, 'codex-home'), CLAUDE_CONFIG_DIR: path.join(relayedState, 'claude-config'),
+        AUTOBYTEUS_PROVIDER_RELAY_PEER: golf.nodeId, AUTOBYTEUS_PROVIDER_RELAYS: 'openai,anthropic', AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES: 'claude_agent_sdk' });
+      try {
+        await hotel.gql('mutation{checkAgentRuntimes}');
+        await waitFor('the relayed node finished its check', async () => (await hotel.gql('{agentRuntimes{checkInProgress}}')).agentRuntimes.every(row => !row.checkInProgress), 90_000);
+        assert((await hotel.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status === 200, 'hotel Phone Access on');
+        const relayedRows = (await hotel.gql('{agentRuntimes{runtimeKind installed accountsMode accounts{email state}}}')).agentRuntimes;
+        const guest = driver(await pairedPhone('relayed', { node: hotel, name: 'Hotel Relayed Node' }), `http://${PHONE_HOST}:${hotel.port}`);
+        // Pairing leaves the phone on its run list: a reload here would cancel the first load's requests.
+        await guest.byId('mobile-menu-button').waitFor({ timeout: 60_000 });
+        await guest.openAccounts();
+        const SAYS = { SIGNED_IN: ['signedIn', 'Signed in'], SIGNED_OUT: ['signedOut', 'Not signed in'] };
+        const shown = {};
+        for (const kind of [CODEX, CLAUDE, GROK, AGY]) {
+          const row = relayedRows.find(entry => entry.runtimeKind === kind);
+          assert(row?.accountsMode === 'STATE_ONLY', `${kind}: the node has no accounts of its own`, row);
+          const [testId, words] = SAYS[row.accounts[0]?.state] ?? ['signInUnknown', 'Sign-in unknown'];
+          const text = await guest.section(kind);
+          shown[kind] = text;
+          assert(text === `${NAMES[kind]} ${words}` && await guest.byId(`mobile-accounts-${kind}`).locator(`[data-testid="mobile-account-${testId}"]`).count() === 1,
+            `${kind}: its sign-in only, as the node says`, { text, row });
+        }
+        const list = await guest.textOf('[data-testid="mobile-accounts-list"]');
+        assert(!list.includes('@') && !list.includes('Switch') && !list.includes('Sign in and add accounts'), 'no email, no Switch, no closing line', list);
+        await guest.shot('MSP-902-15-relayed');
+        // Its page before its node, or it reports every stream the stopped node drops.
+        await guest.page.context().browser().close();
+        return { shown, states: Object.fromEntries(relayedRows.map(row => [row.runtimeKind, row.accounts[0]?.state ?? null])) };
+      } finally {
+        await hotel.stop();
+      }
+    });
+
     await run('MSP-902-10', async () => {
       await phone.toList();
       await phone.openAccounts();
@@ -626,6 +816,7 @@ export const runAccountsCases = async (probe) => {
       if (!ended) console.log(`[mobile-shell] MSP-902 teardown: ${name} did not end in 20 s`);
     };
     await teardown('release', releaseClaude);
+    if (relay) await teardown('relay', () => relay.close());
     for (const [index, browser] of browsers.entries()) {
       for (const context of browser.contexts()) await teardown(`context ${index}`, () => context.close());
       await teardown(`browser ${index}`, () => browser.close());
