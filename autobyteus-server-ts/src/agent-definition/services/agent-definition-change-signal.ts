@@ -1,4 +1,4 @@
-export type AgentDefinitionChangeListener = () => void;
+type AgentDefinitionChangeListener = () => void;
 
 const logger = { warn: (...args: unknown[]) => console.warn(...args) };
 

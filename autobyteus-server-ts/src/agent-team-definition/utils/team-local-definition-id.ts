@@ -1,6 +1,6 @@
 const TEAM_LOCAL_AGENT_ID_PREFIX = 'team-local-agent:';
 
-export type ParsedTeamLocalDefinitionId =
+type ParsedTeamLocalDefinitionId =
   { subject: 'agent'; ownerTeamId: string; localDefinitionId: string };
 
 const normalizeRequiredPart = (value: string, fieldName: string): string => {

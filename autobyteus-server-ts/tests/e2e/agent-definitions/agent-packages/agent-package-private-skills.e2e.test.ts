@@ -10,7 +10,6 @@ import type { AgentConfig } from "autobyteus-ts";
 import { buildTeamLocalAgentDefinitionId } from "../../../../src/agent-team-definition/utils/team-local-definition-id.js";
 import { buildGraphqlSchema } from "../../../../src/api/graphql/schema.js";
 import { AgentDefinitionService } from "../../../../src/agent-definition/services/agent-definition-service.js";
-import { AgentTeamDefinitionService } from "../../../../src/agent-team-definition/services/agent-team-definition-service.js";
 import { AgentPackageService } from "../../../../src/agent-packages/services/agent-package-service.js";
 import { AgentPackageRegistryStore } from "../../../../src/agent-packages/stores/agent-package-registry-store.js";
 import { AgentPackageRootSettingsStore } from "../../../../src/agent-packages/stores/agent-package-root-settings-store.js";
@@ -403,7 +402,6 @@ describe("Agent package private skills GraphQL e2e", () => {
     AgentPackageService.resetInstance();
     SkillService.resetInstance();
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-    await AgentTeamDefinitionService.getInstance().reloadAgentPackageDefinitions();
   });
 
   const execGraphql = async <T>(

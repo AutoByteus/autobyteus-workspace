@@ -1,0 +1,48 @@
+Fields of object literals and return values that nothing reads, in the 24 touched source files.
+Tree: 42d4911ab9 + SD-09. References come from TypeScript's language service over S/src (2470 files).
+
+LIT: a literal's field with no read, and no declared type that names it. These are what a member scan of declared types cannot see.
+CTX hits (60 on the tree with AR-04 applied) are values written into a declared type; the member scan covers those types.
+RET: a function whose result every caller ignores.
+
+LIT hits, traced:
+- skill-service.ts:194 validation: DEAD. inspectSkillSource has two callers, skill-source-service.ts:163 and :219. They read .records and .warnings only. No test calls it.
+- team-local-agent-discovery.ts:85-97: spread into the ownership result, read at :165-168.
+- agent-org-folder-reader.ts:74, :100: cast to OrgConfig; typed as ResolvedTeamSourcePaths (E16 on `subject`). Read.
+- agent-team-definition-config.ts:174-186: argument of parseAgentTeamDefinitionConfig, which reads by key.
+- skill-service.ts:192 records, warnings: read at skill-source-service.ts:164, :174, :221, :227.
+- skill-service.ts:429-431 loader, isReadonlyPath, logger: the discovery dependencies, read in skill-discovery.ts.
+
+RET hits: none on SD-09. assertNoIncomingSkillNameConflicts has one "reader" of its result, line 193, which only fills the dead field;
+its other callers (agent-package-service.ts:401, skill-source-service.ts:128) ignore it. Without the field its result is dead too.
+
+With AR-04-probe-fix.diff applied after SD-09 (+3/-4, one file):
+- typecheck gate: PASS, production 0, tests 773 in 265;
+- the scan: validation gone, no RET hit;
+- 35 suites that name the skill services or the agent package service: 31 passed, 4 skipped (359 tests passed, 29 skipped);
+- --noUnusedLocals --noUnusedParameters: nothing in skill-service.ts.
+
+Script (argument: absolute path of autobyteus-server-ts):
+const ts=require('/home/autobyteus/workspace/autobyteus-workspace/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript');
+const path=require('path'),cp=require('child_process');
+const root=process.argv[2];
+const cfg=ts.getParsedCommandLineOfConfigFile(root+'/tsconfig.json',{noEmit:true},{...ts.sys,onUnRecoverableConfigFileDiagnostic(){}});
+const files=cfg.fileNames.filter(f=>f.startsWith(root+'/src/'));
+const host={getScriptFileNames:()=>files,getScriptVersion:()=>'1',getScriptSnapshot:f=>{const t=ts.sys.readFile(f);return t===undefined?undefined:ts.ScriptSnapshot.fromString(t)},getCurrentDirectory:()=>root,getCompilationSettings:()=>cfg.options,getDefaultLibFileName:ts.getDefaultLibFilePath,fileExists:ts.sys.fileExists,readFile:ts.sys.readFile,readDirectory:ts.sys.readDirectory,directoryExists:ts.sys.directoryExists,getDirectories:ts.sys.getDirectories,realpath:ts.sys.realpath};
+const ls=ts.createLanguageService(host),p=ls.getProgram();
+const touched=cp.execSync('git diff --name-only --diff-filter=AM 08e2a74b86 HEAD -- src',{cwd:root}).toString().trim().split('\n').map(f=>path.resolve(cp.execSync('git rev-parse --show-toplevel',{cwd:root}).toString().trim(),f));
+const c=p.getTypeChecker();console.log('files',files.length,'touched',touched.length);
+const at=(sf,pos)=>{let n=sf;for(;;){const k=n.getChildren(sf).find(x=>x.getStart(sf)<=pos&&pos<x.end);if(!k)return n;n=k}};
+const isDecl=n=>{const q=n.parent;return q&&((ts.isPropertyAssignment(q)||ts.isMethodDeclaration(q)||ts.isPropertySignature(q)||ts.isMethodSignature(q)||ts.isPropertyDeclaration(q)||ts.isFunctionDeclaration(q)||ts.isVariableDeclaration(q)||ts.isShorthandPropertyAssignment(q)||ts.isImportSpecifier(q)||ts.isExportSpecifier(q))&&q.name===n)};
+const refs=(sf,n)=>(ls.findReferences(sf.fileName,n.getStart(sf))||[]).flatMap(r=>r.references).map(r=>{const s=p.getSourceFile(r.fileName);return s&&{s,n:at(s,r.textSpan.start)}}).filter(Boolean);
+const loc=(sf,n)=>path.relative(root,sf.fileName)+':'+(sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1);
+for(const f of touched){const sf=p.getSourceFile(f);if(!sf)continue;
+ (function v(n){
+  if(ts.isObjectLiteralExpression(n))for(const m of n.properties){if(!m.name||ts.isComputedPropertyName(m.name))continue;
+    const r=refs(sf,m.name).filter(x=>!isDecl(x.n));const own=ts.isShorthandPropertyAssignment(m)?r.filter(x=>{const q=x.n.parent;return ts.isPropertyAccessExpression(q)&&q.name===x.n||ts.isBindingElement(q)||ts.isElementAccessExpression(q)}):r;
+    if(!own.length){const ct=c.getContextualType(n);const ps=ct&&(ct.isUnion()?ct.types:[ct]).some(t=>c.getPropertyOfType(t,m.name.text));const par=n.parent;console.log(ps?'CTX':'LIT',loc(sf,m),m.name.getText(sf),ts.SyntaxKind[par.kind]);}}
+  if((ts.isMethodDeclaration(n)||ts.isFunctionDeclaration(n))&&n.name&&n.body){const s=c.getSignatureFromDeclaration(n);const t=c.typeToString(c.getReturnTypeOfSignature(s));
+    if(!/^(void|never|Promise<void>|undefined)$/.test(t)){const calls=refs(sf,n.name).filter(x=>!isDecl(x.n));
+     const used=calls.filter(x=>{let q=x.n.parent;if(ts.isPropertyAccessExpression(q))q=q.parent;if(!ts.isCallExpression(q))return true;q=q.parent;while(ts.isAwaitExpression(q)||ts.isParenthesizedExpression(q))q=q.parent;return !(ts.isExpressionStatement(q)||ts.isVoidExpression(q))});
+     if(calls.length&&!used.length)console.log('RET',loc(sf,n),n.name.getText(sf),t.slice(0,60),'calls',calls.length)}}
+  ts.forEachChild(n,v)})(sf)}

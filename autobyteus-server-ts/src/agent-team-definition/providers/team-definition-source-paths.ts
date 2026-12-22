@@ -12,15 +12,13 @@ type ApplicationOwnedTeamSourcePaths = {
   applicationName: string;
   packageId: string;
   localApplicationId: string;
-  localTeamId: string;
 };
 import { findAgentOrgOwnedDefinitionSource, type AgentOrgOwnedDefinitionSourcePaths } from "../../agent-org-definition/providers/agent-org-owned-definition-source-index.js";
 import { isAgentOrgOwnedTeamDefinitionId } from "../../agent-org-definition/utils/agent-org-owned-definition-id.js";
 
-export type SharedTeamSourcePaths = {
+type SharedTeamSourcePaths = {
   kind: "shared";
   definitionId: string;
-  localTeamId: string;
   teamDir: string;
   mdPath: string;
   configPath: string;
@@ -30,7 +28,7 @@ export type SharedTeamSourcePaths = {
 export type ResolvedTeamSourcePaths =
   | SharedTeamSourcePaths
   | ({ kind: "application_owned" } & ApplicationOwnedTeamSourcePaths)
-  | (AgentOrgOwnedDefinitionSourcePaths & { subject: "agent_team"; teamDir: string; localTeamId: string });
+  | (AgentOrgOwnedDefinitionSourcePaths & { subject: "agent_team"; teamDir: string });
 
 type ApplicationOwnedTeamSourceLookup = {
   getApplicationOwnedTeamSourceById: (definitionId: string) => Promise<{
@@ -44,7 +42,7 @@ type ApplicationOwnedTeamSourceLookup = {
   } | null>;
 };
 
-export const pathExists = async (filePath: string): Promise<boolean> => {
+const pathExists = async (filePath: string): Promise<boolean> => {
   try {
     await fs.access(filePath);
     return true;
@@ -66,10 +64,6 @@ export const getCanonicalTeamDefinitionIdFromSourcePaths = (
   sourcePaths: ResolvedTeamSourcePaths,
 ): string => sourcePaths.definitionId;
 
-export const getLocalTeamIdFromSourcePaths = (
-  sourcePaths: ResolvedTeamSourcePaths,
-): string => sourcePaths.localTeamId;
-
 export const buildSharedTeamSourcePaths = (
   teamRoot: string,
   teamId: string,
@@ -78,7 +72,6 @@ export const buildSharedTeamSourcePaths = (
   return {
     kind: "shared",
     definitionId: teamId,
-    localTeamId: teamId,
     teamDir,
     mdPath: path.join(teamDir, "team.md"),
     configPath: path.join(teamDir, "team-config.json"),
@@ -109,7 +102,6 @@ export const buildApplicationOwnedTeamSourcePaths = (
     applicationName: source.applicationName,
     packageId: source.packageId,
     localApplicationId: source.localApplicationId,
-    localTeamId: source.localDefinitionId,
   };
 };
 
@@ -154,7 +146,7 @@ export const findTeamSourcePaths = async (
     });
     // A missing indexed owner must never borrow a similarly named shared source.
     return source
-      ? { ...source, subject: "agent_team", teamDir: source.definitionDir, localTeamId: source.localDefinitionId }
+      ? { ...source, subject: "agent_team", teamDir: source.definitionDir }
       : null;
   }
   if (parseCanonicalApplicationOwnedTeamId(teamId)) {

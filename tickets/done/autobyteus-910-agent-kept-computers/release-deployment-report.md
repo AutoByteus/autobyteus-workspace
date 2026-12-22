@@ -17,7 +17,7 @@ deployment.
 - Handoff summary artifact: `handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -93,21 +93,102 @@ deployment.
 
 ## Version / Tag / Release Commit
 
-Pending. Planned: `v1.5.20-beta.10`, by `scripts/desktop-release.sh beta`.
+- Version: `1.5.20-beta.10` (the next unused beta), by `scripts/desktop-release.sh beta --no-push`.
+- Release commit `08e2a74b86` on `personal`; it changes only the version in `autobyteus-web/package.json` (the
+  released migration order did not change).
+- Annotated tag `v1.5.20-beta.10` (`ac2d2cf48e`), pointing to `08e2a74b86`, pushed 2026-12-22 15:49 UTC.
+- Release tickets since `v1.5.20-beta.9`: autobyteus-910 and autobyteus-912. Neither has a "What you need to do"
+  section.
 
 ## Repository Finalization
 
 - Bootstrap context source: `investigation-notes.md` and the code reviewer's handoff
 - Ticket branch: `codex/autobyteus-910-agent-kept-computers`
+- Ticket branch commit result: `86bc976c97` (delivery records, ticket archived)
+- Ticket branch push result: pushed after the Secret Gate passed (44 commits); deleted after the release
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Repository finalization status: pending at the time of this entry; results are recorded below after the push.
+- Target advanced after verification / acceptance: `No`
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/autobyteus-910-agent-kept-computers` from `origin/personal` `e19bc82c07`
+- Merge into target result: `4c59bbfbab` (`--no-ff`, second parent `86bc976c97`, tree identical to the ticket tip);
+  Secret Gate (45 commits), licensing and hygiene passed on it
+- Push target branch result: `e19bc82c07..4c59bbfbab`, then the release commit `4c59bbfbab..08e2a74b86`
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): fast-forwarded
+  after the commit that holds this text was pushed; the terminal message states the result
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `Yes`
 - Method: `Project Release Guide`
-- Result: pending
+- Method reference / command: `RELEASE.md`, "Cutting The Release"
+- Pipelines triggered and their results (all on `v1.5.20-beta.10`):
+
+| Workflow | Run | Result | Finished (UTC) |
+| --- | --- | --- | --- |
+| Android APK Release | `51100760767` | success | 15:57 |
+| Server Docker Release | `51100760981` | success | 16:01 |
+| Desktop Release | `51100760809` | success | 16:45 |
+| iOS App Store Connect Release | `51100760737` | success on attempt 2 | 16:57 |
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| iOS `51100760737`, "Archive And Upload To App Store Connect", attempt 1 (cancelled after 15 minutes) | `Platform` | Job annotation: "The job was not acquired by Runner of type hosted even after multiple attempts". No runner took it, so nothing ran or uploaded | `gh run rerun 51100760737 --failed` | Passed: `UPLOAD SUCCEEDED with no errors`, `1.5.20-beta.10` |
+
+- Published artifacts checked against what the release should produce:
+  - GitHub pre-release with 30 files, the same set as beta.9 (27 plus the WSL description and two parts).
+  - All four `latest*.yml` name `1.5.20-beta.10` and are newer than the six server package files.
+  - WSL archive: each part's size and SHA-256 and those of the rejoined archive (2,804,117,168 bytes) match
+    `autobyteus-wsl-1.5.20-beta.10-x64.json`, read from the published files.
+  - Docker Hub: `autobyteus/autobyteus-server:1.5.20-beta.10` and `:beta` have the same digest (`sha256:a577f7fe498a…`,
+    amd64 and arm64); `:latest` did not move.
+  - GitHub "Latest" stays on the stable `v1.5.19`.
+  - iOS: uploaded to App Store Connect / TestFlight.
+- Release/publication/deployment result: `Completed`
+- Release notes handoff result: `Not required` (a beta publishes generated notes)
+
+## Checks Before Tagging
+
+On the merged state `4c59bbfbab`:
+
+- Release login: `ryan-zheng-teki`, admin. `check-release-trust.mjs`: passed (witness `v1.5.20-beta.9`, run
+  `51039640181`).
+- `check_licensing.py` and `check_repository_artifact_hygiene.py`: passed.
+- `check_secrets.sh v1.5.20-beta.9..HEAD`: passed, 67 commits.
+- Grok headroom before the live checks: at most 80% used, reset time present, no partial failure. After: the same, and
+  on-demand use did not increase.
+- `pnpm install --frozen-lockfile --offline` and the server `prebuild`: passed.
+- `python3 scripts/release_smoke.py`: `PASS`.
+
+```text
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    4c59bbfbabd2d773f3720528fb18b071ddd76e7b
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+```
+
+- Separate signed-in Grok 2.x check: passed, one test, version 2.0.25 (instruction marker present, one successful
+  `list_available_agents`, turn completed, recorded tokens equal to the turn total, no model call count).
+- Extensions catalog check: built-in key equals the repository's; `catalog` release has the list and signature, with
+  `voice-input`.
+- Applications listing check: built-in key equals the repository's; `listing` release has both files; the built node
+  printed `status: verified entries: 2`.
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -125,3 +206,28 @@ possible; a named computer an agent created stays in the user's list as one of h
 - Release notes status: `Updated`. A beta publishes generated notes (the guide); `release-notes.md` holds the
   user-facing text and the limits for the next stable release. No "What you need to do" section: nothing has to be done
   to keep anything working.
+
+## Post-Finalization Cleanup
+
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-910-agent-kept-computers`
+- Worktree cleanup result: `Completed`
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (ticket and finalize branches)
+- Remote branch cleanup result: `Completed`; `ls-remote` shows no branch for this ticket
+
+## Note For The Owner
+
+This repository is public, and the ticket folder now published describes and probes an unfixed gap: a paired phone's
+credential can redirect a stored provider key (`phone-credential-secrets.md`, `evidence/IMP-15-*`, FU-910-06, already
+marked urgent). It was published as the other ticket records are, as autobyteus-781's finding on the same credential
+was. If such findings should stay out of the public repository, that is a rule for the project's guide to state.
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes`
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent after this commit

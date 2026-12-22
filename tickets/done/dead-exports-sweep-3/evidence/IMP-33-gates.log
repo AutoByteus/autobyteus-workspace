@@ -1,0 +1,66 @@
+# IMP-33a | c43540ed21 | 2026-12-22T17:14:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm check:test-catalog
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3694 test files in 65 groups, 717 folder lines; OK
+# exit 0
+
+# IMP-33b | c43540ed21 | 2026-12-22T17:14:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso python3 scripts/check_licensing.py
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+Licensing is consistent.
+Tracked files scanned: 10203
+# exit 0
+
+# IMP-33c | c43540ed21 | 2026-12-22T17:14:30Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso python3 scripts/check_repository_artifact_hygiene.py
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+Repository artifact hygiene check passed.
+Tracked files scanned: 128757
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+
+# IMP-33d | c43540ed21 | 2026-12-22T17:14:34Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso bash scripts/check_secrets.sh 08e2a74b86..HEAD
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+secret gate: scanning 23 commit(s) in 08e2a74b86..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+
+# IMP-33e | c43540ed21 | 2026-12-22T17:14:35Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web guard:web-boundary
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+
+> autobyteus@1.5.20-beta.10 guard:web-boundary /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+# exit 0
+
+# IMP-33f | c43540ed21 | 2026-12-22T17:14:37Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web guard:localization-boundary
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+
+> autobyteus@1.5.20-beta.10 guard:localization-boundary /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+# exit 0
+
+# IMP-33g | c43540ed21 | 2026-12-22T17:14:38Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web audit:localization-literals
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+
+> autobyteus@1.5.20-beta.10 audit:localization-literals /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:74706) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+# exit 0

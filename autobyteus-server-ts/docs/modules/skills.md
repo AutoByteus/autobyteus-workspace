@@ -222,7 +222,7 @@ banner. Ignored copies are not addressable by name.
 
 `SkillService.getSkill(name)` is `resolveCatalogRecord(name)?.skill`, the used
 copy. GraphQL `skill(name)`, the file tree, `updateSkill`, `deleteSkill`,
-enable/disable, file upload/read/delete, `getSkills` and the skill file
+enable/disable, file upload/read/delete and the skill file
 workspace therefore always act on the used copy, never on an ignored one.
 Edit and delete still depend on the filesystem permissions of that copy.
 

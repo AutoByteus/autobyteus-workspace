@@ -7,7 +7,7 @@ import type { GitHubRepositoryRevisionMetadata } from "../../integrations/github
 import { assertOwnedDirectory, isManagedId, managedRepositoryPath } from "./managed-skill-paths.js";
 import { extractSkillRepositoryArchive } from "./skill-repository-archive.js";
 
-export type PreparedSkillRepository = { generation: string; rootPath: string };
+type PreparedSkillRepository = { generation: string; rootPath: string };
 
 /** Owns repository bytes, never catalog activation. All destructive paths derive from UUIDs. */
 export class GitHubSkillRepository {

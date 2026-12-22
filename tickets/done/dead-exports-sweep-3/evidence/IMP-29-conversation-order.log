@@ -1,0 +1,11 @@
+# IMP-29 | c43540ed21 | 2026-12-22T17:05:43Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/r2/sco/h TMPDIR=$D/r2/sco/t pnpm test:conversation-order --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Excerpt of /tmp/i150-N1dL/IMP-29.log (21493 lines; scratch, not committed)
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4542ms
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 289ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 39306ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  61.46s (transform 14.74s, setup 31.80s, collect 18.35s, tests 44.14s, environment 2.44s, prepare 1.03s)
+# exit 0

@@ -12,7 +12,7 @@ import { readPackageAvatar } from "../../agent-package-definitions/domain/defini
 const TEAM_FILES = ["team.md", "team-config.json"] as const;
 
 /** The Team revision used for optimistic concurrency: a hash of its two definition files. */
-export const teamRevisionFor = (files: Readonly<Record<(typeof TEAM_FILES)[number], string>>): string => {
+const teamRevisionFor = (files: Readonly<Record<(typeof TEAM_FILES)[number], string>>): string => {
   const hash = createHash("sha256");
   for (const name of [...TEAM_FILES].sort()) hash.update(name).update("\0").update(files[name]).update("\0");
   return hash.digest("hex");

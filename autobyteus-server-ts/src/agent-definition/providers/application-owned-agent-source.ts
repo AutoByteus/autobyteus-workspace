@@ -19,7 +19,6 @@ export type ApplicationOwnedAgentSourcePaths = {
   applicationName: string;
   packageId: string;
   localApplicationId: string;
-  localAgentId: string;
 };
 
 export const buildApplicationOwnedAgentSourcePaths = (
@@ -35,11 +34,10 @@ export const buildApplicationOwnedAgentSourcePaths = (
     applicationName: source.applicationName,
     packageId: source.packageId,
     localApplicationId: source.localApplicationId,
-    localAgentId: source.localDefinitionId,
   };
 };
 
-export class ApplicationOwnedAgentConfigParseError extends Error {
+class ApplicationOwnedAgentConfigParseError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "ApplicationOwnedAgentConfigParseError";
