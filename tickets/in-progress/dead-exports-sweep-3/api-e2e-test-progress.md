@@ -16,3 +16,6 @@
 | 2026-12-22T17:37:04Z | API-05 | Started |  | fetch origin/personal; search incoming commits and the tree for users of the removed names |
 | 2026-12-22T17:37:16Z | API-05 | Completed | Pass | origin/personal 9e5503e2d7, only tickets/ changed; no user of a removed name on HEAD |
 | 2026-12-22T17:38:24Z | API-06 | Started |  | commit the evidence, then cycle check, hygiene, licensing, catalog and secret gate on that commit |
+| 2026-12-22T17:39:34Z | API-06 | Completed | Pass | cycle check, catalog, licensing, hygiene and secret gate exit 0 at 4d0913215e (secret gate rerun with gitleaks on PATH) |
+| 2026-12-22T17:41:16Z | API-07 | Started |  | broken agent.md / team.md reported the same, base and candidate |
+| 2026-12-22T17:42:40Z | API-07 | Completed | Pass | candidate = base |

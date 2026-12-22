@@ -78,3 +78,8 @@ reload after on-disk member added: {"agentTeamDefinition": {"nodes": [{"memberNa
 candidate: preloadActive=True TypeError/ReferenceError/"is not a function" lines=0
 base: preloadActive=True TypeError/ReferenceError/"is not a function" lines=0
 Only unanswered GitHub requests: the extensions catalog refresh (answered 404 by the stub; no network).
+
+## Build check, 2026-12-22T17:27-17:29Z (copied output): tsc -p tsconfig.build.json on a copy of src, HEAD and base (25 changed files at 08e2a74b86)
+25 changed files: head-compile==dist 25, differs 0; base-compile==dist 6, differs 19
+whole tree: 2470 emitted js, 0 differ from dist
+(the candidate server therefore ran the build of the validated source; base = the same dist with those 25 .js files replaced)

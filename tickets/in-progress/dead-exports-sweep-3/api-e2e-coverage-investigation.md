@@ -124,6 +124,8 @@ group pick below it was written before any execution.
 | API-03 | UC-002 | built server, scripted AGY | Existing Test | `org-follows-definition.e2e` | not run before |
 | API-04 | UC-002 | server boundary, scripted AGY, controlled GitHub | Existing Test | `agy-skill-update-notice-roots.e2e` | not run before; adds and updates a GitHub source for running agents |
 | API-05 | UC-001 | incoming base | Temporary Probe | fetch; search incoming commits for removed names | handoff's target-drift risk |
+| API-06 | AC-001, REQ-003 | repository gates on the evidence commit | Existing Test | cycle check, catalog, licensing, hygiene, secrets | TESTING.md gates (added during the run) |
+| API-07 | UC-002, AC-002 | built server, broken definition files | Temporary Probe | same broken files on both builds | added during the run: API-01 had no broken `agent.md`; the parse errors lost a field |
 
 - Test progress log needed: `Yes`
 
