@@ -1,0 +1,69 @@
+# Investigation Notes
+
+## Investigation Meta
+
+- Package identifier: autobyteus-910-agent-kept-computers; Task autobyteus-910
+- Workspace root / worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-910-agent-kept-computers`, branch `codex/autobyteus-910-agent-kept-computers` (Git)
+- Base: `origin/personal` at `2adb47d78c48b6d2d7f455e21f743a29fb9a60c3`; finalization target `origin/personal`
+- Bootstrap result: done; blocker: none
+- Current solution revision: SR-001
+- Authorities read (2026-12-22): `references/requirements-engineering.md`, `references/design-principles.md`, `references/ticket-scope.md`, `references/handoff.md`, repository `DESIGN.md`
+- Status: complete
+
+## Initial Request And Clarifications (Ryan, 2026-12-22)
+
+1. Task (voice): "It can create a computer and it doesn't have to stop destroy the computer it just can't stop the computer so then it will be a computer stored there I mean keep kept right user might also create a computer by themselves and then they can maybe yeah the agent can can use a certain computer that user created. So this is the overall direction."
+2. In conversation: "…I say, okay, marketing computer … I tell the agent, okay, there's a marketing computer you can use … maybe we have like a list of computers … The agent can find out the computer and then if the computer is not started, the agent can start the computer and then can stop it, stuff like that, which means that then can and run any commands."
+3. "how does one agent find out the computers … do we already have a tool". Answered: `list_computers`.
+4. "Nice! So is the requirement clear? Yes or no?" Answered: yes, with (1) agents find, start, use, stop his computers and only he deletes them; (2) an agent can create a named one that stays, others can use it, quick test computers are still deleted; (3) new tool `stop_computer`. He was told to say so if he does not want (2).
+
+He never answered (2) separately; it rests on message 1.
+
+## Source Log
+
+| Date | Type | Source | Finding |
+| --- | --- | --- | --- |
+| 2026-12-22 | Code | `autobyteus-server-ts/src/computers/computer-manager.ts` `listUsable`, `requireUsable`, `runIn`, `destroy` | A run lists its own temporary computers and all kept ones; an application's run gets no kept ones. `runIn` reads the record outside the steps' queue, starts a stopped kept computer (`kept.start(…, { wait: true })`), then runs the command. No count of running commands exists. `destroy` refuses a kept one. |
+| 2026-12-22 | Code | `computer-kept.ts` `create`, `start`, `stop`, `delete`, `sequence` | `create` writes a `stopped` record in one step with the limit and name checks, then starts it without waiting. `start(wait)` answers when ready. `stop` claims `starting or ready -> stopping`, ends the start, stops the container. `delete` removes container, volumes, peer, record; the workspace folder stays. A start ended by the user or engine throws `COMPUTER_START_INTERRUPTED`; any other failure puts the record back to `stopped`. |
+| 2026-12-22 | Code | `computer-temporary.ts` `create` | `isRunActive` is asked in the record's step; 4 running refuses; a failed start removes container, record and its new folders. |
+| 2026-12-22 | Code | `computer-record-steps.ts` | All changes run in one queue; `update`'s `change` may throw to refuse. |
+| 2026-12-22 | Code | `computer-container-spec.ts` `containerSpecOf` | Only a `user` owner gets named volumes. |
+| 2026-12-22 | Code | `computer-records-store.ts` `parseOwner` | `owner.kind: "user"` holds `name` and `folders` (list names). |
+| 2026-12-22 | Code | `shared-folders.ts` `resolveForComputer`, `resolveKept`, `listedNames` | The first refuses unlisted, waiting, ambiguous and missing folders; the second silently leaves them out. |
+| 2026-12-22 | Code | `agent-tools/computers/*`, `agent-tools/mcp/providers/computer-tools-mcp-adapter-provider.ts` | One manifest list serves native and MCP tools. |
+| 2026-12-22 | Code | web: `ComputersPanel.vue`, `ComputerRow.vue`, `managedComputersStore.ts`, `computerToolResult.ts` | Rows follow `owner.kind`; the tab refreshes after create and destroy calls; the shown limit comes from the server, with a fallback of 4. |
+| 2026-12-22 | Code | `git grep` over `autobyteus-agents`, `autobyteus-skills` | Only Agent Package Creator lists the tools there (create, run, destroy). The skill `autobyteus-computers` describes them. |
+| 2026-12-22 | Runtime (read-only) | The user's node: `computer-lists/computers.json`; `du` of the VM disk | One kept plain computer, stopped; VM disk 7.7 GB. |
+| 2026-12-22 | Doc | 808 `requirements-doc.md` DEC-020, DEC-021, DEC-026 | Limit 4 chosen by the Solution Designer; no agent changes a kept computer; a "Keep" button was withdrawn after Ryan questioned it. |
+| 2026-12-22 | Evidence | 808 `evidence/api-e2e/round4/SKL/SKL-09.json` | On the real VM an agent listed "Research" and ran a command in it by name (it started); destroy was refused. Point 2 of the Task already works. |
+
+## Relevant Technical Facts
+
+- Ordering that matters for AC-003: a run command must be registered before it reads the record inside a step; then a stop's step either sees the registration, or ran earlier and the command sees `stopping` or `stopped`.
+- The last computer stopping stops the engine's VM; the next start boots it again (13 s to the command's answer in 808 round 4, SKL-09).
+
+## Persisted Data And State Facts
+
+- `computers.json`: no new field or value. Readers and writer: `ComputerRecordsStore` only. An older app reads 5 to 8 kept records without a check on their number.
+
+## Structural Surfaces
+
+- Tool contract: one optional input field, one new tool, one new refusal code. Lifecycle: one new admission rule for stop. No migration, route, permission, or deployment change.
+
+## Supplemental Artifact Inventory
+
+None.
+
+## Architecture Investigation Findings
+
+- `KeptComputers.create` makes the workspace folder before the step that can refuse (`computer-kept.ts`, `mkdir` before `steps.step`), so a refused creation leaves an empty folder. AC-005 needs this order changed.
+- `TemporaryComputers.startTemporary` builds the `create_computer` answer itself; a named creation needs the same answer.
+- `computer-kept.ts` has 378 non-blank lines, `computer-manager.ts` 432, `shared-folders.ts` 373: all stay under 500.
+- Texts that say only the user makes computers that stay: en and zh-CN `sharedFolders.ts` (`computers.empty`, `computers.restartDialog.kept`, `computerEngine.update.stops`, `computerEngine.removeWithKept`), the tool texts, `GLOSSARY.md`, `docs/modules/computers.md`.
+- `application-framework-boundaries.test.ts:1705` pins only the registration of the computer tools, not their number.
+
+## Unknowns And Risks
+
+| ID | Type | Description | Status |
+| --- | --- | --- | --- |
+| R-1 | Risk | Agents have the new tool only when their tool list names it and the skill explains it | FU-910-01 |
