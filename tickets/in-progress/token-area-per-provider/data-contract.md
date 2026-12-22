@@ -1,6 +1,6 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-007
+- Package `token-area-per-provider`, solution revision SR-008
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -111,6 +111,9 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 | --- | --- |
 | Run details row | Runs with usage in the period; each has its `runtime_models[]`, marked as the run's whole life |
 | By runtime and model row | From the daily rows of the period; has `billing` and `key` |
+| **Spend of the period** (new) | `total_usd`, and `keys[]` with the highest first: `{ key, provider, spent_usd, unpriced_tokens }`. Usage billed per token without a labelled key is one entry per provider with `key: null`. Subscription, local and unknown-billing usage is not part of it; the page states those apart, as the Token tab does |
+
+"Spend of the period" answers one question: what did this node spend, and on which key. It is worked out on the server from the daily rows, like a key's spend (C-8), so both always agree. It counts from the day of the update, as C-8 does, and says so when the period starts earlier.
 
 ### C-8 A key's spend, for the screens (`KeySpend`)
 
@@ -244,6 +247,8 @@ Prototype: `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-
 Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 ## 7. Own Review
+
+Added on 2026-12-22 after the founder's words "I don't have any transparency how much I spend": spend was visible per key and per run, but nowhere in total.
 
 Corrected on 2026-12-22 after the Product Designer read the shipped card: a block has a source and can be more than one; the failed turn says which provider refused; a card's date comes from the limit that stopped it. Found on the way: a run kept a key its provider had refused for lack of balance.
 

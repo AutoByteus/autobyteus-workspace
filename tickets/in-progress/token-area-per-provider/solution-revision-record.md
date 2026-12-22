@@ -12,6 +12,7 @@
 | SR-005 | Design (contract) | Founder 2026-12-21: contract, then the Product Team's UI design; base refreshed to 37759a4616 | autobyteus-779, 882 FU-004 | Ready for Approval | Approved for design and UI design; DEC-006 open | REQ-018 to 023, 030, 031; AC-028, 029; DEC-010, 018, 020 | Contract complete; Product design requested |
 | SR-006 | Design (contract) | Product Designer 2026-12-21 and 22: billing word, languages, autobyteus-888 | - | SR-005 | Corrected; approval unchanged | REQ-003, 007, 018, 019, 024; AC-001, 004, 011 | UI design goes on |
 | SR-007 | Design (contract) | Product Designer 2026-12-22: two gaps on the failed-turn card | - | SR-006 | Corrected; approval unchanged | REQ-023 to 025; AC-030, 031; C-9 to C-11 | UI design goes on |
+| SR-008 | Requirements, contract | Founder 2026-12-22: cost per key must be visible | - | SR-007 | UC-019 added | REQ-032, AC-032, C-6, DEC-021 to 023 | Sent to the Product Team |
 
 ## Revision Entries
 
@@ -64,3 +65,8 @@
 - A provider's refusal names the provider and key on the failed turn (`PROVIDER_LIMIT_REACHED`, or `limit_provider` without a labelled key).
 - The run releases a key its provider refused for balance or quota (`run-keys.ts` releases only rejected keys today: 401 and refused-key texts, `refused-api-key.ts`).
 - Readers of `blocked` to change: `model-router.ts`, `model-routing-sessions.ts`, `conversation-switch-options.ts`, `fallback-chooser.ts`, `usage-limit-detector.ts`, `launch-usability-check.ts`, `run-events-composition.ts`; web: `AvailableModelList.vue`, `AvailableAgentRuntimeRow.vue`, `modelRoutingPresentation.ts`, `availableAgentRuntimesPresentation.ts`, `peerModelSettings.ts`, `nodeRuntimeReading.ts`.
+
+### SR-008 - Total spend and spend per key
+
+- The founder restated the need: configure an amount per key, be stopped at it, and see what is spent. The first two were covered; a total across keys was not.
+- Provider cost APIs: https://platform.claude.com/docs/en/manage-claude/usage-cost-api and https://developers.openai.com/api/reference/resources/organization/subresources/usage need an administrator key (read through search summaries, 2026-12-22).

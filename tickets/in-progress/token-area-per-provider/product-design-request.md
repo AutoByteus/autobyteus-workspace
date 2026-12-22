@@ -68,6 +68,7 @@ Per runtime or provider: blocked by whom and until when; for DeepSeek Harness an
 2. The table by runtime and model also shows how it was paid and with which key, with the same figures and words as the Token tab. The three kinds of money stay apart here too.
 3. Run details lists runs that had usage in the period; their figures cover each run's whole life, and must say so.
 4. Cache writes show 5 minutes and 1 hour separately.
+5. **How much did I spend?** (added 2026-12-22) The total of the chosen period and the spend of each key, highest first. This is the first thing a person who pays per token looks for. Data: C-6, "Spend of the period".
 
 ## Data The Screens Have
 

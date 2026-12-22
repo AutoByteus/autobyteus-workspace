@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved` for design and UI design, on the founder's instruction of 2026-12-21 (below). DEC-006 (moving stored totals, M-1) still needs his explicit word before it ships
-- Current solution revision ID: `SR-007`
+- Current solution revision ID: `SR-008`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50, 307, 668 and 873 merged in, and F-004 of autobyteus-880)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction, user informed. The founder, 2026-12-21, after the summary of SR-004: "you should first design ... the data contract. After you design the data contract, then dedicate a task to the product team to work on the UI ... send you back so that you can review the UI, and if it's logical and consistent ... [I] do separate check".
-- Exact approved requirements baseline: SR-005, with the corrections of SR-006 and SR-007 (facts of today's code and closed gaps, no change of intent). He did not answer DEC-006 by name, so it stays open
+- Exact approved requirements baseline: SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22). He did not answer DEC-006 by name, so it stays open
 - Behavior-defining supplements: `data-contract.md` (SR-003, waiting with DEC-006; extended for UC-010 to UC-014 after approval). Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
@@ -18,7 +18,7 @@
 - Problem: a person who pays per token cannot trust or limit what AutoByteus spends. A run that used several runtimes or models shows "Mixed currencies/providers" instead of costs; some models have no price; a Team's figures can miss calls; nothing stops an agent when a chosen amount is spent; and when a provider itself refuses for lack of balance or a spend limit, AutoByteus's own runtime does not recognise it and can even report the failed turn as completed.
 - Affected actors: people using API keys (first), people on subscriptions, agents and the Model Router that read the runtime list.
 - Desired outcome: usage and cost are stated facts per runtime and model; spending per API key is visible and can be limited; a blocked key is recognised, explained and routed around; what is unknown is called unknown.
-- Observable definition of success: AC-001 to AC-031.
+- Observable definition of success: AC-001 to AC-032.
 
 ## Use Cases
 
@@ -42,6 +42,7 @@
 | UC-016 | System | A provider refuses temporarily (too many requests, overload, server error) | Handled as today; never shown as blocked | - | Passing through | Ordinary provider error | Same as current | Supported Normal Scenario |
 | UC-017 | System | A native turn fails (for example a provider 400) | Every reader of the turn's outcome gets "failed" | - | Changed | Readers get "completed" (P-26, autobyteus-314 F-314-02) | REQ-028 | Supported Normal Scenario; evidence API-03-router-failure.log |
 | UC-018 | System | Usage limits and turn outcomes on Codex, Claude, Antigravity, Grok, DeepSeek Harness | - | - | Passing through | As today | Same as current | Founder: "Preserve existing behavior for other runtimes" |
+| UC-019 | User | Settings, Token Statistics: "how much did I spend?" | The total spent in the chosen period, and how much on each key | Usage without a price: said, not counted | New | No total and no figure per key exists | REQ-032 | Supported Normal Scenario; founder 2026-12-22: "I don't have any transparency how much I spend" |
 
 ### Rejected Or Unclear Scenarios
 
@@ -55,7 +56,7 @@
 
 ### In Scope
 
-UC-001 to UC-015 and UC-017.
+UC-001 to UC-015, UC-017 and UC-019.
 
 ### Out Of Scope
 
@@ -107,7 +108,7 @@ None.
 | REQ-016 | After a reconnect, the usage on screen is read again without waiting for the next model call. | UC-008 | Must | Stale figures look current | Read: one place applies the state after a connect | DEC-016 |
 | REQ-017 | "Latest prompt" says it is the size at the last model call. The "Compacted" note shows live and is not kept across a reload. | UC-009 | Should | The label stays true after a reload without new stored data | N/A | DEC-017 |
 | REQ-018 | The owner can set, change and remove one spend limit per labelled key of a cloud model provider in the Key Vault (not LM Studio, custom providers or web search): an amount in US dollars, per calendar month (UTC) or without a reset. No limit is set by default. A key from another node's vault can be limited for what this node spends. | UC-010 | Must | "I should be able to set ... the budget, for example $200" | Keys have stable IDs and labels since autobyteus-779 (`keyring-index.ts`) | DEC-010, DEC-011 |
-| REQ-019 | Spend on a key is the estimated cost of all model calls this node's agents made with it. Today these are AutoByteus's own runtime and DeepSeek Harness; the other runtimes use their own sign-in (autobyteus-888). Shown with it: that it is an estimate, the day it counts from, the tokens without a price, and that images, speech, video and other nodes are not counted. Subscription usage never counts. | UC-010, UC-014 | Must | A limit is only as honest as what it counts | OpenAI, Google and xAI report no spend. Images, speech and video are not measured today (Read) | DEC-014, DEC-018, DEC-020 |
+| REQ-019 | Spend on a key is the estimated cost of all model calls this node's agents made with it. Today these are AutoByteus's own runtime and DeepSeek Harness; the other runtimes use their own sign-in (autobyteus-888). Shown with it: that it is an estimate, the day it counts from, the tokens without a price, and that images, speech, video and other nodes are not counted. Subscription usage never counts. | UC-010, UC-014 | Must | A limit is only as honest as what it counts | With a normal API key, OpenAI, Anthropic, Google and xAI report no spend. Images, speech and video are not measured today (Read) | DEC-014, DEC-018, DEC-020 |
 | REQ-020 | At 80 % of a limit, the agents using the key and the limit itself show a warning, once per period. | UC-011 | Should | Time to act before work stops | N/A | DEC-013 |
 | REQ-021 | At the limit no new call starts with the key: not in running agents, new runs, delegated runs or applications, and not for images, speech or video. Calls already running finish, so the limit can be exceeded by one call per agent running at that moment; on Grok 2.x, which reports only at the end of a turn, by that turn. Each stopped agent names the key, the limit and the spend. | UC-012 | Must | "when $200 is used up ... it should stop" | Proven: every call paid by a key asks `RunKeys` first; the real Claude Agent SDK makes no further call after a refusal (`probes/claude-refused-call-probe.out`) | DEC-012 |
 | REQ-022 | A key blocked by a limit is treated as a usage limit: Model Routing proposes or makes the switch according to its current setting and never offers the blocked key; with Model Routing off, the person switches by hand. | UC-012 | Must | "I'm able to switch" | Read: routing reads blocked models live since autobyteus-314 | DEC-012 |
@@ -120,6 +121,7 @@ None.
 | REQ-029 | No key, account data or raw provider text appears in the list, the tool, the cards, logs or stored records. | UC-010 to UC-015 | Must | Founder: "Never expose keys" | Existing readers follow it | 873 |
 | REQ-030 | A price that steps up with the prompt's size is chosen per model call. When a runtime reports only a turn total with its number of calls, the average call decides, and the calls are counted. | UC-004 | Must | A long Grok 2.x turn is priced too high today | Grok's turn report names `modelCalls` (autobyteus-882 evidence) | autobyteus-882 FU-004 |
 | REQ-031 | A row, and Token Statistics, name the key that paid. A removed key is shown as removed. | UC-001, UC-003, UC-005 | Must | The owner knows whose money it was | Prototype W6 | Founder: "accurate usage and cost per key/provider" |
+| REQ-032 | Token Statistics shows the total spent in the chosen period and the spend of each key, highest first. The figures agree with those on the keys. | UC-019 | Must | One place that answers "how much do I spend" | From the same daily rows as a key's spend | Founder, 2026-12-22 |
 
 ## Acceptance Criteria
 
@@ -156,6 +158,7 @@ None.
 | AC-029 | REQ-031 | UC-001, UC-005 | A run whose key changed from "Company" to "Private"; "Company" is then renamed, later removed | Two rows with their labels; the new name; then "removed key" | - | Fold, summary and web tests |
 | AC-030 | REQ-023, 025 | UC-013, UC-015 | Anthropic refuses the key "Company" for lack of balance; the owner puts "Private" in use and continues | The card says "Anthropic", "Company"; the next call uses "Private" | "Company" stays in use: refused again with the same reason | Built-server test with a fake provider |
 | AC-031 | REQ-024, 025 | UC-012, UC-014, UC-015 | A turn failed on the provider's limit without a date; later the owner's limit blocks the same key | The old card shows no date; Runtimes shows both reasons, each with its own date | - | Web tests |
+| AC-032 | REQ-032 | UC-019 | This month: $40 on Anthropic "Company", $5 on Anthropic "Private", $12 on OpenAI "Default", one ChatGPT subscription run | Total $57, three keys in that order, the subscription apart; each key shows the same amount in the Key Vault | Period before the update: says from which day it counts | Server and web tests |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -216,6 +219,9 @@ None.
 | DEC-018 | A key is replaced or renamed | restart the count; go on | Go on: a changed value or label keeps the key, its spend and its limit. A new key starts at 0 without a limit | Solution Designer | Decided |
 | DEC-019 | Limits per employee | now; later | Not in this ticket: not put in by the founder | Founder | Out unless he says otherwise |
 | DEC-020 | Images, speech and video | count; refuse at the limit without counting; ignore | Refused at the limit and not counted, and the page says so: measuring them is a feature of its own | Solution Designer | Decided; measuring them is follow-up FU-001 |
+| DEC-021 | Read the real spend from the provider? | estimate only; ask for an administrator key | Estimate. Anthropic and OpenAI report costs only to an organization's administrator key, which can also manage the account; asking for one is too much for a limit. Possible later as an optional check: follow-up FU-002 | Solution Designer | Decided |
+| DEC-022 | How the agent stops | tell the agent to stop; stop it | The system stops it by refusing the next call. A message would need one more paid call, and an agent could ignore it. The person gets the reason | Solution Designer | Decided |
+| DEC-023 | Two keys of one account | one limit each; one for both | One each: AutoByteus knows keys and their labels, not which account they belong to | Solution Designer | Decided |
 
 ## Traceability
 
