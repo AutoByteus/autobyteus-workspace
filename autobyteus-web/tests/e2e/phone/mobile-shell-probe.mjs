@@ -239,6 +239,8 @@
 //                  an Org Team member's Save, and a run on beta (one sentence, no rows): `mobile-every-run-settings-cases.mjs`
 //                  (after 458's cases, before MSP-13).
 //   MSP-729-1 (autobyteus-729) Five-member Team: preview and undo, cancel a conflicting effort change, then confirm and check all saved choices.
+//   MSP-896-1 (autobyteus-896) One Team member changed by touch: a stopped Team (open and close, save runtime, model and effort for
+//           that member only) and a running one (the working member locked, the stopped one saved): `mobile-every-run-settings-cases.mjs`.
 //   MSP-738-1…3 autobyteus-738  The run screen's text fields at 16 px (AC-006), and its header's "Not reachable" when the node
 //                  stops and the run's status when it is back, for an agent run, a Team member and an Org member, never at a
 //                  blip or a re-synchronisation (AC-008…010, QR-001): `mobile-run-reachability-738-cases.mjs` (its own node,

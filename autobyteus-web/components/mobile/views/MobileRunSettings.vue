@@ -68,16 +68,7 @@
         </p>
         <h2 class="mb-1 mt-5 text-xs font-medium uppercase tracking-wide text-slate-500">{{ t('runSettings.members.title') }}</h2>
         <ul class="divide-y divide-slate-100">
-          <li v-for="row in memberRows" :key="row.id" class="flex min-h-[3.25rem] items-center gap-3 py-2">
-            <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="row.badge.dotClass"><span class="sr-only">{{ t(row.badge.labelKey, row.badge.labelParams) }}</span></span>
-            <div class="min-w-0">
-              <div class="truncate text-[0.9375rem] font-medium">{{ row.name }}</div>
-              <p class="break-words text-sm text-slate-500">
-                <span v-if="row.customized">{{ t('runSettings.members.customizedLabel') }} · </span>
-                <span :class="{ 'font-medium text-blue-700': row.preview }">{{ settingSummary(row.selection) }}</span>
-              </p>
-            </div>
-          </li>
+          <MobileTeamMemberRow v-for="row in memberRows" :key="row.id" :row="row" @change="changeTeamScope(row.address, $event)" />
         </ul>
       </template>
       <p v-if="refusal && (!restarted || stopAction.error.value)" class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert" data-testid="mobile-run-settings-error">{{ refusal }}</p>
@@ -106,6 +97,7 @@ import { memberActivity, settingsBadge, settingsTeamActivity } from '~/utils/run
 import { liveTeam, teamScopeAccess } from '~/utils/runSettings/teamScopeEditable'
 import { existingAgentRunSelectionsEqual as equal } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
 import MobileTeamChangeSheet from './MobileTeamChangeSheet.vue'
+import MobileTeamMemberRow from './MobileTeamMemberRow.vue'
 import { computed, onBeforeUnmount, watch, ref, nextTick } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
@@ -133,7 +125,7 @@ const subjectLine = computed(() => mobileRunSubjectLine({
 const store = useExistingRunConfigStore();
 const draft = computed(() => store.draft);
 const { modelLabel } = useChatModelCatalog();
-const { settingSummary, ensureCatalog } = useRunSettingsPresentation();
+const { ensureCatalog } = useRunSettingsPresentation();
 const showTeam = ref(false)
 const stopButton = ref<HTMLButtonElement>()
 const team = computed(() => draft.value?.kind === 'team' ? draft.value : null)
@@ -194,6 +186,8 @@ const selection = computed<ExistingAgentRunSelection | null>(() => scopeOf()?.dr
 const saved = computed<ExistingAgentRunSelection | null>(() => scopeOf()?.saved ?? null);
 
 const teamActive = computed(() => team.value && liveTeam(team.value.teamRunId, team.value.isActive))
+/** A save, a read or a refresh of the draft is under way: nothing can be changed until it ends. */
+const busy = computed(() => store.saving || store.loadingCanonical || store.reconciling || store.reconciliationRequired)
 const memberRows = computed(() => {
   const d = team.value
   if (!d) return []
@@ -201,10 +195,12 @@ const memberRows = computed(() => {
   return d.executionTree.root_team.members.map(node => {
     const member = d.planner.scopesByAddress[node.address]!
     const activity = memberActivity(node.agent_run_id, !!teamActive.value)
-    return { id: node.agent_run_id, name: node.address.split('/').at(-1)!, activity,
-      lock: teamScopeAccess(d, node.address).lock, badge: settingsBadge(activity),
-      selection: member.draftSelection, preview: !equal(member.originalSelection, member.draftSelection),
-      customized: !equal(member.draftSelection, parent) }
+    // The member's own lock, never the Team's: a stopped member can be changed while its Team runs.
+    const access = teamScopeAccess(d, node.address)
+    return { id: node.agent_run_id, address: node.address, name: node.address.split('/').at(-1)!, activity,
+      lock: access.lock, editable: access.editable && !busy.value, badge: settingsBadge(activity),
+      selection: member.draftSelection, savedModelIdentifier: member.originalSelection.llmModelIdentifier,
+      preview: !equal(member.originalSelection, member.draftSelection), customized: !equal(member.draftSelection, parent) }
   })
 })
 watch(() => showTeam.value && team.value ? Object.values(team.value.planner.scopesByAddress).map(scope => scope.draftSelection.runtimeKind) : [],
@@ -224,21 +220,32 @@ watch(teamActive, active => {
     void nextTick(() => stopButton.value?.focus())
   }
 })
-const canEdit = computed(() => Boolean(draft.value && draft.value.editability.editable && !live.value
-  && !store.saving && !store.loadingCanonical && !store.reconciling && !store.reconciliationRequired));
+const canEdit = computed(() => Boolean(draft.value && draft.value.editability.editable && !live.value && !busy.value));
 
-/** One row's change, written into the open run's own scope of the draft. */
+/**
+ * One change to a scope of the Team's draft (the Team itself or one member); the store refuses a scope that may not be changed.
+ * The scope's choice is read at each call: another runtime arrives as three changes in a row (runtime, model, settings).
+ */
+const changeTeamScope = (address: string, patch: Partial<ExistingAgentRunSelection>): void => {
+  const current = team.value?.planner.scopesByAddress[address];
+  if (current) store.updateTeamScopeModelConfig(address, { ...current.draftSelection, ...patch });
+};
+
+/** One change of the shown subject's rows, written into the open run's own scope of the draft. */
 const change = (patch: Partial<ExistingAgentRunSelection>): void => {
   const current = selection.value, open = shown.value;
   if (!current || open.kind === 'remote' || !canEdit.value) return;
   const next: ExistingAgentRunSelection = { ...current, ...patch };
   if (open.kind === 'agent') store.updateAgentModelConfig({ llmModelIdentifier: next.llmModelIdentifier, llmConfig: next.llmConfig }, next.runtimeKind);
-  else if (open.kind === 'team') store.updateTeamScopeModelConfig(open.address, next);
+  else if (open.kind === 'team') changeTeamScope(open.address, patch);
   else store.updateAgentOrgScopeModelConfig(open.address, next);
 };
 
-/** Save: a changed selection with a model, which the desktop's rules allow (the store decides). */
-const canSave = computed(() => Boolean(selection.value?.llmModelIdentifier) && store.canSave);
+/**
+ * Save: a changed selection with a model, which the desktop's rules allow (the store decides). Every changed Team or Org member
+ * needs a model too, whichever view is open: the store does not check that.
+ */
+const canSave = computed(() => Boolean(selection.value?.llmModelIdentifier) && store.patches.every(patch => Boolean(patch.llmModelIdentifier)) && store.canSave);
 /** The node's refusal in its own words (the screen stays and nothing changes), or a stop that failed. */
 const refusal = computed(() => (store.feedback?.kind === 'error' ? store.feedback.message : stopAction.error.value));
 

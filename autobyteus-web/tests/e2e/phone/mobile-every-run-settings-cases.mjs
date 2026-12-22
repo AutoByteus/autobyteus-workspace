@@ -1,6 +1,7 @@
 // Settings for every run the phone opens (autobyteus-522): decided by the run that holds the opened agent, not by its kind.
 // Cases of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` on its paired phone page, after
-// 458's cases (`--cases=MSP-67,MSP-68,MSP-69,MSP-70,MSP-71,MSP-72,MSP-729-1` runs only these). Every run changed here is the cases'
+// 458's cases (`--cases=MSP-67,MSP-68,MSP-69,MSP-70,MSP-71,MSP-72,MSP-729-1,MSP-896-1`
+// runs only these). Every run changed here is the cases'
 // own, on alpha, on the scripted Antigravity runtime and the scripted Grok Build runtime (`grok-4.7`); MSP-72 only reads the
 // stack's run on beta.
 //
@@ -17,6 +18,10 @@
 //                  address the planner can delegate to ("not the address of an available agent or agent team"; U-002).
 //   MSP-71 AC-005  An Org Team member (a Team inside the Org), stopped: Save changes that member in the Org run only.
 //   MSP-729-1 (autobyteus-729) Five-member Team: preview and undo, cancel a conflicting effort change, then confirm and check all saved choices.
+//   MSP-896-1 (autobyteus-896) One Team member changed by touch. A stopped Team: a tap on the second member opens it, not the
+//                  first, another tap closes it; runtime, model and effort saved for that member only; reopened, it shows them.
+//                  A running Team: the working member opens locked with the sentence; the stopped one is changed and saved while
+//                  the Team keeps running.
 //   MSP-72 AC-006  The PTM's task agent on beta: ⋮ has Settings; the run's name and status line and "This run is on
 //                  beta-node. Its runtime and model can be changed only on that node."; no rows, no Save; back returns to
 //                  the conversation.
@@ -30,7 +35,7 @@ import { historyEntriesOfFrames } from '../helpers/history-entries.mjs';
  */
 export const runEveryRunSettingsCases = async (probe) => {
   const { runCase, page, stack, alpha, sel, toList, openRow, ensureUnfolded, rowsOf, menuOpen, runScreen, shot, sendOver, waitFor, sleep, assert } = probe;
-  const ids = ['MSP-67', 'MSP-68', 'MSP-69', 'MSP-70', 'MSP-71', 'MSP-72', 'MSP-729-1'];
+  const ids = ['MSP-67', 'MSP-68', 'MSP-69', 'MSP-70', 'MSP-71', 'MSP-72', 'MSP-729-1', 'MSP-896-1'];
   if (probe.selected && !ids.some((id) => probe.selected.has(id))) return;
 
   const gql = (query, variables) => alpha.gql(query, variables);
@@ -446,6 +451,125 @@ export const runEveryRunSettingsCases = async (probe) => {
     const stored = await launches();
     assert(stored.every(c => JSON.stringify(c) === JSON.stringify(stored[0])), 'all members follow the Team', stored);
     return { live, mixed, saved, preview, reverted, original, confirmation, stored, after };
+  });
+
+  await runCase('MSP-896-1', async () => {
+    // One member of a two-member Team changed on the phone, by touch. Both members start on Antigravity.
+    const nodes = [['lead', 'writer'], ['mate', 'checker']].map(([memberName, key]) => ({ memberName, ref: stack.ids[key], refScope: 'SHARED' }));
+    const definition = (await gql('mutation($i:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$i){id}}', {
+      i: { name: 'Phone Pair', description: 'Phone settings probe', instructions: 'Help.', coordinatorMemberName: 'lead', nodes },
+    })).createAgentTeamDefinition;
+    const createRun = async () => {
+      const r = (await gql('mutation($i:CreateAgentTeamRunInput!){createAgentTeamRun(input:$i){success message teamRunId}}', { i: {
+        teamDefinitionId: definition.id, teamConfigs: [{ teamAddress: '/', ...stack.runConfig }],
+        memberConfigs: nodes.map(({ memberName, ref }) => ({ memberAddress: '/' + memberName, agentDefinitionId: ref, ...stack.runConfig })) } })).createAgentTeamRun;
+      assert(r.success, r.message);
+      const members = (await teamRun(r.teamRunId)).members;
+      return { id: r.teamRunId, lead: members['/lead'].agentRunId, mate: members['/mate'].agentRunId };
+    };
+    const launchesOf = async (id) => {
+      const root = (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id })).getTeamRunResumeConfig.executionTree.root_team;
+      return Object.fromEntries([['/', root.default_launch_configuration], ...root.members.map((m) => [m.address, m.launch_configuration])]
+        .map(([address, c]) => [address, { runtimeKind: c.runtime_kind, model: c.llm_model_identifier, llmConfig: c.llm_config }]));
+    };
+    const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+    const members = settings.locator('ul > li');
+    const button = (index) => members.nth(index).locator(':scope > button');
+    const control = (runId, suffix) => page.locator(sel(`mobile-member-${runId}-${suffix}`));
+    const tapChoice = async (runId, row, pattern) => {
+      await control(runId, `${row}-toggle`).tap();
+      const sheet = control(runId, `${row}-sheet`);
+      await sheet.waitFor({ timeout: 10_000 });
+      await sheet.locator(sel(`mobile-member-${runId}-${row}-option`)).filter({ hasText: pattern }).first().tap();
+      await sheet.waitFor({ state: 'detached', timeout: 10_000 });
+    };
+    const openMembers = async () => {
+      await settings.getByRole('button', { name: 'Team settings', exact: true }).tap();
+      await members.nth(1).waitFor();
+    };
+    const tapSave = async () => {
+      const save = page.locator(sel('mobile-run-settings-save'));
+      await waitFor('Save on', async () => save.isEnabled(), 20_000);
+      await save.tap();
+      await waitFor('back in the conversation', async () => (await settings.count()) === 0, 30_000);
+    };
+
+    const run = await createRun();
+    await terminate.team(run.id);
+    await waitFor('the Team stopped', async () => (await teamRun(run.id)).isActive === false, 30_000);
+    const before = await launchesOf(run.id);
+    await openPath('team:' + run.id, [/^lead$/i]);
+    await openSettings();
+    await openMembers();
+    const closed = await members.allTextContents();
+    await shot(page, 'MSP-896-1-closed');
+
+    // AC-001
+    await button(1).tap();
+    await control(run.mate, 'runtime-model').waitFor();
+    const opened = { lead: await button(0).getAttribute('aria-expanded'), mate: await button(1).getAttribute('aria-expanded'),
+      leadRows: await control(run.lead, 'runtime-model').count() };
+    assert(/mate/.test(closed[1]) && opened.mate === 'true' && opened.lead === 'false' && opened.leadRows === 0,
+      'AC-001 the tapped member opens, not the first', { closed, opened });
+    await shot(page, 'MSP-896-1-opened');
+    await button(1).tap();
+    await control(run.mate, 'runtime-model').waitFor({ state: 'detached', timeout: 10_000 });
+    assert(await button(1).getAttribute('aria-expanded') === 'false', 'AC-001 another tap closes it');
+
+    // AC-002
+    await button(1).tap();
+    await tapChoice(run.mate, 'runtime-select', /Grok/i);
+    await tapChoice(run.mate, 'model-select', /grok/i);
+    await tapChoice(run.mate, 'model-setting-reasoning_effort', /^medium$/i);
+    const changed = (await button(1).innerText()).replace(/\s+/g, ' ');
+    await shot(page, 'MSP-896-1-changed');
+    await tapSave();
+    const after = await launchesOf(run.id);
+    assert(after['/mate'].runtimeKind === 'grok_build' && after['/mate'].model === 'grok-4.7' && after['/mate'].llmConfig?.reasoning_effort === 'medium',
+      'AC-002 the node holds the member\'s runtime, model and effort', { before, after });
+    assert(same(after['/'], before['/']) && same(after['/lead'], before['/lead']), 'AC-002 the Team default and the other member as they were', { before, after });
+    await openSettings();
+    await openMembers();
+    await button(1).tap();
+    await control(run.mate, 'model-setting-reasoning_effort-value').waitFor();
+    const reopened = { row: (await button(1).innerText()).replace(/\s+/g, ' '), runtime: await control(run.mate, 'runtime-select-value').innerText(),
+      model: await control(run.mate, 'model-select-value').innerText(), effort: await control(run.mate, 'model-setting-reasoning_effort-value').innerText() };
+    await shot(page, 'MSP-896-1-reopened');
+    assert(/Grok Build/.test(reopened.row) && /medium/i.test(reopened.row) && /Grok Build/.test(reopened.runtime)
+      && /grok/i.test(reopened.model) && /medium/i.test(reopened.effort), 'AC-002 the row and the opened member show the saved choice', reopened);
+    await page.goBack();
+    await waitFor('the conversation', async () => (await settings.count()) === 0, 10_000);
+
+    // AC-003: the lead is working, the mate has not started.
+    const live = await createRun();
+    await sendOver(stack.wsUrl('agent-team/' + live.id), {
+      message_id: randomUUID(), dedupe_key: 'team_member_input:probe:' + randomUUID(), context_file_paths: [], image_urls: [],
+      agent_run_id: live.lead, content: 'HOLD_TURN lead',
+    });
+    const liveBefore = await launchesOf(live.id);
+    await openPath('team:' + live.id, [/^lead$/i]);
+    await openSettings();
+    await showTeam();
+    await waitFor('lead working, mate stopped', async () => /running/i.test(await button(0).textContent()) && /stopped/i.test(await button(1).textContent()), 30_000);
+    await button(0).tap();
+    await control(live.lead, 'runtime-select-toggle').waitFor();
+    const working = { disabled: await control(live.lead, 'runtime-select-toggle').isDisabled(), sentence: (await members.nth(0).getByRole('status').innerText()).trim() };
+    await button(1).tap();
+    await control(live.mate, 'runtime-select-toggle').waitFor();
+    const stopped = { disabled: await control(live.mate, 'runtime-select-toggle').isDisabled(), sentences: await members.nth(1).getByRole('status').count() };
+    assert(working.disabled && working.sentence === 'Stop lead to change its settings.', 'AC-003 the working member opens locked with the sentence', working);
+    assert(!stopped.disabled && stopped.sentences === 0, 'AC-003 the stopped member can be changed', stopped);
+    await tapChoice(live.mate, 'runtime-select', /Grok/i);
+    await tapChoice(live.mate, 'model-select', /grok/i);
+    await shot(page, 'MSP-896-1-running-team');
+    await tapSave();
+    const liveAfter = await launchesOf(live.id);
+    const stillActive = (await teamRun(live.id)).isActive;
+    assert(stillActive && liveAfter['/mate'].runtimeKind === 'grok_build' && liveAfter['/mate'].model === 'grok-4.7'
+      && same(liveAfter['/'], liveBefore['/']) && same(liveAfter['/lead'], liveBefore['/lead']),
+    'AC-003 the stopped member is saved while the Team keeps running', { stillActive, liveBefore, liveAfter });
+    await terminate.team(live.id);
+    return { closed, opened, changed, before, after, reopened, working, stopped, liveBefore, liveAfter, stillActive };
   });
 
   await runCase('MSP-71', async () => {
