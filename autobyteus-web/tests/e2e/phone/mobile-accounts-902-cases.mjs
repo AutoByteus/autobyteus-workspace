@@ -36,6 +36,8 @@
 //   MSP-902-14 The switch is held on the way and reaches the node after the phone settled (accepted risk K-1): the screen
 //              follows the node again at its next reading.
 //   MSP-902-15 AC-001, AC-006  A relayed node: each runtime says its sign-in only, no email, no Switch, no closing line.
+//   MSP-902-16 AC-007 (UC-008)  The node switched but the phone never heard, and the computer then chose another account:
+//              closing the phone's dead connection leaves the computer's choice in place.
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import { spawnSync } from 'node:child_process';
@@ -61,7 +63,7 @@ const NODE_ROWS = '{agentRuntimes{runtimeKind installed runningAgentCount accoun
 
 export const runAccountsCases = async (probe) => {
   const { runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, sleep, waitFor, assert, redact, root } = probe;
-  const ids = Array.from({ length: 15 }, (_, index) => `MSP-902-${index + 1}`);
+  const ids = Array.from({ length: 16 }, (_, index) => `MSP-902-${index + 1}`);
   if (probe.selected && !ids.some(id => probe.selected.has(id))) return;
 
   // ---- stand-in programs ----------------------------------------------------------------------------------------------
@@ -741,6 +743,31 @@ export const runAccountsCases = async (probe) => {
       const followedMs = Date.now() - late;
       await lossy.shot('MSP-902-14-followed');
       return { first, followedMs, section: await lossy.section(CODEX) };
+    });
+
+    // The node switched but the phone never heard; then the computer chose another account. When the phone's dead
+    // connection is closed at last (its system does that to an app that was left), nothing may undo the later choice.
+    await runLossy('MSP-902-16', async (lossy) => {
+      const started = Date.now();
+      cutting = true;
+      const cut = relay.cutAfter('UseAgentRuntimeAccount');
+      await lossy.switchTo(CODEX, codexSecond);
+      await cut;
+      await waitFor('the node switched', async () => await activeId(CODEX) === codexSecond, 30_000);
+      await unreachableText(lossy);
+      assert((await useOnNode(CODEX, codexThird)).code === null, 'switched on the computer');
+      relay.restore();
+      await lossy.byId('mobile-accounts-list').waitFor({ timeout: 30_000 });
+      await waitFor('the screen shows the computer\'s choice', () => lossy.isGreen(CODEX, codexThird), 12_000);
+      await lossy.shot('MSP-902-16-computer-choice');
+      relay.dropDead();
+      await sleep(10_000);
+      const sent = switchRequests(started);
+      const node = { [codexSecond]: 'back on the phone\'s earlier choice', [codexThird]: 'the computer\'s choice' }[await activeId(CODEX)];
+      const section = await lossy.section(CODEX);
+      await lossy.shot('MSP-902-16-after');
+      assert(node === 'the computer\'s choice' && await lossy.isGreen(CODEX, codexThird), 'the computer\'s later choice stands', { sent, node, section });
+      return { sent, node };
     });
 
     await run('MSP-902-15', async () => {
