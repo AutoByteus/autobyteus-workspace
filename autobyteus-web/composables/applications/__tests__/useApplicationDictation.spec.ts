@@ -262,6 +262,24 @@ describe('useApplicationDictation (autobyteus-39 app chat voice)', () => {
     expect(mocks.toast).toHaveBeenCalled()
   })
 
+  it('still ends the dictation once when the store refuses it silently, without ever taking its target', async () => {
+    const start = vi.spyOn(useVoiceInputStore(), 'startRecording').mockResolvedValue(undefined)
+    handle({ kind: 'start', dictationId: 'd1' })
+    await flushPromises()
+    expect(start).toHaveBeenCalledTimes(1)
+    expect(ended('d1')).toEqual([{ kind: 'ended', dictationId: 'd1', text: null }])
+    expect(phases('d1')).toEqual([])
+  })
+
+  it('ends once without words when Voice Input turns out to be unavailable', async () => {
+    mocks.available.mockResolvedValue(false)
+    await useVoiceInputStore().refreshAvailability()
+    handle({ kind: 'start', dictationId: 'd1' })
+    await flushPromises()
+    expect(ended('d1')).toEqual([{ kind: 'ended', dictationId: 'd1', text: null }])
+    expect(captures[0]?.start).not.toHaveBeenCalled()
+  })
+
   it('ends without words when the notice\'s Cancel discards the recording', async () => {
     await startRecording()
     await useVoiceInputStore().cancelOperationForSource('application-chat')
