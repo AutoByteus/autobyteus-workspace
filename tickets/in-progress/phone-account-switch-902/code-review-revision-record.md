@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation review, IR-001 | N/A | Pass | CR-001 (Low) |
 | CRR-002 | `code-review-report.md` | Failure-origin review, API-REV-001 (API-F-001) | Pass | Fail, `Design Impact` | CR-002 (High, new), CR-001 (Low, open) |
 | CRR-003 | `api-e2e-test-review-report.md`, `code-review-report.md` | Test-code review, API-REV-002; CR-002 withdrawn | Fail, `Design Impact` | Pass | CR-002 (withdrawn), CR-001 (Low, open) |
+| CRR-004 | `api-e2e-test-review-report.md` | Test-code review, API-REV-003 (secret gate, DR-001) | Pass | Pass | None new; CR-001 (Low, open) |
 
 ## Revision Entries
 
@@ -91,3 +92,31 @@
 - Material score or classification changes: category 1 from 7 to 10; overall 10.0 (9.95)
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: `FU-902-09`; no physical phone; real accounts only with the user (K-5)
+
+### CRR-004 — The relay fixture records no query
+
+- Canonical review report updated: `api-e2e-test-review-report.md`, section "Round 2"
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; API-14
+- Relevant solution revision IDs: `SR-013`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-001`
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `Pass` (CRR-003)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: one fixture and one testing rule reviewed; no finding. Round 1 had missed the token in the
+  committed relay logs: it searched for email addresses only.
+- Supported product scenario / material-premise basis changes: `None`
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (Low) | Open (Low) | IR-001 | Not part of this change |
+
+- New or remaining finding IDs: CR-001 (Low)
+- Material score or classification changes: `None`
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as CRR-003

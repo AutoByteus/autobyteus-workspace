@@ -2,7 +2,26 @@
 
 `T/` is this ticket's folder, `W/` is `autobyteus-web/`.
 
-## Review Meta
+## Round 2: The Relay Records No Query (CRR-004, latest)
+
+- Trigger: `/api_e2e_engineer`, `API-REV-003`, Pass, 92%. Delivery's secret gate had blocked the first push (DR-001): the relay fixture
+  wrote each request line with its query, so a throwaway test node's phone access token went into the relay logs.
+- Changed: `W/tests/e2e/fixtures/network-loss-relay.mjs` (`9d54511d89`); `TESTING.md`, "Evidence and cleanup" (`abcd269e88`). No product code.
+
+| Check | Result | Evidence / Notes |
+| --- | --- | --- |
+| The fix is where the value was recorded | `Pass` | `nameOf` is the only place request text enters `events`; the path now ends before `?`. Headers and bodies were never recorded, only a GraphQL operation's name |
+| Users of the recorded names still work | `Pass` | `switchRequests` and `givenUp` compare operation names only, which did not change; MSP-902-11 to 14 pass (API-14) |
+| Shown red before, green after | `Pass` | API-14: the unchanged fixture gives a log that the gate refuses, the fixed one gives four that it accepts |
+| No value is left | `Pass` | Run by this review: `scripts/check_secrets.sh origin/personal..HEAD` passes over 26 commits; the `access_token=` lines left hold only the redaction mark |
+| The new rule in `TESTING.md` is right | `Pass` | It names the cause and the gate, and says that a commit on top does not remove a value from history |
+
+Also run: `node --check`, `check:test-catalog`, artifact hygiene: all pass.
+
+My round 1 should have caught this. I searched the new evidence for real email addresses, not for credentials, and did not run the
+secret gate. Findings: `None`.
+
+## Review Meta (round 1)
 
 - Review Round: 1
 - Trigger: `/api_e2e_engineer`, `API-REV-002`, Pass (replaces the Fail of `API-REV-001`)
@@ -69,8 +88,8 @@ built and tested, stands. The user can still ask for the change (`FU-902-09`).
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Changed durable test paths reviewed: the three above
+- Result: `Pass` (CRR-004, round 2)
+- Changed durable test paths reviewed: `network-loss-relay.mjs` in round 2; the three files above in round 1
 - Unresolved finding IDs: `None` (test code); CR-001 (Low, source comments) stays open and does not block
 - Recommended Recipient: `/delivery_engineer`
 - Notes: —
