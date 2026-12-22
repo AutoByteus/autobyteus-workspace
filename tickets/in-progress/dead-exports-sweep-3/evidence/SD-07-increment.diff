@@ -1,0 +1,599 @@
+diff --git a/autobyteus-server-ts/docs/modules/agent_package_definitions.md b/autobyteus-server-ts/docs/modules/agent_package_definitions.md
+index 2f939101c1..b5d05b95a5 100644
+--- a/autobyteus-server-ts/docs/modules/agent_package_definitions.md
++++ b/autobyteus-server-ts/docs/modules/agent_package_definitions.md
+@@ -199,7 +199,7 @@ registration listener (`watcher.syncPackageFolders()`: start watching new
+ packages, stop removed ones, re-arm failed or replaced ones). Triggers:
+ 
+ - the `reloadAgentPackageDefinitions` mutation (the Reload buttons on the
+-  Agents, Teams and Orgs pages; each service's `reloadAgentPackageDefinitions()`);
++  Agents, Teams and Orgs pages; `AgentDefinitionService.reloadAgentPackageDefinitions()`);
+ - package import, removal, local Reload and GitHub Update (`AgentPackageService`
+   calls `reloadAgentPackageDefinitions`);
+ - the built-in agent bootstrapper, which writes all built-in agents, then calls
+diff --git a/autobyteus-server-ts/src/agent-definition/providers/agent-definition-source-paths.ts b/autobyteus-server-ts/src/agent-definition/providers/agent-definition-source-paths.ts
+index 79d3dc28c0..8549ff8a79 100644
+--- a/autobyteus-server-ts/src/agent-definition/providers/agent-definition-source-paths.ts
++++ b/autobyteus-server-ts/src/agent-definition/providers/agent-definition-source-paths.ts
+@@ -1,15 +1,11 @@
+ import { promises as fs } from "node:fs";
+ import { constants as fsConstants } from "node:fs";
+ import path from "node:path";
+-import type { AgentDefinitionOwnershipScope } from "../domain/models.js";
+ import { parseTeamLocalDefinitionId } from "../../agent-team-definition/utils/team-local-definition-id.js";
+ import type { ApplicationOwnedDefinitionSource } from "../../application-bundles/domain/models.js";
+ import { parseCanonicalApplicationOwnedAgentId } from "../../application-bundles/utils/application-bundle-identity.js";
+ import { findTeamSourcePaths } from "../../agent-team-definition/providers/team-definition-source-paths.js";
+-import {
+-  buildTeamLocalAgentFilePaths,
+-  readTeamOwnership,
+-} from "./team-local-agent-discovery.js";
++import { buildTeamLocalAgentFilePaths } from "./team-local-agent-discovery.js";
+ import { buildApplicationOwnedAgentSourcePaths } from "./application-owned-agent-source.js";
+ 
+ type AgentSourcePaths = {
+@@ -17,13 +13,6 @@ type AgentSourcePaths = {
+   mdPath: string;
+   configPath: string;
+   rootPath: string;
+-  ownershipScope: AgentDefinitionOwnershipScope;
+-  ownerTeamId?: string | null;
+-  ownerTeamName?: string | null;
+-  ownerApplicationId?: string | null;
+-  ownerApplicationName?: string | null;
+-  ownerPackageId?: string | null;
+-  ownerLocalApplicationId?: string | null;
+ };
+ 
+ type ApplicationOwnedAgentSourceLookup = {
+@@ -36,7 +25,6 @@ type FindAgentSourcePathInput = {
+   readAgentRoots: string[];
+   readTeamRoots: string[];
+   applicationBundleService: ApplicationOwnedAgentSourceLookup;
+-  warn: (...args: unknown[]) => void;
+ };
+ 
+ export const pathExists = async (filePath: string): Promise<boolean> => {
+@@ -72,9 +60,6 @@ const findSharedAgentSourcePaths = async (
+         mdPath,
+         configPath,
+         rootPath,
+-        ownershipScope: "shared",
+-        ownerTeamId: null,
+-        ownerTeamName: null,
+       };
+     } catch {
+       continue;
+@@ -88,7 +73,6 @@ const findTeamLocalAgentSourcePaths = async (
+   agentId: string,
+   readTeamRoots: string[],
+   applicationBundleService: ApplicationOwnedAgentSourceLookup,
+-  warn: (...args: unknown[]) => void,
+ ): Promise<AgentSourcePaths | null> => {
+   const teamSourcePaths = await findTeamSourcePaths(
+     teamId,
+@@ -106,19 +90,11 @@ const findTeamLocalAgentSourcePaths = async (
+     return null;
+   }
+ 
+-  const ownership = await readTeamOwnership(teamSourcePaths, warn);
+   return {
+     agentDir: filePaths.agentDir,
+     mdPath: filePaths.mdPath,
+     configPath: filePaths.configPath,
+     rootPath: teamSourcePaths.teamDir,
+-    ownershipScope: "team_local",
+-    ownerTeamId: ownership.ownerTeamId,
+-    ownerTeamName: ownership.ownerTeamName,
+-    ownerApplicationId: ownership.ownerApplicationId ?? null,
+-    ownerApplicationName: ownership.ownerApplicationName ?? null,
+-    ownerPackageId: ownership.ownerPackageId ?? null,
+-    ownerLocalApplicationId: ownership.ownerLocalApplicationId ?? null,
+   };
+ };
+ 
+@@ -136,11 +112,6 @@ const findApplicationOwnedAgentSourcePaths = async (
+     mdPath: sourcePaths.mdPath,
+     configPath: sourcePaths.configPath,
+     rootPath: sourcePaths.rootPath,
+-    ownershipScope: "application_owned",
+-    ownerApplicationId: sourcePaths.applicationId,
+-    ownerApplicationName: sourcePaths.applicationName,
+-    ownerPackageId: sourcePaths.packageId,
+-    ownerLocalApplicationId: sourcePaths.localApplicationId,
+   };
+ };
+ 
+@@ -149,7 +120,6 @@ export const findAgentSourcePaths = async ({
+   readAgentRoots,
+   readTeamRoots,
+   applicationBundleService,
+-  warn,
+ }: FindAgentSourcePathInput): Promise<AgentSourcePaths | null> => {
+   const parsedTeamLocalId = parseTeamLocalDefinitionId(agentId);
+   if (parsedTeamLocalId?.subject === "agent") {
+@@ -158,7 +128,6 @@ export const findAgentSourcePaths = async ({
+       parsedTeamLocalId.localDefinitionId,
+       readTeamRoots,
+       applicationBundleService,
+-      warn,
+     );
+   }
+   if (parseCanonicalApplicationOwnedAgentId(agentId)) {
+diff --git a/autobyteus-server-ts/src/agent-definition/providers/application-owned-agent-source.ts b/autobyteus-server-ts/src/agent-definition/providers/application-owned-agent-source.ts
+index af7dd4e4d4..67f39ae21f 100644
+--- a/autobyteus-server-ts/src/agent-definition/providers/application-owned-agent-source.ts
++++ b/autobyteus-server-ts/src/agent-definition/providers/application-owned-agent-source.ts
+@@ -19,7 +19,6 @@ export type ApplicationOwnedAgentSourcePaths = {
+   applicationName: string;
+   packageId: string;
+   localApplicationId: string;
+-  localAgentId: string;
+ };
+ 
+ export const buildApplicationOwnedAgentSourcePaths = (
+@@ -35,7 +34,6 @@ export const buildApplicationOwnedAgentSourcePaths = (
+     applicationName: source.applicationName,
+     packageId: source.packageId,
+     localApplicationId: source.localApplicationId,
+-    localAgentId: source.localDefinitionId,
+   };
+ };
+ 
+diff --git a/autobyteus-server-ts/src/agent-definition/providers/file-agent-definition-provider.ts b/autobyteus-server-ts/src/agent-definition/providers/file-agent-definition-provider.ts
+index 4bf8c5e5f9..7a49df1d8c 100644
+--- a/autobyteus-server-ts/src/agent-definition/providers/file-agent-definition-provider.ts
++++ b/autobyteus-server-ts/src/agent-definition/providers/file-agent-definition-provider.ts
+@@ -371,7 +371,6 @@ export class FileAgentDefinitionProvider {
+       readAgentRoots: this.getReadAgentRoots(),
+       readTeamRoots: this.getReadTeamRoots(),
+       applicationBundleService: this.applicationBundleService,
+-      warn: logger.warn,
+     });
+     if (!sourcePaths) {
+       throw new Error(`Agent definition '${domainObj.id}' does not exist in any registered source.`);
+@@ -415,7 +414,6 @@ export class FileAgentDefinitionProvider {
+       readAgentRoots: this.getReadAgentRoots(),
+       readTeamRoots: this.getReadTeamRoots(),
+       applicationBundleService: this.applicationBundleService,
+-      warn: logger.warn,
+     });
+     if (!sourcePaths) {
+       return false;
+diff --git a/autobyteus-server-ts/src/agent-definition/providers/team-local-agent-discovery.ts b/autobyteus-server-ts/src/agent-definition/providers/team-local-agent-discovery.ts
+index d7381c9d18..4b37f50a3f 100644
+--- a/autobyteus-server-ts/src/agent-definition/providers/team-local-agent-discovery.ts
++++ b/autobyteus-server-ts/src/agent-definition/providers/team-local-agent-discovery.ts
+@@ -107,7 +107,6 @@ export const buildTeamLocalAgentFilePaths = (
+   agentDir: string;
+   mdPath: string;
+   configPath: string;
+-  normalizedLocalAgentId: string;
+ } => {
+   const normalizedLocalAgentId = normalizeLocalAgentId(localAgentId);
+   const agentDir = path.join(teamDir, "agents", normalizedLocalAgentId);
+@@ -115,11 +114,10 @@ export const buildTeamLocalAgentFilePaths = (
+     agentDir,
+     mdPath: path.join(agentDir, "agent.md"),
+     configPath: path.join(agentDir, "agent-config.json"),
+-    normalizedLocalAgentId,
+   };
+ };
+ 
+-export async function readTeamOwnership(
++async function readTeamOwnership(
+   teamSourcePaths: ResolvedTeamSourcePaths,
+   warn: WarnFn,
+ ): Promise<OwnershipInfo> {
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts
+index 2f1b681a5e..d15db33d5d 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts
+@@ -21,7 +21,7 @@ import { listChildDirNames } from "../domain/definition-files.js";
+ import { readTeamLocalAgents, teamOwnerName } from "./agent-team-folder-reader.js";
+ import { duplicatedFolderResult, findPresentDefinitionFolders, isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
+ 
+-export const ORG_DEFINITION_FILES = ["org.md", "org-config.json"] as const;
++const ORG_DEFINITION_FILES = ["org.md", "org-config.json"] as const;
+ 
+ type OrgConfig = ReturnType<typeof readAgentOrgDefinitionConfig>;
+ 
+@@ -97,7 +97,7 @@ export class AgentOrgFolderReader implements DefinitionFolderReader<"agent_org">
+           if (result.status !== "absent") output.set(source.definitionId, { kind: "agent", result });
+           continue;
+         }
+-        const teamSource = { ...source, subject: "agent_team" as const, teamDir: source.definitionDir, localTeamId: source.localDefinitionId };
++        const teamSource = { ...source, subject: "agent_team" as const, teamDir: source.definitionDir };
+         const result = await readAgentTeamDefinitionNode({
+           source: teamSource,
+           descriptor: createDefinitionSourceDescriptor({
+diff --git a/autobyteus-server-ts/src/agent-team-definition/providers/team-definition-source-paths.ts b/autobyteus-server-ts/src/agent-team-definition/providers/team-definition-source-paths.ts
+index 7a0944b532..d5a0a7f25a 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/providers/team-definition-source-paths.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/providers/team-definition-source-paths.ts
+@@ -12,7 +12,6 @@ type ApplicationOwnedTeamSourcePaths = {
+   applicationName: string;
+   packageId: string;
+   localApplicationId: string;
+-  localTeamId: string;
+ };
+ import { findAgentOrgOwnedDefinitionSource, type AgentOrgOwnedDefinitionSourcePaths } from "../../agent-org-definition/providers/agent-org-owned-definition-source-index.js";
+ import { isAgentOrgOwnedTeamDefinitionId } from "../../agent-org-definition/utils/agent-org-owned-definition-id.js";
+@@ -20,7 +19,6 @@ import { isAgentOrgOwnedTeamDefinitionId } from "../../agent-org-definition/util
+ type SharedTeamSourcePaths = {
+   kind: "shared";
+   definitionId: string;
+-  localTeamId: string;
+   teamDir: string;
+   mdPath: string;
+   configPath: string;
+@@ -30,7 +28,7 @@ type SharedTeamSourcePaths = {
+ export type ResolvedTeamSourcePaths =
+   | SharedTeamSourcePaths
+   | ({ kind: "application_owned" } & ApplicationOwnedTeamSourcePaths)
+-  | (AgentOrgOwnedDefinitionSourcePaths & { subject: "agent_team"; teamDir: string; localTeamId: string });
++  | (AgentOrgOwnedDefinitionSourcePaths & { subject: "agent_team"; teamDir: string });
+ 
+ type ApplicationOwnedTeamSourceLookup = {
+   getApplicationOwnedTeamSourceById: (definitionId: string) => Promise<{
+@@ -44,7 +42,7 @@ type ApplicationOwnedTeamSourceLookup = {
+   } | null>;
+ };
+ 
+-export const pathExists = async (filePath: string): Promise<boolean> => {
++const pathExists = async (filePath: string): Promise<boolean> => {
+   try {
+     await fs.access(filePath);
+     return true;
+@@ -74,7 +72,6 @@ export const buildSharedTeamSourcePaths = (
+   return {
+     kind: "shared",
+     definitionId: teamId,
+-    localTeamId: teamId,
+     teamDir,
+     mdPath: path.join(teamDir, "team.md"),
+     configPath: path.join(teamDir, "team-config.json"),
+@@ -105,7 +102,6 @@ export const buildApplicationOwnedTeamSourcePaths = (
+     applicationName: source.applicationName,
+     packageId: source.packageId,
+     localApplicationId: source.localApplicationId,
+-    localTeamId: source.localDefinitionId,
+   };
+ };
+ 
+@@ -150,7 +146,7 @@ export const findTeamSourcePaths = async (
+     });
+     // A missing indexed owner must never borrow a similarly named shared source.
+     return source
+-      ? { ...source, subject: "agent_team", teamDir: source.definitionDir, localTeamId: source.localDefinitionId }
++      ? { ...source, subject: "agent_team", teamDir: source.definitionDir }
+       : null;
+   }
+   if (parseCanonicalApplicationOwnedTeamId(teamId)) {
+diff --git a/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts b/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+index 00a3d5ebbf..9b77aefabd 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+@@ -396,11 +396,6 @@ export class AgentTeamDefinitionService {
+     return success;
+   }
+ 
+-  /** Full reload of every registered agent package (manual Reload and package changes). */
+-  async reloadAgentPackageDefinitions(): Promise<void> {
+-    await this.packageDefinitions.reloader.reloadAllPackages();
+-  }
+-
+   /** An in-app write reloads the definition folder that holds the Team (its Org folder for an org-owned Team). */
+   private async reloadOwningFolder(definitionId: string): Promise<void> {
+     // Application-package Teams are not agent package definitions; their lists are read on demand.
+diff --git a/autobyteus-server-ts/src/agent-team-definition/utils/scoped-team-member-resolution.ts b/autobyteus-server-ts/src/agent-team-definition/utils/scoped-team-member-resolution.ts
+index 95f1444a17..50c9a3acd2 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/utils/scoped-team-member-resolution.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/utils/scoped-team-member-resolution.ts
+@@ -4,13 +4,11 @@ import type { AgentTeamDefinitionOwnershipScope, TeamMember } from "../domain/ag
+ type ScopedMemberResolutionContext = {
+   containingTeamId: string;
+   containingTeamOwnershipScope?: AgentTeamDefinitionOwnershipScope | null;
+-  ownerApplicationId?: string | null;
+ };
+ 
+ type ScopedMemberResolutionSource = {
+   id?: string | null;
+   ownershipScope?: AgentTeamDefinitionOwnershipScope | null;
+-  ownerApplicationId?: string | null;
+ };
+ 
+ export const buildScopedMemberResolutionContext = (
+@@ -23,7 +21,6 @@ export const buildScopedMemberResolutionContext = (
+   return {
+     containingTeamId: normalizeRequiredString(sourceId, "containingTeamId"),
+     containingTeamOwnershipScope: source.ownershipScope ?? "shared",
+-    ownerApplicationId: source.ownerApplicationId ?? null,
+   };
+ };
+ 
+diff --git a/autobyteus-server-ts/src/skills/disabled-skills-store.ts b/autobyteus-server-ts/src/skills/disabled-skills-store.ts
+index bb87345481..72c4187b0f 100644
+--- a/autobyteus-server-ts/src/skills/disabled-skills-store.ts
++++ b/autobyteus-server-ts/src/skills/disabled-skills-store.ts
+@@ -57,10 +57,6 @@ export class DisabledSkillsStore {
+     }
+   }
+ 
+-  getDisabledSkills(): string[] {
+-    return [...this.disabledSkills];
+-  }
+-
+   add(skillName: string): void {
+     if (!this.disabledSkills.includes(skillName)) {
+       this.disabledSkills.push(skillName);
+diff --git a/autobyteus-server-ts/src/skills/services/skill-service.ts b/autobyteus-server-ts/src/skills/services/skill-service.ts
+index 2b57513c11..126978469e 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-service.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-service.ts
+@@ -367,10 +367,6 @@ export class SkillService {
+     return skill;
+   }
+ 
+-  getDisabledSkills(): string[] {
+-    return this.disabledStore.getDisabledSkills();
+-  }
+-
+   async getSkillFileTree(name: string): Promise<TreeNode> {
+     const skill = this.getSkill(name);
+     if (!skill) {
+diff --git a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
+index de583cce41..29e94d1ed6 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
+@@ -10,7 +10,6 @@ import type { AgentConfig } from "autobyteus-ts";
+ import { buildTeamLocalAgentDefinitionId } from "../../../../src/agent-team-definition/utils/team-local-definition-id.js";
+ import { buildGraphqlSchema } from "../../../../src/api/graphql/schema.js";
+ import { AgentDefinitionService } from "../../../../src/agent-definition/services/agent-definition-service.js";
+-import { AgentTeamDefinitionService } from "../../../../src/agent-team-definition/services/agent-team-definition-service.js";
+ import { AgentPackageService } from "../../../../src/agent-packages/services/agent-package-service.js";
+ import { AgentPackageRegistryStore } from "../../../../src/agent-packages/stores/agent-package-registry-store.js";
+ import { AgentPackageRootSettingsStore } from "../../../../src/agent-packages/stores/agent-package-root-settings-store.js";
+@@ -403,7 +402,6 @@ describe("Agent package private skills GraphQL e2e", () => {
+     AgentPackageService.resetInstance();
+     SkillService.resetInstance();
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-    await AgentTeamDefinitionService.getInstance().reloadAgentPackageDefinitions();
+   });
+ 
+   const execGraphql = async <T>(
+diff --git a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
+index 1acf35d5de..09cebb2561 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
+@@ -309,7 +309,6 @@ describe("Agent packages GraphQL e2e", () => {
+     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = "";
+     AgentPackageService.resetInstance();
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-    await AgentTeamDefinitionService.getInstance().reloadAgentPackageDefinitions();
+   });
+ 
+   const execGraphql = async <T>(
+diff --git a/autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+index c33acfe1d6..3b8fc22a14 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+@@ -130,7 +130,6 @@ describe("Agent team definitions GraphQL e2e", () => {
+     }
+     cleanupPaths.clear();
+     await agentDefinitionService.reloadAgentPackageDefinitions();
+-    await agentTeamDefinitionService.reloadAgentPackageDefinitions();
+   });
+ 
+   const runGraphql = async (query: string, variables?: Record<string, unknown>) => graphql({ schema, source: query, variableValues: variables });
+@@ -142,7 +141,6 @@ describe("Agent team definitions GraphQL e2e", () => {
+   const readConfig = async (teamDir: string) => JSON.parse(await fs.readFile(path.join(teamDir, "team-config.json"), "utf-8")) as Record<string, any>;
+   const reload = async () => {
+     await agentDefinitionService.reloadAgentPackageDefinitions();
+-    await agentTeamDefinitionService.reloadAgentPackageDefinitions();
+   };
+ 
+   it("TDG-001 creates, updates, keeps and clears the default, lists templates and deletes a Team", async () => {
+diff --git a/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
+index 570c2a346d..32be9dab8b 100644
+--- a/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
+@@ -10,7 +10,6 @@ import type { ExecutionResult, graphql as graphqlFn, GraphQLSchema } from "graph
+ import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+ import { AgentDefinitionService } from "../../../src/agent-definition/services/agent-definition-service.js";
+-import { AgentTeamDefinitionService } from "../../../src/agent-team-definition/services/agent-team-definition-service.js";
+ import { GitHubAgentPackageInstaller } from "../../../src/agent-packages/installers/github-agent-package-installer.js";
+ import { AgentPackageService } from "../../../src/agent-packages/services/agent-package-service.js";
+ import { AgentPackageRegistryStore } from "../../../src/agent-packages/stores/agent-package-registry-store.js";
+@@ -125,7 +124,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+     }
+     fs.rmSync(base, { recursive: true, force: true });
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-    await AgentTeamDefinitionService.getInstance().reloadAgentPackageDefinitions();
+   });
+ 
+   const run = (source: string, variableValues?: Record<string, unknown>): Promise<ExecutionResult> =>
+diff --git a/autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts b/autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts
+index 861d3fd15f..1689e92fbd 100644
+--- a/autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts
+@@ -52,7 +52,6 @@ describe("GitHub agent package import integration (live)", () => {
+ 
+     delete process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS;
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-    await AgentTeamDefinitionService.getInstance().reloadAgentPackageDefinitions();
+   });
+ 
+   runLiveIntegration(
+diff --git a/autobyteus-server-ts/tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts b/autobyteus-server-ts/tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts
+index 4ba7c30a27..9b87b77a7a 100644
+--- a/autobyteus-server-ts/tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts
++++ b/autobyteus-server-ts/tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts
+@@ -1,5 +1,3 @@
+-import { testViewStreams } from "../../helpers/view-streams.js";
+-import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
+ import 'reflect-metadata';
+ import fs from 'node:fs/promises';
+ import os from 'node:os';
+@@ -15,16 +13,12 @@ import { buildAgentOrgOwnedDefinitionId, isAgentOrgOwnedTeamDefinitionId } from
+ import { buildTeamLocalAgentDefinitionId } from '../../../src/agent-team-definition/utils/team-local-definition-id.js';
+ import { findTeamSourcePaths } from '../../../src/agent-team-definition/providers/team-definition-source-paths.js';
+ import { createDiskDefinitionServices } from '../../helpers/agent-package-definitions-test-support.js';
+-import type { FlatTeamExecutionFactory } from '../../../src/agent-team-execution/local/flat-team-execution-factory.js';
+-import type { FlatTeamExecutionCallbacks } from '../../../src/agent-team-execution/local/flat-team-execution-callbacks.js';
+-import { createAgentOrgRootExecutionIdentity, createCollaborationMemberExecutionIdentity } from '../../../src/agent-collaboration/execution/domain/root-execution-identity.js';
+ import { planAgentOrgContainer } from '../../../src/agent-org-execution/container/agent-org-container-plan.js';
+ import { AgentOrgRunPlanner } from '../../../src/agent-org-execution/services/agent-org-run-planner.js';
+ import { RuntimeKind } from '../../../src/runtime-management/runtime-kind-enum.js';
+ import { AgentOrgDefinitionResolver } from '../../../src/agent-org-definition/services/agent-org-definition-resolver.js';
+ import { CollaborationHandoffCompiler } from '../../../src/agent-collaboration/definition/collaboration-handoff-compiler.js';
+ import { buildCanonicalApplicationId, buildCanonicalApplicationOwnedTeamId } from '../../../src/application-bundles/utils/application-bundle-identity.js';
+-import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_MODEL_EXECUTION_FACTORY } from "../../helpers/explicit-host-collaborators.js";
+ const roots: string[] = [];
+ const closers: Array<() => void> = [];
+ afterEach(async () => { vi.restoreAllMocks(); closers.splice(0).forEach(close => close()); await Promise.all(roots.splice(0).map(root => fs.rm(root, { recursive: true, force: true }))); });
+@@ -109,7 +103,7 @@ describe('Org-owned Team -> Team-local Agent production reads', () => {
+     // The package monitor reports the change as the owning Org unit; the next read applies it.
+     f.packageDefinitions.reloader.markFolderChanged('agent_org', 'alpha');
+     expect((await f.service.getDefinitionById(id))?.instructions).toBe('Updated instructions\n');
+-    await f.service.reloadAgentPackageDefinitions();
++    await f.packageDefinitions.reloader.reloadAllPackages();
+     expect((await f.service.getDefinitionById(id))?.instructions).toBe('Updated instructions\n');
+     expect((await f.service.getAllDefinitions()).map(t => t.id)).not.toContain(id);
+     expect((await f.service.getEndpointCatalog(id)).from[0]?.address).toBe('/lead');
+diff --git a/autobyteus-server-ts/tests/unit/agent-definition/team-local-agent-discovery.test.ts b/autobyteus-server-ts/tests/unit/agent-definition/team-local-agent-discovery.test.ts
+index 46e2db1d9d..c89869ff8e 100644
+--- a/autobyteus-server-ts/tests/unit/agent-definition/team-local-agent-discovery.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-definition/team-local-agent-discovery.test.ts
+@@ -78,14 +78,10 @@ describe("team-local-agent-discovery", () => {
+       readAgentRoots: [],
+       readTeamRoots: [teamRoot],
+       applicationBundleService,
+-      warn: vi.fn(),
+     });
+ 
+     expect(sourcePaths).toMatchObject({
+       mdPath: path.join(localAgentDir, "agent.md"),
+-      ownershipScope: "team_local",
+-      ownerTeamId: "company",
+-      ownerTeamName: "Company Team",
+     });
+ 
+     const listed = await listTeamLocalAgentDefinitions({
+diff --git a/autobyteus-server-ts/tests/unit/application-platform/application-definition-runtime-readiness.test.ts b/autobyteus-server-ts/tests/unit/application-platform/application-definition-runtime-readiness.test.ts
+index abcc87d0fd..60883088e7 100644
+--- a/autobyteus-server-ts/tests/unit/application-platform/application-definition-runtime-readiness.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-platform/application-definition-runtime-readiness.test.ts
+@@ -6,7 +6,6 @@ import {
+ describe("ApplicationDefinitionRuntimeReadiness static adapter ownership", () => {
+   it("rejects an unselected application open_tab declaration from the complete names snapshot", async () => {
+     const reloadAgents = vi.fn(async () => undefined);
+-    const reloadTeams = vi.fn(async () => undefined);
+     const readiness = new ApplicationDefinitionRuntimeReadiness({
+       bundleService: {
+         listApplications: vi.fn(async () => [{
+@@ -16,7 +15,7 @@ describe("ApplicationDefinitionRuntimeReadiness static adapter ownership", () =>
+         }]),
+       } as never,
+       agentDefinitionService: { reloadAgentPackageDefinitions: reloadAgents } as never,
+-      agentTeamDefinitionService: { reloadAgentPackageDefinitions: reloadTeams } as never,
++      agentTeamDefinitionService: {} as never,
+       configurationService: {
+         getApplicationLaunchConfigurationView: vi.fn(async () => ({
+           readiness: { status: "RUNNABLE", issues: [] },
+@@ -46,7 +45,6 @@ describe("ApplicationDefinitionRuntimeReadiness static adapter ownership", () =>
+     expect(readiness.getSetupRequiredDetail("other-app")).toBeNull();
+     // SR-009: application-package definitions are read on demand, so readiness does not reload the agent packages.
+     expect(reloadAgents).not.toHaveBeenCalled();
+-    expect(reloadTeams).not.toHaveBeenCalled();
+   });
+ });
+ 
+diff --git a/autobyteus-server-ts/tests/unit/skills/disabled-skills-store.test.ts b/autobyteus-server-ts/tests/unit/skills/disabled-skills-store.test.ts
+index 5ae3aa86d2..4bf5a6cc27 100644
+--- a/autobyteus-server-ts/tests/unit/skills/disabled-skills-store.test.ts
++++ b/autobyteus-server-ts/tests/unit/skills/disabled-skills-store.test.ts
+@@ -7,6 +7,7 @@ import { DisabledSkillsStore } from "../../../src/skills/disabled-skills-store.j
+ describe("DisabledSkillsStore", () => {
+   let tempDir: string;
+   let storePath: string;
++  const storedNames = (): unknown => JSON.parse(fs.readFileSync(storePath, "utf-8"));
+ 
+   beforeEach(() => {
+     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-disabled-"));
+@@ -19,13 +20,13 @@ describe("DisabledSkillsStore", () => {
+ 
+   it("starts empty", () => {
+     const store = new DisabledSkillsStore(storePath);
+-    expect(store.getDisabledSkills()).toEqual([]);
++    expect(store.isDisabled("canvas-design")).toBe(false);
+   });
+ 
+   it("adds disabled skills", () => {
+     const store = new DisabledSkillsStore(storePath);
+     store.add("canvas-design");
+-    expect(store.getDisabledSkills()).toContain("canvas-design");
++    expect(store.isDisabled("canvas-design")).toBe(true);
+   });
+ 
+   it("adds multiple skills", () => {
+@@ -34,32 +35,29 @@ describe("DisabledSkillsStore", () => {
+     store.add("skill-b");
+     store.add("skill-c");
+ 
+-    const disabled = store.getDisabledSkills();
+-    expect(disabled).toHaveLength(3);
+-    expect(disabled).toContain("skill-a");
+-    expect(disabled).toContain("skill-b");
+-    expect(disabled).toContain("skill-c");
++    expect(storedNames()).toEqual(["skill-a", "skill-b", "skill-c"]);
+   });
+ 
+   it("is idempotent on duplicate add", () => {
+     const store = new DisabledSkillsStore(storePath);
+     store.add("canvas-design");
+     store.add("canvas-design");
+-    const disabled = store.getDisabledSkills();
+-    expect(disabled.filter((item) => item === "canvas-design")).toHaveLength(1);
++    expect(storedNames()).toEqual(["canvas-design"]);
+   });
+ 
+   it("removes disabled skills", () => {
+     const store = new DisabledSkillsStore(storePath);
+     store.add("canvas-design");
+     store.remove("canvas-design");
+-    expect(store.getDisabledSkills()).not.toContain("canvas-design");
++    expect(store.isDisabled("canvas-design")).toBe(false);
++    expect(storedNames()).toEqual([]);
+   });
+ 
+   it("removes non-existent skills safely", () => {
+     const store = new DisabledSkillsStore(storePath);
++    store.add("canvas-design");
+     store.remove("nonexistent");
+-    expect(store.getDisabledSkills()).toEqual([]);
++    expect(storedNames()).toEqual(["canvas-design"]);
+   });
+ 
+   it("reports disabled status correctly", () => {
+@@ -75,15 +73,15 @@ describe("DisabledSkillsStore", () => {
+     store1.add("skill-b");
+ 
+     const store2 = new DisabledSkillsStore(storePath);
+-    const disabled = store2.getDisabledSkills();
+-    expect(disabled).toContain("skill-a");
+-    expect(disabled).toContain("skill-b");
++    expect(store2.isDisabled("skill-a")).toBe(true);
++    expect(store2.isDisabled("skill-b")).toBe(true);
+   });
+ 
+   it("handles corrupted file gracefully", () => {
+     fs.writeFileSync(storePath, "not valid json {{{");
+     const store = new DisabledSkillsStore(storePath);
+-    expect(store.getDisabledSkills()).toEqual([]);
++    store.add("canvas-design");
++    expect(storedNames()).toEqual(["canvas-design"]);
+   });
+ 
+   it("creates file on first add", () => {
