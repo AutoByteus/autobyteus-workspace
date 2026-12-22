@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, first handoff | SR-004 | N/A | Fail | 9.6; 8 (Dependency Graph, Design Walk) | AR-001 to AR-006 |
 | ARCH-REV-002 | Round 2, corrected design | SR-005 | Fail | Pass | 10; 10 | None open |
+| ARCH-REV-003 | Round 3, corrections after code review CRR-001 | SR-006, SR-007 | Pass | Pass | 10; 10 | None open |
 
 ## Revision Entries
 
@@ -53,5 +54,29 @@ None.
 - New or remaining finding IDs: none
 - Material classification changes: none (Medium, High)
 - Score change: 9.6 to 10; Dependency Graph 8 to 10 (AR-001), Design Walk 8 to 10 (AR-002 to AR-006)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: AC-002 unproven; Docker with the Windows app untested
+
+### ARCH-REV-003 — The list asks admission; closing does not wait
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 3, SR-007 at `8f5cb97bc5`, changed parts only
+- Triggering role, report path, and finding IDs: Code Reviewer, `code-review-report.md` (CRR-001), CR-001 and CR-002
+- Relevant solution revision IDs: SR-007; SR-006 (beta release) changes no design
+- Prior authoritative decision: Pass (ARCH-REV-002)
+- Current authoritative decision: Pass
+- What changed: `acceptsNetworkOf`, rules 2 and 5 of the list, `destroy()`, two dependency rows and the walk were checked with a prototype on a scratch clone
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 (design) | Open | Resolved in the design | SR-007 | `acceptsNetworkOf` agrees with `admits` in ten settings; VPN ranges never overlap a local subnet |
+| CR-002 (design) | Open | Resolved in the design | SR-007 | Close in 4 ms with no answer, 3 ms with a call in flight |
+
+- Correction of ARCH-REV-002: its overlap verdict "Local network accepted: both read the same store" was wrong. It compared one input, not every way admission says yes
+- New or remaining finding IDs: none
+- Material classification changes: none (Medium, High)
+- Score change: none (10)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: AC-002 unproven; Docker with the Windows app untested

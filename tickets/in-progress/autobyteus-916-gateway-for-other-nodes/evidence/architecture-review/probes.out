@@ -38,3 +38,32 @@ result: 3 new reciprocal folder pair(s) (exit 1)
 review: 6 finding(s) above need a recorded disposition; they do not change the exit status
 new reciprocal folder pairs: 0
 result: no new reciprocal folder pair (exit 0)
+
+# Round 3 (SR-007), 2026-12-22, Darwin, scratch clone of 8f5cb97bc5 with a prototype of the SR-007 plan, env -i, temporary HOME.
+# admission-question-probe.test.ts ran in autobyteus-server-ts/tests/unit/mcp-gateway/, pinned-close-probe.test.ts in autobyteus-ts/tests/unit/tools/mcp/
+
+acceptsNetworkOf("192.168.2.158") on 192.168.2.0/24, against admits() for every other client address of that subnet:
+  allowed  configured         clients admitted  acceptsNetworkOf
+  true     -                  253               true
+  false    -                  0                 false
+  false    192.168.2.0/24     253               true
+  false    192.168.2.77/32    1                 true
+  false    192.168.2.200/29   8                 true
+  false    192.168.0.0/16     253               true
+  false    0.0.0.0/0          253               true
+  false    192.168.3.0/24     0                 false
+  false    172.17.0.0/16      0                 false
+  false    fd00::/8           0                 false
+two local networks, only 10.0.0.0/24 configured: 192.168.2.158 false, 10.0.0.5 true, an address on neither false; 1 read for the three
+facts cannot be read at the first ask: false
+real describeVpns, LAN 192.168.2.0/24, VPN on utun7, routes: none / default / 192.168.0.0/16 / 192.168.2.0/24: no accepted range overlaps the LAN
+list with this computer's real network facts (read-only): 1 subnet, 1 row, 6 ms
+
+HttpManagedMcpServer with destroy():
+  close while the other side never answers TLS: 4 ms, connect() rejected at once
+  TLS side reachable only after the close: 0 application bytes received
+  close with a tool call in flight and an event stream open: 3 ms, the call rejected at once
+  second close: ok; unhandled rejections: 0
+
+existing tests on the prototype: network-admission 11/11, http-managed-mcp-server 15/15, pinned-fetch 5/5; tsc of autobyteus-server-ts: exit 0
+check:module-cycles --base 08e2a74b86: 0 new reciprocal pairs, exit 0
