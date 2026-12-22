@@ -19,6 +19,9 @@ base `origin/personal` `e19bc82c07`. Nothing is pushed or merged.
 
 ## Current Implementation Summary
 
+- **No release (for delivery):** this ticket makes no release, neither beta nor stable. Delivery ends with the merge into
+  `personal`; do not plan a beta. The user's decision of 2026-12-22, `requirements-doc.md` DEC-004 (SR-011). It replaces
+  the earlier decision for a beta and changes nothing in the implementation.
 - **Phone:** a screen **Accounts** (`/mobile?screen=accounts`) with the paired node's provider accounts and a switch, asked
   first, to another account already signed in on the computer. One menu on the run list: Applications, Accounts, Text size
   (demo: Text size only). `useMobileAccounts` owns the reading (3 s, given up after 5 s) and the settle rule.
@@ -30,7 +33,7 @@ base `origin/personal` `e19bc82c07`. Nothing is pushed or merged.
 - Implementation cycle: `Initial`
 - Implementation revision record: `T/implementation-revision-record.md`
 - Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-010`
+- Related solution revision IDs: `SR-010`; `SR-011` (the release decision only, carried after IR-001)
 - Related architecture-review revision IDs: `ARCH-REV-002`
 - Related code-review, API/E2E and delivery revision IDs: `N/A`
 - Triggering finding IDs: `AR-003` (Low, wording)
