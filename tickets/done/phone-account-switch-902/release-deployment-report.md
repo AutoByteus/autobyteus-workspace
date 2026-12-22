@@ -15,7 +15,7 @@ Finalization into `personal` only. No release, tag, publication or deployment (D
 - Handoff summary artifact: `handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -47,7 +47,7 @@ Everything else was tested on an unchanged side and stands. Run record: `evidenc
 ## Verification
 
 - Evidence judged: `Sufficient`
-- Evidence relied on: the execution report's proof and cases (API-REV-002), the test-code review (CRR-003), the files below. Final confidence 92% against a 95% target: the gap is a physical phone and real accounts, which automation can't reach, and no category is under 90%.
+- Evidence relied on: the execution report's proof and cases (API-REV-003), the test-code reviews (CRR-003, CRR-004), the files below. Final confidence 92% against a 95% target: the gap is a physical phone and real accounts, which automation can't reach, and no category is under 90%.
 
 | Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
 | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Everything else was tested on an unchanged side and stands. Run record: `evidenc
 - More evidence requested: `None`
 - User check needed: `No`. No criterion depends on it. A switch between two real accounts stays with the user (K-5) and is recorded as Not Tested.
 - Not Tested: a physical phone; a switch between real accounts.
-- Re-verification after later re-integration: `Not needed`
+- Re-verification after later re-integration: `Not needed`. `origin/personal` is still `47e03d9139`; after DR-001 only the relay fixture, `TESTING.md` and ticket files changed, and API/E2E ran the cases the fixture reaches
 
 ## Release Decision
 
@@ -77,15 +77,15 @@ Everything else was tested on an unchanged side and stands. Run record: `evidenc
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/<ticket-name>`: `No` (blocked)
+- Ticket moved to `tickets/done/<ticket-name>`: `Yes`
 
 ## Repository Finalization
 
 - Ticket branch: `codex/phone-account-switch-902`
 - Finalization target: `origin` / `personal`
-- Ticket branch commit: local only. Push, merge, target push: not done
-- User's checkout: not touched by this ticket
-- Repository finalization status: `Blocked`
+- Ticket branch commit and push, merge, target push: @@FINALIZATION@@
+- User's checkout: @@CHECKOUT@@
+- Repository finalization status: @@STATUS@@
 
 ## Release / Publication / Deployment
 
@@ -95,17 +95,14 @@ Everything else was tested on an unchanged side and stands. Run record: `evidenc
 
 ## Post-Finalization Cleanup
 
-- Not started. Worktree and branch are kept.
+@@CLEANUP@@
 
 ## Escalation / Reroute
 
-- Classification: `Local Fix` in this ticket's test code (our own failure of a check before push)
-- Recommended recipient: `/api_e2e_engineer`
-- What failed: `scripts/check_secrets.sh origin/personal..HEAD` on 2026-12-22, 11 `generic-api-key` findings, all in `evidence/api-e2e/API-03-MSP-902-{11,12,13,14}-relay.json` and `API-13-MSP-902-16-relay.json`, added by `bd20f35053`
-- By shape and context: one value, the throwaway test node's phone access token (`mra_…`), in `?access_token=` of two WebSocket addresses. The node and its data were removed by the probe's clean-up. Nothing was pushed
-- Delivery's action, as `RELEASE.md`'s Secret Gate says: the value replaced by `<redacted>` in the unpushed commits; 11 lines in 5 files, nothing else (commit numbers below). The gate then passed
-- Still open before finalization: `autobyteus-web/tests/e2e/fixtures/network-loss-relay.mjs` records each request line with its query (`nameOf`), so the next run writes a token again; and the check that would have caught this before the hand-over belongs in API/E2E's stage (`TESTING.md` already says never to store a credential in evidence)
-- Why final handoff could not complete: the fix and the check are part of this ticket and are API/E2E's
+- Classification: none open. DR-001's `Local Fix` is resolved.
+- What happened (DR-001, 2026-12-22): the Secret Gate blocked the first push with 11 `generic-api-key` findings in five relay logs, added by `bd20f35053`: one value, the throwaway test node's phone access token in `?access_token=`. The node was already removed; nothing had been pushed
+- Delivery's action, as `RELEASE.md`'s Secret Gate says: the value replaced by `<redacted>` in the unpushed commits (11 lines in 5 files, nothing else); the commit with the unredacted logs is on no branch
+- API/E2E (API-REV-003): the relay records method and path only (`9d54511d89`), shown red before and green after (API-14, MSP-902-11 to 14 on the merged build); `TESTING.md` says committed evidence carries no credential and to run the gate before handing it on (`abcd269e88`). Test-code review CRR-004 `Pass`
 
 ### Commit numbers after the redaction
 
@@ -139,8 +136,4 @@ Revert the merge on `personal`. Nothing is released and no data changes.
 
 ## Final Status
 
-- Verification complete: `Yes`
-- Repository finalization complete: `No`
-- Applicable release/deployment/rollout complete or not required: `Yes` (none)
-- Unresolved blocker: the fixture writes the token into its records, and the missing check
-- Successful terminal package eligible for return: `No`
+@@FINAL@@

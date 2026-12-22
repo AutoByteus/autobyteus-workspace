@@ -1,6 +1,6 @@
 # Handoff Summary — phone-account-switch-902
 
-**State: verified, not yet merged: blocked** on a test fixture that writes a test node's access token into its evidence (`release-deployment-report.md`, Escalation). No release (DEC-004, the user: "this ticket doesn't need a new release version").
+**State: verified and merged into `personal`. No release** (DEC-004, the user: "this ticket doesn't need a new release version"). Finalization and cleanup: `release-deployment-report.md`. Delivery was first held by a test fixture that wrote a test node's token into its evidence; fixed and reviewed (CRR-004).
 
 ## What was built
 
@@ -9,7 +9,7 @@ From a paired phone the user sees which account each runtime uses on the node, a
 ## Candidate
 
 - Ticket branch `codex/phone-account-switch-902`; base `47e03d9139`, merged in `5b4a252a8f`; rerun plan in the delivery report
-- `task_size` Medium, `architectural_risk` High, reviewed route: architecture (ARCH-REV-002), source (CRR-001), API/E2E (API-REV-002, 92%), test code (CRR-003), all Pass
+- `task_size` Medium, `architectural_risk` High, reviewed route: architecture (ARCH-REV-002), source (CRR-001), API/E2E (API-REV-003, 92%), test code (CRR-003, CRR-004), all Pass
 
 ## Verification
 

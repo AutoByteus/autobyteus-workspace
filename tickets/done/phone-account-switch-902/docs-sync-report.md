@@ -24,7 +24,7 @@
 | `autobyteus-server-ts/docs/modules/agent_runtimes.md` | `accountChangeInProgress` | No change | Branch updated |
 | `autobyteus-web/docs/settings.md` | Desktop's Switch and sign-in | No change | Desktop page and texts unchanged |
 | `GLOSSARY.md` | New terms | No change | The change uses the existing account terms |
-| `TESTING.md` | Test rules | No change | Branch added the Android reconnect and Chrome rules |
+| `TESTING.md` | Test rules | No change | Branch added the Android reconnect and Chrome rules, and after DR-001 the rule that evidence carries no credential (links `RELEASE.md#secret-gate`, which exists) |
 | `DESIGN.md`, `RELEASE.md` | Project rules | No change | Nothing they describe changed |
 | `docs/android_mobile_access.md`, `docs/ios_mobile_access.md`, app READMEs | Phone wrappers | No change | They list the shell's screens without claiming to be complete |
 
@@ -47,5 +47,5 @@ None by delivery.
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: after API/E2E's fixture fix, check its `TESTING.md` change, then finalization into `personal`; no release (DEC-004)
+- Next delivery action: finalization into `personal`; no release (DEC-004)
 - Notes: `release-notes.md` is written for the next release that carries this change.
