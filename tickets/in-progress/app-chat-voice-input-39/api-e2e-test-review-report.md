@@ -55,3 +55,6 @@ No check was run again: the assertions can be judged from the diff and the recor
 - Unresolved finding IDs: none
 - Recommended Recipient: `/delivery_engineer`
 - Notes: not proven, as API/E2E states: a real phone, packaged macOS and Windows, a physical microphone, the merged tree. The hold on merging to `origin/personal` stands
+- For the merge (not a finding on this branch; `origin/personal` @ `6303ae9239`, autobyteus-902 came after the tested base):
+  - `autobyteus-web/docs/remote_access.md` now conflicts, in the Applications entry of the phone's list. Keep both sides: Applications in the run list's menu, dictation into the app's chat, and the new Accounts entry
+  - `tests/e2e/phone/mobile-applications-39-cases.mjs:78` (MSP-39-1) clicks `mobile-applications-button`, which no component on `origin/personal` has any more; Applications is now a row of the run list's menu. It merges without a conflict and then fails. Open it as `mobile-applications-781-cases.mjs` does there (`openApplicationsFromMenu`)

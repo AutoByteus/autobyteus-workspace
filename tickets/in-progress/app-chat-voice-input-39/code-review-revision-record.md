@@ -75,4 +75,4 @@ None open.
 - New or remaining finding IDs: none
 - Material score or classification changes: none
 - Recommended recipient: `/delivery_engineer`
-- Remaining risks or uncertainty: no real phone, packaged macOS or Windows, or physical microphone; nothing run on the merged tree
+- Remaining risks or uncertainty: no real phone, packaged macOS or Windows, or physical microphone; nothing run on the merged tree. `origin/personal` @ `6303ae9239` conflicts in one doc and removes the button MSP-39-1 clicks (see the report's Notes)
