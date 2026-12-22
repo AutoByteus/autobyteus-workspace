@@ -5,7 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | Code Reviewer package, CRR-003 | N/A | Blocked: test fixture writes an access token into evidence |
-| DR-002 | CRR-004, after API/E2E's fix (API-REV-003) | Blocked | @@RESULT@@ | docs sync report, handoff summary, release/deployment report, release notes |
+| DR-002 | CRR-004, after API/E2E's fix (API-REV-003) | Blocked | Completed: merged into `personal`, no release | docs sync report, handoff summary, release/deployment report, release notes |
 
 ## Revision Entries
 
@@ -28,12 +28,12 @@
 
 - Delivery round and trigger: CRR-004 `Pass` on the relay fix after API-REV-003.
 - Prior authoritative result: `Blocked` (DR-001).
-- Current authoritative result: @@RESULT@@.
+- Current authoritative result: `Completed`.
 - Docs sync report: `docs-sync-report.md` (`No impact` by delivery).
 - Handoff summary: `handoff-summary.md`.
 - Release/publication/deployment report: `release-deployment-report.md`.
 - Integration and post-integration verification: `origin/personal` unchanged at `47e03d9139`; DR-001's reruns stand; API/E2E ran MSP-902-11 to 14 with the fixed fixture.
-- Verification and finalization state: Secret Gate passes on the ticket branch. @@STATE@@
+- Verification and finalization state: Secret Gate passes on the ticket branch. Merged into `personal` as `5b599df38c`; no release (DEC-004).
 - Terminal return to the Solution Designer: after this record is pushed.
 - Why recorded: the block is resolved.
 - Next recipient/action: `/solution_designer`, `Delivery Completed`.

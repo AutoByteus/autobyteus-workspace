@@ -83,9 +83,9 @@ Everything else was tested on an unchanged side and stands. Run record: `evidenc
 
 - Ticket branch: `codex/phone-account-switch-902`
 - Finalization target: `origin` / `personal`
-- Ticket branch commit and push, merge, target push: @@FINALIZATION@@
-- User's checkout: @@CHECKOUT@@
-- Repository finalization status: @@STATUS@@
+- Ticket branch commit and push, merge, target push: `Completed`. Ticket branch `codex/phone-account-switch-902` pushed at `d22dbda49d`; merged `--no-ff` as `5b599df38c` (its second parent is the ticket tip, same tree); `personal` pushed `47e03d9139..5b599df38c`. The Secret Gate passed on the ticket branch and on the merged state (29 commits)
+- User's checkout: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal` with no local commits, fast-forwarded `9e5503e2d7` to `5b599df38c`; its uncommitted files are unchanged. This record's commit follows by the same fast-forward after its push
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -95,7 +95,8 @@ Everything else was tested on an unchanged side and stands. Run record: `evidenc
 
 ## Post-Finalization Cleanup
 
-@@CLEANUP@@
+- Done: merged remote branch `codex/phone-account-switch-902` (tip `d22dbda49d`) deleted; delivery's temp folder removed; no process running from the ticket worktree.
+- After this record's commit: ticket worktree removed with its untracked build output, local branches `codex/phone-account-switch-902` and `finalize/phone-account-switch-902` deleted. Confirmed in the `Delivery Completed` message.
 
 ## Escalation / Reroute
 
@@ -136,4 +137,10 @@ Revert the merge on `personal`. Nothing is released and no data changes.
 
 ## Final Status
 
-@@FINAL@@
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required, DEC-004)
+- Applicable safe cleanup complete or not required: `Yes`, with the steps after this record's commit as listed above
+- Unresolved blocker: none
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: after this record is pushed
