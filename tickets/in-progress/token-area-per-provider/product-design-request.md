@@ -122,3 +122,4 @@ If something here is illogical or cannot be shown well, say so: the requirements
 - Settings, Agent Runtimes: DeepSeek Harness row only.
 - A row "Billed per token" without a key's label is possible. No limit can cover it, and the row needs no text about that.
 - Subscription rows do not name the account (the founder's decision in autobyteus-498).
+- Later the same day: source is now c13b29eb61 (v1.5.20-beta.8). autobyteus-498 is in it and changed `TurnFailureSegment.vue` (account's email, signed-out state, reset date read live) and Settings, Agent Runtimes. The Token tab, Key Vault, runtimes list and Token Statistics are identical to 4f85e08da4.

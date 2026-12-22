@@ -55,3 +55,4 @@
 - `api_key` became `per_token`; two languages, not three; limits only for keys of cloud model providers.
 - autobyteus-888 (`ce4b368274`): only AutoByteus's own runtime and DeepSeek Harness spend on a vault key, so `paid_by` is dropped and the examples changed. Its Codex refusal change concerns reopening saved conversations; UC-015 and C-11 (own runtime) are not affected.
 - autobyteus-498 (in delivery): accounts are not named in usage, by the founder's decision there (D-6, D-7).
+- Base moved to c13b29eb61 on 2026-12-22 (founder's request): token usage, keys, relay and database schema unchanged since 4f85e08da4; 138 token tests pass. autobyteus-498 changed the failed-turn card, which reads reset dates live, so C-11 no longer stores one.

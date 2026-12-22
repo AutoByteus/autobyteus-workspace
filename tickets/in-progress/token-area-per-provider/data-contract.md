@@ -1,7 +1,7 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
 - Package `token-area-per-provider`, solution revision SR-006
-- Checked against `origin/personal` 4f85e08da4 (2026-12-22), after the Key Vault rework (autobyteus-779) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
+- Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
 
@@ -129,7 +129,7 @@ Settings writes: set a limit (`key_id`, `amount_usd`, `period`), remove it (`key
 
 `problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd, resets_at }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, a refused start, and the DeepSeek Harness row in Settings, Agent Runtimes, whose `key` names the key or why it can't be used. Applications get the provider's name only, as today.
 
-A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`, reset time when known), so Model Routing offers or makes the switch as for any other limit.
+A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`), so Model Routing offers or makes the switch as for any other limit.
 
 **Near the limit:** a notice in each running conversation that uses the key: `{ provider, label, amount_usd, spent_usd, resets_at }`. Sent by the one call that crosses 80 %, so nothing needs to remember it.
 
@@ -145,7 +145,7 @@ A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`, 
 
 ### C-11 A provider's own refusal on AutoByteus's runtime
 
-The failed turn gets `error_kind: usage_limit` and the reset time when the provider's answer says that balance, quota or a spend limit is used up:
+The failed turn gets `error_kind: usage_limit` when the provider's answer says that balance, quota or a spend limit is used up. The reset date is not stored with the turn: the card reads it live from C-10, as for every other runtime.
 
 | Provider Answer | Result |
 | --- | --- |
