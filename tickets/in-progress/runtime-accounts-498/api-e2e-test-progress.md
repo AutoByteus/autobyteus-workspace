@@ -123,3 +123,7 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md
 | Tue Dec 22 00:16:15 CET 2026 | API-REV-002 | Completed | Pass | 96.4%; report, revision record and evidence written; next: Code Review of the test changes |
 | Tue Dec 22 00:20:48 CET 2026 | API-05e | Started | - | CR-017: outside connections recorded and refused, before and after the fix |
 | Tue Dec 22 00:31:39 CET 2026 | API-05e | Completed | Pass | no request leaves the built server; the committed test passes; five other switch suites clean of vendor calls |
+| Tue Dec 22 04:12:10 CET 2026 | DEC-009 | Started | - | The user said he is ready and asked for the test app; isolated instance iso-55051-a1ae of 6ad93456a5 (kept data), four runtimes signed in on his own accounts; he does every account action |
+| Tue Dec 22 04:46:17 CET 2026 | API-13c, 13g, 13a, 13m | Completed | Pass | Codex, Grok, Antigravity on two real accounts, steps 1 to 6; a model that is not offered |
+| Tue Dec 22 04:46:17 CET 2026 | API-13k | Completed | Fail | Claude: a stopped command is handed over as "rejected by the user", 6 of 6 |
+| Tue Dec 22 04:46:17 CET 2026 | API-REV-004 | Completed | Fail | 93.1%; next: Code Review, failure origin. The second Claude account stays in the test app for the recheck |

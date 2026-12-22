@@ -6,6 +6,7 @@
 | API-REV-001 | Code Reviewer, code-review-report.md CRR-006 round 6 | SR-009–012, ARCH-REV-007–009, IR-006–008 | N/A | Fail, 79.1% |
 | API-REV-002 | Code Reviewer, code-review-report.md CRR-010 | SR-013–016, IR-009–011, CRR-007–010 | Fail, 79.1% | Pass, 96.4% |
 | API-REV-003 | Code Reviewer, api-e2e-test-review-report.md CRR-011, CR-017 | unchanged | Pass, 96.4% | Pass, 96.4% |
+| API-REV-004 | Delivery DR-001 and the user: the check on real accounts (DEC-009) | unchanged | Pass, 96.4% | Fail, 93.1% |
 
 ### API-REV-001 — Switch ends the application's binding
 
@@ -42,3 +43,12 @@
 - Not run again: Linux (API-12s ran the test before this change, without a network).
 - New follow-up: FU-010, the same Prisma check in the shared test setup and at each server start.
 - Result: **Pass, 96.4%**, unchanged. Remaining: as in API-REV-002.
+
+### API-REV-004 — Real accounts: three runtimes pass, Claude's hand-over says something wrong
+
+- Trigger: DR-001. The user asked for the test app, signed in a second account for all four runtimes, and asked the engineer to do the rest of the check, Switch and Remove included.
+- Result: **Fail, 93.1%** (before: Pass, 96.4%). API-13k, AC-005 and AC-006: a Claude command stopped by a Switch is handed over as "rejected by the user" (6 of 6), and 4 of 6 agents then don't go on. Preliminary Local Fix, Implementation Engineer; to Code Review for the origin.
+- Pass: Codex, Grok and Antigravity, steps 1 to 6. This settles ASM-001 for them and the risk of DEC-004 (real Antigravity).
+- Corrected: FU-009, which I had rated as a display matter outside the ticket. Its journal part belongs to this ticket.
+- New: FU-011 (a chat's model that the other account does not offer is named only at the next message).
+- Durable tests: none changed. Next round first: the stand-in's answer to a stopped tool, the assertion in 05c, 13k and Claude's Remove on the real accounts.
