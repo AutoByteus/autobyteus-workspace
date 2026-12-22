@@ -2601,6 +2601,9 @@ describe("application framework architecture boundaries", () => {
       "autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts",
       "autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts",
       "autobyteus-server-ts/src/built-in-agents/built-in-agent-bootstrapper.ts",
+      // Default factory of memory search's definition lookup, which names the owners of semantic memory (autobyteus-512):
+      // called at a search, after the host has bound its process instance; MemorySearch takes an injected source.
+      "autobyteus-server-ts/src/memory-search/memory-search.ts",
       "autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts",
     ].sort());
 
