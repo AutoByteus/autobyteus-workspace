@@ -80,7 +80,7 @@ Probe for C-2, run by this review: the branch's built `SemanticMemorySearch` and
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each use case's path | 1 | Pass | Table above. Refusals: unknown `memory_type`, `null` included; inactive run; blank query. `coverage` traced for ready, partly indexed, loading, not on disk and failed; each gives the design's text. Masking works on whole lines, before a line is cut and also when a long line spans parts (`document-sections.ts:46`, `snippet.ts:16`) | None |
+| Runtime correctness of each use case's path | 1 | Pass | Table above. Refusals: unknown `memory_type`, `null` included; inactive run; blank query. `coverage` traced for ready, partly indexed, loading, not on disk and failed; each gives the design's text. Masking works on whole lines, before a line is cut and also when a long line spans parts (`document-sections.ts:48`, `snippet.ts:16`) | None |
 | Matches behavior-defining supplements | 1 | Pass | The description equals `tool-description.txt` (compared by script, 1,572 characters) | None |
 | Data contract followed | 2 | Pass | All group fields as designed; item ID is path and hash of the searched text (`semantic-memory-search.ts:40-42`). CR-001 is one unread in-process field | CR-001 |
 | Persisted-data decision followed | 2 | Pass | Only new collections in the existing store; no index change | None |
