@@ -103,6 +103,84 @@ Finalize FU-004 (SR-005) into `personal` and publish the next beta. No stable re
 
 Revert the merge on `personal` and cut the next beta. There is no migration and no stored data to convert back.
 
-## Finalization And Release
+## Repository Finalization
 
-Recorded below after they run.
+- Bootstrap context source: investigation notes and the delivery package; target from `RELEASE.md`
+- Ticket branch: `codex/autobyteus-512-memory-searches`
+- Ticket branch commit result: `Completed`, `127c210ab3` (archive and delivery records on merge `7367f6469e`)
+- Ticket branch push result: `Completed`, after the Secret Gate (37 commits, pass)
+- Finalization target: `origin/personal`
+- Target advanced after verification: `No`
+- Re-integration before final merge: `Not needed`
+- Merge into target result: `Completed`, `a43773debd` (`--no-ff`; `HEAD^2` is `127c210ab3`; same tree)
+- Push target branch result: `Completed`, `2adb47d78c..a43773debd`, after the Secret Gate (pass)
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): fast-forwarded
+  from `2adb47d78c` to `29e970cd9c`, its uncommitted files unchanged; fast-forwarded again after this record's push
+  (the terminal message names the commit)
+- Repository finalization status: `Completed`
+
+## Release / Publication / Deployment
+
+- Applicable: `Yes`
+- Method: `Project Release Guide`, `scripts/desktop-release.sh beta --no-push` with the process-only HTTPS rewrite for
+  the SSH alias remote; GitHub account `ryan-zheng-teki` (admin)
+- Release commit and tag: `29e970cd9c` (only `autobyteus-web/package.json`, `1.5.20-beta.8` to `1.5.20-beta.9`),
+  annotated tag `v1.5.20-beta.9`, pushed 2026-12-22 10:56 UTC
+
+### Checks before tagging (on `a43773debd`)
+
+| Check | Result |
+| --- | --- |
+| Licensing, artifact hygiene | Pass |
+| Secret Gate `v1.5.20-beta.8..HEAD` (39 commits) | Pass |
+| `pnpm install --frozen-lockfile`, server build | Pass |
+| `release_smoke.py` | Pass, 15 of 15 rows: claude, codex, grok 2.0.25, antigravity, autobyteus; Grok real CLI 1.0.116 and 2.0.25 against a local model; models haiku, gpt-5.6-luna, grok-4.7 |
+| Signed-in Grok 2.x check (2.0.25) | Pass, 1 selected test |
+| Grok plan headroom | Pass before and after; on-demand did not increase |
+| Extensions catalog | Built key equals the repository's; catalog and signature present; lists `voice-input` |
+| Applications listing | Built key equals the repository's; a built node verifies the released listing (2 entries) |
+| Desktop signing readiness (inside the release script) | Pass, signing code `2be8978256` |
+
+### Pipelines
+
+| Workflow (run) | Result |
+| --- | --- |
+| Desktop Release (`51039640181`) | Success |
+| Android APK Release (`51039640130`) | Success on attempt 2 |
+| Server Docker Release (`51039640141`) | Success |
+| iOS App Store Connect Release (`51039640149`) | Success, uploaded 11:55 UTC |
+
+| Failed Run And Job | Classification | Log Line That Shows The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| Android APK Release `51039640130`, Build Android APK, attempt 1 | `Platform` | `Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.21/kotlin-stdlib-2.0.21.pom'. Received status code 429 from server: Too Many Requests` | `gh run rerun 51039640130 --failed` | Success |
+
+### Published artifacts
+
+- https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.20-beta.9: pre-release, not draft, 30 files (27
+  plus the WSL archive's `.json` and two parts). GitHub "Latest" stays `v1.5.19`.
+- The four `latest*.yml` (11:28 UTC) are newer than all six `autobyteus-server-*` files (11:09 to 11:10 UTC) and name
+  `1.5.20-beta.9`.
+- Docker Hub `autobyteus/autobyteus-server`: `1.5.20-beta.9` and `:beta` share one digest (`sha256:3483e58ff250`,
+  amd64 and arm64); `:latest` unchanged (`1.5.19`).
+- iOS: the upload step succeeded. Apple's processing and TestFlight availability were not checked.
+- Release/publication/deployment result: `Completed`
+- Release notes handoff result: `Not required` (a beta's notes are generated; no ticket in it needs a user action)
+- No node was installed or updated.
+
+## Post-Finalization Cleanup
+
+- Dedicated ticket worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches`
+- Worktree cleanup and prune: `Completed`
+- Local ticket branch cleanup: `Completed` (`codex/...` at `127c210ab3`, `finalize/...` at `29e970cd9c`)
+- Remote branch cleanup: `Completed`; `origin` `codex/autobyteus-512-memory-searches` deleted at `127c210ab3`, an
+  ancestor of `personal`
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release complete: `Yes` (beta `v1.5.20-beta.9`)
+- Applicable safe cleanup complete: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: after this record is pushed
