@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
@@ -147,9 +147,9 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 | Start ended by the user's Delete | as today | `COMPUTER_START_INTERRUPTED`; it is gone; the message says so |
 | AutoByteus closes during the start | the start sweep makes it `stopped` | the same; there is no answer, the run ended too |
 
-Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it ends and awaits a start, whatever the state), then the computer's new folder. Its own failure is logged, and the first error is thrown. After `COMPUTER_START_INTERRUPTED`, `createForRun` reads the record once: present or gone decides the sentence it adds (Texts). A computer ended from outside is kept because a repeated creation would otherwise race with it, and because the user may have stopped it on purpose.
+Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it ends and awaits a start, whatever the state), then the computer's new folder. Its own failure is logged, and the first error is thrown. After `COMPUTER_START_INTERRUPTED`, `createForRun` asks `KeptComputers.current(id)`: a record or `null` decides the sentence it adds (Texts). `current(id)` is the one read for an answer after a wait: it returns `null` when there is no record **or it is `removing`**, because `delete` writes `removing` before it ends the start and drops the record last. The answer of a finished creation uses it too; `null` there refuses `COMPUTER_NOT_FOUND`. A computer ended from outside is kept because a repeated creation would otherwise race with it, and because the user may have stopped it on purpose.
 
-**DS-002.** `requireUsable` already refuses unknown, another run's and, for an application's run, the user's computers. A temporary one of the caller refuses `COMPUTER_ARGUMENT_INVALID`. `admit(record)` throws `COMPUTER_IN_USE` when the record is `starting` or `commands` has the computer. `KeptComputers.stop` calls it only for a `starting` or `ready` record, so an already stopped one succeeds. When the user deletes the computer while the stop runs, `stopIn` finds no record to answer with and refuses `COMPUTER_NOT_FOUND`. In the same way, a command whose step finds no record, or one `removing`, refuses `COMPUTER_NOT_FOUND`.
+**DS-002.** `requireUsable` already refuses unknown, another run's and, for an application's run, the user's computers. A temporary one of the caller refuses `COMPUTER_ARGUMENT_INVALID`. `admit(record)` throws `COMPUTER_IN_USE` when the record is `starting` or `commands` has the computer. `KeptComputers.stop` calls it only for a `starting` or `ready` record, so an already stopped one succeeds. `stopIn` answers from `KeptComputers.current(id)`; when the user deleted the computer while the stop ran, that is `null` and `stopIn` refuses `COMPUTER_NOT_FOUND`. In the same way, a command whose step finds no record, or one `removing`, refuses `COMPUTER_NOT_FOUND`.
 
 **Folders.** `SharedFolders.listNamesFor(requests, applied)` returns list names. A request with `path` refuses `COMPUTER_SHARED_FOLDER_INVALID`. A name is matched with `nameInComputer` against the listed names. When none matches, a folder directly inside AutoByteus-Shared with that name refuses `COMPUTER_SHARED_FOLDER_INVALID` (the lookup `byName` has today, extracted into one private function for both), and anything else refuses `COMPUTER_SHARED_FOLDER_NOT_LISTED` with today's text. The texts are under Texts. It then passes each match to the existing `resolveForComputer` (an added folder as `{ path, name }`, AutoByteus-Shared by name), whose refusals for waiting, missing and doubled folders apply unchanged. The answer's `sharedFolders` come from the record's `applied` after the start, which is what the container really got.
 
@@ -266,7 +266,7 @@ Everything extends `src/computers`, `src/agent-tools/computers` and the web's co
 | Path | Change | Responsibility |
 | --- | --- | --- |
 | `autobyteus-server-ts/src/computers/computer-manager.ts` | Modify | Route a creation; `stopIn`; `commands`; `runIn` registers and re-reads in a step |
-| `…/computers/computer-kept.ts` | Modify | `add`, `takeBack`, `createForRun`, `stop`'s `admit`; neutral refusal texts |
+| `…/computers/computer-kept.ts` | Modify | `add`, `takeBack`, `createForRun`, `current`, `stop`'s `admit`; neutral refusal texts |
 | `…/computers/computer-temporary.ts` | Modify | Use `createdComputerOf` and `runningFullForCreation()` |
 | `…/computers/computer-views.ts` | Modify | `createdComputerOf` |
 | `…/computers/computer-calls.ts` | Modify | Input union; `name` in the answer |
@@ -361,11 +361,12 @@ Dead code in the touched files: none found.
 | UC-006, UC-007, UC-011 | Pass | Ordinary kept record |
 | UC-008 | Fixed | An interrupted start must not delete what the user stopped. SR-003: the engine's stop, AutoByteus closing and folders that cannot be made have their rows (AR-001) |
 | Every refusal of UC-005 read as the agent, and as the user | Fixed | SR-003: each names a next step that works (AR-002) |
+| UC-008, UC-002 with the user's Delete | Fixed | SR-004: a record being removed counts as gone in every answer (AR-004) |
 | Overlap, dependencies, inventory | Pass | - |
 
 ## Guidance For Implementation
 
 - Reproduction to start from: None (feature).
-- Unit tests, with the existing harness and `deferred()`: every row of AC-002 to AC-007. For AC-006 (d) build a second harness on the same data folder, as the existing restart tests do. For AC-003 hold `docker.exec`; hold the start's `waitForBrowser`; and queue a stop and a command in both orders.
+- Unit tests, with the existing harness and `deferred()`: every row of AC-002 to AC-007. For AC-006 (d) build a second harness on the same data folder, as the existing restart tests do. For a Delete during a creation and during an agent's stop, hold Docker's `remove`, so the record is still `removing`, and check the message of each. For AC-003 hold `docker.exec`; hold the start's `waitForBrowser`; and queue a stop and a command in both orders.
 - Real engine (AC-001, AC-002): extend `computer-engine-shared-kept-live.e2e.test.ts` with one case that uses its login page: an agent creates "Marketing computer", writes a file, signs in, stops it; the node restarts; another run uses it by name. Run it only from a test-owned node with its own data folder and engine (`TESTING.md`, Computers). The user's node, his computer "Reseach" and his VM are never touched. One heavy run at a time.
 - Every tool-list expectation gains `stop_computer`: `git grep -n "list_computers"`.

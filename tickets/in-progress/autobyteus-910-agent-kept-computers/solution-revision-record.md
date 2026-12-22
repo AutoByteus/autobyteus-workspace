@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Task autobyteus-910 and Ryan's conversation, 2026-12-22 | N/A | N/A | Approved | All | Baseline |
 | SR-002 | Design | Requirements approved | N/A | N/A | Ready | All | Design complete |
 | SR-003 | Mixed | Architecture review round 1, ARCH-REV-001 (Fail 9.6) | AR-001, AR-002, AR-003 | Needs Revision | Requirements Approved; design Ready | REQ-005, UC-008, AC-006; Texts | All three accepted and fixed |
+| SR-004 | Design | Architecture review round 2, ARCH-REV-002 (Fail 9.8) | AR-004 | Needs Revision | Ready | UC-008, UC-002, AC-006 (c) | Accepted and fixed |
 
 ## Revision Entries
 
@@ -39,3 +40,12 @@
 - DEC-003 (named computers are plain only) was told to Ryan on 2026-12-22, after SR-001 was written.
 - Size and risk: unchanged, Medium / High
 - Next action: architecture review round 2
+
+### SR-004 — A computer being deleted counts as gone
+
+- Classification: Design Impact
+- Trigger: `design-review-report.md`, ARCH-REV-002 at `8495307189`
+- AR-004: accepted. `KeptComputers.current(id)` is the one read behind the answers of a creation and of an agent's stop; a record that is `removing` is `null` there. Two tests hold Docker's `remove`.
+- Requirements: unchanged (SR-003, Approved)
+- Size and risk: unchanged, Medium / High
+- Next action: architecture review round 3

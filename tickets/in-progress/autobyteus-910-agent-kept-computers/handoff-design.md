@@ -1,9 +1,9 @@
 # Handoff: Architecture Design Complete (autobyteus-910)
 
-- Package: autobyteus-910-agent-kept-computers; Task autobyteus-910; revision SR-003
+- Package: autobyteus-910-agent-kept-computers; Task autobyteus-910; revision SR-004
 - Route: `/architecture_reviewer` (rule: architectural_risk=High). `task_size` Medium, `architectural_risk` High: the agent tool contract changes, and one agent's stop must be ordered against another agent's command.
 - Request (Ryan, 2026-12-22): agents find, start, use and stop the computers he creates; an agent can create a computer that stays. His words: `investigation-notes.md`.
-- Round: 2. SR-003 answers ARCH-REV-001 (AR-001 to AR-003, all accepted); see `solution-revision-record.md`.
+- Round: 3. SR-004 answers ARCH-REV-002 (AR-004, accepted); requirements unchanged. Before: SR-003 answered ARCH-REV-001 (AR-001 to AR-003, all accepted); see `solution-revision-record.md`.
 - Approval: requirements SR-003 approved by the Solution Designer within the direction, Ryan informed.
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-910-agent-kept-computers`, branch `codex/autobyteus-910-agent-kept-computers` (local, not pushed), base and finalization target `origin/personal` (`2adb47d78c`).
 - Solution in one line: a computer an agent creates with a name is an ordinary kept computer of the user; `stop_computer` is the kept computers' Stop with one admission rule. No stored data changes.
