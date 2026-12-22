@@ -3,7 +3,7 @@
 - Result: `Architecture Design Complete`, SR-005 (SR-004 corrected after ARCH-REV-001). Task size `Medium`, architectural risk `High` (evidence in `design-spec.md`)
 - Request: Ryan wants the MCP Gateway page to show the addresses other nodes can use, first of all his Linux node on the same network, and wants those connections over https as in Key Vault. His words are in `investigation-notes.md`
 - Approval: requirements SR-004, by Ryan. No open `Needs user` decision
-- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes`, branch `codex/autobyteus-916-gateway-for-other-nodes`; base `origin/personal` @ `08e2a74b86`; finalization target `origin/personal`. No release
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes`, branch `codex/autobyteus-916-gateway-for-other-nodes`; base `origin/personal` @ `08e2a74b86`; finalization target `origin/personal`. After the merge: a new beta release (REQ-007, Ryan, SR-006)
 - Documents, in this folder: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`; evidence in `evidence/`
 - Implementation is paused. Its commit `f83a55219e` holds web address rules made for SR-003; this design removes them
 

@@ -7,6 +7,7 @@
 | SR-003 | Requirements, Design | Ryan's answer to SR-002 | N/A | Ready for Approval | Approved; design Ready | UC-001 to 004; REQ-001 to 005; AC-001 to 004; DEC-001 to 005 | Show the addresses that already work; no switch |
 | SR-004 | Requirements, Evidence, Design | Ryan: https in this ticket | N/A | Approved | Approved; design Ready | UC-001 to 003; REQ-001, 006; AC-002, 003, 005, 006; DEC-005 to 007 | https between nodes, recognised as in Key Vault; High risk |
 | SR-005 | Design | ARCH-REV-001 | AR-001 to AR-006 | Needs Revision | Ready | UC-001 to 003; REQ-001; DEC-005 | All six corrected; Medium, High |
+| SR-006 | Requirements | Ryan: a new beta for this ticket | N/A | Approved | Approved | REQ-007, AC-007, DEC-008 | Beta release added; design unchanged |
 
 ### SR-001 — Requirements baseline
 
@@ -55,3 +56,12 @@
 - Approval impact: SR-004's approval stands
 - Remaining gaps: second-machine proof (AC-002); Docker with the Windows app untested
 - Next action: second architecture review, changed parts only
+
+### SR-006 — A new beta version
+
+- Classification: Requirement change by the user
+- Trigger: Ryan, 2026-12-22: "for this ticket, we need to release a new beta version"
+- Intended behavior changed: No product behavior. The Task's "No release" is replaced
+- Approval impact: Ryan's own words
+- Design and review: unchanged; ARCH-REV-002 stands. Implementation continues
+- Next action: delivery releases the beta after the merge
