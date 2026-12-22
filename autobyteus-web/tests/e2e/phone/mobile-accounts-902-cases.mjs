@@ -467,6 +467,7 @@ export const runAccountsCases = async (probe) => {
       await phone.toList();
       await phone.openRun(chat.runId);
       await waitFor('the limit card', async () => (await phone.cardText()).includes('usage limit reached'), 60_000);
+      await waitFor('the card names its own account', async () => (await phone.cardText()).includes('codex-own@example.test'), 60_000);
       const before = await phone.cardText();
       assert(!before.includes('codex-second') && !before.includes('codex-third') && !before.includes('Open Accounts') && !before.includes('Agents now use'), 'before the switch the card names no other account', before);
       await phone.shot('MSP-902-5-limit');
