@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | `/code_reviewer`, test-code review Pass (CRR-003) | N/A | Blocked (`Local Fix`) | `release-deployment-report.md`, `follow-ups.md` (FU-009) |
 | DR-002 | `/code_reviewer`, fix reviewed and API/E2E Pass on the merged tree (CRR-005) | Blocked (`Local Fix`) | Verified, held for merge clearance | `handoff-summary.md`, `docs-sync-report.md`, `release-deployment-report.md`, `release-notes.md`, `merge-plan.md`; ticket moved to `tickets/done/` |
+| DR-003 | `/project_task_manager`, cleared to merge | Verified, held | Merged | `release-deployment-report.md`, `handoff-summary.md`, `follow-ups.md` (FU-010) |
 
 ## Revision Entries
 
@@ -35,3 +36,14 @@
 - Terminal return to the Solution Designer: `Not yet eligible`.
 - Next recipient/action: `/project_task_manager` for merge clearance (`merge-plan.md`).
 - Remaining blockers and untested scope: the merge hold. Untested: a real phone, packaged macOS and Windows, a physical microphone.
+
+### DR-003 — Cleared and merged
+
+- Delivery round and trigger: 3; `/project_task_manager`: cleared to merge (Mac GO for `33266190b5`).
+- Prior authoritative result: DR-002, verified and held.
+- Current authoritative result: merged into `origin/personal` as `8f2cc256e2`; no release.
+- Docs sync report: unchanged. Handoff summary and delivery report: updated.
+- Integration and verification: base unchanged, so no rerun; merged tree equals the verified tip's tree.
+- Terminal return to the Solution Designer: after cleanup.
+- Next recipient/action: merge commit, cleanup and follow-ups to `/project_task_manager`; terminal package to `/solution_designer`.
+- Remaining untested scope: the packaged app and a real phone with a real microphone (FU-010, before a release); packaged Windows.

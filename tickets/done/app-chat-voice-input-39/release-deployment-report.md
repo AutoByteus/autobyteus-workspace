@@ -2,10 +2,10 @@
 
 ## Release / Publication / Deployment Scope
 
-Current delivery round 2 (DR-002). Result: **verified, held before the merge** for `/project_task_manager`'s clearance.
-No release, SDK publication or app rollout is authorized. Round 1 (DR-001) was blocked by `MSP-39-1`, fixed at `ff7a9bb2e5`.
+Current delivery round 3 (DR-003). Result: **merged into `origin/personal`**. Clearance: `/project_task_manager`, 2026-12-22, "cleared to merge", after the Mac Project Task Manager's GO for `33266190b5`.
+No release, SDK publication or app rollout was authorized or done. Round 1 (DR-001) was blocked by `MSP-39-1`, fixed at `ff7a9bb2e5`; round 2 (DR-002) verified and held.
 
-**Task constraints, word for word** ("I"/"me" is `/project_task_manager`; no clearance has been given):
+**Task constraints, word for word** ("I"/"me" is `/project_task_manager`; it cleared the merge, the rest still applies):
 
 > Respect existing microphone permission, voice settings and application isolation. Follow repo and package AGENTS.md, DESIGN.md, TESTING.md (test vault and live gates only for real providers, never read keys from .env or environment) and RELEASE.md as applicable. Coordinator and Delivery: HOLD any workspace merge to origin/personal until I give explicit clearance after Mac coordination. Ask me before merging. No release, SDK publication or app rollout authorized.
 
@@ -20,7 +20,7 @@ No release, SDK publication or app rollout is authorized. Round 1 (DR-001) was b
 ## Handoff Summary
 
 - Handoff summary: `handoff-summary.md`, `Updated`.
-- Delivery revision record: `delivery-revision-record.md`, current `DR-002`.
+- Delivery revision record: `delivery-revision-record.md`, current `DR-003`.
 
 ## Initial Delivery Integration Refresh
 
@@ -94,10 +94,12 @@ What stands: the browser probe `VI-01` to `VI-15`, the packaged desktop journeys
 ## Repository Finalization
 
 - Bootstrap context: `investigation-notes.md` and `handoff.md`; target `origin/personal`.
-- Ticket branch commit: `Completed` (local). Ticket branch push: not done (hold).
-- Merge into target and push: `Blocked` by the merge hold. Plan sent for clearance: `merge-plan.md`.
-- User's checkout: untouched; updated after the push.
-- Repository finalization status: `Blocked` (waiting for clearance).
+- Ticket branch: `feat/autobyteus-39-app-chat-voice-input` at `33266190b5` (the cleared commit), committed and pushed.
+- Target advanced after verification: `No` (`6303ae9239` at clearance and again before the push). Re-integration: `Not needed`.
+- Merge: `finalize/app-chat-voice-input-39` from `origin/personal`, `--no-ff`, merge commit `8f2cc256e2` (parents `6303ae9239`, `33266190b5`); its tree equals the ticket tip's tree. Secret Gate passed before the first push and on the merged state.
+- Push: `Completed`, `6303ae9239..8f2cc256e2` on `personal`. A later commit carries only these records.
+- User's checkout (`/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`): `Updated to 8f2cc256e2` by fast-forward; its untracked files were left as they were. It is fast-forwarded again after the record commit; the final commit is in the terminal message.
+- Repository finalization status: `Completed`.
 
 ## Release / Publication / Deployment
 
@@ -105,7 +107,9 @@ What stands: the browser probe `VI-01` to `VI-15`, the packaged desktop journeys
 
 ## Post-Finalization Cleanup
 
-- Not started (after the merge). This ticket's worktree and branch, and its temporary folders `/home/ryan-ai/hdd_drive/t39/` and `/home/ryan-ai/hdd_drive/ab39-e2e/`.
+- Temporary folders removed: `/home/ryan-ai/hdd_drive/t39/`, `/home/ryan-ai/hdd_drive/ab39-e2e/`, `/tmp/ab39-bin`, `/tmp/ab39t`, delivery's own `/tmp` files. No process of this ticket was running.
+- Ticket worktree and the local `feat/` and `finalize/` branches: removed after this record is pushed; the result is in the terminal message.
+- Remote ticket branch: kept (`RELEASE.md` asks for no removal).
 
 ## Release Notes Summary
 
@@ -121,6 +125,6 @@ What stands: the browser probe `VI-01` to `VI-15`, the packaged desktop journeys
 
 ## Final Status
 
-- Verification complete: `Yes`. Repository finalization: `No` (held). Release: not required. Cleanup: `No` (after finalization).
-- Unresolved blocker: merge clearance from `/project_task_manager`.
-- Successful terminal package eligible: `No`.
+- Verification complete: `Yes`. Repository finalization: `Yes`. Release: not required. Cleanup: temporary folders done; worktree and local branches as above.
+- Unresolved blocker: `None`.
+- Before a release ships this: FU-010.

@@ -1,6 +1,8 @@
 # Handoff Summary: autobyteus-39 (app chat voice)
 
-**State: verified and ready to merge. Held: waiting for `/project_task_manager`'s merge clearance.** Nothing is pushed.
+**State: merged into `origin/personal` as `8f2cc256e2`. Nothing released.**
+
+**Before this ships in a release: try the microphone in the packaged app and on a real phone with a real microphone (FU-010).**
 
 ## What Changes For The User
 
@@ -26,10 +28,10 @@ Nothing is released. A user gets the microphone only with all of: an SDK release
 
 ## Follow-ups
 
-`follow-ups.md`, FU-001 to FU-009; FU-004 and FU-006 were already sent.
+`follow-ups.md`, FU-001 to FU-010; FU-004 and FU-006 were already sent.
 
 ## Task Constraints, Word For Word
 
-"I" and "me" are `/project_task_manager`. No clearance has been given.
+"I" and "me" are `/project_task_manager`. It cleared the merge on 2026-12-22, after the Mac Project Task Manager's GO for `33266190b5`; the rest still applies.
 
 > Respect existing microphone permission, voice settings and application isolation. Follow repo and package AGENTS.md, DESIGN.md, TESTING.md (test vault and live gates only for real providers, never read keys from .env or environment) and RELEASE.md as applicable. Coordinator and Delivery: HOLD any workspace merge to origin/personal until I give explicit clearance after Mac coordination. Ask me before merging. No release, SDK publication or app rollout authorized.
