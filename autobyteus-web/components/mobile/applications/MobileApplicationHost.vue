@@ -3,7 +3,8 @@
     <!-- autobyteus-781 (UC-002, UIS-003): an application open on the phone, mounted once for the paired session and only
          hidden while another screen shows, so its one kept page stays as it was left (DS-008). The 48 px bar
          ("← Applications", ⋮ with Configure and Reload page while the page is there), the "Can't reach" banner, then the
-         application's page or, while it is not there, its state. -->
+         application's page or, while it is not there, its state. While the page dictates, the bar also holds the
+         microphone notice (autobyteus-39 app chat voice), and "Applications" is read but not drawn, to make room. -->
     <header class="flex h-12 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1" data-testid="mobile-application-bar">
       <button
         type="button"
@@ -12,9 +13,10 @@
         @click="navigation.back()"
       >
         <Icon icon="heroicons:arrow-left-20-solid" class="h-6 w-6 flex-shrink-0" aria-hidden="true" />
-        <span class="truncate text-base font-medium text-slate-700">Applications</span>
+        <span :class="microphoneNoticeShown ? 'sr-only' : 'truncate text-base font-medium text-slate-700'">Applications</span>
       </button>
       <h1 class="sr-only" data-testid="mobile-application-title">{{ appName }}</h1>
+      <ApplicationMicrophoneNotice :application-name="appName" placement="bar" @shown-change="microphoneNoticeShown = $event" />
       <div v-if="stateId === 'open'" class="relative ml-auto flex-shrink-0">
         <button
           ref="menuButton"
@@ -88,6 +90,7 @@
 import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type { ApplicationSurfaceLaunchState } from '~/components/applications/ApplicationSurface.vue';
+import ApplicationMicrophoneNotice from '~/components/applications/ApplicationMicrophoneNotice.vue';
 import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue';
 import MobileApplicationConfigure from '~/components/mobile/applications/MobileApplicationConfigure.vue';
 import MobileApplicationLinkConfirm from '~/components/mobile/applications/MobileApplicationLinkConfirm.vue';
@@ -134,6 +137,7 @@ watch(currentId, () => { surfaceState.value = null; });
 
 // DS-006: the link opener's "shown and running" and "nothing open" rules see the phone's screen.
 const menuOpen = ref(false);
+const microphoneNoticeShown = ref(false);
 watch([shown, currentId], ([isShown, id]) => {
   host.setShownApplication(isShown ? id : null);
   if (!isShown) menuOpen.value = false;

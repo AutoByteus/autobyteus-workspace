@@ -28,6 +28,17 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
     return state === 'RUNNING' || state === 'STOPPING'
   }
   const runningIds = computed(() => Object.keys(applications.value).filter(isRunning))
+  /**
+   * Shown and running: the app this window shows, with a ready page, running on the node and not being stopped. Only
+   * such an app may open outside links or dictate.
+   */
+  const isShownAndRunning = (applicationId: string): boolean => {
+    const host = useApplicationHostStore()
+    return host.shownApplicationId === applicationId
+      && host.launches[applicationId]?.status === 'ready'
+      && stateOf(applicationId) === 'RUNNING'
+      && !(host.stopPending && host.stopRequestApplicationId === applicationId)
+  }
   const workingCountOf = (applicationId: string): number => applications.value[applicationId]?.workingAgentCount ?? 0
   /**
    * Changes whenever the app's state, working count or Agent activity revision does (a deleted run, autobyteus-80): an
@@ -63,6 +74,7 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
     nodeRestarts,
     stateOf,
     isRunning,
+    isShownAndRunning,
     runningIds,
     workingCountOf,
     revisionOf,

@@ -40,6 +40,7 @@ import { createMobileTestRouter } from '~/composables/mobile/__tests__/mobileTes
 import { useApplicationHostStore } from '~/stores/applicationHostStore';
 import { useApplicationLinksStore } from '~/stores/applicationLinksStore';
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore';
+import { useVoiceInputStore } from '~/stores/voiceInputStore';
 
 /** The page as the surface reports it; the stub emits it as `ApplicationSurface` does (at once and on every change). */
 const surface = ref<ApplicationSurfaceLaunchState>({ state: 'waiting_for_ready', reason: null });
@@ -249,5 +250,30 @@ describe('MobileApplicationHost', () => {
     await router.push({ path: '/mobile', query: { screen: 'applications' } });
     await flushPromises();
     expect(host.shownApplicationId).toBeNull();
+  });
+
+  it('autobyteus-39 (app chat voice): holds the microphone notice in its own bar, and draws "Applications" again when it goes', async () => {
+    enterWithoutNode();
+    const { router, wrapper } = await mountHost();
+    feed(['app-1']);
+    await router.push({ path: '/mobile', query: { screen: 'app', app: 'app-1' } });
+    await flushPromises();
+    const bar = wrapper.get('[data-testid="mobile-application-bar"]');
+    const back = () => wrapper.get('[data-testid="mobile-application-back"] span');
+    expect(back().classes()).not.toContain('sr-only');
+
+    const voice = useVoiceInputStore();
+    voice.recordingSource = 'application-chat';
+    voice.isRecording = true;
+    await flushPromises();
+    expect(bar.get('[data-testid="application-microphone-notice"]').text()).toContain('Signal Desk');
+    expect(bar.find('[data-testid="application-microphone-notice-cancel"]').exists()).toBe(true);
+    expect(back().classes()).toContain('sr-only');
+    expect(back().text()).toBe('Applications');
+
+    voice.isRecording = false;
+    await flushPromises();
+    expect(wrapper.find('[data-testid="application-microphone-notice"]').exists()).toBe(false);
+    expect(back().classes()).not.toContain('sr-only');
   });
 });

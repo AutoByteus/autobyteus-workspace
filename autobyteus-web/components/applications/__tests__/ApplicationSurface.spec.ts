@@ -17,6 +17,19 @@ const hostHarness = vi.hoisted(() => ({
   bindingRevision: 0,
   fetchPage: vi.fn(),
   requestLink: vi.fn(),
+  handleVoice: vi.fn(),
+  postVoice: vi.fn(),
+  dictation: null as null | {
+    page: { readonly value: { applicationId: string; iframeLaunchId: string } | null }
+    post: (update: unknown) => void
+  },
+}))
+
+vi.mock('~/composables/applications/useApplicationDictation', () => ({
+  useApplicationDictation: (options: NonNullable<(typeof hostHarness)['dictation']>) => {
+    hostHarness.dictation = options
+    return { handle: hostHarness.handleVoice }
+  },
 }))
 
 vi.mock('~/stores/applicationLinksStore', () => ({
@@ -76,8 +89,9 @@ const ApplicationIframeHostStub = defineComponent({
       default: null,
     },
   },
-  emits: ['ready', 'bootstrap-delivered', 'bridge-error', 'open-link'],
-  setup(props) {
+  emits: ['ready', 'bootstrap-delivered', 'bridge-error', 'open-link', 'voice-input'],
+  setup(props, { expose }) {
+    expose({ postVoiceInput: hostHarness.postVoice })
     return () => {
       hostHarness.props.descriptor = props.descriptor as ApplicationIframeLaunchDescriptor
       hostHarness.props.bootstrapEnvelope = props.bootstrapEnvelope as ApplicationHostBootstrapEnvelope | null
@@ -224,6 +238,28 @@ describe('ApplicationSurface', () => {
     expect(hostHarness.requestLink).toHaveBeenCalledTimes(1)
     expect(hostHarness.requestLink).toHaveBeenCalledWith({ applicationId: APPLICATION_ID, url: 'https://example.com/post' })
     wrapper.unmount()
+  })
+
+  it('autobyteus-39 (app chat voice): passes the page\'s voice requests to its dictation and posts the updates to its frame; the page counts only while bootstrapped and still the wanted launch', async () => {
+    const wrapper = await mountSurface()
+    const host = wrapper.getComponent(ApplicationIframeHostStub)
+    const { applicationId, iframeLaunchId } = hostHarness.props.descriptor!
+    expect(hostHarness.dictation!.page.value).toBeNull()
+
+    await host.vm.$emit('ready', { applicationId, iframeLaunchId, iframeOrigin: 'null' })
+    await host.vm.$emit('bootstrap-delivered', { applicationId, iframeLaunchId })
+    expect(hostHarness.dictation!.page.value).toEqual({ applicationId, iframeLaunchId })
+
+    await host.vm.$emit('voice-input', { kind: 'watch' })
+    expect(hostHarness.handleVoice).toHaveBeenCalledWith({ kind: 'watch' })
+    hostHarness.dictation!.post({ kind: 'status', available: true, busy: false })
+    expect(hostHarness.postVoice).toHaveBeenCalledWith({ kind: 'status', available: true, busy: false })
+
+    // Reload page while the node does not answer: the new launch ID is here, the old frame still shows its page.
+    hostHarness.fetchPage.mockReturnValue(new Promise(() => undefined))
+    await wrapper.setProps({ iframeLaunchId: 'bundle-app__pkg__sample-app::iframe-launch-2' })
+    expect(hostHarness.props.descriptor!.iframeLaunchId).toBe(iframeLaunchId)
+    expect(hostHarness.dictation!.page.value).toBeNull()
   })
 
   it('autobyteus-781 in the phone presentation mounts the page, draws no overlays, reports each launch state and retries on request', async () => {

@@ -17,11 +17,16 @@ import {
   APPLICATION_IFRAME_CONTRACT_VERSION,
   APPLICATION_IFRAME_OPEN_LINK_EVENT,
   APPLICATION_IFRAME_READY_EVENT,
+  APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
+  createApplicationVoiceInputUpdateEnvelope,
   isApplicationIframeEnvelope,
   isApplicationOpenLinkEnvelope,
   isApplicationUiReadyEnvelope,
+  isApplicationVoiceInputRequestEnvelope,
   type ApplicationHostBootstrapEnvelope,
   type ApplicationIframeReadySignal,
+  type ApplicationVoiceInputRequest,
+  type ApplicationVoiceInputUpdate,
 } from '@autobyteus/application-sdk-contracts'
 import { useLocalization } from '~/composables/useLocalization'
 import {
@@ -40,6 +45,8 @@ const emit = defineEmits<{
   bridgeError: [message: string]
   /** autobyteus-749 (event L): this page asks to open an outside link; the opener decides. */
   openLink: [url: string]
+  /** autobyteus-39 (app chat voice): this page asks to dictate; `useApplicationDictation` decides. */
+  voiceInput: [request: ApplicationVoiceInputRequest]
 }>()
 
 /** A sandboxed page has an opaque origin: its messages come from `"null"`, and the host posts to it with `"*"`. */
@@ -112,6 +119,10 @@ const handleIframeMessage = (event: MessageEvent): void => {
     handleOpenLink(payload)
     return
   }
+  if (payload.eventName === APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT) {
+    handleVoiceInput(payload)
+    return
+  }
   if (payload.eventName !== APPLICATION_IFRAME_READY_EVENT) {
     return
   }
@@ -153,6 +164,26 @@ const handleOpenLink = (payload: unknown): void => {
   logIframeHost(`received open-link event applicationId=${payload.payload.applicationId} iframeLaunchId=${payload.payload.iframeLaunchId}`)
   emit('openLink', payload.payload.url)
 }
+
+/** A voice-input request, with the same checks as the open-link event. */
+const handleVoiceInput = (payload: unknown): void => {
+  if (!isApplicationVoiceInputRequestEnvelope(payload)) return
+  if (payload.payload.applicationId !== props.descriptor.applicationId) return
+  if (payload.payload.iframeLaunchId !== props.descriptor.iframeLaunchId) return
+  logIframeHost(`received voice-input request kind=${payload.payload.request.kind} applicationId=${payload.payload.applicationId} iframeLaunchId=${payload.payload.iframeLaunchId}`)
+  emit('voiceInput', payload.payload.request)
+}
+
+/** Tells this frame's page about dictation. The words go to this window only and are never logged. */
+const postVoiceInput = (update: ApplicationVoiceInputUpdate): void => {
+  iframeRef.value?.contentWindow?.postMessage(createApplicationVoiceInputUpdateEnvelope({
+    applicationId: props.descriptor.applicationId,
+    iframeLaunchId: props.descriptor.iframeLaunchId,
+    update,
+  }), '*')
+}
+
+defineExpose({ postVoiceInput })
 
 // The src holds the page token: log the application and the launch only (the desktop keeps console lines in its log).
 const handleIframeLoad = (): void => {

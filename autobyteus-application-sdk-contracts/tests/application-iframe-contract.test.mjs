@@ -5,15 +5,21 @@ import {
   APPLICATION_IFRAME_CONTRACT_VERSION,
   APPLICATION_IFRAME_OPEN_LINK_EVENT,
   APPLICATION_IFRAME_READY_EVENT,
+  APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
+  APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT,
   createApplicationHostBootstrapEnvelope,
   createApplicationOpenLinkEnvelope,
   createApplicationUiReadyEnvelope,
+  createApplicationVoiceInputRequestEnvelope,
+  createApplicationVoiceInputUpdateEnvelope,
   decodeApplicationAgentTargetUrl,
   doesApplicationHostOriginMatch,
   encodeApplicationAgentTargetUrl,
   isApplicationHostBootstrapEnvelope,
   isApplicationOpenLinkEnvelope,
   isApplicationUiReadyEnvelope,
+  isApplicationVoiceInputRequestEnvelope,
+  isApplicationVoiceInputUpdateEnvelope,
   normalizeApplicationHostOrigin,
   readApplicationIframeLaunchHints,
 } from '../dist/index.js';
@@ -201,4 +207,97 @@ test('the open-link event (autobyteus-749, L) is additive within contract "4" an
     assert.equal(isApplicationOpenLinkEnvelope({ ...envelope, payload }), false);
   }
   assert.equal(isApplicationOpenLinkEnvelope({ ...envelope, contractVersion: '5' }), false);
+});
+
+const VOICE_PAGE = { applicationId: 'bundle-app__pkg__sample-app', iframeLaunchId: IFRAME_LAUNCH_ID };
+
+test('the voice-input request (autobyteus-39 app chat voice) is additive within contract "4" and takes exactly the four requests', () => {
+  assert.equal(APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT, 'autobyteus.application.ui.voice-input');
+  assert.equal(APPLICATION_IFRAME_CONTRACT_VERSION, '4');
+
+  for (const request of [
+    { kind: 'watch' },
+    { kind: 'start', dictationId: 'd1' },
+    { kind: 'stop', dictationId: 'd1' },
+    { kind: 'cancel', dictationId: 'd1' },
+  ]) {
+    const envelope = createApplicationVoiceInputRequestEnvelope({ ...VOICE_PAGE, request });
+    assert.deepEqual(envelope, {
+      channel: 'autobyteus.application.host',
+      contractVersion: '4',
+      eventName: 'autobyteus.application.ui.voice-input',
+      payload: { ...VOICE_PAGE, request },
+    });
+    assert.equal(isApplicationVoiceInputRequestEnvelope(envelope), true);
+    // Not an event an older host handles (ready, open-link), so it ignores it.
+    assert.equal(isApplicationUiReadyEnvelope(envelope), false);
+    assert.equal(isApplicationOpenLinkEnvelope(envelope), false);
+    assert.equal(isApplicationVoiceInputUpdateEnvelope(envelope), false);
+    assert.equal(isApplicationVoiceInputRequestEnvelope({ ...envelope, contractVersion: '5' }), false);
+  }
+
+  const envelope = createApplicationVoiceInputRequestEnvelope({ ...VOICE_PAGE, request: { kind: 'watch' } });
+  for (const request of [
+    undefined,
+    null,
+    'watch',
+    {},
+    { kind: 'record' },
+    { kind: 'watch', dictationId: 'd1' },
+    { kind: 'start' },
+    { kind: 'start', dictationId: '' },
+    { kind: 'start', dictationId: 7 },
+    { kind: 'start', dictationId: 'd1', deviceId: 'mic' },
+    { kind: 'stop' },
+    { kind: 'cancel', dictationId: ' ' },
+  ]) {
+    assert.equal(isApplicationVoiceInputRequestEnvelope({ ...envelope, payload: { ...VOICE_PAGE, request } }), false, JSON.stringify(request));
+  }
+  for (const payload of [
+    { ...VOICE_PAGE },
+    { applicationId: 'a', request: { kind: 'watch' } },
+    { iframeLaunchId: 'l', request: { kind: 'watch' } },
+    { applicationId: '', iframeLaunchId: 'l', request: { kind: 'watch' } },
+    { ...VOICE_PAGE, request: { kind: 'watch' }, at: 1 },
+  ]) {
+    assert.equal(isApplicationVoiceInputRequestEnvelope({ ...envelope, payload }), false, JSON.stringify(payload));
+  }
+});
+
+test('the voice-input update carries only availability, the state of one dictation and its words', () => {
+  assert.equal(APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT, 'autobyteus.application.host.voice-input');
+
+  for (const update of [
+    { kind: 'status', available: true, busy: false },
+    { kind: 'status', available: false, busy: true },
+    { kind: 'phase', dictationId: 'd1', phase: 'starting' },
+    { kind: 'phase', dictationId: 'd1', phase: 'recording' },
+    { kind: 'phase', dictationId: 'd1', phase: 'transcribing' },
+    { kind: 'ended', dictationId: 'd1', text: 'Find five more in Berlin' },
+    { kind: 'ended', dictationId: 'd1', text: null },
+  ]) {
+    const envelope = createApplicationVoiceInputUpdateEnvelope({ ...VOICE_PAGE, update });
+    assert.equal(envelope.eventName, 'autobyteus.application.host.voice-input');
+    assert.equal(isApplicationVoiceInputUpdateEnvelope(envelope), true);
+    assert.equal(isApplicationVoiceInputRequestEnvelope(envelope), false);
+    assert.equal(isApplicationHostBootstrapEnvelope(envelope), false);
+  }
+
+  const envelope = createApplicationVoiceInputUpdateEnvelope({ ...VOICE_PAGE, update: { kind: 'ended', dictationId: 'd1', text: null } });
+  for (const update of [
+    {},
+    { kind: 'level', value: 3 },
+    { kind: 'status', available: true },
+    { kind: 'status', available: 'yes', busy: false },
+    { kind: 'status', available: true, busy: false, device: 'mic' },
+    { kind: 'phase', dictationId: 'd1', phase: 'idle' },
+    { kind: 'phase', phase: 'recording' },
+    { kind: 'phase', dictationId: 'd1', phase: 'recording', ms: 1 },
+    { kind: 'ended', dictationId: 'd1' },
+    { kind: 'ended', dictationId: '', text: null },
+    { kind: 'ended', dictationId: 'd1', text: 5 },
+    { kind: 'ended', dictationId: 'd1', text: null, error: 'denied' },
+  ]) {
+    assert.equal(isApplicationVoiceInputUpdateEnvelope({ ...envelope, payload: { ...VOICE_PAGE, update } }), false, JSON.stringify(update));
+  }
 });

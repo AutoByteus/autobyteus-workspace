@@ -7,6 +7,12 @@ export const APPLICATION_IFRAME_BOOTSTRAP_EVENT = "autobyteus.application.host.b
  * without it ignores the event. The host never answers it.
  */
 export const APPLICATION_IFRAME_OPEN_LINK_EVENT = "autobyteus.application.ui.open-link" as const;
+/**
+ * The page asks AutoByteus to dictate (autobyteus-39, app chat voice), and AutoByteus answers with the state and the
+ * words: the page never gets the microphone or the audio. Additive within contract "4": a side without them ignores them.
+ */
+export const APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT = "autobyteus.application.ui.voice-input" as const;
+export const APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT = "autobyteus.application.host.voice-input" as const;
 export const APPLICATION_IFRAME_QUERY_CONTRACT_VERSION = "autobyteusContractVersion" as const;
 export const APPLICATION_IFRAME_QUERY_APPLICATION_ID = "autobyteusApplicationId" as const;
 export const APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID = "autobyteusIframeLaunchId" as const;
@@ -63,6 +69,51 @@ export type ApplicationOpenLinkPayload = {
 export type ApplicationOpenLinkEnvelope =
   ApplicationIframeEnvelope<ApplicationOpenLinkPayload> & {
     eventName: typeof APPLICATION_IFRAME_OPEN_LINK_EVENT;
+  };
+
+/**
+ * What a page asks. `watch`: tell me whether dictation is available, now and on changes. A dictation is named by the
+ * page's `dictationId` from `start` to its end.
+ */
+export type ApplicationVoiceInputRequest =
+  | { kind: "watch" }
+  | { kind: "start"; dictationId: string }
+  | { kind: "stop"; dictationId: string }
+  | { kind: "cancel"; dictationId: string };
+
+export type ApplicationVoiceInputPhase = "starting" | "recording" | "transcribing";
+
+/**
+ * What AutoByteus tells a page. `status`: whether this window can dictate now, and whether any dictation in it runs or is
+ * finishing. A `start` is followed by any number of `phase` updates and exactly one `ended`, unless the page cancels and
+ * forgets the ID. `ended.text` is the words, or `null` (refused, cancelled, failed or no speech): AutoByteus has already
+ * shown the user why, and the page does not learn it.
+ */
+export type ApplicationVoiceInputUpdate =
+  | { kind: "status"; available: boolean; busy: boolean }
+  | { kind: "phase"; dictationId: string; phase: ApplicationVoiceInputPhase }
+  | { kind: "ended"; dictationId: string; text: string | null };
+
+export type ApplicationVoiceInputRequestPayload = {
+  applicationId: string;
+  iframeLaunchId: string;
+  request: ApplicationVoiceInputRequest;
+};
+
+export type ApplicationVoiceInputRequestEnvelope =
+  ApplicationIframeEnvelope<ApplicationVoiceInputRequestPayload> & {
+    eventName: typeof APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT;
+  };
+
+export type ApplicationVoiceInputUpdatePayload = {
+  applicationId: string;
+  iframeLaunchId: string;
+  update: ApplicationVoiceInputUpdate;
+};
+
+export type ApplicationVoiceInputUpdateEnvelope =
+  ApplicationIframeEnvelope<ApplicationVoiceInputUpdatePayload> & {
+    eventName: typeof APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT;
   };
 
 export type ApplicationBootstrapPayload = {
@@ -198,6 +249,70 @@ export const isApplicationOpenLinkEnvelope = (
   && isApplicationOpenLinkPayload(value.payload)
 );
 
+const isApplicationVoiceInputRequest = (value: unknown): value is ApplicationVoiceInputRequest => {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  switch (value.kind) {
+    case "watch":
+      return hasOnlyKeys(value, ["kind"]);
+    case "start":
+    case "stop":
+    case "cancel":
+      return hasOnlyKeys(value, ["kind", "dictationId"]) && isNonEmptyString(value.dictationId);
+    default:
+      return false;
+  }
+};
+
+const isApplicationVoiceInputUpdate = (value: unknown): value is ApplicationVoiceInputUpdate => {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  switch (value.kind) {
+    case "status":
+      return hasOnlyKeys(value, ["kind", "available", "busy"])
+        && typeof value.available === "boolean"
+        && typeof value.busy === "boolean";
+    case "phase":
+      return hasOnlyKeys(value, ["kind", "dictationId", "phase"])
+        && isNonEmptyString(value.dictationId)
+        && (value.phase === "starting" || value.phase === "recording" || value.phase === "transcribing");
+    case "ended":
+      return hasOnlyKeys(value, ["kind", "dictationId", "text"])
+        && isNonEmptyString(value.dictationId)
+        && isNullableString(value.text);
+    default:
+      return false;
+  }
+};
+
+export const isApplicationVoiceInputRequestEnvelope = (
+  value: unknown,
+): value is ApplicationVoiceInputRequestEnvelope => (
+  isApplicationIframeEnvelope(value)
+  && value.contractVersion === APPLICATION_IFRAME_CONTRACT_VERSION
+  && value.eventName === APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT
+  && hasOnlyKeys(value.payload, ["applicationId", "iframeLaunchId", "request"])
+  && isNonEmptyString(value.payload.applicationId)
+  && isNonEmptyString(value.payload.iframeLaunchId)
+  && isApplicationVoiceInputRequest(value.payload.request)
+);
+
+export const isApplicationVoiceInputUpdateEnvelope = (
+  value: unknown,
+): value is ApplicationVoiceInputUpdateEnvelope => (
+  isApplicationIframeEnvelope(value)
+  && value.contractVersion === APPLICATION_IFRAME_CONTRACT_VERSION
+  && value.eventName === APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT
+  && hasOnlyKeys(value.payload, ["applicationId", "iframeLaunchId", "update"])
+  && isNonEmptyString(value.payload.applicationId)
+  && isNonEmptyString(value.payload.iframeLaunchId)
+  && isApplicationVoiceInputUpdate(value.payload.update)
+);
+
 const isApplicationHostTransport = (
   value: unknown,
 ): value is ApplicationHostTransport => {
@@ -269,6 +384,24 @@ export const createApplicationOpenLinkEnvelope = (
   channel: APPLICATION_IFRAME_CHANNEL,
   contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
   eventName: APPLICATION_IFRAME_OPEN_LINK_EVENT,
+  payload,
+});
+
+export const createApplicationVoiceInputRequestEnvelope = (
+  payload: ApplicationVoiceInputRequestPayload,
+): ApplicationVoiceInputRequestEnvelope => ({
+  channel: APPLICATION_IFRAME_CHANNEL,
+  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
+  eventName: APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
+  payload,
+});
+
+export const createApplicationVoiceInputUpdateEnvelope = (
+  payload: ApplicationVoiceInputUpdatePayload,
+): ApplicationVoiceInputUpdateEnvelope => ({
+  channel: APPLICATION_IFRAME_CHANNEL,
+  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
+  eventName: APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT,
   payload,
 });
 

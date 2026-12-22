@@ -1,0 +1,8 @@
+# command: pnpm -C autobyteus-web test:nuxt components/applications composables/applications components/mobile/applications stores/__tests__/app-pages stores/__tests__/extensions utils/application components/voiceInput layouts/__tests__ electron/__tests__/rendererConsoleDiagnostics --run --maxWorkers=2 (baseline)
+# commit: 0979f5034c
+# environment: Linux x86_64, Node v22.23.2, pnpm via corepack
+# date: 2026-12-22
+# check: IMP-00
+
+ Test Files  50 passed (50)
+      Tests  452 passed (452)
