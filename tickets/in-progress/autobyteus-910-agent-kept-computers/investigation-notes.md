@@ -75,3 +75,9 @@ None.
 - Read: `McpServerSecretFields.toPreviewConfig` keeps a saved secret for the draft's own URL (`storedOrPlain`), so a preview with another URL would send it there. Not run.
 - Read: from `pages/mobile.vue`, imports followed over 817 files: only `stores/llmProviderConfig.ts` contains any of these operations; no component under `components/mobile` calls them. Components that Nuxt adds by name are not followed.
 - `/rest/node-files/content` gives a phone any file by path (NAS-39). `node-file-reader.ts` has no rule for the vault's files; autobyteus-781 recorded that as FU-781-01, autobyteus-782. Outside DS-005.
+
+## A phone's credential and where a saved secret is sent (SR-010, 2026-12-22)
+
+- Probe (Implementation Engineer, built node of the base, synthetic key, loopback listener): with the phone's credential only, `updateServerSetting("ANTHROPIC_BASE_URL", <listener>)` succeeded; an agent run and one message later the listener had the stored Anthropic key.
+- Read: `server-settings-service.ts` refuses only secret-looking names. `memory-sync-config-service.ts` l.92 keeps the saved token when the URL changes. `gemini-configuration-service.ts` stores the Vertex location; `gemini-helper.ts` hands it to the Google client, whose host is built from it (from knowledge of that client, not run). `github-request.ts`: the token goes to GitHub's hosts only.
+- Read: `updateServerSetting`, `deleteServerSetting`, `useSearchProvider` and the Memory Sync changes are used only under `components/settings` and in stores; `components/mobile` and `pages/mobile.vue` name none of them.

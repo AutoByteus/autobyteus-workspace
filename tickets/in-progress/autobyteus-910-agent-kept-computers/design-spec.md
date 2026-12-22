@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-009
+- Current solution revision ID: SR-010
 - Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
@@ -37,7 +37,7 @@ A computer that an agent creates with a name is a kept computer: the same record
 - Also in scope (DEC-011, AC-010): `autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts`, the test only; `application-orchestration` and `agent-execution` sources stay as they are.
 - Also in scope (DEC-012, AC-011, AC-012): `tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts`, and the tests that prove NAS-83 to NAS-89; no source and no row of `node_access_model.md` changes.
 - Also in scope (DEC-013, AC-013): four text-size classes in `autobyteus-web/pages/settings.vue`, and the tests `app-font-size-fixed-px-audit.integration.test.ts` and `codex-turn-lifecycle-native-to-live-projection.integration.test.ts` of `autobyteus-web`.
-- Also in scope (DEC-014, UC-012): `src/api/graphql/types/{llm-provider,integrations,mcp-server,skills}.ts`, `docs/design/node_access_model.md` (NA-7's sentence and row NAS-86 name these operations), their tests. Left alone: every other GraphQL operation a phone reaches (server settings, runtime sign-in, adding and checking sources, files): NA-7's later revision; the web app.
+- Also in scope (DEC-014, UC-012): `src/api/graphql/types/{llm-provider,integrations,mcp-server,skills,server-settings,memory-sync}.ts`, `docs/design/node_access_model.md` (NA-7's sentence and row NAS-86 name these operations), their tests. Left alone: every other GraphQL operation a phone reaches (runtime sign-in, adding and checking sources, packages, files): NA-7's later revision; the web app.
 - Follow-ups: FU-910-01.
 
 ## Terminology
@@ -169,7 +169,11 @@ Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it en
 | `mcp-server.ts` | `configureMcpServer`, `deleteMcpServer`, `importMcpServerConfigs`, `moveMcpSecretsToVault` | Save or remove MCP secrets |
 | `mcp-server.ts` | `previewMcpServerTools` (a query) | Connects a draft with the saved server's kept secret, so a draft with another URL would send that secret there |
 
-Not in the list, because a saved secret goes only to the service it is saved for: starting an agent, the model catalogs (`ensureProviderModelCatalog`, `reloadProviderModelCatalog`), `testIntegration`, `discoverAndRegisterMcpServerTools`. Also not: `probeCustomProvider` (uses only the key it is given, stores nothing); `getSecretVaultStatus`, `mcpServers`, `mcpSecretMoveCandidates`, `githubConnection` (states and names, no value); an application's secrets (refused since autobyteus-781); runtime sign-ins (a runtime's own login, autobyteus-498).
+| `server-settings.ts` | `updateServerSetting`, `deleteServerSetting`, `useSearchProvider` | A setting such as `ANTHROPIC_BASE_URL` decides where a saved key is sent (probed). All three, one rule: NA-7 names settings as owner actions. The reads stay open |
+| `llm-provider.ts` | `saveGeminiVertexProject`, `useGeminiMode` | Settings too: the location becomes part of the host that gets the Google credential |
+| `memory-sync.ts` | `updateMemoryHubConfig`, `updateMemorySyncSourceConfig`, `createMemoryHubSourceCredential`, `regenerateMemoryHubSourceCredential`, `revokeMemoryHubSourceCredential` | Give out or change a hub credential; a new hub URL keeps the saved token, so the next sync sends it, and the memory, there |
+
+Not in the list, because a saved secret goes only to the service it is saved for: starting an agent, the model catalogs (`ensureProviderModelCatalog`, `reloadProviderModelCatalog`), `testIntegration`, `discoverAndRegisterMcpServerTools`, `startMemorySync`, `testMemoryHubConnection` (the saved address with the saved token, or a draft with the token given), and the GitHub fetches (`github-request.ts` sends the token to GitHub's hosts only). Also not: `probeCustomProvider` (uses only the key it is given, stores nothing); `getSecretVaultStatus`, `mcpServers`, `mcpSecretMoveCandidates`, `githubConnection` (states and names, no value); an application's secrets (refused since autobyteus-781); runtime sign-ins (a runtime's own login, autobyteus-498).
 
 No second check in the services: they are also used by the node itself, and the client is known only at the API. Tests that run the schema without a request need an owner identity in their context; one shared test helper gives it.
 
@@ -382,7 +386,7 @@ Dead code in the touched files: none found.
 | UC-008 | Fixed | An interrupted start must not delete what the user stopped. SR-003: the engine's stop, AutoByteus closing and folders that cannot be made have their rows (AR-001) |
 | Every refusal of UC-005 read as the agent, and as the user | Fixed | SR-003: each names a next step that works (AR-002) |
 | UC-008, UC-002 with the user's Delete | Fixed | SR-004: a record being removed counts as gone in every answer (AR-004) |
-| UC-012 | Fixed | SR-008: walked as a phone over every GraphQL change and every query that takes a draft; `previewMcpServerTools` found by it. SR-009: walked back from every place that removes a vault secret (AR-006); the Skills operations added |
+| UC-012 | Fixed | SR-008: walked as a phone over every GraphQL change and every query that takes a draft; `previewMcpServerTools` found by it. SR-009: walked back from every place that removes a vault secret (AR-006); the Skills operations added. SR-010: walked over every setting or address that decides where a saved secret goes |
 | Overlap, dependencies, inventory | Pass | - |
 
 ## Guidance For Implementation
@@ -394,3 +398,5 @@ Dead code in the touched files: none found.
 - The single-stop test (AC-010): `AgentRunService.terminateAgentRunAsOwner` now ends in `lifecycleService.terminateAsOwner`, which asks the manager's `getActiveRun` and answers `not_active`. The harness passes `{}` as `lifecycleService`. Give it the real `StandaloneAgentRunLifecycleService` with its transitions and the fake manager, as `08b4565549` did in `tests/unit/agent-execution/agent-runs/owner-and-routed-stop.test.ts`. Keep every assertion of the case.
 - The stream check (AC-012): the two account-switch suites do wait. They open streams with `node.open` of `tests/e2e/helpers/runtime-accounts-e2e-node.ts`, which awaits `waitConnected`; the check reads only the suite's own text. Teach the check that a suite using `startRuntimeAccountsNode(` waits, and assert in the same file that this helper's source still calls `waitConnected(`. No exemption: they do not send early.
 - The access scenarios (AC-011): for each row, find the existing Key Vault sharing test whose assertions prove it and put the ID in its name. Write the missing ones at the API. Never name an ID in a test that does not prove it.
+- AC-014, server settings: besides the refusal of each operation, one case repeats the probe: the phone's `updateServerSetting("ANTHROPIC_BASE_URL", <listener>)` is refused, a run then starts from the phone, and the listener gets nothing.
+- DS-005 limits what the phone's credential does directly. It does not limit an agent the phone starts, and `/rest/node-files` is autobyteus-782. Do not claim more in the docs.

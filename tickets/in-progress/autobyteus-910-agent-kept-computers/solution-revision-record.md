@@ -13,6 +13,7 @@
 | SR-007 | Mixed | Implementation Engineer's question, 2026-12-22 | N/A | Ready | Requirements Approved; design Ready | AC-013, DEC-013; Change Scope | Four web cases red on the base, one with a small app fix |
 | SR-008 | Mixed | Implementation Engineer, access fault under AC-011 (NAS-86) | N/A | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014, DEC-014; DS-005 | Owner check for the Key Vault's GraphQL operations |
 | SR-009 | Mixed | Architecture review round 4, ARCH-REV-004 (Fail 9.6) | AR-006, AR-007 | Needs Revision | Requirements Approved; design Ready | UC-012, REQ-009; DS-005 | Accepted and fixed |
+| SR-010 | Mixed | Implementation Engineer, second probe | N/A | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014; DS-005 | Server settings, Gemini setup and Memory Sync join the owner check |
 
 ## Revision Entries
 
@@ -96,5 +97,14 @@
 - AR-007: accepted. REQ-009 and UC-012 name the forbidden acts; what uses a secret only with its own service stays open to phones.
 - AR-005: the design text uses the code's name, `remaining`.
 - Approval: Solution Designer; the same rule in clearer words, no phone screen changes
+- Size and risk: unchanged, Medium / High
+- Next action: architecture review round 5, DS-005 only
+
+### SR-010 — A phone cannot redirect a saved key either
+
+- Classification: Requirement Gap closed within the approved access model (NA-7: settings are owner actions)
+- Trigger: the Implementation Engineer's probe on the base, 2026-12-22: a phone set `ANTHROPIC_BASE_URL`, and the next message sent the stored key to its listener
+- Change: ten more operations: three server settings, two Gemini setup, five Memory Sync. Twenty-seven in six resolvers.
+- Approval: Solution Designer, on NA-7; Ryan informed
 - Size and risk: unchanged, Medium / High
 - Next action: architecture review round 5, DS-005 only
