@@ -21,3 +21,4 @@
 | 2026-12-22 20:35 | API-07 | Completed | Pass | evidence/API-07-gates.log |
 | 2026-12-22 20:40 | API-08 | Not run | Not Tested | not needed, see investigation |
 | 2026-12-22 20:40 | API-09 | Completed | Pass | evidence/API-09-docs-excerpt.txt |
+| 2026-12-22 20:29 | (note) | Correction | | the times on the rows from 19:45 to the one above were estimated, not read from the clock, and some run ahead of it; the result files carry the real start and finish times |
