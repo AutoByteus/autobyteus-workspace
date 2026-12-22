@@ -1,0 +1,22 @@
+# check: IMP-05 (rerun after CRR-001)
+# command: env -i PATH=<node 22 + pnpm> HOME=<empty temp> TMPDIR=<temp> PLAYWRIGHT_CHROME_EXECUTABLE_PATH=/usr/bin/google-chrome pnpm -C autobyteus-web test:e2e:application-voice-input -- --output-dir=<new folder>
+# commit: 583e0a3717
+# environment: Linux x86_64, Node v22.23.2, Google Chrome headless (fake capture device), probe-owned built node and Nuxt dev server; contracts and frontend SDK dist rebuilt at this commit
+# date: 2026-12-22
+
+> node tests/e2e/app-pages/application-voice-input-probe.mjs -- --output-dir=/home/ryan-ai/hdd_drive/t39/r2-voice
+Pass VI-01 the microphone shows while Voice Input is on; the page cannot use it itself
+Pass VI-02 dictate after typed text: recording, transcription, words added, nothing sent until Send
+Pass VI-03 the messages the page receives carry only the contract fields
+Pass VI-04 Voice Input off hides the microphone; on shows it again
+Pass VI-05 microphone denied, no speech, failed transcription: AutoByteus says why; the text stays
+Pass VI-06 changing the conversation ends the recording; each keeps its own unsent text
+Pass VI-07 closing the chat, leaving the app and reloading it release the microphone
+Pass VI-08 the notice Cancel and every covering surface end the recording
+Pass VI-09 opening a menu while the transcription runs keeps the words
+Pass VI-10 refused: timer, hidden page, covered page, another launch, a second dictation
+Pass VI-11 full screen: the notice is there, and in the desktop window stands under the Esc note
+Pass VI-12 keyboard: the microphone and Cancel work without a pointer; names and status roles
+Pass VI-13 an application built with the released SDK: no microphone, nothing about dictation
+Pass VI-14 the spoken words are in no console line and in neither server log
+Pass: /home/ryan-ai/hdd_drive/t39/r2-voice/result.json

@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` are authoritative.
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `/architecture_reviewer`, design review passed (round 2) | N/A | Initial Baseline | SR-001, SR-002, ARCH-REV-002 | Implemented; ready for code review |
+| IR-002 | `/code_reviewer`, `code-review-report.md`, round 1 (Fail) | CR-001, CR-002, CR-003 | Local Fix | CRR-001; SR-002, ARCH-REV-002 | Fixed; back to code review |
 
 ## Revision Entries
 
@@ -29,3 +30,26 @@ The current code and `implementation-handoff.md` are authoritative.
 - Local validation and result: contracts, SDK and web specs, server architecture tests, typechecks, gates, fresh-clone builds, browser and phone probes and the Lead Radar journey pass. Recorded failures, none from product code of this change: the links probe's own assertions (FU-004), the node-access scenario-name guard (at the base too), one stale devkit test (FU-006) and one devkit key test that failed once and passed alone
 - Next recipient or routing: Code Review (Medium, architectural risk High)
 - Remaining limitations or risks: no real phone, packaged desktop or real transcription; the app's name is cut in the phone notice, as the requirement allows; follow-ups FU-001 to FU-006
+
+### IR-002 — One owner for the host window's target origin
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md`, round 1 (CRR-001, Fail)
+- Triggering finding IDs: `CR-001` (Medium), `CR-002` (Low), `CR-003` (Low)
+- Classification: `Local Fix`
+- Prior authoritative result: `Fail` (CRR-001, 9.7/10, on IR-001 at `27f807e6ea`)
+- Current authoritative result: all three fixed at `583e0a3717`; reached checks rerun
+- Related solution revision IDs: `SR-002`
+- Related architecture-review revision IDs: `ARCH-REV-002`
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: code review findings
+- Approved behavior or requirement IDs affected: none changes; UC-009 and UC-010 (the message a page sends the host) are what CR-001 protects
+- Implementation delta:
+  - CR-001: `resolveApplicationHostTargetOrigin` beside `doesApplicationHostOriginMatch` in the contracts package; `application-voice-input.ts` and `application-external-links.ts` use it, and both local constants are gone. Listed in the contracts README; two assertions in the contract test. No new import edge
+  - CR-002: `autobyteus-web/docs/applications.md` names the three rules dictation shares with outside links
+  - CR-003: the assertion that could not fail is removed from `ApplicationFullModeHost.spec.ts`
+- Changed files or areas: the seven files of commit `583e0a3717`
+- Local validation and result: see the handoff's Checks Run (rows updated for the rerun). With the rule broken on purpose, exactly the two senders' `file://` tests fail. The known failures are the same as before (FU-004's closing count; the NAS-83..89 guard, at the base too)
+- Next recipient or routing: Code Review, targeted check of the three findings
+- Remaining limitations or risks: unchanged from IR-001 (no real phone, packaged desktop or real transcription; nothing run on the merged tree); FU-007, added by code review, is not fixed here

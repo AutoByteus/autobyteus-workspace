@@ -1,0 +1,13 @@
+# check: IMP-03 (rerun after CRR-001: the whole-tree architecture rules only; the app-pages server-unit files do not reach the changed files)
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others --no-watch
+# commit: 583e0a3717
+# environment: Linux x86_64, Node v22.23.2, clean environment (env -i, temporary HOME), ticket worktree
+# date: 2026-12-22
+# note: the NAS-83..89 failure is at the base too: at e19bc82c07 only docs/design/node_access_model.md names those rows
+
+     × names every scenario of the contract's table (NAS-01…) in at least one test 818ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
+ Test Files  1 failed | 15 passed (16)
+      Tests  1 failed | 80 passed (81)
+   Duration  151.92s (transform 16.82s, setup 1.11s, import 23.74s, tests 51.97s, environment 2ms)

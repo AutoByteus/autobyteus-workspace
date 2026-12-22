@@ -1,0 +1,46 @@
+# check: IMP-01 (rerun after CRR-001; also the sample apps of IMP-13)
+# command: git clone --no-local <worktree>; pnpm install --frozen-lockfile; then the application SDK workflow's verify job in its order, and the three sample apps' tests (step lines below); npm publish --dry-run left out
+# commit: 583e0a3717
+# environment: Linux x86_64, Node v22.23.2, pnpm via corepack, clean environment (env -i, temporary HOME)
+# date: 2026-12-22
+
+## steps
+clone ok 583e0a3717
+step install exit 0 21s: pnpm install --frozen-lockfile
+step build-sdk-contracts exit 0 2s: pnpm -C autobyteus-application-sdk-contracts build
+step build-frontend-sdk exit 0 3s: pnpm -C autobyteus-application-frontend-sdk build
+step build-backend-sdk exit 0 2s: pnpm -C autobyteus-application-backend-sdk build
+step build-devkit exit 0 4s: pnpm -C autobyteus-application-devkit build
+step test-sdk-contracts exit 0 2s: pnpm -C autobyteus-application-sdk-contracts test
+step test-frontend-sdk exit 0 6s: pnpm -C autobyteus-application-frontend-sdk test
+step test-backend-sdk exit 0 6s: pnpm -C autobyteus-application-backend-sdk test
+step test-devkit exit 0 46s: pnpm -C autobyteus-application-devkit test
+step test-release-script exit 0 1s: node --test scripts/application-sdk/application-sdk-release.test.mjs
+step sdk-verify exit 0 0s: pnpm application-sdk:verify
+step sdk-verify-packed exit 0 67s: pnpm application-sdk:verify-packed --keep /tmp/ab39t/r2/tmp/tarballs
+step sample-brief-studio exit 0 1s: pnpm -C applications/brief-studio test
+step sample-computer-desk exit 0 1s: pnpm -C applications/computer-desk test
+step sample-socratic-math-teacher exit 0 3s: pnpm -C applications/socratic-math-teacher test
+
+## test totals
+contracts: tests 17 pass 17 fail 0
+frontend SDK: tests 78 pass 78 fail 0
+backend SDK (vitest): Test Files 3 passed (3), Tests 14 passed (14)
+devkit: tests 126 pass 126 fail 0
+release script: tests 13 pass 13 fail 0
+
+## verify-packed, last line
+[verify-packed] the packed packages at 0.5.0 install, create a starter, typecheck, test, pack, validate and release
+
+## sample apps (vitest)
+brief-studio: Tests 1 passed (1)
+computer-desk: Tests 3 passed (3)
+socratic-math-teacher: Tests 27 passed (27)
+
+## the two sender tests with the rule broken on purpose (ticket worktree, then restored)
+resolveApplicationHostTargetOrigin returning hostOrigin unchanged, contracts rebuilt, frontend SDK tests:
+not ok 55 - openExternalLink asks AutoByteus for web addresses only; the packaged desktop host is reached with "*"
+not ok 66 - the packaged desktop app (a file: host) is reached with "*" and believed from a "null" origin
+# tests 78
+# pass 76
+# fail 2

@@ -10,7 +10,7 @@
 - Supplemental task artifacts: `handoff.md` (Solution Designer; the Task's constraints word for word), `follow-ups.md`, `evidence/design-probe/`, `evidence/architecture-review/`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: `N/A`
+- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md`, `code-review-revision-record.md` (CRR-001, Fail: CR-001 to CR-003)
 
 All paths are in `tickets/in-progress/app-chat-voice-input-39/`. Worktree `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input`, branch `feat/autobyteus-39-app-chat-voice-input`, base `origin/personal` @ `e19bc82c07`. Nothing is pushed or merged.
 
@@ -25,15 +25,15 @@ An application's shared agent chat now has a microphone. The page asks AutoByteu
 - **Web:** `useApplicationDictation` (who may dictate, discard rules, one `ended` per dictation ID); frame and surface wiring; `ApplicationMicrophoneNotice` over the page (wide window) and in the phone's application bar; the three link rules moved to where links and dictation both read them.
 - **Docs:** contract doc, applications, electron packaging, remote access, custom application development (with what Lead Radar and other apps need), SDK README, glossary.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (Local Fix after code review round 1). IR-002 moves the host window's target-origin rule into the contracts package (`resolveApplicationHostTargetOrigin`, used by both SDK senders), corrects one docs sentence and drops one assertion
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-001`, `SR-002`
 - Related architecture-review revision IDs: `ARCH-REV-002`
-- Related code-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`. ARCH-REV-002's Low finding L-003 (the phone's connection sheet is opened by the user with Check, not raised by itself) was kept in mind for the docs: none of them says AutoByteus raises it.
+- Triggering finding IDs: `CR-001`, `CR-002`, `CR-003`, all fixed. ARCH-REV-002's Low finding L-003 (the phone's connection sheet is opened by the user with Check, not raised by itself) was kept in mind for the docs: none of them says AutoByteus raises it.
 
 ## Routing Classification (Mandatory)
 
@@ -65,7 +65,7 @@ An application's shared agent chat now has a microphone. The page asks AutoByteu
 
 ## Key Files Or Areas
 
-- `autobyteus-application-sdk-contracts/src/application-iframe-contract.ts`
+- `autobyteus-application-sdk-contracts/src/application-iframe-contract.ts`, `README.md`; `autobyteus-application-frontend-sdk/src/application-external-links.ts` (IR-002)
 - `autobyteus-application-frontend-sdk/src/application-voice-input.ts`, `src/application-startup/*`, `src/agent-chat/{agent-chat-voice,agent-chat,agent-chat-view,agent-chat-styles}.ts`
 - `autobyteus-web/composables/applications/useApplicationDictation.ts`
 - `autobyteus-web/components/applications/{ApplicationMicrophoneNotice,ApplicationIframeHost,ApplicationSurface}.vue`, `fullMode/{ApplicationFullModeHost,ApplicationFullScreenEscNote}.vue`, `components/mobile/applications/MobileApplicationHost.vue`
@@ -84,6 +84,7 @@ An application's shared agent chat now has a microphone. The page asks AutoByteu
 - On a phone the application's name is cut in the notice, also a short one: "Lead Radar" shows as "Microphone on for Lead Ra…" at 390 px and "Le…" at 360 px. This is what the requirement asks ("the app's name is cut, never Cancel"); it is visible, so worth a look.
 - On a wide window the notice lies over the top centre of the app's page while the microphone is on, so it can cover a heading there (approved placement).
 - Installed apps get the microphone only after a rebuild with a published SDK (FU-001).
+- On a page without `box-sizing: border-box` the chat's message box is too high. Older than this ticket; found by code review and left there (FU-007).
 
 ## Task Design Health Assessment Implementation Check
 
@@ -112,7 +113,7 @@ Decisions taken during implementation, for review:
 - Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
 - Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None` beyond the design's two
 - Changed source implementation files stayed within proactive size-pressure guardrails (no file taken over `>500` or grown while already over it by this change; files already over it and not grown added to `follow-ups.md`; `>220` assessed/acted on): `Yes`. Largest: `agent-chat-view.ts`, 469 non-empty lines; no source file changed by more than 220 lines.
-- Notes: `follow-ups.md` gained FU-004 (stale HL-13 in the links probe), FU-005 (a failed send's text is dropped after a conversation change; older than this ticket) and FU-006 (a stale devkit test). FU-004 and FU-006 are marked urgent, as both tests also fail at the base; their IDs went to the Solution Designer. FU-003 is the Solution Designer's. The NAS-83 to NAS-89 guard failure is already FU-006 of ticket 884.
+- Notes: `follow-ups.md` gained FU-004 (stale HL-13 in the links probe), FU-005 (a failed send's text is dropped after a conversation change; older than this ticket) and FU-006 (a stale devkit test). FU-004 and FU-006 are marked urgent, as both tests also fail at the base; their IDs went to the Solution Designer. FU-003 is the Solution Designer's, FU-007 code review's. The NAS-83 to NAS-89 guard failure is already FU-006 of ticket 884.
 
 ## Persisted Data Transition Check (When Applicable)
 
@@ -194,28 +195,33 @@ Changes during the round: the links probe was planned as `Still Valid` and turne
 
 ## Checks Run
 
-Environment unless a row says otherwise: Linux x86_64, Node v22.23.2, Google Chrome 151.0.7922.173. Evidence files are in `evidence/`; each log's header gives the command. Product sources are unchanged since `88d7ac3c21`; later commits change tests, docs and evidence.
+Environment unless a row says otherwise: Linux x86_64, Node v22.23.2, Google Chrome 151.0.7922.173. Evidence files are in `evidence/`; each log's header gives the command. Product sources last changed at `583e0a3717` (IR-002). Rows for checks that change reached are updated to it; the others stand on their earlier commit (see the rerun plan under the table).
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result (`Pass`/`Fail`) | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IMP-00 | Baseline before code: contracts and SDK tests; web specs for the touched folders | `0979f5034c` | as above | Base | AC-014 baseline | Pass | `IMP-00-baseline-sdk.log`, `IMP-00-baseline-web.log` | `Tests  452 passed (452)` |
-| IMP-01 | Fresh clone: the application SDK workflow's `verify` job (build, four packages' tests, release test, `application-sdk:verify`, `verify-packed`) | `b1a620598d` | temporary HOME | Contracts, frontend SDK, backend SDK, devkit | AC-005, 009, 010, 011 (SDK) | Pass | `IMP-01-fresh-clone-sdk.log` | contracts 17/17, frontend SDK 78/78, backend 14/14, devkit 126/126; `install, create a starter, typecheck, test, pack, validate and release` |
-| IMP-02 | Web specs of the picked catalog groups and every spec that names `voiceInputStore`; the Electron links spec | `b1a620598d` | clean environment | Web: applications, composer, phone, shell, store users | AC-005 to AC-010, AC-014 | Pass | `IMP-02-web-specs.log` | `Test Files  207 passed (207)`, `Tests  1734 passed (1734)`; Electron `5 passed (5)` |
-| IMP-03 | Server unit files of `app-pages` and `tests/architecture/others`; then the framework boundary test after its count fix | `b1a620598d`, rerun on the content of `9ccae8f4fb` | clean environment | Server unit; whole-tree architecture rules | project gates | Fail (one test that also fails at the base) | `IMP-03-server-unit-and-architecture.log` | full run `152 passed`, 2 failed: the Vue file count (mine, fixed: `26 passed (26)`) and `NAS-83` to `NAS-89` (at `e19bc82c07` only the model document names them) |
+| IMP-01 | Fresh clone: the application SDK workflow's `verify` job (build, four packages' tests, release test, `application-sdk:verify`, `verify-packed`); then the three sample apps' tests | `583e0a3717` | temporary HOME, fresh clone | Contracts, frontend SDK, backend SDK, devkit, sample apps | AC-005, 009, 010, 011 (SDK) | Pass | `IMP-01-r2-fresh-clone-sdk.log` (IR-001: `IMP-01-fresh-clone-sdk.log`) | contracts 17/17, frontend SDK 78/78, backend 14/14, devkit 126/126, release 13/13; `install, create a starter, typecheck, test, pack, validate and release`; samples 1, 3, 27; with the rule broken on purpose `not ok 55`, `not ok 66` |
+| IMP-02 | Web specs of the picked catalog groups and every spec that names `voiceInputStore`; the Electron links spec | `b1a620598d`; the changed spec on the content of `583e0a3717` | clean environment | Web: applications, composer, phone, shell, store users | AC-005 to AC-010, AC-014 | Pass | `IMP-02-web-specs.log`, `IMP-02-r2-fullmode-spec.log` | `Test Files  207 passed (207)`, `Tests  1734 passed (1734)`; Electron `5 passed (5)`; `ApplicationFullModeHost.spec.ts` rerun `10 passed (10)` |
+| IMP-03 | Server unit files of `app-pages` and `tests/architecture/others`; after CRR-001 the architecture folder again | unit files `b1a620598d`; architecture `583e0a3717` | clean environment | Server unit; whole-tree architecture rules | project gates | Fail (one test that also fails at the base) | `IMP-03-r2-architecture.log` (IR-001: `IMP-03-server-unit-and-architecture.log`) | rerun `1 failed \| 80 passed (81)`: `NAS-83` to `NAS-89` only (at `e19bc82c07` only the model document names them) |
 | IMP-04 | From the clone of IMP-01 after `git clean -xdf`: frozen install, hygiene, licensing, web guards and typecheck, `generate:electron`, `build:mobile-web`, server build | `b1a620598d` | temporary HOME | The release build steps that import the changed packages | project gates | Pass | `IMP-04-fresh-clone-web-server.log` | `untracked files: 0`, every `step … exit 0`, `production errors: 0` |
-| IMP-05 | `pnpm -C autobyteus-web test:e2e:application-voice-input` | `6019cca970` | built node, Nuxt dev, fake capture device, dictation routes and conversations stood in | Host, contract, SDK chat panel together | AC-001, 003 to 011 (browser parts) | Pass | `IMP-05-browser-probe.log`, `IMP-05-browser-probe-result.json`, `IMP-05-VI-*.png` | `Pass VI-01` … `Pass VI-14`; `"unexpectedBrowserErrors": []` |
-| IMP-06 | `test:e2e:application-header-and-links`, default tag, then `--released-sdk-ref=application-sdk-v0.1.1` | `3d13fd8135` | as IMP-05 | Outside links after the rules moved (not reached by later changes) | AC-014 | Fail (probe's own assertions; FU-004) | `IMP-06-header-and-links-probe.log`, `IMP-06-header-and-links-result.json` | default: `the released SDK sends no event L`; 0.1.1: all 15 cases ran, only `the sandbox blocked the released-SDK link once: 2` |
-| IMP-07 | `test:e2e:mobile-shell --cases=MSP-848-1,MSP-781-1..8,MSP-789-1,MSP-789-2,MSP-39-1` | `88d7ac3c21` | built mobile web, throwaway nodes | Phone application page and phone dictation, existing cases | AC-014 | Pass for the 11 existing cases (MSP-39-1 failed on an assertion of mine stricter than the requirement; see IMP-08) | `IMP-07-phone-existing-cases.log`, `IMP-07-mobile-shell-result.json` | `MSP-848-1 Pass`, `MSP-781-1` … `781-8 Pass`, `MSP-789-1/2 Pass` |
-| IMP-08 | `test:e2e:mobile-shell --cases=MSP-39-1` | `6019cca970` | as IMP-07, recording shell and dictation routes stood in | Phone bar notice, app chat on the phone | AC-007, AC-012 | Pass | `IMP-08-phone-MSP-39-1.log`, `IMP-08-mobile-shell-result.json`, `IMP-08-MSP-39-1-*.png` | `MSP-39-1 Pass`; at 390 and 360 px `cancelCut: false`, back width 44; Cancel, ⋮ and ← cancel within 200 ms |
+| IMP-05 | `pnpm -C autobyteus-web test:e2e:application-voice-input` | `583e0a3717` | built node, Nuxt dev, fake capture device, dictation routes and conversations stood in | Host, contract, SDK chat panel together | AC-001, 003 to 011 (browser parts) | Pass | `IMP-05-r2-browser-probe.log`, `IMP-05-r2-browser-probe-result.json`; screenshots `IMP-05-VI-*.png` from `6019cca970` (nothing rendered changed) | `Pass VI-01` … `Pass VI-14`; `"unexpectedBrowserErrors": []` |
+| IMP-06 | `test:e2e:application-header-and-links --released-sdk-ref=application-sdk-v0.1.1` (the default stops at HL-13, FU-004) | `583e0a3717` | as IMP-05 | Outside links: the sender changed by IR-002 | AC-014 | Fail (probe's own assertions; FU-004) | `IMP-06-r2-header-and-links-probe.log`, `IMP-06-r2-header-and-links-result.json` (IR-001: `IMP-06-header-and-links-probe.log`) | all 15 cases recorded without a case failure; only `the sandbox blocked the released-SDK link once: 2`, the closing count, as before |
+| IMP-07 | `test:e2e:mobile-shell --cases=MSP-848-1,MSP-781-1..8,MSP-789-1,MSP-789-2,MSP-39-1`, rebuilt with `build:mobile-web` and rerun after CRR-001 | `583e0a3717` | built mobile web, throwaway nodes | Phone application page and phone dictation, existing cases | AC-014 | Pass (all 12) | `IMP-07-r2-phone-cases.log`, `IMP-07-r2-mobile-shell-result.json` | `MSP-848-1`, `MSP-781-1` to `781-8`, `MSP-789-1/2`, `MSP-39-1` all `Pass`; `mobile-shell probe: Pass` |
+| IMP-08 | `test:e2e:mobile-shell --cases=MSP-39-1` | `583e0a3717` (rerun inside IMP-07) | as IMP-07, recording shell and dictation routes stood in | Phone bar notice, app chat on the phone | AC-007, AC-012 | Pass | `IMP-07-r2-phone-cases.log`; measurements and screenshots from `6019cca970`: `IMP-08-phone-MSP-39-1.log`, `IMP-08-mobile-shell-result.json`, `IMP-08-MSP-39-1-*.png` | `MSP-39-1 Pass`; at 390 and 360 px `cancelCut: false`, back width 44; Cancel, ⋮ and ← cancel within 200 ms |
 | IMP-09 | Lead Radar `e395d8e`, source unchanged, built with `pnpm pack` tarballs of this SDK; a journey script on a throwaway node | `6019cca970` | dictation routes and a fake Codex CLI stood in | The real app, its backend and conversations, host and SDK | AC-002, AC-005, AC-010 | Pass | `IMP-09-lead-radar-journey.log`, `IMP-09-lead-radar-journey.mjs`, `IMP-09-lead-radar-result.json`, `IMP-09-lead-radar-build.log`, `IMP-09-*.png` | `what the send answered {"status":200`; `Send delivers exactly the edited text`; app tests `279 passed \| 42 skipped`. The script later gained `--mode` (IMP-11, IMP-12); the journey's steps are the same |
-| IMP-10 | Server and web typecheck, web guards, test catalog, licensing, artifact hygiene, `check:module-cycles --ticket` | `b1a620598d` | ticket worktree | Whole change | project gates | Pass | `IMP-10-gates.log` | `production errors: 0`; `test-file errors: 85 in 35 files (baseline 85 in 35 files)`; `no new reciprocal folder pair` |
+| IMP-10 | Server and web typecheck, web guards, test catalog, licensing, artifact hygiene, `check:module-cycles --ticket` | `b1a620598d`; licensing, hygiene, catalog and diff check again at `583e0a3717` | ticket worktree | Whole change | project gates | Pass | `IMP-10-gates.log`, `IMP-10-r2-gates.log` | `production errors: 0`; `test-file errors: 85 in 35 files (baseline 85 in 35 files)`; `no new reciprocal folder pair` |
 | IMP-11 | Lead Radar `e395d8e` with its published dependencies (frontend SDK 0.5.0), same journey script, `--mode=no-microphone` | `9ccae8f4fb` | as IMP-09 | An installed app built before this change, on this AutoByteus | AC-011 | Pass | `IMP-11-published-sdk.log`, `IMP-11-published-sdk-no-microphone.png` | `no microphone, the chat sends as before {"status":200}` |
 | IMP-12 | The notice in Chinese, `--mode=zh` | `9ccae8f4fb` | as IMP-09 | Notice strings and layout | AC-007 | Pass | `IMP-12-notice-zh-CN.log`, `IMP-12-notice-zh-CN.png` | `麦克风正在使用：Lead Radar 取消` |
-| IMP-13 | The three sample applications' tests; `test:engine-config` of the devkit (both untouched by this change) | `b1a620598d` | clean environment | Sample apps on the changed SDK; devkit | AC-014 | Fail (devkit: one stale test, FU-006; one test failed once and passed alone) | `IMP-13-samples-and-devkit.log` | samples `1`, `3`, `27 passed`; devkit `# pass 31`, `# fail 2`; rerun `# pass 5` |
+| IMP-13 | The three sample applications' tests; `test:engine-config` of the devkit (both untouched by this change) | `b1a620598d` | clean environment | Sample apps on the changed SDK; devkit | AC-014 | Fail (devkit: one stale test, FU-006; one test failed once and passed alone) | `IMP-13-samples-and-devkit.log` | samples `1`, `3`, `27 passed`; devkit `# pass 31`, `# fail 2`; rerun `# pass 5`; samples rerun at `583e0a3717` inside IMP-01: `1`, `3`, `27 passed` |
 
 While writing the SDK and host code, several rules were also reverted one at a time to see their tests fail; those runs have no evidence files.
 
-- Base merged this round: `No`. `origin/personal` has moved on (`08e2a74b86`, 46 commits past the base; it changes `GLOSSARY.md`, `autobyteus-web/package.json` and `docs/custom-application-development.md` too). A trial merge (`git merge-tree`) reported no conflict; nothing was run on the merged tree.
+Rerun plan after IR-002 (`583e0a3717`, seven files: contracts source, README and test; the two SDK senders; one web spec; one web doc):
+
+- Rerun: IMP-01 (with the sample apps of IMP-13), IMP-02 (the changed spec only), IMP-03 (architecture folder only), IMP-05, IMP-06, IMP-07 and IMP-08; licensing, artifact hygiene, test catalog and `git diff --check` of IMP-10, all passing.
+- Stand: IMP-00 (baseline). IMP-04 and the typechecks and module-cycle check of IMP-10 (one added export, one removed assertion, no new import edge; the changed packages and the mobile bundle were built again above). IMP-09: the only change to what it runs is where one expression lives, and the same sender ran in a real browser (IMP-05) and from packed packages (IMP-01). IMP-11 uses the published SDK, not this one. IMP-12 (notice unchanged). The devkit `test:engine-config` part of IMP-13.
+
+- Base merged this round: `No`. `origin/personal` has moved on (`9e5503e2d7`, 47 commits past the base; it changes `GLOSSARY.md`, `autobyteus-web/package.json` and `docs/custom-application-development.md` too, and none of IR-002's seven files). A trial merge (`git merge-tree`) reported no conflict; nothing was run on the merged tree.
 - Not run, and why (left to API/E2E, gated, needs a live system):
   - a real phone, the packaged desktop app and a real transcription (need hardware or an installed Voice Input runtime);
   - desktop packaging (`prepare-server`, electron-builder) and the Android, iOS and server Docker builds: no dependency, build configuration or native source changed;
@@ -224,6 +230,7 @@ While writing the SDK and host code, several rules were also reverted one at a t
 
 ## Frontend Rendered-Result Check (When Applicable)
 
+- IR-002 changes nothing rendered; the results below are from IR-001.
 - Affected surfaces / journeys: the shared chat's composer (button, status row, box), AutoByteus's microphone notice on a wide window, in Full screen and in the phone bar, per-conversation drafts.
 - Approved UI/UX, interaction, requirement, or design references: `requirements-doc.md`, UI, Interaction, And Experience Requirements; `design-spec.md`.
 - Existing design system, shared components, and adjacent product surfaces reviewed: AutoByteus's message box microphone (`VoiceInputButton.vue`), the SDK chat panel's own styles, the Full screen Esc note, the phone's application bar.
