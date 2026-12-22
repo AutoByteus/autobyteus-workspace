@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (Task autobyteus-150, Small/Low, standing user rule) | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.75; Removal And Legacy 8 | AR-001 |
 | ARCH-REV-002 | Round 2 / SR-003 (AR-001 fix) and SR-004 (base refresh) | SR-003, SR-004 | Fail (Design Impact) | Pass | 10; none below 10 | AR-001 resolved |
 | ARCH-REV-003 | Round 3 / SR-005 and SR-006 (code review CRR-001 CR-001) | SR-005, SR-006 | Pass | Fail (Design Impact) | 9.75; Removal And Legacy 8 | AR-002 |
+| ARCH-REV-004 | Round 4 / SR-007 (AR-002 fix) | SR-007 | Fail (Design Impact) | Fail (Design Impact) | 9.75; Removal And Legacy 8 | AR-002 resolved; AR-003 |
 
 ## Revision Entries
 
@@ -85,3 +86,25 @@ None.
 - Score change and the resolved or new findings behind it: 10 → 9.75. Removal And Legacy 10 → 8 for AR-002.
 - Recommended recipient: `/solution_designer`.
 - Remaining risks or uncertainty: the report's Residual Risks. `evidence/AR-04-probe-fix.diff` shows that the fix passes the gate and that its 35 suites have no failure.
+
+### ARCH-REV-004 — AR-002 resolved; the branch FU-007 defers belongs to this ticket
+
+- Canonical design review report: `tickets/in-progress/dead-exports-sweep-3/design-review-report.md`
+- Review round and trigger: round 4, SR-007 at records commit `2fc6dcf36c`, base `08e2a74b86`.
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; AR-002, and FU-007 for my judgment.
+- Relevant solution revision IDs: SR-007
+- Prior authoritative decision: `Fail` (Design Impact)
+- Current authoritative decision: `Fail`, Design Impact.
+- What changed in the review result or what baseline was established: SD-12 gives the same tree as SD-09 plus AR-04, so round 3's checks hold. FU-007 is not accepted: principle 17 has a branch that can never run removed in a touched file. Two new scans look for dead branches in all touched files and show no other.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-002 | Open (Medium) | Resolved | SR-007, DEC-003, E20 | SD-12 equals SD-09 + AR-04 (tree `4d729a9e4c`). `validation` is gone, `assertNoIncomingSkillNameConflicts` returns `void`, and the scan has no RET hit |
+
+- New or remaining finding IDs: AR-003 (Medium). The branch is older than this ticket; I missed it in round 3.
+- Material classification changes: none. Still Small/Low.
+- Score change and the resolved or new findings behind it: 9.75 → 9.75. AR-002 is resolved; Removal And Legacy stays at 8 for AR-003.
+- Recommended recipient: `/solution_designer`.
+- Remaining risks or uncertainty: the report's Residual Risks. `evidence/AR-06-probe-fix.diff` shows that the fix passes the gate and that its 35 suites have no failure.
