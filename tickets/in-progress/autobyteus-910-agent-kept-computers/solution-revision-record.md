@@ -118,3 +118,4 @@
 - What stays from the test repairs: AC-010 to AC-013.
 - Review: ARCH-REV-003 is the valid review. No new one.
 - Next action: Implementation Engineer finishes the computer work.
+- Added the same day, on the Project Task Manager's question: NAS-86 is not named in 910, because the row is not true over GraphQL yet. `node-access-boundaries.test.ts` stays red for it alone, as on the base.
