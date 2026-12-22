@@ -5,7 +5,7 @@
 - Package: `autobyteus-512-memory-searches` (Project Task autobyteus-512, FU-004 only)
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches`, `codex/autobyteus-512-memory-searches`
 - Base and finalization target: `origin/personal` @ `4f85e08da4` (fetched 2026-12-22)
-- Current solution revision: SR-002
+- Current solution revision: SR-003
 - Authorities read: `solution-designer` SKILL.md, `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; `design-principles.md`, `design-spec-template.md`; project `DESIGN.md` (complete, 2026-12-22)
 - Limits: `get_project_task` refuses other Tasks (`TASK_READ_OUT_OF_SCOPE`), so #233, #497, #651 and #678 are known only through repository documents, the Task description, my role's own earlier run (#651) and the uncommitted #678 worktree.
 
@@ -69,6 +69,9 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | L-3 | The designed rule on real folders: at most 4,000 characters for the group, 25-222 ms; the first search ever answered by words in 41 ms while about 40-48 s of embedding ran. | `contract-result.txt`, `result.txt` | Measured |
 | X-1 | EXP-01: opened a journal new 5/5, old 4/5: no clear difference; the old runs listed the ten-run memory folder, which the product does not give them. | `evidence/EXP-01/` | Measured |
 | X-2 | EXP-02, product-like access: searched 5/5 against 2/5, opened 5/5 against 2/5. The filter was used in none of the 10 new runs of both. | `evidence/EXP-02/` | Measured (one task, one model, a stub) |
+| X-3 | EXP-03, the final description with the optional `memory` category: 5 of 5 runs starting a job searched both and opened the earlier journal; 3 of 3 review runs did too. No run set `memory`. | `evidence/EXP-03/` | Measured (same limits) |
+| S-1 | Synthetic folders, about 4 sections per document, first search by words: 50 documents 19 ms, 200: 69 ms, 1,000: 332 ms, 3,000: 1,063 ms. Embedding took about 0.3 s per section (L-3), so some 20 minutes for 1,000 documents, in the background, once (calculated). | `evidence/lessons-matching/scale-result.txt` | Measured / Calculated |
+| S-2 | Real folders: at most 31 Markdown files per agent. The API/E2E engineer's has 142 files, 22 of them Markdown, the rest mostly scripts. | file count | Measured |
 
 ## Supplement inventory
 
@@ -76,7 +79,7 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | --- | --- | --- |
 | `evidence/scope-and-semantic-probe.py`, `.txt` | The first measurements | Evidence only |
 | `evidence/lessons-matching/` | L-1 to L-3 | Evidence only |
-| `evidence/EXP-01/`, `evidence/EXP-02/` | X-1, X-2 | Evidence only |
+| `evidence/EXP-01/` to `EXP-03/` | X-1 to X-3 | Evidence only |
 
 ## Unknowns
 
