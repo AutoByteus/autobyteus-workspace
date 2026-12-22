@@ -193,6 +193,43 @@ describe("Stop and start again (DS-008, DS-009)", () => {
   });
 });
 
+describe("a stop closes the browser first (autobyteus-910 DS-006)", () => {
+  type Stop = (h: Harness, computerId: string) => Promise<unknown>;
+  const closingAt = (h: Harness) => h.docker.exec.mock.calls.flatMap(([computerId, argv], at) =>
+    (argv[0] === "node" ? [{ computerId, at: h.docker.exec.mock.invocationCallOrder[at]! }] : []));
+
+  it.each<[string, Stop]>([
+    ["the user's Stop", (h, computerId) => h.manager.stopKept(computerId)],
+    ["an agent's stop", (h, computerId) => h.manager.stopIn(CALLER, { computerId })],
+    ["the idle stop", async (h) => { h.clock.now += 30 * MINUTE; await h.manager.removeIdle(); }],
+    ["Restart", (h, computerId) => h.manager.restartKept(computerId)],
+  ])("%s: the browser is closed, then the container stops", async (_name, stop) => {
+    const h = harness();
+    const computerId = await made(h, "Books");
+    await stop(h, computerId);
+    await vi.waitFor(() => expect(h.docker.stop).toHaveBeenCalledWith(computerId));
+    expect(closingAt(h).map((closing) => closing.computerId)).toEqual([computerId]);
+    expect(closingAt(h)[0]!.at).toBeLessThan(h.docker.stop.mock.invocationCallOrder[0]!);
+  });
+
+  const unclosed = { exitCode: 1 as number | null, stdout: "", stderr: "DevTools did not answer", truncated: false, timedOut: false };
+  it.each<[string, () => Promise<typeof unclosed>, string]>([
+    ["fails", async () => unclosed, "DevTools did not answer"],
+    ["runs out of time", async () => ({ ...unclosed, exitCode: null, stderr: "", timedOut: true }), "did not answer within 10 s"],
+    ["cannot be run", async () => { throw new Error("no such container"); }, "no such container"],
+  ])("when the closing %s, the computer stops all the same, with a warning", async (_name, outcome, said) => {
+    const h = harness();
+    const computerId = await made(h, "Books");
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    h.docker.exec.mockImplementationOnce(outcome);
+    expect((await h.manager.stopKept(computerId)).state).toBe("stopped");
+    expect(h.docker.stop).toHaveBeenCalledWith(computerId);
+    const lines = warned.mock.calls.map((call) => call.join(" ")).filter((line) => line.includes("was not closed before its stop"));
+    warned.mockRestore();
+    expect(lines).toEqual([expect.stringContaining(said)]);
+  });
+});
+
 describe("start generations (C-B, review notes 4–5)", () => {
   it("Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED", async () => {
     const h = harness();
@@ -215,7 +252,8 @@ describe("start generations (C-B, review notes 4–5)", () => {
     const refusal = await running;
     expect(refusal.code).toBe("COMPUTER_START_INTERRUPTED");
     expect(await stateOf(h, computerId)).toBe("stopped");
-    expect(h.execs).toEqual([]);
+    // No command ran. The one closing is the first Stop's: a starting computer has no login to keep (DS-006).
+    expect(h.execs.map((exec) => exec.argv[0])).toEqual(["node"]);
     expect(containerCalls(h, computerId).slice(-2)).toEqual(["stop", "stop"]);
   });
 

@@ -4,6 +4,7 @@ import path from "node:path";
 import { createServerLogger } from "../logging/server-app-logger.js";
 import { formatAccessCode } from "../node-access/domain/access-code.js";
 import type { PeerDirectory } from "../remote-collaboration/settings/peer-directory.js";
+import { closeBrowser } from "./computer-browser-close.js";
 import type { CreatedComputer, KeptComputerChange, KeptComputerInput } from "./computer-calls.js";
 import { containerSpecOf, environmentOf, keptVolumesOf, matchesDesired, type DesiredSpec } from "./computer-container-spec.js";
 import type { ComputerDocker } from "./computer-docker.js";
@@ -65,7 +66,7 @@ export class KeptComputers {
   constructor(private readonly deps: Readonly<{
     steps: ComputerRecordSteps;
     engine: Pick<ComputerEngine, "availability" | "ensureRunning" | "whenRunning" | "applied" | "isRunning">;
-    docker: Pick<ComputerDocker, "containerExists" | "start" | "stop" | "remove" | "removeVolume" | "startContainer">;
+    docker: Pick<ComputerDocker, "containerExists" | "exec" | "start" | "stop" | "remove" | "removeVolume" | "startContainer">;
     pulls: Pick<ComputerImagePulls, "prepare">;
     readiness: Pick<ComputerReadiness, "waitForBrowser">;
     pairing: Pick<ComputerPairing, "connect" | "pair" | "readSetupCode" | "waitUntilAnswering">;
@@ -233,8 +234,9 @@ export class KeptComputers {
   }
 
   /**
-   * Stop (DS-009): `starting | ready → stopping`, its start ended and settled, its container stopped, then `stopped`.
-   * `admit` may refuse it inside the step that would claim the computer (an agent's stop, autobyteus-910).
+   * Stop (DS-009): `starting | ready → stopping`, its start ended and settled, the browser of one that was running
+   * closed (autobyteus-910 DS-006), its container stopped, then `stopped`. `admit` may refuse it inside the step that
+   * would claim the computer (an agent's stop).
    */
   async stop(computerId: string, reason: "user" | "idle" | "agent", admit?: (record: ComputerRecord) => void): Promise<void> {
     const claimed = await this.deps.steps.update(computerId, (record) => {
@@ -250,8 +252,14 @@ export class KeptComputers {
     logger.info(`Computer ${claimed.owner.kind === "user" ? claimed.owner.name : computerId} stops (${reason}).`);
     this.endStart(computerId, "user");
     await this.starts.get(computerId)?.settled;
-    await this.deps.engine.whenRunning(() => this.deps.docker.stop(computerId))
-      .catch((error: unknown) => logger.warn(`Computer ${computerId} did not stop cleanly: ${String(error)}`));
+    await this.deps.engine.whenRunning(async () => {
+      // A computer that was starting has no login to keep yet.
+      if (claimed.state === "ready") {
+        await closeBrowser(this.deps.docker, computerId)
+          .catch((error: unknown) => logger.warn(`The browser of computer ${computerId} was not closed before its stop: ${String(error)}`));
+      }
+      await this.deps.docker.stop(computerId);
+    }).catch((error: unknown) => logger.warn(`Computer ${computerId} did not stop cleanly: ${String(error)}`));
     await this.deps.steps.update(computerId, (record) => (record?.state === "stopping" ? { ...record, state: "stopped" } : null), this.deps.engineIdle);
   }
 

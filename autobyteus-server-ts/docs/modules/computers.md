@@ -309,6 +309,11 @@ does not block the stop; the tool's description asks the agent to look out for b
   packages) is in named volumes `autobyteus-<computerId>-<part>`, labelled like its container, and the container is
   kept stopped. Stop, idleness, the engine's stops (Off, Update, Remove, Restart now) and this node's start stop it;
   none removes it.
+  A Stop of a running one (an agent's, the user's, the idle stop, Restart) first closes its browser over DevTools
+  (`computer-browser-close.ts`): Chromium writes a login to disk only every half minute or so, and a container's stop
+  ends it before that. When the browser does not answer within 10 s, the computer stops all the same. The engine's own
+  stops do not close it, so a login made just before one can be lost (FU-910-11). A login a site keeps only for the
+  browser's session ends with any stop.
 - **Start**: the container is started as it is when it still matches what the computer should have now: the current
   image of its kind, its listed folders as they resolve now, its environment (`applied` in the record). Otherwise it is
   rebuilt with the same volumes: a new node release, a folder change, a changed relay offer, or a port another program

@@ -334,6 +334,8 @@ describe("an agent's stop never ends a command (DS-003, DS-004, AC-003)", () => 
     const running = [h.manager.runIn(CALLER, { computerId }, ["one"], null), h.manager.runIn(OTHER, { computerName: NAME }, ["two"], null)];
     await vi.waitFor(() => expect(h.docker.exec).toHaveBeenCalledTimes(2));
     expect(await refusalOf(h.manager.stopIn(OTHER, { computerId }))).toMatchObject(inUse);
+    // A refused stop closes no browser.
+    expect(h.execs.filter((exec) => exec.argv[0] === "node")).toEqual([]);
     first.resolve(RAN);
     await Promise.race(running);
     expect(await refusalOf(h.manager.stopIn(OTHER, { computerId }))).toMatchObject(inUse);
@@ -346,7 +348,9 @@ describe("an agent's stop never ends a command (DS-003, DS-004, AC-003)", () => 
     // The user's Stop during a command, as before.
     const third = holdExec(h);
     const last = h.manager.runIn(CALLER, { computerId }, ["three"], null);
-    await vi.waitFor(() => expect(h.docker.exec).toHaveBeenCalledTimes(3));
+    // Waited for by name: the agent's stop before it closed a browser, which is an exec too.
+    await vi.waitFor(() => expect(h.docker.exec.mock.calls.at(-1)?.[1]).toContain("three"));
+    expect(await stateOf(h, computerId)).toBe("ready");
     await h.manager.stopKept(computerId);
     expect(await stateOf(h, computerId)).toBe("stopped");
     third.resolve(RAN);
@@ -408,7 +412,8 @@ describe("an agent's stop never ends a command (DS-003, DS-004, AC-003)", () => 
     expect([refusal.code, refusal.message]).toEqual(["COMPUTER_NOT_READY", `Computer ${computerId} is stopping.`]);
     halt.resolve();
     expect((await stopping).state).toBe("stopped");
-    expect(h.execs).toEqual([]);
+    // Only the stop's own closing of the browser: the command never ran.
+    expect(h.execs.map((exec) => exec.argv[0])).toEqual(["node"]);
     expect(commandsOf(h).size).toBe(0);
   });
 
