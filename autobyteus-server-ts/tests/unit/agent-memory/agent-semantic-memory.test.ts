@@ -87,6 +87,21 @@ describe("AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-
     ]);
   });
 
+  it("lists the agents' folders that exist, sorted, without links or files, and creates nothing (autobyteus-512)", async () => {
+    const semanticMemory = new AgentSemanticMemory({ memoryDir });
+    expect(await semanticMemory.agentFolders()).toEqual([]);
+    await expect(fs.stat(memoryDir)).rejects.toMatchObject({ code: "ENOENT" });
+
+    const writer = (await semanticMemory.prepareForRun("writer")).agentFolder!;
+    const designer = (await semanticMemory.prepareForRun("team-local-agent:se:designer")).agentFolder!;
+    const outside = path.join(path.dirname(memoryDir), "outside");
+    await fs.mkdir(outside);
+    await fs.symlink(outside, path.join(memoryDir, "semantic", "linked"));
+    await fs.writeFile(path.join(memoryDir, "semantic", "stray.md"), "x\n");
+
+    expect(await semanticMemory.agentFolders()).toEqual([designer, writer]);
+  });
+
   it("refuses a blank ID or one that would leave semantic/, touching no file for it (AC-006, DEC-015)", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
