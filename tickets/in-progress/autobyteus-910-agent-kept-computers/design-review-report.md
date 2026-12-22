@@ -1,91 +1,86 @@
 # Design Review Report: Agents stop computers and create ones that stay (autobyteus-910)
 
-> Note by the Solution Designer, at the reviewer's request, 2026-12-22: DS-005 has left this ticket on Ryan's word (SR-011, DEC-014) and must not be built here. The valid review for autobyteus-910 is **ARCH-REV-003**; ARCH-REV-004 and ARCH-REV-005 cover only DS-005 and belong to FU-910-06.
-
-**Latest: round 5, ARCH-REV-005, `Pass` (9.95).** This round reviews DS-005 only: through GraphQL, a phone must not change stored secrets or decide where one is sent. AR-006 and AR-007 are resolved, and SR-010 closes the server settings, the Gemini setup and Memory Sync. One Low, AR-008, about wording. Everything passed in ARCH-REV-003 stands, so the whole design may be built.
+**Latest: round 6, ARCH-REV-006, `Pass` (9.95).** This round reviews DS-006 only: a Stop closes the computer's browser before it stops the container, so a login made just before is kept (CR-002). One Low, AR-009, about one table row. With ARCH-REV-003, which stands for DS-001 to DS-004, the whole design of this ticket is reviewed. ARCH-REV-004 and 005 covered DS-005, which left the ticket (SR-011, DEC-014) and must not be built here.
 
 ## Review Round Meta
 
-- Requirements: `requirements-doc.md` (SR-010, Approved). Investigation: `investigation-notes.md`. Solution record: `solution-revision-record.md`. Design: `design-spec.md` (SR-010). Supplements: none. Also read: `follow-ups.md`, `handoff-design.md`, `autobyteus-server-ts/docs/design/node_access_model.md`.
-- Relevant solution revisions: SR-008 to SR-010. SR-005 to SR-007 (test repairs, four text-size classes) were not reviewed, as asked. Review record: `architecture-review-revision-record.md`, `ARCH-REV-005`. Prior round: ARCH-REV-004 (Fail, DS-005 only).
-- Trigger: DS-005 revised, from `/solution_designer`. SR-009 got no result of its own: the Solution Designer asked to wait for SR-010.
-- Evidence basis: commit `07674a5a8a`. Code was read; no request was sent to a node and no test was run. Paths below are under `autobyteus-server-ts/src/` unless noted.
+- Requirements: `requirements-doc.md` (SR-013, Approved). Investigation: `investigation-notes.md`. Solution record: `solution-revision-record.md`. Design: `design-spec.md` (SR-013). Supplements: none. Also read: `follow-ups.md`, `handoff-design.md`, `code-review-report.md` (CR-001, CR-002), `evidence/DES-01-close-browser-before-stop/`.
+- Relevant solution revisions: SR-011 to SR-013. Review record: `architecture-review-revision-record.md`, `ARCH-REV-006`. Prior valid round for this ticket: ARCH-REV-003 (Pass).
+- Trigger: CR-002 (CRR-002, High), found by API/E2E, from `/solution_designer`.
+- Evidence basis: commit `58121d565b`. I read the code and the recorded measurements. I ran no test and no Computer Engine. Paths below are under `autobyteus-server-ts/src/computers/`.
 
 ## Prior Findings
 
 | Finding | Status | Checked |
 | --- | --- | --- |
-| AR-001 to AR-005 | Resolved | The design text now says `remaining`, as the code does |
-| AR-006 | Resolved | The four source operations are in the list; `skills.ts` is in the change scope |
-| AR-007 | Resolved | UC-012 and REQ-009 name the forbidden acts, and "Not in the list" gives the reason for what stays open |
+| AR-001 to AR-005 | Resolved | ARCH-REV-004, ARCH-REV-005 |
+| AR-006 to AR-008 | Left the ticket with DS-005 | FU-910-06 |
 
-Correction of round 4: that report called leaving out the server settings right. It was wrong. It had followed who saves and removes a secret, not who decides where one is sent. The implementation engineer's probe showed the gap.
+Correction of rounds 1 to 3: the design said that the existing Stop keeps logins, and I accepted that without asking for a measurement. The live test of autobyteus-808 even waited 35 seconds between login and stop.
 
 ## Routing Classification Review
 
-Medium / High: confirmed. DS-005 changes what a client kind may do.
+Medium / High: confirmed. DS-006 changes the lifecycle of every computer that stays.
 
-## DS-005: What Was Checked
+## The Points The Handoff Asked About
 
-Three directions: every GraphQL operation; every place that saves or removes a secret; and, new in this round, every place that reads a secret to send it, with the source of its address.
-
-| Where the address comes from | Who can change it through GraphQL | Covered |
+| Question | Answer | Evidence |
 | --- | --- | --- |
-| The node's environment (`ANTHROPIC_BASE_URL` and others) | `updateServerSetting`, `deleteServerSetting` | Yes |
-| Gemini on Vertex: the location. `@google/genai` 2.24.0 builds the host as `https://<location>-aiplatform.googleapis.com/` (read in its code) | `saveGeminiVertexProject`, server settings | Yes |
-| A custom provider's saved address | `createCustomProvider`, with its own key | Yes |
-| An MCP server's saved address or command | configure, import; preview's draft | Yes |
-| Memory Sync's hub address | `updateMemorySyncSourceConfig` | Yes |
-| Fixed in the code: OpenAI, search, GitHub, integrations | Nobody | Not needed |
-| Qwen's address | Saved with the key, through the owner-only Key Vault routes | Not needed |
-
-- **Other ways to write a setting.** Dedicated operations stay open to a phone (model routing, update checks, the embedding model, adding a source or a package). Each writes fixed setting names, none of them an address of a secret.
-- **The phone's screens.** I followed `pages/mobile.vue` and `app.vue`, including what Nuxt adds by name (826 files, static reading). Of the ten new operations only the two Gemini ones appear, in `stores/llmProviderConfig.ts`, and nothing the phone reaches calls them. So none of the twenty-seven is used by a phone screen.
-- **The node itself.** Automatic updates, sync and pairing call the services, not the resolvers. They are unaffected.
-- **Known limits.** Files a phone can write (FU-910-05) and read (autobyteus-782), and agents a phone starts, are stated in the design and go into the access document. That is the right place for them.
+| Is `KeptComputers.stop` the right place? | Yes. The agent's, the user's and the idle stop and Restart all go through it, so the step is written once, at the owner of the lifecycle | `computer-manager.ts:175`, `:254`, `:367`; `computer-kept.ts:260` |
+| Is the place inside `engine.whenRunning` right? | Yes. The closing and Docker's stop are one item of the engine's queue: no engine stop and no other start can come between them. When the engine isn't running, both are skipped | `computer-engine.ts`, `whenRunning`, `enqueue` |
+| What does holding that queue longer cost? | About half a second normally, 10 s at most. Another start, a stop or Restart now waits that long. Docker's stop already holds the queue for up to 60 s | `computer-docker.ts`, `stop` |
+| What if the provider stops the engine meanwhile? | `release()` does not wait for the queue. The running command fails with the machine, Docker's stop is then refused, both are only logged, and the record ends `stopped` | `computer-engine.ts` `release`; `computer-docker.ts` `run` |
+| Does the 10 s limit work? | Yes. A command that runs out of time answers exit code `null`, which is not 0, so `closeBrowser` throws. What is left of it in the container ends with the container | `computer-docker.ts` `run` |
+| Does the stop always go on? | Yes. Only the closing's own failure is caught and logged; then `docker.stop` runs as today | DS-006, steps 2 and 3 |
+| Is a `starting` computer handled? | Yes. `update` answers the record as it was before the change. A start that was ended stops its own container before it settles | `computer-record-steps.ts:44`; `computer-kept.ts:404-408` |
+| Does the evidence support it? | Yes. Kept 10 of 10 when closed first, lost 2 of 2 without, on both images, 463 to 700 ms. The JSON files hold what the notes say | `plain.json`, `with-autobyteus.json` |
 
 ## Use Cases And Behavior Basis
 
-Basis: `Confirmed`, UC-001 to UC-012.
+Basis: `Confirmed`, UC-001 to UC-011. AC-001 already asks for the login; DEC-017 is Ryan's word on fixing it here and on where the fix ends (the engine's own stops, FU-910-11). One row still says otherwise: AR-009.
 
 ## Data Contract And Persisted Data
 
-No new shape: the refusal and its code exist. `Not Affected`. Pass.
+No new record field, value or state. `Not Affected`. Pass.
 
 ## Structure Verdicts
 
 | Check | Verdict |
 | --- | --- |
-| Spine DS-005; DS-001 to DS-004 as in round 3 | Pass |
-| Boundaries and ownership | Pass. One helper, `requireOwner`, in six resolvers; no second check in the services. Whole operations, not a list of setting names, is right: `AppConfig.set` writes almost any name into the environment |
-| Dependency graph | Pass. Each resolver imports `../owner-access.js`, as others do |
-| Interfaces, shared structures, file mapping, removal | Pass |
+| Spine DS-006; DS-002 extended | Pass. DS-001, DS-003 and DS-004 as in round 3. The agent's `admit` still runs in the step before the closing, so a refused stop never closes a browser |
+| Boundaries and ownership | Pass. `KeptComputers` decides when; `closeBrowser` knows how; `ComputerReadiness` keeps the DevTools address |
+| Dependency graph | Pass. The new file reaches only `computer-docker.ts`, `computer-readiness.ts`, `computer-refusal.ts` and `computer-settings.ts`. None of them reaches `computer-kept.ts` or the new file: no cycle (import parser) |
+| Interfaces | Pass. `closeBrowser(docker, computerId)`, with only `exec` of the Docker client |
+| Shared structures, removal and legacy | Pass. Nothing is duplicated or left over |
+| File mapping | Pass. `computer-kept.ts` has 469 lines and grows by a few |
 
 ## Design Walk Verdict
 
-`Pass`. Walked as a phone in one request and in two (set the address, then start an agent), as the owner, and as the node itself.
+`Pass`. Walked: the agent's, the user's and the idle stop; Restart; a stop during a start; two stops at once; a Delete during the closing (the record is `removing`, and the last step changes only a `stopping` one); a browser that isn't running or doesn't answer; the engine going away during the closing; `supervisord` starting the browser again before the container stops; both kinds of computer.
 
 ## Material Premise Validation
 
-### MP-5 — a phone redirects a saved key with a setting
+### MP-6 — a login is made seconds before a stop
 
-- Contract: UC-012, REQ-009. Basis: `Contract`. Reachability: `Reachable`; proved by the implementation engineer on a built node of the base (`investigation-notes.md`, SR-010).
-- Handled by the design, with a test that repeats the probe. MP-1 to MP-4 are handled as before.
+- Contract: AC-001. Basis: `Contract`. Reachability: `Reachable`, proved by API/E2E (`evidence/API-13-signin-across-stops/`): an agent signs in and then stops the computer. Handled by DS-006.
+
+### MP-7 — the browser runs but does not answer
+
+- Basis: Chromium can hang. Not produced in a test. The answer is a time limit on one command, not extra machinery. Accepted.
 
 ## Findings
 
-### AR-008 — Low — category 1: wording and one table
+### AR-009 — Low — category 1: UC-011 still says "Unchanged"
 
 - Within Approved Scope. Changes approved behavior: No. Blocks implementation: No.
-- REQ-009 says that only the owner "changes the server settings". The dedicated operations above also write settings and stay open. The list in DS-005 decides what is built, so this is wording only, for example "changes server settings through the general settings operations".
-- In the DS-005 table an empty line cuts off the last three rows (server settings, Gemini, Memory Sync), so they don't show as part of the table. They belong to the list.
-- Required update: correct both with the next commit of these documents.
+- `requirements-doc.md` l.45 gives the user's Stop and the idle stop as "Unchanged". DEC-017 and the design's UC-011 row say that these stops now close the browser first. DEC-017 decides, so what is built is clear.
+- Required update: say it in that row, for example "Unchanged, except that Stop, Restart and the idle stop close the browser first (DEC-017)". For the Solution Designer, with the next commit.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 9.5 | AR-008 (Low) |
+| 1 | Use Cases And Behavior Basis | 9.5 | AR-009 (Low) |
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
@@ -111,15 +106,22 @@ N/A.
 
 `/implementation_engineer`.
 
+## Notes For The Implementation (Not Findings)
+
+- The probe adds `import { existsSync } from "node:fs";` in front of its script. The product's script needs that line too.
+- When the command runs out of time, its error text is empty. Say in the warning that the browser did not answer within 10 s (`timedOut`).
+- SKL-06 waits 35 s between the login and the user's Stop. Without that wait it would be the test the design asks for: a login followed at once by the user's Stop. Keep a wait where a later case still needs one for the engine's own stop.
+
 ## Residual Risks
 
-- Until FU-910-05 and autobyteus-782 are done, a phone's credential can still reach the node's own files, and with them a server's saved address. DS-005 closes the GraphQL operations, not that way.
-- A phone may save an application's non-secret configuration (autobyteus-781, over REST). If an application keeps an address there and sends a secret to it, that is the same kind of gap. Not examined; outside DS-005.
-- Most of the twenty-seven are read from the code. AC-014's tests over HTTP bring the proof.
-- From round 3: the "Open computer" button of the create card leads, in a browser, to a tab without the computer; AC-001 needs its run on the real Computer Engine, from a test-owned node.
+- Not measured: a browser that hangs, and the change inside a real node. MKC-01 to MKC-04 and the user's Stop bring the second.
+- Browser tabs: today Chromium is killed and may offer to restore its pages at the next start. After a proper close it may not. No requirement promises open tabs, and nobody measured it. API/E2E should note what it sees.
+- A login that a site keeps only until the browser closes is lost, as before this change (measured).
+- The engine's own stops still lose a login of the last half minute (DEC-017, FU-910-11).
+- From round 3: in a browser, the "Open computer" button of the create card leads to a tab without the computer.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-005, SR-010 at `07674a5a8a`).
-- Material-Premise Gate: `Pass` (MP-5 proved).
-- Score: overall 9.95. Category 1 = 9.5 (AR-008, Low); all others 10.
+- Review Decision: `Pass` (ARCH-REV-006, SR-013 at `58121d565b`).
+- Material-Premise Gate: `Pass` (MP-6 proved; MP-7 answered by a time limit).
+- Score: overall 9.95. Category 1 = 9.5 (AR-009, Low); all others 10.

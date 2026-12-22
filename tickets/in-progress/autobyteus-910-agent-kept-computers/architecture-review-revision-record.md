@@ -11,6 +11,7 @@
 | ARCH-REV-003 | Round 3: SR-004, answers ARCH-REV-002 | SR-004 | Fail | Pass | 9.95; category 7 = 9.5 | AR-004 resolved; AR-005 new (Low) |
 | ARCH-REV-004 | Round 4: DS-005 added after the pass (SR-008) | SR-008 | Pass | Fail (Design Impact), DS-005 only | 9.6; categories 1, 11 = 8 | AR-005 resolved in code; AR-006, AR-007 new |
 | ARCH-REV-005 | Round 5, DS-005 only: SR-009 and SR-010, answer ARCH-REV-004 and a second probe | SR-009, SR-010 | Fail (DS-005 only) | Pass | 9.95; category 1 = 9.5 | AR-006, AR-007 resolved; AR-008 new (Low) |
+| ARCH-REV-006 | Round 6, DS-006 only: SR-013, answers CR-002 | SR-011 to SR-013 | Pass (ARCH-REV-003, valid for this ticket) | Pass | 9.95; category 1 = 9.5 | AR-006 to AR-008 left with DS-005; AR-009 new (Low) |
 
 ## Revision Entries
 
@@ -124,3 +125,26 @@ None.
 - Score change: 9.6 to 9.95. Category 1: 8 to 9.5. Category 11: 8 to 10.
 - Recommended recipient: `/implementation_engineer`.
 - Remaining risks or uncertainty: FU-910-05 and autobyteus-782 stay open; AC-014 and AC-001 bring the proof.
+
+### ARCH-REV-006 — A stop closes the browser first
+
+- Canonical design review report: `tickets/in-progress/autobyteus-910-agent-kept-computers/design-review-report.md`
+- Review round and trigger: round 6, DS-006 only. SR-013 @ `58121d565b`, `handoff-design.md`.
+- Triggering role, report path, and finding IDs: `/solution_designer`; `code-review-report.md` (CRR-002), CR-002.
+- Relevant solution revision IDs: SR-011, SR-012, SR-013
+- Prior authoritative decision: Pass (ARCH-REV-003, the valid one for this ticket)
+- Current authoritative decision: Pass
+- What changed: `KeptComputers.stop` closes Chromium over DevTools before Docker's stop, at most 10 s, and goes on when that fails. Rounds 1 to 3 had accepted "Stop keeps logins" without a measurement.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| AR-006, AR-007 | Resolved | Left the ticket with DS-005 | SR-011, FU-910-06 |
+| AR-008 | Open (Low) | Left the ticket with DS-005 | SR-011, FU-910-06 |
+
+- New or remaining finding IDs: AR-009 (Low, category 1): the UC-011 row still says "Unchanged".
+- Material classification changes: none (Medium / High).
+- Score change: 9.95, as in ARCH-REV-003. Category 1: 10 to 9.5. Category 7: 9.5 to 10.
+- Recommended recipient: `/implementation_engineer`.
+- Remaining risks or uncertainty: a browser that hangs was not measured; MKC-01 to MKC-04 and the user's Stop bring the proof in a real node.
