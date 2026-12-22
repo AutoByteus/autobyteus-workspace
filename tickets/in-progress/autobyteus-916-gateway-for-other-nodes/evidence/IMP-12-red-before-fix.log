@@ -1,0 +1,45 @@
+IMP-12 the new tests of round 2 against the code before the fix (they must fail)
+commit 4845ab6bb0 plus the three test files only; 2026-12-22T18:01Z; Darwin 25.5.0; node v22.23.1; under env -i with a temporary HOME
+
+== server: network-admission.test.ts, mcp-gateway-addresses.test.ts
+exit 1
+ ❯ tests/unit/node-access/network-admission.test.ts (14 tests | 3 failed) 15ms
+     × autobyteus-916 AC-004: accepts the local network an address is on when the owner allowed it or a listed network overlaps it, also in part 3ms
+     × autobyteus-916: judges each address by its own local network, IPv6 included; an address on none is not accepted 0ms
+     × autobyteus-916: reads the facts again before it answers, and says no while they cannot be read 0ms
+ ❯ tests/unit/mcp-gateway/mcp-gateway-addresses.test.ts (14 tests | 2 failed) 16ms
+     × lists a local network accepted by AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS alone, and says nothing about it 5ms
+     × lists only the accepted one of two local networks, and no line beside it 2ms
+ FAIL  tests/unit/mcp-gateway/mcp-gateway-addresses.test.ts > MCP gateway addresses for other nodes > lists a local network accepted by AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS alone, and says nothing about it
+AssertionError: expected { …(3) } to match object { addresses: [ { …(2) }, …(2) ], …(1) }
+- Expected
++ Received
+ ❯ tests/unit/mcp-gateway/mcp-gateway-addresses.test.ts:75:63
+ FAIL  tests/unit/mcp-gateway/mcp-gateway-addresses.test.ts > MCP gateway addresses for other nodes > lists only the accepted one of two local networks, and no line beside it
+AssertionError: expected { addresses: [ { …(2) } ], …(2) } to match object { …(2) }
+- Expected
++ Received
+ ❯ tests/unit/mcp-gateway/mcp-gateway-addresses.test.ts:84:57
+ FAIL  tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-916 AC-004: accepts the local network an address is on when the owner allowed it or a listed network overlaps it, also in part
+TypeError: admission(...).admission.acceptsNetworkOf is not a function
+ ❯ asked tests/unit/node-access/network-admission.test.ts:147:81
+ ❯ tests/unit/node-access/network-admission.test.ts:149:18
+ FAIL  tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-916: judges each address by its own local network, IPv6 included; an address on none is not accepted
+TypeError: two.admission.acceptsNetworkOf is not a function
+ ❯ tests/unit/node-access/network-admission.test.ts:170:39
+ ❯ tests/unit/node-access/network-admission.test.ts:170:8
+ FAIL  tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-916: reads the facts again before it answers, and says no while they cannot be read
+TypeError: f.admission.acceptsNetworkOf is not a function
+ ❯ tests/unit/node-access/network-admission.test.ts:177:30
+ Test Files  2 failed (2)
+      Tests  5 failed | 23 passed (28)
+
+== ts: http-managed-mcp-server.test.ts -t 'closes at once', --testTimeout=20000
+exit 1
+ ❯ tests/integration/tools/mcp/http-managed-mcp-server.test.ts (13 tests | 1 failed | 12 skipped) 10785ms
+     × closes at once while the other computer does not answer, and sends nothing when it answers later 10762ms
+ FAIL  tests/integration/tools/mcp/http-managed-mcp-server.test.ts > HttpManagedMcpServer with an address that names a certificate > closes at once while the other computer does not answer, and sends nothing when it answ
+AssertionError: expected 10474 to be less than 2000
+ ❯ tests/integration/tools/mcp/http-managed-mcp-server.test.ts:186:36
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
