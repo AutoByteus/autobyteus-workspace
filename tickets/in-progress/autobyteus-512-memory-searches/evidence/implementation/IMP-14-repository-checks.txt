@@ -1,0 +1,14 @@
+IMP-14 licensing, artifact hygiene, test catalog
+Command: python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog
+Commit: fe20ca175f. Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+Licensing is consistent.
+Tracked files scanned: 10149
+licensing exit=0
+Repository artifact hygiene check passed.
+Tracked files scanned: 128155
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+hygiene exit=0
+check:test-catalog: 3676 test files in 65 groups, 717 folder lines; OK
+test-catalog exit=0

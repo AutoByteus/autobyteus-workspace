@@ -1,0 +1,49 @@
+IMP-17 approved description; past-work code unchanged since the AC-004 comparison
+Command: compare the contract's description with tool-description.txt joined by one space; git diff c4a51296db..dd39e06de2
+Commit: dd39e06de2. Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+description identical to tool-description.txt: True (1921 characters)
+
+git diff --stat over memory-search/search memory-search/pipeline memory-search/store memory-search/index agent-work-journal:
+(no difference)
+
+git diff -U0 of the two files that also hold the past-work path (toEpisodicGroup and searchEpisodicMemory are not among the changed lines):
+diff --git a/autobyteus-server-ts/src/agent-tools/memory/memory-tool-manifest.ts b/autobyteus-server-ts/src/agent-tools/memory/memory-tool-manifest.ts
+index bd09d7529e..f89158ac53 100644
+--- a/autobyteus-server-ts/src/agent-tools/memory/memory-tool-manifest.ts
++++ b/autobyteus-server-ts/src/agent-tools/memory/memory-tool-manifest.ts
+@@ -9 +8,0 @@ import { getMemorySearch } from "../../memory-search/memory-search.js";
+-import { askingAgentOf } from "./asking-agent.js";
+@@ -34,2 +33,2 @@ const toEpisodicGroup = (result: MemorySearchResult) => ({
+-const toToolDocument = ({ scope, file, lineStart, lineEnd, heading, snippet }: SemanticMemoryMatch) => ({
+-  scope, file, lines: `${lineStart}-${lineEnd}`, heading, snippet,
++const toToolDocument = ({ owner, file, lineStart, lineEnd, heading, snippet }: SemanticMemoryMatch) => ({
++  owner, file, lines: `${lineStart}-${lineEnd}`, heading, snippet,
+@@ -52,2 +51 @@ export const executeSearchMemoryTool = async (raw: unknown, askingRunId: string
+-  const searchSemantic = async () =>
+-    toSemanticGroup(await getMemorySearch().searchSemanticMemory(query, askingAgentOf(askingRunId).agentDefinitionId));
++  const searchSemantic = async () => toSemanticGroup(await getMemorySearch().searchSemanticMemory(query));
+diff --git a/autobyteus-server-ts/src/memory-search/memory-search.ts b/autobyteus-server-ts/src/memory-search/memory-search.ts
+index a903f212be..75da126d81 100644
+--- a/autobyteus-server-ts/src/memory-search/memory-search.ts
++++ b/autobyteus-server-ts/src/memory-search/memory-search.ts
+@@ -1,0 +2 @@ import path from "node:path";
++import { AgentDefinitionService } from "../agent-definition/services/agent-definition-service.js";
+@@ -10,0 +12 @@ import { MemorySearchService, type MemorySearchOutcome } from "./search/memory-s
++import { MemoryOwners } from "./semantic/memory-owners.js";
+@@ -23,0 +26,2 @@ export type MemorySearchDependencies = Readonly<{
++  /** The definitions that name the owners of semantic memory, read at a search. */
++  definitions?: () => Pick<AgentDefinitionService, "getAgentDefinitionById" | "getAgentDefinitionsWithTeamLocal">;
+@@ -59 +63,3 @@ export class MemorySearch {
+-    this.semanticSearch = new SemanticMemorySearch({ folders: new AgentSemanticMemory({ memoryDir: this.memoryDir }), embeddings });
++    const folders = new AgentSemanticMemory({ memoryDir: this.memoryDir });
++    const owners = new MemoryOwners(folders, deps.definitions ?? (() => AgentDefinitionService.getInstance()));
++    this.semanticSearch = new SemanticMemorySearch({ memoryDir: this.memoryDir, folders, owners, embeddings });
+@@ -67,2 +73,2 @@ export class MemorySearch {
+-  /** What the agent and the node learned: the matching parts of the agent's own and the global semantic memory. */
+-  async searchSemanticMemory(query: string, agentDefinitionId: string): Promise<SemanticMemorySearchResult> {
++  /** What has been learned: the matching parts of every agent's semantic memory and of the global one. */
++  async searchSemanticMemory(query: string): Promise<SemanticMemorySearchResult> {
+@@ -70 +76 @@ export class MemorySearch {
+-    return this.semanticSearch.search(query, agentDefinitionId);
++    return this.semanticSearch.search(query);
