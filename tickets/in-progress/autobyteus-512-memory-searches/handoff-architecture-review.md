@@ -22,4 +22,5 @@ Ryan approved the requirements and the design himself on 2026-12-22 (quotes in b
 ## Limits
 
 - The description was tested on one article scenario, one model, with a stub. One live run with the real tool remains (AC-007).
-- Implementation, release and live changes: Ryan's task says his approval comes before implementation, which he gave for this design; release only on his word. The other follow-ups (FU-001, 002, 003, 005) stay parked.
+- The Task asks for Ryan's approval before implementation. He approved the requirements and this design; I read that as this approval and told him that a passed review leads to implementation. If he objects, I will tell you at once.
+- No release and no live changes without his word. The other follow-ups (FU-001, 002, 003, 005) stay parked.
