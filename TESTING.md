@@ -836,8 +836,7 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
   phone is in landscape sets the system's `user_rotation` to landscape, and the phone then stays there after the app
   releases it. While the app is in landscape, read the window with `dumpsys` and the page through WebView DevTools.
 - **Leaving the app cuts its connections.** A few seconds after the app is left, Android closes its connections, and on
-  return the WebView can send an unanswered request a second time. Check a phone action that changes something on the
-  node by leaving the app while its request is unanswered, changing the same thing elsewhere, and coming back.
+  return the WebView can send an unanswered request a second time.
 
 ## Browser probes
 
