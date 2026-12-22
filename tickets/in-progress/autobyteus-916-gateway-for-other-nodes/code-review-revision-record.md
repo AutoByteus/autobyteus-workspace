@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review of IR-001 | N/A | Fail (Design Impact, with one Local Fix) | CR-001, CR-002 |
+| CRR-002 | `code-review-report.md` | Implementation review of IR-002 | Fail | Pass | CR-001, CR-002 (both resolved) |
 
 ## Revision Entries
 
@@ -27,3 +28,26 @@ None.
 - Material score or classification changes: N/A
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: AC-002, AC-003, real Linux, WSL and Windows, installed app
+
+### CRR-002 — both findings resolved
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2. Review scope: `Targeted Delta Review` (10 files, +198 / -18, all for the two findings)
+- Trigger: `/implementation_engineer`, `implementation-handoff.md`, IR-002
+- Relevant revisions: SR-007; ARCH-REV-003; IR-002; API/E2E and delivery `N/A`
+- Prior authoritative result: `Fail` (CRR-001)
+- Current authoritative result: `Pass`. Overall 10, no category below 10
+- What changed in the review result and why: category 1 from 7 to 10, both findings verified in the current code
+- Supported scenario basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-001 | Open, High | Resolved | `network-admission.ts` `acceptsNetworkOf`, asked by `mcp-gateway-addresses.ts`; IMP-12 (red before), IMP-13, IMP-14, IMP-19 |
+| CR-002 | Open, Medium | Resolved | `pinned-fetch.ts:52`; the close test: 10.5 s before (IMP-12), passes with its 2 s limit now |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1, 7 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: AC-002, AC-003, closing against a silent computer through a running node, real Linux, WSL and Windows, installed app

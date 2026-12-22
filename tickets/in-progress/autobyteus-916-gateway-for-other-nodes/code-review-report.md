@@ -4,11 +4,12 @@
 
 - Review Entry Point: `Implementation Review`
 - Upstream documents reviewed (all in this folder): `requirements-doc.md`, `investigation-notes.md`, `solution-revision-record.md`, `design-spec.md`, `design-review-report.md`, `implementation-handoff.md`, `implementation-revision-record.md`, `follow-ups.md`, `evidence/IMP-*`
-- Relevant revision IDs: SR-005, SR-006, ARCH-REV-002, IR-001. API/E2E and delivery: `N/A`
-- Code Review Revision Record: `code-review-revision-record.md`, current `CRR-001`
-- Current Review Round: 1. Review Scope: `Full Review`. Prior round: none. Latest authoritative round: 1
-- Trigger: implementation handoff IR-001
-- Reviewed commit: `1cd81f15d9` (code at `a6bf3377fe`), base `08e2a74b86`
+- Relevant revision IDs: SR-007, ARCH-REV-003, IR-002. API/E2E and delivery: `N/A`
+- Code Review Revision Record: `code-review-revision-record.md`, current `CRR-002`
+- Current Review Round: 2. Prior round: 1 (`CRR-001`, Fail). Latest authoritative round: 2
+- Review Scope: `Targeted Delta Review`. Evidence: outside `tickets/`, `git diff a6bf3377fe 3e3a8976d4` is 10 files, +198 / -18, and all of it serves CR-001 or CR-002. It adds one read-only method to network admission with one caller; no wire shape, stored data or admission decision changes. Because one step of DS-001 and a shared class are touched, the runtime, spine, ownership, dependency, interface, placement, naming and test checks were done again on the delta; the rest is carried from round 1
+- Trigger: implementation handoff IR-002
+- Reviewed commit: `3e3a8976d4` (code at `ed661ff131`, docs `413846f82b`), base `08e2a74b86`. `origin/personal` (`47e03d9139`) changes no file this branch changes
 
 ## Routing Classification Review
 
@@ -17,19 +18,20 @@
 
 ## Review Scope
 
-- Reviewed: every changed source file in `autobyteus-ts`, `autobyteus-server-ts` and `autobyteus-web`, their direct callers (network admission, node network report, MCP instance manager and save path, SDK transport), the docs, tests, catalog entry and evidence
+- Reviewed: the whole delta, the callers of what it changes, the changed tests, docs and evidence IMP-12 to IMP-19. Prior findings first
+- No check was run again: the recorded ones ran on the reviewed code and their results are clear
 - Excluded: prototypes in `evidence/`
 
 ## Use Cases And Behavior Basis
 
-- Behavior-basis status: `Contradicted` in one part of UC-001 (CR-001), otherwise confirmed
-- Remaining ambiguity: none in the requirements. REQ-001 and REQ-003 say "accepts"; the design narrowed that to "allowed in Phone Setup"
+- Behavior-basis status: `Confirmed`. SR-007 corrected the design; AC-004 now names both ways a network is accepted
+- Remaining ambiguity: none
 
 | UC ID | Status | Implementation path and evidence |
 | --- | --- | --- |
-| UC-001 | `Contradicted` in part | Panel -> `/rest/mcp-gateway/addresses` -> `mcpGatewayAddresses` -> rows. Right when the network is allowed in Phone Setup or not accepted at all (IMP-10 A1, B1). Wrong when the node accepts the network through `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` (CR-001) |
+| UC-001 | Confirmed | Panel -> `/rest/mcp-gateway/addresses` -> `mcpGatewayAddresses` -> `NetworkAdmission.acceptsNetworkOf` for each listened local address -> rows. Right when allowed in Phone Setup (IMP-10) and when the setting alone accepts the network, whole or in part; the "not accepted" line only when none is accepted (IMP-19 J1 to J4) |
 | UC-002 | Confirmed | `dockerArrivesAsThisComputer` on macOS only (`node-access-composition.ts:157`); Linux by the docs |
-| UC-003 | Confirmed, one lifecycle defect (CR-002) | `pinnedFetchFor` -> connector -> compare -> socket handed to undici. Another certificate gets no byte, at connect and in an open session; 401 and 403 as over http |
+| UC-003 | Confirmed | `pinnedFetchFor` -> connector -> compare -> socket handed to undici. Another certificate gets no byte, at connect and in an open session; 401 and 403 as over http. Closing ends a pending connect at once (`pinned-fetch.ts:52`) |
 | UC-004 | Confirmed | Window row first, picked, shown before the list arrives; the config is the same as before |
 
 ## Supported Product Scenario And Reachability Gate
@@ -43,38 +45,40 @@
 
 | ID | Observation | Basis | Consequence and evidence | Disposition | Scope |
 | --- | --- | --- | --- | --- | --- |
-| C-1 | The list decides "accepted" from `localNetwork.allowed` alone; admission also accepts configured networks | S-1 | Probe P1: admission accepts a client the list calls refused | Promote: CR-001 | This ticket |
-| C-2 | `pinned.close()` waits for a pending connect | S-2 | Probes P2, P3: 10.35 s against 1 ms | Promote: CR-002 | This ticket |
+| C-1 | The list decides "accepted" from `localNetwork.allowed` alone; admission also accepts configured networks | S-1 | Probe P1: admission accepts a client the list calls refused | Promoted in round 1: CR-001, resolved | This ticket |
+| C-2 | `pinned.close()` waits for a pending connect | S-2 | Probes P2, P3: 10.35 s against 1 ms | Promoted in round 1: CR-002, resolved | This ticket |
 | C-3 | A VPN in use is also accepted but not listed | DEC-005, Non-Goals | Left out on purpose, and the page says nothing false about it | Reject | - |
 | C-4 | `mcp-gateway-addresses.ts` imports the `NodeNetwork` type from `remote-access/domain/models.ts`; Dependency Rules do not list that edge | Dependency Rules | It is the type of the network report the plan passes in; the file imports nothing | Reject as a finding; the design should list it | - |
 | C-5 | `node-https` joins the server's cyclic folder group | Principle 11 | Accepted by ARCH-REV-002; no file cycle, 0 new reciprocal pairs (IMP-05) | Reject | - |
 | C-6 | "Allow it in Phone Setup" needs one more step and also turns Phone access on | REQ-003, DEC-004 | The approved link; the network can be allowed there (IMP-10 A5) | Reject | - |
 | C-7 | A loopback-only server on macOS keeps the Docker row | REQ-001 | The row is true (IMP-11). Only the design walk's words are wrong | Reject; the design should correct the walk row | - |
 | C-8 | The certificate is made only when there is a row | NA-10 | Same answer, documented | Reject | - |
+| C-10 | A network listed only in part shows this node's address, though computers outside the listed part are refused | SR-007, ARCH-REV-003 | A design decision, stated in `mcp_gateway.md`; no computer gets in that did not before | Reject | - |
+| C-11 | While the network facts cannot be read, the answer is "no" | NA-3 | The safe side, and tested; the network report the list needs comes from the same service | Reject | - |
 | C-9 | `#Cert-SHA256=` in other capitals is read as "no part" | - | The page never produces it; over https it is still refused | Reject (contrived) | - |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence |
 | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | CR-001, CR-002. All other paths traced and right |
+| Runtime correctness | 1 | Pass | CR-001 and CR-002 resolved. `matches`, which decides who gets in, is unchanged |
 | Behavior-defining supplements | 1 | N/A | None |
 | Data contract followed | 2 | Pass | The part travels only in `url`; both route fields have one writer and one reader |
 | Persisted-data decision | 2 | Pass | `url` stored unchanged; `ensure()` never replaces a certificate |
 | Reusable owned structures; tightness | 2 | Pass | One hash function, one address list |
-| Spines; off-spine concerns | 3 | Pass | DS-001 and DS-002 in the designed order |
+| Spines; off-spine concerns | 3 | Pass | DS-001 with the new question before the rows are built, as SR-007 says; DS-002 unchanged |
 | Design health assessment kept | 4 | Pass | The move and the shared function are done; Key Vault's list tested before the move |
-| Ownership, reuse, coordination, duplication | 4 | Pass | No second hash, list or certificate instance |
+| Ownership, reuse, coordination, duplication | 4 | Pass | No second hash, list or certificate instance. Admission alone decides what is accepted; the list no longer reads `localNetwork.allowed` |
 | Empty indirection; Authoritative Boundary Rule | 4 | Pass | - |
-| Dependency graph | 5 | Pass | `check:module-cycles`, IMP-05: 0 new reciprocal pairs; the five edges match the plan, C-4 aside. `node-certificate/` is a leaf; `mcp-gateway/` does not import `key-vault/` |
-| Visible dependencies | 5 | Pass | Certificate, network, listen and the Docker value are passed in |
-| Interface clarity | 6 | Pass | - |
+| Dependency graph | 5 | Pass | `check:module-cycles` from the ticket's base, IMP-17: 0 new reciprocal pairs, the same three review items and five edges as round 1 (accepted, C-5). The delta adds no edge: the question is passed in by the composition. `node-certificate/` is a leaf; `mcp-gateway/` does not import `key-vault/` |
+| Visible dependencies | 5 | Pass | Certificate, network, listen, the Docker value and the admission question are passed in |
+| Interface clarity | 6 | Pass | `acceptsNetworkOf(localAddress)`: one subject, one answer, no effect on admission |
 | File responsibility, placement, layout | 7 | Pass | - |
 | Naming | 8 | Pass | "Fingerprint" as in the vault access key |
 | Patch-on-patch | 9 | Pass | - |
-| Tests: clear, reusable, none stale | 11 | Pass | Real TLS; received bytes are asserted; NAS-90 to NAS-93 named |
+| Tests: clear, reusable, none stale | 11 | Pass | Real TLS; received bytes are asserted; NAS-90 to NAS-93 named. The new tests fail on the code before the fix (IMP-12) and pass after it (IMP-13 to IMP-15) |
 | Test plan and placement | 11 | Pass | Nothing outside the picked groups; new tests in their groups' folders; one catalog line added; `check:test-catalog` passes |
-| API/E2E readiness | 11 | Pass, after the findings | - |
+| API/E2E readiness | 11 | Pass | Open points under Residual Risks |
 
 ## Source File Size And Structure Audit
 
@@ -83,13 +87,15 @@ Non-empty lines (`grep -c '[^[:space:]]'`), base -> branch.
 | Source file | Before | After | Verdict |
 | --- | --- | --- | --- |
 | `autobyteus-server-ts/src/compositions/build-studio-server.ts` | 473 | 473 | Pass |
-| `autobyteus-server-ts/src/compositions/node-access-composition.ts` | 143 | 155 | Pass |
+| `autobyteus-server-ts/src/compositions/node-access-composition.ts` | 143 | 156 | Pass |
 | `autobyteus-server-ts/src/key-vault/key-vault.ts` | 228 | 228 | Pass |
-| `autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts` | - | 64 | Pass |
+| `autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts` | - | 70 | Pass |
+| `autobyteus-server-ts/src/node-access/services/network-admission.ts` | 122 | 152 | Pass |
+| `autobyteus-server-ts/src/node-access/domain/ip-network.ts` | 27 | 31 | Pass |
 | `autobyteus-server-ts/src/api/rest/mcp-gateway.ts` (was `mcp-gateway-token.ts`) | 19 | 30 | Pass |
 | `autobyteus-server-ts/src/node-https/{node-certificate,node-https-addresses}.ts` | 50, moved | 51, 44 | Pass |
 | `autobyteus-ts/src/node-certificate/certificate-fingerprint.ts` | - | 26 | Pass |
-| `autobyteus-ts/src/tools/mcp/server/{pinned-fetch,http-managed-mcp-server}.ts` | -, 38 | 47, 44 | Pass |
+| `autobyteus-ts/src/tools/mcp/server/{pinned-fetch,http-managed-mcp-server}.ts` | -, 38 | 51, 44 | Pass |
 | `autobyteus-web/components/tools/McpGatewayPanel.vue` | 194 | 253 | Pass, one card |
 
 ## Legacy / Dead Code
@@ -98,70 +104,63 @@ No compatibility path, no old behavior kept, no dead code in the touched files. 
 
 ## Docs-Impact Verdict
 
-Docs are updated with the change and match the code. After CR-001, check `mcp_gateway.md` ("Addresses For Other Nodes": the `local-network` row and `localNetworkRefused`; "Use It From Another Node": steps 4 and 5) against the corrected rule.
+Docs match the code. `mcp_gateway.md` (the `local-network` row, `localNetworkRefused`, steps 4 and 5) now names both ways a network is accepted. `docs/design-cases.md` gains Case 62; that number is free on `origin/personal`.
 
 ## Upstream Material Premises
 
-MP-1, MP-2 and MP-3 of ARCH-REV-002: `Confirmed`. New premises are S-1 and S-2 above.
+MP-1, MP-2 and MP-3 of ARCH-REV-002: `Confirmed`. S-1 and S-2 (round 1) are the basis of SR-007. No new premise.
 
 ## Review Scorecard
 
-| # | Category | Score | Open finding IDs |
-| --- | --- | --- | --- |
-| 1 | Runtime Correctness And Behavioral Fidelity | 7 | CR-001 (High), CR-002 (Medium) |
-| 2 | Data Contract And Data-Model Tightness | 10 | - |
-| 3 | Data-Flow Spine Clarity And Preservation | 10 | - |
-| 4 | Ownership Clarity And Boundary Encapsulation | 10 | - |
-| 5 | Dependency Graph And Direction | 10 | - |
-| 6 | API / Interface / Query / Command Clarity | 10 | - |
-| 7 | Separation Of Concerns And File Placement | 10 | - |
-| 8 | Naming Quality And Local Readability | 10 | - |
-| 9 | No Backward-Compatibility / No Legacy Retention | 10 | - |
-| 10 | Cleanup Completeness | 10 | - |
-| 11 | Tests And API/E2E Readiness | 10 | - |
+| # | Category | Score | Open finding IDs | Basis |
+| --- | --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | - | Was 7; CR-001 and CR-002 resolved in the current code |
+| 2 | Data Contract And Data-Model Tightness | 10 | - | carried from CRR-001 |
+| 3 | Data-Flow Spine Clarity And Preservation | 10 | - | checked again |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 | - | checked again |
+| 5 | Dependency Graph And Direction | 10 | - | checked again |
+| 6 | API / Interface / Query / Command Clarity | 10 | - | checked again |
+| 7 | Separation Of Concerns And File Placement | 10 | - | checked again |
+| 8 | Naming Quality And Local Readability | 10 | - | checked again |
+| 9 | No Backward-Compatibility / No Legacy Retention | 10 | - | carried from CRR-001 |
+| 10 | Cleanup Completeness | 10 | - | carried from CRR-001 |
+| 11 | Tests And API/E2E Readiness | 10 | - | checked again |
 
-Overall 9.7. Pass bar 9.2 in every category: not met (category 1).
+Overall 10. Pass bar 9.2 in every category: met.
 
 ## Findings
 
-### CR-001: the page says the node refuses a local network it accepts
+None open.
 
-- Severity `High`, category 1. Protects REQ-001 ("for the local network while this node accepts it"), REQ-003 and UC-001. Gate: C-1, S-1
-- Problem: network admission accepts a local network in two ways: allowed in Phone Setup, or listed in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` (`node-access/services/network-admission.ts:110`; `compositions/node-access-composition.ts:115`). The list knows only the first (`mcp-gateway/mcp-gateway-addresses.ts:42` and `:67`). On a node set up the second way, the page shows no local-network address and says "This node doesn't accept your local network yet", even to an owner who reaches the node through that very network. Its link then has him allow the network again and turn Phone access on, which he does not need. The second way is what our own Nodes page tells him to do for a node in his local network (`nodesPage.ts:139`)
-- Evidence: probe P1 in `evidence/code-review/probes.txt`: admission answers `true` for 192.168.2.77, the list answers `{"addresses":[],"localNetworkRefused":true}`
-- Origin: the code follows the design. Rules 2 and 5 and the overlap row "Accepted networks" (`design-spec.md:177`, `:180`, `:215`) take `NodeNetwork.localNetwork.allowed` as the whole answer. ARCH-REV-002 agreed because "both read the same store"; the configured networks are not in that store
-- Required action: the design decides how the list learns what admission really accepts, configured networks included, for `local-network` rows and for `localNetworkRefused`, with admission staying the one owner of that rule. Say what a configured network that covers only part of the local network means. Then code, one test for this case, and the docs lines above. Admission itself and DEC-005's exclusion of VPN addresses do not change
-- Classification: `Design Impact`, Solution Designer
+### CR-001 (High): the page says the node refuses a local network it accepts: resolved
 
-### CR-002: closing a connection to a node that does not answer takes up to 10 seconds
+`mcp-gateway-addresses.ts` asks `NetworkAdmission.acceptsNetworkOf` for each listened local address, and shows the "not accepted" line only when none is accepted. Admission answers from both ways: allowed in Phone Setup, or a network in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` that overlaps the address's own subnet. Two tests of the list and three of admission fail on the old code (IMP-12) and pass now; the real page is right for the setting alone, in part, elsewhere and unset (IMP-19).
 
-- Severity `Medium`, category 1. Protects UC-003 and the existing "a save can close this instance while it is still connecting" (`base-managed-mcp-server.ts:70`). Gate: C-2, S-2
-- Problem: `pinned.close()` is undici's `Agent.close()` (`pinned-fetch.ts:48`, registered at `http-managed-mcp-server.ts:30`). It waits for a pending connect, even though the transport has already aborted the request, until undici's 10 s connect timeout. With the other computer asleep, stopping an agent (`mcp-server-cleanup-step.ts`) or saving the MCP server entry (`mcp-config-service.ts:279`, inside its write lock, so other MCP saves wait too) can hang that long. An address without a fingerprint closes at once
-- Evidence: probe P2: 10,350 ms against 1 ms. Probe P3: `destroy()` instead of `close()` takes 2 ms
-- Required action: end the connections without waiting. `dispatcher.destroy()` is enough, because the transport is closed first; correct the comment at `pinned-fetch.ts:19`, and the design's words on `close()`. Add a test that closes while the connect is pending
-- Classification: `Local Fix`, implementation. It goes along with the design correction, so there is one round
+### CR-002 (Medium): closing a connection to a node that does not answer takes up to 10 seconds: resolved
+
+`close` is `dispatcher.destroy()` (`pinned-fetch.ts:52`) and both comments are right. The new test closes `HttpManagedMcpServer` while the other computer is silent: 10.5 s before, under its 2 s limit now, and nothing is sent when that computer answers later.
 
 ## Follow-ups
 
-- Added by this review: None. The two base reds of IMP-09 are known. `server-package-contents.test.ts` also fails on any built server (probe P4); autobyteus-512 and autobyteus-910 already recorded it
+- Added by this review: None. `NAS-86` (IMP-18) and `test:native-input-history` are red on the base too, and are tracked by autobyteus-782 and autobyteus-827
 
 ## Classification
 
-`Design Impact` (CR-001), with one `Local Fix` (CR-002) in the same round.
+`Pass`
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/api_e2e_engineer`, then an informational note to `/implementation_engineer`
 
 ## Residual Risks
 
-- AC-002 (a second machine), AC-003 (a Docker node's tool call), real Linux, WSL and Windows, and the installed app are still unproven; they are API/E2E's
+- Not proven yet, for API/E2E: AC-002 (a second machine), AC-003 (a tool call from a Docker node), closing against a silent computer through a running node (proven only at the client's `close()`), real Linux, WSL and Windows, and the installed app
 - To carry to delivery: a new beta release after the merge (REQ-007, AC-007; it replaces "No release"). Beta notes, user action: both nodes need the new version before one can use the other's https address
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Supported Product Scenario Gate: `Pass`. Material-Premise Gate: `Pass`
-- Score: overall 9.7; category 1 at 7 (CR-001, CR-002)
-- Recommended Recipient: `/solution_designer`
-- Notes: the certificate check itself, the point the implementer asked to look at hardest, holds. No request byte reaches a socket before the comparison, a missing certificate is a mismatch, and `rejectUnauthorized: false` appears only there
+- Score: overall 10, no category below 10
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: the round 1 rulings hold: the Phone Setup link (C-6), the Docker row on a loopback-only macOS server (C-7), the certificate made only when there is a row (C-8), `node-https` in the cyclic folder group (C-5)
