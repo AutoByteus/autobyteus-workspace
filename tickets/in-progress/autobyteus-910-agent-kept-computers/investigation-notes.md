@@ -67,3 +67,11 @@ None.
 | ID | Type | Description | Status |
 | --- | --- | --- | --- |
 | R-1 | Risk | Agents have the new tool only when their tool list names it and the skill explains it | FU-910-01 |
+
+## A phone's credential and Key Vault secrets (SR-008, 2026-12-22)
+
+- Probe (Implementation Engineer, built node of the base `2adb47d78c`, test phone): GET `/rest/vault` 403; `createCustomProvider`, `replaceCustomProviderKey`, `deleteCustomProvider` and `disconnectGitHub` accepted.
+- Read: `node-route-permissions.ts` (`/graphql` is open to owners and phones), `owner-access.ts`, every `@Mutation` in `src/api/graphql/types`. The operations that write, remove or use a secret are DS-005's list; not probed: the integrations, `connectGitHub` and the MCP ones.
+- Read: `McpServerSecretFields.toPreviewConfig` keeps a saved secret for the draft's own URL (`storedOrPlain`), so a preview with another URL would send it there. Not run.
+- Read: from `pages/mobile.vue`, imports followed over 817 files: only `stores/llmProviderConfig.ts` contains any of these operations; no component under `components/mobile` calls them. Components that Nuxt adds by name are not followed.
+- `/rest/node-files/content` gives a phone any file by path (NAS-39). `node-file-reader.ts` has no rule for the vault's files; autobyteus-781 recorded that as FU-781-01, autobyteus-782. Outside DS-005.

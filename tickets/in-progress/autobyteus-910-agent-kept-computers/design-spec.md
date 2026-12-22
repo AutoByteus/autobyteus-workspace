@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-007
+- Current solution revision ID: SR-008
 - Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
@@ -37,6 +37,7 @@ A computer that an agent creates with a name is a kept computer: the same record
 - Also in scope (DEC-011, AC-010): `autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts`, the test only; `application-orchestration` and `agent-execution` sources stay as they are.
 - Also in scope (DEC-012, AC-011, AC-012): `tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts`, and the tests that prove NAS-83 to NAS-89; no source and no row of `node_access_model.md` changes.
 - Also in scope (DEC-013, AC-013): four text-size classes in `autobyteus-web/pages/settings.vue`, and the tests `app-font-size-fixed-px-audit.integration.test.ts` and `codex-turn-lifecycle-native-to-live-projection.integration.test.ts` of `autobyteus-web`.
+- Also in scope (DEC-014, UC-012): `src/api/graphql/types/{llm-provider,integrations,mcp-server}.ts`, `docs/design/node_access_model.md` (NA-7's sentence and row NAS-86 name these operations), their tests. Left alone: every other GraphQL operation a phone reaches (server settings, runtime sign-in, sources, files): NA-7's later revision; the web app.
 - Follow-ups: FU-910-01.
 
 ## Terminology
@@ -54,6 +55,7 @@ A computer that an agent creates with a name is a kept computer: the same record
 | UC-009 | Passing through | `TemporaryComputers.create` | Same | - |
 | UC-010 | Changed | `requireUsable` | The same check in DS-002, one more in DS-001 | DS-001, DS-002 |
 | UC-011 | Passing through | routes -> `KeptComputers` | Same | - |
+| UC-012 | Changed | `/graphql` -> resolver -> service -> vault, for owner and phone | `requireOwner` first in the resolver | DS-005 |
 
 ## Relevant Supplemental Task Artifacts
 
@@ -116,6 +118,7 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 | DS-002 | Primary | UC-002, 003, 004, 010 | - | `stop_computer` | Stopped, or refused | `KeptComputers.stop`; admission by `ComputerManager` | The new tool |
 | DS-003 | Primary | UC-001, 009 | - | `run_in_computer` | The command's result | `ComputerManager` | Registers the command |
 | DS-004 | Bounded local | UC-003 | DS-002 and DS-003 at `ComputerManager` | A command arrives | It ended | `ComputerManager` | Orders commands against an agent's stop |
+| DS-005 | Primary | UC-012 | - | A GraphQL request that changes or uses a secret | Refused for a phone, done for the owner | The resolver, with `requireOwner` | The access gap |
 
 **Area:** the files in the mapping below.
 
@@ -155,6 +158,19 @@ Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it en
 **DS-002.** `requireUsable` already refuses unknown, another run's and, for an application's run, the user's computers. A temporary one of the caller refuses `COMPUTER_ARGUMENT_INVALID`. `admit(record)` throws `COMPUTER_IN_USE` when the record is `starting` or `commands` has the computer. `KeptComputers.stop` calls it only for a `starting` or `ready` record, so an already stopped one succeeds. `stopIn` answers from `KeptComputers.current(id)`; when the user deleted the computer while the stop ran, that is `null` and `stopIn` refuses `COMPUTER_NOT_FOUND`. In the same way, a command whose step finds no record, or one `removing`, refuses `COMPUTER_NOT_FOUND`.
 
 **Folders.** `SharedFolders.listNamesFor(requests, applied)` returns list names. A request with `path` refuses `COMPUTER_SHARED_FOLDER_INVALID`. A name is matched with `nameInComputer` against the listed names. When none matches, a folder directly inside AutoByteus-Shared with that name refuses `COMPUTER_SHARED_FOLDER_INVALID` (the lookup `byName` has today, extracted into one private function for both), and anything else refuses `COMPUTER_SHARED_FOLDER_NOT_LISTED` with today's text. The texts are under Texts. It then passes each match to the existing `resolveForComputer` (an added folder as `{ path, name }`, AutoByteus-Shared by name), whose refusals for waiting, missing and doubled folders apply unchanged. The answer's `sharedFolders` come from the record's `applied` after the start, which is what the container really got.
+
+**DS-005 (UC-012).** `/graphql` is open to phones, so an owner action is refused in its resolver by `requireOwner(context)` (`src/api/graphql/owner-access.ts`), as extensions, packages, pairing and the private network do. It becomes the first statement, before input checks and outside the method's own `try`, of these operations:
+
+| Resolver | Operations | Why |
+| --- | --- | --- |
+| `llm-provider.ts` | `createCustomProvider`, `replaceCustomProviderKey`, `deleteCustomProvider` | Save or remove a provider key |
+| `integrations.ts` | `connectIntegration`, `disconnectIntegration`, `removeIntegrationSource`, `connectGitHub`, `disconnectGitHub` | Save or remove a token; removing a source removes its connections |
+| `mcp-server.ts` | `configureMcpServer`, `deleteMcpServer`, `importMcpServerConfigs`, `moveMcpSecretsToVault` | Save or remove MCP secrets |
+| `mcp-server.ts` | `previewMcpServerTools` (a query) | Connects a draft with the saved server's kept secret, so a draft with another URL would send that secret there |
+
+Not in the list: `probeCustomProvider` (uses only the key it is given, stores nothing); `getSecretVaultStatus`, `mcpServers`, `mcpSecretMoveCandidates`, `githubConnection` (states and names, no value); an application's secrets (refused since autobyteus-781); runtime sign-ins (a runtime's own login, autobyteus-498).
+
+No second check in the services: they are also used by the node itself, and the client is known only at the API. Tests that run the schema without a request need an owner identity in their context; one shared test helper gives it.
 
 ## Spine Actors / Main-Line Nodes
 
@@ -365,6 +381,7 @@ Dead code in the touched files: none found.
 | UC-008 | Fixed | An interrupted start must not delete what the user stopped. SR-003: the engine's stop, AutoByteus closing and folders that cannot be made have their rows (AR-001) |
 | Every refusal of UC-005 read as the agent, and as the user | Fixed | SR-003: each names a next step that works (AR-002) |
 | UC-008, UC-002 with the user's Delete | Fixed | SR-004: a record being removed counts as gone in every answer (AR-004) |
+| UC-012 | Fixed | SR-008: walked as a phone over every GraphQL change and every query that takes a draft; `previewMcpServerTools` found by it |
 | Overlap, dependencies, inventory | Pass | - |
 
 ## Guidance For Implementation

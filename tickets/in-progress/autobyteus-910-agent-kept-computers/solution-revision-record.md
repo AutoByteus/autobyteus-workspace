@@ -11,6 +11,7 @@
 | SR-005 | Mixed | Ryan, 2026-12-22, on FU-910-02 | N/A | Ready | Requirements Approved; design Ready | AC-010, DEC-011; Change Scope | One test repair added |
 | SR-006 | Mixed | FU-910-03, FU-910-04 (Implementation Engineer) | N/A | Ready | Requirements Approved; design Ready | AC-011, AC-012, DEC-012; Change Scope | Two test repairs added |
 | SR-007 | Mixed | Implementation Engineer's question, 2026-12-22 | N/A | Ready | Requirements Approved; design Ready | AC-013, DEC-013; Change Scope | Four web cases red on the base, one with a small app fix |
+| SR-008 | Mixed | Implementation Engineer, access fault under AC-011 (NAS-86) | N/A | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014, DEC-014; DS-005 | Owner check for the Key Vault's GraphQL operations |
 
 ## Revision Entries
 
@@ -76,3 +77,12 @@
 - Trigger: the Implementation Engineer's question. One case shows a small app fault: the phone settings sheet ignores the App font size.
 - Size and risk: unchanged, Medium / High. No new architecture review: four class names and tests; the code reviewer sees them with the rest.
 - Next action: Implementation Engineer, in the running round
+
+### SR-008 — A phone cannot change Key Vault secrets through GraphQL
+
+- Classification: Requirement Gap closed within the approved access model
+- Trigger: the Implementation Engineer's probe on the base, 2026-12-22: a phone's credential created, replaced and deleted a provider key; `disconnectGitHub` was accepted
+- Decision: DEC-014, option A. Thirteen operations in three resolvers get `requireOwner`; found by reading every GraphQL change and the draft queries.
+- Approval: Solution Designer, because the access table already states the rule and no phone screen changes; Ryan informed
+- Size and risk: unchanged, Medium / High
+- Review: architecture review of DS-005 before it is built. The rest of the implementation goes on.
