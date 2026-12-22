@@ -1,0 +1,17 @@
+# Case file: API-07-saved-entry-after-restart.log
+# Step: env -i PATH HOME=<empty new folder> TMPDIR node probes/api-07-saved-entry-restart.mjs (two built test servers, own data folders; both restarted)
+# Commit: 7810462b96 + the new test file, evidence and follow-ups, uncommitted (no product file changed)
+# Env: macOS 26.5.2 arm64, node v22.23.1; 2026-12-22T19:10:36Z
+A lists: https://host.docker.internal:53293/mcp/gateway#cert-sha256=aUPDif0cH4iZ8ICxrCjKDVkSn9ykttN8gIeaS-y7MFE
+B import: Import complete. Imported: 2, Failed: 0
+PASS before the restart, Sync Tools on ab916-plain | seen: Successfully discovered and registered 1 tools.
+PASS before the restart, Sync Tools on ab916-pinned | seen: Successfully discovered and registered 1 tools.
+both nodes restarted with their own data folders
+PASS A lists the same address with the same certificate part after its restart | seen: https://host.docker.internal:53293/mcp/gateway#cert-sha256=aUPDif0cH4iZ8ICxrCjKDVkSn9ykttN8gIeaS-y7MFE
+PASS B holds both entries unchanged | seen: [["ab916-plain","http://127.0.0.1:53293/mcp/gateway"],["ab916-pinned","https://127.0.0.1:53293/mcp/gateway#cert-sha256=aUPDif0cH4iZ8ICxrCjKDVkSn9ykttN8gIeaS-y7MFE"]]
+PASS after the restart, Sync Tools on ab916-plain | seen: Successfully discovered and registered 1 tools.
+PASS after the restart, a tool call through ab916-plain | seen: 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"ran on MacBookPro (darwin): after restart via ab916-plain"}]}}
+PASS after the restart, Sync Tools on ab916-pinned | seen: Successfully discovered and registered 1 tools.
+PASS after the restart, a tool call through ab916-pinned | seen: 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"ran on MacBookPro (darwin): after restart via ab916-pinned"}]}}
+server output of 4 runs: gateway tokens=0
+exit=0

@@ -1,0 +1,76 @@
+{
+ "evidence": {
+  "case": "API-13",
+  "command": "node android.mjs <out> <step> (API-08-android.mjs.txt: real app on own emulator, Android 15 / WebView 124; held node API-08-hold.mjs.txt), step away-computer-switches, GAP=<ms>",
+  "commit": "602a31858a build; tests a25fcacdf6",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": {
+  "was": "codex-second@example.test",
+  "phoneChose": "codex-own@example.test",
+  "phoneSwitched": "codex-own@example.test",
+  "computerChose": "codex-third@example.test",
+  "computerAnswer": {
+   "code": null
+  },
+  "atComputer": {
+   "inUse": "codex-third@example.test",
+   "changing": false,
+   "running": 1
+  },
+  "tenSecondsLater": {
+   "inUse": "codex-third@example.test",
+   "changing": false,
+   "running": 1
+  },
+  "reopenedAt": "18:04:33.203",
+  "afterReopening": {
+   "inUse": "codex-own@example.test",
+   "changing": false,
+   "running": 0
+  },
+  "phoneSays": "Agents use codex-own@example.test from their next message.",
+  "phoneMarksInUse": "codex-own@example.test",
+  "sentByPhoneForOneTap": 2,
+  "relay": [
+   "18:00:57.811 link39 client closed with no answer POST /graphql after 36087 ms",
+   "18:00:57.811 link42 client closed with no answer UseAgentRuntimeAccount after 6352 ms",
+   "18:01:19.449 link45 request UseAgentRuntimeAccount",
+   "18:01:39.859 link48 request UseAgentRuntimeAccount",
+   "18:01:46.239 link48 client closed with no answer UseAgentRuntimeAccount after 6380 ms",
+   "18:02:07.898 link52 request UseAgentRuntimeAccount",
+   "18:02:28.330 link54 request UseAgentRuntimeAccount",
+   "18:02:34.520 link54 client closed with no answer UseAgentRuntimeAccount after 6190 ms",
+   "18:02:56.266 link57 request UseAgentRuntimeAccount",
+   "18:03:16.771 link57 request UseAgentRuntimeAccount",
+   "18:03:22.961 link57 client closed with no answer UseAgentRuntimeAccount after 6190 ms",
+   "18:04:34.609 link63 request UseAgentRuntimeAccount"
+  ],
+  "sockets": [
+   "19:03:22.931   567   875 D InetDiagMessage: Destroyed 6 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14",
+   "19:03:22.931   567   875 D InetDiagMessage: Destroyed live tcp sockets for uids={10207} in 3ms",
+   "19:03:55.608   567   875 D InetDiagMessage: Destroyed live tcp sockets for uids={10140} in 1ms",
+   "19:03:55.608   567   875 D InetDiagMessage: Destroyed live tcp sockets for uids={20140} in 0ms",
+   "19:03:55.635   567   875 D InetDiagMessage: Destroyed live tcp sockets for uids={10091} in 1ms",
+   "19:04:00.628   567   875 D InetDiagMessage: Destroyed live tcp sockets for uids={10140} in 1ms"
+  ],
+  "webView": [
+   {
+    "at": "18:03:16.773",
+    "event": "requestWillBeSent"
+   },
+   {
+    "at": "18:04:35.025",
+    "event": "responseReceived",
+    "status": 200,
+    "connectionReused": false
+   },
+   {
+    "at": "18:04:35.026",
+    "event": "loadingFinished"
+   }
+  ],
+  "gapMs": 60000
+ }
+}

@@ -1,0 +1,22 @@
+Check: IMP-17
+Command: vitest run tests/e2e/node-access/node-access-model.e2e.test.ts tests/architecture/others/node-access-boundaries.test.ts
+Commit: e57f6d014c
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of nas86-unnamed.log (not committed)
+     × names every scenario of the contract's table (NAS-01…) in at least one test 462ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 30 passed (31)
+   Start at  12:49:26
+   Duration  15.86s (transform 8.02s, setup 227ms, import 10.76s, tests 3.50s, environment 0ms)
+
+Model suite line:
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (27 tests) 2872ms
+
+NAS-87 to 89 files (run at 12:37 on the content of 854a0c760b; unchanged since):
+ ✓ tests/unit/node-access/node-https-port.test.ts (4 tests) 5186ms
+ ✓ tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts (2 tests) 13597ms
+     ✓ C2/C4, NAS-87: a local choice survives restart; off and revocation clear previously resolved keys  6414ms

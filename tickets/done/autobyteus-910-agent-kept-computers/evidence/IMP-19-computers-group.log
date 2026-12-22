@@ -1,0 +1,15 @@
+Check: IMP-19
+Command: pnpm -C autobyteus-server-ts exec vitest run <the computers group's 25 server unit and integration files> --maxWorkers=2
+Commit: e5dec70f34
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of ds006-group.log (not committed)
+ Test Files  25 passed (25)
+      Tests  284 passed (284)
+   Start at  15:35:44
+   Duration  22.33s (transform 792ms, setup 1.12s, import 1.10s, tests 17.55s, environment 1ms)
+
+ ✓ tests/unit/computers/computer-kept.test.ts (28 tests) 3541ms
+ ✓ tests/unit/computers/computer-agent-kept.test.ts (21 tests) 2310ms
+ ✓ tests/unit/computers/computer-browser-close.test.ts (4 tests) 443ms

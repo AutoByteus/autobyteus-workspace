@@ -1,0 +1,22 @@
+# Case file: E2E-08-unchanged-behaviour.log
+# Step: node e2e-08-unchanged.mjs: curl over https and http; an http entry from the Linux node; a public https MCP server
+# Commit: 7810462b96 docs(review): autobyteus-916 CRR-002 implementation review Pass 10/10 (CR-001, CR-002 resolved)
+# Env: macOS 26.5.2 arm64; VM: Ubuntu 24.04 arm64 bridged on the same Wi-Fi; 2026-12-22T18:58:31Z
+--- curl on this computer (a program that does not check the fingerprint)
+https listed address, loopback host: HTTP 000 curl exit 60: curl: (60) SSL certificate problem: self signed certificate
+https listed address, local-network host: HTTP 000 curl exit 60: curl: (60) SSL certificate problem: self signed certificate
+http window address, no token: HTTP 401
+http window address, with token: HTTP 200
+
+--- the Linux node with an http entry for the desktop node (no certificate part, as before the change)
+entry url: http://192.168.2.158:54218/mcp/gateway
+deleted autobyteus true
+import: Import complete. Imported: 1, Failed: 0 []
+discover ab916-plain-http: true Successfully discovered and registered 1 tools. ["ab916_mac_echo"]
+TOOL RESULT: {"content":[{"type":"text","text":"ran on MacBookPro (darwin): hello from the agent"}]}
+deleted ab916-plain-http true
+
+--- a public https MCP server on the desktop node (no certificate part, ordinary certificate checking)
+import: Import complete. Imported: 1, Failed: 0
+discover: true Successfully discovered and registered 3 tools. ["ask_wiki_question","read_wiki_contents","read_wiki_structure"]
+exit=0

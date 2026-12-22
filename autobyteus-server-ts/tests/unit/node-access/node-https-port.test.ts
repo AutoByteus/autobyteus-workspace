@@ -58,7 +58,7 @@ const start = async () => {
 };
 
 describe("node HTTPS handover and vault admission", () => {
-  it("uses the checked socket, never sends a request to another node, and keeps HTTP on the same port", async () => {
+  it("NAS-89 uses the checked socket, never sends a request or credential to another node, and keeps HTTP on the same port", async () => {
     const { base, certificate, dir, requests, port } = await start();
     expect((await fetch(base + "/plain", { headers: { connection: "close" } })).ok).toBe(true);
     expect(certificate.tls).toBeNull();
@@ -88,13 +88,13 @@ describe("node HTTPS handover and vault admission", () => {
     expect((await fetch(base + "/plain", { headers: { connection: "close" } })).ok).toBe(true);
   });
 
-  it("does not bypass network admission for a proxy header, and admits only the two reads on an admitted gateway", async () => {
+  it("NAS-88 does not bypass network admission for a proxy header, and admits only the two reads on an admitted gateway", async () => {
     const decide = (admitted: boolean, route: string, method: string, forwarded = true) => gateFor(admitted).decide({
       raw: { socket: {} }, headers: { authorization: "Bearer vak_test", ...(forwarded ? { "x-forwarded-proto": "https" } : {}) },
       routeOptions: { url: route }, method, url: route,
     } as unknown as FastifyRequest);
     const route = "/rest/vault/shared/keyrings";
-    expect((await decide(false, route, "GET")).ok).toBe(false);
+    expect(await decide(false, route, "GET")).toMatchObject({ ok: false, refusal: { code: "NODE_NETWORK_REFUSED" } });
     expect((await decide(true, route, "GET", false)).ok).toBe(false);
     expect((await decide(true, route, "GET")).ok).toBe(true);
     expect((await decide(true, "/rest/vault/shared/read", "POST")).ok).toBe(true);

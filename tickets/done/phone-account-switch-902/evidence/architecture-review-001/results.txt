@@ -1,0 +1,48 @@
+ARCH-REV-001, autobyteus-902, SR-009, base e19bc82c07. Run 2026-12-22 in a throwaway clone; nothing in the worktree was changed.
+
+== 1. Module-cycle check with the design's planned imports as stubs (planned-imports.sh; exit 1)
+new reciprocal folder pairs: 1
+  NEW autobyteus-web depth 3: components/mobile <-> components/mobile/accounts
+    components/mobile -> components/mobile/accounts  T/V/D 0/1/0  autobyteus-web/components/mobile/MobilePairedShell.vue:98 -> autobyteus-web/components/mobile/accounts/MobileAccounts.vue (V)
+    components/mobile/accounts -> components/mobile  T/V/D 0/1/0  autobyteus-web/components/mobile/accounts/MobileAccounts.vue:3 -> autobyteus-web/components/mobile/MobileScreenBar.vue (V)
+--
+result: 1 new reciprocal folder pair(s) (exit 1)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+
+== 2. The same with one placement changed
+A. MobileScreenBar.vue in a folder of its own (its 10 importers follow): 0 new pairs, exit 0
+B. the three files in components/mobile/views/: 0 new pairs, exit 0
+
+== 3. File level: none of the six planned edges reaches back to its importer
+
+== 4. Two-way folder pairs already in the area (depth 3)
+autobyteus-server-ts/src api/graphql/converters <-> api/graphql/types
+autobyteus-server-ts/src api/graphql <-> api/graphql/types
+autobyteus-server-ts/src runtime-management <-> runtime-management/agent-runtimes
+autobyteus-web components/conversation <-> components/conversation/segments
+autobyteus-web components/mobile <-> components/mobile/connection
+autobyteus-web components/mobile <-> components/mobile/applications
+autobyteus-web components/mobile <-> components/mobile/newRun
+autobyteus-web components/mobile <-> components/mobile/runList
+autobyteus-web components/mobile <-> components/mobile/views
+autobyteus-web composables <-> composables/mobile
+autobyteus-web services/runContinuation <-> stores
+
+== 5. The note table read literally (settle-gaps.mjs)
+switched    known: done, B in use
+NO ROW      known: done; phone in the pocket; the desktop then chose C; phone opened
+NO ROW      known: done; phone in the pocket; the desktop went back to A
+NO ROW      lost; the node's accounts file can't be read at the settling reading (accounts: [])
+NO ROW      known: done; the accounts can't be read at the settling reading
+NO ROW      lost; the runtime is gone from the list
+switched    refused: busy, because the desktop was choosing the same B
+ended       refused: signed out
+failed      GraphQL error
+
+== 6. The designer's prototype, run again: 12 of 12 ok, control as described
+
+== 7. A Switch pressed while the check from opening the page still reads the version (switch-during-version-read.case.ts, real status service, stand-ins; copy to autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/ to run)
+RESULT ACCOUNT_SIGN_IN_UNREADABLE | in use: the old one; after the check both accounts: signedIn
+Pressed after the version was read: accepted. Version reads on this Mac: codex 48-187 ms, claude 45-53, grok 53-140, agy 137-520.
+
+== 8. guard:web-boundary with the planned imports: passed

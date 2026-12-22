@@ -1,0 +1,21 @@
+{
+  "refused": {
+    "ok": false,
+    "code": "COMPUTER_IN_USE",
+    "message": "A command is running in Marketing computer: nothing was stopped. Try again when it has ended."
+  },
+  "duringState": "ready",
+  "finished": {
+    "exitCode": 0,
+    "stdout": "finished\n"
+  },
+  "after": "stopped",
+  "userStop": 200,
+  "cutCommand": {
+    "ok": true,
+    "code": null,
+    "message": null,
+    "exitCode": 137
+  },
+  "afterUserStop": "stopped"
+}

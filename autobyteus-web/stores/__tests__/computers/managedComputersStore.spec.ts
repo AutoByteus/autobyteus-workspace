@@ -51,6 +51,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('managedComputersStore', () => {
+  it('shows 8 as the most that stay until the node has answered with its limits', async () => {
+    const store = useManagedComputersStore();
+    expect(store.limits).toEqual({ running: 4, kept: 8 });
+    await store.refresh();
+    expect(store.limits).toEqual({ running: 2, kept: 2 });
+  });
+
   it('shows the node list split into kept and temporary computers, with what runs and the limits', async () => {
     computers = [kept('Research', { computerId: 'c1', state: 'ready' }), kept('Books', { computerId: 'c2' }), temporary('t1', 'run_1', 'starting')];
     const store = useManagedComputersStore();

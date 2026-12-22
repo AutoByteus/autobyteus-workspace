@@ -45,11 +45,11 @@ describe('MobileRunList', () => {
     expect(items[1]!.get('[data-testid="mobile-run-toggle"]').attributes('aria-label')).toBe('Show members of Software Engineering Team');
     expect(items.every((item) => !/Archive|Delete|Stop/.test(item.text()))).toBe(true);
     // autobyteus-525 REQ-006: the indent and the rails in rem (16/34/43 px at Standard), so they follow the avatars at
-    // every Text size; the header carries the "On this phone" ⋮ at its right.
+    // every Text size; the header carries the menu at its right.
     expect(items[0]!.get('[data-testid="mobile-run-open"]').attributes('style')).toBe('padding-left: 1rem;');
     expect(items[2]!.get('[data-testid="mobile-run-open"]').attributes('style')).toBe('padding-left: 2.6875rem;');
     expect(items[2]!.get('span[aria-hidden="true"].absolute').attributes('style')).toBe('left: 2.125rem;');
-    expect(wrapper.get('header [data-testid="mobile-on-this-phone-button"]').attributes('aria-label')).toBe('On this phone');
+    expect(wrapper.get('header [data-testid="mobile-menu-button"]').attributes('aria-label')).toBe('Menu');
   });
 
   it('a row two levels deep has two rails, 1.3125rem apart (21 px at Standard)', async () => {
@@ -163,24 +163,31 @@ describe('MobileRunList', () => {
     expect(wrapper.find('[data-testid="mobile-demo-avatar"]').exists()).toBe(false);
   });
 
-  // autobyteus-781 UIS-001 (VIS-001, VIS-026): Applications between the node and ⋮; marked while it fills the iPad's pane.
-  it('the header offers Applications when asked; it emits open-applications and is marked while open in the pane', async () => {
+  // autobyteus-902: the bar holds the node's name and the menu; Applications and Accounts are rows of the menu.
+  it('the header has the node button and the menu; the menu asks for Applications and Accounts and marks the open one', async () => {
     setActivePinia(createPinia());
     const tree = { rows: computed(() => []), openRowKey: computed(() => null), toggle: vi.fn(), setTeamExpanded: vi.fn(), toggleTeam: vi.fn(), expandTeamMemberAncestors: vi.fn() };
     const router = await createMobileTestRouter();
-    const without = mount(MobileRunList, { props: { tree: tree as never, nodeName: 'Office Mac', connection: 'connected' }, global: { plugins: [router] } });
-    expect(without.find('[data-testid="mobile-applications-button"]').exists()).toBe(false);
-    expect(without.get('header [data-testid="mobile-on-this-phone-button"]').element.parentElement?.className ?? '').toContain('ml-auto');
+    const wrapper = mount(MobileRunList, { props: { tree: tree as never, nodeName: 'Office Mac', connection: 'connected' }, global: { plugins: [router] } });
+    expect(wrapper.findAll('header button').map((button) => button.attributes('data-testid'))).toEqual(['mobile-node-button', 'mobile-menu-button']);
+    expect(wrapper.get('[data-testid="mobile-menu-button"]').element.parentElement?.className).toContain('ml-auto');
 
-    const wrapper = mount(MobileRunList, { props: { tree: tree as never, nodeName: 'Office Mac', connection: 'connected', applications: true }, global: { plugins: [router] } });
-    const button = wrapper.get('[data-testid="mobile-applications-button"]');
-    expect(button.attributes('aria-label')).toBe('Applications');
-    expect(button.classes()).toContain('ml-auto');
-    expect(button.attributes('aria-current')).toBeUndefined();
-    await button.trigger('click');
-    expect(wrapper.emitted('open-applications')).toHaveLength(1);
-    await wrapper.setProps({ applicationsOpen: true });
-    expect(button.attributes('aria-current')).toBe('page');
-    expect(button.classes()).toContain('bg-blue-50');
+    const openMenu = () => wrapper.get('[data-testid="mobile-menu-button"]').trigger('click');
+    for (const place of ['applications', 'accounts'] as const) {
+      await openMenu();
+      await wrapper.get(`[data-testid="mobile-menu-${place}"]`).trigger('click');
+      expect(wrapper.emitted(`open-${place}`)).toHaveLength(1);
+    }
+    await wrapper.setProps({ openPlace: 'applications' });
+    await openMenu();
+    expect(wrapper.get('[data-testid="mobile-menu-applications"]').attributes('aria-current')).toBe('page');
+    expect(wrapper.get('[data-testid="mobile-menu-accounts"]').attributes('aria-current')).toBeUndefined();
+    wrapper.unmount();
+
+    const demo = mount(MobileRunList, { props: { tree: tree as never, nodeName: 'Office Mac', connection: 'connected', demo: true }, global: { plugins: [router] } });
+    await demo.get('[data-testid="mobile-menu-button"]').trigger('click');
+    expect(demo.find('[role="menuitem"]').exists()).toBe(false);
+    expect(demo.find('[data-testid="mobile-text-size"]').exists()).toBe(true);
+    demo.unmount();
   });
 });

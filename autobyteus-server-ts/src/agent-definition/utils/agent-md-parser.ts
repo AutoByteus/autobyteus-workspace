@@ -1,4 +1,4 @@
-export interface AgentMdFields {
+interface AgentMdFields {
   name: string;
   description: string;
   category?: string;
@@ -7,7 +7,7 @@ export interface AgentMdFields {
 }
 
 export class AgentMdParseError extends Error {
-  constructor(message: string, public readonly filePath?: string) {
+  constructor(message: string) {
     super(message);
     this.name = "AgentMdParseError";
   }
@@ -31,7 +31,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields 
   if (!content.startsWith(OPEN_DELIMITER)) {
     throw new AgentMdParseError(
       `agent.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
-      filePath,
     );
   }
 
@@ -40,7 +39,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields 
   if (closeIndex === -1) {
     throw new AgentMdParseError(
       `agent.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
-      filePath,
     );
   }
 
@@ -71,7 +69,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields 
   if (!name) {
     throw new AgentMdParseError(
       `agent.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`,
-      filePath,
     );
   }
 

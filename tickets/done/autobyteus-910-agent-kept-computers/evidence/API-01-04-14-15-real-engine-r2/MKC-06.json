@@ -1,0 +1,11 @@
+{
+  "froze": 0,
+  "frozenState": "Tl",
+  "stopMs": 12120,
+  "state": "stopped",
+  "warnings": [
+    "The browser of computer cmp_8feab88009 was not closed before its stop: Error: The browser did not answer within 10 s."
+  ],
+  "next": "browser up\n",
+  "lastStop": "stopped"
+}

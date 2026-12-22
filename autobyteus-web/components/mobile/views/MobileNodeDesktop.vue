@@ -147,7 +147,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import MobileNodeDesktopClipboard from '~/components/mobile/views/MobileNodeDesktopClipboard.vue';
 import { useDesktopFullScreenDisplay } from '~/composables/mobile/useDesktopFullScreenDisplay';
 import { usePictureZoom } from '~/composables/usePictureZoom';

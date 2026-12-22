@@ -348,6 +348,33 @@ it("Use stops the agents after the choice is saved, and answers how many worked 
   await service.close();
 });
 
+it("says that an account change runs from before a Use's or a Remove's first wait until it answers, a refusal included", async () => {
+  const id = add(CODEX);
+  const { service, read, stopOutdatedRuns } = await page();
+  const changing = () => service.list()[0]!.accountChangeInProgress;
+  const seen: boolean[] = [];
+  expect(changing()).toBe(false);
+
+  // A refused Use: up while the sign-in is checked, down again with the refusal.
+  read.mockImplementationOnce(async () => { seen.push(changing()); return { state: "signedOut", detail: "stand-in" }; });
+  await expect(service.useAccount(CODEX, id)).rejects.toMatchObject({ code: "ACCOUNT_NOT_SIGNED_IN" });
+  expect(changing()).toBe(false);
+
+  // A Use: still up while the agents are stopped, after the choice is written.
+  read.mockImplementationOnce(async () => { seen.push(changing()); return { state: "signedIn" }; });
+  stopOutdatedRuns.mockImplementationOnce(async () => { seen.push(changing()); return { workingStopped: 0, notStopped: 0 }; });
+  await service.useAccount(CODEX, id);
+  expect(changing()).toBe(false);
+
+  // A Remove is an account change too.
+  await service.useAccount(CODEX, "default");
+  stopOutdatedRuns.mockImplementationOnce(async () => { seen.push(changing()); return { workingStopped: 0, notStopped: 0 }; });
+  await service.removeAccount(CODEX, id);
+  expect(changing()).toBe(false);
+  expect(seen).toEqual([true, true, true, true]);
+  await service.close();
+});
+
 it.each(["signedIn", "signedOut", "unknown", "fails"])("a sign-in that ended on a line stops the runs from before it, however it ended (%s)", async state => {
   const { service, stopOutdatedRuns, read, finish } = await page();
   const before = accounts.launchFor(CODEX);

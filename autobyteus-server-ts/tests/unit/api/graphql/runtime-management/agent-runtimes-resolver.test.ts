@@ -1,5 +1,7 @@
 import { accountStatusFixture } from "../../../../helpers/runtime-account-fixtures.js";
 import "reflect-metadata";
+import { createRequire } from "node:module";
+import { buildSchema } from "type-graphql";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentRunManager } from "../../../../../src/agent-execution/services/agent-run-manager.js";
 import { AgentRuntimesResolver } from "../../../../../src/api/graphql/types/agent-runtimes.js";
@@ -14,6 +16,9 @@ import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-
 import { UserInstalls } from "../../../../../src/runtime-management/agent-runtimes/user-installs.js";
 import type { AgentRuntimeInstaller } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-installer.js";
 import type { AgentRuntimeInstallMode } from "../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+
+// The one `graphql` module type-graphql builds its schema with.
+const { graphql } = createRequire(import.meta.url)("graphql") as typeof import("graphql");
 
 // The node policy reads this process's image marker once; the install-mode test answers both modes through it.
 const nodePolicy = vi.hoisted(() => ({ installMode: null as AgentRuntimeInstallMode | null }));
@@ -70,13 +75,12 @@ describe("AgentRuntimesResolver", () => {
 
     await expect(resolver.checkAgentRuntimes()).resolves.toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const [codex, grok, deepseek] = await resolver.agentRuntimes();
-    expect(deepseek?.key).toEqual({ label: "Work", problem: null });
+    const [codex, grok] = await resolver.agentRuntimes();
     expect(codex).toMatchObject({
       runtimeKind: "codex_app_server", installed: true, installedVersion: "1.0.0", checkInProgress: false,
       updates: { state: "UPDATE_AVAILABLE", latestVersion: "2.0.0", channel: null, newerChannel: null },
-      key: null,
       accounts: [{ state: "SIGNED_OUT" }], signInRoute: "BROWSER", runningAgentCount: 0, operation: null,
+      accountChangeInProgress: false,
     });
     expect(grok).toMatchObject({
       installed: false, installedVersion: null, updates: { state: "NOT_CHECKED" },
@@ -93,6 +97,33 @@ describe("AgentRuntimesResolver", () => {
     await expect(resolver.startAgentRuntimeSignIn("grok_build", "default")).resolves.toEqual({ code: "AGENT_RUNTIME_SIGN_IN_UNSUPPORTED", accountId: null });
     await expect(resolver.updateAgentRuntime("autobyteus")).rejects.toMatchObject({ extensions: { code: "AGENT_RUNTIME_UNKNOWN" } });
     await expect(resolver.endAgentRuntimeSignIn("not-a-runtime")).rejects.toMatchObject({ extensions: { code: "AGENT_RUNTIME_UNKNOWN" } });
+  });
+
+  // autobyteus-902: the phone reads the accounts every few seconds, so a reading must not wait for a shared Key Vault.
+  it("looks a runtime's key up only when the query selects it, and says whether an account change runs", async () => {
+    const readKey = vi.fn(async (kind: AgentRuntimeKind) => kind === "deepseek_harness" ? { label: "Work", problem: null } : null);
+    handle = configureAgentRuntimeStatusService(new AgentRuntimeStatusService({ ...accountStatusFixture(),
+      strategies: [strategy(RuntimeKind.CODEX_APP_SERVER as AgentRuntimeKind, "1.0.0"), strategy(RuntimeKind.DEEPSEEK_HARNESS as AgentRuntimeKind, "1.2.3")],
+      signInReader: { readKey, read: async () => ({ state: "signedIn" }) }, countRunningAgents: () => 0, installer: new UserInstalls(),
+    }));
+    const schema = await buildSchema({ resolvers: [AgentRuntimesResolver] });
+    const ask = async (fields: string) => {
+      const result = await graphql({ schema, source: `{ agentRuntimes { ${fields} } }` });
+      expect(result.errors).toBeUndefined();
+      return JSON.parse(JSON.stringify(result.data!.agentRuntimes)) as unknown[];
+    };
+
+    expect(await ask("runtimeKind accountChangeInProgress")).toEqual([
+      { runtimeKind: "codex_app_server", accountChangeInProgress: false },
+      { runtimeKind: "deepseek_harness", accountChangeInProgress: false },
+    ]);
+    expect(readKey).not.toHaveBeenCalled();
+
+    expect(await ask("runtimeKind key { label problem { problem } }")).toEqual([
+      { runtimeKind: "codex_app_server", key: null },
+      { runtimeKind: "deepseek_harness", key: { label: "Work", problem: null } },
+    ]);
+    expect(readKey.mock.calls).toEqual([["codex_app_server"], ["deepseek_harness"]]);
   });
 
   it("answers whether the node's runtimes can open a browser on its own desktop, from the status service", async () => {

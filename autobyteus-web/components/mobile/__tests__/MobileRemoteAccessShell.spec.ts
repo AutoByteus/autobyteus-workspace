@@ -20,6 +20,24 @@ vi.mock('~/composables/runHistory/useRunHistorySectionLoad', () => ({
   },
 }));
 
+// The paired node's accounts (autobyteus-902): their reading and switching have their own spec; here, who reads them and
+// what the shell does when they can or can no longer be read.
+const phoneAccounts = vi.hoisted(() => ({
+  options: null as null | { open: () => boolean; pageVisible: () => boolean },
+  value: null as null | { link: { value: string }; check: ReturnType<typeof vi.fn> },
+}));
+vi.mock('~/composables/mobile/useMobileAccounts', async () => {
+  const { reactive, ref } = await import('vue');
+  return {
+    useMobileAccounts: (options: { open: () => boolean; pageVisible: () => boolean }) => {
+      phoneAccounts.options = options;
+      const value = { runtimes: ref([]), link: ref('ready'), checking: ref(false), pending: ref({}), notes: reactive({}), check: vi.fn(), switchTo: vi.fn() };
+      phoneAccounts.value = value;
+      return value;
+    },
+  };
+});
+
 // The page-wide stream close (autobyteus-435 REQ-010 (b)): its own spec proves the fan-out; here, when it runs.
 const streams = vi.hoisted(() => ({ closeAll: vi.fn() }));
 vi.mock('~/services/liveStreamLifecycle/closeAllLiveStreams', () => ({ closeAllLiveStreams: streams.closeAll }));
@@ -437,6 +455,67 @@ describe('MobileRemoteAccessShell', () => {
     expect(wrapper.find('[data-testid="mobile-pairing-bootstrap"]').exists()).toBe(true);
     expect(load.options).toBeNull();
     wrapper.unmount();
+  });
+
+  // autobyteus-902 (UC-001): Accounts is a screen of the phone, like Applications.
+  /** The layout the viewport asks for: one screen (a phone) or the iPad's two panes. */
+  const asLayout = (split: boolean) => vi.spyOn(window, 'matchMedia').mockImplementation(((query: string) => (
+    { matches: split && query.includes('min-width: 1024px'), addEventListener: vi.fn(), removeEventListener: vi.fn() })) as never);
+  const openAccountsFromMenu = async (wrapper: Awaited<ReturnType<typeof mountShell>>['wrapper']) => {
+    await wrapper.get('[data-testid="mobile-menu-button"]').trigger('click');
+    await wrapper.get('[data-testid="mobile-menu-accounts"]').trigger('click');
+    await flushPromises();
+  };
+
+  it('opens Accounts from the menu, read while it is open, and Back returns to the list', async () => {
+    const layout = asLayout(false);
+    const { wrapper, router } = await mountShell();
+    expect(wrapper.find('[data-testid="mobile-accounts"]').exists()).toBe(false);
+    expect(phoneAccounts.options!.open()).toBe(false);
+    expect(phoneAccounts.options!.pageVisible()).toBe(true);
+    await openAccountsFromMenu(wrapper);
+    expect(router.currentRoute.value.query.screen).toBe('accounts');
+    expect(wrapper.get('[data-testid="mobile-accounts-node"]').text()).toBe('Office Mac');
+    expect(phoneAccounts.options!.open()).toBe(true);
+    await wrapper.get('[data-testid="mobile-accounts"] [data-testid="mobile-screen-back"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-accounts"]').exists()).toBe(false);
+    expect(phoneAccounts.options!.open()).toBe(false);
+    wrapper.unmount();
+    layout.mockRestore();
+  });
+
+  it('checks the node again when its accounts can no longer be read, when they can again, and on Retry', async () => {
+    const { wrapper } = await mountShell({ screen: 'accounts' });
+    const sessionStore = useMobileNodeSessionStore();
+    const checks = () => vi.mocked(sessionStore.checkCredential).mock.calls.length;
+    const opened = checks();
+    credential.outcomes = ['phone_access_off'];
+    phoneAccounts.value!.link.value = 'unreachable';
+    await flushPromises();
+    expect(checks()).toBe(opened + 1);
+    expect(wrapper.get('[data-testid="mobile-accounts-unreachable"] p').text()).toBe('Office Mac is reachable, but Phone access is off.');
+    await wrapper.get('[data-testid="mobile-accounts-retry"]').trigger('click');
+    await flushPromises();
+    expect(phoneAccounts.value!.check).toHaveBeenCalledTimes(1);
+    expect(checks()).toBe(opened + 2);
+    credential.outcomes = ['reachable'];
+    phoneAccounts.value!.link.value = 'ready';
+    await flushPromises();
+    expect(checks()).toBe(opened + 3);
+    wrapper.unmount();
+  });
+
+  it('in the iPad\'s two panes, shows Accounts beside the list without ←, and marks it in the menu', async () => {
+    const layout = asLayout(true);
+    const { wrapper } = await mountShell({ screen: 'accounts' });
+    expect(wrapper.find('[data-testid="mobile-run-list"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-accounts"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-accounts"] [data-testid="mobile-screen-back"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="mobile-menu-button"]').trigger('click');
+    expect(wrapper.findAll('[role="menuitem"][aria-current="page"]').map((row) => row.text())).toEqual(['Accounts']);
+    wrapper.unmount();
+    layout.mockRestore();
   });
 
   it('keeps the phone shell free from desktop shell components, workspace routing and the old phone model', () => {

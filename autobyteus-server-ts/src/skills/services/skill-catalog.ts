@@ -30,7 +30,7 @@ export type SkillCatalogSource = {
   orgRoot?: string;
 };
 
-export type SkillCatalogConfig = {
+type SkillCatalogConfig = {
   getSkillsDir(): string;
   getAdditionalSkillsDirs(): string[];
   getAdditionalAgentPackageRoots(): string[];
@@ -124,7 +124,7 @@ const realSkillRoot = (record: InstalledSkillRecord): string => {
 };
 
 /** Drops repeated scans of the same real skill folder (a folder reached from two sources). */
-export const uniqueSkillFolders = (candidates: readonly InstalledSkillRecord[]): InstalledSkillRecord[] => {
+const uniqueSkillFolders = (candidates: readonly InstalledSkillRecord[]): InstalledSkillRecord[] => {
   const seen = new Set<string>();
   return candidates.filter((candidate) => {
     const key = realSkillRoot(candidate);

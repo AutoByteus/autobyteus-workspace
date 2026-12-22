@@ -7,6 +7,7 @@ import { DisabledSkillsStore } from "../../../src/skills/disabled-skills-store.j
 describe("DisabledSkillsStore", () => {
   let tempDir: string;
   let storePath: string;
+  const storedNames = (): unknown => JSON.parse(fs.readFileSync(storePath, "utf-8"));
 
   beforeEach(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-disabled-"));
@@ -19,13 +20,13 @@ describe("DisabledSkillsStore", () => {
 
   it("starts empty", () => {
     const store = new DisabledSkillsStore(storePath);
-    expect(store.getDisabledSkills()).toEqual([]);
+    expect(store.isDisabled("canvas-design")).toBe(false);
   });
 
   it("adds disabled skills", () => {
     const store = new DisabledSkillsStore(storePath);
     store.add("canvas-design");
-    expect(store.getDisabledSkills()).toContain("canvas-design");
+    expect(store.isDisabled("canvas-design")).toBe(true);
   });
 
   it("adds multiple skills", () => {
@@ -34,32 +35,29 @@ describe("DisabledSkillsStore", () => {
     store.add("skill-b");
     store.add("skill-c");
 
-    const disabled = store.getDisabledSkills();
-    expect(disabled).toHaveLength(3);
-    expect(disabled).toContain("skill-a");
-    expect(disabled).toContain("skill-b");
-    expect(disabled).toContain("skill-c");
+    expect(storedNames()).toEqual(["skill-a", "skill-b", "skill-c"]);
   });
 
   it("is idempotent on duplicate add", () => {
     const store = new DisabledSkillsStore(storePath);
     store.add("canvas-design");
     store.add("canvas-design");
-    const disabled = store.getDisabledSkills();
-    expect(disabled.filter((item) => item === "canvas-design")).toHaveLength(1);
+    expect(storedNames()).toEqual(["canvas-design"]);
   });
 
   it("removes disabled skills", () => {
     const store = new DisabledSkillsStore(storePath);
     store.add("canvas-design");
     store.remove("canvas-design");
-    expect(store.getDisabledSkills()).not.toContain("canvas-design");
+    expect(store.isDisabled("canvas-design")).toBe(false);
+    expect(storedNames()).toEqual([]);
   });
 
   it("removes non-existent skills safely", () => {
     const store = new DisabledSkillsStore(storePath);
+    store.add("canvas-design");
     store.remove("nonexistent");
-    expect(store.getDisabledSkills()).toEqual([]);
+    expect(storedNames()).toEqual(["canvas-design"]);
   });
 
   it("reports disabled status correctly", () => {
@@ -75,15 +73,15 @@ describe("DisabledSkillsStore", () => {
     store1.add("skill-b");
 
     const store2 = new DisabledSkillsStore(storePath);
-    const disabled = store2.getDisabledSkills();
-    expect(disabled).toContain("skill-a");
-    expect(disabled).toContain("skill-b");
+    expect(store2.isDisabled("skill-a")).toBe(true);
+    expect(store2.isDisabled("skill-b")).toBe(true);
   });
 
   it("handles corrupted file gracefully", () => {
     fs.writeFileSync(storePath, "not valid json {{{");
     const store = new DisabledSkillsStore(storePath);
-    expect(store.getDisabledSkills()).toEqual([]);
+    store.add("canvas-design");
+    expect(storedNames()).toEqual(["canvas-design"]);
   });
 
   it("creates file on first add", () => {

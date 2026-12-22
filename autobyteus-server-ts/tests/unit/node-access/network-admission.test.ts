@@ -140,4 +140,48 @@ describe("NetworkAdmission", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     await expect(f.admission.admits(from("10.77.0.9", "10.77.0.2"))).resolves.toBe(false);
   });
+
+  it("autobyteus-916 AC-004: accepts the local network an address is on when the owner allowed it or a listed network overlaps it, also in part", async () => {
+    const off: NetworkAdmissionFacts = { ...HOME, localNetwork: { subnets: ["192.168.2.10/24"], allowed: false } };
+    const asked = (facts: NetworkAdmissionFacts, listed: string[] = []) =>
+      admission(facts, listed.map((value) => parseIpNetwork(value)!)).admission.acceptsNetworkOf("192.168.2.10");
+
+    await expect(asked(HOME)).resolves.toBe(true);
+    await expect(asked(off)).resolves.toBe(false);
+    // The whole network, a wider one, and only a part of it: at least those computers get in.
+    for (const listed of ["192.168.2.0/24", "192.168.0.0/16", "192.168.2.200/29", "192.168.2.77/32"]) {
+      await expect(asked(off, [listed])).resolves.toBe(true);
+    }
+    for (const listed of ["192.168.3.0/24", "172.17.0.0/16", "fd00::/8"]) {
+      await expect(asked(off, [listed])).resolves.toBe(false);
+    }
+    const part = admission(off, [parseIpNetwork("192.168.2.77/32")!]).admission;
+    await expect(part.admits(from("192.168.2.77"))).resolves.toBe(true);
+    await expect(part.admits(from("192.168.2.40"))).resolves.toBe(false);
+  });
+
+  it("autobyteus-916: judges each address by its own local network, IPv6 included; an address on none is not accepted", async () => {
+    const two = admission(
+      { ...HOME, localNetwork: { subnets: ["192.168.2.10/24", "10.0.0.5/24", "fd12::10/64"], allowed: false } },
+      [parseIpNetwork("10.0.0.0/24")!, parseIpNetwork("fd12::/48")!],
+    );
+
+    await expect(Promise.all(["192.168.2.10", "10.0.0.5", "fd12::10", "172.20.1.1", "not an address"]
+      .map((address) => two.admission.acceptsNetworkOf(address)))).resolves.toEqual([false, true, true, false, false]);
+    // Asked together, the addresses share one read of the facts.
+    expect(two.source.readAdmissionFacts).toHaveBeenCalledTimes(1);
+  });
+
+  it("autobyteus-916: reads the facts again before it answers, and says no while they cannot be read", async () => {
+    const f = admission({ ...HOME, localNetwork: { subnets: ["192.168.2.10/24"], allowed: false } });
+    await expect(f.admission.acceptsNetworkOf("192.168.2.10")).resolves.toBe(false);
+    f.set(HOME);
+    await expect(f.admission.acceptsNetworkOf("192.168.2.10")).resolves.toBe(true);
+
+    const source = { readAdmissionFacts: vi.fn(async () => { throw new Error("no interfaces"); }), onAdmissionFactsChanged: () => () => undefined };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const unread = new NetworkAdmission(source, [parseIpNetwork("192.168.2.0/24")!]);
+    await expect(unread.acceptsNetworkOf("192.168.2.10")).resolves.toBe(false);
+    warn.mockRestore();
+  });
 });

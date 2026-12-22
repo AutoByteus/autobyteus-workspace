@@ -1,0 +1,499 @@
+diff --git a/autobyteus-server-ts/docs/modules/skills.md b/autobyteus-server-ts/docs/modules/skills.md
+index b150cb60e3..e19d650204 100644
+--- a/autobyteus-server-ts/docs/modules/skills.md
++++ b/autobyteus-server-ts/docs/modules/skills.md
+@@ -222,7 +222,7 @@ banner. Ignored copies are not addressable by name.
+ 
+ `SkillService.getSkill(name)` is `resolveCatalogRecord(name)?.skill`, the used
+ copy. GraphQL `skill(name)`, the file tree, `updateSkill`, `deleteSkill`,
+-enable/disable, file upload/read/delete, `getSkills` and the skill file
++enable/disable, file upload/read/delete and the skill file
+ workspace therefore always act on the used copy, never on an ignored one.
+ Edit and delete still depend on the filesystem permissions of that copy.
+ 
+diff --git a/autobyteus-server-ts/src/agent-definition/providers/agent-definition-source-paths.ts b/autobyteus-server-ts/src/agent-definition/providers/agent-definition-source-paths.ts
+index 705155833a..79d3dc28c0 100644
+--- a/autobyteus-server-ts/src/agent-definition/providers/agent-definition-source-paths.ts
++++ b/autobyteus-server-ts/src/agent-definition/providers/agent-definition-source-paths.ts
+@@ -12,7 +12,7 @@ import {
+ } from "./team-local-agent-discovery.js";
+ import { buildApplicationOwnedAgentSourcePaths } from "./application-owned-agent-source.js";
+ 
+-export type AgentSourcePaths = {
++type AgentSourcePaths = {
+   agentDir: string;
+   mdPath: string;
+   configPath: string;
+diff --git a/autobyteus-server-ts/src/agent-definition/providers/application-owned-agent-source.ts b/autobyteus-server-ts/src/agent-definition/providers/application-owned-agent-source.ts
+index 43be472ab2..af7dd4e4d4 100644
+--- a/autobyteus-server-ts/src/agent-definition/providers/application-owned-agent-source.ts
++++ b/autobyteus-server-ts/src/agent-definition/providers/application-owned-agent-source.ts
+@@ -39,7 +39,7 @@ export const buildApplicationOwnedAgentSourcePaths = (
+   };
+ };
+ 
+-export class ApplicationOwnedAgentConfigParseError extends Error {
++class ApplicationOwnedAgentConfigParseError extends Error {
+   constructor(message: string) {
+     super(message);
+     this.name = "ApplicationOwnedAgentConfigParseError";
+diff --git a/autobyteus-server-ts/src/agent-definition/services/agent-definition-change-signal.ts b/autobyteus-server-ts/src/agent-definition/services/agent-definition-change-signal.ts
+index 5031067250..89d1848b2d 100644
+--- a/autobyteus-server-ts/src/agent-definition/services/agent-definition-change-signal.ts
++++ b/autobyteus-server-ts/src/agent-definition/services/agent-definition-change-signal.ts
+@@ -1,4 +1,4 @@
+-export type AgentDefinitionChangeListener = () => void;
++type AgentDefinitionChangeListener = () => void;
+ 
+ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+ 
+diff --git a/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts b/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
+index 99f3b3eaa2..bcdf67766e 100644
+--- a/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
+@@ -55,7 +55,7 @@ type ProcessorRegistries = {
+ };
+ 
+ /** File writes, templates and application-package reads (agent package definitions are store reads). */
+-export type AgentDefinitionFileStore = Pick<
++type AgentDefinitionFileStore = Pick<
+   FileAgentDefinitionProvider,
+   | "create" | "getById" | "getTemplates" | "update" | "rendersDifferently" | "delete"
+   | "listApplicationOwnedAgents" | "listApplicationOwnedTeamLocalAgents"
+@@ -68,7 +68,7 @@ const PERSONAL_FIELDS: ReadonlySet<string> = new Set(["toolNames", "skillNames",
+ type BaseRead = Readonly<{ definition: AgentDefinition | null; sourceClass: PersonalSettingsSourceClass | null }>;
+ 
+ /** One agent definition's load issue, for the definition problems list. */
+-export type AgentLoadIssueEntry = Readonly<{
++type AgentLoadIssueEntry = Readonly<{
+   definitionId: string;
+   issue: DefinitionLoadIssue;
+   usingLastGood: boolean;
+@@ -81,7 +81,7 @@ const isApplicationOwnedAgentId = (definitionId: string): boolean => {
+   return Boolean(teamLocal && parseCanonicalApplicationOwnedTeamId(teamLocal.ownerTeamId));
+ };
+ 
+-export type AgentDefinitionCreateInput = {
++type AgentDefinitionCreateInput = {
+   name: string;
+   role?: string;
+   description: string;
+@@ -99,7 +99,7 @@ export type AgentDefinitionCreateInput = {
+   defaultLaunchConfig?: AgentDefinitionDefaultLaunchConfig | null;
+ };
+ 
+-export type AgentDefinitionUpdateInput = Partial<AgentDefinitionCreateInput>;
++type AgentDefinitionUpdateInput = Partial<AgentDefinitionCreateInput>;
+ 
+ type AgentDefinitionServiceOptions = {
+   fileStore?: AgentDefinitionFileStore;
+diff --git a/autobyteus-server-ts/src/agent-definition/services/internal-agent-visibility.ts b/autobyteus-server-ts/src/agent-definition/services/internal-agent-visibility.ts
+index a295ac0f38..8da458cc02 100644
+--- a/autobyteus-server-ts/src/agent-definition/services/internal-agent-visibility.ts
++++ b/autobyteus-server-ts/src/agent-definition/services/internal-agent-visibility.ts
+@@ -2,7 +2,7 @@ import type { AgentDefinition } from "../domain/models.js";
+ import { readShowInternalAgents } from "../../config/show-internal-agents-setting.js";
+ 
+ /** Every agent definition the node has: shared, team-local and application-package ones. */
+-export type AgentDefinitionsSource = Readonly<{
++type AgentDefinitionsSource = Readonly<{
+   getAgentDefinitionsWithTeamLocal(): Promise<readonly AgentDefinition[]>;
+ }>;
+ 
+diff --git a/autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts b/autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts
+index 3cae033b32..60f6fe89e0 100644
+--- a/autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts
++++ b/autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts
+@@ -1,4 +1,4 @@
+-export interface AgentMdFields {
++interface AgentMdFields {
+   name: string;
+   description: string;
+   category?: string;
+@@ -7,7 +7,7 @@ export interface AgentMdFields {
+ }
+ 
+ export class AgentMdParseError extends Error {
+-  constructor(message: string, public readonly filePath?: string) {
++  constructor(message: string) {
+     super(message);
+     this.name = "AgentMdParseError";
+   }
+@@ -31,7 +31,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields
+   if (!content.startsWith(OPEN_DELIMITER)) {
+     throw new AgentMdParseError(
+       `agent.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+@@ -40,7 +39,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields
+   if (closeIndex === -1) {
+     throw new AgentMdParseError(
+       `agent.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+@@ -71,7 +69,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields
+   if (!name) {
+     throw new AgentMdParseError(
+       `agent.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+diff --git a/autobyteus-server-ts/src/agent-team-definition/providers/agent-team-definition-config.ts b/autobyteus-server-ts/src/agent-team-definition/providers/agent-team-definition-config.ts
+index 2e979a06cb..37e5766b83 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/providers/agent-team-definition-config.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/providers/agent-team-definition-config.ts
+@@ -9,13 +9,13 @@ import {
+   type CollaborationHandoff,
+ } from "../../agent-collaboration/domain/collaboration-handoff.js";
+ 
+-export type AgentTeamDefinitionConfigMember = Readonly<{
++type AgentTeamDefinitionConfigMember = Readonly<{
+   memberName: string;
+   ref: string;
+   refScope: TeamMemberRefScope;
+ }>;
+ 
+-export type AgentTeamDefinitionConfigFile = Readonly<{
++type AgentTeamDefinitionConfigFile = Readonly<{
+   coordinatorMemberName: string;
+   members: readonly AgentTeamDefinitionConfigMember[];
+   handoffs: readonly CollaborationHandoff[];
+@@ -23,7 +23,7 @@ export type AgentTeamDefinitionConfigFile = Readonly<{
+   defaultLaunchConfig: DefaultLaunchConfig | null;
+ }>;
+ 
+-export class AgentTeamDefinitionConfigParseError extends Error {
++class AgentTeamDefinitionConfigParseError extends Error {
+   readonly code = "DEFINITION_CONTRACT_INVALID";
+ 
+   constructor(message: string) {
+diff --git a/autobyteus-server-ts/src/agent-team-definition/providers/agent-team-definition-node-reader.ts b/autobyteus-server-ts/src/agent-team-definition/providers/agent-team-definition-node-reader.ts
+index a85e8fb26d..632df1e10f 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/providers/agent-team-definition-node-reader.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/providers/agent-team-definition-node-reader.ts
+@@ -12,7 +12,7 @@ import { readPackageAvatar } from "../../agent-package-definitions/domain/defini
+ const TEAM_FILES = ["team.md", "team-config.json"] as const;
+ 
+ /** The Team revision used for optimistic concurrency: a hash of its two definition files. */
+-export const teamRevisionFor = (files: Readonly<Record<(typeof TEAM_FILES)[number], string>>): string => {
++const teamRevisionFor = (files: Readonly<Record<(typeof TEAM_FILES)[number], string>>): string => {
+   const hash = createHash("sha256");
+   for (const name of [...TEAM_FILES].sort()) hash.update(name).update("\0").update(files[name]).update("\0");
+   return hash.digest("hex");
+diff --git a/autobyteus-server-ts/src/agent-team-definition/providers/team-definition-source-paths.ts b/autobyteus-server-ts/src/agent-team-definition/providers/team-definition-source-paths.ts
+index 3267020506..7a0944b532 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/providers/team-definition-source-paths.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/providers/team-definition-source-paths.ts
+@@ -17,7 +17,7 @@ type ApplicationOwnedTeamSourcePaths = {
+ import { findAgentOrgOwnedDefinitionSource, type AgentOrgOwnedDefinitionSourcePaths } from "../../agent-org-definition/providers/agent-org-owned-definition-source-index.js";
+ import { isAgentOrgOwnedTeamDefinitionId } from "../../agent-org-definition/utils/agent-org-owned-definition-id.js";
+ 
+-export type SharedTeamSourcePaths = {
++type SharedTeamSourcePaths = {
+   kind: "shared";
+   definitionId: string;
+   localTeamId: string;
+@@ -66,10 +66,6 @@ export const getCanonicalTeamDefinitionIdFromSourcePaths = (
+   sourcePaths: ResolvedTeamSourcePaths,
+ ): string => sourcePaths.definitionId;
+ 
+-export const getLocalTeamIdFromSourcePaths = (
+-  sourcePaths: ResolvedTeamSourcePaths,
+-): string => sourcePaths.localTeamId;
+-
+ export const buildSharedTeamSourcePaths = (
+   teamRoot: string,
+   teamId: string,
+diff --git a/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts b/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+index 48b8098c3d..00a3d5ebbf 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+@@ -30,7 +30,7 @@ const logger = {
+ };
+ 
+ /** File writes, templates and application-package reads (agent package definitions are store reads). */
+-export type AgentTeamDefinitionFileStore = Pick<
++type AgentTeamDefinitionFileStore = Pick<
+   FileAgentTeamDefinitionProvider,
+   "create" | "getById" | "getTemplates" | "update" | "rendersDifferently" | "delete" | "listApplicationOwnedTeams"
+ >;
+@@ -52,7 +52,7 @@ type BaseRead = Readonly<{ definition: AgentTeamDefinition | null; sourceClass:
+  * One Team admission entry from the agent package definitions: a shared Team or an org-owned Team.
+  * `definition` is the last good version (null when it never read as valid).
+  */
+-export type AgentTeamAdmissionEntry = Readonly<{
++type AgentTeamAdmissionEntry = Readonly<{
+   definitionId: string;
+   definition: AgentTeamDefinition | null;
+   issue: DefinitionLoadIssue | null;
+diff --git a/autobyteus-server-ts/src/agent-team-definition/services/flat-team-definition-validator.ts b/autobyteus-server-ts/src/agent-team-definition/services/flat-team-definition-validator.ts
+index 362496f75b..612226eed2 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/services/flat-team-definition-validator.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/services/flat-team-definition-validator.ts
+@@ -5,21 +5,6 @@ import {
+ } from "./flat-team-definition-resolver.js";
+ import { CollaborationHandoffCompiler } from "../../agent-collaboration/definition/collaboration-handoff-compiler.js";
+ 
+-export type { FlatTeamDefinitionLookup } from "./flat-team-definition-resolver.js";
+-
+-export const validateFlatTeamDefinition = async (input: {
+-  rootDefinition: AgentTeamDefinition;
+-  lookup: FlatTeamDefinitionLookup;
+-}): Promise<string[]> => {
+-  try {
+-    const graph = await new FlatTeamDefinitionResolver().resolve(input);
+-    new CollaborationHandoffCompiler().compileTeam(graph);
+-    return [];
+-  } catch (error) {
+-    return [error instanceof Error ? error.message : String(error)];
+-  }
+-};
+-
+ export const assertValidFlatTeamDefinition = async (input: {
+   rootDefinition: AgentTeamDefinition;
+   lookup: FlatTeamDefinitionLookup;
+diff --git a/autobyteus-server-ts/src/agent-team-definition/utils/scoped-team-member-resolution.ts b/autobyteus-server-ts/src/agent-team-definition/utils/scoped-team-member-resolution.ts
+index 6ecc25fb34..95f1444a17 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/utils/scoped-team-member-resolution.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/utils/scoped-team-member-resolution.ts
+@@ -1,13 +1,13 @@
+ import { buildTeamLocalAgentDefinitionId } from "./team-local-definition-id.js";
+ import type { AgentTeamDefinitionOwnershipScope, TeamMember } from "../domain/agent-team-definition.js";
+ 
+-export type ScopedMemberResolutionContext = {
++type ScopedMemberResolutionContext = {
+   containingTeamId: string;
+   containingTeamOwnershipScope?: AgentTeamDefinitionOwnershipScope | null;
+   ownerApplicationId?: string | null;
+ };
+ 
+-export type ScopedMemberResolutionSource = {
++type ScopedMemberResolutionSource = {
+   id?: string | null;
+   ownershipScope?: AgentTeamDefinitionOwnershipScope | null;
+   ownerApplicationId?: string | null;
+diff --git a/autobyteus-server-ts/src/agent-team-definition/utils/team-local-definition-id.ts b/autobyteus-server-ts/src/agent-team-definition/utils/team-local-definition-id.ts
+index 542cfe8cee..dab0fd7094 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/utils/team-local-definition-id.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/utils/team-local-definition-id.ts
+@@ -1,6 +1,6 @@
+ const TEAM_LOCAL_AGENT_ID_PREFIX = 'team-local-agent:';
+ 
+-export type ParsedTeamLocalDefinitionId =
++type ParsedTeamLocalDefinitionId =
+   { subject: 'agent'; ownerTeamId: string; localDefinitionId: string };
+ 
+ const normalizeRequiredPart = (value: string, fieldName: string): string => {
+diff --git a/autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts b/autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts
+index 3de636c3e3..485aa7ba1d 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts
+@@ -1,4 +1,4 @@
+-export interface TeamMdFields {
++interface TeamMdFields {
+   name: string;
+   description: string;
+   category?: string;
+@@ -6,7 +6,7 @@ export interface TeamMdFields {
+ }
+ 
+ export class TeamMdParseError extends Error {
+-  constructor(message: string, public readonly filePath?: string) {
++  constructor(message: string) {
+     super(message);
+     this.name = "TeamMdParseError";
+   }
+@@ -30,7 +30,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
+   if (!content.startsWith(OPEN_DELIMITER)) {
+     throw new TeamMdParseError(
+       `team.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+@@ -39,7 +38,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
+   if (closeIndex === -1) {
+     throw new TeamMdParseError(
+       `team.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+@@ -70,7 +68,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
+   if (!name) {
+     throw new TeamMdParseError(
+       `team.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+diff --git a/autobyteus-server-ts/src/skills/domain/integration-folder-requirement.ts b/autobyteus-server-ts/src/skills/domain/integration-folder-requirement.ts
+index f3ee7072db..5433891c47 100644
+--- a/autobyteus-server-ts/src/skills/domain/integration-folder-requirement.ts
++++ b/autobyteus-server-ts/src/skills/domain/integration-folder-requirement.ts
+@@ -6,11 +6,11 @@ import path from "node:path";
+  * folder with both `SKILL.md` and `integration.json`), and none named like an integration another source already
+  * has. A plain presence rule: what an integration folder means is owned outside `skills/`.
+  */
+-export type IntegrationFolderRequirement = Readonly<{ reservedIds: readonly string[] }>;
++type IntegrationFolderRequirement = Readonly<{ reservedIds: readonly string[] }>;
+ 
+ export type SkillSourceImportOptions = Readonly<{ requireIntegrationFolder?: IntegrationFolderRequirement }>;
+ 
+-export type IntegrationFolderRequirementCode = "NO_INTEGRATION_FOLDER" | "RESERVED_INTEGRATION_FOLDER";
++type IntegrationFolderRequirementCode = "NO_INTEGRATION_FOLDER" | "RESERVED_INTEGRATION_FOLDER";
+ 
+ export class IntegrationFolderRequirementError extends Error {
+   constructor(readonly code: IntegrationFolderRequirementCode, readonly folderName: string | null = null) {
+@@ -22,7 +22,7 @@ export class IntegrationFolderRequirementError extends Error {
+ }
+ 
+ /** The names of the top-level folders of `root` that hold both `SKILL.md` and `integration.json`, sorted. */
+-export const listIntegrationFolderNames = (root: string): string[] => {
++const listIntegrationFolderNames = (root: string): string[] => {
+   let entries: fs.Dirent[];
+   try {
+     entries = fs.readdirSync(root, { withFileTypes: true });
+diff --git a/autobyteus-server-ts/src/skills/domain/skill-name-conflict-error.ts b/autobyteus-server-ts/src/skills/domain/skill-name-conflict-error.ts
+index d033c7866e..c8b7df8120 100644
+--- a/autobyteus-server-ts/src/skills/domain/skill-name-conflict-error.ts
++++ b/autobyteus-server-ts/src/skills/domain/skill-name-conflict-error.ts
+@@ -1,6 +1,6 @@
+ import type { SkillNameConflict } from "./installed-skill-record.js";
+ 
+-export const SKILL_NAME_CONFLICT_CODE = "SKILL_NAME_CONFLICT";
++const SKILL_NAME_CONFLICT_CODE = "SKILL_NAME_CONFLICT";
+ 
+ /** Raised before an import, a new skill folder or a new skill would add a duplicate name (REQ-023). */
+ export class SkillNameConflictError extends Error {
+diff --git a/autobyteus-server-ts/src/skills/installers/github-skill-repository.ts b/autobyteus-server-ts/src/skills/installers/github-skill-repository.ts
+index 7895237cbe..cba456669f 100644
+--- a/autobyteus-server-ts/src/skills/installers/github-skill-repository.ts
++++ b/autobyteus-server-ts/src/skills/installers/github-skill-repository.ts
+@@ -7,7 +7,7 @@ import type { GitHubRepositoryRevisionMetadata } from "../../integrations/github
+ import { assertOwnedDirectory, isManagedId, managedRepositoryPath } from "./managed-skill-paths.js";
+ import { extractSkillRepositoryArchive } from "./skill-repository-archive.js";
+ 
+-export type PreparedSkillRepository = { generation: string; rootPath: string };
++type PreparedSkillRepository = { generation: string; rootPath: string };
+ 
+ /** Owns repository bytes, never catalog activation. All destructive paths derive from UUIDs. */
+ export class GitHubSkillRepository {
+diff --git a/autobyteus-server-ts/src/skills/services/configured-agent-skill-resolver.ts b/autobyteus-server-ts/src/skills/services/configured-agent-skill-resolver.ts
+index 3f0aa96891..03b57474e0 100644
+--- a/autobyteus-server-ts/src/skills/services/configured-agent-skill-resolver.ts
++++ b/autobyteus-server-ts/src/skills/services/configured-agent-skill-resolver.ts
+@@ -20,7 +20,7 @@ type ConfiguredAgentSkillResolverOptions = {
+ };
+ 
+ /** The catalog's used copy of a name, or null (D-19: one resolution for every scope). */
+-export type SkillCatalogLookup = (name: string) => InstalledSkillRecord | null;
++type SkillCatalogLookup = (name: string) => InstalledSkillRecord | null;
+ 
+ /**
+  * Application-owned agents are sandboxed bundles, not installed skills: they resolve their
+diff --git a/autobyteus-server-ts/src/skills/services/runtime-default-skill-folders.ts b/autobyteus-server-ts/src/skills/services/runtime-default-skill-folders.ts
+index cb9487a83f..2cfff2425b 100644
+--- a/autobyteus-server-ts/src/skills/services/runtime-default-skill-folders.ts
++++ b/autobyteus-server-ts/src/skills/services/runtime-default-skill-folders.ts
+@@ -6,7 +6,7 @@ import path from "node:path";
+  * The skill folders that coding runtimes read on their own (D-19 tier 4). If the user adds one of
+  * them as a skill folder, its skills only fill names that tiers 1–3 do not provide.
+  */
+-export const listRuntimeDefaultSkillFolders = (
++const listRuntimeDefaultSkillFolders = (
+   env: NodeJS.ProcessEnv = process.env,
+   homeDir: string = os.homedir(),
+ ): string[] => [
+diff --git a/autobyteus-server-ts/src/skills/services/skill-catalog.ts b/autobyteus-server-ts/src/skills/services/skill-catalog.ts
+index 26e7166391..debf5942fc 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-catalog.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-catalog.ts
+@@ -30,7 +30,7 @@ export type SkillCatalogSource = {
+   orgRoot?: string;
+ };
+ 
+-export type SkillCatalogConfig = {
++type SkillCatalogConfig = {
+   getSkillsDir(): string;
+   getAdditionalSkillsDirs(): string[];
+   getAdditionalAgentPackageRoots(): string[];
+@@ -124,7 +124,7 @@ const realSkillRoot = (record: InstalledSkillRecord): string => {
+ };
+ 
+ /** Drops repeated scans of the same real skill folder (a folder reached from two sources). */
+-export const uniqueSkillFolders = (candidates: readonly InstalledSkillRecord[]): InstalledSkillRecord[] => {
++const uniqueSkillFolders = (candidates: readonly InstalledSkillRecord[]): InstalledSkillRecord[] => {
+   const seen = new Set<string>();
+   return candidates.filter((candidate) => {
+     const key = realSkillRoot(candidate);
+diff --git a/autobyteus-server-ts/src/skills/services/skill-service.ts b/autobyteus-server-ts/src/skills/services/skill-service.ts
+index 6dcf5b63f3..2b57513c11 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-service.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-service.ts
+@@ -61,7 +61,7 @@ type SkillServiceOptions = {
+ };
+ 
+ /** An incoming skill source to check before it is committed (REQ-023). */
+-export type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
++type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
+   /** Tier 2 for agent packages; added folders get tier 3 or 4 from the runtime default matcher. */
+   tier?: SkillCatalogSource["tier"];
+   excludedSourcePath?: string;
+@@ -230,31 +230,6 @@ export class SkillService {
+     return validation;
+   }
+ 
+-  getSkills(skillNames: string[]): Skill[] {
+-    const records = new Map(this.loadCatalog().records.map((record) => [record.skill.name, record]));
+-    const skills: Skill[] = [];
+-
+-    for (const rawSkillName of skillNames) {
+-      const skillName =
+-        typeof rawSkillName === "string" && rawSkillName.trim().length > 0
+-          ? rawSkillName.trim()
+-          : null;
+-      if (!skillName) {
+-        continue;
+-      }
+-
+-      const skill = records.get(skillName)?.skill;
+-      if (!skill) {
+-        logger.warn(`Skill '${skillName}' could not be resolved via SkillService. Skipping.`);
+-        continue;
+-      }
+-
+-      skills.push(skill);
+-    }
+-
+-    return skills;
+-  }
+-
+   resolveConfiguredSkillsForAgent(agentDefinition: AgentDefinition | null | undefined): Skill[] {
+     return collectResolvedConfiguredSkills(
+       this.resolveConfiguredSkillBindingsForAgent(agentDefinition),
+diff --git a/autobyteus-server-ts/tests/unit/skills/services/skill-service.test.ts b/autobyteus-server-ts/tests/unit/skills/services/skill-service.test.ts
+index e5d9592c11..9fff35ca3d 100644
+--- a/autobyteus-server-ts/tests/unit/skills/services/skill-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/skills/services/skill-service.test.ts
+@@ -192,15 +192,6 @@ describe("SkillService", () => {
+     expect(service.resolveConfiguredSkillBindingsForAgent(definition)).toEqual([{ kind: "unresolved", name: "missing" }]);
+   });
+ 
+-  it("returns resolved skills by configured names and skips unknown entries", () => {
+-    service.createSkill("configured_skill", "Configured skill", "Configured content");
+-
+-    const resolved = service.getSkills(["configured_skill", "", "missing"]);
+-
+-    expect(resolved).toHaveLength(1);
+-    expect(resolved[0]?.name).toBe("configured_skill");
+-  });
+-
+   it("lists and retrieves bundled package skills from canonical definition-root layouts", () => {
+     const packageRoot = path.join(tempRoot, "package-root");
+     const sharedSingleDir = writeSkillDirectory(

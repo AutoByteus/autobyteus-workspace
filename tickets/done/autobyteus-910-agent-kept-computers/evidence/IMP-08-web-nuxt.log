@@ -1,0 +1,58 @@
+Check: IMP-08
+Command: pnpm -C autobyteus-web test:nuxt <the picked groups' web files, 182>
+Commit: f19eaf4122 (run); b1d5a4c0c6, c4d37dac6c, 3e5de9c436 (fixes)
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of web-nuxt.log (not committed)
+   × Codex turn lifecycle native-to-live projection > keeps one active response and persists later same-turn work across a retry diagnostic 2017ms
+   × Codex turn lifecycle native-to-live projection > keeps one active B response through late terminal and completion facts for A 2005ms
+   × app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit 5ms
+   × app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing 33ms
+ FAIL  tests/integration/codex-runtime/codex-turn-lifecycle-native-to-live-projection.integration.test.ts > Codex turn lifecycle native-to-live projection > keeps one active response and persists later same-turn work across a retry diagnostic
+ FAIL  tests/integration/codex-runtime/codex-turn-lifecycle-native-to-live-projection.integration.test.ts > Codex turn lifecycle native-to-live projection > keeps one active B response through late terminal and completion facts for A
+ FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit
+AssertionError: expected [ …(133) ] to include 'components/settings/providerApiKey/Pr…'
+ FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing
+AssertionError: expected [ …(4) ] to deeply equal []
+ Test Files  2 failed | 180 passed (182)
+      Tests  4 failed | 1327 passed (1331)
+   Start at  12:23:09
+   Duration  211.54s (transform 16.05s, setup 297.81s, collect 29.38s, tests 25.16s, environment 27.96s, prepare 16.17s)
+
+The same four fail on the base:
+
+--- excerpt of web-two-base.log (not committed)
+   × app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit 4ms
+   × app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing 42ms
+   × Codex turn lifecycle native-to-live projection > keeps one active response and persists later same-turn work across a retry diagnostic 2013ms
+   × Codex turn lifecycle native-to-live projection > keeps one active B response through late terminal and completion facts for A 2005ms
+ FAIL  tests/integration/codex-runtime/codex-turn-lifecycle-native-to-live-projection.integration.test.ts > Codex turn lifecycle native-to-live projection > keeps one active response and persists later same-turn work across a retry diagnostic
+ FAIL  tests/integration/codex-runtime/codex-turn-lifecycle-native-to-live-projection.integration.test.ts > Codex turn lifecycle native-to-live projection > keeps one active B response through late terminal and completion facts for A
+ FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit
+AssertionError: expected [ …(133) ] to include 'components/settings/providerApiKey/Pr…'
+ FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing
+AssertionError: expected [ …(4) ] to deeply equal []
+ Test Files  2 failed (2)
+      Tests  4 failed (4)
+   Start at  12:27:16
+   Duration  23.07s (transform 7.40s, setup 21.82s, collect 7.54s, tests 4.07s, environment 585ms, prepare 303ms)
+
+After the Codex fake fix and the audit path fix (before the font-size fix):
+
+--- excerpt of web-two-fixed.log (not committed)
+   × app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing 31ms
+ FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing
+AssertionError: expected [ …(4) ] to deeply equal []
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 3 passed (4)
+   Start at  12:28:59
+   Duration  17.46s (transform 9.98s, setup 20.37s, collect 6.52s, tests 102ms, environment 582ms, prepare 396ms)
+
+After the settings.vue font-size fix (audit and settings specs):
+
+--- excerpt of web-settings.log (not committed)
+ Test Files  2 passed (2)
+      Tests  30 passed (30)
+   Start at  12:29:42
+   Duration  11.05s (transform 6.41s, setup 16.08s, collect 2.15s, tests 189ms, environment 778ms, prepare 330ms)

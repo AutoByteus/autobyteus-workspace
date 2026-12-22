@@ -1,0 +1,16 @@
+Check: IMP-03
+Command: pnpm -C autobyteus-server-ts exec vitest run <the picked groups' integration files, 50> --maxWorkers=2 (after test:integration:prepare)
+Commit: 7174feaeb7
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of server-integration.log (not committed)
+     × answers not found for a studio stop of an ended app run, agent or team, and the host ends nothing again (SR-008) 141ms
+ FAIL  tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > answers not found for a studio stop of an ended app run, agent or team, and the host ends no
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'app-agent-run-1' ]
+ Test Files  1 failed | 36 passed | 13 skipped (50)
+      Tests  1 failed | 171 passed | 54 skipped (226)
+   Start at  12:12:01
+   Duration  66.52s (transform 8.60s, setup 2.03s, import 35.75s, tests 23.96s, environment 3ms)
+
+The one failure is the same on the base (IMP-04) and was fixed afterwards (IMP-05).

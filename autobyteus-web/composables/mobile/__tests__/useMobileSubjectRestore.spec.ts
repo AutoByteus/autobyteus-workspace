@@ -193,6 +193,7 @@ describe('useMobileSubjectRestore', () => {
   it.each([
     ['the list', { row: 'agent:run-1' }],
     ['New run', { row: 'agent:run-1', screen: 'new' }],
+    ['Accounts, opened from a chat\'s card', { row: 'agent:run-1', screen: 'accounts' }],
     ['a screen with no row (an old saved URL)', { screen: 'desktop', full: '1' }],
   ])('restores nothing on %s', async (_name, query) => {
     const { result, store, opening, settleFirstCheck } = await start(query, ['agent:run-1']);

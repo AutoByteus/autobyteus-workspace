@@ -1,0 +1,20 @@
+Check: the four failing web probes again, to tell this ticket's effect from the base
+Command: the same commands; "base" = the six web source files of this ticket put back to 2adb47d78c in the clone (ComputersPanel.vue, managedComputersStore.ts, computerToolResult.ts, pages/settings.vue, localization en and zh-CN sharedFolders.ts), then restored; "again" = SW-dirty once more on the branch sources
+Commit: f5d73616c7
+Environment: macOS arm64, Node v22.23.1, clone /private/tmp/910e
+Date: 2026-12-22
+
+--- excerpt
+== base web sources
+interrupt exit=1
+notice exit=1
+sysinstr exit=1
+sw-dirty exit=0
+browser-console:error: 10 console:error event(s): Failed to load resource: net::ERR_CONNECTION_REFUSED
+notice -> Browser console errors were observed
+sysinstr -> Expected values to be strictly equal:  'BUTTON' !== 'PRE' 
+SW-dirty: Pass
+turn-failure desktop probe: Pass
+== branch sources again
+SW-dirty: Pass
+turn-failure desktop probe: Pass

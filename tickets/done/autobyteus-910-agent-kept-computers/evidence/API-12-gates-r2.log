@@ -1,0 +1,15 @@
+Check: API-12 (gates on this round's test change)
+Command: pnpm -C autobyteus-server-ts typecheck (clone, its changed test file byte-equal to the worktree's); pnpm check:test-catalog and git diff --check (worktree)
+Commit: 00a53463a9 plus this round's uncommitted e2e test change
+Environment: macOS arm64, Node v22.23.1
+Date: 2026-12-22
+
+--- final test file (with MKC-07)
+$ pnpm -C autobyteus-server-ts typecheck (clone, final test file byte-equal)
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+$ pnpm check:test-catalog
+
+check:test-catalog: 3690 test files in 65 groups, 717 folder lines; OK
+$ git diff --check
+exit=0

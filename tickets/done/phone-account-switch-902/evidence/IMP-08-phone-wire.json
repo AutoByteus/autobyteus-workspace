@@ -1,0 +1,1164 @@
+{
+ "operations": [
+  "?",
+  "AgentRuntimeAccountIdentities",
+  "AgentRuntimeAccounts",
+  "AvailableAgentRuntimes",
+  "CheckAgentRuntimes",
+  "GetAgentDefinitionAvatars",
+  "GetAgentDefinitions",
+  "GetAgentOrgDefinitions",
+  "GetAgentRunResumeConfig",
+  "GetAgentTeamDefinitions",
+  "GetAllWorkspaces",
+  "GetPersonProfile",
+  "GetRunFileChanges",
+  "ListCollaborationRootHistory",
+  "ListWorkspaceRunHistory",
+  "SwitchProposal",
+  "UseAgentRuntimeAccount"
+ ],
+ "answers": [
+  {
+   "op": "AgentRuntimeAccounts",
+   "received": {
+    "data": {
+     "agentRuntimes": [
+      {
+       "runtimeKind": "codex_app_server",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "codex-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "d09ebe4f-e2a2-4274-bc62-f009873fde71",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-second@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "8ebc841f-a7dd-4435-8a1f-84cc584f486b",
+         "active": false,
+         "state": "UNKNOWN",
+         "email": "codex-third@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:42.694Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "claude_agent_sdk",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "North",
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "b05d4b8b-2f69-4021-af38-2e4d6898a255",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "South",
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:42.640Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "antigravity_cli",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "agy-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:42.674Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "grok_build",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "grok-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:42.673Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "deepseek_harness",
+       "installed": false,
+       "accountsMode": "STATE_ONLY",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "NOT_APPLICABLE",
+         "email": null,
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:42.545Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "CheckAgentRuntimes",
+   "received": {
+    "data": {
+     "checkAgentRuntimes": true
+    }
+   }
+  },
+  {
+   "op": "AgentRuntimeAccounts",
+   "received": {
+    "data": {
+     "agentRuntimes": [
+      {
+       "runtimeKind": "codex_app_server",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "codex-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "d09ebe4f-e2a2-4274-bc62-f009873fde71",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-second@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "8ebc841f-a7dd-4435-8a1f-84cc584f486b",
+         "active": false,
+         "state": "UNKNOWN",
+         "email": "codex-third@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": true,
+       "checkedAt": "2026-12-22T15:57:42.694Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "claude_agent_sdk",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "North",
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "b05d4b8b-2f69-4021-af38-2e4d6898a255",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "South",
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": true,
+       "checkedAt": "2026-12-22T15:57:42.640Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "antigravity_cli",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "agy-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": true,
+       "checkedAt": "2026-12-22T15:57:42.674Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "grok_build",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "grok-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": true,
+       "checkedAt": "2026-12-22T15:57:42.673Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "deepseek_harness",
+       "installed": false,
+       "accountsMode": "STATE_ONLY",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "NOT_APPLICABLE",
+         "email": null,
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:43.022Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "AgentRuntimeAccounts",
+   "received": {
+    "data": {
+     "agentRuntimes": [
+      {
+       "runtimeKind": "codex_app_server",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "codex-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "d09ebe4f-e2a2-4274-bc62-f009873fde71",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-second@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "8ebc841f-a7dd-4435-8a1f-84cc584f486b",
+         "active": false,
+         "state": "UNKNOWN",
+         "email": "codex-third@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:43.168Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "claude_agent_sdk",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "North",
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "b05d4b8b-2f69-4021-af38-2e4d6898a255",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "South",
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:43.117Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "antigravity_cli",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "agy-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:43.157Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "grok_build",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "grok-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:43.159Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "deepseek_harness",
+       "installed": false,
+       "accountsMode": "STATE_ONLY",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "NOT_APPLICABLE",
+         "email": null,
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:43.022Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "AgentRuntimeAccounts",
+   "received": {
+    "data": {
+     "agentRuntimes": [
+      {
+       "runtimeKind": "codex_app_server",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "codex-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "d09ebe4f-e2a2-4274-bc62-f009873fde71",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-second@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "8ebc841f-a7dd-4435-8a1f-84cc584f486b",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-third@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 2,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:46.951Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "claude_agent_sdk",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "North",
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "b05d4b8b-2f69-4021-af38-2e4d6898a255",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "South",
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:46.914Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "antigravity_cli",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "agy-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:46.946Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "grok_build",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "grok-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:46.947Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "deepseek_harness",
+       "installed": false,
+       "accountsMode": "STATE_ONLY",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "NOT_APPLICABLE",
+         "email": null,
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:46.812Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "CheckAgentRuntimes",
+   "received": {
+    "data": {
+     "checkAgentRuntimes": true
+    }
+   }
+  },
+  {
+   "op": "AgentRuntimeAccounts",
+   "received": {
+    "data": {
+     "agentRuntimes": [
+      {
+       "runtimeKind": "codex_app_server",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "codex-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "d09ebe4f-e2a2-4274-bc62-f009873fde71",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-second@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "8ebc841f-a7dd-4435-8a1f-84cc584f486b",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-third@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 2,
+       "operation": null,
+       "checkInProgress": true,
+       "checkedAt": "2026-12-22T15:57:46.951Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "claude_agent_sdk",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "North",
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "b05d4b8b-2f69-4021-af38-2e4d6898a255",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "South",
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": true,
+       "checkedAt": "2026-12-22T15:57:46.914Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "antigravity_cli",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "agy-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": true,
+       "checkedAt": "2026-12-22T15:57:46.946Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "grok_build",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "grok-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": true,
+       "checkedAt": "2026-12-22T15:57:46.947Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "deepseek_harness",
+       "installed": false,
+       "accountsMode": "STATE_ONLY",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "NOT_APPLICABLE",
+         "email": null,
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.159Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "AgentRuntimeAccounts",
+   "received": {
+    "data": {
+     "agentRuntimes": [
+      {
+       "runtimeKind": "codex_app_server",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "codex-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "d09ebe4f-e2a2-4274-bc62-f009873fde71",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-second@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "8ebc841f-a7dd-4435-8a1f-84cc584f486b",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-third@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 2,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.305Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "claude_agent_sdk",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "North",
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "b05d4b8b-2f69-4021-af38-2e4d6898a255",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "South",
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.260Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "antigravity_cli",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "agy-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.292Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "grok_build",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "grok-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.292Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "deepseek_harness",
+       "installed": false,
+       "accountsMode": "STATE_ONLY",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "NOT_APPLICABLE",
+         "email": null,
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.159Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "UseAgentRuntimeAccount",
+   "received": {
+    "data": {
+     "useAgentRuntimeAccount": {
+      "code": null,
+      "workingAgentsStopped": 1,
+      "agentsNotStopped": 0,
+      "__typename": "AgentRuntimeAccountResult"
+     }
+    }
+   }
+  },
+  {
+   "op": "AgentRuntimeAccounts",
+   "received": {
+    "data": {
+     "agentRuntimes": [
+      {
+       "runtimeKind": "codex_app_server",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "d09ebe4f-e2a2-4274-bc62-f009873fde71",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "codex-second@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "8ebc841f-a7dd-4435-8a1f-84cc584f486b",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-third@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.305Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "claude_agent_sdk",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "North",
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "b05d4b8b-2f69-4021-af38-2e4d6898a255",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "South",
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.260Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "antigravity_cli",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "agy-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.292Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "grok_build",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "grok-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.292Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "deepseek_harness",
+       "installed": false,
+       "accountsMode": "STATE_ONLY",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "NOT_APPLICABLE",
+         "email": null,
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:48.159Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "AgentRuntimeAccounts",
+   "received": {
+    "data": {
+     "agentRuntimes": [
+      {
+       "runtimeKind": "codex_app_server",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "codex-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "d09ebe4f-e2a2-4274-bc62-f009873fde71",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-second@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "8ebc841f-a7dd-4435-8a1f-84cc584f486b",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "codex-third@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 1,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:53.698Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "claude_agent_sdk",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "North",
+         "__typename": "AgentRuntimeAccountEntry"
+        },
+        {
+         "id": "b05d4b8b-2f69-4021-af38-2e4d6898a255",
+         "active": false,
+         "state": "SIGNED_IN",
+         "email": "team@example.test",
+         "organization": "South",
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:53.655Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "antigravity_cli",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "agy-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:53.694Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "grok_build",
+       "installed": true,
+       "accountsMode": "SEVERAL",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "SIGNED_IN",
+         "email": "grok-own@example.test",
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:53.695Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      },
+      {
+       "runtimeKind": "deepseek_harness",
+       "installed": false,
+       "accountsMode": "STATE_ONLY",
+       "accounts": [
+        {
+         "id": "default",
+         "active": true,
+         "state": "NOT_APPLICABLE",
+         "email": null,
+         "organization": null,
+         "__typename": "AgentRuntimeAccountEntry"
+        }
+       ],
+       "runningAgentCount": 0,
+       "operation": null,
+       "checkInProgress": false,
+       "checkedAt": "2026-12-22T15:57:53.546Z",
+       "accountChangeInProgress": false,
+       "__typename": "AgentRuntime"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "CheckAgentRuntimes",
+   "received": {
+    "data": {
+     "checkAgentRuntimes": true
+    }
+   }
+  }
+ ]
+}

@@ -13,7 +13,7 @@
         :aria-label="step ? $t('settings.page.backTo', { name: step.parent }) : $t('settings.page.backAriaLabel')" data-testid="settings-narrow-back" @click="step ? step.up() : goBackToWorkspace()"
       ><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" /></button>
       <nav class="min-w-0 flex-1" :aria-label="$t('settings.page.breadcrumb')">
-        <ol class="flex min-w-0 items-center text-[15px]">
+        <ol class="flex min-w-0 items-center text-[0.9375rem]">
           <li class="max-w-[45%] flex-shrink-0">
             <button type="button" class="flex min-h-11 max-w-full items-center rounded px-1 text-gray-500 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="settings-breadcrumb-root" @click="step ? step.up() : openSectionSheet()"><span class="truncate">{{ barParent }}</span></button>
           </li>
@@ -39,17 +39,17 @@
           <ul class="px-2 pt-1">
             <li v-for="entry in SHEET" :key="entry.id">
               <!-- Server Settings has four pages: each one is here, one tap away -->
-              <p v-if="entry.id === 'server-settings'" class="px-3 pb-1 pt-3 text-[15px] text-gray-500">{{ $t(entry.labelKey) }}</p>
+              <p v-if="entry.id === 'server-settings'" class="px-3 pb-1 pt-3 text-[0.9375rem] text-gray-500">{{ $t(entry.labelKey) }}</p>
               <button
                 v-for="page in entry.modes ?? [{ mode: undefined, labelKey: entry.labelKey }]" :key="page.labelKey" type="button"
-                class="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[15px] active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                class="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[0.9375rem] active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 :class="[isCurrent(entry.id, page.mode) ? 'bg-gray-50 font-semibold text-gray-900' : 'text-gray-800', page.mode ? 'pl-7' : '']"
                 :aria-current="isCurrent(entry.id, page.mode) ? 'page' : undefined" :data-testid="`settings-sheet-${page.mode ? `${entry.id}-${page.mode}` : entry.id}`" @click="chooseSection(entry.id, page.mode)"
               >{{ $t(page.labelKey) }}<Icon v-if="isCurrent(entry.id, page.mode)" icon="heroicons:check-20-solid" class="h-5 w-5 text-blue-600" aria-hidden="true" /></button>
             </li>
           </ul>
           <div class="mx-2 mt-1 border-t border-gray-100 pt-1">
-            <button type="button" class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-gray-600 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="settings-sheet-workspace" @click="goBackToWorkspace"><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" />{{ $t('settings.page.backLabel') }}</button>
+            <button type="button" class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-[0.9375rem] text-gray-600 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="settings-sheet-workspace" @click="goBackToWorkspace"><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" />{{ $t('settings.page.backLabel') }}</button>
           </div>
         </div>
       </div>

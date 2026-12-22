@@ -1,6 +1,7 @@
 <template>
   <!-- The paired phone (autobyteus-277): the screen the route names, over the run list that stays mounted (it keeps its
-       scroll and folds). It owns the history load and poll, the status check, and the live collaboration stream. On an
+       scroll and folds). It owns the history load and poll, the status check, the live collaboration stream and the one
+       reading of the node's accounts (autobyteus-902). On an
        iPad in landscape (autobyteus-279, REQ-008) the list is a 380 px pane and every other screen opens in the right pane:
        the pane is the containing block of their fixed-position roots, so each fills it as it fills a phone. -->
   <section
@@ -25,10 +26,10 @@
       :connection="connection"
       :notice="notice"
       :demo="demo"
-      :applications="!demo"
-      :applications-open="split && (navigation.screen.value === 'applications' || navigation.screen.value === 'app')"
+      :open-place="openPlace"
       @open-connection="showConnection = true"
       @open-applications="navigation.openApplications()"
+      @open-accounts="navigation.openAccounts()"
       @new-run="navigation.openNewRun()"
       @retry="checkStatus()"
     />
@@ -57,6 +58,16 @@
       />
     </template>
     <MobileNewRun v-if="navigation.screen.value === 'new'" @close="navigation.back()" @launched="onLaunched" />
+    <!-- autobyteus-902: the node's provider accounts. Not in the demo, which has none. -->
+    <MobileAccounts
+      v-if="navigation.screen.value === 'accounts'"
+      :accounts="accounts"
+      :node-name="nodeName"
+      :access-off="sessionStore.phoneAccessOff"
+      :in-pane="split"
+      @back="navigation.back()"
+      @retry="checkStatus()"
+    />
     <!-- autobyteus-781: the node's installed applications, and the open application, mounted for the whole session and
          only hidden elsewhere so its one kept page stays as it was left (DS-008). Not in the demo (DEC-010). -->
     <MobileApplicationsScreen
@@ -96,6 +107,7 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import MobileAccounts from '~/components/mobile/accounts/MobileAccounts.vue';
 import MobileConnectionSheet from '~/components/mobile/connection/MobileConnectionSheet.vue';
 import MobileUnpairConfirm from '~/components/mobile/connection/MobileUnpairConfirm.vue';
 import MobileApplicationHost from '~/components/mobile/applications/MobileApplicationHost.vue';
@@ -110,6 +122,7 @@ import MobileMessages from '~/components/mobile/views/MobileMessages.vue';
 import MobileNodeDesktop from '~/components/mobile/views/MobileNodeDesktop.vue';
 import MobileRunSettings from '~/components/mobile/views/MobileRunSettings.vue';
 import { useAgentRunCollaborationSync } from '~/composables/agentCollaboration/useAgentRunCollaborationSync';
+import { useMobileAccounts } from '~/composables/mobile/useMobileAccounts';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { useMobileRouteRunSync } from '~/composables/mobile/useMobileRouteRunSync';
 import { useMobileRunOpening } from '~/composables/mobile/useMobileRunOpening';
@@ -201,6 +214,23 @@ const connected = computed(() => !firstCheckDone.value || sessionStore.authorize
 const connection = computed<MobileRunListConnection>(() => {
   if (sessionStore.phoneAccessOff) return 'phone_access_off';
   return connected.value ? 'connected' : 'unreachable';
+});
+
+// autobyteus-902: the node's accounts, read while Accounts is open or a switch sent from here is not settled.
+const accounts = useMobileAccounts({
+  open: () => navigation.screen.value === 'accounts',
+  pageVisible: () => pageVisible.value,
+});
+/** What the accounts' reading says of the node is checked like any other sign that it went or came back. */
+watch(() => accounts.link.value, (link, before) => {
+  if (link === 'unreachable' || before === 'unreachable') void checkStatus();
+});
+/** The menu's place that fills the right pane beside the list (iPad landscape). */
+const openPlace = computed(() => {
+  if (!split.value) return null;
+  const screen = navigation.screen.value;
+  if (screen === 'accounts') return 'accounts';
+  return screen === 'applications' || screen === 'app' ? 'applications' : null;
 });
 
 /** autobyteus-279: the session is the iOS app's demo (its one marker, `DEMO_ENTRY_ID`). */

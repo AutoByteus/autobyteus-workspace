@@ -1,0 +1,28 @@
+# Case file: E2E-06-pending-connect-without-fix.log
+# Step: control: the same script on the same app with the CR-002 line changed back in the packaged autobyteus-ts (close: () => dispatcher.close()); restored afterwards
+# Commit: 7810462b96 docs(review): autobyteus-916 CRR-002 implementation review Pass 10/10 (CR-001, CR-002 resolved)
+# Env: macOS 26.5.2 arm64; VM: Ubuntu 24.04 arm64 bridged on the same Wi-Fi; 2026-12-22T18:49:17Z
+the other node: https://192.168.2.172:8000/mcp/gateway#cert-sha256=Zyc4vTwuEpJm82NrAcMUhM4CVwJYZA-UrajwYe6cOS4
+
+save (other node reachable): {"ms":23,"message":"Import complete. Imported: 1, Failed: 0"}
+gateway call (reachable): 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"ran on ubuntu (linux): from a program on the Mac"}]}}
+
+--- A. save the entry while a gateway caller's connect is pending
+round 1: the call is still connecting after 1.5 s: true
+round 1: SAVE took 8976 ms (Import complete. Imported: 1, Failed: 0); the pending call ended after 1524 ms: 200 {"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}
+round 1: dropped packets: 7
+round 2: the call is still connecting after 1.5 s: true
+round 2: SAVE took 9020 ms (Import complete. Imported: 1, Failed: 0); the pending call ended after 1515 ms: 200 {"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}
+round 2: dropped packets: 7
+round 3: the call is still connecting after 1.5 s: true
+round 3: SAVE took 9015 ms (Import complete. Imported: 1, Failed: 0); the pending call ended after 1532 ms: 200 {"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}
+round 3: dropped packets: 7
+
+--- B. stop an agent whose MCP server is connecting
+round 1: createAgentRun 65 ms; after 1.5 s turn ended=false, tool results=0; STOP took 9093 ms (success=true)
+round 1: dropped packets: 7
+round 2: createAgentRun 77 ms; after 1.5 s turn ended=false, tool results=0; STOP took 9127 ms (success=true)
+round 2: dropped packets: 7
+round 3: createAgentRun 94 ms; after 1.5 s turn ended=false, tool results=0; STOP took 9126 ms (success=true)
+round 3: dropped packets: 7
+exit=0

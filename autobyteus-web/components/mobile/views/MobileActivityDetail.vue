@@ -77,7 +77,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
 import { Icon } from '@iconify/vue';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import {

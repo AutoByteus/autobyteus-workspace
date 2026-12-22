@@ -60,7 +60,8 @@ export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executab
     });
     await page.goto(session.body.mobileUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
     await page.getByTestId('mobile-pair-button').tap({ timeout: 60_000 });
-    await page.getByTestId('mobile-applications-button').tap({ timeout: 60_000 });
+    await page.getByTestId('mobile-menu-button').tap({ timeout: 60_000 });
+    await page.getByTestId('mobile-menu-applications').tap();
     const list = page.getByTestId('mobile-applications-list');
     const rows = list.locator('[data-testid^="mobile-unavailable-application-row-"]');
     await rows.first().waitFor({ timeout: 30_000 });

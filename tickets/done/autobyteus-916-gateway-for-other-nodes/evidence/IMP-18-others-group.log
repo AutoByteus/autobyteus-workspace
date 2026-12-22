@@ -1,0 +1,18 @@
+IMP-18 round 2 catalog group 'others', server and ts parts (under env -i with a temporary HOME)
+commit 413846f82b; 2026-12-22T18:05Z; Darwin 25.5.0; node v22.23.1
+
+== server: vitest run <others, autobyteus-server-ts>
+exit 1
+ ❯ tests/architecture/others/node-access-boundaries.test.ts (4 tests | 1 failed) 971ms
+     × names every scenario of the contract's table (NAS-01…) in at least one test 619ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
++   "NAS-86",
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:117:21
+ Test Files  1 failed | 34 passed (35)
+      Tests  1 failed | 162 passed (163)
+
+== ts: vitest run <others, autobyteus-ts>
+exit 0
+ Test Files  2 passed (2)
+      Tests  4 passed (4)

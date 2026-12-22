@@ -1,0 +1,37 @@
+ok   answered, switched
+       0.0s switching | 2.2s note switched
+ok   refused: signed out
+       0.0s switching | 1.2s note ended
+ok   refused: another change runs for 20 s
+       0.0s switching | 0.2s note busy
+ok   drops after 0.5 s for 12 s, node did it
+       0.0s switching | 0.5s checking which is in use | 16.0s cannot reach, not known yet | 19.2s note switched
+ok   never reached the node
+       0.0s switching | 0.1s checking which is in use | 3.2s note answerLost: A in use
+ok   drops, back while the node still stops agents (15 s)
+       0.0s switching | 0.5s checking which is in use | 17.6s note switched
+ok   drops, then the check fails (slow check 9 s)
+       0.0s switching | 0.5s checking which is in use | 11.2s note answerLost: A in use
+ok   short gap, answer lost
+       0.0s switching | 2.0s checking which is in use | 3.2s note switched
+ok   no answer and no error (hanging request), switched
+       0.0s switching | 6.4s checking which is in use | 9.6s note switched
+ok   hanging request, a long stop of 40 s is not called lost
+       0.0s switching | 41.2s note switched
+ok   away for a minute
+       0.0s switching | 0.5s checking which is in use | 16.0s cannot reach, not known yet | 67.2s note switched
+ok   lost, and the desktop then switches back
+       0.0s switching | 0.5s checking which is in use | 14.4s note answerLost: A in use
+ok   done, phone put away; the desktop then chooses C; phone opened
+       0.0s switching | 30.2s note none
+ok   done, phone put away; the desktop goes back to A; phone opened
+       0.0s switching | 30.2s note none
+ok   done, but the accounts cannot be read then
+       0.0s switching | 2.2s note none
+ok   answer lost, and the accounts cannot be read then
+       0.0s switching | 2.0s checking which is in use | 3.2s note none
+
+control, short gap during a check of 9 s; the node switches at 9.0s
+  with the field:    0.0s switching | 0.5s checking which is in use | 12.8s note switched
+  without the field: 0.0s switching | 0.5s checking which is in use | 3.2s note answerLost: A in use
+  the field is needed: without it the final note is wrong

@@ -1,0 +1,26 @@
+// Case: API-12. Temporary script of this validation round (copied for evidence, not part of the tests).
+// Date: 2026-12-22
+// Temporary (autobyteus-902 API-12): in the built demo, the run list's menu holds Text size only, and Text size works.
+import { runDemoProbe, SIZES } from '/Users/normy/autobyteus_org/autobyteus-worktrees/phone-account-switch-902/autobyteus-web/tests/e2e/helpers/mobile-demo-probe-support.mjs';
+
+await runDemoProbe('demo-menu-902', async ({ page, sleep, shot, expect, record }) => {
+  const menuButton = page.locator('[data-testid="mobile-menu-button"]');
+  await menuButton.waitFor({ timeout: 20_000 });
+  await menuButton.click();
+  const menu = page.locator('[data-testid="mobile-menu"]');
+  await menu.waitFor({ timeout: 10_000 });
+  await sleep(500);
+  const text = (await menu.innerText()).replace(/\s+/g, ' ').trim();
+  record.log.push({ where: 'menu', text });
+  await shot('menu');
+  expect('menu: Text size only', /^Text size/.test(text) && !/Applications|Accounts/.test(text), text);
+  expect('menu: no Applications or Accounts row', (await page.locator('[data-testid="mobile-menu-applications"], [data-testid="mobile-menu-accounts"]').count()) === 0, 'rows found');
+  const size = () => page.locator('[data-testid="mobile-run-name"]').first().evaluate(node => getComputedStyle(node).fontSize);
+  const before = await size();
+  await page.locator('[data-testid="mobile-text-size-largest"]').click();
+  await sleep(400);
+  const after = await size();
+  record.log.push({ where: 'run name size', before, after });
+  await shot('menu-largest');
+  expect('text size: Largest enlarges the list', parseFloat(after) > parseFloat(before), before + ' to ' + after);
+}, SIZES);

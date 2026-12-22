@@ -1,0 +1,13 @@
+# Case file: E2E-08-linux-docker-step.log
+# Step: Linux VM: curl in a container on the node's own computer calls the node's local-network address (mcp_gateway.md step 5)
+# Commit: 7810462b96 docs(review): autobyteus-916 CRR-002 implementation review Pass 10/10 (CR-001, CR-002 resolved)
+# Env: macOS 26.5.2 arm64; VM: Ubuntu 24.04 arm64 bridged on the same Wi-Fi; 2026-12-22T18:42:19Z
+setting: AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=192.168.2.0/24
+from a container: HTTP 403 (seen as 172.17.0.2)
+setting: AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=192.168.2.0/24,172.17.0.0/16
+from a container: HTTP 200 (seen as 172.17.0.2)
+refusal lines in the node log: 15
+Node request refused NODE_CREDENTIAL_REQUIRED /graphql from 192.168.2.158
+Node request refused NODE_NETWORK_REFUSED /mcp/gateway from 172.17.0.2
+restored: AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=192.168.2.0/24
+exit=0

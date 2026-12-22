@@ -1,0 +1,27 @@
+{
+  "userStop": {
+    "status": 200,
+    "signInToStopMs": 202,
+    "stopMs": 1535,
+    "state": "stopped",
+    "start": 200,
+    "keptAfterStop": true
+  },
+  "restart": {
+    "status": 200,
+    "signInToRestartMs": 0,
+    "restartMs": 14656,
+    "keptAfterRestart": true
+  },
+  "pages": {
+    "beforeStop": [
+      "http://host.docker.internal:<site>/check/stop",
+      "http://host.docker.internal:<site>/login/stop",
+      "chrome://newtab/"
+    ],
+    "afterStart": [
+      "chrome://newtab/"
+    ]
+  },
+  "notClosedWarnings": 0
+}

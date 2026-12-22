@@ -9,7 +9,7 @@ export const RELEASE_VERSION_SETTING = "AUTOBYTEUS_RELEASE_VERSION";
  */
 export const COMPUTER_LIMITS = Object.freeze({
   maxRunning: 4,
-  maxKept: 4,
+  maxKept: 8,
   memory: "6g",
   cpus: "4",
   idleMinutes: 30,

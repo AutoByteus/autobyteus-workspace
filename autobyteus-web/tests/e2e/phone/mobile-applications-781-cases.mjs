@@ -20,7 +20,7 @@
 //   link goes to `http://links.example.test:<port>/781-link/…`, a recorder this module serves (mapped to 127.0.0.1 too).
 //
 // Cases:
-//   MSP-781-1 AC-001, AC-010 (list)  The run list's Applications button opens the list: the four applications, Phone Second
+//   MSP-781-1 AC-001, AC-010 (list)  Applications in the run list's menu opens the list: the four applications, Phone Second
 //                  marked Running, Phone Model and Phone Key "Not set up", Phone Probe plain; no install, update or browse
 //                  control; the router's `/applications` in the phone runtime opens the same screen; no sideways scroll at
 //                  390 and 360 px.
@@ -281,6 +281,11 @@ export const runMobileApplications781Cases = async (probe) => {
         runs: visible(document.querySelector('[data-testid="mobile-run-list"]')), configure: visible(document.querySelector('[data-testid="mobile-application-configure"]')),
         sheet: [...document.querySelectorAll('[role="dialog"]')].some(el => el.checkVisibility()) };
     });
+    /** Applications is a row of the run list's menu (autobyteus-902). */
+    const openApplicationsFromMenu = async () => {
+      await page.locator(sel('mobile-menu-button')).click();
+      await page.locator(sel('mobile-menu-applications')).click();
+    };
     const waitState = (label, states, timeout = 60_000) => waitFor(`${label}: ${states.join('|')}`, async () => states.includes(await screenState()), timeout);
     const toApplications = async () => {
       // From wherever the previous step left the phone (a sheet, Configure, an application, the run list), as a person
@@ -293,7 +298,7 @@ export const runMobileApplications781Cases = async (probe) => {
         }
         else if (shown.configure) await page.locator(sel('mobile-application-configure-back')).click();
         else if (shown.app) await page.locator(sel('mobile-application-back')).click();
-        else if (shown.runs) await page.locator(sel('mobile-applications-button')).click();
+        else if (shown.runs) await openApplicationsFromMenu();
         await sleep(400);
       }
       await page.locator(sel('mobile-applications-list')).waitFor({ timeout: 30_000 });
@@ -329,7 +334,7 @@ export const runMobileApplications781Cases = async (probe) => {
 
     await runCase('MSP-781-1', async () => {
       currentCase = 'MSP-781-1';
-      await page.locator(sel('mobile-applications-button')).click();
+      await openApplicationsFromMenu();
       await page.locator(sel('mobile-applications-list')).waitFor({ timeout: 30_000 });
       await waitFor('Phone Second marked Running', async () => (await rowFacts(app['phone-second']))?.running === true, 30_000);
       await waitFor('the not-set-up rows', async () => (await rowFacts(app['phone-model']))?.notSetUp && (await rowFacts(app['phone-key']))?.notSetUp, 30_000).catch(() => undefined);
@@ -649,7 +654,7 @@ export const runMobileApplications781Cases = async (probe) => {
       await page.setViewportSize({ width: 1180, height: 820 });
       await sleep(800);
       if ((await shownScreen()).app) await page.locator(sel('mobile-application-back')).click().catch(() => undefined);
-      await page.locator(sel('mobile-applications-button')).click().catch(() => undefined);
+      await openApplicationsFromMenu().catch(() => undefined);
       await page.locator(sel('mobile-applications-list')).waitFor({ timeout: 30_000 });
       const split = await page.evaluate(() => {
         const box = id => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x), w: Math.round(r.width), visible: r.width > 0 && getComputedStyle(el).visibility !== 'hidden' }; };

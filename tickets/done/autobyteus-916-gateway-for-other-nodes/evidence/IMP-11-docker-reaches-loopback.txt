@@ -1,0 +1,8 @@
+IMP-11 Docker Desktop reaches a listener bound to 127.0.0.1 on this Mac (the premise of the Docker row, DEC-005)
+command: docker run --rm --name autobyteus-916-probe --entrypoint curl autobyteus/autobyteus-server:beta http://host.docker.internal:<port>/probe (no mounts, no volumes; removed by --rm)
+commit 60a8dff9ab (no product code involved); 2026-12-22T17:44Z; Darwin 25.5.0; Docker server 29.0.1, Docker Desktop 4.52.0 (210994)
+
+container's curl: ok HTTP 200 (exit 0)
+listener's log:
+port 63958
+request GET /probe from 127.0.0.1, listener bound to 127.0.0.1

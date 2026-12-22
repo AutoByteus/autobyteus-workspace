@@ -1,0 +1,8 @@
+# Case: API-05
+# Command: node autobyteus-web/tests/e2e/agent-runs/turn-failure-demo-probe.mjs --output-dir=<fresh> (after prepare-demo-web.sh --build)
+# Commit: ca3b71cf80 (product sources as 602a31858a)
+# Environment: macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers
+# Date: 2026-12-22
+
+turn-failure-demo iphone-440x956: 0 findings, 0 errors
+turn-failure-switch-demo iphone-440x956: 0 findings, 0 errors

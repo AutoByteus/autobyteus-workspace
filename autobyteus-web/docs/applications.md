@@ -501,8 +501,8 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 (NAS-72..NAS-76), [`applications.md`](../../autobyteus-server-ts/docs/modules/applications.md).
 
 - **Screens** (`components/mobile/applications/`, in the phone's `MobilePairedShell`; `useMobileNavigation` screens
-  `applications` and `app`): `MobileApplicationsScreen` (`?screen=applications`, opened by the Applications button in the run
-  list's bar; one row per application with its icon, a "Running" chip, and "Not set up" for one that cannot run yet;
+  `applications` and `app`): `MobileApplicationsScreen` (`?screen=applications`, opened by **Applications** in the run
+  list's menu; one row per application with its icon, a "Running" chip, and "Not set up" for one that cannot run yet;
   nothing to install, update, remove or stop). An unavailable app still counts as installed:
   `MobileUnavailableApplicationRow` shows only the name and reason, with no tap action, diagnostic, instruction,
   version or listing request. The empty state requires both lists to be empty. `MobileApplicationHost` (`?screen=app&app=<id>`, mounted once for the paired

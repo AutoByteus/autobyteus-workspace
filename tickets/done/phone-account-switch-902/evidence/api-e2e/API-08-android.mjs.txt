@@ -1,0 +1,333 @@
+// Case: API-08, API-13. Temporary script of this validation round (copied for evidence, not part of the tests).
+// Date: 2026-12-22
+// Temporary (autobyteus-902 API/E2E, API-08): the real Android app on my own emulator against the held stand-in node.
+// Taps are real screen taps (`adb input`), Back and Home are system keys, the network loss is the device's airplane mode.
+// The page is read through the WebView's debugging socket. Usage: node android.mjs <out dir> <part,...>
+import fs from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import path from 'node:path';
+
+const [out, parts] = process.argv.slice(2);
+await fs.mkdir(out, { recursive: true });
+const ADB = `${process.env.HOME}/Library/Android/sdk/platform-tools/adb`;
+const adb = (...args) => execFileSync(ADB, ['-s', 'emulator-5590', ...args], { encoding: 'utf8' });
+const png = name => fs.writeFile(path.join(out, `API-08-${name}.png`), execFileSync(ADB, ['-s', 'emulator-5590', 'exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26 }));
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const node = async (route) => (await fetch(`http://127.0.0.1:48902${route}`)).json();
+const NODE_STATE = '/tmp/api902.EbXhKk/android-node/golf/state';
+const WEBVIEW_TOP = 136;
+
+const connect = async () => {
+  const pid = adb('shell', 'pidof', 'org.autobyteus.mobile').trim();
+  adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
+  const targets = await (await fetch('http://127.0.0.1:9333/json')).json();
+  const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = () => reject(new Error('devtools socket')); });
+  let id = 0; const waiting = new Map();
+  const network = [];
+  ws.onmessage = (event) => { const m = JSON.parse(event.data); if (m.method?.startsWith('Network.')) network.push({ at: new Date().toISOString().slice(11, 23), ...m }); else waiting.get(m.id)?.(m); };
+  const send = (method, params = {}) => new Promise((resolve) => { const mine = ++id; waiting.set(mine, (m) => { waiting.delete(mine); resolve(m); }); ws.send(JSON.stringify({ id: mine, method, params })); });
+  const evaluate = (expression) => new Promise((resolve, reject) => {
+    const mine = ++id;
+    const limit = setTimeout(() => reject(new Error('devtools evaluate timed out')), 10_000);
+    waiting.set(mine, (m) => { clearTimeout(limit); waiting.delete(mine); m.result?.exceptionDetails ? reject(new Error(m.result.exceptionDetails.text)) : resolve(m.result?.result?.value); });
+    ws.send(JSON.stringify({ id: mine, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true } }));
+  });
+  return { evaluate, send, network, pid, close: () => ws.close() };
+};
+let view = { close: () => undefined }; // connected by inNode, before each part
+const q = sel => JSON.stringify(sel);
+const text = sel => view.evaluate(`(document.querySelector(${q(sel)})?.innerText ?? '').replace(/\\s+/g,' ').trim()`);
+const has = sel => view.evaluate(`Boolean(document.querySelector(${q(sel)}))`);
+const url = () => view.evaluate('location.pathname + location.search');
+const waitFor = async (what, ready, ms = 30_000) => {
+  const from = Date.now();
+  while (Date.now() - from < ms) { if (await ready().catch(() => false)) return Date.now() - from; await sleep(300); }
+  throw new Error(`Timed out: ${what}`);
+};
+const tap = async (sel) => {
+  await waitFor(`to tap ${sel}`, () => has(sel));
+  const r = await view.evaluate(`(()=>{const e=document.querySelector(${q(sel)}); e.scrollIntoView({block:'nearest'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,d:devicePixelRatio}})()`);
+  adb('shell', 'input', 'tap', String(Math.round(r.x * r.d)), String(Math.round(r.y * r.d + WEBVIEW_TOP)));
+};
+const back = () => adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+const home = () => adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
+const reopen = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_APP_SWITCH'); await sleep(1200); adb('shell', 'input', 'keyevent', 'KEYCODE_APP_SWITCH'); };
+const airplane = on => adb('shell', 'cmd', 'connectivity', 'airplane-mode', on ? 'enable' : 'disable');
+const foreground = () => adb('shell', 'dumpsys', 'activity', 'activities').split('\n').find(l => l.includes('topResumedActivity'))?.trim() ?? '';
+
+const CODEX = 'codex_app_server';
+const line = (kind, account) => `[data-testid="mobile-accounts-${kind}"] [data-testid="mobile-account-${account}"]`;
+const note = kind => text(`[data-testid="mobile-accounts-note-${kind}"]`);
+const lineEmail = async (kind) => (await view.evaluate(`[...document.querySelectorAll('[data-testid="mobile-accounts-${kind}"] li[data-active="true"]')].map(li=>li.textContent.replace(/\\s+/g,' ').trim()).join('|')`)).replace(/^In use:\s*/, '').split(' ')[0];
+const openAccounts = async () => {
+  await tap('[data-testid="mobile-menu-button"]');
+  await tap('[data-testid="mobile-menu-accounts"]');
+  await waitFor('accounts list', () => has('[data-testid="mobile-accounts-list"]'), 60_000);
+  await waitFor('check over', () => view.evaluate(`document.querySelector('[data-testid="mobile-accounts-check"]')?.getAttribute('aria-label') === 'Check again'`), 60_000);
+};
+const switchButtons = kind => view.evaluate(`[...document.querySelectorAll('[data-testid="mobile-accounts-${kind}"] li')].filter(li=>li.querySelector('[data-testid="mobile-account-switch"]')).map(li=>li.dataset.testid.replace('mobile-account-',''))`);
+const askSwitch = async (kind, index = 0) => {
+  const offered = await switchButtons(kind);
+  await tap(`${line(kind, offered[index])} [data-testid="mobile-account-switch"]`);
+  await waitFor('question', () => has('[data-testid="mobile-switch-confirm"]'));
+};
+const results = {};
+/** Android's Back on the run list leaves the node for the app's own "Your nodes" screen: tap the node to go in again. */
+const inNode = async () => {
+  view.close();
+  // The app's process may be new since the last step: point the debugging port at it before asking what it shows.
+  adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${adb('shell', 'pidof', 'org.autobyteus.mobile').trim()}`);
+  const targets = await (await fetch('http://127.0.0.1:9333/json')).json().catch(() => []);
+  if (!targets.length) { adb('shell', 'input', 'tap', '540', '473'); await sleep(6000); }
+  view = await connect();
+  await waitFor('the node is open', async () => (await has('[data-testid="mobile-run-list"]')) || has('[data-testid="mobile-accounts"]'), 60_000);
+};
+const part = async (name, body) => {
+  if (!parts.split(',').includes(name)) return;
+  try { await inNode(); results[name] = { result: 'Pass', ...(await body()) }; }
+  catch (error) { results[name] = { result: 'Fail', error: error.message, screen: await Promise.resolve().then(() => text('body')).catch(() => ''), url: await Promise.resolve().then(url).catch(() => '') }; await png(`${name}-fail`).catch(() => undefined); }
+  console.log(`[android] ${name} ${JSON.stringify(results[name]).slice(0, 900)}`);
+  await fs.writeFile(path.join(out, `API-08-${parts.replace(/,/g, '-')}${process.env.COMPUTER === 'switches' ? '-computer' : ''}.json`), JSON.stringify(results, null, 1));
+};
+const assert = (ok, what, details) => { if (!ok) throw new Error(`${what}${details === undefined ? '' : ` :: ${JSON.stringify(details)}`}`); };
+
+await part('menu', async () => {
+  await tap('[data-testid="mobile-menu-button"]');
+  await waitFor('menu', () => has('[data-testid="mobile-menu"]'));
+  await sleep(500);
+  const menu = await text('[data-testid="mobile-menu"]');
+  await png('menu');
+  assert(/^Applications Accounts Text size/.test(menu), 'Applications, Accounts, Text size', menu);
+  back();
+  await sleep(1500);
+  await png('menu-after-back');
+  const targets = await (await fetch('http://127.0.0.1:9333/json')).json().catch(() => []);
+  const afterBack = { appInFront: foreground().includes('org.autobyteus.mobile'), webPageShown: targets.length > 0 };
+  return { menu, afterSystemBack: afterBack };
+});
+
+await part('back', async () => {
+  await openAccounts();
+  const accountsUrl = await url();
+  await png('accounts');
+  const listed = await text('[data-testid="mobile-accounts-list"]');
+  const before = (await node('/state'));
+  await askSwitch(CODEX);
+  const question = await text('[data-testid="mobile-switch-confirm"]');
+  await png('question');
+  back();
+  await sleep(2500);
+  const after = await node('/state');
+  const now = { url: await url(), question: await has('[data-testid="mobile-switch-confirm"]'), accounts: await has('[data-testid="mobile-accounts"]'), runList: await has('[data-testid="mobile-run-list"]') };
+  assert(!now.question && !now.accounts && now.runList, 'Back leaves the screen, question gone', now);
+  assert(after.switchRequests === before.switchRequests && after.accounts[CODEX].inUse === before.accounts[CODEX].inUse, 'no switch', after.accounts[CODEX]);
+  await openAccounts();
+  assert(!(await has('[data-testid="mobile-switch-confirm"]')), 'no question left over');
+  return { accountsUrl, listed, question, afterBack: now };
+});
+
+await part('switch', async () => {
+  if (!(await has('[data-testid="mobile-accounts-list"]'))) await openAccounts();
+  await askSwitch(CODEX);
+  await tap('[data-testid="mobile-switch-yes"]');
+  await waitFor('note', async () => (await note(CODEX)).includes('from their next message'), 40_000);
+  const state = await node('/state');
+  const said = await note(CODEX);
+  assert(said.includes(state.accounts[CODEX].inUse) && await lineEmail(CODEX) === state.accounts[CODEX].inUse, 'phone and node agree', { said, node: state.accounts[CODEX] });
+  await png('switched');
+  back();
+  await sleep(1500);
+  assert(await has('[data-testid="mobile-run-list"]') && !(await has('[data-testid="mobile-accounts"]')), 'Back returns to the run list', await url());
+  return { said, node: state.accounts[CODEX].inUse };
+});
+
+await part('background', async () => {
+  // A slow switch: an agent at work that takes a while to stop (the stand-in holds the interrupt).
+  await node('/set?file=codex-turn&value=inProgress');
+  await node('/limit?name=unused&text=unused').catch(() => undefined);
+  return {};
+});
+
+await part('slow-switch-home', async () => {
+  if (!(await has('[data-testid="mobile-accounts-list"]'))) await openAccounts();
+  await node('/set?file=codex-interrupt&value=hold');
+  await node('/work');
+  const before = await node('/state');
+  assert(before.accounts[CODEX].running === 1, 'one agent is at work', before.accounts[CODEX]);
+  await askSwitch(CODEX);
+  const question = await text('[data-testid="mobile-switch-confirm"]');
+  await tap('[data-testid="mobile-switch-yes"]');
+  await waitFor('node changing', async () => (await node('/state')).accounts[CODEX].changing === true, 20_000);
+  const during = await text(`[data-testid="mobile-accounts-${CODEX}"]`);
+  await png('switching');
+  home();
+  await sleep(3000);
+  const readsAt = () => view.evaluate(`performance.getEntriesByType('resource').filter(e=>e.name.endsWith('/graphql')).length`);
+  const hidden = await view.evaluate('document.visibilityState');
+  const readsBefore = await readsAt();
+  await sleep(12_000);
+  const readsWhileAway = (await readsAt()) - readsBefore;
+  await node('/set?file=codex-interrupt&value=');
+  await waitFor('node done', async () => (await node('/state')).accounts[CODEX].changing === false, 30_000);
+  await reopen();
+  await sleep(1500);
+  await waitFor('note', async () => (await note(CODEX)).includes('from their next message'), 40_000);
+  const after = await node('/state');
+  const said = await note(CODEX);
+  await png('back-from-home');
+  assert(hidden === 'hidden', 'the page was in the background', hidden);
+  assert(said.includes(after.accounts[CODEX].inUse) && after.accounts[CODEX].inUse !== before.accounts[CODEX].inUse && await lineEmail(CODEX) === after.accounts[CODEX].inUse,
+    'back in the app, the screen says what the node says', { said, node: after.accounts[CODEX] });
+  return { question, during, requestsWhileAway: readsWhileAway, said, sent: after.switchRequests - before.switchRequests };
+});
+
+const ID = { 'codex-own@example.test': 'default', 'codex-second@example.test': 'codexSecond', 'codex-third@example.test': 'codexThird' };
+/** An agent left from an earlier step: a switch on the computer stops it, and the phone reads the change. */
+const noAgentAtWork = async () => {
+  await node('/set?file=codex-interrupt&value=');
+  const left = (await node('/state')).accounts[CODEX];
+  if (left.running) await node(`/use?kind=${CODEX}&id=${left.inUse === 'codex-own@example.test' ? 'codexSecond' : 'default'}`);
+  await waitFor('no agent at work', async () => (await node('/state')).accounts[CODEX].running === 0, 30_000);
+  await sleep(7000);
+};
+// UC-002, UC-008, AC-007: the phone switches, he leaves the app while the node is still stopping an agent, chooses
+// another account on the computer and starts an agent on it, and opens the phone app again.
+await part('away-computer-switches', async () => {
+  if (!(await has('[data-testid="mobile-accounts-list"]'))) await openAccounts();
+  await node('/set?file=codex-interrupt&value=');
+  const left = (await node('/state')).accounts[CODEX];
+  // An agent left from an earlier repeat: a switch on the computer stops it, and the phone reads the change.
+  if (left.running) await node(`/use?kind=${CODEX}&id=${left.inUse === 'codex-own@example.test' ? 'codexSecond' : 'default'}`);
+  await waitFor('no agent at work', async () => (await node('/state')).accounts[CODEX].running === 0, 30_000);
+  await sleep(7000);
+  await node('/set?file=codex-interrupt&value=hold');
+  await node('/work');
+  const before = await node('/state');
+  assert(before.accounts[CODEX].running === 1, 'one agent is at work', before.accounts[CODEX]);
+  adb('logcat', '-b', 'all', '-c');
+  await view.send('Network.enable');
+  view.network.length = 0;
+  await askSwitch(CODEX);
+  const question = await text('[data-testid="mobile-switch-confirm"]');
+  const phoneChose = question.match(/to (\S+@example\.test)\?/)[1];
+  await tap('[data-testid="mobile-switch-yes"]');
+  await waitFor('node changing', async () => (await node('/state')).accounts[CODEX].changing === true, 20_000);
+  home();
+  await sleep(15_000);
+  await node('/set?file=codex-interrupt&value=');
+  await waitFor('node done', async () => (await node('/state')).accounts[CODEX].changing === false, 30_000);
+  const phoneSwitched = (await node('/state')).accounts[CODEX].inUse;
+  const computerChose = ['codex-own@example.test', 'codex-second@example.test', 'codex-third@example.test']
+    .find(email => email !== phoneChose && email !== before.accounts[CODEX].inUse);
+  const computer = await node(`/use?kind=${CODEX}&id=${{ 'codex-own@example.test': 'default', 'codex-second@example.test': 'codexSecond', 'codex-third@example.test': 'codexThird' }[computerChose]}`);
+  await node('/work?name=Computer%20task');
+  const atComputer = await node('/state');
+  await sleep(Number(process.env.GAP ?? 10_000));
+  const stillAtComputer = await node('/state');
+  const at = () => new Date().toISOString().slice(11, 23);
+  const reopenedAt = at();
+  await reopen();
+  await sleep(12_000);
+  const after = await node('/state');
+  const said = await note(CODEX);
+  const shown = await lineEmail(CODEX);
+  await png('away-computer-switches');
+  const sockets = adb('logcat', '-b', 'all', '-d').split('\n').filter(l => /InetDiag.*Destroyed (live|[1-9])/.test(l) && !/99000|20207/.test(l)).map(l => l.replace(/^\S+ /, ''));
+  const details = {
+    was: before.accounts[CODEX].inUse, phoneChose, phoneSwitched, computerChose, computerAnswer: computer,
+    atComputer: atComputer.accounts[CODEX], tenSecondsLater: stillAtComputer.accounts[CODEX], reopenedAt,
+    afterReopening: after.accounts[CODEX], phoneSays: said, phoneMarksInUse: shown,
+    sentByPhoneForOneTap: after.switchRequests - before.switchRequests, relay: after.relay, sockets,
+    webView: (() => {
+      const mine = view.network.find(e => e.method === 'Network.requestWillBeSent' && e.params.request.postData?.includes('UseAgentRuntimeAccount'))?.params.requestId;
+      return view.network.filter(e => e.params.requestId === mine && /requestWillBeSent$|responseReceived$|loadingFailed|loadingFinished/.test(e.method)).map(e => ({
+        at: e.at, event: e.method.slice(8), error: e.params.errorText, status: e.params.response?.status, connectionReused: e.params.response?.connectionReused }));
+    })(),
+  };
+  await fs.writeFile(path.join(out, `API-08-away-computer-switches-${Date.now()}.json`), JSON.stringify(details, null, 1));
+  assert(after.accounts[CODEX].inUse === computerChose && after.accounts[CODEX].running === 1,
+    'opening the phone app leaves the computer’s later choice and its agent alone', details);
+  return details;
+});
+
+await part('network-off-during', async () => {
+  if (!(await has('[data-testid="mobile-accounts-list"]'))) await openAccounts();
+  await noAgentAtWork();
+  await node('/set?file=codex-interrupt&value=hold');
+  await node('/work');
+  const before = await node('/state');
+  assert(before.accounts[CODEX].running === 1, 'one agent is at work', before.accounts[CODEX]);
+  await view.send('Network.enable');
+  view.network.length = 0;
+  await askSwitch(CODEX);
+  const phoneChose = (await text('[data-testid="mobile-switch-confirm"]')).match(/to (\S+@example\.test)\?/)[1];
+  await tap('[data-testid="mobile-switch-yes"]');
+  await waitFor('node changing', async () => (await node('/state')).accounts[CODEX].changing === true, 20_000);
+  airplane(true);
+  const saidAfterMs = await waitFor('unreachable', () => has('[data-testid="mobile-accounts-unreachable"]'), 60_000);
+  const away = await text('[data-testid="mobile-accounts-unreachable"]');
+  await png('network-off');
+  await node('/set?file=codex-interrupt&value=');
+  await waitFor('node done', async () => (await node('/state')).accounts[CODEX].changing === false, 30_000);
+  await sleep(5000);
+  const stillAway = await text('[data-testid="mobile-accounts-unreachable"]');
+  const computerChose = process.env.COMPUTER === 'switches'
+    ? Object.keys(ID).find(email => email !== phoneChose && email !== before.accounts[CODEX].inUse) : null;
+  if (computerChose) { await node(`/use?kind=${CODEX}&id=${ID[computerChose]}`); await node('/work?name=Computer%20task'); }
+  airplane(false);
+  const samples = [];
+  const from = Date.now();
+  let last = '';
+  while (Date.now() - from < 45_000) {
+    const seen = await view.evaluate(`JSON.stringify({ visibility: document.visibilityState, list: Boolean(document.querySelector('[data-testid="mobile-accounts-list"]')),
+      unreachable: Boolean(document.querySelector('[data-testid="mobile-accounts-unreachable"]')), url: location.search, loadedAt: Math.round(performance.timeOrigin),
+      section: (document.querySelector('[data-testid="mobile-accounts-${CODEX}"]')?.innerText ?? '').replace(/\\s+/g, ' ').trim() })`).catch(error => JSON.stringify({ error: error.message }));
+    if (seen !== last) { samples.push({ afterMs: Date.now() - from, ...JSON.parse(seen) }); last = seen; }
+    await sleep(400);
+  }  await sleep(4000);
+  await sleep(10_000);
+  const after = await node('/state');
+  const said = await note(CODEX);
+  await png(computerChose ? 'network-back-after-computer-switch' : 'network-back');
+  const mine = view.network.find(e => e.method === 'Network.requestWillBeSent' && e.params.request.postData?.includes('UseAgentRuntimeAccount'))?.params.requestId;
+  const webView = view.network.filter(e => e.params.requestId === mine && /requestWillBeSent$|responseReceived$|loadingFailed|loadingFinished/.test(e.method))
+    .map(e => ({ at: e.at, event: e.method.slice(8), error: e.params.errorText, status: e.params.response?.status }));
+  const details = { samples, away, saidAfterMs, said, sent: after.switchRequests - before.switchRequests, was: before.accounts[CODEX].inUse, phoneChose, computerChose, node: after.accounts[CODEX], webView, relay: after.relay };
+  assert(away.includes('It isn’t known yet whether') && !away.includes('from their next message') && stillAway.includes('It isn’t known yet'), 'nothing is claimed without the node', { away, stillAway });
+  await fs.writeFile(path.join(out, `API-08-network-off-during${computerChose ? '-computer' : ''}-details.json`), JSON.stringify(details, null, 1));
+  if (computerChose) assert(after.accounts[CODEX].inUse === computerChose && after.accounts[CODEX].running === 1, 'the network coming back leaves the computer’s later choice and its agent alone', details);
+  assert(said.includes(after.accounts[CODEX].inUse) && await lineEmail(CODEX) === after.accounts[CODEX].inUse, 'the screen says what the node says', { said, node: after.accounts[CODEX] });
+  return details;
+});
+
+await part('network-off-before', async () => {
+  if (!(await has('[data-testid="mobile-accounts-list"]'))) await openAccounts();
+  await noAgentAtWork();
+  const before = await node('/state');
+  await askSwitch(CODEX);
+  airplane(true);
+  await sleep(700);
+  await tap('[data-testid="mobile-switch-yes"]');
+  await sleep(1500);
+  const early = await text('[data-testid="mobile-accounts"]');
+  const saidAfterMs = await waitFor('unreachable', () => has('[data-testid="mobile-accounts-unreachable"]'), 60_000);
+  const away = await text('[data-testid="mobile-accounts-unreachable"]');
+  await png('network-off-before');
+  await sleep(8000);
+  const nodeWhileOff = (await node('/state')).accounts[CODEX].inUse;
+  airplane(false);
+  await waitFor('list again', () => has('[data-testid="mobile-accounts-list"]'), 90_000);
+  await waitFor('note', async () => (await note(CODEX)).length > 0 && !(await note(CODEX)).includes('Checking'), 60_000);
+  await sleep(Number(process.env.GAP ?? 10_000));
+  const after = await node('/state');
+  const said = await note(CODEX);
+  await png('network-back-before');
+  assert(!early.includes('from their next message'), 'nothing is claimed', early);
+  assert(nodeWhileOff === before.accounts[CODEX].inUse, 'the node got nothing while offline', nodeWhileOff);
+  assert(await lineEmail(CODEX) === after.accounts[CODEX].inUse && (said === '' || said.includes(after.accounts[CODEX].inUse)), 'the screen says what the node says', { said, node: after.accounts[CODEX] });
+  return { early, away, saidAfterMs, said, sent: after.switchRequests - before.switchRequests, node: after.accounts[CODEX].inUse, was: before.accounts[CODEX].inUse };
+});
+
+view.close();
+process.exit(Object.values(results).some(r => r.result !== 'Pass') ? 1 : 0);

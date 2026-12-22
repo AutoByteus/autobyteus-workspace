@@ -1,5 +1,6 @@
+import { certificateFingerprint } from "autobyteus-ts/node-certificate/certificate-fingerprint.js";
 import { assertWindowsExclusiveAcl, hardenWindowsAcl } from "autobyteus-ts/secrets/vault/windows-exclusive-acl.js";
-import { X509Certificate, createHash, randomUUID } from "node:crypto";
+import { X509Certificate, randomUUID } from "node:crypto";
 import { lstatSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createSecureContext, type SecureContextOptions } from "node:tls";
@@ -30,7 +31,7 @@ export class NodeCertificate {
     const pem = readFileSync(this.#file, "utf8");
     const options: SecureContextOptions = { key: pem, cert: pem, minVersion: "TLSv1.3" };
     createSecureContext(options); // Validate that the key matches before accepting any connections.
-    this.#fingerprint = createHash("sha256").update(new X509Certificate(pem).raw).digest("base64url");
+    this.#fingerprint = certificateFingerprint(new X509Certificate(pem).raw);
     this.#options = options;
   }
 

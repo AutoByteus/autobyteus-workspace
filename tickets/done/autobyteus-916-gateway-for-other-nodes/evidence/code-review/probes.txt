@@ -1,0 +1,21 @@
+Code review probes, CRR-001. Commit 1cd81f15d9 (code as at a6bf3377fe); 2026-12-22; Darwin 25.5.0; Node 22; env -i, temporary HOME.
+Run as a throwaway vitest file in autobyteus-server-ts/tests/unit/mcp-gateway/ (removed afterwards) and one plain node script.
+
+P1  A node whose local network is listed in AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS, not allowed in Phone Setup (CR-001)
+    new NetworkAdmission(<facts: localNetwork subnets ["192.168.2.0/24"], allowed false>, [parseIpNetwork("192.168.2.0/24")])
+    mcpGatewayAddresses({ network: localNetwork { addresses ["192.168.2.158"], allowed false }, listen 0.0.0.0:29695,
+                          dockerArrivesAsThisComputer false }, "http://192.168.2.158:29695")
+    -> admits { clientAddress 192.168.2.77, localAddress 192.168.2.158 }: true
+    -> list: {"addresses":[],"localNetworkRefused":true}
+
+P2  HttpManagedMcpServer.close() 300 ms after connect(), against a server that accepts TCP and never answers TLS (CR-002)
+    address with #cert-sha256=<43 chars>: close() took 10350 ms
+    same address without the part:       close() took     1 ms
+
+P3  The same pending connect with undici alone: fetch aborted, then
+    agent.close():   10326 ms (ends with "Connect Timeout Error ... timeout: 10000ms")
+    agent.destroy():     2 ms
+
+P4  vitest run tests/architecture (whole folder): 80 passed, 5 skipped, 1 failed (NAS-86, known).
+    build-release/server-package-contents.test.ts cannot start on a built server (npm pack output 1,078,353 bytes against
+    spawnSync's 1,048,576). Known before this ticket; this branch adds under 1 KB of it.

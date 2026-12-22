@@ -10,7 +10,6 @@ import type { ExecutionResult, graphql as graphqlFn, GraphQLSchema } from "graph
 import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { AgentDefinitionService } from "../../../src/agent-definition/services/agent-definition-service.js";
-import { AgentTeamDefinitionService } from "../../../src/agent-team-definition/services/agent-team-definition-service.js";
 import { GitHubAgentPackageInstaller } from "../../../src/agent-packages/installers/github-agent-package-installer.js";
 import { AgentPackageService } from "../../../src/agent-packages/services/agent-package-service.js";
 import { AgentPackageRegistryStore } from "../../../src/agent-packages/stores/agent-package-registry-store.js";
@@ -125,7 +124,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
     }
     fs.rmSync(base, { recursive: true, force: true });
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-    await AgentTeamDefinitionService.getInstance().reloadAgentPackageDefinitions();
   });
 
   const run = (source: string, variableValues?: Record<string, unknown>): Promise<ExecutionResult> =>

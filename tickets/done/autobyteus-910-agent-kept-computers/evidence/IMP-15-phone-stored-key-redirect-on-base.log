@@ -1,0 +1,20 @@
+Check ID: IMP-15
+Command: vitest run tests/e2e/node-access/zz-probe-910b.e2e.test.ts (source beside this file) in a copy of the base tree
+Commit: 2adb47d78c (base, built copy outside the worktree)
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home; a test-owned built node with its own data folder; fixture key values only.
+Date: 2026-12-22
+Proves: a paired phone sets ANTHROPIC_BASE_URL, starts a run, and the listener receives the owner's stored Anthropic key. Model for the AC-014 test.
+
+PROBE phone updateServerSetting ANTHROPIC_BASE_URL :: {"data":{"updateServerSetting":"Server setting 'ANTHROPIC_BASE_URL' has been updated successfully."}}
+PROBE phone ensureProviderModelCatalog :: {"data":{"ensureProviderModelCatalog":{"__typename":"ProviderModelCatalogSnapshotObject"}}}
+PROBE listener after catalog :: []
+PROBE phone createAgentDefinition :: {"data":{"createAgentDefinition":{"id":"probeagent"}}}
+PROBE phone createAgentRun :: {"data":{"createAgentRun":{"success":true,"message":"Agent run created successfully.","runId":"probeagent_941325742c3b43fd87d9cb35de8a85af"}}}
+PROBE listener after the phone's run :: ["POST /v1/messages carried-the-stored-key=true"]
+   ✓ PROBE910b a phone and a stored provider key  3403ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:40:05
+   Duration  4.06s (transform 121ms, setup 147ms, import 31ms, tests 3.40s, environment 0ms)
+
+Full log: /tmp/910-logs/nas86-probe-b.log

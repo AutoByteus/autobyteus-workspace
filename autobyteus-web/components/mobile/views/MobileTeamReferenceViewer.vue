@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import CollaborationMessageReferenceViewer from '~/components/workspace/collaboration/CollaborationMessageReferenceViewer.vue';
 import type { TeamReferenceFile } from '~/types/teamReferenceFile';
 import { referenceFileName } from '~/utils/teamCommunication/referenceFilePresentation';

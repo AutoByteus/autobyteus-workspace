@@ -676,10 +676,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   computer** (`owner.kind: "run"`) is an agent's (`create_computer`), removed
   after 30 minutes without use, by `destroy_computer` or by the user's Close; the
   UI tags it "Temporary". A **kept computer** (`owner.kind: "user"`,
-  autobyteus-808) is one the user made in Settings: named, kept with its files
-  across stops and starts, stopped (never removed) when unused, deleted only by
-  the user; agents use it by name (`list_computers`, `run_in_computer
-  { computerName }`). "Keep" is not a verb in the product.
+  autobyteus-808) is the user's, made in Settings or by an agent with
+  `create_computer { name }` (autobyteus-910): named, kept with its files across
+  stops and starts, stopped (never removed) when unused or by an agent's
+  `stop_computer`, deleted only by the user; agents use it by name
+  (`list_computers`, `run_in_computer { computerName }`). Texts for people and
+  agents say such a computer "stays"; "keep" is not a verb in the product.
   Its **kind**: **Plain** (`plain`, the desktop base image only) or **With AutoByteus** (`autobyteus`, the node's
   release image, paired as a peer marked `computer`, relayed through the node).
   Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one

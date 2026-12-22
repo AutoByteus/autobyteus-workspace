@@ -130,7 +130,6 @@ describe("Agent team definitions GraphQL e2e", () => {
     }
     cleanupPaths.clear();
     await agentDefinitionService.reloadAgentPackageDefinitions();
-    await agentTeamDefinitionService.reloadAgentPackageDefinitions();
   });
 
   const runGraphql = async (query: string, variables?: Record<string, unknown>) => graphql({ schema, source: query, variableValues: variables });
@@ -142,7 +141,6 @@ describe("Agent team definitions GraphQL e2e", () => {
   const readConfig = async (teamDir: string) => JSON.parse(await fs.readFile(path.join(teamDir, "team-config.json"), "utf-8")) as Record<string, any>;
   const reload = async () => {
     await agentDefinitionService.reloadAgentPackageDefinitions();
-    await agentTeamDefinitionService.reloadAgentPackageDefinitions();
   };
 
   it("TDG-001 creates, updates, keeps and clears the default, lists templates and deletes a Team", async () => {

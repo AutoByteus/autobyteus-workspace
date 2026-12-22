@@ -7,11 +7,12 @@ import { toolResultRecord } from './toolResultRecord';
  * restored from history may be its JSON text.
  */
 export const CREATE_COMPUTER_TOOL = 'create_computer';
+export const STOP_COMPUTER_TOOL = 'stop_computer';
 export const DESTROY_COMPUTER_TOOL = 'destroy_computer';
 
-/** A call that adds or removes a computer of the run: the run's list may have changed when it settles. */
+/** A call that adds, stops or removes a computer: the node's list may have changed when it settles. */
 export const changesRunComputers = (toolName: string): boolean =>
-  toolName === CREATE_COMPUTER_TOOL || toolName === DESTROY_COMPUTER_TOOL;
+  toolName === CREATE_COMPUTER_TOOL || toolName === STOP_COMPUTER_TOOL || toolName === DESTROY_COMPUTER_TOOL;
 
 /** The ID of the computer a successful `create_computer` call made; null for any other result (a refusal has none). */
 export const computerIdOfCreateResult = (result: unknown): string | null => {

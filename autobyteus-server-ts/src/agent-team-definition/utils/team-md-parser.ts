@@ -1,4 +1,4 @@
-export interface TeamMdFields {
+interface TeamMdFields {
   name: string;
   description: string;
   category?: string;
@@ -6,7 +6,7 @@ export interface TeamMdFields {
 }
 
 export class TeamMdParseError extends Error {
-  constructor(message: string, public readonly filePath?: string) {
+  constructor(message: string) {
     super(message);
     this.name = "TeamMdParseError";
   }
@@ -30,7 +30,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
   if (!content.startsWith(OPEN_DELIMITER)) {
     throw new TeamMdParseError(
       `team.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
-      filePath,
     );
   }
 
@@ -39,7 +38,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
   if (closeIndex === -1) {
     throw new TeamMdParseError(
       `team.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
-      filePath,
     );
   }
 
@@ -70,7 +68,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
   if (!name) {
     throw new TeamMdParseError(
       `team.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`,
-      filePath,
     );
   }
 

@@ -27,7 +27,7 @@ export class StudioApplicationComputerService implements ApplicationComputerServ
 
   /**
    * Which application and binding a computer belongs to; `null`: a run no application owns (a user's own run), or a
-   * computer the user made (autobyteus-808: never an application's).
+   * computer that stays, which is the user's (autobyteus-808: never an application's).
    */
   ownerOf(computer: Pick<ComputerSummary, "owner">): ApplicationComputerOwner | null {
     if (computer.owner.kind !== "run") return null;

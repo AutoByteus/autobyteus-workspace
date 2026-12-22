@@ -1,0 +1,20 @@
+Check: API-01 to API-04 (run 1, before the test's own assertion was corrected)
+Command: as run 2
+Commit: f5d73616c7 (last source or test commit e57f6d014c) plus this round's uncommitted e2e test changes
+Environment: macOS arm64, Node v22.23.1, env -i with a temporary HOME, clone /private/tmp/910e
+Date: 2026-12-22
+
+--- excerpt
+ × tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-01 (AC-001): a run creates Marketing computer, writes files, signs in and stops it 259422ms
+   → expected { computerId: 'cmp_7fba81cabf', …(3) } to match object { name: 'Marketing computer', …(1) }
+ × tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-02 (AC-001, AC-002): another run uses it by name; stop by ID; an already stopped one succeeds 29858ms
+   → signed in after a stop right after the sign-in: expected false to be true // Object.is equality
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-03 (AC-003): another run's stop is refused while a command runs; the user's Stop is not 57956ms
+ × tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-04 (AC-001): after the node restarts, a run uses it by name and finds the files and the sign-in 29410ms
+   → expected false to be true // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-01 (AC-001): a run creates Marketing computer, writes files, signs in and stops it
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-02 (AC-001, AC-002): another run uses it by name; stop by ID; an already stopped one succeeds
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-04 (AC-001): after the node restarts, a run uses it by name and finds the files and the sign-in
+      Tests  3 failed | 1 passed | 12 skipped (16)
+   Duration  383.07s (transform 275ms, setup 216ms, import 179ms, tests 382.26s, environment 0ms)
