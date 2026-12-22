@@ -34,3 +34,5 @@
 | 2026-12-22 13:15:37 | DESK-01 | Started |  | fresh clone, install, desktop build in /private/tmp/ab912-7k3q/desk (log desk-build.log) |
 | 2026-12-22 13:24:43 | DESK-01 | Checkpoint |  | build exit 0 at 13:23; instance iso-58529-c336 running; driving it now |
 | 2026-12-22 13:25:14 | DESK-01 | Completed | Pass | 6/6 in the isolated app; instance stopped, data root removed |
+| 2026-12-22 13:26:18 | API-08 | Started |  | gates on 352462510d |
+| 2026-12-22 13:26:36 | API-08 | Completed | Pass | guards, catalog, licensing, hygiene, module cycles all rc=0 |

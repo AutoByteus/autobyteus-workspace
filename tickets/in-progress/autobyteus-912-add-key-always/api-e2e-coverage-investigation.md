@@ -143,20 +143,20 @@ and `secret-vault-lifecycle.test.ts`; none drives the rows.
 
 | Path / Test | Current Assertion Or Intent | Related Criteria | Validity Decision | Evidence | Action |
 | --- | --- | --- | --- | --- | --- |
-| `autobyteus-web/components/settings/__tests__/settings/KeyVault.spec.ts` (20 cases) | Key Vault page behavior, 8 new cases for the open rows | AC-001 to AC-006 | Still Valid | read; IMP-02 red, IMP-03 green | Add three cases for the gaps below |
+| `autobyteus-web/components/settings/__tests__/settings/KeyVault.spec.ts` (20 cases) | Key Vault page behavior, 8 new cases for the open rows | AC-001 to AC-006 | Still Valid | read; IMP-02 red, IMP-03 green | Add two cases for gaps (1) and (2) below |
 | `autobyteus-web/tests/e2e/llm-providers/provider-api-key-save-probe.mjs` | Anthropic keys end to end, several rows | AC-001 to AC-005 | Still Valid | read; IMP-09 | Reuse |
 | other web and server tests of the three groups | unrelated to the rows | preserved | Still Valid | IMP-04 to IMP-07 | Reuse |
 
 No test asserts the old behavior any more (hidden button, one open row): searched as above.
 
 Gaps: (1) other open rows across the re-read after a first Gemini/search key; (2) a refusal under its own row only;
-(3) open rows dropped on connect and the "Default" row back after disconnect.
+(3) open rows dropped on connect and the "Default" row back after disconnect. No component case for (3): going to the Sharing tab unmounts the list, so it would only prove a first mount; E2E-06 proves it.
 
 ## Planned Cases
 
 | Case ID | Use Case And Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
 | --- | --- | --- | --- | --- | --- |
-| API-01 | UC-001 to UC-006, AC-001 to AC-006 | component | Durable | `KeyVault.spec.ts` with three new cases; mutation check of each new case | narrowest proof; guards the gaps |
+| API-01 | UC-001 to UC-006, AC-001 to AC-006 | component | Durable | `KeyVault.spec.ts` with two new cases; mutation check of each new case | narrowest proof; guards the gaps |
 | API-02 | AC-001 to AC-005 | component, red before the change | Reused | IMP-02 | ran on the base component |
 | API-03 | preserved | web groups | Reused | IMP-04, IMP-05 | same web tree as HEAD |
 | API-04 | preserved | server `others` | Reused | IMP-06 | no server file differs |
@@ -169,6 +169,7 @@ Gaps: (1) other open rows across the re-read after a first Gemini/search key; (2
 | E2E-04 | UC-005; AC-005 | browser + real server | Temporary Probe | Remove with rows; last key with and without rows | real remove |
 | E2E-05 | UC-006; AC-006 | browser + real server | Temporary Probe | Ollama, Vertex project, custom provider, New Provider draft | |
 | E2E-06 | UC-006; AC-006 | browser, two real nodes | Temporary Probe | connect node A to node B from Sharing, check every list, stop B, disconnect | the implementer did not run this |
+| E2E-07 | preserved | browser | Temporary Probe | resize a typed row across 768 and 1024 px, on this commit and on the base components | added after E2E-03 saw rows dropped on a resize |
 | DESK-01 | UC-001 to UC-003 | isolated desktop instance of this commit | Journey | MiniMax: button, two clicks, save second first | the founder uses the desktop app |
 | API-08 | — | repository gates | Temporary Probe | web guards, `check:test-catalog`, licensing, hygiene, `check:module-cycles --ticket` on my commit | project gates |
 
