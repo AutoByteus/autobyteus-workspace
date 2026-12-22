@@ -51,8 +51,8 @@ The branch for "no key" and the flag `adding`. The sentence on the first row in 
 - `autobyteus-web/components/settings/vault/VaultKeyList.vue`; the comment in `VaultKeyNewRow.vue`; tests in `KeyVault.spec.ts` (AC-001 to AC-006) and the browser probe.
 - `docs/settings.md` only if it describes the button.
 - Left alone: `VaultKeyField.vue`, the store, `VaultKeysTab.vue`, `VaultOptionKeys.vue`.
-- Baseline fixes already committed on the branch stay when their tests pass (setting descriptions, font-size audit with `pages/settings.vue`, stream check, native-input-history harness). No further ones (SR-003).
-- Follow-ups: none open (FU-912-01 became the baseline fix).
+- No baseline fixes: the five commits made on the branch are reverted and kept as `evidence/baseline-fixes-not-in-912.patch` (SR-004).
+- Follow-ups: FU-912-01 and the other tests that fail on the base, in `follow-ups.md`.
 
 ## Design Health
 

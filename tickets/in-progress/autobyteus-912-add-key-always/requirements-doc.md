@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved`. Current solution revision: `SR-003`. Date: 2026-12-22. Owner: Solution Designer.
+- Status: `Approved`. Current solution revision: `SR-004`. Date: 2026-12-22. Owner: Solution Designer.
 - Task autobyteus-912, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`. Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder.
 - Approved by: the Solution Designer within the founder's direction, who is informed in the conversation. His words (2026-12-22): "I think the button should always be there right because when you click it you just add an additional row you just didn't [fill] it." No decision needs him.
 - Supplements: `founder-minimax-no-button.png` (his screenshot).
@@ -30,7 +30,7 @@ Gemini's modes, the web-search services, LM Studio and the test keys use the sam
 ## Scope Guardrail (Mandatory)
 
 - **In scope:** UC-001 to UC-005.
-- **Tests that already fail on `personal` (SR-003):** not part of this ticket; none holds it up. The baseline fixes committed before SR-003 stay when their tests pass; no new ones are started. A test that fails because of this change is fixed here.
+- **Tests that already fail on `personal` (SR-004):** not part of this ticket; each is a follow-up row and none holds it up. The baseline fixes made on the branch are taken out and kept as a patch in `evidence/`. A test that fails because of this change is fixed here.
 - **Out of scope:** saving several rows with one click; the Others and Sharing tabs; how keys are stored or used.
 - **Preserved:** UC-006; the button's look, text and place (header; below the keys when the page has the bar); leaving the provider, or connecting, drops unsaved rows.
 - **Prerequisites:** none.
