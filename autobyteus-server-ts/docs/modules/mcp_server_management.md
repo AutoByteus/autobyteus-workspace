@@ -22,9 +22,9 @@ Native AutoByteus executes them through the existing registry-created MCP tool
 path. Codex App Server and Claude Agent SDK receive the same selected registered
 names through the run-scoped `autobyteus_agent_tools` MCP descriptor instead of
 through direct provider-native copies of the raw external MCP server config.
-External desktop MCP clients that need the general gateway should use
-`/mcp/gateway` with `AUTOBYTEUS_MCP_GATEWAY_TOKEN` configured for non-local
-access.
+External MCP clients, other AutoByteus nodes included, use `/mcp/gateway` with
+the gateway token, which every client sends (see [General MCP
+Gateway](./mcp_gateway.md#access-model)).
 
 ## TS Source
 

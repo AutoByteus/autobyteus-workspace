@@ -808,3 +808,12 @@ Principle 1 (trace through the real dependency); see also Case 21.
 - **What it missed:** offering a version says that AutoByteus works with it. No agent could start on Grok 2.x, because AutoByteus waited for a message that 2.x no longer sends. Every automated test passed: the fake Grok always sent that message. The release smoke check found it, after the merge.
 - **The fix (SR-006, SR-007):** agents run on the real Grok 1.x and 2.x in a test before the merge, with a local server playing the model, so no account is needed. The readiness fact comes from AutoByteus's own tool server.
 - **Notice it by:** when a change offers, installs or recommends another version of a dependency, walk the use cases on that version with the real program first. When "works with it" is out of scope, the offer is out of scope too. Ask of each fake: which real version says this, and is it the one we offer?
+
+### Case 62: A Page That Said "Not Accepted" About A Network The Node Accepts (autobyteus-916 SR-007, CRR-001)
+
+Principle 10 (one owner per fact); see also Case 59.
+
+- **The design said (SR-004, SR-005):** the gateway's address list shows the local network when `NodeNetwork.localNetwork.allowed` is true, and otherwise says that the node does not accept it. The overlap check called this one owner, because admission reads the same stored answer.
+- **What it missed:** admission accepts a local network in two ways: that stored answer, and `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. A node set up the second way was told that it refuses its own network. The architecture review agreed with the design; the code review found it by asking admission and the list the same question.
+- **The fix (SR-007):** `NetworkAdmission` answers `acceptsNetworkOf(address)`, and the list asks it.
+- **Notice it by:** when a page states what another owner decides, open that owner's decision and list every way it can say yes. Sharing one of its inputs is not sharing the decision. Ask the owner, or test both with the same case.

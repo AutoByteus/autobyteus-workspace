@@ -1,0 +1,9 @@
+IMP-19 the gateway page when the local network is accepted only by the setting
+command: node evidence/IMP-19-accepted-by-setting.mjs <worktree> <evidence dir> (under env -i)
+
+commit 413846f82b; 2026-12-22T18:14:02.892Z; darwin 25.5.0; node v22.23.1
+this computer on its local network: 192.168.2.158/24
+PASS J1 AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=192.168.2.158/24: the local-network row, no line | seen: rows window, docker-same-computer, local-network, private-network; line 0; localNetworkRefused false; allowed in Phone Setup false
+PASS J2 AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=192.168.2.77/32: the local-network row, no line | seen: rows window, docker-same-computer, local-network, private-network; line 0; localNetworkRefused false; allowed in Phone Setup false
+PASS J3 AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=172.31.255.0/24: no local-network row, the line | seen: rows window, docker-same-computer, private-network; line 1; localNetworkRefused true; allowed in Phone Setup false
+PASS J4 AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=(unset): no local-network row, the line | seen: rows window, docker-same-computer, private-network; line 1; localNetworkRefused true; allowed in Phone Setup false

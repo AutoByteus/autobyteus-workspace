@@ -1,0 +1,28 @@
+# Case file: E2E-06-pending-connect-with-fix.log
+# Step: node e2e-06-pending-connect.mjs on the app as built (with the CR-002 fix): save the entry and stop an agent while the connect is pending
+# Commit: 7810462b96 docs(review): autobyteus-916 CRR-002 implementation review Pass 10/10 (CR-001, CR-002 resolved)
+# Env: macOS 26.5.2 arm64; VM: Ubuntu 24.04 arm64 bridged on the same Wi-Fi; 2026-12-22T18:48:00Z
+the other node: https://192.168.2.172:8000/mcp/gateway#cert-sha256=Zyc4vTwuEpJm82NrAcMUhM4CVwJYZA-UrajwYe6cOS4
+
+save (other node reachable): {"ms":18,"message":"Import complete. Imported: 1, Failed: 0"}
+gateway call (reachable): 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"ran on ubuntu (linux): from a program on the Mac"}]}}
+
+--- A. save the entry while a gateway caller's connect is pending
+round 1: the call is still connecting after 1.5 s: true
+round 1: SAVE took 29 ms (Import complete. Imported: 1, Failed: 0); the pending call ended after 1527 ms: 200 {"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}
+round 1: dropped packets: 2
+round 2: the call is still connecting after 1.5 s: true
+round 2: SAVE took 30 ms (Import complete. Imported: 1, Failed: 0); the pending call ended after 1529 ms: 200 {"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}
+round 2: dropped packets: 4
+round 3: the call is still connecting after 1.5 s: true
+round 3: SAVE took 19 ms (Import complete. Imported: 1, Failed: 0); the pending call ended after 1517 ms: 200 {"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}
+round 3: dropped packets: 5
+
+--- B. stop an agent whose MCP server is connecting
+round 1: createAgentRun 53 ms; after 1.5 s turn ended=false, tool results=0; STOP took 83 ms (success=true)
+round 1: dropped packets: 7
+round 2: createAgentRun 57 ms; after 1.5 s turn ended=false, tool results=0; STOP took 62 ms (success=true)
+round 2: dropped packets: 2
+round 3: createAgentRun 56 ms; after 1.5 s turn ended=false, tool results=0; STOP took 81 ms (success=true)
+round 3: dropped packets: 2
+exit=0

@@ -28,7 +28,7 @@ import type { ComputerManager } from "../../computers/computer-manager.js";
 import { registerKeyVaultRoutes, type KeyVaultPage } from "./vault/key-vault-routes.js";
 import { registerSharedFolderRoutes } from "./shared-folders.js";
 import { registerNodeAccessRoutes } from "./node-access.js";
-import { registerMcpGatewayTokenRoutes } from "./mcp-gateway-token.js";
+import { registerMcpGatewayOwnerRoutes } from "./mcp-gateway.js";
 import { registerExtensionRoutes } from "./extensions.js";
 import { registerApplicationPackageFileRoutes } from "./application-package-files.js";
 import type { ApplicationPageTokens } from "../../application-platform/page-access/application-page-tokens.js";
@@ -44,7 +44,7 @@ export async function registerRestRoutes(
   dependencies: {
     lifecycleReadiness: ApplicationPlatformLifecycleReadiness;
     application: ApplicationPlatformRestContracts;
-    nodeAccess: Pick<NodeAccess, "setupCodes" | "accessCodes" | "ownerCredentials" | "launchController" | "mcpGatewayTokens">;
+    nodeAccess: Pick<NodeAccess, "setupCodes" | "accessCodes" | "ownerCredentials" | "launchController" | "mcpGatewayTokens" | "mcpGatewayAddresses">;
     /** The studio's remote collaboration, behind `/rest/remote/*` (autobyteus-500 FU-011). */
     remoteCollaboration: RemoteCollaborationServices;
     /** autobyteus-661: the private network's routes (`/rest/remote/info`, `/rest/private-network/relay`); a host without one has none. */
@@ -68,7 +68,7 @@ export async function registerRestRoutes(
   await registerHealthRoutes(app);
   await registerRemoteAccessRoutes(app);
   await registerNodeAccessRoutes(app, dependencies.nodeAccess);
-  await registerMcpGatewayTokenRoutes(app, dependencies.nodeAccess.mcpGatewayTokens);
+  await registerMcpGatewayOwnerRoutes(app, dependencies.nodeAccess.mcpGatewayTokens, dependencies.nodeAccess.mcpGatewayAddresses);
   await registerNodeUpdateRoutes(app);
   await registerNodeDesktopRoutes(app);
   await registerComputerRoutes(app, dependencies.computers);

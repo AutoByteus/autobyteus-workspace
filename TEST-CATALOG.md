@@ -1120,12 +1120,13 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `ts-other`: autobyteus-ts: other
 - Proves: Multimedia, prompts, secrets, skills, utilities and the public surface of autobyteus-ts.
 - Needed when: Changes to those parts of autobyteus-ts.
-- Code: `autobyteus-ts/src/{multimedia,prompt,secrets,skills,utils}`
+- Code: `autobyteus-ts/src/{multimedia,node-certificate,prompt,secrets,skills,utils}`
 - Folders:
   - `autobyteus-ts/tests/integration/public-surface/`
   - `autobyteus-ts/tests/integration/skills/`
   - `autobyteus-ts/tests/integration/utils/`
   - `autobyteus-ts/tests/unit/multimedia/`
+  - `autobyteus-ts/tests/unit/node-certificate/`
   - `autobyteus-ts/tests/unit/package/`
   - `autobyteus-ts/tests/unit/prompt/`
   - `autobyteus-ts/tests/unit/secrets/`

@@ -1,0 +1,45 @@
+IMP-09 catalog group 'others' (server, ts, web, scripts) and the two conversation and input-history checks
+commit 60a8dff9ab (code as at a6bf3377fe); 2026-12-22T17:40Z; Darwin 25.5.0; node v22.23.1; under env -i with a temporary HOME
+
+== server: vitest run <others, autobyteus-server-ts>
+exit 1
+ ❯ tests/architecture/others/node-access-boundaries.test.ts (4 tests | 1 failed) 940ms
+     × names every scenario of the contract's table (NAS-01…) in at least one test 596ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
++   "NAS-86",
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:117:21
+ Test Files  1 failed | 34 passed (35)
+      Tests  1 failed | 162 passed (163)
+
+== ts: vitest run <others, autobyteus-ts>
+exit 0
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+
+== web: pnpm test:nuxt <others, autobyteus-web> --run
+exit 0
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+
+== scripts: node --test <others, scripts>
+exit 0
+
+== pnpm test:conversation-order
+exit 0
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+
+== pnpm test:native-input-history
+exit 1
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+
+== scripts counts, rerun for the summary lines the filter above dropped (8 files, commit 60a8dff9ab)
+exit 0
+# tests 116
+# pass 116
+# fail 0
+# skipped 0
