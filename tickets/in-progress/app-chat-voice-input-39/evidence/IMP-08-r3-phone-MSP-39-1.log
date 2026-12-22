@@ -1,0 +1,14 @@
+# check: IMP-08 (rerun on the merged tree after delivery DR-001)
+# command: pnpm -C autobyteus-application-sdk-contracts build; pnpm -C autobyteus-application-frontend-sdk build; pnpm -C autobyteus-server-ts build; pnpm -C autobyteus-web build:mobile-web; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-39-1 --output-dir=<new folder> (all exit 0)
+# commit: ff7a9bb2e5 (merge 0f4ddbb108 of origin/personal 6303ae9239, plus the case fix)
+# environment: Linux x86_64, Node v22.23.2, Google Chrome headless; throwaway nodes, clean environment, temporary HOME and TMPDIR under /tmp
+# date: 2026-12-22
+# fixtures: recording shell (phone app bridge), the node's dictation routes stood in
+
+[mobile-shell] MSP-39-1 …
+[mobile-shell] MSP-39-1 Pass
+mobile-shell probe: Pass
+
+360 px: textCut=True cancelCut=False labelDrawn=False sideways=0 back.width=44 bar.height=48
+390 px: textCut=True cancelCut=False labelDrawn=False sideways=0 back.width=44 bar.height=48
+cancels: notice Cancel 53 ms, menu 55 ms, back 90 ms; stop: ['startRecording', 'stopRecording']; box after: 'Please summarize the meeting notes'

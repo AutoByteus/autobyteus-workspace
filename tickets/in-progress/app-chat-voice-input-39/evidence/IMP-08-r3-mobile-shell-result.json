@@ -1,0 +1,1076 @@
+{
+  "startedAt": "2026-12-22T19:46:16.630Z",
+  "result": "Pass",
+  "node": "v22.23.2",
+  "servers": {
+    "beta": {
+      "port": 34463,
+      "nodeId": "srv_lKI1dZqUgCigiqArOMPEajx47WYD2qa9",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 40041,
+      "nodeId": "srv_y4eJumeF8TdDIhqpO4YETrIgMmQerd8B",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "apps781": {
+      "port": 46659,
+      "nodeId": "srv_Ja60oKOJQUdJANRRTsaE4C-SsyhV62MZ",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_1f546c3d67b94b7687d1f5363cbd221d",
+    "writerRun": "release_notes_writer_287ea795c1de4ff1b03a530f4ecbc527",
+    "squadRun": "docs_review_team_1c559c367ab44cf9b6d3d96dcd8a8220",
+    "reviewer": "release_notes_writer_8375be33e63f46a790cecf3aec0028a4",
+    "memberDelegated": "fact_checker_da5615adedfe466a90ea4e87533a507b",
+    "remoteAgentRun": "publisher_b4f282e49da94dfea79bb51855f0ce9c",
+    "remoteTeamRun": "studio_team_4d63d762bead47c6b29efbaf44d87356",
+    "plain": [
+      "fact_checker_daf6c7be23734c3fb5eef0e55e7f2c4e",
+      "fact_checker_1d258584584d43f48979041b3528431e",
+      "fact_checker_eabf059d17cd4d3b85c43b0a75f4369c"
+    ],
+    "org": "delivery_org_f16220737b3b42fa871039573d5a395f",
+    "orgPlanner": "release_notes_writer_1ee32712e87848f9a3855efe61a04db5",
+    "reviewOrg": "review_org_8fda9531ba6f4104b231fe03802a11b1",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_96e548f7eea44918ace6a59dcb1dbf77",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_ea478c28c2ce46709ad22659edc3e5ac",
+    "deliveryLead": "fact_checker_f71acf2e46224991a094ae929d55c81d",
+    "deliveryMate": "release_notes_writer_87ce6745227d47d08029d20f1e5fe245",
+    "leadDelegated": "changelog_helper_bbff53d5bd254785bbc90c0dd40d324f",
+    "approver": "approver_9129aa86a5d7426aa84e5a62dacc3ae7",
+    "taskA": "launch-cbdab9-1",
+    "taskB": "launch-cbdab9-2"
+  },
+  "cases": {
+    "MSP-39-1": {
+      "result": "Pass",
+      "seconds": 6.9,
+      "layouts": {
+        "360": {
+          "bar": {
+            "left": 0,
+            "right": 360,
+            "top": 0,
+            "bottom": 48,
+            "width": 360,
+            "height": 48
+          },
+          "back": {
+            "left": 4,
+            "right": 48,
+            "top": 0,
+            "bottom": 48,
+            "width": 44,
+            "height": 48
+          },
+          "notice": {
+            "left": 52,
+            "right": 308,
+            "top": 4,
+            "bottom": 44,
+            "width": 256,
+            "height": 40
+          },
+          "cancel": {
+            "left": 237,
+            "right": 304,
+            "top": 4,
+            "bottom": 44,
+            "width": 67,
+            "height": 40
+          },
+          "menu": {
+            "left": 308,
+            "right": 356,
+            "top": 0,
+            "bottom": 48,
+            "width": 48,
+            "height": 48
+          },
+          "labelDrawn": false,
+          "labelText": "Applications",
+          "text": "Microphone on for Lead Radar",
+          "textCut": true,
+          "cancelText": "Cancel",
+          "cancelCut": false,
+          "sideways": 0
+        },
+        "390": {
+          "bar": {
+            "left": 0,
+            "right": 390,
+            "top": 0,
+            "bottom": 48,
+            "width": 390,
+            "height": 48
+          },
+          "back": {
+            "left": 4,
+            "right": 48,
+            "top": 0,
+            "bottom": 48,
+            "width": 44,
+            "height": 48
+          },
+          "notice": {
+            "left": 52,
+            "right": 338,
+            "top": 4,
+            "bottom": 44,
+            "width": 286,
+            "height": 40
+          },
+          "cancel": {
+            "left": 267,
+            "right": 334,
+            "top": 4,
+            "bottom": 44,
+            "width": 67,
+            "height": 40
+          },
+          "menu": {
+            "left": 338,
+            "right": 386,
+            "top": 0,
+            "bottom": 48,
+            "width": 48,
+            "height": 48
+          },
+          "labelDrawn": false,
+          "labelText": "Applications",
+          "text": "Microphone on for Lead Radar",
+          "textCut": true,
+          "cancelText": "Cancel",
+          "cancelCut": false,
+          "sideways": 0
+        }
+      },
+      "afterStop": [
+        "startRecording",
+        "stopRecording"
+      ],
+      "byCancel": {
+        "ms": 53,
+        "text": "Please summarize the meeting notes"
+      },
+      "byMenu": {
+        "ms": 55,
+        "text": "Please summarize the meeting notes"
+      },
+      "byBack": {
+        "ms": 90,
+        "text": "Please summarize the meeting notes"
+      },
+      "box": "Please summarize the meeting notes"
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "apps781-setup",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "apps781-setup",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "mobileApplications781": {
+    "log": [
+      {
+        "t": 8992,
+        "event": "phone paired"
+      }
+    ],
+    "applications": {
+      "phone-probe": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d7025324661623339742532467233253246746d702532466d6f62696c652d7368656c6c2d70726f62652d35656c6b6579253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265",
+      "phone-second": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d7025324661623339742532467233253246746d702532466d6f62696c652d7368656c6c2d70726f62652d35656c6b6579253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64",
+      "phone-model": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d7025324661623339742532467233253246746d702532466d6f62696c652d7368656c6c2d70726f62652d35656c6b6579253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c",
+      "phone-key": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d7025324661623339742532467233253246746d702532466d6f62696c652d7368656c6c2d70726f62652d35656c6b6579253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579"
+    },
+    "requests": [
+      {
+        "at": 1797968822261,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822301,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/entry.DonKxkWx.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822301,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/default.DuqoHzVr.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822307,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/RG0dHP9T.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822309,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BIikB2wU.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822310,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/ZzY-cZWV.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822310,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BJrRpLgY.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822311,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DS35YqnX.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822318,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D5AbExXA.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822318,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DmHcon_c.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822319,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CeXTQn9A.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822320,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DMDNK4mR.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822322,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/0W9rbh5d.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822331,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/RdrituFT.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822332,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CISxhGCm.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822332,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/r-Ku_YHg.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822332,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/GFomGdEL.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822333,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Cp6JK_K0.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822333,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DqGluctb.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822347,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CPXcsL7o.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822348,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D5H95wCc.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822348,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DmIvs8Tg.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822348,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D3WsWWaw.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822348,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C02ZrJ8a.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822350,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CCiuTZXB.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822359,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/r3BOmNwD.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822360,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CSH66qZb.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822360,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C037EsFx.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822365,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/3QOIGKRI.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822365,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CKO6BJBq.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822365,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/XJjQdCwB.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822366,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CejUn2RQ.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822367,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Bq4Me7TH.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822379,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BFE2XZlg.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822487,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/RLv2EIXm.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822489,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DbdAYfT0.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822490,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/useWorkspaceFileExplorer.DELgGqgb.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822490,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DZaCTnGJ.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822490,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/FullScreenImageModal.aod6xn15.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822494,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C2ltrUTR.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822494,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/SystemInstructionActivityItem.D4mcvb-m.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822495,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/MobileRemoteAccessShell.DUS3lQnj.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822517,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/vfDXyyUx.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822518,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DjZMrqvB.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822518,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C3wpAvVS.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822518,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DZ1dYvty.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822518,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BJ94o3na.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822518,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Ck7lYfFZ.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822519,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CfxpmnLA.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822530,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/x1Uzobm1.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822531,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CJ3JLRgj.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822533,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D3WsWWaw.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822534,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BIikB2wU.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822534,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DmIvs8Tg.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822534,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CPXcsL7o.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822534,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CeXTQn9A.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822544,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D5H95wCc.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822545,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/r-Ku_YHg.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822545,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/GFomGdEL.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822546,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C02ZrJ8a.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822547,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D5AbExXA.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822551,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CejUn2RQ.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822554,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/ZzY-cZWV.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822554,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CCiuTZXB.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822554,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DmHcon_c.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822554,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DS35YqnX.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822554,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DMDNK4mR.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822559,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CISxhGCm.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822560,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CKO6BJBq.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822561,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Cp6JK_K0.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822562,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/0W9rbh5d.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822562,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/RdrituFT.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822604,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Dwr7evs4.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822757,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/autobyteus-icon.svg",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822823,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/rest/remote-access/pairing-exchanges",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822862,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822865,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822866,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797968822866,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/remote-access/status",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822869,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822873,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822876,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822878,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797968822886,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797968822889,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797968822892,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797968822898,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968822898,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797968822898,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797968827918,
+        "case": "MSP-39-1",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797968827924,
+        "case": "MSP-39-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797968827937,
+        "case": "MSP-39-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      }
+    ],
+    "sockets": [
+      {
+        "at": 1797968822853,
+        "case": "apps781-setup",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": null
+      }
+    ],
+    "popups": [],
+    "linkHits": [],
+    "cleanup": {
+      "browserClosed": true,
+      "linkServerClosed": true,
+      "nodeStopped": true
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-39-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-22T19:47:10.834Z"
+}

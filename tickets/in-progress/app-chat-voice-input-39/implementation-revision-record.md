@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` are authoritative.
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `/architecture_reviewer`, design review passed (round 2) | N/A | Initial Baseline | SR-001, SR-002, ARCH-REV-002 | Implemented; ready for code review |
 | IR-002 | `/code_reviewer`, `code-review-report.md`, round 1 (Fail) | CR-001, CR-002, CR-003 | Local Fix | CRR-001; SR-002, ARCH-REV-002 | Fixed; back to code review |
+| IR-003 | `/delivery_engineer`, `release-deployment-report.md`, round 1 (Blocked) | `MSP-39-1` on the merged tree | Local Fix | DR-001, CRR-003, API-REV-001 | Fixed; to code review |
 
 ## Revision Entries
 
@@ -53,3 +54,23 @@ The current code and `implementation-handoff.md` are authoritative.
 - Local validation and result: see the handoff's Checks Run (rows updated for the rerun). With the rule broken on purpose, exactly the two senders' `file://` tests fail. The known failures are the same as before (FU-004's closing count; the NAS-83..89 guard, at the base too)
 - Next recipient or routing: Code Review, targeted check of the three findings
 - Remaining limitations or risks: unchanged from IR-001 (no real phone, packaged desktop or real transcription; nothing run on the merged tree); FU-007, added by code review, is not fixed here
+
+### IR-003 — MSP-39-1 opens Applications the merged way
+
+- Triggering role, report path, and round: `/delivery_engineer`, `release-deployment-report.md`, round 1 (DR-001, Blocked)
+- Triggering finding IDs: none numbered; `MSP-39-1` fails on the merged tree (`evidence/DEL-03-merged-phone-cases.log`)
+- Classification: `Local Fix`
+- Prior authoritative result: delivery `Blocked`
+- Current authoritative result: fixed at `ff7a9bb2e5`; `MSP-39-1` passes on the merged tree
+- Related solution revision IDs: `SR-002`
+- Related architecture-review revision IDs: `ARCH-REV-002`
+- Related code-review revision IDs: `CRR-002`, `CRR-003`
+- Related API/E2E revision IDs: `API-REV-001`
+- Related delivery revision IDs: `DR-001`
+- Why this baseline or implementation revision is recorded: a test case of this ticket no longer matched the merged phone UI
+- Approved behavior or requirement IDs affected: none changes; AC-007 and AC-012 on the phone rest on this case
+- Implementation delta: `autobyteus-web/tests/e2e/phone/mobile-applications-39-cases.mjs` clicks `mobile-menu-button`, then `mobile-menu-applications`, instead of the removed `mobile-applications-button`. No product source changed
+- Changed files or areas: that one file
+- Local validation and result: server and phone bundle built from the merged tree; `MSP-39-1` Pass (the rest of the case ran unchanged)
+- Next recipient or routing: Code Review (Local Fix on a Medium, architectural risk High package)
+- Remaining limitations or risks: unchanged (no real phone, packaged macOS or Windows, or physical microphone)
