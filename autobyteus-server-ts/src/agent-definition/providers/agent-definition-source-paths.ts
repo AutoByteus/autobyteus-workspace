@@ -1,7 +1,6 @@
 import { promises as fs } from "node:fs";
 import { constants as fsConstants } from "node:fs";
 import path from "node:path";
-import type { AgentDefinitionOwnershipScope } from "../domain/models.js";
 import { parseTeamLocalDefinitionId } from "../../agent-team-definition/utils/team-local-definition-id.js";
 import type { ApplicationOwnedDefinitionSource } from "../../application-bundles/domain/models.js";
 import { parseCanonicalApplicationOwnedAgentId } from "../../application-bundles/utils/application-bundle-identity.js";
@@ -17,13 +16,6 @@ type AgentSourcePaths = {
   mdPath: string;
   configPath: string;
   rootPath: string;
-  ownershipScope: AgentDefinitionOwnershipScope;
-  ownerTeamId?: string | null;
-  ownerTeamName?: string | null;
-  ownerApplicationId?: string | null;
-  ownerApplicationName?: string | null;
-  ownerPackageId?: string | null;
-  ownerLocalApplicationId?: string | null;
 };
 
 type ApplicationOwnedAgentSourceLookup = {
@@ -72,9 +64,6 @@ const findSharedAgentSourcePaths = async (
         mdPath,
         configPath,
         rootPath,
-        ownershipScope: "shared",
-        ownerTeamId: null,
-        ownerTeamName: null,
       };
     } catch {
       continue;
@@ -106,19 +95,13 @@ const findTeamLocalAgentSourcePaths = async (
     return null;
   }
 
-  const ownership = await readTeamOwnership(teamSourcePaths, warn);
+  // An unreadable team.md must fail an update or delete here, before any agent file changes.
+  await readTeamOwnership(teamSourcePaths, warn);
   return {
     agentDir: filePaths.agentDir,
     mdPath: filePaths.mdPath,
     configPath: filePaths.configPath,
     rootPath: teamSourcePaths.teamDir,
-    ownershipScope: "team_local",
-    ownerTeamId: ownership.ownerTeamId,
-    ownerTeamName: ownership.ownerTeamName,
-    ownerApplicationId: ownership.ownerApplicationId ?? null,
-    ownerApplicationName: ownership.ownerApplicationName ?? null,
-    ownerPackageId: ownership.ownerPackageId ?? null,
-    ownerLocalApplicationId: ownership.ownerLocalApplicationId ?? null,
   };
 };
 
@@ -136,11 +119,6 @@ const findApplicationOwnedAgentSourcePaths = async (
     mdPath: sourcePaths.mdPath,
     configPath: sourcePaths.configPath,
     rootPath: sourcePaths.rootPath,
-    ownershipScope: "application_owned",
-    ownerApplicationId: sourcePaths.applicationId,
-    ownerApplicationName: sourcePaths.applicationName,
-    ownerPackageId: sourcePaths.packageId,
-    ownerLocalApplicationId: sourcePaths.localApplicationId,
   };
 };
 

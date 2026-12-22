@@ -1,5 +1,3 @@
-import { testViewStreams } from "../../helpers/view-streams.js";
-import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
 import 'reflect-metadata';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -15,16 +13,12 @@ import { buildAgentOrgOwnedDefinitionId, isAgentOrgOwnedTeamDefinitionId } from 
 import { buildTeamLocalAgentDefinitionId } from '../../../src/agent-team-definition/utils/team-local-definition-id.js';
 import { findTeamSourcePaths } from '../../../src/agent-team-definition/providers/team-definition-source-paths.js';
 import { createDiskDefinitionServices } from '../../helpers/agent-package-definitions-test-support.js';
-import type { FlatTeamExecutionFactory } from '../../../src/agent-team-execution/local/flat-team-execution-factory.js';
-import type { FlatTeamExecutionCallbacks } from '../../../src/agent-team-execution/local/flat-team-execution-callbacks.js';
-import { createAgentOrgRootExecutionIdentity, createCollaborationMemberExecutionIdentity } from '../../../src/agent-collaboration/execution/domain/root-execution-identity.js';
 import { planAgentOrgContainer } from '../../../src/agent-org-execution/container/agent-org-container-plan.js';
 import { AgentOrgRunPlanner } from '../../../src/agent-org-execution/services/agent-org-run-planner.js';
 import { RuntimeKind } from '../../../src/runtime-management/runtime-kind-enum.js';
 import { AgentOrgDefinitionResolver } from '../../../src/agent-org-definition/services/agent-org-definition-resolver.js';
 import { CollaborationHandoffCompiler } from '../../../src/agent-collaboration/definition/collaboration-handoff-compiler.js';
 import { buildCanonicalApplicationId, buildCanonicalApplicationOwnedTeamId } from '../../../src/application-bundles/utils/application-bundle-identity.js';
-import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_MODEL_EXECUTION_FACTORY } from "../../helpers/explicit-host-collaborators.js";
 const roots: string[] = [];
 const closers: Array<() => void> = [];
 afterEach(async () => { vi.restoreAllMocks(); closers.splice(0).forEach(close => close()); await Promise.all(roots.splice(0).map(root => fs.rm(root, { recursive: true, force: true }))); });
@@ -109,7 +103,7 @@ describe('Org-owned Team -> Team-local Agent production reads', () => {
     // The package monitor reports the change as the owning Org unit; the next read applies it.
     f.packageDefinitions.reloader.markFolderChanged('agent_org', 'alpha');
     expect((await f.service.getDefinitionById(id))?.instructions).toBe('Updated instructions\n');
-    await f.service.reloadAgentPackageDefinitions();
+    await f.packageDefinitions.reloader.reloadAllPackages();
     expect((await f.service.getDefinitionById(id))?.instructions).toBe('Updated instructions\n');
     expect((await f.service.getAllDefinitions()).map(t => t.id)).not.toContain(id);
     expect((await f.service.getEndpointCatalog(id)).from[0]?.address).toBe('/lead');

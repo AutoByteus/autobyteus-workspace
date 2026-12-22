@@ -396,11 +396,6 @@ export class AgentTeamDefinitionService {
     return success;
   }
 
-  /** Full reload of every registered agent package (manual Reload and package changes). */
-  async reloadAgentPackageDefinitions(): Promise<void> {
-    await this.packageDefinitions.reloader.reloadAllPackages();
-  }
-
   /** An in-app write reloads the definition folder that holds the Team (its Org folder for an org-owned Team). */
   private async reloadOwningFolder(definitionId: string): Promise<void> {
     // Application-package Teams are not agent package definitions; their lists are read on demand.

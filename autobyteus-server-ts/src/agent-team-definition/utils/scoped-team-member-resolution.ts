@@ -4,13 +4,11 @@ import type { AgentTeamDefinitionOwnershipScope, TeamMember } from "../domain/ag
 type ScopedMemberResolutionContext = {
   containingTeamId: string;
   containingTeamOwnershipScope?: AgentTeamDefinitionOwnershipScope | null;
-  ownerApplicationId?: string | null;
 };
 
 type ScopedMemberResolutionSource = {
   id?: string | null;
   ownershipScope?: AgentTeamDefinitionOwnershipScope | null;
-  ownerApplicationId?: string | null;
 };
 
 export const buildScopedMemberResolutionContext = (
@@ -23,7 +21,6 @@ export const buildScopedMemberResolutionContext = (
   return {
     containingTeamId: normalizeRequiredString(sourceId, "containingTeamId"),
     containingTeamOwnershipScope: source.ownershipScope ?? "shared",
-    ownerApplicationId: source.ownerApplicationId ?? null,
   };
 };
 
