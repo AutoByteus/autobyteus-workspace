@@ -192,15 +192,6 @@ describe("SkillService", () => {
     expect(service.resolveConfiguredSkillBindingsForAgent(definition)).toEqual([{ kind: "unresolved", name: "missing" }]);
   });
 
-  it("returns resolved skills by configured names and skips unknown entries", () => {
-    service.createSkill("configured_skill", "Configured skill", "Configured content");
-
-    const resolved = service.getSkills(["configured_skill", "", "missing"]);
-
-    expect(resolved).toHaveLength(1);
-    expect(resolved[0]?.name).toBe("configured_skill");
-  });
-
   it("lists and retrieves bundled package skills from canonical definition-root layouts", () => {
     const packageRoot = path.join(tempRoot, "package-root");
     const sharedSingleDir = writeSkillDirectory(

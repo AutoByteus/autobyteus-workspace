@@ -61,7 +61,7 @@ type SkillServiceOptions = {
 };
 
 /** An incoming skill source to check before it is committed (REQ-023). */
-export type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
+type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
   /** Tier 2 for agent packages; added folders get tier 3 or 4 from the runtime default matcher. */
   tier?: SkillCatalogSource["tier"];
   excludedSourcePath?: string;
@@ -228,31 +228,6 @@ export class SkillService {
       logger.info(`Skill '${notice.name}': '${notice.usedPath}' takes precedence; ignoring the runtime default copy '${notice.ignoredPath}'.`);
     }
     return validation;
-  }
-
-  getSkills(skillNames: string[]): Skill[] {
-    const records = new Map(this.loadCatalog().records.map((record) => [record.skill.name, record]));
-    const skills: Skill[] = [];
-
-    for (const rawSkillName of skillNames) {
-      const skillName =
-        typeof rawSkillName === "string" && rawSkillName.trim().length > 0
-          ? rawSkillName.trim()
-          : null;
-      if (!skillName) {
-        continue;
-      }
-
-      const skill = records.get(skillName)?.skill;
-      if (!skill) {
-        logger.warn(`Skill '${skillName}' could not be resolved via SkillService. Skipping.`);
-        continue;
-      }
-
-      skills.push(skill);
-    }
-
-    return skills;
   }
 
   resolveConfiguredSkillsForAgent(agentDefinition: AgentDefinition | null | undefined): Skill[] {

@@ -39,7 +39,7 @@ export const buildApplicationOwnedAgentSourcePaths = (
   };
 };
 
-export class ApplicationOwnedAgentConfigParseError extends Error {
+class ApplicationOwnedAgentConfigParseError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "ApplicationOwnedAgentConfigParseError";

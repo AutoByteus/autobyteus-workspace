@@ -17,7 +17,7 @@ type ApplicationOwnedTeamSourcePaths = {
 import { findAgentOrgOwnedDefinitionSource, type AgentOrgOwnedDefinitionSourcePaths } from "../../agent-org-definition/providers/agent-org-owned-definition-source-index.js";
 import { isAgentOrgOwnedTeamDefinitionId } from "../../agent-org-definition/utils/agent-org-owned-definition-id.js";
 
-export type SharedTeamSourcePaths = {
+type SharedTeamSourcePaths = {
   kind: "shared";
   definitionId: string;
   localTeamId: string;
@@ -65,10 +65,6 @@ const isWritable = async (filePath: string): Promise<boolean> => {
 export const getCanonicalTeamDefinitionIdFromSourcePaths = (
   sourcePaths: ResolvedTeamSourcePaths,
 ): string => sourcePaths.definitionId;
-
-export const getLocalTeamIdFromSourcePaths = (
-  sourcePaths: ResolvedTeamSourcePaths,
-): string => sourcePaths.localTeamId;
 
 export const buildSharedTeamSourcePaths = (
   teamRoot: string,

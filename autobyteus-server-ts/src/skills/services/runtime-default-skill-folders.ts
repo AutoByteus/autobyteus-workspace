@@ -6,7 +6,7 @@ import path from "node:path";
  * The skill folders that coding runtimes read on their own (D-19 tier 4). If the user adds one of
  * them as a skill folder, its skills only fill names that tiers 1–3 do not provide.
  */
-export const listRuntimeDefaultSkillFolders = (
+const listRuntimeDefaultSkillFolders = (
   env: NodeJS.ProcessEnv = process.env,
   homeDir: string = os.homedir(),
 ): string[] => [

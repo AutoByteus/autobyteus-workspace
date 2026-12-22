@@ -12,7 +12,7 @@ import {
 } from "./team-local-agent-discovery.js";
 import { buildApplicationOwnedAgentSourcePaths } from "./application-owned-agent-source.js";
 
-export type AgentSourcePaths = {
+type AgentSourcePaths = {
   agentDir: string;
   mdPath: string;
   configPath: string;
