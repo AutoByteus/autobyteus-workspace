@@ -2,6 +2,7 @@ import {
   createApplicationVoiceInputRequestEnvelope,
   doesApplicationHostOriginMatch,
   isApplicationVoiceInputUpdateEnvelope,
+  resolveApplicationHostTargetOrigin,
   type ApplicationIframeLaunchHints,
   type ApplicationVoiceInputRequest,
   type ApplicationVoiceInputUpdate,
@@ -26,15 +27,12 @@ export type ApplicationVoiceWindow = {
   removeEventListener: (type: "message", listener: VoiceMessageListener) => void;
 };
 
-/** The packaged desktop app's host origin; a `file:` parent is reached with "*", as the ready event is. */
-const PACKAGED_HOST_ORIGIN = "file://";
-
 /** Inside AutoByteus (studio-iframe mode, after bootstrap). Only the parent window's updates for this launch count. */
 export const createStudioIframeVoiceInput = (
   voiceWindow: ApplicationVoiceWindow,
   launchHints: ApplicationIframeLaunchHints,
 ): ApplicationVoiceInput => {
-  const targetOrigin = launchHints.hostOrigin === PACKAGED_HOST_ORIGIN ? "*" : launchHints.hostOrigin;
+  const targetOrigin = resolveApplicationHostTargetOrigin(launchHints.hostOrigin);
   const listeners = new Set<(update: ApplicationVoiceInputUpdate) => void>();
 
   const onMessage: VoiceMessageListener = (event) => {

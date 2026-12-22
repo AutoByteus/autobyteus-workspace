@@ -270,7 +270,6 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     voice.isRecording = true
     await nextTick()
     expect(notice().text()).toContain('applications.microphoneNotice.on:Signal Desk')
-    expect(notice().attributes('data-testid')).toBe('application-microphone-notice')
     // Still nothing above the page: the notice lies over it, in the page area.
     expect(wrapper.get('[data-testid="application-full-mode"]').element.children).toHaveLength(1)
 

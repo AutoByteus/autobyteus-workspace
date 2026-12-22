@@ -189,7 +189,8 @@ Ownership:
   - To start: the application is shown and running (`runningApplicationsStore.isShownAndRunning`), its page is
     bootstrapped and still the wanted launch, nothing lies over it (`applicationHostStore.isPageCovered`, and no link
     question), the user has just clicked or pressed a key (`utils/userActivation.ts`), and no dictation runs in the
-    window. Otherwise the page is told `ended` with no words. The first three rules are the ones outside links use.
+    window. Otherwise the page is told `ended` with no words. Outside links use three of these rules: shown and running,
+    nothing over the page, and a recent click or key press.
   - While the microphone is on, the dictation is discarded when a controls menu, Configure, Agent activity, the Stop
     question, the link question or the narrow window's navigation opens over the page. While only the transcription runs,
     opening one of these changes nothing and the words still arrive.

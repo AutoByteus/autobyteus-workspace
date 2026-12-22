@@ -14,6 +14,7 @@ import {
   createApplicationVoiceInputUpdateEnvelope,
   decodeApplicationAgentTargetUrl,
   doesApplicationHostOriginMatch,
+  resolveApplicationHostTargetOrigin,
   encodeApplicationAgentTargetUrl,
   isApplicationHostBootstrapEnvelope,
   isApplicationOpenLinkEnvelope,
@@ -121,6 +122,8 @@ test('packaged host-origin normalization preserves the file/null equivalence rul
   assert.equal(doesApplicationHostOriginMatch(packagedOrigin, 'null'), true);
   assert.equal(doesApplicationHostOriginMatch(packagedOrigin, 'file://'), true);
   assert.equal(doesApplicationHostOriginMatch(packagedOrigin, 'http://127.0.0.1:43123'), false);
+  assert.equal(resolveApplicationHostTargetOrigin(packagedOrigin), '*');
+  assert.equal(resolveApplicationHostTargetOrigin('http://127.0.0.1:43123'), 'http://127.0.0.1:43123');
 });
 
 test('ready and bootstrap validators accept tight v4 envelopes and reject malformed variants', () => {

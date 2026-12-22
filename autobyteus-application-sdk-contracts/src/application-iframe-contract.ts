@@ -187,6 +187,13 @@ export const doesApplicationHostOriginMatch = (
   return normalizedActualOrigin === expectedNormalizedHostOrigin;
 };
 
+/**
+ * The `targetOrigin` a page posts to its host window with: the sending half of `doesApplicationHostOriginMatch`.
+ * `postMessage` cannot name a `file:` origin, so the packaged desktop app's host is reached with "*".
+ */
+export const resolveApplicationHostTargetOrigin = (hostOrigin: string): string =>
+  hostOrigin === PACKAGED_HOST_ORIGIN ? "*" : hostOrigin;
+
 export const isApplicationIframeEnvelope = (
   value: unknown,
 ): value is ApplicationIframeEnvelope<UnknownRecord> => {
