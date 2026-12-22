@@ -1,0 +1,608 @@
+[
+ {
+  "at": 377,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/"
+ },
+ {
+  "at": 381,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/entry.wy5AMqNY.css"
+ },
+ {
+  "at": 381,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CCcSTg6I.js"
+ },
+ {
+  "at": 384,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/default.DuqoHzVr.css"
+ },
+ {
+  "at": 385,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BJrRpLgY.js"
+ },
+ {
+  "at": 386,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/Bi2g80IL.js"
+ },
+ {
+  "at": 387,
+  "link": 22,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BIikB2wU.js"
+ },
+ {
+  "at": 387,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BBIqH4lp.js"
+ },
+ {
+  "at": 387,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/Co2nR2Dr.js"
+ },
+ {
+  "at": 387,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DLYOBynj.js"
+ },
+ {
+  "at": 387,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/ZzY-cZWV.js"
+ },
+ {
+  "at": 391,
+  "link": 22,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CIBuJvRP.js"
+ },
+ {
+  "at": 392,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/D5H95wCc.js"
+ },
+ {
+  "at": 392,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BxkPDsMy.js"
+ },
+ {
+  "at": 392,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/D3WsWWaw.js"
+ },
+ {
+  "at": 393,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CeXTQn9A.js"
+ },
+ {
+  "at": 393,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/C02ZrJ8a.js"
+ },
+ {
+  "at": 396,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DMDNK4mR.js"
+ },
+ {
+  "at": 396,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/0W9rbh5d.js"
+ },
+ {
+  "at": 396,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/RdrituFT.js"
+ },
+ {
+  "at": 396,
+  "link": 22,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CISxhGCm.js"
+ },
+ {
+  "at": 396,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/r-Ku_YHg.js"
+ },
+ {
+  "at": 396,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/GFomGdEL.js"
+ },
+ {
+  "at": 399,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/Cp6JK_K0.js"
+ },
+ {
+  "at": 400,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/B6jkJAEX.js"
+ },
+ {
+  "at": 400,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CCiuTZXB.js"
+ },
+ {
+  "at": 402,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/r3BOmNwD.js"
+ },
+ {
+  "at": 402,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CSH66qZb.js"
+ },
+ {
+  "at": 402,
+  "link": 22,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/C037EsFx.js"
+ },
+ {
+  "at": 403,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/3QOIGKRI.js"
+ },
+ {
+  "at": 403,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BnHfNhdR.js"
+ },
+ {
+  "at": 403,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DSyFgo5l.js"
+ },
+ {
+  "at": 406,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CejUn2RQ.js"
+ },
+ {
+  "at": 406,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BMm9AEcu.js"
+ },
+ {
+  "at": 440,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DuE0gCfU.js"
+ },
+ {
+  "at": 440,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/B0tVd_gA.js"
+ },
+ {
+  "at": 440,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DbdAYfT0.js"
+ },
+ {
+  "at": 441,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/D2znTCvD.js"
+ },
+ {
+  "at": 441,
+  "link": 22,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/Dwr7evs4.js"
+ },
+ {
+  "at": 442,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/C2ltrUTR.js"
+ },
+ {
+  "at": 443,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/useWorkspaceFileExplorer.DELgGqgb.css"
+ },
+ {
+  "at": 443,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/FullScreenImageModal.aod6xn15.css"
+ },
+ {
+  "at": 445,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/SystemInstructionActivityItem.D4mcvb-m.css"
+ },
+ {
+  "at": 445,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/MobileRemoteAccessShell.DUS3lQnj.css"
+ },
+ {
+  "at": 445,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DjZMrqvB.js"
+ },
+ {
+  "at": 447,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/vfDXyyUx.js"
+ },
+ {
+  "at": 447,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/C3wpAvVS.js"
+ },
+ {
+  "at": 448,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CT5m02xX.js"
+ },
+ {
+  "at": 448,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DZ1dYvty.js"
+ },
+ {
+  "at": 448,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CYS_VW3y.js"
+ },
+ {
+  "at": 453,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BJ94o3na.js"
+ },
+ {
+  "at": 453,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/x1Uzobm1.js"
+ },
+ {
+  "at": 453,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BxkPDsMy.js"
+ },
+ {
+  "at": 453,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/D3WsWWaw.js"
+ },
+ {
+  "at": 453,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CeXTQn9A.js"
+ },
+ {
+  "at": 455,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CIBuJvRP.js"
+ },
+ {
+  "at": 455,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BIikB2wU.js"
+ },
+ {
+  "at": 455,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/D5H95wCc.js"
+ },
+ {
+  "at": 455,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/C02ZrJ8a.js"
+ },
+ {
+  "at": 455,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/r-Ku_YHg.js"
+ },
+ {
+  "at": 458,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/GFomGdEL.js"
+ },
+ {
+  "at": 458,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/Co2nR2Dr.js"
+ },
+ {
+  "at": 458,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CejUn2RQ.js"
+ },
+ {
+  "at": 458,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/ZzY-cZWV.js"
+ },
+ {
+  "at": 458,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CCiuTZXB.js"
+ },
+ {
+  "at": 460,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BBIqH4lp.js"
+ },
+ {
+  "at": 460,
+  "link": 19,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DLYOBynj.js"
+ },
+ {
+  "at": 460,
+  "link": 23,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/DMDNK4mR.js"
+ },
+ {
+  "at": 460,
+  "link": 18,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/0W9rbh5d.js"
+ },
+ {
+  "at": 460,
+  "link": 17,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/RdrituFT.js"
+ },
+ {
+  "at": 461,
+  "link": 22,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/CISxhGCm.js"
+ },
+ {
+  "at": 462,
+  "link": 21,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/BnHfNhdR.js"
+ },
+ {
+  "at": 462,
+  "link": 22,
+  "event": "request",
+  "what": "GET /mobile/_nuxt/Cp6JK_K0.js"
+ },
+ {
+  "at": 514,
+  "link": 24,
+  "event": "request",
+  "what": "GET /ws/agent-package-definitions"
+ },
+ {
+  "at": 519,
+  "link": 22,
+  "event": "request",
+  "what": "GET /rest/health"
+ },
+ {
+  "at": 519,
+  "link": 21,
+  "event": "request",
+  "what": "POST /graphql"
+ },
+ {
+  "at": 519,
+  "link": 17,
+  "event": "request",
+  "what": "GET /rest/remote-access/status"
+ },
+ {
+  "at": 520,
+  "link": 18,
+  "event": "request",
+  "what": "GET /rest/health"
+ },
+ {
+  "at": 521,
+  "link": 17,
+  "event": "request",
+  "what": "GET /rest/health"
+ },
+ {
+  "at": 522,
+  "link": 18,
+  "event": "request",
+  "what": "GET /rest/health"
+ },
+ {
+  "at": 522,
+  "link": 17,
+  "event": "request",
+  "what": "GET /rest/health"
+ },
+ {
+  "at": 523,
+  "link": 17,
+  "event": "request",
+  "what": "ListWorkspaceRunHistory"
+ },
+ {
+  "at": 524,
+  "link": 18,
+  "event": "request",
+  "what": "ListCollaborationRootHistory"
+ },
+ {
+  "at": 525,
+  "link": 17,
+  "event": "request",
+  "what": "GetAllWorkspaces"
+ },
+ {
+  "at": 526,
+  "link": 18,
+  "event": "request",
+  "what": "GetAgentDefinitions"
+ },
+ {
+  "at": 527,
+  "link": 21,
+  "event": "request",
+  "what": "GetAgentTeamDefinitions"
+ },
+ {
+  "at": 527,
+  "link": 22,
+  "event": "request",
+  "what": "GetAgentOrgDefinitions"
+ },
+ {
+  "at": 529,
+  "link": 22,
+  "event": "request",
+  "what": "GET /rest/health"
+ },
+ {
+  "at": 573,
+  "link": 22,
+  "event": "request",
+  "what": "AgentRuntimeAccounts"
+ },
+ {
+  "at": 573,
+  "link": 21,
+  "event": "request",
+  "what": "CheckAgentRuntimes"
+ },
+ {
+  "at": 622,
+  "link": 21,
+  "event": "request",
+  "what": "AgentRuntimeAccounts"
+ },
+ {
+  "at": 3625,
+  "link": 21,
+  "event": "request",
+  "what": "AgentRuntimeAccounts"
+ },
+ {
+  "at": 3740,
+  "link": 21,
+  "event": "request",
+  "what": "UseAgentRuntimeAccount"
+ },
+ {
+  "at": 3740,
+  "link": 21,
+  "event": "its answer will be lost",
+  "what": ""
+ },
+ {
+  "at": 3845,
+  "link": 21,
+  "event": "answer swallowed",
+  "what": "379 bytes"
+ },
+ {
+  "at": 6633,
+  "link": 22,
+  "event": "request",
+  "what": "AgentRuntimeAccounts"
+ },
+ {
+  "at": 9641,
+  "link": 22,
+  "event": "request",
+  "what": "AgentRuntimeAccounts"
+ },
+ {
+  "at": 12647,
+  "link": 22,
+  "event": "request",
+  "what": "AgentRuntimeAccounts"
+ },
+ {
+  "at": 12769,
+  "link": 21,
+  "event": "dead connection closed",
+  "what": ""
+ },
+ {
+  "at": 12769,
+  "link": 21,
+  "event": "client closed with no answer",
+  "what": "UseAgentRuntimeAccount after 9029 ms"
+ },
+ {
+  "at": 12769,
+  "link": 22,
+  "event": "request",
+  "what": "UseAgentRuntimeAccount"
+ }
+]

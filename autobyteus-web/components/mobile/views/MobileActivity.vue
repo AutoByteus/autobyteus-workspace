@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import MobileRunActivityItem from '~/components/mobile/views/MobileRunActivityItem.vue';
 import MobileBackgroundTasks from '~/components/mobile/views/MobileBackgroundTasks.vue';
 import MobileActivityDetail from '~/components/mobile/views/MobileActivityDetail.vue';

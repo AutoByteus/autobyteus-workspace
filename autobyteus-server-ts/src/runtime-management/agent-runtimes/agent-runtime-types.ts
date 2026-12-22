@@ -78,6 +78,11 @@ export type AgentRuntimeStatus = Readonly<{
   operation: AgentRuntimeOperation | null;
   /** A version or sign-in check is running, independently of the last readings shown. */
   checkInProgress: boolean;
+  /**
+   * A Switch or Remove of one of its accounts is running: up from before its first wait until just before it answers.
+   * A reader that lost that answer knows from it that the account in use may still change.
+   */
+  accountChangeInProgress: boolean;
   /** When this runtime's last check finished; null before the first one. */
   checkedAt: Date | null;
 }>;

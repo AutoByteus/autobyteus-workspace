@@ -107,6 +107,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
         ? { ...row.operation, step: row.work?.latestLine() ?? null }
         : row.operation,
       checkInProgress: row.checking !== null,
+      accountChangeInProgress: row.changingAccount,
       checkedAt: row.checkedAt,
     }));
   }

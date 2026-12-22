@@ -1,0 +1,285 @@
+{
+ "evidence": {
+  "case": "API-06",
+  "command": "node autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs --skip-server-build --output-dir=<fresh> (Google Chrome)",
+  "commit": "602a31858a",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": {
+  "startedAt": "2026-12-22T17:33:00.846Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+   "ARP-01-layout": {
+    "windowWidth": 1440,
+    "listWidthPx": 1104,
+    "listWidthRem": 69,
+    "columnsDisplay": "grid",
+    "labelsVisible": false,
+    "pageOverflowX": false,
+    "listOverflowX": false,
+    "overlaps": []
+   },
+   "ARP-01": {
+    "title": "Open: runtime rows; one source failing, one slow, one runtime missing; table at 1440 px (AC-001, AC-002, AC-005, AC-006, AC-009, VIS-001)",
+    "result": "Pass",
+    "ms": 2916
+   },
+   "ARP-02-layout": {
+    "390": {
+     "windowWidth": 390,
+     "listWidthPx": 358,
+     "listWidthRem": 22.4,
+     "columnsDisplay": "none",
+     "labelsVisible": true,
+     "pageOverflowX": false,
+     "listOverflowX": false,
+     "overlaps": []
+    },
+    "739": {
+     "windowWidth": 739,
+     "listWidthPx": 699,
+     "listWidthRem": 43.7,
+     "columnsDisplay": "none",
+     "labelsVisible": true,
+     "pageOverflowX": false,
+     "listOverflowX": false,
+     "overlaps": []
+    },
+    "1024": {
+     "windowWidth": 1024,
+     "listWidthPx": 688,
+     "listWidthRem": 43,
+     "columnsDisplay": "none",
+     "labelsVisible": true,
+     "pageOverflowX": false,
+     "listOverflowX": false,
+     "overlaps": []
+    },
+    "1100": {
+     "windowWidth": 1100,
+     "listWidthPx": 764,
+     "listWidthRem": 47.8,
+     "columnsDisplay": "none",
+     "labelsVisible": true,
+     "pageOverflowX": false,
+     "listOverflowX": false,
+     "overlaps": []
+    },
+    "1280": {
+     "windowWidth": 1280,
+     "listWidthPx": 944,
+     "listWidthRem": 59,
+     "columnsDisplay": "grid",
+     "labelsVisible": false,
+     "pageOverflowX": false,
+     "listOverflowX": false,
+     "overlaps": []
+    },
+    "tableFromWindowPx": {
+     "stackedAt": 1263,
+     "tableAt": 1264,
+     "listWidthRemAtTable": 58
+    }
+   },
+   "ARP-02": {
+    "title": "Table/stacked follows the list width (~58 rem), never overflowing: 1280 table; 1024, 739, 390 stacked (SR-012, VIS-022)",
+    "result": "Pass",
+    "ms": 3548
+   },
+   "ARP-03": {
+    "title": "Update stays visible but inert while a Codex agent runs, with the count; enabled after it ends (AC-004)",
+    "result": "Pass",
+    "ms": 16310
+   },
+   "ARP-04-progress": "codex update · Installing…",
+   "ARP-04": {
+    "title": "Update: Updating… with the command and the vendor step, then \"Updated from 0.150.0 to 0.163.0.\" and Up to date, announced (AC-003, VIS-004/005)",
+    "result": "Pass",
+    "ms": 4193
+   },
+   "ARP-05": {
+    "title": "Check again: Claude's source recovers; its update fails with the vendor's message and Try again (AC-002, AC-003, VIS-006)",
+    "result": "Pass",
+    "ms": 2549
+   },
+   "ARP-06": {
+    "title": "Sign in, cancel, reload, finish in the PTY; add, switch, switch back and remove",
+    "result": "Pass",
+    "ms": 6287
+   },
+   "ARP-07": {
+    "title": "zh-CN: menu, title, hints and statuses in Chinese at 1440 px (table) and 739 px (stacked)",
+    "result": "Pass",
+    "ms": 8162
+   },
+   "ARP-08": {
+    "title": "A remote node window on a node without a desktop browser: same rows and statuses, no Update, no Sign in, no hint, the status-only note (AC-010, VIS-019; remote-node-runtime-sign-in AC-005)",
+    "result": "Not applicable",
+    "ms": 0,
+    "error": "a darwin node always has a desktop browser"
+   },
+   "ARP-09": {
+    "title": "A node that can't be read: the error with Retry (VIS-018)",
+    "result": "Pass",
+    "ms": 20080
+   },
+   "ARP-11-channel": {
+    "status": "Up to date on the stable channel",
+    "hint": "Version 2.0.25 is on the unified channel. To switch, run this in a terminal on that node's computer:",
+    "command": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agent-runtimes-e2e-BqfHlq/desktop/bin/grok update --channel unified"
+   },
+   "ARP-11": {
+    "title": "Remote desktop: only the bound node signs in, no update actions; running agent and PTY cancel",
+    "result": "Pass",
+    "ms": 16781
+   },
+   "ARP-12-channel": {
+    "status": "已是 stable 渠道的最新版本",
+    "hint": "版本 2.0.25 在 unified 渠道上提供。如需切换，请在该节点的计算机终端中运行：",
+    "command": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agent-runtimes-e2e-BqfHlq/desktop/bin/grok update --channel unified"
+   },
+   "ARP-12": {
+    "title": "zh-CN on a remote node with a desktop browser: note, sign-in and terminal in Chinese at 1440 px (table) and 739 px (stacked)",
+    "result": "Pass",
+    "ms": 4606
+   },
+   "ARP-882-channel": {
+    "status": "Up to date on the stable channel",
+    "hint": "Version 2.0.25 is on the unified channel.",
+    "refusal": "Couldn't switch. Version 1.0.116 is unchanged. can't switch to the unified channel: unknown channel \"unified\". If this is unexpected, sign in with `grok login` and try again.",
+    "progress": "grok update --channel unified · Installing Grok 2.0.25",
+    "successText": "Switched from 1.0.116 to 2.0.25.",
+    "mutations": 2
+   },
+   "ARP-882": {
+    "title": "Own window: offer → signed-out refusal → retry → switch and check again (AC-001,011,012)",
+    "result": "Pass",
+    "ms": 9368
+   },
+   "ARP-498": {
+    "title": "Stay on Settings across a restart during Add, then check again and confirm pending cleanup",
+    "result": "Pass",
+    "ms": 3285
+   },
+   "ARP-card": {
+    "title": "Same email, two workspaces: limit, Switch, Continue, second reset and removal",
+    "result": "Pass",
+    "ms": 18887
+   },
+   "ARP-10-scan": {
+    "markers": 46,
+    "graphqlResponses": 1331,
+    "dataFiles": 237,
+    "hits": []
+   },
+   "ARP-10": {
+    "title": "Only Settings and the private file carry emails; no terminal marker outside xterm (AC-011)",
+    "result": "Pass",
+    "ms": 141
+   }
+  },
+  "browserErrors": [],
+  "cleanup": {
+   "browser": "closed",
+   "frontend": "terminated:43777",
+   "backend": "terminated:46173",
+   "desktopBackend": "terminated:43746",
+   "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+   "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agent-runtimes-e2e-BqfHlq",
+   "backend": "http://127.0.0.1:62454",
+   "desktopBackend": "http://127.0.0.1:62484",
+   "frontend": "http://127.0.0.1:62453"
+  },
+  "browserVersion": "159.0.8154.113",
+  "apiAtEnd": {
+   "codex_app_server": {
+    "runtimeKind": "codex_app_server",
+    "installed": true,
+    "installedVersion": "0.163.0",
+    "updates": {
+     "state": "UP_TO_DATE",
+     "latestVersion": "0.163.0"
+    },
+    "accounts": [
+     {
+      "state": "SIGNED_IN"
+     }
+    ],
+    "runningAgentCount": 0,
+    "operation": null
+   },
+   "claude_agent_sdk": {
+    "runtimeKind": "claude_agent_sdk",
+    "installed": true,
+    "installedVersion": "2.1.200",
+    "updates": {
+     "state": "UPDATE_AVAILABLE",
+     "latestVersion": "2.1.304"
+    },
+    "accounts": [
+     {
+      "state": "SIGNED_OUT"
+     }
+    ],
+    "runningAgentCount": 0,
+    "operation": null
+   },
+   "antigravity_cli": {
+    "runtimeKind": "antigravity_cli",
+    "installed": true,
+    "installedVersion": "1.4.3",
+    "updates": {
+     "state": "CHECKING",
+     "latestVersion": "1.4.3"
+    },
+    "accounts": [
+     {
+      "state": "SIGNED_OUT"
+     }
+    ],
+    "runningAgentCount": 0,
+    "operation": null
+   },
+   "grok_build": {
+    "runtimeKind": "grok_build",
+    "installed": true,
+    "installedVersion": "2.0.25",
+    "updates": {
+     "state": "UP_TO_DATE",
+     "latestVersion": "2.0.25"
+    },
+    "accounts": [
+     {
+      "state": "SIGNED_OUT"
+     }
+    ],
+    "runningAgentCount": 0,
+    "operation": null
+   },
+   "deepseek_harness": {
+    "runtimeKind": "deepseek_harness",
+    "installed": false,
+    "installedVersion": null,
+    "updates": {
+     "state": "NOT_CHECKED",
+     "latestVersion": null
+    },
+    "accounts": [
+     {
+      "state": "NOT_APPLICABLE"
+     }
+    ],
+    "runningAgentCount": 0,
+    "operation": null
+   }
+  },
+  "finishedAt": "2026-12-22T17:35:17.346Z"
+ }
+}

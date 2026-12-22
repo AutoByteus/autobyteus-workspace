@@ -35,6 +35,27 @@ export const AgentRuntimes = gql`
   }
 `
 
+/**
+ * The phone's Accounts screen (autobyteus-902), read every few seconds while it is open: each runtime's accounts, how many
+ * of its agents run, and whether an account change runs. No command, installer text or key: a phone shows none, and the
+ * reading must not wait for a shared Key Vault.
+ */
+export const AgentRuntimeAccounts = gql`
+  query AgentRuntimeAccounts {
+    agentRuntimes {
+      runtimeKind
+      installed
+      accountsMode
+      accounts { id active state email organization }
+      runningAgentCount
+      operation { kind state accountId }
+      checkInProgress
+      checkedAt
+      accountChangeInProgress
+    }
+  }
+`
+
 export const AgentRuntimeAccountIdentities = gql`
   query AgentRuntimeAccountIdentities($runtimeKind: String!) {
     agentRuntimeAccountIdentities(runtimeKind: $runtimeKind) { identityId email organization active signedOut }

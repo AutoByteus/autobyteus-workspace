@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import ArtifactContentViewer from '~/components/workspace/agent/ArtifactContentViewer.vue';
 import { toAgentArtifactViewerItem, type ArtifactViewerItem } from '~/components/workspace/agent/artifactViewerItem';
 import { useRemoteRun } from '~/composables/remoteRuns/useRemoteRun';

@@ -101,6 +101,8 @@ On a node without a provider relay peer, Codex, Claude, Antigravity and Grok
 use their own sign-in for checks, model lists and runs. DeepSeek Harness
 uses the key in use for DeepSeek. Its row's nullable `key` gives the label or
 the key problem. Other rows and all rows on relayed nodes return `key: null`.
+The key is looked up only when a query selects it: a shared Key Vault can be
+away, and the phone's reading of the accounts must not wait for it.
 A relayed node uses the peer routing policy.
 
 The Accounts column no longer writes an authentication choice. Old beta
@@ -200,7 +202,12 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   `BROWSER`, `COMMAND_LINE` or `API_KEY_SETTING` (a provider key in the vault,
   DeepSeek Harness). It only reads, and never
   starts work. `checkInProgress: Boolean!` says whether the node is checking
-  that row. The page uses it for **Check again** and fast polling. An account's
+  that row. The page uses it for **Check again** and fast polling.
+  `accountChangeInProgress: Boolean!` says whether a Switch or Remove of one of
+  that runtime's accounts runs, from before its first wait until just before it
+  answers. A client that lost that answer waits for it to be false before it
+  says which account is in use (the phone,
+  [Accounts](../../../autobyteus-web/docs/remote_access.md)). An account's
   `CHECKING` means no reading yet, even if a version-only check has finished;
   a known account keeps its previous reading while a check runs.
   Each row's `updates` has the update state, `latestVersion` and two nullable

@@ -1,0 +1,161 @@
+// Case: API-07, API-08, API-11. Temporary script of this validation round (copied for evidence, not part of the tests).
+// Date: 2026-12-22
+// Temporary (autobyteus-902 API/E2E, API-07/08/11): one isolated node with the stand-in runtime programs and added
+// accounts, as `mobile-accounts-902-cases.mjs` sets it up. No model, no real account; every email is @example.test.
+import fs from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+
+export const repo = '/Users/normy/autobyteus_org/autobyteus-worktrees/phone-account-switch-902';
+export const web = path.join(repo, 'autobyteus-web');
+const server = path.join(repo, 'autobyteus-server-ts');
+export const load = file => import(pathToFileURL(path.join(web, file)).href);
+const { probeNodeEnvironment, ownerHeaders, ownerSocketUrl, redactCredentials } = await load('tests/e2e/fixtures/probe-node-access.mjs');
+
+export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+export const waitFor = async (what, ready, ms = 60_000) => {
+  const until = Date.now() + ms;
+  for (;;) {
+    if (await ready()) return;
+    if (Date.now() > until) throw new Error(`Timed out waiting for ${what}`);
+    await sleep(250);
+  }
+};
+export const assert = (ok, what, details) => { if (!ok) throw new Error(`${what}${details === undefined ? '' : ` :: ${JSON.stringify(details)}`}`); };
+export const CODEX = 'codex_app_server';
+export const CLAUDE = 'claude_agent_sdk';
+export const NODE_NAME = 'Golf Test Node';
+
+export const startAccountsStack = async ({ root, port, bindHost = '127.0.0.1', allowedOrigin = null }) => {
+  const fakeRoot = path.join(root, 'golf');
+  const binDir = path.join(fakeRoot, 'bin');
+  const stateDir = path.join(fakeRoot, 'state');
+  const dataDir = path.join(fakeRoot, 'data');
+  const home = path.join(fakeRoot, 'home');
+  for (const dir of [binDir, path.join(stateDir, 'claude-config'), dataDir, home, path.join(fakeRoot, 'workspace')]) await fs.mkdir(dir, { recursive: true });
+  for (const name of ['codex', 'claude', 'agy', 'grok']) await fs.symlink(path.join(server, 'tests/fixtures/agent-runtimes-fake-cli.mjs'), path.join(binDir, name));
+  const set = (file, value) => fs.writeFile(path.join(stateDir, file), value);
+  const lines = async file => (await fs.readFile(path.join(stateDir, file), 'utf8').catch(() => '')).split('\n').filter(Boolean);
+  const turns = async () => (await lines('turns.jsonl')).map(line => JSON.parse(line));
+  for (const name of ['codex', 'claude', 'grok', 'agy']) {
+    await set(`${name}-account`, 'signedIn');
+    await set(`${name}-account-email`, `${name}-own@example.test`);
+  }
+  await set('claude-account-email', 'team@example.test');
+  await set('claude-account-org', 'North');
+  for (const file of ['claude-turn', 'grok-turn', 'agy-turn', 'codex-turn']) await set(file, 'complete');
+  await set('codex-track-accounts', 'yes');
+  await set('interactive', 'yes');
+  await set('grok-latest', '99.0.0');
+  const vendorAnswers = path.join(fakeRoot, 'vendor-sources.json');
+  await fs.writeFile(vendorAnswers, JSON.stringify({ codex: { status: 200, body: 'rust-v99.0.0' }, claude: { status: 200, body: '99.0.0' },
+    grok: { status: 200, body: '99.0.0' }, antigravity: { status: 200, body: JSON.stringify({ version: '99.0.0' }) } }));
+  const baseUrl = `http://127.0.0.1:${port}`;
+  await fs.writeFile(path.join(dataDir, '.env'), `AUTOBYTEUS_SERVER_HOST=${baseUrl}\nAPP_ENV=test\nLOG_LEVEL=WARN\nENABLE_UPDATE_CHECKS=false\n`);
+  const log = createWriteStream(path.join(fakeRoot, 'server.log'), { flags: 'a' });
+  const child = spawn(process.execPath, [path.join(server, 'dist/app.js'), '--host', bindHost, '--port', String(port), '--data-dir', dataDir], {
+    cwd: server, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { PATH: `${binDir}:${process.env.PATH}`, HOME: home, TMPDIR: process.env.TMPDIR, APP_ENV: 'test', LOG_LEVEL: 'WARN',
+      AUTOBYTEUS_SERVER_HOST: baseUrl, ...(allowedOrigin ? { AUTOBYTEUS_ALLOWED_ORIGINS: allowedOrigin } : {}), ...probeNodeEnvironment(),
+      DISPLAY: ':42', CODEX_HOME: path.join(fakeRoot, 'codex-home'), CLAUDE_CONFIG_DIR: path.join(stateDir, 'claude-config'), FAKE_RUNTIME_STATE_DIR: stateDir,
+      CODEX_APP_SERVER_COMMAND: path.join(binDir, 'codex'), CLAUDE_CODE_EXECUTABLE_PATH: path.join(binDir, 'claude'),
+      ANTIGRAVITY_CLI_COMMAND: path.join(binDir, 'agy'), GROK_BUILD_COMMAND: path.join(binDir, 'grok'), DEEPSEEK_HARNESS_COMMAND: path.join(fakeRoot, 'missing', 'dsh'),
+      NODE_OPTIONS: `--import ${pathToFileURL(path.join(web, 'tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs')).href}`,
+      FAKE_VENDOR_SOURCES_FILE: vendorAnswers, CHECKPOINT_DISABLE: '1', AUTOBYTEUS_EXTENSIONS_CATALOG_URL: 'http://127.0.0.1:1/catalog.json' } });
+  child.stdout.pipe(log); child.stderr.pipe(log);
+  await waitFor('node health', async () => {
+    if (child.exitCode !== null) throw new Error(`node exited ${child.exitCode}`);
+    return fetch(`${baseUrl}/rest/health`).then(r => r.ok).catch(() => false);
+  }, 120_000);
+  const gql = async (query, variables) => {
+    const body = await (await fetch(`${baseUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) })).json();
+    if (body.errors?.length) throw new Error(redactCredentials(JSON.stringify(body.errors)).slice(0, 600));
+    return body.data;
+  };
+  const rest = async (method, route, body) => {
+    const response = await fetch(`${baseUrl}/rest${route}`, { method, headers: ownerHeaders(body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    const text = await response.text();
+    let parsed = null; try { parsed = JSON.parse(text); } catch { parsed = text; }
+    return { status: response.status, body: parsed };
+  };
+  const rows = async () => Object.fromEntries((await gql('{agentRuntimes{runtimeKind installed runningAgentCount accountChangeInProgress accounts{id active state email organization}}}')).agentRuntimes.map(row => [row.runtimeKind, row]));
+  const activeId = async kind => (await rows())[kind].accounts.find(account => account.active)?.id;
+  const activeEmail = async kind => (await rows())[kind].accounts.find(account => account.active)?.email;
+  const useOnNode = async (kind, id) => (await gql('mutation($k:String!,$a:String!){useAgentRuntimeAccount(runtimeKind:$k,accountId:$a){code}}', { k: kind, a: id })).useAgentRuntimeAccount;
+  const recheck = async () => {
+    await gql('mutation{checkAgentRuntimes}');
+    await waitFor('the node finished its check', async () => (await gql('{agentRuntimes{checkInProgress}}')).agentRuntimes.every(row => !row.checkInProgress));
+  };
+  const addAccount = async (kind, cli, email, organization) => {
+    const before = (await rows())[kind].accounts.map(account => account.id);
+    const added = (await gql('mutation($k:String!){addAgentRuntimeAccount(runtimeKind:$k){code}}', { k: kind })).addAgentRuntimeAccount;
+    assert(added.code === null, `${kind}: adding starts`, added);
+    const socket = new WebSocket(ownerSocketUrl(`ws://127.0.0.1:${port}/ws/agent-runtimes/${kind}/sign-in`));
+    let text = '';
+    socket.onmessage = (event) => { const frame = JSON.parse(String(event.data)); if (frame.type === 'output') text += Buffer.from(frame.data, 'base64').toString(); };
+    await waitFor(`${kind}: sign-in asks`, () => text.includes('FAKE-SECRET-pty-prompt'), 30_000);
+    socket.send(JSON.stringify({ type: 'input', data: Buffer.from('FAKE-SECRET-input\r').toString('base64') }));
+    let id = null;
+    await waitFor(`${kind}: added`, async () => (id = (await rows())[kind].accounts.find(account => !before.includes(account.id) && account.state === 'SIGNED_IN')?.id ?? null));
+    socket.close();
+    await set(`${cli}-account-${id}-email`, email);
+    if (organization) await set(`${cli}-account-${id}-org`, organization);
+    await recheck();
+    return id;
+  };
+  await recheck();
+  const ids = {
+    codexSecond: await addAccount(CODEX, 'codex', 'codex-second@example.test'),
+    codexThird: await addAccount(CODEX, 'codex', 'codex-third@example.test'),
+    claudeSecond: await addAccount(CLAUDE, 'claude', 'team@example.test', 'South'),
+  };
+  await recheck();
+  assert((await rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status === 200, 'Phone Access on');
+
+  const sockets = [];
+  const codexRun = async (name) => {
+    const definition = (await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
+      { i: { name, role: 'assistant', description: 'accounts (API/E2E)', instructions: 'Help.', toolNames: [], skillNames: [] } })).createAgentDefinition.id;
+    const created = (await gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: definition,
+      workspaceRootPath: path.join(fakeRoot, 'workspace'), llmModelIdentifier: 'gpt-5.6-luna', autoExecuteTools: true, runtimeKind: CODEX } })).createAgentRun;
+    assert(created.success, created.message);
+    const socket = new WebSocket(ownerSocketUrl(`ws://127.0.0.1:${port}/ws/agent/${created.runId}`));
+    sockets.push(socket);
+    const frames = [];
+    socket.onmessage = event => frames.push(JSON.parse(String(event.data)));
+    await waitFor(`${name}: connected`, () => frames.some(frame => frame.type === 'CONNECTED'), 30_000);
+    const send = async (content) => {
+      const message = randomUUID();
+      socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { message_id: message, dedupe_key: `agent_run_input:probe:${message}`,
+        context_file_paths: [], image_urls: [], agent_run_id: created.runId, content } }));
+      await waitFor(`${name}: the turn arrives`, async () => (await turns()).some(turn => turn.text.includes(content)), 60_000);
+    };
+    return { runId: created.runId, send, frames };
+  };
+  /** A Codex run whose turn ended at its usage limit, as MSP-902-5 makes it. */
+  const limitRun = async (name, content) => {
+    await set('codex-turn', 'holdLimit');
+    const run = await codexRun(name);
+    await run.send(content);
+    await set('release-limit', 'complete');
+    await waitFor(`${name}: the turn fails at the limit`, () => run.frames.some(frame => frame.type === 'TURN_FAILED'), 60_000);
+    await set('codex-turn', 'complete');
+    return run;
+  };
+  const stop = async () => {
+    for (const socket of sockets) socket.close();
+    if (child.exitCode === null) {
+      child.kill('SIGTERM');
+      await Promise.race([new Promise(r => child.once('close', r)), sleep(15_000)]);
+      if (child.exitCode === null) child.kill('SIGKILL');
+    }
+    for (const pid of await lines('codex-app-server.pids')) {
+      const command = spawnSync('ps', ['-o', 'command=', '-p', pid], { encoding: 'utf8' }).stdout ?? '';
+      if (command.includes(`${binDir}${path.sep}`)) { try { process.kill(Number(pid), 'SIGKILL'); } catch { /* ended */ } }
+    }
+  };
+  return { port, baseUrl, fakeRoot, stateDir, set, lines, turns, gql, rest, rows, activeId, activeEmail, useOnNode, recheck, codexRun, limitRun, ids, stop, redact: redactCredentials };
+};

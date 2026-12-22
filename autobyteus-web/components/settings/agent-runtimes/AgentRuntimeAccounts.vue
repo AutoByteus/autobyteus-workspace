@@ -31,14 +31,14 @@
         </div>
 
         <template v-else>
-          <span class="h-1.5 w-1.5 rounded-full" :class="LOOKS[lookOf(account)].dot" aria-hidden="true"></span>
+          <span class="h-1.5 w-1.5 rounded-full" :class="LOOKS[accountLook(account)].dot" aria-hidden="true"></span>
           <!-- Colour shows the account in use; a screen reader hears it -->
-          <p class="ra-who flex min-w-0 leading-5" :class="LOOKS[lookOf(account)].text">
+          <p class="ra-who flex min-w-0 leading-5" :class="LOOKS[accountLook(account)].text">
             <span v-if="account.active" class="sr-only">{{ t('settings.agentRuntimes.accounts.inUse') }}: </span>
             <span class="min-w-0 truncate" :class="{ 'font-medium': account.active && (account.email || account.state !== 'UNKNOWN') }" :title="account.email ?? undefined" data-testid="account-email">{{
               account.email ?? t(account.state === 'UNKNOWN' ? 'settings.agentRuntimes.accounts.notChecked' : 'settings.agentRuntimes.accounts.emailUnknown') }}</span>
             <!-- Only where two accounts have the same email -->
-            <span v-if="tellsApart(account)" class="relative flex-shrink-0" data-testid="account-organization"><span class="absolute left-1" aria-hidden="true">·</span>{{ tellsApart(account) }}</span>
+            <span v-if="sharedEmailOrganization(accounts, account)" class="relative flex-shrink-0" data-testid="account-organization"><span class="absolute left-1" aria-hidden="true">·</span>{{ sharedEmailOrganization(accounts, account) }}</span>
             <!-- Only on narrow widths, where an email of this cell would be cut beside it -->
             <span v-if="stateOf(account)" class="ra-state-under flex-shrink-0 whitespace-nowrap" :class="stateOf(account)!.look" :role="stateOf(account)!.role">{{ stateOf(account)!.text }}</span>
           </p>
@@ -70,7 +70,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { dangerButton, linkButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
-import { canSignInHere, type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
+import { accountLook, accountName, canSignInHere, sharedEmailOrganization, type AgentRuntimeNodeAccess, type RuntimeAccountLook } from './agentRuntimesPresentation'
 import type { RuntimeAccountActions } from '~/composables/settings/useAgentRuntimes'
 import type { AgentRuntime, AgentRuntimeOperation, RuntimeAccount } from '~/types/agentRuntimes'
 
@@ -98,14 +98,12 @@ const note = ref<Note | null>(null)
 const busy = ref(false)
 
 /** Green: in use. Amber: in use, but signed out. Dark: in use, but it couldn't be checked. Grey: every other one. */
-const LOOKS = {
+const LOOKS: Readonly<Record<RuntimeAccountLook, { dot: string; text: string }>> = {
   used: { dot: 'bg-green-600', text: 'text-green-700' },
   ended: { dot: 'bg-amber-500', text: 'text-amber-700' },
   unread: { dot: 'bg-gray-400', text: 'text-gray-700' },
   other: { dot: 'bg-gray-400', text: 'text-gray-500' },
-} as const
-const lookOf = (account: RuntimeAccount): keyof typeof LOOKS => !account.active || (account.state === 'UNKNOWN' && !account.email) ? 'other'
-  : account.state === 'SIGNED_IN' ? 'used' : account.state === 'SIGNED_OUT' ? 'ended' : 'unread'
+}
 /** What a line says where it has no action. */
 const stateOf = (account: RuntimeAccount): { text: string; look: string; role?: 'status' } | null => {
   if (signingIn.value && signIn.value?.accountId === account.id) return { text: t('settings.agentRuntimes.signIn.signingIn'), look: 'text-gray-500', role: 'status' }
@@ -137,11 +135,8 @@ const signInButton = 'relative inline-flex h-7 flex-shrink-0 items-center whites
 const trashButton = 'col-start-4 ml-1 inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-700 transition-colors max-lg:h-11 max-lg:w-11 enabled:hover:bg-red-50 enabled:hover:text-red-700 focus:outline-none focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
 const addButton = 'ra-line relative -ml-2 inline-flex items-center rounded-md pl-5 pr-2 text-sm font-medium text-gray-600 transition-colors enabled:hover:bg-gray-100 enabled:hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
 
-/** Two accounts with the same email are told apart by their organization; where the program reports none, the email stands alone. */
-const tellsApart = (who: Identity) => who.email !== null && props.accounts.filter((one) => one.email?.toLowerCase() === who.email?.toLowerCase()).length > 1 ? who.organization : null
-const nameOf = (who: Identity, unknown: 'this' | 'previous') => who.email === null
-  ? t(`settings.agentRuntimes.accounts.${unknown}Account`)
-  : tellsApart(who) ? `${who.email} (${tellsApart(who)})` : who.email
+const nameOf = (who: Identity, unknown: 'this' | 'previous') =>
+  accountName(props.accounts, who, t(`settings.agentRuntimes.accounts.${unknown}Account`))
 
 const noteLines = computed(() => {
   const now = note.value

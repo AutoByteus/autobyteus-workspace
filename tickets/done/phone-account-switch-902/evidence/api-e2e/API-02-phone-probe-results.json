@@ -1,0 +1,359 @@
+{
+ "evidence": {
+  "case": "API-02, API-03, API-04, API-13",
+  "command": "pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-902-1,...,MSP-902-16 --output-dir=<fresh> --browser-executable=<chrome-headless-shell 1208>",
+  "commit": "ca3b71cf80 (product sources as 602a31858a)",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": {
+  "startedAt": "2026-12-22T18:22:02.367Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "servers": {
+   "beta": {
+    "port": 52313,
+    "nodeId": "srv_fQZ_mVB2Cpg-WWHOO1ndI_lIfXb6BlXo",
+    "statusFields": [
+     "nodeId",
+     "pairingAvailable",
+     "phoneAccessEnabled"
+    ]
+   },
+   "alpha": {
+    "port": 52312,
+    "nodeId": "srv_59ebOF_jrj44vkSvg1c_LjSMdxfhoj5X",
+    "statusFields": [
+     "nodeId",
+     "pairingAvailable",
+     "phoneAccessEnabled"
+    ]
+   },
+   "golf": {
+    "port": 52537,
+    "nodeId": "srv_E1IeMvMTg_An4IZVsrAQ6n4t6KG5Uf64",
+    "statusFields": [
+     "nodeId",
+     "pairingAvailable",
+     "phoneAccessEnabled"
+    ]
+   },
+   "hotel": {
+    "port": 52872,
+    "nodeId": "srv_c7yM8hKkrYRqH6ukK7PoWBgOM0bzGmgO",
+    "statusFields": [
+     "nodeId",
+     "pairingAvailable",
+     "phoneAccessEnabled"
+    ]
+   }
+  },
+  "runs": {
+   "ptm": "project_task_manager_ac8603a1f1174d308dabbc21532dee0e",
+   "writerRun": "release_notes_writer_c0843a77f32a467e8b1fd9a596ef0153",
+   "squadRun": "docs_review_team_32aefda8c4ce4488a0679f506832a161",
+   "reviewer": "release_notes_writer_98629272eb2b4c3899ddec34b90d1875",
+   "memberDelegated": "fact_checker_c1727078989340e79fe296254a88671b",
+   "remoteAgentRun": "publisher_f7f8f0bb730d44089c633100d2c3011f",
+   "remoteTeamRun": "studio_team_9c4c9820410c4fc8bdce07abf58d6dc3",
+   "plain": [
+    "fact_checker_0ec35169e9a047169a35caf2be378d82",
+    "fact_checker_f568a48160fe41e0b5d8402a4d9ef353",
+    "fact_checker_2ed63b0f9bf1492e8aca07ccc7fe052f"
+   ],
+   "org": "delivery_org_e1532bf26f344345aabaf7c963ea344e",
+   "orgPlanner": "release_notes_writer_ded7dedc553b40eaac700f3410f084a8",
+   "reviewOrg": "review_org_2ec4fc34bd024130a4dc9cb3c4502330",
+   "reviewOrgCoordinator": {
+    "address": "/squad/reviewer",
+    "agentRunId": "release_notes_writer_2696b8e70fc64d0e8d82b4a4f1aa84bb",
+    "teamRunId": null
+   },
+   "delivery": "delivery_team_0a7496b349c34c1198991a0d59859a1b",
+   "deliveryLead": "fact_checker_b2b2ea98bed54d0ca26797f84b81d5d9",
+   "deliveryMate": "release_notes_writer_ab41f6327ef6409abb13172acac02dec",
+   "leadDelegated": "changelog_helper_cae687d4c13246989fa6bc8d7779c148",
+   "approver": "approver_0fc96acbcb1042c6b203d1f38ab00f4a",
+   "taskA": "launch-f1cd77-1",
+   "taskB": "launch-f1cd77-2"
+  },
+  "cases": {
+   "MSP-902-1": {
+    "result": "Pass",
+    "seconds": 4.6,
+    "accounts": {
+     "codex_app_server": [
+      "codex-own@example.test:SIGNED_IN:active",
+      "codex-second@example.test:SIGNED_IN",
+      "codex-third@example.test:UNKNOWN"
+     ],
+     "claude_agent_sdk": [
+      "team@example.test:SIGNED_IN:active",
+      "team@example.test:SIGNED_IN"
+     ],
+     "antigravity_cli": [
+      "agy-own@example.test:SIGNED_IN:active"
+     ],
+     "grok_build": [
+      "grok-own@example.test:SIGNED_IN:active"
+     ],
+     "deepseek_harness": [
+      "null:NOT_APPLICABLE:active"
+     ]
+    }
+   },
+   "MSP-902-2": {
+    "result": "Pass",
+    "seconds": 7.4,
+    "question": "Switch Codex App Server to codex-second@example.test? All its agents on Golf Test Node will use it. 2 running agents will stop. Send them a message to continue. Cancel Switch",
+    "note": "Agents use codex-second@example.test from their next message."
+   },
+   "MSP-902-3": {
+    "result": "Pass",
+    "seconds": 5.4,
+    "ended": "codex-second@example.test was signed out. Sign in on your computer to use it.",
+    "unread": "Couldn't check codex-third@example.test. Agents still use codex-own@example.test.",
+    "busy": "Claude Agent SDK is busy with another account change. Try again in a moment."
+   },
+   "MSP-902-4": {
+    "result": "Pass",
+    "seconds": 25.6,
+    "before": "The connection was lost. Agents use codex-own@example.test now.",
+    "after": "Agents use codex-second@example.test from their next message.",
+    "unknown": "Claude Agent SDK team@example.test · North team@example.test · South The connection was lost. Checking which account is in use…",
+    "away": "Can’t reach Golf Test Node. It isn’t known yet whether Claude Agent SDK switched to team@example.test (South). You’ll see it here when Golf Test Node answers. Retry",
+    "settled": "The connection was lost. Agents use team@example.test (North) now.",
+    "claudeNow": "unchanged"
+   },
+   "MSP-902-5": {
+    "result": "Pass",
+    "seconds": 12.4,
+    "before": "Codex App Server usage limit reached codex-own@example.test · Resets at Oct 30, 08:57 PM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message",
+    "after": "Codex App Server usage limit reached codex-own@example.test Agents now use codex-second@example.test. Continue to use it. Continue Switch model Show the runtime’s message"
+   },
+   "MSP-902-6": {
+    "result": "Pass",
+    "seconds": 2.3,
+    "before": "Codex App Server is signed out codex-own@example.test Sign in again on your computer, then continue. Continue Switch model Open Accounts",
+    "after": "Codex App Server is signed out codex-own@example.test Agents now use codex-second@example.test. Continue to use it. Continue Switch model"
+   },
+   "MSP-902-7": {
+    "result": "Pass",
+    "seconds": 10.8
+   },
+   "MSP-902-8": {
+    "result": "Pass",
+    "seconds": 2.9
+   },
+   "MSP-902-9": {
+    "result": "Pass",
+    "seconds": 1.4,
+    "away": "Can’t reach Golf Test Node. Retry"
+   },
+   "MSP-902-11": {
+    "result": "Pass",
+    "seconds": 48.6,
+    "away": "Can’t reach Golf Test Node. It isn’t known yet whether Codex App Server switched to codex-second@example.test. You’ll see it here when Golf Test Node answers. Retry",
+    "saidAfterMs": 16448,
+    "givenUpMs": [
+     5001,
+     5003,
+     5001
+    ],
+    "openSockets": 11,
+    "settled": "The connection was lost. Agents use codex-own@example.test now.",
+    "settledMs": 3803,
+    "sentAgainByBrowser": 1,
+    "nodeAfter": "switched"
+   },
+   "MSP-902-12": {
+    "result": "Pass",
+    "seconds": 13.7,
+    "first": "Codex App Server In use: codex-own@example.test codex-second@example.test Switching… codex-third@example.test",
+    "settled": "Agents use codex-second@example.test from their next message.",
+    "settledMs": 9045
+   },
+   "MSP-902-13": {
+    "result": "Pass",
+    "seconds": 23.8,
+    "away": "Can’t reach Golf Test Node. It isn’t known yet whether Codex App Server switched to codex-third@example.test. You’ll see it here when Golf Test Node answers. Retry",
+    "settled": "Agents use codex-third@example.test from their next message."
+   },
+   "MSP-902-14": {
+    "result": "Pass",
+    "seconds": 16.8,
+    "first": "The connection was lost. Agents use codex-own@example.test now.",
+    "followedMs": 2901,
+    "section": "Codex App Server codex-own@example.test Switch In use: codex-second@example.test codex-third@example.test Switch"
+   },
+   "MSP-902-16": {
+    "result": "Fail",
+    "seconds": 34.2,
+    "error": "the computer's later choice stands",
+    "details": {
+     "sent": 2,
+     "node": "back on the phone's earlier choice",
+     "section": "Codex App Server codex-own@example.test Switch In use: codex-second@example.test codex-third@example.test Switch"
+    }
+   },
+   "MSP-902-15": {
+    "result": "Pass",
+    "seconds": 7.2,
+    "shown": {
+     "codex_app_server": "Codex App Server Signed in",
+     "claude_agent_sdk": "Claude Agent SDK Signed in",
+     "grok_build": "Grok Build Not signed in",
+     "antigravity_cli": "Antigravity CLI Not signed in"
+    },
+    "states": {
+     "codex_app_server": "SIGNED_IN",
+     "claude_agent_sdk": "SIGNED_IN",
+     "antigravity_cli": "SIGNED_OUT",
+     "grok_build": "SIGNED_OUT",
+     "deepseek_harness": "NOT_APPLICABLE"
+    }
+   },
+   "MSP-902-10": {
+    "result": "Pass",
+    "seconds": 7.8,
+    "operations": [
+     "?",
+     "AgentRuntimeAccountIdentities",
+     "AgentRuntimeAccounts",
+     "AvailableAgentRuntimes",
+     "CheckAgentRuntimes",
+     "GetAgentDefinitionAvatars",
+     "GetAgentDefinitions",
+     "GetAgentOrgDefinitions",
+     "GetAgentRunResumeConfig",
+     "GetAgentTeamDefinitions",
+     "GetAllWorkspaces",
+     "GetPersonProfile",
+     "GetRunFileChanges",
+     "ListCollaborationRootHistory",
+     "ListWorkspaceRunHistory",
+     "SwitchProposal",
+     "UseAgentRuntimeAccount"
+    ],
+    "answersRead": 515
+   }
+  },
+  "browserErrors": [
+   {
+    "case": "MSP-902-4",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-4",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-4",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-4",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-4",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-4",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-4",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-4",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-9",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-9",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-9",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-9",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-9",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   },
+   {
+    "case": "MSP-902-9",
+    "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_RESET",
+    "known": true,
+    "cause": "the probe drops the connection on purpose"
+   }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+   "frontendExited": true,
+   "serversLeft": 0,
+   "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+   "cases": {
+    "MSP-902-1": "Pass",
+    "MSP-902-2": "Pass",
+    "MSP-902-3": "Pass",
+    "MSP-902-4": "Pass",
+    "MSP-902-5": "Pass",
+    "MSP-902-6": "Pass",
+    "MSP-902-7": "Pass",
+    "MSP-902-8": "Pass",
+    "MSP-902-9": "Pass",
+    "MSP-902-11": "Pass",
+    "MSP-902-12": "Pass",
+    "MSP-902-13": "Pass",
+    "MSP-902-14": "Pass",
+    "MSP-902-16": "Fail",
+    "MSP-902-15": "Pass",
+    "MSP-902-10": "Pass"
+   },
+   "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-22T18:26:39.239Z"
+ }
+}

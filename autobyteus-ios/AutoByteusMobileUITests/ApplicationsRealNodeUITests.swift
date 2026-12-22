@@ -19,9 +19,7 @@ final class ApplicationsRealNodeUITests: XCTestCase {
     /// The pairing link opened through the app's URL scheme, then the Applications list (AC-001).
     func test0PairsAndListsTheApplications() throws {
         let app = try launchAndPair()
-        let applications = app.webViews.buttons["Applications"]
-        XCTAssertTrue(applications.waitForExistence(timeout: timeout), "the run list's Applications button")
-        applications.tap()
+        openApplicationsFromMenu(app)
         for name in ["Lead Radar", "Proofline", "Phone Probe"] {
             XCTAssertTrue(row(app, name).waitForExistence(timeout: timeout), "\(name) is listed")
         }
@@ -159,11 +157,19 @@ final class ApplicationsRealNodeUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "60"
         app.launch()
-        let applications = app.webViews.buttons["Applications"]
-        XCTAssertTrue(applications.waitForExistence(timeout: timeout), "the run list's Applications button")
-        applications.tap()
+        openApplicationsFromMenu(app)
         XCTAssertTrue(row(app, "Phone Probe").waitForExistence(timeout: timeout), "the Applications list")
         return app
+    }
+
+    /// Applications is a row of the run list's menu (autobyteus-902).
+    private func openApplicationsFromMenu(_ app: XCUIApplication) {
+        let menu = labelled(app, "Menu")
+        XCTAssertTrue(menu.waitForExistence(timeout: timeout), "the run list's menu button")
+        menu.tap()
+        let applications = labelled(app, "Applications")
+        XCTAssertTrue(applications.waitForExistence(timeout: 10), "the menu's Applications")
+        applications.tap()
     }
 
     private func row(_ app: XCUIApplication, _ name: String) -> XCUIElement {

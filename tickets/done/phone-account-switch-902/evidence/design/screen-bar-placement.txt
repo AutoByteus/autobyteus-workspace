@@ -1,0 +1,4 @@
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0

@@ -1,0 +1,36 @@
+{
+ "evidence": {
+  "case": "API-08",
+  "command": "node android.mjs <out> <step> (API-08-android.mjs.txt: real app on own emulator, Android 15 / WebView 124; held node API-08-hold.mjs.txt)",
+  "commit": "602a31858a build; tests a25fcacdf6",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": {
+  "menu": {
+   "result": "Pass",
+   "menu": "Applications Accounts Text size A A A",
+   "afterSystemBack": {
+    "appInFront": true,
+    "webPageShown": false
+   }
+  },
+  "back": {
+   "result": "Pass",
+   "accountsUrl": "/mobile/?screen=accounts",
+   "listed": "Codex App Server In use: codex-own@example.test codex-second@example.test Switch codex-third@example.test Switch Claude Agent SDK In use: team@example.test · North team@example.test · South Switch Antigravity CLI In use: agy-own@example.test Grok Build In use: grok-own@example.test Sign in and add accounts in AutoByteus on your computer.",
+   "question": "Switch Codex App Server to codex-second@example.test? All its agents on Golf Test Node will use it. Cancel Switch",
+   "afterBack": {
+    "url": "/mobile/",
+    "question": false,
+    "accounts": false,
+    "runList": true
+   }
+  },
+  "switch": {
+   "result": "Pass",
+   "said": "Agents use codex-second@example.test from their next message.",
+   "node": "codex-second@example.test"
+  }
+ }
+}
