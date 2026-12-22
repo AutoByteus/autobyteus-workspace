@@ -37,7 +37,7 @@
 
 ## Intended Change
 
-`search_memory` also searches the asking agent's own and the global semantic memory. Its result has two groups, `semantic` and `episodic`. Its description says when to search and to open what is found. An optional `memory` picks one of the two.
+`search_memory` also searches the asking agent's own and the global semantic memory. Its result has two groups, `semantic` and `episodic`. Its description says when to search and to open what is found. An optional `memory_type` picks one of the two.
 
 ## Change Scope (Mandatory)
 
@@ -85,7 +85,7 @@ None new. *Semantic memory* and *episodic memory* (the runs' Work Journals) are 
 | --- | --- | --- | --- |
 | `query` | text, required | What it is looking for, in its own words | both groups |
 | `limit` | 1-20, optional | Most episodic runs; unchanged. The semantic group is always at most 5. | episodic |
-| `memory` | `semantic` or `episodic`, optional | Search only this one. Left out: both. | the manifest |
+| `memory_type` | `semantic` or `episodic`, optional | Search only this one. Left out: both. | the manifest |
 
 Any other argument is refused, as today.
 
@@ -103,7 +103,7 @@ Any other argument is refused, as today.
 | `semantic.note` | Present only when nothing matched |
 | `episodic` | Today's whole result, unchanged: `results[]`, `coverage`, `wordsNotFound`, `note` |
 
-With `memory` set, only that group is in the answer.
+With `memory_type` set, only that group is in the answer.
 
 Each group carries its own `coverage` and `note`, so a statement about journals can never be read as one about lessons. For the same reason the two journal notes say "in episodic memory" instead of "in your memory". Empty fields are left out by the platform's result rule, as for every tool. An empty group still has its note, so it never disappears.
 
@@ -146,7 +146,7 @@ Nothing found; the journal index was never built:
  "episodic":{"coverage":"Memory index not built yet: ask the user to start it on the Memory page."}}
 ```
 
-`{"query":"article length rules","memory":"semantic"}`:
+`{"query":"article length rules","memory_type":"semantic"}`:
 
 ```json
 {"semantic":{"results":[{"scope":"own","file":"/…/style.md","lines":"12-20","heading":"Length","snippet":"Keep articles short: under 900 words."}]}}
@@ -162,7 +162,7 @@ A word no journal holds, but a document does; the meaning index of the lessons i
 
 ### 4. The description agents read
 
-The tested text is [evidence/EXP-03/new-description.txt](evidence/EXP-03/new-description.txt), 1,567 characters (today 1,443). It starts with *when*: "Search memory before you start work like something done before (an article, a release, a design, a review), and whenever the user or the task refers to earlier work". Then it says what each group holds, and: "Results are pointers, not facts: before you start the work or answer, open the files at their lines with your file tool."
+The text is [tool-description.txt](tool-description.txt), about 1,570 characters (today 1,443). It is the text tested in EXP-03, where the parameter was still named `memory`; Ryan then asked for `memory_type`, and only that word changed. It starts with *when*: "Search memory before you start work like something done before (an article, a release, a design, a review), and whenever the user or the task refers to earlier work". Then it says what each group holds, and: "Results are pointers, not facts: before you start the work or answer, open the files at their lines with your file tool."
 
 ### Data Contract Validation
 
@@ -175,7 +175,7 @@ The tested text is [evidence/EXP-03/new-description.txt](evidence/EXP-03/new-des
 | UC-002 | Model absent or loading | `semantic.coverage` | nothing | Yes (L-3: by words in 41 ms) |
 | UC-002 | A word only lessons hold | `episodic.note` | nothing | No at first: "Not found in your memory" would be false. Changed: "in episodic memory" |
 | UC-003 | Recall across the node | `episodic` | nothing | Yes, same object as today |
-| UC-004 | Search one memory | `memory` | nothing | Yes (EXP-03; no run chose to) |
+| UC-004 | Search one memory | `memory_type` | nothing | Yes (EXP-03; no run chose to) |
 | UC-005 | Memory page | `MemorySearchResult` | nothing | Yes, unchanged |
 
 - Checks run, all read-only or synthetic: `evidence/lessons-matching/contract-probe.mjs` (the lessons rule on real folders with the product's own matching, masking and embedding code), `scale-build.py` with it for size (S-1), EXP-01, EXP-02, EXP-03.
@@ -369,7 +369,7 @@ Paths under `autobyteus-server-ts/`. This is also the final file responsibility 
 
 | Path | Change | Responsibility |
 | --- | --- | --- |
-| `src/agent-tools/memory/memory-tool-contract.ts` | Modify | The description; `memory` in schema and parser |
+| `src/agent-tools/memory/memory-tool-contract.ts` | Modify | The description; `memory_type` in schema and parser |
 | `src/agent-tools/memory/memory-tool-manifest.ts` | Modify | Runs the searches asked for, builds the groups |
 | `src/agent-tools/memory/asking-agent.ts` | Add | `askingAgentOf(runId)` |
 | `src/agent-tools/memory/memory-native-tools.ts`, `src/agent-tools/mcp/providers/memory-tools-mcp-adapter-provider.ts` | Keep | Entry forms |
@@ -427,7 +427,7 @@ See One example per case. Avoided shape: one mixed list with a `kind` on each ro
 
 - **Lessons are read at each search, not indexed on disk.** An agent finds what it wrote a second ago, and there is no index to keep in step. It costs tens of milliseconds today, about a third of a second at 1,000 documents (S-1). If a folder ever grows far beyond that, a stored index can be added behind `SemanticMemorySearch` without changing the contract.
 - **Meaning matching for lessons.** It finds more (17 of 20 in the first three against 13 by words, L-1) for one call to an existing owner. A new folder is matched by words only until its meaning index is built in the background, about 0.3 seconds per section: under a minute for my folder, some 20 minutes for 1,000 documents. After that only changed parts are done again.
-- **Both groups by default**: at most about 4,000 characters more. An agent starting a job needs no second call and cannot forget one memory. `memory` costs a few lines; no test run used it (X-3).
+- **Both groups by default**: at most about 4,000 characters more. An agent starting a job needs no second call and cannot forget one memory. `memory_type` costs a few lines; no test run used it (X-3).
 
 ## Risks
 
@@ -453,6 +453,6 @@ See One example per case. Avoided shape: one mixed list with a `kind` on each ro
 ## Guidance For Implementation
 
 - Reproduction to start from: None (not a bug).
-- Take the description from `evidence/EXP-03/new-description.txt` as one paragraph. If a sentence must change, say so in the handoff, because the tested text is the evidence for REQ-006.
+- Take the description from `tool-description.txt` as one paragraph. If a sentence must change, say so in the handoff, because the tested text is the evidence for REQ-006.
 - AC-004: run the same queries before step 1 and after step 4 on one fixture index and compare the past-work results.
 - Follow `TESTING.md`; the live check extends `tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts`.

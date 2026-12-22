@@ -7,7 +7,7 @@
 
 ## What changes
 
-`search_memory` keeps its name. It also searches the asking agent's own and the global semantic memory, answers in two groups (`semantic`, `episodic`), takes an optional `memory` category, and its description tells agents to search before similar work and to open what they find. The episodic group is today's result, unchanged.
+`search_memory` keeps its name. It also searches the asking agent's own and the global semantic memory, answers in two groups (`semantic`, `episodic`), takes an optional `memory_type`, and its description tells agents to search before similar work and to open what they find. The episodic group is today's result, unchanged.
 
 ## Approval
 

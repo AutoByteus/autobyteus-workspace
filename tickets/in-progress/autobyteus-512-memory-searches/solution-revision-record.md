@@ -27,3 +27,4 @@
 - New evidence: EXP-03 (the category does no harm; no run used it), S-1 (many documents).
 - The filter's parts are gone from the design: about 16 source files instead of 25.
 - Approved by Ryan, 2026-12-22 (quoted in `design-spec.md`). Validated as a whole: `evidence/contract-walk/`.
+- After the handoff, Ryan preferred the name `memory_type` to `memory` (2026-12-22). Only the parameter's name changed; the contract walk was run again with it.

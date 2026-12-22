@@ -74,10 +74,10 @@ ok   the episodic group is exactly today's result
 ok   the asking run is left out
 ok   every path and line range opens the shown text
 ok   a key is masked in both groups
-ok   memory: semantic, journals not searched
-ok   memory: episodic, documents not read
-ok   refused: {"query":"x","memory":"both"}
-ok   refused: {"query":"x","memory":null}
+ok   memory_type: semantic, journals not searched
+ok   memory_type: episodic, documents not read
+ok   refused: {"query":"x","memory_type":"both"}
+ok   refused: {"query":"x","memory_type":null}
 ok   refused: {"query":" "}
 ok   refused: {"query":"x","since":"2026"}
 ok   a word only a document holds

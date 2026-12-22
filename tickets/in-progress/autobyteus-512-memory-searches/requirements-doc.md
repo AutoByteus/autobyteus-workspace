@@ -142,7 +142,7 @@ None.
 | DEC-004 | Default for past work? | The whole node. | Ryan | Decided |
 | DEC-005 | Other nodes? | This node only; #678 can add a node label as an optional field. | Solution Designer | Decided |
 | DEC-006 | A filter by own agent or team? | No. | Ryan | Decided |
-| DEC-007 | A category for one memory? | Yes, optional, both by default. | Ryan | Decided |
+| DEC-007 | A category for one memory? | Yes, optional, both by default, named `memory_type`. | Ryan | Decided |
 
 ## Traceability
 
