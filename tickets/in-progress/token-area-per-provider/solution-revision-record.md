@@ -13,6 +13,7 @@
 | SR-006 | Design (contract) | Product Designer 2026-12-21 and 22: billing word, languages, autobyteus-888 | - | SR-005 | Corrected; approval unchanged | REQ-003, 007, 018, 019, 024; AC-001, 004, 011 | UI design goes on |
 | SR-007 | Design (contract) | Product Designer 2026-12-22: two gaps on the failed-turn card | - | SR-006 | Corrected; approval unchanged | REQ-023 to 025; AC-030, 031; C-9 to C-11 | UI design goes on |
 | SR-008 | Requirements, contract | Founder 2026-12-22: cost per key must be visible | - | SR-007 | UC-019 added | REQ-032, AC-032, C-6, DEC-021 to 023 | Sent to the Product Team |
+| SR-009 | Contract, one acceptance criterion | UI design revision 1 (product-ticket token-area-687), G-1 to G-8 | - | SR-008 | None | AC-028 (one wording) | C-5, C-6, C-10, C-11 |
 
 ## Revision Entries
 
@@ -70,3 +71,10 @@
 
 - The founder restated the need: configure an amount per key, be stopped at it, and see what is spent. The first two were covered; a total across keys was not.
 - Provider cost APIs: https://platform.claude.com/docs/en/manage-claude/usage-cost-api and https://developers.openai.com/api/reference/resources/organization/subresources/usage need an administrator key (read through search summaries, 2026-12-22).
+
+### SR-009 - What the UI design needs from the contract
+
+- Source: Product Team's design revision 1 (b5e956e3), its list G-1 to G-8, checked against the running reference on 2026-12-22.
+- G-1, G-2: `limit` with its source on the switch notice and on routing's problem. G-3, G-4, G-5: one set of figures for period, day and row (C-6). G-6: `keyring`. G-7: server sum of an Org run. G-8: the "assumed" mark is dropped from AC-028.
+- No stored field added: the daily rows already have tokens per part, cache state and costs per runtime, provider and model.
+- Base moved to c0dde70420 (one documentation commit).

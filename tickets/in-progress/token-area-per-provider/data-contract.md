@@ -1,6 +1,6 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-008
+- Package `token-area-per-provider`, solution revision SR-009
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -103,17 +103,25 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 
 `price_status` is one of `priced`, `partly_priced`, `no_price`, `local`. All costs are US dollars.
 
-**The live event** to a page carries: the run, `reports_model_call`, the speed (TPS) reading and the run summary. Its per-call token and cost fields go: their only reader was the page's own adding-up. A page keeps the summary with the highest `revision`, so an event that arrives twice, late, or on two streams changes nothing. A Team, Org or delegating run's figures are the server's sums, read again when one of its runs changes, one read at a time.
+**The live event** to a page carries: the run, `reports_model_call`, the speed (TPS) reading and the run summary. Its per-call token and cost fields go: their only reader was the page's own adding-up. A page keeps the summary with the highest `revision`, so an event that arrives twice, late, or on two streams changes nothing. A Team, Org or delegating run's figures are the server's sums, read again when one of its runs changes, one read at a time. An Org run's sum does not exist today and is new.
 
 ### C-6 Token Statistics
 
-| Record | Change |
-| --- | --- |
-| Run details row | Runs with usage in the period; each has its `runtime_models[]`, marked as the run's whole life |
-| By runtime and model row | From the daily rows of the period; has `billing` and `key` |
-| **Spend of the period** (new) | `total_usd`, and `keys[]` with the highest first: `{ key, provider, spent_usd, unpriced_tokens }`. Usage billed per token without a labelled key is one entry per provider with `key: null`. Subscription, local and unknown-billing usage is not part of it; the page states those apart, as the Token tab does |
+**One set of figures** is used for the whole period, for each day, week or month of the chart, and for each row of the table, all from the daily rows under the same filters (runtime, provider, model):
 
-"Spend of the period" answers one question: what did this node spend, and on which key. It is worked out on the server from the daily rows, like a key's spend (C-8), so both always agree. It counts from the day of the update, as C-8 does, and says so when the period starts earlier.
+| Figure | Meaning |
+| --- | --- |
+| Tokens per part | Uncached input, cache reads, cache writes (5 minutes, 1 hour), output, thinking; calls |
+| `input_tokens_without_cache_figures` | Input of rows whose runtime reports no cache use. The cache hit rate leaves it out |
+| `billed_cost`, `unbilled_api_price_cost`, `other_cost`, `unpriced_tokens` | As in C-5 |
+
+| Record | Content |
+| --- | --- |
+| By runtime and model row | The figures, with `billing`, `key`, `price_status`, `missing_price_reasons[]` and `unit_prices` |
+| **Spend of the period** (new) | `total_usd`; `counts_from` when the period starts before the update; and `keys[]`, highest first: `{ key, keyring, provider, spent_usd, unpriced_tokens }`. `keyring` is the key's place in the Key Vault, for the link. Usage billed per token without a labelled key is one entry per provider with `key: null`. Subscription, local and unknown-billing usage is not part of it |
+| Run details row | Runs with usage in the period; each has its `runtime_models[]`, marked as the run's whole life |
+
+`total_usd` is the period's `billed_cost`. Tokens without a price that belong to the spend are the sum over `keys[]`; the others are the rest of `unpriced_tokens`. Without filters, a key's amount this month equals its spend in the Key Vault (C-8). A period that ends before the update has no `total_usd`: "Not recorded".
 
 ### C-8 A key's spend, for the screens (`KeySpend`)
 
@@ -147,6 +155,8 @@ A model can run again when every entry is gone: at the latest `until`, or at an 
 
 "Not reported" and "unknown: reason" stay as they are.
 
+**When a limit made Model Routing act**, the text names whose limit it was, so two existing messages carry it as data: the notice of an automatic switch and the problem of a run that could not go on get `limit: { source: your_limit | provider, provider, resets_at }`.
+
 ### C-11 A provider's own refusal on AutoByteus's runtime
 
 When the provider's answer says that balance, quota or a spend limit is used up, the failed turn gets `error_kind: usage_limit` and says who refused, in exactly one of two ways:
@@ -165,6 +175,8 @@ The run also lets go of the key, as it does today when a provider rejects one. W
 | The owner's limit (`SPEND_LIMIT_REACHED`) | `limit.resets_at` of that turn, never a live one |
 | The provider's limit, on AutoByteus's own runtime or DeepSeek Harness | Read live from the C-10 entry with `source: provider`; none when there is no such entry |
 | Another runtime's limit | Read live, as today |
+
+While the date is being read, the card does not yet say what to do about it: advice for "no date" must not appear and then change.
 
 | Provider Answer | Result |
 | --- | --- |
@@ -247,6 +259,8 @@ Prototype: `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-
 Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 ## 7. Own Review
+
+Added on 2026-12-22 after the review of the UI design: the figures of a period, a day and a table row are one set (C-6), an Org run has a server sum, a switch notice says whose limit it was, and a key in Token Statistics has its place in the Key Vault. All come from columns that C-1 and C-3 already have; no stored field was added. Dropped: a mark that a price step was assumed, because Grok always reports its calls.
 
 Added on 2026-12-22 after the founder's words "I don't have any transparency how much I spend": spend was visible per key and per run, but nowhere in total.
 

@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for design and UI design, on the founder's instruction of 2026-12-21 (below). DEC-006 (moving stored totals, M-1) still needs his explicit word before it ships
-- Current solution revision ID: `SR-008`
+- Current solution revision ID: `SR-009`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50, 307, 668 and 873 merged in, and F-004 of autobyteus-880)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -154,7 +154,7 @@ None.
 | AC-025 | REQ-027 | UC-015 | A native run meets a no-balance refusal | Usage-limit card, then proposal or switch | - | Built-server test with a fake provider; the live test of autobyteus-314 AC-021 extended to the native runtime, with a key that is already refused |
 | AC-026 | REQ-028 | UC-017 | A native turn gets a provider 400, followed by its completion event | Command status, delegation handles, notices and applications all report failed | A turn that recovers and completes stays completed | End-to-end test; a check per reader |
 | AC-027 | REQ-029 | UC-010 to UC-018 | All of the above | No key or account data in outputs, logs or the database; the usage-limit and lifecycle suites of other runtimes pass unchanged | - | Output scan; existing suites |
-| AC-028 | REQ-030 | UC-004 | A Grok 2.x turn of 5 calls with 150,000 input tokens each | Priced at the step for 150,000, not 750,000; 5 calls counted | No call count: the turn total decides, and the row says the step is assumed | Calculator and fold tests |
+| AC-028 | REQ-030 | UC-004 | A Grok 2.x turn of 5 calls with 150,000 input tokens each | Priced at the step for 150,000, not 750,000; 5 calls counted | No call count: the turn total decides | Calculator and fold tests |
 | AC-029 | REQ-031 | UC-001, UC-005 | A run whose key changed from "Company" to "Private"; "Company" is then renamed, later removed | Two rows with their labels; the new name; then "removed key" | - | Fold, summary and web tests |
 | AC-030 | REQ-023, 025 | UC-013, UC-015 | Anthropic refuses the key "Company" for lack of balance; the owner puts "Private" in use and continues | The card says "Anthropic", "Company"; the next call uses "Private" | "Company" stays in use: refused again with the same reason | Built-server test with a fake provider |
 | AC-031 | REQ-024, 025 | UC-012, UC-014, UC-015 | A turn failed on the provider's limit without a date; later the owner's limit blocks the same key | The old card shows no date; Runtimes shows both reasons, each with its own date | - | Web tests |
