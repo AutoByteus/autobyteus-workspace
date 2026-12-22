@@ -11,6 +11,7 @@
 | SR-004 | Requirements | Founder 2026-12-14 (spend limits), 2026-12-17 (autobyteus-873), 2026-12-19 (autobyteus-880 F-004) | P-20 to P-26 | Draft | Ready for Approval | UC-001 to UC-018, REQ-015 to REQ-029, AC-014 to AC-027, DEC-009 to DEC-019 | Waits for the founder's approval with DEC-006 |
 | SR-005 | Design (contract) | Founder 2026-12-21: contract, then the Product Team's UI design; base refreshed to 37759a4616 | autobyteus-779, 882 FU-004 | Ready for Approval | Approved for design and UI design; DEC-006 open | REQ-018 to 023, 030, 031; AC-028, 029; DEC-010, 018, 020 | Contract complete; Product design requested |
 | SR-006 | Design (contract) | Product Designer 2026-12-21 and 22: billing word, languages, autobyteus-888 | - | SR-005 | Corrected; approval unchanged | REQ-003, 007, 018, 019, 024; AC-001, 004, 011 | UI design goes on |
+| SR-007 | Design (contract) | Product Designer 2026-12-22: two gaps on the failed-turn card | - | SR-006 | Corrected; approval unchanged | REQ-023 to 025; AC-030, 031; C-9 to C-11 | UI design goes on |
 
 ## Revision Entries
 
@@ -56,3 +57,10 @@
 - autobyteus-888 (`ce4b368274`): only AutoByteus's own runtime and DeepSeek Harness spend on a vault key, so `paid_by` is dropped and the examples changed. Its Codex refusal change concerns reopening saved conversations; UC-015 and C-11 (own runtime) are not affected.
 - autobyteus-498 (in delivery): accounts are not named in usage, by the founder's decision there (D-6, D-7).
 - Base moved to c13b29eb61 on 2026-12-22 (founder's request): token usage, keys, relay and database schema unchanged since 4f85e08da4; 138 token tests pass. autobyteus-498 changed the failed-turn card, which reads reset dates live, so C-11 no longer stores one.
+
+### SR-007 - Whose limit, whose date, which key
+
+- A model's `blocked` becomes a list with a source per entry; both limits can block at once.
+- A provider's refusal names the provider and key on the failed turn (`PROVIDER_LIMIT_REACHED`, or `limit_provider` without a labelled key).
+- The run releases a key its provider refused for balance or quota (`run-keys.ts` releases only rejected keys today: 401 and refused-key texts, `refused-api-key.ts`).
+- Readers of `blocked` to change: `model-router.ts`, `model-routing-sessions.ts`, `conversation-switch-options.ts`, `fallback-chooser.ts`, `usage-limit-detector.ts`, `launch-usability-check.ts`, `run-events-composition.ts`; web: `AvailableModelList.vue`, `AvailableAgentRuntimeRow.vue`, `modelRoutingPresentation.ts`, `availableAgentRuntimesPresentation.ts`, `peerModelSettings.ts`, `nodeRuntimeReading.ts`.

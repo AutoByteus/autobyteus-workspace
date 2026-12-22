@@ -1,6 +1,6 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-006
+- Package `token-area-per-provider`, solution revision SR-007
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -125,7 +125,7 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 
 Settings writes: set a limit (`key_id`, `amount_usd`, `period`), remove it (`key_id`). Refused: `AMOUNT_INVALID`, `KEY_NOT_FOUND`.
 
-### C-9 Why a run has no usable key (existing `KeyProblem`, one new reason)
+### C-9 Why a run has no usable key (existing `KeyProblem`, two new reasons)
 
 `problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd, resets_at }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, a refused start, and the DeepSeek Harness row in Settings, Agent Runtimes, whose `key` names the key or why it can't be used. Applications get the provider's name only, as today.
 
@@ -138,14 +138,30 @@ A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`),
 | Added Field | On | Meaning |
 | --- | --- | --- |
 | `spend` | DeepSeek Harness, AutoByteus provider | `KeySpend` without the key's ID. The page also shows the label; the tool does not, because an agent cannot choose a key |
-| `blocked.source` | A block | `your_limit` or `provider` |
-| `blocked.until` | A block (existing) | Also filled from Anthropic's spend limit answer |
+| `blocked` | Model, AutoByteus provider | Now a list, never empty, with one entry for each limit that blocks: `{ source: your_limit \| provider, by, until }`. `until` is empty when not known |
+
+A model can run again when every entry is gone: at the latest `until`, or at an unknown time when any `until` is empty. The server works this out once, for routing and for the tool's text. `until` of a provider's entry is also filled from Anthropic's spend limit answer.
 
 "Not reported" and "unknown: reason" stay as they are.
 
 ### C-11 A provider's own refusal on AutoByteus's runtime
 
-The failed turn gets `error_kind: usage_limit` when the provider's answer says that balance, quota or a spend limit is used up. The reset date is not stored with the turn: the card reads it live from C-10, as for every other runtime.
+When the provider's answer says that balance, quota or a spend limit is used up, the failed turn gets `error_kind: usage_limit` and says who refused, in exactly one of two ways:
+
+| Paid With | Field On The Failed Turn |
+| --- | --- |
+| A labelled key | `key_problem` with `problem: PROVIDER_LIMIT_REACHED` and the existing provider, label and vault |
+| No labelled key (custom provider, Gemini through a Google Cloud project) | `limit_provider`: the provider's name |
+
+The run also lets go of the key, as it does today when a provider rejects one. Without that, choosing another key and continuing would use the refused key again. Applications get the provider's name only.
+
+**Which reset date a card shows:**
+
+| The Turn Failed On | Date |
+| --- | --- |
+| The owner's limit (`SPEND_LIMIT_REACHED`) | `limit.resets_at` of that turn, never a live one |
+| The provider's limit on AutoByteus's own runtime | Read live from the C-10 entry with `source: provider`; none when there is no such entry |
+| Another runtime's limit | Read live, as today |
 
 | Provider Answer | Result |
 | --- | --- |
@@ -165,7 +181,7 @@ The failed turn gets `error_kind: usage_limit` when the provider's answer says t
 - Rows, run record and daily rows of one call are written in one transaction.
 - **What can spend on a key of this node:** AutoByteus's own runtime and DeepSeek Harness. The other runtimes use their own sign-in. Usage of a sign-in that bills per token (for example a Claude Console account) is shown as billed per token, but no limit covers it, because its calls do not pass through AutoByteus.
 - **The limit is checked in one place:** where a call gets its key (`RunKeys.keyFor`), before a key the run already holds is given out. Calls outside a run (image, speech, video) and calls a relay node makes for others are checked where they get theirs.
-- At the limit, the call is refused before it leaves the node, the run lets go of the key, and a continued run takes the key then in use. Another key therefore helps at once.
+- After a refusal, by the owner's limit or by the provider's, the run lets go of the key, and a continued run takes the key then in use. Another key therefore helps at once. At the owner's limit the call is refused before it leaves the node.
 - Calls already running finish and are counted.
 - **What a limit counts:** agents' model calls on this node. **What it does not count, and says so:** images, speech and video (they are not measured today), usage without a price, other nodes using the same key, and nodes that call through this one. At the limit they are refused all the same, except on other nodes.
 - **How far it can be exceeded:** by the calls running at that moment, one per agent. On Grok 2.x, which reports usage only when a turn ends, by that turn.
@@ -228,6 +244,8 @@ Prototype: `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-
 Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 ## 7. Own Review
+
+Corrected on 2026-12-22 after the Product Designer read the shipped card: a block has a source and can be more than one; the failed turn says which provider refused; a card's date comes from the limit that stopped it. Found on the way: a run kept a key its provider had refused for lack of balance.
 
 Corrected on 2026-12-21 after the Product Designer's questions: `api_key` became `per_token`, because Gemini through a Google Cloud project, a Claude Console sign-in and a relay node also cost per token without a key this node knows. Limits exist only for labelled keys of cloud model providers (not LM Studio, custom providers, web search).
 

@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved` for design and UI design, on the founder's instruction of 2026-12-21 (below). DEC-006 (moving stored totals, M-1) still needs his explicit word before it ships
-- Current solution revision ID: `SR-006`
+- Current solution revision ID: `SR-007`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50, 307, 668 and 873 merged in, and F-004 of autobyteus-880)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction, user informed. The founder, 2026-12-21, after the summary of SR-004: "you should first design ... the data contract. After you design the data contract, then dedicate a task to the product team to work on the UI ... send you back so that you can review the UI, and if it's logical and consistent ... [I] do separate check".
-- Exact approved requirements baseline: SR-005, with the corrections of SR-006 (facts of today's code, no change of intent). He did not answer DEC-006 by name, so it stays open
+- Exact approved requirements baseline: SR-005, with the corrections of SR-006 and SR-007 (facts of today's code and closed gaps, no change of intent). He did not answer DEC-006 by name, so it stays open
 - Behavior-defining supplements: `data-contract.md` (SR-003, waiting with DEC-006; extended for UC-010 to UC-014 after approval). Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
@@ -18,7 +18,7 @@
 - Problem: a person who pays per token cannot trust or limit what AutoByteus spends. A run that used several runtimes or models shows "Mixed currencies/providers" instead of costs; some models have no price; a Team's figures can miss calls; nothing stops an agent when a chosen amount is spent; and when a provider itself refuses for lack of balance or a spend limit, AutoByteus's own runtime does not recognise it and can even report the failed turn as completed.
 - Affected actors: people using API keys (first), people on subscriptions, agents and the Model Router that read the runtime list.
 - Desired outcome: usage and cost are stated facts per runtime and model; spending per API key is visible and can be limited; a blocked key is recognised, explained and routed around; what is unknown is called unknown.
-- Observable definition of success: AC-001 to AC-029.
+- Observable definition of success: AC-001 to AC-031.
 
 ## Use Cases
 
@@ -111,9 +111,9 @@ None.
 | REQ-020 | At 80 % of a limit, the agents using the key and the limit itself show a warning, once per period. | UC-011 | Should | Time to act before work stops | N/A | DEC-013 |
 | REQ-021 | At the limit no new call starts with the key: not in running agents, new runs, delegated runs or applications, and not for images, speech or video. Calls already running finish, so the limit can be exceeded by one call per agent running at that moment; on Grok 2.x, which reports only at the end of a turn, by that turn. Each stopped agent names the key, the limit and the spend. | UC-012 | Must | "when $200 is used up ... it should stop" | Proven: every call paid by a key asks `RunKeys` first; the real Claude Agent SDK makes no further call after a refusal (`probes/claude-refused-call-probe.out`) | DEC-012 |
 | REQ-022 | A key blocked by a limit is treated as a usage limit: Model Routing proposes or makes the switch according to its current setting and never offers the blocked key; with Model Routing off, the person switches by hand. | UC-012 | Must | "I'm able to switch" | Read: routing reads blocked models live since autobyteus-314 | DEC-012 |
-| REQ-023 | The run can go on at once when the limit is raised or removed, a new month starts, or another key is put in use, without a restart. | UC-013 | Must | - | Prototype W9 | DEC-011 |
-| REQ-024 | Runtimes and `list_available_agent_runtimes` show per provider key the spend, the person's limit, and whether it is blocked, by the person's limit or by the provider, and until when. "Not reported" and "unknown" with its reason stay distinct. Settings, Agent Runtimes also says so on the DeepSeek Harness row. | UC-014 | Must | Founder's priority of 2026-12-17 | Read: `ModelBlock {until, by}`, "not reported" and "unknown: reason" exist | 873 |
-| REQ-025 | On AutoByteus's own runtime, a provider's refusal for used-up balance, quota or spend limit is recognised as a usage limit, from the provider's status, error type and documented message; the reset date is shown when it is known. Too many requests, overload and server errors are not. An unclear refusal stays an ordinary provider error. | UC-015, UC-016 | Must | Blocking a working key is as wrong as missing a blocked one | Kimi: error types `exceeded_current_quota_error` and `rate_limit_reached_error` are distinct. Anthropic: a spend limit is a 400 with a documented message. Native errors carry status and code (Read) | 873 (314 FU-004, 778 FU-001) |
+| REQ-023 | The run can go on at once when the limit is raised or removed, a new month starts, or another key is put in use, without a restart. The same holds after a provider's own refusal. | UC-013 | Must | - | Prototype W9 | DEC-011 |
+| REQ-024 | Runtimes and `list_available_agent_runtimes` show per provider key the spend, the person's limit, and whether it is blocked, by the person's limit, by the provider or by both, and until when. "Not reported" and "unknown" with its reason stay distinct. Settings, Agent Runtimes also says so on the DeepSeek Harness row. | UC-014 | Must | Founder's priority of 2026-12-17 | Read: `ModelBlock {until, by}`, "not reported" and "unknown: reason" exist | 873 |
+| REQ-025 | On AutoByteus's own runtime, a provider's refusal for used-up balance, quota or spend limit is recognised as a usage limit, from the provider's status, error type and documented message; the reset date is shown when it is known. The failed turn names the provider that refused, and its key's label, so that it is not taken for AutoByteus's or the owner's limit. Too many requests, overload and server errors are not. An unclear refusal stays an ordinary provider error. | UC-015, UC-016 | Must | Blocking a working key is as wrong as missing a blocked one | Kimi: error types `exceeded_current_quota_error` and `rate_limit_reached_error` are distinct. Anthropic: a spend limit is a 400 with a documented message. Native errors carry status and code (Read) | 873 (314 FU-004, 778 FU-001) |
 | REQ-026 | The free Anthropic check reports a reached spend limit as blocked, with the date access returns. | UC-014, UC-015 | Must | Today it reads as unknown | Measured 2026-12-19 with the test key: `count_tokens` answers 400 "... You will regain access on 2027-01-01 at 00:00 UTC." | 778 FU-001 |
 | REQ-027 | A native usage limit gives the same card, proposal and switch as on other runtimes. | UC-015 | Must | Same event, same help | Evidence API-01-live.log | 873; 314 AC-021 |
 | REQ-028 | A turn that failed is reported as failed to every reader of its outcome, and a later completion event of the same turn does not change that. | UC-017 | Must | A failed task must not look done | Evidence API-03-router-failure.log | 873 (314 FU-005) |
@@ -154,6 +154,8 @@ None.
 | AC-027 | REQ-029 | UC-010 to UC-018 | All of the above | No key or account data in outputs, logs or the database; the usage-limit and lifecycle suites of other runtimes pass unchanged | - | Output scan; existing suites |
 | AC-028 | REQ-030 | UC-004 | A Grok 2.x turn of 5 calls with 150,000 input tokens each | Priced at the step for 150,000, not 750,000; 5 calls counted | No call count: the turn total decides, and the row says the step is assumed | Calculator and fold tests |
 | AC-029 | REQ-031 | UC-001, UC-005 | A run whose key changed from "Company" to "Private"; "Company" is then renamed, later removed | Two rows with their labels; the new name; then "removed key" | - | Fold, summary and web tests |
+| AC-030 | REQ-023, 025 | UC-013, UC-015 | Anthropic refuses the key "Company" for lack of balance; the owner puts "Private" in use and continues | The card says "Anthropic", "Company"; the next call uses "Private" | "Company" stays in use: refused again with the same reason | Built-server test with a fake provider |
+| AC-031 | REQ-024, 025 | UC-012, UC-014, UC-015 | A turn failed on the provider's limit without a date; later the owner's limit blocks the same key | The old card shows no date; Runtimes shows both reasons, each with its own date | - | Web tests |
 
 ## UI, Interaction, And Experience Requirements
 
