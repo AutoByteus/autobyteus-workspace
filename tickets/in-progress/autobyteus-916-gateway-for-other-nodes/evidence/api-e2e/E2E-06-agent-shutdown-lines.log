@@ -1,0 +1,17 @@
+# Case file: E2E-06-agent-shutdown-lines.log
+# Step: agent shutdown lines of the desktop node's own log for part B, with the fix (iso-54516-d5a2) and in the control without it (iso-55129-37d6)
+# Commit: 7810462b96
+--- with the fix
+2026-12-22T18:48:07.458Z run bedb4743: Running shutdown sequence on worker loop.
+2026-12-22T18:48:07.459Z run bedb4743: Shutdown resource cleanup completed successfully.
+2026-12-22T18:48:21.303Z run b23c24f9: Running shutdown sequence on worker loop.
+2026-12-22T18:48:21.304Z run b23c24f9: Shutdown resource cleanup completed successfully.
+2026-12-22T18:48:35.139Z run b180a5fb: Running shutdown sequence on worker loop.
+2026-12-22T18:48:35.140Z run b180a5fb: Shutdown resource cleanup completed successfully.
+--- control without the fix
+2026-12-22T18:49:51.665Z run 21533ac6: Running shutdown sequence on worker loop.
+2026-12-22T18:50:00.683Z run 21533ac6: Shutdown resource cleanup completed successfully.
+2026-12-22T18:50:14.538Z run 8a21a4a7: Running shutdown sequence on worker loop.
+2026-12-22T18:50:23.561Z run 8a21a4a7: Shutdown resource cleanup completed successfully.
+2026-12-22T18:50:37.462Z run ea19e97c: Running shutdown sequence on worker loop.
+2026-12-22T18:50:46.488Z run ea19e97c: Shutdown resource cleanup completed successfully.

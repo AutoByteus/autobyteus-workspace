@@ -1,0 +1,32 @@
+# Case file: E2E-07-diagnostic-looped-call.log
+# Step: diagnostic (FU-001): the desktop and the Linux node use each other's gateway; one looped call, sampled
+# Commit: 7810462b96 docs(review): autobyteus-916 CRR-002 implementation review Pass 10/10 (CR-001, CR-002 resolved)
+# Env: macOS 26.5.2 arm64; VM: Ubuntu 24.04 arm64 bridged on the same Wi-Fi; 2026-12-22T18:54:43Z
+t=  0s networkId=gw_510ab652d63d0882 allowed=true answer=13ms connectionsFromOtherNode=3 load={ 5.01 14.74 40.99 }
+t=  2s networkId=gw_510ab652d63d0882 allowed=true answer=15ms connectionsFromOtherNode=421 load={ 4.77 14.53 40.76 }
+t=  4s networkId=gw_510ab652d63d0882 allowed=true answer=14ms connectionsFromOtherNode=868 load={ 4.77 14.53 40.76 }
+t=  6s networkId=gw_510ab652d63d0882 allowed=true answer=15ms connectionsFromOtherNode=1303 load={ 4.78 14.37 40.55 }
+t=  8s networkId=gw_510ab652d63d0882 allowed=true answer=14ms connectionsFromOtherNode=1744 load={ 4.78 14.37 40.55 }
+t= 10s networkId=gw_510ab652d63d0882 allowed=true answer=17ms connectionsFromOtherNode=2165 load={ 4.78 14.37 40.55 }
+t= 12s networkId=gw_510ab652d63d0882 allowed=true answer=22ms connectionsFromOtherNode=2488 load={ 4.88 14.23 40.35 }
+t= 14s networkId=gw_510ab652d63d0882 allowed=true answer=16ms connectionsFromOtherNode=2814 load={ 4.88 14.23 40.35 }
+t= 16s networkId=gw_510ab652d63d0882 allowed=true answer=16ms connectionsFromOtherNode=3210 load={ 4.73 14.05 40.13 }
+t= 18s networkId=gw_510ab652d63d0882 allowed=true answer=16ms connectionsFromOtherNode=3561 load={ 4.73 14.05 40.13 }
+t= 20s networkId=gw_510ab652d63d0882 allowed=true answer=41ms connectionsFromOtherNode=3921 load={ 4.91 13.93 39.94 }
+t= 22s networkId=gw_510ab652d63d0882 allowed=true answer=28ms connectionsFromOtherNode=4240 load={ 4.91 13.93 39.94 }
+t= 25s networkId=gw_510ab652d63d0882 allowed=true answer=16ms connectionsFromOtherNode=4535 load={ 4.91 13.93 39.94 }
+t= 27s networkId=gw_510ab652d63d0882 allowed=true answer=14ms connectionsFromOtherNode=4874 load={ 4.84 13.76 39.73 }
+t= 29s networkId=this-computer allowed=false answer=6ms connectionsFromOtherNode=5210 load={ 4.84 13.76 39.73 }
+t= 31s networkId=this-computer allowed=false answer=5ms connectionsFromOtherNode=5387 load={ 4.69 13.59 39.51 }
+t= 33s networkId=this-computer allowed=false answer=5ms connectionsFromOtherNode=5387 load={ 4.69 13.59 39.51 }
+t= 35s networkId=this-computer allowed=false answer=4ms connectionsFromOtherNode=5387 load={ 4.69 13.59 39.51 }
+t= 37s networkId=this-computer allowed=false answer=12ms connectionsFromOtherNode=5387 load={ 4.40 13.38 39.29 } (call ended)
+t= 39s networkId=this-computer allowed=false answer=13ms connectionsFromOtherNode=5387 load={ 4.40 13.38 39.29 } (call ended)
+t= 41s networkId=this-computer allowed=false answer=15ms connectionsFromOtherNode=5387 load={ 4.20 13.19 39.07 } (call ended)
+t= 43s networkId=this-computer allowed=false answer=7ms connectionsFromOtherNode=5387 load={ 4.20 13.19 39.07 } (call ended)
+t= 45s networkId=this-computer allowed=false answer=11ms connectionsFromOtherNode=5387 load={ 4.20 13.19 39.07 } (call ended)
+t= 47s networkId=this-computer allowed=false answer=4ms connectionsFromOtherNode=5387 load={ 5.63 13.33 38.97 } (call ended)
+t= 49s networkId=this-computer allowed=false answer=7ms connectionsFromOtherNode=5387 load={ 5.63 13.33 38.97 } (call ended)
+t= 51s networkId=this-computer allowed=false answer=6ms connectionsFromOtherNode=5387 load={ 7.82 13.66 38.93 } (call ended)
+the call ended with: 200 {"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}
+exit=0

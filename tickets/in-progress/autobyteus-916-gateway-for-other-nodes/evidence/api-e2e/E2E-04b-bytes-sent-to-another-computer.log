@@ -1,0 +1,28 @@
+# Case file: E2E-04b-bytes-sent-to-another-computer.log
+# Step: node e2e-04b-bytes-sent.mjs: capture on the Linux node of what it sends, real node against another computer
+# Commit: 7810462b96 docs(review): autobyteus-916 CRR-002 implementation review Pass 10/10 (CR-001, CR-002 resolved)
+# Env: macOS 26.5.2 arm64; VM: Ubuntu 24.04 arm64 bridged on the same Wi-Fi; 2026-12-22T18:45:14Z
+
+--- to the real desktop node (its certificate matches)
+TOOL RESULT: {"content":[{"type":"text","text":"ran on MacBookPro (darwin): hello from the agent"}]}
+payload bytes the Linux node sent, per TCP connection:
+  from port 44174: segments 1583 610 333 = 2526 bytes
+  from port 44190: segments 1583 538 = 2121 bytes
+  from port 44194: segments 1583 610 = 2193 bytes
+
+stop the desktop node: true
+
+--- to another computer at the same address (its certificate differs)
+TOOL RESULT: Error: Error executing tool 'ab916_mac_echo' (ID: call_457efacf-bb91-4683-ae30-86382a4b783b): OtherNodeAnsweredError: Another computer answered at this address. Copy the address again from the node's MCP Gateway page.
+payload bytes the Linux node sent, per TCP connection:
+  from port 40648: segments 1583 = 1583 bytes
+
+what the other computer saw:
+own certificate fingerprint COr6gAhQ8yCgqDNP3Q7rRrYP34MfqQJD5Za0egcMYjU
+listening on 0.0.0.0:54218
+2026-12-22T18:45:33.109Z connection from 192.168.2.172
+tls client error: ECONNRESET
+totals: tcp connections=1 tls handshakes=0 bytes received after a handshake=0
+
+desktop node started again: true
+exit=0
