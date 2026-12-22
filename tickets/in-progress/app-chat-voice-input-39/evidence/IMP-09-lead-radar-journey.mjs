@@ -17,6 +17,8 @@ const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${n
 const root = path.resolve(arg('root'));
 const packageRoot = path.resolve(arg('package'));
 const outputDir = path.resolve(arg('output-dir'));
+// journey (default): dictate and send. no-microphone: an app built with the published SDK. zh: the notice in Chinese.
+const mode = arg('mode', 'journey');
 const webDir = path.join(root, 'autobyteus-web');
 const serverDir = path.join(root, 'autobyteus-server-ts');
 const { attachToBrowserContext, attachToProbeProcess, ownerHeaders, probeNodeEnvironment, withNodeCredential } =
@@ -129,9 +131,10 @@ try {
     await sleep(800);
     return route.fulfill({ headers: cors, json: { output: { text: SPOKEN, detectedLanguage: 'en', noSpeech: false } } });
   });
+  if (mode === 'zh') await context.addInitScript(() => { window.__wanted = 'zh-CN'; });
   await context.addInitScript(() => {
     if (window !== window.top) return;
-    if (!localStorage.getItem('autobyteus.localization.preference-mode')) localStorage.setItem('autobyteus.localization.preference-mode', 'en');
+    if (!localStorage.getItem('autobyteus.localization.preference-mode')) localStorage.setItem('autobyteus.localization.preference-mode', window.__wanted ?? 'en');
   });
   page = await context.newPage();
   page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`console: ${message.text()}`); });
@@ -168,60 +171,81 @@ try {
 
   await search('cal.com scheduling', 1);
   await openChat();
-  await waitFor('the microphone', async () => inApp('agent-chat-mic').isVisible(), 30_000);
-  step('one search with a conversation shows the microphone');
+  if (mode === 'no-microphone') {
+    await sleep(6000);
+    assert((await inApp('agent-chat-mic').count()) === 0, 'an app built with the published SDK must show no microphone');
+    await box().fill('typed by hand');
+    const request = page.waitForRequest(r => r.method() === 'POST' && r.url().includes('/backend/commands/sendChatMessage'), { timeout: 15_000 });
+    await inApp('agent-chat-send').click();
+    const response = await (await request).response();
+    assert(response.status() === 200, `sendChatMessage answered ${response.status()}`);
+    await shot('IMP-09-5-published-sdk');
+    step('published SDK: no microphone, the chat sends as before', { status: response.status() });
+  } else if (mode === 'zh') {
+    await waitFor('the microphone', async () => inApp('agent-chat-mic').isVisible(), 30_000);
+    await inApp('agent-chat-mic').click();
+    await waitFor('the notice', async () => notice.isVisible(), 15_000);
+    const text = (await notice.innerText()).replace(/\s+/g, ' ').trim();
+    await shot('IMP-09-6-notice-zh-CN');
+    await page.locator('[data-testid="application-microphone-notice-cancel"]').click();
+    await waitFor('the notice gone', async () => !(await notice.isVisible()), 3000);
+    step('the notice in Chinese, and its Cancel', { notice: text });
+  } else {
+    await waitFor('the microphone', async () => inApp('agent-chat-mic').isVisible(), 30_000);
+    step('one search with a conversation shows the microphone');
 
-  await box().fill('Please ');
-  await inApp('agent-chat-mic').click();
-  await waitFor('recording with AutoByteus’s notice', async () => (await inApp('agent-chat-mic').getAttribute('aria-label')) === 'Stop recording' && notice.isVisible(), 15_000);
-  const noticeText = (await notice.innerText()).replace(/\s+/g, ' ').trim();
-  assert(noticeText.startsWith('Microphone on for Lead Radar'), `notice: ${noticeText}`);
-  await shot('IMP-09-1-recording');
-  await sleep(700);
-  await inApp('agent-chat-mic').click();
-  await waitFor('the words in the box', async () => (await box().inputValue()) === `Please ${SPOKEN}`, 15_000);
-  assert(!(await sentTexts()).includes(SPOKEN), 'dictation must not send');
-  await shot('IMP-09-2-words-in-box');
-  step('dictated words land in the search’s box, nothing sent', { notice: noticeText, box: await box().inputValue() });
+    await box().fill('Please ');
+    await inApp('agent-chat-mic').click();
+    await waitFor('recording with AutoByteus’s notice', async () => (await inApp('agent-chat-mic').getAttribute('aria-label')) === 'Stop recording' && notice.isVisible(), 15_000);
+    const noticeText = (await notice.innerText()).replace(/\s+/g, ' ').trim();
+    assert(noticeText.startsWith('Microphone on for Lead Radar'), `notice: ${noticeText}`);
+    await shot('IMP-09-1-recording');
+    await sleep(700);
+    await inApp('agent-chat-mic').click();
+    await waitFor('the words in the box', async () => (await box().inputValue()) === `Please ${SPOKEN}`, 15_000);
+    assert(!(await sentTexts()).includes(SPOKEN), 'dictation must not send');
+    await shot('IMP-09-2-words-in-box');
+    step('dictated words land in the search’s box, nothing sent', { notice: noticeText, box: await box().inputValue() });
 
-  const edited = `Please ${SPOKEN} for Berlin`;
-  await box().fill(edited);
-  const request = page.waitForRequest(r => r.method() === 'POST' && r.url().includes('/backend/') && (r.postData() ?? '').includes('for Berlin'), { timeout: 15_000 });
-  await inApp('agent-chat-send').click();
-  const sent = await request;
-  const body = JSON.parse(sent.postData());
-  const response = await sent.response();
-  const answer = { status: response.status(), body: (await response.text()).slice(0, 600) };
-  await sleep(2500);
-  step('what the send answered', { ...answer, box: await box().inputValue(), panel: (await sentTexts()).replace(/\s+/g, ' ').slice(0, 600) });
-  assert(answer.status === 200, `sendChatMessage answered ${answer.status}: ${answer.body}`);
-  await waitFor('the sent message in the chat', async () => (await sentTexts()).includes(edited), 30_000);
-  await waitFor('the box emptied', async () => (await box().inputValue()) === '', 10_000);
-  await shot('IMP-09-3-sent');
-  step('Send delivers exactly the edited text through Lead Radar', { path: new URL(sent.url()).pathname.split('/backend/')[1], input: body.input ?? body });
+    const edited = `Please ${SPOKEN} for Berlin`;
+    await box().fill(edited);
+    const request = page.waitForRequest(r => r.method() === 'POST' && r.url().includes('/backend/') && (r.postData() ?? '').includes('for Berlin'), { timeout: 15_000 });
+    await inApp('agent-chat-send').click();
+    const sent = await request;
+    const body = JSON.parse(sent.postData());
+    const response = await sent.response();
+    const answer = { status: response.status(), body: (await response.text()).slice(0, 600) };
+    await sleep(2500);
+    step('what the send answered', { ...answer, box: await box().inputValue(), panel: (await sentTexts()).replace(/\s+/g, ' ').slice(0, 600) });
+    assert(answer.status === 200, `sendChatMessage answered ${answer.status}: ${answer.body}`);
+    await waitFor('the sent message in the chat', async () => (await sentTexts()).includes(edited), 30_000);
+    await waitFor('the box emptied', async () => (await box().inputValue()) === '', 10_000);
+    await shot('IMP-09-3-sent');
+    step('Send delivers exactly the edited text through Lead Radar', { path: new URL(sent.url()).pathname.split('/backend/')[1], input: body.input ?? body });
 
-  // UC-005 in the real application: each search's box keeps its own unsent text.
-  await box().fill('draft for the first search');
-  await inApp('agent-chat-close').click();
-  await search('plausible analytics', 2);
-  await openChat();
-  assert((await box().inputValue()) === '', `the second search's box must be empty: ${await box().inputValue()}`);
-  await inApp('agent-chat-mic').click();
-  await waitFor('recording', async () => (await inApp('agent-chat-mic').getAttribute('aria-label')) === 'Stop recording', 15_000);
-  await sleep(700);
-  await inApp('agent-chat-mic').click();
-  await waitFor('the words in the second box', async () => (await box().inputValue()) === SPOKEN, 15_000);
-  await shot('IMP-09-4-second-search');
-  await inApp('agent-chat-close').click();
-  await frame.locator('#history button', { hasText: 'cal.com' }).click();
-  await openChat();
-  await waitFor('the first search’s own text', async () => (await box().inputValue()) === 'draft for the first search', 10_000);
-  await inApp('agent-chat-close').click();
-  await frame.locator('#history button', { hasText: 'plausible' }).click();
-  await openChat();
-  await waitFor('the second search’s own text', async () => (await box().inputValue()) === SPOKEN, 10_000);
-  step('each search keeps its own unsent text, dictated words included', { transcriptions: voice.requests });
+    // UC-005 in the real application: each search's box keeps its own unsent text.
+    await box().fill('draft for the first search');
+    await inApp('agent-chat-close').click();
+    await search('plausible analytics', 2);
+    await openChat();
+    assert((await box().inputValue()) === '', `the second search's box must be empty: ${await box().inputValue()}`);
+    await inApp('agent-chat-mic').click();
+    await waitFor('recording', async () => (await inApp('agent-chat-mic').getAttribute('aria-label')) === 'Stop recording', 15_000);
+    await sleep(700);
+    await inApp('agent-chat-mic').click();
+    await waitFor('the words in the second box', async () => (await box().inputValue()) === SPOKEN, 15_000);
+    await shot('IMP-09-4-second-search');
+    await inApp('agent-chat-close').click();
+    await frame.locator('#history button', { hasText: 'cal.com' }).click();
+    await openChat();
+    await waitFor('the first search’s own text', async () => (await box().inputValue()) === 'draft for the first search', 10_000);
+    await inApp('agent-chat-close').click();
+    await frame.locator('#history button', { hasText: 'plausible' }).click();
+    await openChat();
+    await waitFor('the second search’s own text', async () => (await box().inputValue()) === SPOKEN, 10_000);
+    step('each search keeps its own unsent text, dictated words included', { transcriptions: voice.requests });
 
+  }
   evidence.result = 'Pass';
 } catch (error) {
   evidence.error = error.stack ?? String(error);

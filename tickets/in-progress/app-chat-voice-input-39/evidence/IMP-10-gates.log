@@ -1,0 +1,59 @@
+# check: IMP-10
+# command: pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-web guard:web-boundary|guard:localization-boundary|audit:localization-literals; pnpm check:test-catalog; python3 -I scripts/check_licensing.py; python3 -I scripts/check_repository_artifact_hygiene.py; pnpm check:module-cycles --ticket (each exit 0)
+# commit: b1a620598d
+# environment: Linux x86_64, Node v22.23.2, in the ticket worktree
+# date: 2026-12-22
+
+## server typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 22.4s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 59.3s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+## web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 94.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 43.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## guard-web-boundary (last lines)
+> autobyteus@1.5.20-beta.9 guard:web-boundary /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+
+## guard-localization-boundary (last lines)
+> autobyteus@1.5.20-beta.9 guard:localization-boundary /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+[guard:localization-boundary] Passed.
+
+## audit-localization-literals (last lines)
+> autobyteus@1.5.20-beta.9 audit:localization-literals /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+[audit:localization-literals] Passed with zero unresolved findings.
+
+## catalog (last lines)
+> autobyteus-workspace@ check:test-catalog /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3698 test files in 65 groups, 717 folder lines; OK
+
+## licensing (last lines)
+Licensing is consistent.
+Tracked files scanned: 10211
+
+## hygiene (last lines)
+Repository artifact hygiene check passed.
+Tracked files scanned: 128655
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+## cycles (last lines)
+  autobyteus-ts/src: files 478; depth 1 11/30/2; depth 2 64/301/41; depth 3 79/352/46
+  autobyteus-web: files 1695 -> 1698; depth 1 21/72/11; depth 2 170/991/70; depth 3 215/1254/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding

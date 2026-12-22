@@ -1,0 +1,39 @@
+# check: IMP-13
+# command: pnpm -C applications/{brief-studio,computer-desk,socratic-math-teacher} test; pnpm -C autobyteus-application-devkit test:engine-config; then node --test --test-name-pattern="bare Escape key" tests/application-config-terminal.test.mjs
+# commit: b1a620598d
+# environment: Linux x86_64, Node v22.23.2, clean environment (env -i, temporary HOME), ticket worktree
+# date: 2026-12-22
+
+## sample-brief-studio
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+## sample-computer-desk
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+## sample-socratic-math-teacher
+ Test Files  4 passed (4)
+      Tests  27 passed (27)
+
+## devkit engine-config: summary and the failures
+not ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+    Error: Cannot find module '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input/autobyteus-server-ts/dist/secret-management/cli/test-vault-cli.js'
+  expected: 0
+  actual: 1
+not ok 31 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+  expected: 0
+  actual: -2
+# tests 33
+# pass 31
+# fail 2
+# skipped 0
+
+## rerun of the Escape-key tests alone
+ok 1 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+ok 2 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+ok 3 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+ok 4 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+ok 5 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+# pass 5
+# fail 0

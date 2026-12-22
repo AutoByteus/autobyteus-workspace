@@ -1,0 +1,9 @@
+# check: IMP-12
+# command: node IMP-09-lead-radar-journey.mjs --mode=zh --root=<worktree> --package=<lead-radar built with this SDK's tarballs, as IMP-09>/dist/importable-package --output-dir=<new folder>
+# commit: 9ccae8f4fb (AutoByteus); Lead Radar e395d8e, source unchanged
+# environment: as IMP-09
+# date: 2026-12-22
+
+ok Lead Radar imported and configured {"name":"Lead Radar"}
+ok the notice in Chinese, and its Cancel {"notice":"麦克风正在使用：Lead Radar 取消"}
+Pass: /home/ryan-ai/hdd_drive/t39/lr-zh/result.json
