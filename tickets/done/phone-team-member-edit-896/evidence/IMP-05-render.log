@@ -1,0 +1,13 @@
+# IMP-05 rendered check of the member rows at 412 and 360 px, English and Chinese, with long names
+# steps: a temporary probe case (not committed) opened Team settings and a member on the production phone bundle, put a long spaced and a long unbroken model name into the rendered row and its Model value, then measured
+# commit: 90a1a027b9 (run on the working tree that was committed as this)
+# env: macOS 26.5.2, node v22.23.1, headless Chromium, isolated probe nodes with scripted runtimes, env -i with scratch HOME, date 2026-12-22 06:29
+
+result: Pass
+seconds: 15.2
+en-412: page scroll width 412 of 412; elements past the right edge 0; row expanded=false height=79px chevron=none; row expanded=true height=99px chevron=matrix(-1, 0, 0, -1, 0, 0)
+en-360: page scroll width 360 of 360; elements past the right edge 0; row expanded=false height=99px chevron=none; row expanded=true height=119px chevron=matrix(-1, 0, 0, -1, 0, 0)
+zh-CN-412: page scroll width 412 of 412; elements past the right edge 0; row expanded=false height=79px chevron=none; row expanded=true height=99px chevron=matrix(-1, 0, 0, -1, 0, 0)
+zh-CN-360: page scroll width 360 of 360; elements past the right edge 0; row expanded=false height=99px chevron=none; row expanded=true height=119px chevron=matrix(-1, 0, 0, -1, 0, 0)
+reducedMotion: none
+motion: transform
