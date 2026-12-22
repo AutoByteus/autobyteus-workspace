@@ -1,0 +1,85 @@
+{
+  "startedAt": "2026-12-22T11:17:42.954Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "API-CASE-001": {
+      "result": "Pass",
+      "rejectedWrite": true
+    },
+    "API-CASE-002": {
+      "result": "Pass",
+      "initialAnthropic": false,
+      "firstAndRepeatSave": true,
+      "refreshConfigured": true,
+      "unrelatedOpenAIUnchanged": true,
+      "valueFreeResponse": true,
+      "noReadOnlyError": true,
+      "confirmedRemoveWithoutFallback": true
+    },
+    "API-CASE-003": {
+      "result": "Pass",
+      "addKeyBeforeFirstKey": true,
+      "addedRowFocused": true,
+      "secondRowSavedFirst": true,
+      "typedDefaultRowKeptAndSaved": true,
+      "openRowKeptByRemove": true,
+      "cancelClosedRow": true
+    }
+  },
+  "writes": [
+    {
+      "method": "POST",
+      "status": 409,
+      "valueFree": true
+    },
+    {
+      "method": "POST",
+      "status": 201,
+      "valueFree": true
+    },
+    {
+      "method": "POST",
+      "status": 201,
+      "valueFree": true
+    },
+    {
+      "method": "PATCH",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "POST",
+      "status": 201,
+      "valueFree": true
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "valueFree": true
+    }
+  ],
+  "browserErrors": [
+    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "cleanup": {
+    "frontend": "terminated:54111",
+    "backend": "terminated:54070",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-provider-key-e2e-98iNSK",
+    "backendPort": 64900,
+    "frontendPort": 64901,
+    "liveCredentialTouched": false
+  },
+  "finishedAt": "2026-12-22T11:18:16.729Z"
+}

@@ -148,7 +148,7 @@ try {
   page.on('pageerror', error => evidence.browserErrors.push(`pageerror: ${error.message}`));
   page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`console: ${message.text()}`); });
   // C13 writes are REST; GraphQL remains the read surface for other consumers.
-  const markers = ['synthetic-invalid', 'synthetic-first', 'synthetic-replacement', 'synthetic-personal'];
+  const markers = ['synthetic-invalid', 'synthetic-first', 'synthetic-replacement', 'synthetic-personal', 'synthetic-default', 'synthetic-unsaved'];
   const vaultWrite = response => response.url().includes('/rest/vault/keyrings/provider.anthropic.api-key/')
     && ['POST', 'PATCH', 'PUT', 'DELETE'].includes(response.request().method());
   const write = async (button, status) => {
@@ -159,30 +159,47 @@ try {
     evidence.writes.push({ method: response.request().method(), status, valueFree: true });
   };
   const id = name => page.getByTestId('vault-' + name);
-  const form = id('form-add');
+  // The open rows for new keys, in the order shown, and what is typed in them: [name, key].
+  const rows = id('form-add');
+  const rowName = index => rows.nth(index).getByTestId('vault-label-input');
+  const rowKey = index => rows.nth(index).getByTestId('vault-key-input');
+  const rowSave = index => rows.nth(index).getByTestId('vault-save');
+  const typed = async () => JSON.stringify(await Promise.all((await rows.all()).map(async row =>
+    [await row.getByTestId('vault-label-input').inputValue(), await row.getByTestId('vault-key-input').inputValue()])));
   const work = id('key-Work');
   const personal = id('key-Personal');
   const endpoint = frontendUrl + '/settings?section=vault&provider=ANTHROPIC';
   await page.goto(endpoint, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await id('keys-ANTHROPIC').waitFor({ timeout: timeoutMs });
-  await form.waitFor();
+  await rows.first().waitFor();
+  await id('add').waitFor();
+  assert(await rows.count() === 1 && await id('add-cancel').count() === 0, 'A provider without a key does not show one row without Cancel');
   await page.screenshot({ path: path.join(outputDir, 'before-save.png') });
-  const first = form.getByTestId('vault-key-input');
-  await id('label-input').fill('Work');
+  await rowKey(0).fill(markers[4]);
+  await id('add').click();
+  assert(await rows.count() === 2, 'Add key did not add a row');
+  assert(await rowName(1).evaluate(element => element === document.activeElement), 'The added row did not take the focus');
+  await rowName(1).fill('Work');
   // Simulate a server-side duplicate (a concurrent save) at the REST boundary.
   await page.route('**/rest/vault/keyrings/provider.anthropic.api-key/keys', route =>
     route.fulfill({ status: 409, json: { code: 'VAULT_LABEL_TAKEN' }, headers: {
       'access-control-allow-origin': frontendUrl, 'access-control-allow-credentials': 'true',
     } }), { times: 1 });
-  await first.fill(markers[0]);
-  await write(id('save'), 409);
+  await rowKey(1).fill(markers[0]);
+  await write(rowSave(1), 409);
   await id('form-error').waitFor();
   assert(!(await readStatus(backendUrl)).find(row => row.id === 'ANTHROPIC').configured, 'Rejected save persisted');
   evidence.cases['API-CASE-001'] = { result: 'Pass', rejectedWrite: true };
   const browserErrorsAfterRejection = evidence.browserErrors.length;
-  await first.fill(markers[1]);
-  await write(id('save'), 201);
+  await rowKey(1).fill(markers[1]);
+  await write(rowSave(1), 201);
   await work.getByTestId('vault-in-use').waitFor();
+  await waitFor('the saved row to close', async () => await rows.count() === 1);
+  assert(await typed() === JSON.stringify([['Default', markers[4]]]), 'Saving the second row first lost the Default row');
+  await page.screenshot({ path: path.join(outputDir, 'second-row-saved.png') });
+  await write(rowSave(0), 201);
+  await id('key-Default').waitFor();
+  await waitFor('no open row', async () => await rows.count() === 0);
   const saved = work.getByTestId('vault-key-input');
   assert(await saved.inputValue() === '', 'Saved value was not cleared');
   await saved.fill(markers[2]);
@@ -196,24 +213,33 @@ try {
   assert(configured.find(row => row.id === 'ANTHROPIC')?.configured, 'Read-back not configured');
   assert(!configured.find(row => row.id === 'OPENAI')?.configured, 'Unrelated provider changed');
   await id('add').click();
-  await id('label-input').fill('Personal');
-  await first.fill(markers[3]);
-  await write(form.getByTestId('vault-save'), 201);
+  await rowName(0).fill('Personal');
+  await rowKey(0).fill(markers[3]);
+  await write(rowSave(0), 201);
   await write(personal.getByTestId('vault-use'), 200);
   await personal.getByTestId('vault-in-use').waitFor();
   const markup = await page.content();
   assert(!markers.some(value => markup.includes(value)), 'Page includes a saved key');
   await page.screenshot({ path: path.join(outputDir, 'after-save.png') });
+  await waitFor('no open row', async () => await rows.count() === 0);
+  await id('add').click();
+  await rowName(0).fill('Unsaved');
+  await rowKey(0).fill(markers[5]);
   await personal.getByTestId('vault-remove').click();
   await id('remove-confirm').waitFor();
   await write(id('remove-yes'), 200);
   await id('no-key-in-use').waitFor();
   await work.getByTestId('vault-use').waitFor();
+  assert(await typed() === JSON.stringify([['Unsaved', markers[5]]]), 'Remove did not keep the open row');
+  await id('add-cancel').click();
+  await waitFor('the cancelled row to close', async () => await rows.count() === 0);
   assert(evidence.browserErrors.slice(browserErrorsAfterRejection).every(item => !/Cannot assign to read only|Failed to save API key/i.test(item)),
     'Read-only mutation or false save error after successful browser save');
   evidence.cases['API-CASE-002'] = { result: 'Pass', initialAnthropic: false, firstAndRepeatSave: true,
     refreshConfigured: true, unrelatedOpenAIUnchanged: true, valueFreeResponse: true, noReadOnlyError: true,
     confirmedRemoveWithoutFallback: true };
+  evidence.cases['API-CASE-003'] = { result: 'Pass', addKeyBeforeFirstKey: true, addedRowFocused: true,
+    secondRowSavedFirst: true, typedDefaultRowKeptAndSaved: true, openRowKeptByRemove: true, cancelClosedRow: true };
   evidence.result = 'Pass';
   await context.close();
 } catch (error) {

@@ -1,0 +1,24 @@
+Check ID: IMP-13
+Command: the checks of the five taken-out baseline fixes, for whoever takes the follow-ups
+Commit: 16c03c146c (with the fixes; reverted by e10562a646)
+Environment: macOS (Darwin 25.5.0, 10 cores, load 20-40), Node v22.23.1, pnpm 10.28.2, env -i with a scratch HOME
+Date: 2026-12-22
+Paths: the worktree is written <worktree>
+
+--- web groups
+ Test Files  45 passed (45)
+      Tests  309 passed (309)
+--- server others (the one failure left is node-access-boundaries, FU-912-04)
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ Test Files  1 failed | 34 passed (35)
+      Tests  1 failed | 162 passed (163)
+--- native-input-history
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+--- typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+web typecheck rc=0
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+server typecheck rc=0

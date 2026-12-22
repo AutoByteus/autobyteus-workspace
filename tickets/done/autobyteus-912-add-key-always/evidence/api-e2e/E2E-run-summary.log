@@ -1,0 +1,19 @@
+Case ID: E2E-01 to E2E-07 (console summary of the three probe runs)
+Commit: 6e405c901c
+Date: 2026-12-22
+
+== run1 (all cases; E2E-01 failed on a probe measurement, see E2E-run2)
+E2E-01 Fail 90/96  phone-en MINIMAX: button at the place of a provider with keys | phone-en GEMINI: button at the place of a provider with keys | phone-en WEB_SEARCH: button at the place of a provider with keys | phone-zh-CN MINIMAX: button at the place of a provider with keys | phone-zh-CN GEMINI: button at the place of a provider with keys | phone-zh-CN WEB_SEARCH: button at the place of a provider with keys
+E2E-02 Pass 19/19  
+E2E-03 Pass 15/15  
+E2E-04 Pass 8/8  
+E2E-05 Pass 6/6  
+E2E-06 Pass 11/11  
+written /private/tmp/ab912-7k3q/out/run1
+
+== run2 (E2E-01 with the measurement fixed, E2E-07)
+E2E-01 Pass 96/96  
+E2E-07 Pass 6/6  
+
+== base components (E2E-07)
+E2E-07 Pass 6/6  
