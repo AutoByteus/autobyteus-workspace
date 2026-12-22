@@ -16,7 +16,7 @@
 - Delivery Revision Record (delivery re-entry only): `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
+- Current API/E2E Revision ID: `API-REV-002`
 - Current Investigation Round: 1
 - Trigger: code review pass handed over by `/code_reviewer` (CRR-001, IR-001)
 - Prior Investigation Reviewed: none
@@ -51,7 +51,7 @@ change. The Solution Designer's three edited documents are left as they are.
 | RS-3 | Android system Back with the switch question open, and from the Accounts screen. | UC-002 |
 | RS-4 | The computer's window is open (Agent Runtimes page, or a chat with a limit card) while the phone switches, and the other way round. | UC-004, UC-008 |
 | RS-5 | The paired node is a relayed node: its runtimes sign in on the relay. | UC-001, UC-006 |
-| RS-6 | The user taps Switch and leaves the app while the node is still stopping an agent; he chooses another account on the computer and starts work there; later he opens the phone app. Found on the device: the WebView may send the phone's old switch again. | UC-002, UC-008 |
+| RS-6 | The user taps Switch and leaves the app while the node is still stopping an agent; he chooses another account on the computer and starts work there; later he opens the phone app. Found on the device: the WebView may send the phone's old switch again. Not a supported scenario (API-REV-002, `FU-902-08`). | UC-002, UC-008 |
 
 - Scenarios that fit no listed use case: `None`.
 - Scenarios not tested as contrived: one person tapping Switch on two devices in the same instant. The node's refusal of a
