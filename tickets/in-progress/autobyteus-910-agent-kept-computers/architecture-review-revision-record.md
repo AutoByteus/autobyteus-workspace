@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1: Architecture Design Complete (Medium / High) | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.6; categories 1, 11 = 8 | AR-001 to AR-003 |
 | ARCH-REV-002 | Round 2: SR-003, answers ARCH-REV-001 | SR-003 | Fail | Fail (Design Impact) | 9.8; category 11 = 8 | AR-001 to AR-003 resolved; AR-004 new |
 | ARCH-REV-003 | Round 3: SR-004, answers ARCH-REV-002 | SR-004 | Fail | Pass | 9.95; category 7 = 9.5 | AR-004 resolved; AR-005 new (Low) |
+| ARCH-REV-004 | Round 4: DS-005 added after the pass (SR-008) | SR-008 | Pass | Fail (Design Impact), DS-005 only | 9.6; categories 1, 11 = 8 | AR-005 resolved in code; AR-006, AR-007 new |
 
 ## Revision Entries
 
@@ -75,3 +76,25 @@ None.
 - Score change: 9.8 to 9.95. Category 11: 8 to 10. Category 7: 10 to 9.5.
 - Recommended recipient: `/implementation_engineer`.
 - Remaining risks or uncertainty: nothing was run on a Computer Engine; AC-001 needs its real run.
+
+### ARCH-REV-004 — A phone and the Key Vault's GraphQL operations
+
+- Canonical design review report: `tickets/in-progress/autobyteus-910-agent-kept-computers/design-review-report.md`
+- Review round and trigger: round 4, DS-005 only. SR-008 @ `f59157d6a0`, `handoff-design.md`.
+- Triggering role, report path, and finding IDs: `/solution_designer`; N/A (new scope: UC-012, REQ-009, AC-014, DEC-014).
+- Relevant solution revision IDs: SR-008
+- Prior authoritative decision: Pass (ARCH-REV-003)
+- Current authoritative decision: Fail for DS-005. What ARCH-REV-003 passed stands.
+- What changed: thirteen GraphQL operations get the owner check. The Skills operations that remove the same tokens are missing, and REQ-009's "uses" says more than DEC-014 decided.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| AR-005 | Open (Low) | Resolved in the code | `computer-kept.ts`: `remaining` |
+
+- New or remaining finding IDs: AR-006 (Medium, category 11), AR-007 (Medium, category 1).
+- Material classification changes: none (Medium / High).
+- Score change: 9.95 to 9.6. Category 1: 10 to 8. Category 7: 9.5 to 10. Category 11: 10 to 8.
+- Recommended recipient: `/solution_designer`.
+- Remaining risks or uncertainty: no request was sent to a node; most of the thirteen are read from the code only.

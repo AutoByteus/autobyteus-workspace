@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-008
+- Current solution revision ID: SR-009
 - Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
@@ -37,7 +37,7 @@ A computer that an agent creates with a name is a kept computer: the same record
 - Also in scope (DEC-011, AC-010): `autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts`, the test only; `application-orchestration` and `agent-execution` sources stay as they are.
 - Also in scope (DEC-012, AC-011, AC-012): `tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts`, and the tests that prove NAS-83 to NAS-89; no source and no row of `node_access_model.md` changes.
 - Also in scope (DEC-013, AC-013): four text-size classes in `autobyteus-web/pages/settings.vue`, and the tests `app-font-size-fixed-px-audit.integration.test.ts` and `codex-turn-lifecycle-native-to-live-projection.integration.test.ts` of `autobyteus-web`.
-- Also in scope (DEC-014, UC-012): `src/api/graphql/types/{llm-provider,integrations,mcp-server}.ts`, `docs/design/node_access_model.md` (NA-7's sentence and row NAS-86 name these operations), their tests. Left alone: every other GraphQL operation a phone reaches (server settings, runtime sign-in, sources, files): NA-7's later revision; the web app.
+- Also in scope (DEC-014, UC-012): `src/api/graphql/types/{llm-provider,integrations,mcp-server,skills}.ts`, `docs/design/node_access_model.md` (NA-7's sentence and row NAS-86 name these operations), their tests. Left alone: every other GraphQL operation a phone reaches (server settings, runtime sign-in, adding and checking sources, files): NA-7's later revision; the web app.
 - Follow-ups: FU-910-01.
 
 ## Terminology
@@ -153,9 +153,9 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 | Start ended by the user's Delete | as today | `COMPUTER_START_INTERRUPTED`; it is gone; the message says so |
 | AutoByteus closes during the start | the start sweep makes it `stopped` | the same; there is no answer, the run ended too |
 
-Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it ends and awaits a start, whatever the state), then the computer's new folder. Its own failure is logged, and the first error is thrown. After `COMPUTER_START_INTERRUPTED`, `createForRun` asks `KeptComputers.current(id)`: a record or `null` decides the sentence it adds (Texts). `current(id)` is the one read for an answer after a wait: it returns `null` when there is no record **or it is `removing`**, because `delete` writes `removing` before it ends the start and drops the record last. The answer of a finished creation uses it too; `null` there refuses `COMPUTER_NOT_FOUND`. A computer ended from outside is kept because a repeated creation would otherwise race with it, and because the user may have stopped it on purpose.
+Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it ends and awaits a start, whatever the state), then the computer's new folder. Its own failure is logged, and the first error is thrown. After `COMPUTER_START_INTERRUPTED`, `createForRun` asks `KeptComputers.remaining(id)`: a record or `null` decides the sentence it adds (Texts). `remaining(id)` is the one read for an answer after a wait: it returns `null` when there is no record **or it is `removing`**, because `delete` writes `removing` before it ends the start and drops the record last. The answer of a finished creation uses it too; `null` there refuses `COMPUTER_NOT_FOUND`. A computer ended from outside is kept because a repeated creation would otherwise race with it, and because the user may have stopped it on purpose.
 
-**DS-002.** `requireUsable` already refuses unknown, another run's and, for an application's run, the user's computers. A temporary one of the caller refuses `COMPUTER_ARGUMENT_INVALID`. `admit(record)` throws `COMPUTER_IN_USE` when the record is `starting` or `commands` has the computer. `KeptComputers.stop` calls it only for a `starting` or `ready` record, so an already stopped one succeeds. `stopIn` answers from `KeptComputers.current(id)`; when the user deleted the computer while the stop ran, that is `null` and `stopIn` refuses `COMPUTER_NOT_FOUND`. In the same way, a command whose step finds no record, or one `removing`, refuses `COMPUTER_NOT_FOUND`.
+**DS-002.** `requireUsable` already refuses unknown, another run's and, for an application's run, the user's computers. A temporary one of the caller refuses `COMPUTER_ARGUMENT_INVALID`. `admit(record)` throws `COMPUTER_IN_USE` when the record is `starting` or `commands` has the computer. `KeptComputers.stop` calls it only for a `starting` or `ready` record, so an already stopped one succeeds. `stopIn` answers from `KeptComputers.remaining(id)`; when the user deleted the computer while the stop ran, that is `null` and `stopIn` refuses `COMPUTER_NOT_FOUND`. In the same way, a command whose step finds no record, or one `removing`, refuses `COMPUTER_NOT_FOUND`.
 
 **Folders.** `SharedFolders.listNamesFor(requests, applied)` returns list names. A request with `path` refuses `COMPUTER_SHARED_FOLDER_INVALID`. A name is matched with `nameInComputer` against the listed names. When none matches, a folder directly inside AutoByteus-Shared with that name refuses `COMPUTER_SHARED_FOLDER_INVALID` (the lookup `byName` has today, extracted into one private function for both), and anything else refuses `COMPUTER_SHARED_FOLDER_NOT_LISTED` with today's text. The texts are under Texts. It then passes each match to the existing `resolveForComputer` (an added folder as `{ path, name }`, AutoByteus-Shared by name), whose refusals for waiting, missing and doubled folders apply unchanged. The answer's `sharedFolders` come from the record's `applied` after the start, which is what the container really got.
 
@@ -164,11 +164,12 @@ Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it en
 | Resolver | Operations | Why |
 | --- | --- | --- |
 | `llm-provider.ts` | `createCustomProvider`, `replaceCustomProviderKey`, `deleteCustomProvider` | Save or remove a provider key |
-| `integrations.ts` | `connectIntegration`, `disconnectIntegration`, `removeIntegrationSource`, `connectGitHub`, `disconnectGitHub` | Save or remove a token; removing a source removes its connections |
+| `integrations.ts` | `connectIntegration`, `disconnectIntegration`, `removeIntegrationSource`, `updateIntegrationSource`, `connectGitHub`, `disconnectGitHub` | Save or remove a token; removing a source removes its connections, and updating one removes those of integrations the new version drops |
+| `skills.ts` | `removeSkillSource`, `removeGitHubSkillSource`, `updateGitHubSkillSource` | The same sources: their removal and update reach the same tokens through `IntegrationCatalog` |
 | `mcp-server.ts` | `configureMcpServer`, `deleteMcpServer`, `importMcpServerConfigs`, `moveMcpSecretsToVault` | Save or remove MCP secrets |
 | `mcp-server.ts` | `previewMcpServerTools` (a query) | Connects a draft with the saved server's kept secret, so a draft with another URL would send that secret there |
 
-Not in the list: `probeCustomProvider` (uses only the key it is given, stores nothing); `getSecretVaultStatus`, `mcpServers`, `mcpSecretMoveCandidates`, `githubConnection` (states and names, no value); an application's secrets (refused since autobyteus-781); runtime sign-ins (a runtime's own login, autobyteus-498).
+Not in the list, because a saved secret goes only to the service it is saved for: starting an agent, the model catalogs (`ensureProviderModelCatalog`, `reloadProviderModelCatalog`), `testIntegration`, `discoverAndRegisterMcpServerTools`. Also not: `probeCustomProvider` (uses only the key it is given, stores nothing); `getSecretVaultStatus`, `mcpServers`, `mcpSecretMoveCandidates`, `githubConnection` (states and names, no value); an application's secrets (refused since autobyteus-781); runtime sign-ins (a runtime's own login, autobyteus-498).
 
 No second check in the services: they are also used by the node itself, and the client is known only at the API. Tests that run the schema without a request need an owner identity in their context; one shared test helper gives it.
 
@@ -285,7 +286,7 @@ Everything extends `src/computers`, `src/agent-tools/computers` and the web's co
 | Path | Change | Responsibility |
 | --- | --- | --- |
 | `autobyteus-server-ts/src/computers/computer-manager.ts` | Modify | Route a creation; `stopIn`; `commands`; `runIn` registers and re-reads in a step |
-| `…/computers/computer-kept.ts` | Modify | `add`, `takeBack`, `createForRun`, `current`, `stop`'s `admit`; neutral refusal texts |
+| `…/computers/computer-kept.ts` | Modify | `add`, `takeBack`, `createForRun`, `remaining`, `stop`'s `admit`; neutral refusal texts |
 | `…/computers/computer-temporary.ts` | Modify | Use `createdComputerOf` and `runningFullForCreation()` |
 | `…/computers/computer-views.ts` | Modify | `createdComputerOf` |
 | `…/computers/computer-calls.ts` | Modify | Input union; `name` in the answer |
@@ -381,7 +382,7 @@ Dead code in the touched files: none found.
 | UC-008 | Fixed | An interrupted start must not delete what the user stopped. SR-003: the engine's stop, AutoByteus closing and folders that cannot be made have their rows (AR-001) |
 | Every refusal of UC-005 read as the agent, and as the user | Fixed | SR-003: each names a next step that works (AR-002) |
 | UC-008, UC-002 with the user's Delete | Fixed | SR-004: a record being removed counts as gone in every answer (AR-004) |
-| UC-012 | Fixed | SR-008: walked as a phone over every GraphQL change and every query that takes a draft; `previewMcpServerTools` found by it |
+| UC-012 | Fixed | SR-008: walked as a phone over every GraphQL change and every query that takes a draft; `previewMcpServerTools` found by it. SR-009: walked back from every place that removes a vault secret (AR-006); the Skills operations added |
 | Overlap, dependencies, inventory | Pass | - |
 
 ## Guidance For Implementation

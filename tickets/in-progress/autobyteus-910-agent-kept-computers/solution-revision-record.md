@@ -12,6 +12,7 @@
 | SR-006 | Mixed | FU-910-03, FU-910-04 (Implementation Engineer) | N/A | Ready | Requirements Approved; design Ready | AC-011, AC-012, DEC-012; Change Scope | Two test repairs added |
 | SR-007 | Mixed | Implementation Engineer's question, 2026-12-22 | N/A | Ready | Requirements Approved; design Ready | AC-013, DEC-013; Change Scope | Four web cases red on the base, one with a small app fix |
 | SR-008 | Mixed | Implementation Engineer, access fault under AC-011 (NAS-86) | N/A | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014, DEC-014; DS-005 | Owner check for the Key Vault's GraphQL operations |
+| SR-009 | Mixed | Architecture review round 4, ARCH-REV-004 (Fail 9.6) | AR-006, AR-007 | Needs Revision | Requirements Approved; design Ready | UC-012, REQ-009; DS-005 | Accepted and fixed |
 
 ## Revision Entries
 
@@ -86,3 +87,14 @@
 - Approval: Solution Designer, because the access table already states the rule and no phone screen changes; Ryan informed
 - Size and risk: unchanged, Medium / High
 - Review: architecture review of DS-005 before it is built. The rest of the implementation goes on.
+
+### SR-009 — The owner check covers the Skills page's ways too, and says what stays open
+
+- Classification: Design Impact, with a clearer REQ-009
+- Trigger: `design-review-report.md`, ARCH-REV-004 at `f59157d6a0`
+- AR-006: accepted. `removeSkillSource`, `removeGitHubSkillSource`, `updateGitHubSkillSource` and `updateIntegrationSource` join: seventeen operations, four resolvers.
+- AR-007: accepted. REQ-009 and UC-012 name the forbidden acts; what uses a secret only with its own service stays open to phones.
+- AR-005: the design text uses the code's name, `remaining`.
+- Approval: Solution Designer; the same rule in clearer words, no phone screen changes
+- Size and risk: unchanged, Medium / High
+- Next action: architecture review round 5, DS-005 only
