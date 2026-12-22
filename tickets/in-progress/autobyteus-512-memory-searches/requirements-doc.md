@@ -11,7 +11,7 @@
 - Approved by and reference: `User`, 2026-12-22, in this run's conversation, answering the one-tool proposal: "let's use one tool, follow the design principles. First the design the data contract […] after you finish the design you can just... Stop and I'll review your design first before you send for architecture reviewer."
 - Changed by Ryan, 2026-12-22, on seeing the design: "So we give it a memory category […] So we remove this past work of".
 - Exact approved baseline: SR-003. SR-001 (two tools) was never approved; SR-002 had the past-work filter that Ryan removed.
-- Behavior-defining supplements: none
+- Behavior-defining supplement: `tool-description.txt` (REQ-006), shown to Ryan with the design on 2026-12-22; he then named `memory_type`
 - Evidence: [investigation-notes.md](investigation-notes.md)
 
 ## Problem And Desired Outcome
@@ -97,7 +97,7 @@ A blocking finding cites a REQ, AC or UC below. New behavior is a Requirement Ga
 | AC-005 | 005 | 004 | The category is `semantic`, `episodic`, absent, or anything else | Only that group; both; a refusal | The other memory is not read | Unit |
 | AC-007 | 006 | 001 | A fresh agent gets a job similar to an earlier one, no path in the prompt | It opens the predecessor's journal | N/A | EXP-02, EXP-03 (done, stub); one live run with the real tool |
 | AC-008 | 007 | 002 | No journal index; no model on disk; no semantic folder yet | Lessons by words and a `coverage` line; no download; an empty group with a note | N/A | Unit |
-| AC-009 | 008 | 001, 002 | A planted key in a document and in a journal | Masked in both snippets | N/A | Unit |
+| AC-009 | 008 | 001, 002 | A planted key in a document's text, in its heading and in a journal | Masked in both snippets and in the heading | N/A | Unit |
 | AC-010 | 001, 009 | all | Every runtime | The tool is listed with the same contract; the system prompt is unchanged | N/A | Existing live default-tool test |
 
 ## UI, Interaction, And Experience Requirements
@@ -125,6 +125,8 @@ The tool's input, result and description, read by every agent. No program parses
 
 | Path | Purpose | REQ / AC | Status |
 | --- | --- | --- | --- |
+| `tool-description.txt` | The description agents read; implementation takes it from here | REQ-006, AC-007 | Behavior-defining; approved with the design |
+| `evidence/contract-walk/` | The complete contract on synthetic data | all | Evidence only |
 | `evidence/EXP-01/` to `EXP-03/` | The description | REQ-006, AC-007 | Evidence only |
 | `evidence/lessons-matching/` | How lessons are matched; size and time | REQ-003, REQ-007 | Evidence only |
 

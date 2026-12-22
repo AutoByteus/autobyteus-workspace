@@ -90,4 +90,17 @@ ok   found by meaning, without a shared word
 ok   no model on disk: by words, said, nothing downloaded
 ok   a document written a moment ago is found
 ok   at most 5 documents, each once
+ok   own folder new, global folder ready: the share is said, not 'by words only'
+     "The meaning index covers 1 of 12 document sections; the others were matched by words only."
+ok   a section added at the top: only it is embedded again
+     {"state":"preparing","phase":"indexing","done":11,"total":12}
+ok   the unchanged sections are still found by meaning, at their new lines
+     {"coverage":null,"first":["About bread","17-19"]}
+ok   two equal sections in one file: one item, the document once, coverage complete
+     "5-7"
+ok   a key in a heading is masked
+ok   a section with only a heading is not a result
+ok   a document is found by its file name
+ok   model on disk that fails to load: by words, said truthfully
+     "Documents were matched by words only: the embedding model is not available."
 all passed

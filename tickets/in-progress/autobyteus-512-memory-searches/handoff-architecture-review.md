@@ -1,9 +1,13 @@
 # Handoff: architecture review of autobyteus-512 (one search for semantic and episodic memory)
 
-- Outcome: Architecture Design Complete, SR-003. Task size `Medium`, architectural risk `High` (every agent on every runtime; a privacy boundary).
+- Outcome: Architecture Design Complete, SR-004. Task size `Medium`, architectural risk `High` (every agent on every runtime; a privacy boundary).
 - Task: autobyteus-512, FU-004 only, from `/project_task_manager` (`project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for Ryan.
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches`, branch `codex/autobyteus-512-memory-searches`, base and finalization target `origin/personal` @ `4f85e08da4`. No product code is changed.
 - Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches/tickets/in-progress/autobyteus-512-memory-searches`
+
+## Round 2
+
+Answers ARCH-REV-001. All five findings are accepted; `solution-revision-record.md` § SR-004 lists each correction. Look at `design-spec.md`: § 2 (the coverage rule), Identities, DS-002's narrative, Dependency Rules. `evidence/contract-walk/result.txt` has the new cases. Requirements changed only in AC-009 (a key in a heading, already required by REQ-008) and the supplement lists.
 
 ## What changes
 

@@ -5,7 +5,7 @@
 - Package: `autobyteus-512-memory-searches` (Project Task autobyteus-512, FU-004 only)
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches`, `codex/autobyteus-512-memory-searches`
 - Base and finalization target: `origin/personal` @ `4f85e08da4` (fetched 2026-12-22)
-- Current solution revision: SR-003
+- Current solution revision: SR-004
 - Authorities read: `solution-designer` SKILL.md, `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; `design-principles.md`, `design-spec-template.md`; project `DESIGN.md` (complete, 2026-12-22)
 - Limits: `get_project_task` refuses other Tasks (`TASK_READ_OUT_OF_SCOPE`), so #233, #497, #651 and #678 are known only through repository documents, the Task description, my role's own earlier run (#651) and the uncommitted #678 worktree.
 
@@ -72,7 +72,9 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | X-3 | EXP-03, the final description with the optional `memory` category: 5 of 5 runs starting a job searched both and opened the earlier journal; 3 of 3 review runs did too. No run set `memory`. | `evidence/EXP-03/` | Measured (same limits) |
 | S-1 | Synthetic folders, about 4 sections per document, first search by words: 50 documents 19 ms, 200: 69 ms, 1,000: 332 ms, 3,000: 1,063 ms. Embedding took about 0.3 s per section (L-3), so some 20 minutes for 1,000 documents, in the background, once (calculated). | `evidence/lessons-matching/scale-result.txt` | Measured / Calculated |
 | S-2 | Real folders: at most 31 Markdown files per agent. The API/E2E engineer's has 142 files, 22 of them Markdown, the rest mostly scripts. | file count | Measured |
-| W-1 | The complete contract on synthetic data with the built server of the base commit: all cases pass. | `evidence/contract-walk/result.txt` | Measured |
+| W-1 | The complete contract on synthetic data with the built server of the base commit: all 29 checks pass. The first version (21 checks) identified an item by file and line and said "by words only" also when meaning matches were returned; both are corrected (ARCH-REV-001). | `evidence/contract-walk/result.txt` | Measured |
+| W-2 | A section added at the top of a document of 40 sections: identified by file and line, 41 of 41 are embedded again and none is found by meaning until then; identified by text, 1 of 41. | reviewer's probe, `evidence/architecture-review/result.txt` | Measured |
+| W-3 | `activeModelOnDisk()` also answers false for a model that failed to load; `search` reports `done` of `total` while indexing, together with the matches it already has. | `embedding-index.ts` `activeModelOnDisk`, `readinessOf`, `query` | Read; walked |
 
 ## Supplement inventory
 
@@ -82,6 +84,7 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | `evidence/lessons-matching/` | L-1 to L-3 | Evidence only |
 | `evidence/EXP-01/` to `EXP-03/` | X-1 to X-3 | Evidence only |
 | `evidence/contract-walk/` | W-1 | Evidence only |
+| `tool-description.txt` | The description agents read (REQ-006) | Behavior-defining; approved with the design |
 
 ## Unknowns
 

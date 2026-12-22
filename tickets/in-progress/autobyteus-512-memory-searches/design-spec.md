@@ -2,9 +2,9 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004 (technical corrections after ARCH-REV-001; requirements unchanged since SR-003)
 - Approved requirements baseline: SR-003, by Ryan, 2026-12-22 (quoted in [requirements-doc.md](requirements-doc.md))
-- Behavior-defining supplements: none
+- Behavior-defining supplement: [tool-description.txt](tool-description.txt), the description agents read (REQ-006); its wording was shown to Ryan with the design, and he named `memory_type`
 - User approval of the design: `Obtained`. Ryan, 2026-12-22, after three rounds on the design, to "Shall I send it to the architecture reviewer?": "Yeah, the episodic results possibly also give like the time when it works. […] you know the best, right?"
 - Design status: `Ready`
 - Investigation notes: [investigation-notes.md](investigation-notes.md) (IDs E-, C-, A-, I-, L-, X- below)
@@ -97,13 +97,24 @@ Any other argument is refused, as today.
 | `.scope` | `own` or `global`: whose semantic memory the document is in |
 | `.file` | The document's absolute path |
 | `.lines` | The matching part, for example `12-20` |
-| `.heading` | The heading that part stands under; absent when there is none |
+| `.heading` | The heading that part stands under, secrets masked; absent when there is none |
 | `.snippet` | Up to 3 lines of it, 200 characters each, secrets masked |
-| `semantic.coverage` | Present only when lessons were matched by words only, and why |
+| `semantic.coverage` | Present only while meaning search does not cover every section searched; the rule is below |
 | `semantic.note` | Present only when nothing matched |
 | `episodic` | Today's whole result, unchanged: `results[]`, `coverage`, `wordsNotFound`, `note` |
 
 With `memory_type` set, only that group is in the answer.
+
+**The rule for `semantic.coverage`.** Counted over both folders together: *total* is the number of section items (see Identities), *covered* how many of them have a vector for their current text, as each collection's readiness says (ready: all; indexing: its `done`; loading or unavailable: none).
+
+| State | Text |
+| --- | --- |
+| covered = total, also when there is no document | absent |
+| 0 < covered < total: a document was just written or edited, or one folder is ready and the other is not | "The meaning index covers 139 of 141 document sections; the others were matched by words only." |
+| covered = 0, the model is on disk: loading, or nothing embedded yet | "Documents were matched by words only: their meaning index is still being built." |
+| covered = 0, the model is not on disk, or it failed to load | "Documents were matched by words only: the embedding model is not available." |
+
+One text serves "not on disk" and "failed", because `activeModelOnDisk()` answers false for both and the agent can do nothing about either; the reason is in the log and in Settings. A few pending sections are named, unlike in the episodic group: a semantic folder is small, so one missing section matters more.
 
 Each group carries its own `coverage` and `note`, so a statement about journals can never be read as one about lessons. For the same reason the two journal notes say "in episodic memory" instead of "in your memory". Empty fields are left out by the platform's result rule, as for every tool. An empty group still has its note, so it never disappears.
 
@@ -120,7 +131,8 @@ Read from the active run for each call, never stored and never sent by the agent
 
 ### Identities, invariants and lifecycle
 
-- A lesson is identified by its file and lines; it exists only in the answer. The document stays the truth.
+- A result points to a file and lines as they are at this search. Lines are never an identity, because they move when the document is edited.
+- **The item in the meaning index** is identified by the document's path inside its folder and the SHA-256 of the section's searchable text: `style.md#<hash>`. A section keeps its item, and its vector, while other parts of the document change or move. A changed section is a new item, and its old one is removed. Two equal sections in one document are one item, which points to the first of them; a document is listed only once anyway.
 - An own lesson always comes from the folder `AgentSemanticMemory.folderOf(agentDefinitionId)` of the asking agent. No other agent's folder is opened.
 - Nothing new is stored, except the documents' vectors in the embedding layer's existing store: one collection per semantic folder (`semantic-memory/<folder name>`, `semantic-memory-global`), kept in step at each search.
 
@@ -152,7 +164,14 @@ Nothing found; the journal index was never built:
 {"semantic":{"results":[{"scope":"own","file":"/…/style.md","lines":"12-20","heading":"Length","snippet":"Keep articles short: under 900 words."}]}}
 ```
 
-A word no journal holds, but a document does; the meaning index of the lessons is still being made:
+One section of a document was just edited:
+
+```json
+{"semantic":{"results":[{"scope":"own","file":"/…/style.md","lines":"14-22","heading":"Length","snippet":"…"}],
+            "coverage":"The meaning index covers 140 of 141 document sections; the others were matched by words only."}}
+```
+
+A word no journal holds, but a document does; nothing is embedded yet:
 
 ```json
 {"semantic":{"results":[{"scope":"own","file":"/…/vault.md","lines":"3-9","heading":"Porkbun","snippet":"…"}],
@@ -172,14 +191,15 @@ The text is [tool-description.txt](tool-description.txt), about 1,570 characters
 | UC-001 | Index incomplete or missing | `episodic.coverage` | nothing | No at first: one shared `coverage` was ambiguous. Changed: one per group |
 | UC-002 | Find a rule | `semantic` | lesson vectors | Yes (L-1) |
 | UC-002 | No folder yet, no match | `semantic.note` | nothing | Yes (`contract-result.txt`: agent without a folder) |
-| UC-002 | Model absent or loading | `semantic.coverage` | nothing | Yes (L-3: by words in 41 ms) |
+| UC-002 | Model absent, failed or loading | `semantic.coverage` | nothing | Yes (W-1) |
+| UC-002 | A document was just edited; or one folder is new | the item's identity, `semantic.coverage` | the changed section's vector only | No at first: "file and lines" lost the vectors of every later section, and "by words only" was false (AR-001, AR-002). Changed: identity by text, and the coverage rule |
 | UC-002 | A word only lessons hold | `episodic.note` | nothing | No at first: "Not found in your memory" would be false. Changed: "in episodic memory" |
 | UC-003 | Recall across the node | `episodic` | nothing | Yes, same object as today |
 | UC-004 | Search one memory | `memory_type` | nothing | Yes (EXP-03; no run chose to) |
 | UC-005 | Memory page | `MemorySearchResult` | nothing | Yes, unchanged |
 
 - Checks run, all read-only or synthetic: `evidence/lessons-matching/contract-probe.mjs` (the lessons rule on real folders with the product's own matching, masking and embedding code), `scale-build.py` with it for size (S-1), EXP-01, EXP-02, EXP-03.
-- The whole contract, `evidence/contract-walk/`: every case above and every refusal on synthetic data, with the real journal index, search, embedding model, masking and result rule built at the base commit; only the new semantic half and the tool's input are a prototype. All cases pass. It also shows today's note claiming "None of these words appear in your memory" while a document holds the word, which the new wording corrects.
+- The whole contract, `evidence/contract-walk/`: every case above and every refusal on synthetic data, with the real journal index, search, embedding model, masking and result rule built at the base commit; only the new semantic half and the tool's input are a prototype. All 29 checks pass, among them an edited document, one folder ready and the other not, two equal sections, and a model that fails to load. It also shows today's note claiming "None of these words appear in your memory" while a document holds the word, which the new wording corrects.
 - Contract changes they caused: groups with their own `coverage` and `note`; the relevance rule for meaning (L-2); "in episodic memory"; one result per document.
 
 ## Persisted Data / State Transition Decision
@@ -204,7 +224,7 @@ The text is [tool-description.txt](tool-description.txt), about 1,570 characters
 
 ## Bounded Local / Internal Spines
 
-- DS-002: `folders of the asking agent and the node -> Markdown files -> sections -> matches by words; matches by meaning -> the two lists alternated, words first -> one per document, at most 5 -> snippets`
+- DS-002: `folders of the asking agent and the node -> Markdown files -> sections -> matches by words; matches by meaning, both folders in one list by similarity -> the two lists alternated, words first -> one per document, at most 5 -> snippets`
 - DS-003: as today.
 
 ## Spine Narratives
@@ -212,7 +232,7 @@ The text is [tool-description.txt](tool-description.txt), about 1,570 characters
 | Spine | Narrative | Governing owner | Off-spine |
 | --- | --- | --- | --- |
 | DS-001 | The manifest parses the arguments, asks for the calling run's identity, runs the searches asked for, both by default, at the same time and puts their answers side by side. If either fails, the call fails with its message, as today. | manifest | result-text rule |
-| DS-002 | `SemanticMemorySearch` asks `AgentSemanticMemory` for exactly two folders, reads their `.md` files and cuts them at headings (parts of at most 2,000 characters). It matches words with an in-memory text index and, when the model is on disk, meaning with `EmbeddingIndex.search`. A file that cannot be read is skipped with a warning; a missing folder is empty. Nothing is cached: reading and indexing a folder takes 29-63 ms today and about a third of a second with 1,000 documents (S-1). | `SemanticMemorySearch` | headings, masking, snippet |
+| DS-002 | `SemanticMemorySearch` asks `AgentSemanticMemory` for exactly two folders, reads their `.md` files and cuts them at headings (parts of at most 2,000 characters); a section with only a heading is left out. **What is searched** is the section's text with the document's file name in front (without `.md`, `-` and `_` as spaces), both by words and by meaning, so a well-named document is found by its name. It matches words with an in-memory text index over both folders and, when the model is on disk, meaning with `EmbeddingIndex.search`, once per folder: the relevance rule applies per folder, and the matches are then merged by similarity. It masks each heading; the shared snippet rule masks the lines. A file that cannot be read is skipped with a warning; a missing folder is empty. Nothing is cached: reading and indexing a folder takes 29-63 ms today and about a third of a second with 1,000 documents (S-1). | `SemanticMemorySearch` | headings, masking, snippet |
 | DS-003 | The sequence of today. | `MemorySearchService` | snippet, alternation |
 
 ## Spine Actors / Main-Line Nodes
@@ -241,8 +261,8 @@ MemorySearch (src/memory-search/memory-search.ts; existing, modified)
 - Does not own: who may ask
 
 SemanticMemorySearch (src/memory-search/semantic/semantic-memory-search.ts; planned)
-- Decides: which documents are searched, how matches are ordered, how many, when meaning is used
-- Holds or writes: its collection names; the lesson items through EmbeddingIndex
+- Decides: which documents are searched, a section's searchable text and item identity, how matches are merged and ordered, how many, when meaning is used, the coverage text
+- Holds or writes: its collection names; the section items through EmbeddingIndex; masks headings (secret-masker)
 - Used by: DS-002
 - Does not own: folder paths (AgentSemanticMemory), vectors, relevance and models (EmbeddingIndex)
 
@@ -272,7 +292,7 @@ MemorySearchService (src/memory-search/search/memory-search-service.ts; existing
 | The semantic folders' paths | `AgentSemanticMemory.folderOf`, `globalFolder` | Reuse |
 | Meaning search with a relevance rule, no download | `EmbeddingIndex.search`, `activeModelOnDisk` | Reuse |
 | Query words, CJK, search syntax | `memory-text-normalizer.ts` | Reuse |
-| Masking | `secret-masker.ts` | Reuse |
+| Masking | `secret-masker.ts` | Reuse, for headings and in the snippet |
 | Headings outside code fences | private in `markdown-heading-containment.ts:1-40` | Extract to `utils/markdown-headings.ts` |
 | Snippet, alternation | private in `MemorySearchService` | Extract |
 | Who is asking | `AgentRunManager.getActiveRun(…).config` | Reuse |
@@ -316,7 +336,11 @@ MemorySearchService (src/memory-search/search/memory-search-service.ts; existing
 | `agent-tools/memory/asking-agent` | `agent-execution/services/agent-run-manager` | DS-001 | Allowed (A-3: no cycle) |
 | `agent-tools/memory/memory-tool-contract` | `agent-run-manager` or the manifest | - | Forbidden: the run manager reaches the contract, so this would be a cycle |
 | `memory-search/memory-search` | `memory-search/semantic`, `agent-memory/services/agent-semantic-memory` | DS-002 | Allowed |
-| `memory-search/semantic` | `embeddings/embedding-index`, `memory-search/index`, `memory-search/search/{snippet,alternate}`, `utils/markdown-headings` | DS-002 | Allowed |
+| `memory-search/semantic` | `agent-memory/services/agent-semantic-memory` (the two folders) | DS-002 | Allowed |
+| `memory-search/semantic` | `embeddings/embedding-index`, `memory-search/index`, `utils/markdown-headings` | DS-002 | Allowed |
+| `memory-search/semantic` | `memory-search/search/{snippet,alternate,secret-masker}`, `memory-search/domain` | DS-002: snippet, order, masked heading, result types | Allowed |
+| `memory-search/search/snippet` | `memory-search/search/secret-masker`, `memory-search/index` | DS-002, DS-003 | Allowed |
+| `agent-execution/prompt/markdown-heading-containment` | `utils/markdown-headings` | Off-spine: prompt headings | Allowed |
 | `memory-search` | `agent-execution`, `agent-tools` | - | Forbidden |
 
 Contracts shared at runtime: None. Collaborators: `SemanticMemorySearch` gets its folders and the embedding index as constructor arguments from `MemorySearch`. The one process-wide binding used is the existing `AgentRunManager.getInstance()`, set at start before any run exists; it fails loudly when absent.
@@ -376,7 +400,7 @@ Paths under `autobyteus-server-ts/`. This is also the final file responsibility 
 | `src/memory-search/memory-search.ts` | Modify | `searchSemanticMemory`; `searchEpisodicMemory`; the notes' words |
 | `src/memory-search/domain/memory-search-models.ts` | Modify | The semantic result types |
 | `src/memory-search/semantic/semantic-memory-search.ts` | Add | DS-002 |
-| `src/memory-search/semantic/document-sections.ts` | Add | Files of a folder into sections; skips links and other file types |
+| `src/memory-search/semantic/document-sections.ts` | Add | Files of a folder into sections; skips links, other file types and sections with only a heading |
 | `src/memory-search/semantic/section-text-match.ts` | Add | Word matches over sections, in memory |
 | `src/memory-search/search/snippet.ts`, `alternate.ts` | Add | Moved out of the service |
 | `src/memory-search/search/memory-search-service.ts` | Modify | Uses both |
@@ -426,7 +450,7 @@ See One example per case. Avoided shape: one mixed list with a `kind` on each ro
 ## Key Tradeoffs
 
 - **Lessons are read at each search, not indexed on disk.** An agent finds what it wrote a second ago, and there is no index to keep in step. It costs tens of milliseconds today, about a third of a second at 1,000 documents (S-1). If a folder ever grows far beyond that, a stored index can be added behind `SemanticMemorySearch` without changing the contract.
-- **Meaning matching for lessons.** It finds more (17 of 20 in the first three against 13 by words, L-1) for one call to an existing owner. A new folder is matched by words only until its meaning index is built in the background, about 0.3 seconds per section: under a minute for my folder, some 20 minutes for 1,000 documents. After that only changed parts are done again.
+- **Meaning matching for lessons.** It finds more (17 of 20 in the first three against 13 by words, L-1) for one call to an existing owner. A new folder is matched by words only until its meaning index is built in the background, about 0.3 seconds per section: under a minute for my folder, some 20 minutes for 1,000 documents. After that only changed sections are done again, wherever they move in the document (W-1).
 - **Both groups by default**: at most about 4,000 characters more. An agent starting a job needs no second call and cannot forget one memory. `memory_type` costs a few lines; no test run used it (X-3).
 
 ## Risks
@@ -445,6 +469,9 @@ See One example per case. Avoided shape: one mixed list with a `kind` on each ro
 | UC-002, first run of a new agent: empty folder | Pass | Global lessons still found |
 | UC-002, no journal index | Fixed | Lessons first sat behind the "index has content" check; they are now a separate method |
 | UC-002, no model on disk | Fixed | `EmbeddingIndex.search` could start a download; it is asked only when the model is on disk |
+| UC-002, a document edited just before | Fixed | Identity by lines lost every later vector; now by text |
+| UC-002, one folder ready, the other not; a model that fails to load | Fixed | `coverage` had no rule for them |
+| UC-002, a key in a heading | Fixed | Nobody masked the heading, and the edge to the masker was missing |
 | UC-003, UC-005 | Pass | Same code path |
 | UC-004 | Pass | The other search is not run |
 | A new agent's first call, its run not indexed yet | Pass | Who asks comes from the active run, not from the index |
@@ -454,5 +481,6 @@ See One example per case. Avoided shape: one mixed list with a `kind` on each ro
 
 - Reproduction to start from: None (not a bug).
 - Take the description from `tool-description.txt` as one paragraph. If a sentence must change, say so in the handoff, because the tested text is the evidence for REQ-006.
+- AC-009: plant a key in a heading as well as in the text.
 - AC-004: run the same queries before step 1 and after step 4 on one fixture index and compare the past-work results.
 - Follow `TESTING.md`; the live check extends `tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts`.
