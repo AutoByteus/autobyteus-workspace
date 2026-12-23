@@ -31,7 +31,7 @@ puts an `error` listener on stdout and stderr, so printing into a closed pipe no
 - Related delivery revision IDs: `N/A`
 - Triggering finding IDs: `N/A`
 - Source commits: `b3ab3ab142` (the change) and `abfd399c50` (dead code), on `codex/autobyteus-49-app-log-without-answers`, not pushed. Base `origin/personal`
-  `bf4e0c250f`; fetched 2026-12-23 after testing: 7 behind (autobyteus-923 and the 1.5.20-beta.12 version bump; no file
+  `0b243f0d3e`; fetched 2026-12-23 after testing: 7 behind (autobyteus-923 and the 1.5.20-beta.12 version bump; no file
   in common with this change). Not merged here.
 
 **Merge is held.** Do not merge into `origin/personal` until the Project Task Manager clears it. No release.

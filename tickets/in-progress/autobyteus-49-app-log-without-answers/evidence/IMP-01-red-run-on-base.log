@@ -1,6 +1,6 @@
 Check: IMP-01. The new real-worker test on the unchanged engine (it must fail).
 Command: pnpm -C autobyteus-server-ts test:integration:prepare; pnpm -C autobyteus-server-ts exec vitest run tests/integration/application-backend/application-worker-message-channel.integration.test.ts --no-watch
-Commit: 873141c035 (engine source equal to the base bf4e0c250f), with the new test and its fixtures uncommitted
+Commit: 873141c035 (engine source equal to the base 0b243f0d3e), with the new test and its fixtures uncommitted
 Environment: Linux 7.0, Node 22.23.2. Date: 2026-12-23.
 Look for: 'Tests  3 failed (3)', the mark in worker.stdout.log, 3146028 for 3145728, 'exit 1' and no step.
 

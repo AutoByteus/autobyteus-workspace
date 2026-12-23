@@ -21,4 +21,4 @@ Look for: 116/116 scripts, 29/29 web, 85/85 conversation order, 4/4 core; native
  Test Files  1 failed (1)
       Tests  no tests
 Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
-Base check: git ls-tree bf4e0c250f autobyteus-web/services/agentCollaboration/ lists no agentRunCollaborationChildHydration.ts
+Base check: git ls-tree 0b243f0d3e autobyteus-web/services/agentCollaboration/ lists no agentRunCollaborationChildHydration.ts
