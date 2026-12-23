@@ -49,10 +49,10 @@ export const shownText = (frames: ReadonlyArray<{ type: string; payload?: Rec }>
 };
 
 /** The protocol's rule for a client: commands wait for the session, which `CONNECTED` announces (refused SESSION_NOT_READY before). */
-export const waitConnected = async (frames: ReadonlyArray<{ type: string }>, timeoutMs = 30_000): Promise<void> => {
-  const deadline = Date.now() + timeoutMs;
+export const waitConnected = async (frames: ReadonlyArray<{ type: string }>): Promise<void> => {
+  const deadline = Date.now() + 30_000;
   while (!frames.some((frame) => frame.type === "CONNECTED")) {
-    if (Date.now() > deadline) throw new Error(`CONNECTED not received within ${timeoutMs} ms (frames: ${frames.map((frame) => frame.type).join(", ")})`);
+    if (Date.now() > deadline) throw new Error(`CONNECTED not received within 30000 ms (frames: ${frames.map((frame) => frame.type).join(", ")})`);
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 };

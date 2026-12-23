@@ -39,13 +39,13 @@ suite('controlled agent drives Org publication through real public boundaries', 
     const orgCopies = async () => (await delegatedRunsTree((query, variables) => fixture.graphql(query, variables), 'agent_org', run.rootId)).taskExecutions;
     const addedRunKeys = (frames: any[]) => addedRowKeysPerChange(frames).flat().filter(isRunRowKey);
     const keyOfCopy = (copy: any) => copy.teamRunId ? `team:${copy.teamRunId}` : `agent:${copy.agentRunId}`;
-    const send = async (content: string, extra = {}) => {
+    const send = async (content: string) => {
       const commandId = randomUUID();
       const before = stream.agentFrames.filter(f => f.type === 'TURN_COMPLETED').length;
       stream.socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: {
         root_subject_kind: 'agent_org', root_run_id: run.rootId, target_agent_run_id: run.runId,
         command_id: commandId, message_id: randomUUID(), dedupe_key: randomUUID(), content,
-        context_file_paths: [], image_urls: [], ...extra,
+        context_file_paths: [], image_urls: [],
       } }));
       await until(() => stream.frames.some(f => f.type === 'AGENT_COMMAND_ACK' && f.payload.command_id === commandId), 'correlated command ACK');
       const ack = stream.frames.find(f => f.type === 'AGENT_COMMAND_ACK' && f.payload.command_id === commandId)!;
@@ -134,7 +134,7 @@ suite('controlled agent drives Org publication through real public boundaries', 
     expect(snapshot).not.toHaveProperty('communication_messages');
     expect(await readParticipantMessages((query, variables) => fixture.graphql(query, variables), { rootKind: 'agent_org', rootRunId: run.rootId, agentRunId: communication.senderAgentRunId }))
       .toContainEqual(communication);
-    const beforeStop = await fixture.projection({ ...run, runId: helperCopy.agentRunId, address: helperCopy.address });
+    const beforeStop = await fixture.projection({ ...run, runId: helperCopy.agentRunId });
     expect(JSON.stringify(beforeStop.conversation)).toContain('Please read this owned reference.');
     await fixture.terminate(run);
     const stopped = await read();
@@ -148,7 +148,7 @@ suite('controlled agent drives Org publication through real public boundaries', 
     fixture.runs.push(run);
     expect(await fs.readFile(treePath)).toEqual(bytes);
     expect(await orgCopies()).toEqual(copiesAtStop);
-    expect((await fixture.projection({ ...run, runId: helperCopy.agentRunId, address: helperCopy.address })).conversation).toEqual(beforeStop.conversation);
+    expect((await fixture.projection({ ...run, runId: helperCopy.agentRunId })).conversation).toEqual(beforeStop.conversation);
     await fixture.save('org-publication-chain.json', { run, other, helperCopy, tasks, communication, referenceUrl,
       baseline, afterAdmission, sequence, frames: stream.frames, reconnectFrames: reconnected.frames, beforeStop, stopped, restore: { by: 'member message', active: (await read()).is_active } });
     await fixture.terminate(run);

@@ -222,8 +222,8 @@ suite("AGY interrupt followed by a new message through the app WebSocket", () =>
       };
       const { socket, frames } = await open(`/ws/agent-team/${teamRunId}`);
       const { frames: alphaFrames } = await open(memberStreamPath(alpha, "agent_team", teamRunId));
-      const until = async (predicate: () => boolean, ms = 20_000) => {
-        const deadline = Date.now() + ms;
+      const until = async (predicate: () => boolean) => {
+        const deadline = Date.now() + 20_000;
         while (Date.now() < deadline && !predicate()) await wait(25);
         expect(predicate(), JSON.stringify([frames, alphaFrames])).toBe(true);
       };

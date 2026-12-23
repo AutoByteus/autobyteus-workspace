@@ -48,7 +48,7 @@ const until = async <T>(probe: () => T | undefined | null | false | Promise<T | 
 
 // --- scripted model (each agent's conversation carries its CASE tag) ----------------------------------------------
 
-type ModelRequest = { caseId: string; at: number; lastUser: string; toolResults: string[] };
+type ModelRequest = { caseId: string; toolResults: string[] };
 type Reply = { toolCalls?: Array<{ name: string; args: Json }>; text?: string };
 type Step = (request: ModelRequest) => Reply;
 const textOf = (content: unknown): string => typeof content === "string" ? content
@@ -80,8 +80,7 @@ class ScriptedModel {
     const messages = (Array.isArray(body.messages) ? body.messages : []) as Json[];
     const lastAssistant = messages.map((message) => message.role).lastIndexOf("assistant");
     const request: ModelRequest = {
-      caseId: JSON.stringify(messages).match(/CASE:([A-Z0-9-]+)/)?.[1] ?? "unknown", at: Date.now(),
-      lastUser: textOf([...messages].reverse().find((message) => message.role === "user")?.content ?? ""),
+      caseId: JSON.stringify(messages).match(/CASE:([A-Z0-9-]+)/)?.[1] ?? "unknown",
       toolResults: messages.slice(lastAssistant + 1).filter((message) => message.role === "tool").map((message) => textOf(message.content)),
     };
     const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
@@ -100,7 +99,7 @@ class ScriptedModel {
 
 // --- the node ---------------------------------------------------------------------------------------------------
 
-type Session = Readonly<{ url: string; gql: <T = any>(query: string, variables?: Json) => Promise<T>; child: ChildProcess; output: () => string }>;
+type Session = Readonly<{ url: string; gql: <T = any>(query: string, variables?: Json) => Promise<T>; child: ChildProcess }>;
 const children: ChildProcess[] = [];
 
 class TestNode {
@@ -139,7 +138,7 @@ class TestNode {
       if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
       return body.data;
     };
-    return Object.freeze({ url, gql, child, output: () => output });
+    return Object.freeze({ url, gql, child });
   }
 
   /** SIGTERM is the graceful stop the app's quit sends; SIGKILL leaves no graceful end (a crash). */

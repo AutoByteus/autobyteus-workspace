@@ -15,7 +15,7 @@ import { memberStreamPath } from "./agent-stream-frames.js";
 
 export type Scope = "agent" | "team" | "org";
 export type Wire = { type: string; payload: Record<string, any> };
-export type Run = { scope: Scope; rootId: string; runId: string; address: string; tree?: any };
+export type Run = { scope: Scope; rootId: string; runId: string; tree?: any };
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export const until = async (predicate: () => boolean | Promise<boolean>, label: string, ms = 20_000) => {
   const deadline = Date.now() + ms;
@@ -76,7 +76,7 @@ export class AgyRuntimeErrorFixture {
       const result = (await this.graphql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
         { input: { agentDefinitionId: this.definitionId, ...config } })).createAgentRun;
       expect(result.success, result.message).toBe(true);
-      run = { scope, rootId: result.runId, runId: result.runId, address: "/" };
+      run = { scope, rootId: result.runId, runId: result.runId };
     } else if (scope === "team") {
       const result = (await this.graphql(`mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}`,
         { input: { teamDefinitionId: this.teamDefinitionId, teamConfigs: [{ teamAddress: "/", ...config }], memberConfigs: [{ memberAddress: "/worker", agentDefinitionId: this.definitionId, ...config }] } })).createAgentTeamRun;
@@ -84,7 +84,7 @@ export class AgyRuntimeErrorFixture {
       const tree = (await this.graphql(`query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}`,
         { id: result.teamRunId })).getTeamRunResumeConfig.executionTree;
       const member = flattenE2eConfiguredAgentExecutions(tree)[0]!;
-      run = { scope, rootId: result.teamRunId, runId: member.agentRunId, address: member.memberAddress, tree };
+      run = { scope, rootId: result.teamRunId, runId: member.agentRunId, tree };
     } else {
       const result = (await this.graphql(`mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}`,
         { input: { agentOrgDefinitionId: this.orgDefinitionId, rootConfiguration: config, agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
@@ -92,7 +92,7 @@ export class AgyRuntimeErrorFixture {
       const tree = (await this.graphql(`query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}`,
         { id: result.agentOrgRunId })).getAgentOrgRunConfig.executionTree;
       const member = tree.rootOrg.members.find((m: any) => m.address === "/team").members[0];
-      run = { scope, rootId: result.agentOrgRunId, runId: member.agentRunId, address: member.address, tree };
+      run = { scope, rootId: result.agentOrgRunId, runId: member.agentRunId, tree };
     }
     this.runs.push(run);
     return run;

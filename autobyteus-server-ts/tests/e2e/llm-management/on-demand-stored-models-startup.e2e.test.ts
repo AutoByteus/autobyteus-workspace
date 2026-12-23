@@ -34,7 +34,7 @@ const suite = enabled ? describe : describe.skip;
 const LMS = "odm-lms-model";
 const OLL = "odm-oll-model";
 const G5 = "can't start: its saved model";
-type Chat = { model: string; at: number };
+type Chat = { model: string };
 
 suite("AutoByteus models loaded on demand across restarts: started, refused only when read and missing (built server, G-5)", () => {
   let root = "";
@@ -67,7 +67,7 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
     }
     if (req.url !== "/v1/chat/completions") { res.writeHead(404); res.end(); return; }
     const request = await bodyOf(req);
-    chats.push({ model: String(request.model), at: Date.now() });
+    chats.push({ model: String(request.model) });
     const base = { id: randomUUID(), object: "chat.completion.chunk", created: 1, model: request.model };
     res.writeHead(200, { "content-type": "text/event-stream" });
     res.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: { role: "assistant", content: "OK" }, finish_reason: null }] })}\n\n`);
@@ -82,7 +82,7 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
     if (req.url === "/api/show") { await bodyOf(req); res.end(JSON.stringify({ model_info: {}, parameters: "" })); return; }
     if (req.url !== "/api/chat") { res.writeHead(404); res.end(); return; }
     const request = await bodyOf(req);
-    chats.push({ model: String(request.model), at: Date.now() });
+    chats.push({ model: String(request.model) });
     const part = { model: request.model, created_at: new Date().toISOString(), message: { role: "assistant", content: "OK" }, done: false };
     const done = { model: request.model, created_at: new Date().toISOString(), message: { role: "assistant", content: "" }, done: true,
       done_reason: "stop", total_duration: 1, load_duration: 1, prompt_eval_count: 1, prompt_eval_duration: 1, eval_count: 1, eval_duration: 1 };

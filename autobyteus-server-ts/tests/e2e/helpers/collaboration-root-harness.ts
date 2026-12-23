@@ -126,7 +126,7 @@ export const startCollaborationHarness = async (label: string) => {
     return text.slice(text.indexOf("\n---", 3) + 4).trim();
   };
   /** A tool call as the run's own CLI makes it: over the run's scoped MCP endpoint. Returns the result, or the protocol error it got. */
-  const mcpCall = async (agentRunId: string, name: string, args: Rec): Promise<{ isError: boolean; text: string; thrown?: boolean }> => {
+  const mcpCall = async (agentRunId: string, name: string, args: Rec): Promise<{ isError: boolean; text: string }> => {
     const config = JSON.parse(await fs.readFile(path.join(await capsuleOf(agentRunId), ".agents", "mcp_config.json"), "utf8")) as Rec;
     const server = config.mcpServers?.autobyteus_agent_tools;
     if (!server) throw new Error(`autobyteus_agent_tools is not configured for run ${agentRunId}`);
@@ -137,7 +137,7 @@ export const startCollaborationHarness = async (label: string) => {
       const result = await client.callTool({ name, arguments: args }) as Rec;
       return { isError: result.isError === true, text: JSON.stringify(result.structuredContent ?? result.content) };
     } catch (error) {
-      return { isError: true, thrown: true, text: String((error as Error).message ?? error) };
+      return { isError: true, text: String((error as Error).message ?? error) };
     } finally { await client.close(); }
   };
 
@@ -157,9 +157,9 @@ export const startCollaborationHarness = async (label: string) => {
     return dir ? fs.readFile(path.join(dir, "raw_traces_active.jsonl"), "utf8").catch(() => "") : null;
   };
   /** The last raw-trace lines of a run (diagnostics for a timed-out step). */
-  const tracesOf = async (agentRunId: string, lines = 6): Promise<string> => {
+  const tracesOf = async (agentRunId: string): Promise<string> => {
     const text = await activeTraceOf(agentRunId);
-    return text === null ? "(no memory folder)" : text.trim().split("\n").slice(-lines).map((line) => line.slice(0, 600)).join("\n");
+    return text === null ? "(no memory folder)" : text.trim().split("\n").slice(-6).map((line) => line.slice(0, 600)).join("\n");
   };
   /**
    * The texts an agent was given to read, in order: a task, a user's message, another agent's message with its header. The
