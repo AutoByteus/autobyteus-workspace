@@ -194,3 +194,5 @@
 - The user came back to the chat page after trying the page with two boxes. From that page stay: the list with its tabs, dragging, the collapse button, the Computers tab.
 - He agreed that computers are the way for end users, and wants to use them himself too (REQ-023).
 - He asked how to sign in, when the computer has only a server: E-25.
+- The user wants to discuss the page and the sign-in before more is drawn. The Product Team was asked to stop; the address keeps showing `2278b8c7`.
+- His idea for the sign-in: a window of its own for each computer, as for a controlled node. It exists for kept computers (E-26).
