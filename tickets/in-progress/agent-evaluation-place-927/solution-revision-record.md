@@ -174,3 +174,4 @@
 - The user: a new agent is shown when it is finished. Decided by me: he can have it earlier on request; which model the tested agent uses (REQ-013).
 - Early look at the new main page (`2f976e24`): the four pictures seen; drag, Start, "Working" and "Needs you" tried in Chrome over the shared
   address, no page errors. The specification and the older pictures still show the earlier design. Next: the user looks at it.
+- The user's first feedback: two tabs, Agents and Agent Teams, instead of one long list (REQ-022). Sent to the Product Team.
