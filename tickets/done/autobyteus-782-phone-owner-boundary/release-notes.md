@@ -2,10 +2,9 @@
 
 ## Security
 
-- A paired phone can now do only what the phone app offers. Everything else is refused to it, including changing
-  settings, saved keys and accounts, and writing files (uploads from the phone still work).
-- A paired phone can no longer open AutoByteus's own files, such as its settings, logs and saved keys. Your content,
-  such as the workspace, memory, projects, skills, agents and attachments, opens as before.
+- A paired phone can now do only what its screens offer.
+- A paired phone can no longer open AutoByteus's own files. Your content, such as the workspace, memory, projects,
+  skills, agents and attachments, opens as before.
 
 ## Good to know
 
@@ -13,6 +12,7 @@
   your computer. The same goes for a file that an agent tool keeps in its account folder.
 - A paired phone can still start agents, which work with your rights on that computer, use a node's desktop, and read
   other files there. So if you lose a phone, remove it in AutoByteus right away.
+- Not checked: a running WSL node, Linux x64, Windows, a Mac with Intel, and the Android app.
 
 ## What you need to do
 

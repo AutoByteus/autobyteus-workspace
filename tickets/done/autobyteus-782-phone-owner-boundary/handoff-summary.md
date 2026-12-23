@@ -17,7 +17,8 @@
 ## Integrated state
 
 - Ticket branch `codex/autobyteus-782-phone-owner-boundary`, handed over at `8132a63455`; `origin/personal`
-  `9705dc1c2d` (release records only) merged as `89bf757247`.
+  `9705dc1c2d` (release records) merged as `89bf757247`, then `805db5c193` (autobyteus-153, test repairs) as
+  `2ce1b0aa25`; the rerun plan passed.
 - The branch holds stable `v1.5.20` (`5d5d110536`).
 
 ## Verification
@@ -26,9 +27,8 @@ Verified from the evidence; no user check needed. The per-criterion record is in
 
 ## Release
 
-Not decided yet (DEC-006, Ryan). Nothing is merged into `personal` or pushed: merging publishes the fix and this folder
-while released versions still have the holes, so the release should follow at once. Release notes: `release-notes.md`,
-with a "What you need to do" section (update every node).
+Beta, by Ryan's word (DEC-006, 2026-12-23): "So just release the beta." A stable release is not approved. Release notes:
+`release-notes.md`, with a "What you need to do" section (update every node).
 
 ## What stays reachable with a phone
 

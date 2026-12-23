@@ -7,7 +7,8 @@
   risk High.
 - Bootstrap base reference: as recorded in `investigation-notes.md`; later base merges `71ad7fc145`, `329d3e853a`
 - Integrated base reference used for docs sync: `origin/personal` at `9705dc1c2d`, merged into the ticket branch as
-  `89bf757247`
+  `89bf757247`; then `805db5c193` as `2ce1b0aa25` (autobyteus-153: test repairs and two docs this change does not
+  touch)
 - Post-integration verification reference: rerun plan in `release-deployment-report.md`
 
 ## Why Docs Were Updated
@@ -55,4 +56,4 @@
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: Ryan's release answer (DEC-006), then finalization into `personal`.
+- Next delivery action: finalization into `personal`, then the beta (DEC-006).
