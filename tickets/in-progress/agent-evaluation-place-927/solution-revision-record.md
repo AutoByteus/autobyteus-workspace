@@ -226,5 +226,5 @@
 - Trial with the user's permission: the evaluator did a whole evaluation with only the installed app (E-32). REQ-016 needs only the skill.
 - The user dropped autobyteus-54. PRE-002 dropped, DEC-016 new: plain text, no own state "needs you". The Product Team gets it with the user's
   word on the page.
-- The user: the builder is the Agent Package Creator Team. Its category is `agent-builder` since `6d5eb18` on `main` of `autobyteus-agents` (DEC-007).
+- The user: the builder is the Agent Package Creator Team. Its category is `agent-builder` since `3342df0` on `main` of `autobyteus-agents` (DEC-007).
   The trial (E-32) used the Creator alone: one with the Team is still to do.
