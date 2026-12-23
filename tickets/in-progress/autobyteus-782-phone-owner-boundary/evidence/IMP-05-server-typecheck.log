@@ -1,0 +1,20 @@
+==== excerpt of 782-CHK-typecheck-server.log
+# check: 782-CHK-typecheck
+# command: (cd <repository root>; pnpm -C autobyteus-server-ts typecheck)
+# commit: ad5b04f6dd
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:02 CET, load 15.68 19.79 20.37
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+exit 0
+
+==== excerpt of 782-CHK-build2-server.log
+# check: 782-CHK-build2
+# command: (cd <repository root>; pnpm -C autobyteus-server-ts build)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:08 CET, load 28.21 25.57 23.17
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0
+

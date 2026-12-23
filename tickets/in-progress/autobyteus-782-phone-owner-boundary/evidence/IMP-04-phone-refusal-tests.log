@@ -1,0 +1,33 @@
+==== excerpt of 782-TMP-log-server.log
+# check: 782-TMP-log
+# command: (cd autobyteus-server-ts; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm exec vitest run tests/e2e/node-access/phone-list-surface.e2e.test.ts tests/e2e/node-access/phone-owner-boundary.e2e.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/unit/api/rest/extensions/extensions-routes.test.ts --no-watch)
+# commit: ad5b04f6dd
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:03 CET, load 18.67 20.06 20.44
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 1316ms
+ ✓ tests/e2e/node-access/phone-owner-boundary.e2e.test.ts (8 tests) 1571ms
+ ✓ tests/e2e/node-access/phone-list-surface.e2e.test.ts (5 tests) 1233ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts (5 tests) 205ms
+ Test Files  4 passed (4)
+      Tests  23 passed (23)
+   Duration  19.91s (transform 7.70s, setup 392ms, import 14.33s, tests 4.32s, environment 0ms)
+exit 0
+
+==== excerpt of 782-CHK-server-refusals-server.log
+# check: 782-CHK-server-refusals
+# command: (cd autobyteus-server-ts; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm exec vitest run tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts tests/e2e/computers/computer-desktop-live.e2e.test.ts tests/e2e/node-files/node-files.e2e.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts tests/e2e/applications/computers/application-computers-live.e2e.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:08 CET, load 27.04 25.42 23.16
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (27 tests) 2994ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (5 tests) 497ms
+ ✓ tests/e2e/node-files/node-files.e2e.test.ts (6 tests) 272ms
+ ✓ tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts (7 tests) 74ms
+ ↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 70 skipped)
+ ↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts (11 tests | 11 skipped)
+ Test Files  4 passed | 3 skipped (7)
+      Tests  45 passed | 88 skipped (133)
+   Duration  18.66s (transform 7.27s, setup 372ms, import 13.54s, tests 3.84s, environment 0ms)
+exit 0
+
