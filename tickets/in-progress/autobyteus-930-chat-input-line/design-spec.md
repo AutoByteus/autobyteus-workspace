@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-001; approved requirements baseline SR-001 (Solution Designer within the direction, Ryan informed 2026-12-23)
+- Current solution revision ID: SR-002; approved requirements baseline SR-001 with SR-002's clarification of AC-002 (Solution Designer within the direction, Ryan informed 2026-12-23)
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: [investigation-notes.md](investigation-notes.md) (`I-*` below)
@@ -27,11 +27,12 @@ In `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-styles.ts`:
 | `.abc-workbar` | Remove `border-top` | REQ-001, DEC-001 |
 | `.abc-composer` | Remove `border-top` | REQ-001 |
 | `.abc-workbar:not([hidden]) + .abc-composer` | Remove `border-top: 0`; keep `padding-top: 0` | The line it switched off is gone |
-| `.abc-log-wrap::after` | Add: `content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: linear-gradient(to top, var(--agent-chat-surface, #fff), transparent); pointer-events: none;` | REQ-002; same colour variable as the panel, and no taps are caught |
+| `.abc-log::after` | Add: `content: ""; position: sticky; bottom: -16px; flex: none; height: 16px; margin: -12px -16px -16px; background: linear-gradient(to top, var(--agent-chat-surface, #fff), transparent); pointer-events: none;` | REQ-002; same colour variable as the panel, and no taps are caught. It sits inside the list, so the list's scrollbar stays untouched (DI-1); its margins take back the list's gap and padding, so it adds no height |
 | `.abc-log` | Add `scroll-padding-bottom: 16px` | REQ-003: the card and the list stop above the fade (I-05) |
-| `.abc-jump` | Add `z-index: 1` | REQ-003: "Latest" stays above the fade and below the header's picker layer, z-index 3 (I-06) |
 
-The fade's height, the list's bottom padding (`.abc-log`, 16 px today) and its scroll padding are one distance. A short comment at the fade says so.
+"Latest" (`.abc-jump`) needs no change: it follows the list in the document, so it stays above the fade (REQ-003).
+
+The fade's height, the list's bottom padding (`.abc-log`, 16 px today) and its scroll padding are one distance, and the fade's margins follow the list's gap (12 px) and padding. A short comment at the fade says so. The exact text is `evidence/implementation/IMP-04-alternative-fade.patch`.
 
 ## Change Scope (Mandatory)
 
@@ -84,10 +85,11 @@ Walked with the render check, current rules against these rules, in Chromium and
 - UC-001, UC-002: no line idle or working; a scrolled message fades; the last message is sharp at the end; an application's own dark background gives a matching fade.
 - UC-003: the first version failed: card and list ended under the fade. `scroll-padding-bottom` was added; they now end 15–16 px above the edge.
 - UC-004: "Latest" is above the fade and receives the tap at its lower edge.
+- SR-002, after DI-1: SR-001 put the fade over the whole list area, so it also washed out the end of a scrollbar that takes space (Windows, Linux, a Mac with a mouse). The walk had missed it because its renders hide scrollbars. With the fade inside the list, the scrollbar is intact (`evidence/implementation/IMP-03-scrollbar.png`, right two), all 22 lines still equal `proposal.log`, and the WebKit pictures show the same fade as before (idle, working, own colour, failed card, empty chat).
 
 ## Guidance For Implementation
 
 - Checks: `pnpm -C autobyteus-application-frontend-sdk test` (it builds the package first), then `node tickets/in-progress/autobyteus-930-chat-input-line/evidence/design/render-chat.cjs --out=<folder>` without `--proposal`. The logged values should equal `proposal.log`, apart from differences of about one pixel. Look at the pictures.
 - No test that only matches the stylesheet's text for a missing border: it would prove the wording, not the look.
 - Validation keeps phone pictures of the built panel, idle and working, for AC-005.
-- **Delivery.** Show Ryan those pictures before merging. Do not merge into `personal` before the tag `v1.5.20` exists (autobyteus-928). No SDK publication and no application release in this ticket.
+- **Delivery.** Show Ryan those pictures before merging. The Task's order rule is met: the tag `v1.5.20` exists. No SDK publication and no application release in this ticket.

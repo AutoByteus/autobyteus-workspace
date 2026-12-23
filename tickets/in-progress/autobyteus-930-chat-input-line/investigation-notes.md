@@ -4,7 +4,7 @@
 
 - Task worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-930-chat-input-line`, `codex/autobyteus-930-chat-input-line`
 - Base: `origin/personal` at `d8efb41f671c4c3f1f237a1532dd49ec3049cde0`. Finalization target: `origin/personal`
-- Current solution revision: SR-001. Status: complete
+- Current solution revision: SR-002. Status: complete
 - Authorities read (2026-12-23): the solution-designer skill with `requirements-engineering.md`, `design-principles.md`, `reality-check.md`, `ticket-scope.md`, `handoff.md`; `DESIGN.md`; the sections of `RELEASE.md` and `TESTING.md` on the application SDK, at the base commit
 
 ## Initial Request
@@ -27,6 +27,8 @@ Paths are in `autobyteus-application-frontend-sdk/src/agent-chat/`.
 | I-08 | Lead Radar `src/frontend/styles.css:123-126` | It sets `--agent-chat-surface` and the other colours and has no rule for the panel's own classes | Read |
 | I-09 | `RELEASE.md`, Application SDK packages | An SDK change reaches applications only through a published SDK, and that needs an AutoByteus release that contains the change | Read |
 | I-10 | Render without the page's `box-sizing` reset | The input box is 90 px tall instead of 45 px. Lead Radar and the starter have the reset, so they are not affected. Older than this ticket: FU-001 | Measured |
+| I-11 | Implementation IMP-03 (DI-1), picture seen | A fade over `.abc-log-wrap` also covers the list's scrollbar where scrollbars take space. A fade inside `.abc-log` does not | Reproduced in Chromium with a styled 15 px bar; not run on real Windows |
+| I-12 | Render script on a scratch copy with the IMP-04 patch | All 22 lines equal `proposal.log`; the WebKit pictures show the same fade | Measured, seen |
 
 ## Render check
 

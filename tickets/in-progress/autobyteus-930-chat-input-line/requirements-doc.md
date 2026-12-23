@@ -3,13 +3,13 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002
 - Package identifier: autobyteus-930-chat-input-line
 - Request / ticket: Project Task autobyteus-930
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying Ryan's words of 2026-12-23
 - Requirements owner: Solution Designer
 - Approved by and reference: Solution Designer within the direction (Ryan informed in the Solution Designer's conversation, 2026-12-23, with the before/after picture). Ryan: "If you think we don't need that border, then we can remove that border."
-- Exact approved baseline: SR-001
+- Exact approved baseline: SR-001, with SR-002's clarification of AC-002 (the scrollbar keeps its present look; intended behavior unchanged)
 - Behavior-defining supplements: [before-after-phone.png](evidence/design/before-after-phone.png)
 
 ## Problem And Desired Outcome
@@ -54,7 +54,7 @@ UC-003, UC-004. An application's own `--agent-chat-*` colours keep working.
 
 ### Prerequisites
 
-None. One order rule from the Task: do not merge into `personal` before stable `v1.5.20` is tagged (autobyteus-928). Building and checking do not wait for it.
+None. One order rule from the Task: do not merge into `personal` before stable `v1.5.20` is tagged (autobyteus-928). Met: the tag is on `origin` since 2026-12-23.
 
 ### Review Authority
 
@@ -74,7 +74,7 @@ None. One order rule from the Task: do not merge into `personal` before stable `
 | ID | Requirements | Use Cases | Trigger | Observable Expected Outcome | Alternate Or Failure | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001 | UC-001, UC-002 | Phone (390×844) and desktop (1280×720), agent idle and working | No line above the input area or above the work text | — | The real panel rendered from this checkout, Chromium and WebKit; look at the pictures |
-| AC-002 | REQ-002 | UC-001, UC-002 | Scrolled up, so a message is partly behind the input area | The text fades out; no hard cut. At the end, the last message is fully sharp | With an application's own background colour the fade uses that colour | Same render, with one own-colour case |
+| AC-002 | REQ-002 | UC-001, UC-002 | Scrolled up, so a message is partly behind the input area | The text fades out; no hard cut. At the end, the last message is fully sharp. The list's scrollbar is never faded | With an application's own background colour the fade uses that colour | Same render, with one own-colour case; the scrollbar with a visible 15 px bar (`evidence/implementation/IMP-03-scrollbar.cjs`) |
 | AC-003 | REQ-003 | UC-003 | Failed turn, Switch model, then the open model list | The whole card, then the whole list, stand above the fade | — | Same render; both leave about 16 px below them |
 | AC-004 | REQ-003 | UC-004 | Scrolled up | "Latest" is sharp and a tap goes to the newest message | — | Same render, with a tap |
 | AC-005 | REQ-004 | UC-001, UC-002 | Before the merge | Ryan has been shown phone-size pictures of the built result, idle and working | He asks for a change: back to the Solution Designer | The message that showed them |
