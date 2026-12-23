@@ -14,6 +14,7 @@
 | SR-010 | Requirements | The complete design (`e6d874cf`) | Draft | Draft, ready for the user | DEC-015 | Design complete and consistent; no corrections |
 | SR-011 | Requirements | The user's words on the complete design, 2026-12-23 | Draft, ready for the user | Draft | UC-014, REQ-016, REQ-018, DEC-014, PRE-001, PRE-002 | The builder creates the two computers itself and asks for the sign-in |
 | SR-012 | Requirements | autobyteus-54's draft requirements (its SR-003) | Draft | Draft | UC-014, DEC-016, PRE-002 | 927 uses 54's request as it is |
+| SR-013 | Requirements | The builder creates the computers itself, in the design (`41c1a7f7`) | Draft | Draft, ready for the user | DEC-015 | Names with a hyphen; design consistent, no corrections |
 
 ### SR-001: first requirements draft
 
@@ -106,3 +107,13 @@
 
 - Two Product Teams had begun to draw the same request. 54 owns it; 927 shows a placeholder and withdraws its three extra wishes (DEC-016).
 - Both sides were told. Next action: as in SR-011.
+
+### SR-013: the design with the builder creating its computers
+
+- Checked: the changed specification and all 36 changed pictures. The way from the new agent to the kept new version was clicked through in Chrome over
+  the shared address: both screens connect, a missing sign-in is named, "Done" starts the evaluation; no page errors.
+- DEC-015: the names have a hyphen, because the product refuses a colon in a kept computer's name.
+- Accepted: the evaluation goes on when the user writes, not by itself after the last sign-in (DEC-016); the user switches View only to Control himself;
+  the Computer Engine is installed in Settings; the builder says the download size and does not ask first; the screens are small and can be maximized.
+- For the build: the app lists kept computers in the Computers tab only in its own window, not in a browser.
+- Approval: none yet. The user is asked to approve the requirements and the design together, with DEC-011 and DEC-013 as recommended.

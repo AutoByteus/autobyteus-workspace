@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Draft`; the user changed who prepares the computers (SR-011), the design follows
-- Current solution revision ID: SR-012
+- Current solution revision ID: SR-013
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `e6d874cf`, 45 pictures),
+- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `41c1a7f7`, 44 pictures),
   checked against SR-010; its preparation steps change with SR-011. Its brief: [product-design-request.md](product-design-request.md)
 
 ## The User's Direction (2026-12-23, this conversation)
@@ -161,7 +161,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-012 | Which computers? | Two kept ones, signed in once each, as the user described here and in autobyteus-924 (its option E). An API key stays possible instead of the sign-in | User, 2026-12-23 | Decided |
 | DEC-013 | How many tests at the same moment? | Two signed-in computers serve one comparison. Recommendation: one pair first; other tests wait and start by themselves, while creating and writing new versions go on in parallel. A second pair means two more sign-ins and uses all 4 computers (E-15) | User | Needs user |
 | DEC-014 | Who prepares the two computers, and when? | The builder, with its own tools and skill, when a test is first wanted or when the user asks. Then it knows what it made, can ask for the sign-in and check it. The page's own setup steps are dropped; one click less | User, 2026-12-23 | Decided |
-| DEC-015 | What are the two computers called in the Computers tab and in Settings? | "Agent Builder: old version" and "Agent Builder: new version", as the designer proposed: the user sees whose they are | Solution Designer | Decided |
+| DEC-015 | What are the two computers called in the Computers tab and in Settings? | "Agent Builder - old version" and "Agent Builder - new version": the user sees whose they are. The product allows letters, digits, spaces, `'` and `-` in such a name, no colon | Solution Designer | Decided |
 | DEC-016 | Does 927 need more from the request than 54's draft gives (a button to a place, several actions, ending by itself)? | No. The description names what to do, the computers' screens are one click away on the page, and the user writes back when he is done. My three wishes to 54 are withdrawn: one form for all agents, decided once by the user | Solution Designer | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
