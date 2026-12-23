@@ -53,13 +53,22 @@ const isNothingThere = (error: unknown): boolean => {
   return code === "ENOENT" || code === "ENOTDIR";
 };
 
+/**
+ * Its absence is remembered: the images create the folder before the node starts, so a node without it never gets it.
+ * Looking again would not be free: macOS mounts `/home` on demand, and each look for a missing name there takes about
+ * 20 ms, in which this synchronous call stops the whole node, on every file a phone asks for.
+ */
+let hasNoServerPackagesFolder = false;
+
 /** `null` on a node that has no server packages folder: a desktop node. */
 const serverPackagesIdentity = (): string | null => {
+  if (hasNoServerPackagesFolder) return null;
   try {
     return identityOf(SERVER_PACKAGES_FOLDER);
   } catch (error) {
-    if (isNothingThere(error)) return null;
-    throw error;
+    if (!isNothingThere(error)) throw error;
+    hasNoServerPackagesFolder = true;
+    return null;
   }
 };
 

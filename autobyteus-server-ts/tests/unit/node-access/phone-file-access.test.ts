@@ -1,5 +1,6 @@
-// The phone file rule's own answers (node access model NA-7, NAS-98; autobyteus-782). The routes that ask the rule are
-// covered by the node access suites; process information needs Linux, so it is in the gated Docker suite.
+// The phone file rule's own answers (`src/node-files/phone-file-access.ts`; node access model NA-7, NAS-98;
+// autobyteus-782). The routes that ask the rule are covered by the node access suites; process information needs Linux,
+// so it is in the gated Docker suite.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -41,6 +42,13 @@ describe("isClosedToPhone (autobyteus-782)", () => {
   it("NAS-39 NAS-96 on a node without a server packages folder, opens an outside file and closes the data folder", () => {
     expect(isClosedToPhone(report)).toBe(false);
     expect(isClosedToPhone(path.join(root, "data", "db"))).toBe(true);
+  });
+
+  // Each look for a missing name under `/home` takes about 20 ms on macOS and stops the node meanwhile.
+  it.skipIf(fs.existsSync(SERVER_PACKAGES_FOLDER))("NAS-98 does not look for a missing server packages folder again for each file", () => {
+    const stat = vi.spyOn(fs, "statSync");
+    for (let file = 0; file < 3; file += 1) expect(isClosedToPhone(report)).toBe(false);
+    expect(stat.mock.calls.filter(([given]) => given === SERVER_PACKAGES_FOLDER).length).toBeLessThanOrEqual(1);
   });
 
   it("leaves a path that names nothing to the caller's 'not found'", () => {
