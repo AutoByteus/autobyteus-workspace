@@ -50,14 +50,17 @@ const ALLOWED_GATE_IMPORTS = new Set([
 ]);
 
 describe("node access boundaries", () => {
-  it("registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations", () => {
+  it("registers every node WebSocket route behind the gate, except /graphql and the peer routes /rest/remote/run-observations and /rest/remote/extension-streams", () => {
     const ungated = sourceFiles(API).flatMap((file) =>
       [...read(file).matchAll(/websocket:\s*true/g)].map(() => relative(SERVER_ROOT, file)));
+    // The two in remote.ts are `/rest/remote` routes: the HTTP gate admits a signed peer only, before either upgrades.
     expect(ungated.sort()).toEqual([
+      "src/api/rest/remote.ts",
       "src/api/rest/remote.ts",
       "src/api/websocket/gated-websocket-route.ts",
     ]);
     expect(read(join(API, "rest", "remote.ts"))).toMatch(/app\.get\("\/remote\/run-observations", \{ websocket: true \}/);
+    expect(read(join(API, "rest", "remote.ts"))).toMatch(/app\.get\("\/remote\/extension-streams", \{\s+websocket: true,/);
   });
 
   it("lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed)", () => {

@@ -79,7 +79,7 @@ export class ExtensionChannelReceiver {
   }
 
   /** The answer to send instead of the upgrade, or `null` when the connection went to the carrier. */
-  async stream(query: unknown, caller: ClientIdentity | null, incoming: IncomingExtensionStream): Promise<Readonly<{ status: number; answer: unknown }> | null> {
+  async acceptStream(query: unknown, caller: ClientIdentity | null, incoming: IncomingExtensionStream): Promise<Readonly<{ status: number; answer: unknown }> | null> {
     const admitted = await this.dependencies.gateway.admit(query, caller, parseExtensionStreamRequest, async (request, peer) => {
       if (!isOwnUserNode(peer)) return NOT_OWN;
       const extensions = this.dependencies.extensions();

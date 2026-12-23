@@ -159,7 +159,7 @@ async function registerRemoteRoutes(
     websocket: true,
     preHandler: async (request: FastifyRequest, reply) => {
       const socket = request.raw.socket;
-      const refused = await remote.extensionChannel.stream(request.query, getClientIdentity(request), {
+      const refused = await remote.extensionChannel.acceptStream(request.query, getClientIdentity(request), {
         method: request.raw.method!, url: request.raw.url!, headers: request.raw.headers,
         // A connection of this node's own TLS port cannot be handed over; peers never come that way.
         handOver: (socket as { encrypted?: boolean }).encrypted ? null : () => {

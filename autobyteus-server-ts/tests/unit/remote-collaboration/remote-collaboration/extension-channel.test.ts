@@ -59,7 +59,7 @@ describe("ExtensionChannelReceiver", () => {
     const { subject, extensions, carrier } = receiver({ peer: node(overrides) });
     const handOver = vi.fn(() => ({}));
     expect((await subject.message(question, null)).answer).toMatchObject({ accepted: false, code: "NOT_AN_OWN_NODE" });
-    expect(await subject.stream(opening, null, upgrade(handOver))).toMatchObject({ status: 403, answer: { code: "NOT_AN_OWN_NODE" } });
+    expect(await subject.acceptStream(opening, null, upgrade(handOver))).toMatchObject({ status: 403, answer: { code: "NOT_AN_OWN_NODE" } });
     expect(extensions!.askFromOwnNode).not.toHaveBeenCalled();
     expect(extensions!.usable).not.toHaveBeenCalled();
     expect(handOver).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ describe("ExtensionChannelReceiver", () => {
     for (const code of ["EXTENSION_NOT_INSTALLED", "EXTENSION_OFF", "EXTENSION_BUSY"]) {
       const { subject } = receiver({ extensions: { askFromOwnNode: async () => { throw coded(code); }, usable: async () => { throw coded(code); } } });
       expect((await subject.message(question, null)).answer).toMatchObject({ accepted: false, code });
-      expect(await subject.stream(opening, null, upgrade(() => ({})))).toMatchObject({ status: 403, answer: { code } });
+      expect(await subject.acceptStream(opening, null, upgrade(() => ({})))).toMatchObject({ status: 403, answer: { code } });
     }
     const failing = receiver({ extensions: { askFromOwnNode: async () => { throw coded("ACTION_FAILED", "a secret of the part"); } } });
     expect((await failing.subject.message(question, null)).answer).toEqual({
@@ -88,7 +88,7 @@ describe("ExtensionChannelReceiver", () => {
         input === "no" ? { refused: "not shared" } : { output: "yes", to: { socketPath: "/tmp/p.sock" }, joined }),
     } });
     const socket = {};
-    await expect(subject.stream(opening, null, upgrade(() => socket))).resolves.toBeNull();
+    await expect(subject.acceptStream(opening, null, upgrade(() => socket))).resolves.toBeNull();
 
     const [owner, accepted] = carrier.accept.mock.calls[0]!;
     expect(owner).toEqual({ peerNodeId: "node-b", extensionId: "share" });
@@ -105,7 +105,7 @@ describe("ExtensionChannelReceiver", () => {
 
   it("refuses a stream whose connection cannot be handed over (this node's own TLS port)", async () => {
     const { subject, carrier } = receiver();
-    expect(await subject.stream(opening, null, upgrade(null))).toMatchObject({ status: 403, answer: { accepted: false, code: "EXTENSION_FAILED" } });
+    expect(await subject.acceptStream(opening, null, upgrade(null))).toMatchObject({ status: 403, answer: { accepted: false, code: "EXTENSION_FAILED" } });
     expect(carrier.accept).not.toHaveBeenCalled();
   });
 });

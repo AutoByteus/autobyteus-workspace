@@ -27,7 +27,7 @@ describe("the Studio start path declares the startup load of configured MCP tool
     const declared = at(DECLARATION);
     expect(declared).toBeGreaterThan(built);
     expect(declared).toBeLessThan(at("restartResumer.takePreviousSession()"));
-    expect(declared).toBeLessThan(at("restartResumer.resumeAfterRestart("));
+    expect(declared).toBeLessThan(at("runsBack.run("));
     expect(declared).toBeLessThan(at("scheduleStudioBackgroundTasks()"));
   });
 
