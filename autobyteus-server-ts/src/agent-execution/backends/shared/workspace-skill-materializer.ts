@@ -9,6 +9,17 @@ import {
   type WorkspaceSkillSyncFileSystem,
   type WorkspaceSkillPathState,
 } from "./workspace-skill-links.js";
+import {
+  createDeferred,
+  type AcquiringRegistryEntry,
+  type AcquisitionOutcome,
+  type Deferred,
+  type ReadyRegistryEntry,
+  type ReleasingRegistryEntry,
+  type TransferringRegistryEntry,
+  type WorkspaceSkillRegistryEntry,
+} from "./workspace-skill-registry.js";
+import { SharedWorkspaceSkillEntry, type SharedSkillShares } from "./shared-workspace-skill-entry.js";
 
 export type WorkspaceSkillMaterializationProfile = { runtimeLabel: string; workspaceSkillsRootSegments: readonly string[] };
 
@@ -35,24 +46,9 @@ type WorkspaceSkillMaterializerOptions = {
   fileSystem?: Partial<WorkspaceSkillFileSystem>;
   syncFileSystem?: Partial<WorkspaceSkillSyncFileSystem>;
   resolveManagedSkill?: (sourceId: string, name: string) => Skill | null;
+  /** The process's file shares (autobyteus-834), asked from the first link on; without them no workspace is shared. */
+  fileShares?: () => SharedSkillShares;
 };
-
-type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (reason: unknown) => void };
-
-/** `workspace-owned`: a user-owned entry occupies the path (Rule 1); the collision policy decides. */
-type AcquisitionOutcome = { kind: "ready" } | { kind: "absent" } | { kind: "workspace-owned"; error: Error };
-
-type EntryIdentity = { name: string; managedSourceId: string | null; generation: string | null };
-
-type AcquiringRegistryEntry = EntryIdentity & { phase: "acquiring"; sourceRootPath: string; holders: Set<number>; claimWhenAvailable: boolean; readiness: Promise<AcquisitionOutcome> };
-
-type ReadyRegistryEntry = EntryIdentity & { phase: "ready"; sourceRootPath: string; holders: Set<number> };
-
-type TransferringRegistryEntry = EntryIdentity & { phase: "transferring"; sourceRootPath: string; holders: Set<number>; readiness: Promise<void> };
-
-type ReleasingRegistryEntry = { phase: "releasing"; sourceRootPath: string; holderId: number; cleanup: Promise<void> | null };
-
-type WorkspaceSkillRegistryEntry = AcquiringRegistryEntry | ReadyRegistryEntry | ReleasingRegistryEntry | TransferringRegistryEntry;
 
 type ResolvedRequest = Exclude<WorkspaceSkillReconciliationRequest, { kind: "reconcile-unresolved" }>;
 
@@ -65,16 +61,6 @@ type AcquisitionTarget = {
 type Disposition = "repaired" | "removed-and-skipped" | "skipped" | "skipped-workspace-owned";
 
 const defaultLogger = { warn: (...args: unknown[]) => console.warn(...args) };
-
-const createDeferred = <T>(): Deferred<T> => {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
-    resolve = resolvePromise;
-    reject = rejectPromise;
-  });
-  return { promise, resolve, reject };
-};
 
 const sanitizeDirectorySegment = (value: string): string => {
   const normalized = value.replace(/\s+/g, " ").trim()
@@ -89,11 +75,14 @@ const sanitizeDirectorySegment = (value: string): string => {
  * is the authority for each path and its occurrence holders. Unmanaged roots retain hard source
  * collisions. Managed generations may advance only for the same catalog-trusted source ID and
  * exact name; the shared link is changed lazily for a later run, never by source publication.
+ * A workspace in a shared folder gets its links by `SharedWorkspaceSkillEntry` (autobyteus-834), which also moves
+ * the held ones when sharing begins or ends.
  */
 export class WorkspaceSkillMaterializer {
   private readonly registry = new Map<string, WorkspaceSkillRegistryEntry>();
   private readonly logger: NonNullable<WorkspaceSkillMaterializerOptions["logger"]>;
   private readonly links: WorkspaceSkillLinks;
+  private readonly shared: SharedWorkspaceSkillEntry | null;
   private nextHolderId = 0;
   private readonly releasedHolders = new Set<number>();
 
@@ -106,6 +95,8 @@ export class WorkspaceSkillMaterializer {
       mkdir: options.fileSystem?.mkdir ?? fs.mkdir, symlink: options.fileSystem?.symlink ?? fs.symlink,
       unlink: options.fileSystem?.unlink ?? fs.unlink,
     }, { ...syncFs, ...options.syncFileSystem });
+    this.shared = options.fileShares ? new SharedWorkspaceSkillEntry({ shares: options.fileShares, links: this.links,
+      fileSystem: { ...syncFs, ...options.syncFileSystem }, settleHeld: () => this.settleHeld() }) : null;
   }
 
   async materializeConfiguredWorkspaceSkills(options: {
@@ -118,6 +109,7 @@ export class WorkspaceSkillMaterializer {
     workspaceCollisionPolicy: WorkspaceCollisionPolicy;
   }): Promise<WorkspaceSkillMaterializationResult> {
     const requests = options.requests ?? [];
+    if (requests.length) this.shared?.watch();
     const acquired: MaterializedWorkspaceSkill[] = [];
     const receipts: MaterializedWorkspaceSkill[] = [];
     const effectiveRequests: WorkspaceSkillReconciliationRequest[] = [];
@@ -234,6 +226,7 @@ export class WorkspaceSkillMaterializer {
       this.registry.set(target.registryKey, transition);
       try {
         await fs.mkdir(path.dirname(target.materializedRootPath), { recursive: true });
+        const link = await this.shared?.linkFor(target.registryKey) ?? null;
         await this.links.hasValidSkillManifest(target.sourceRootPath);
         options.assertAccepting?.();
         // No await from authority revalidation through link swap and holder publication.
@@ -245,8 +238,15 @@ export class WorkspaceSkillMaterializer {
         }
         let owned: boolean;
         try {
-          owned = this.links.replaceOwnedLinkSync(target.materializedRootPath, existing?.sourceRootPath ?? null,
-            target.sourceRootPath, skill.name, Boolean(existing) || request.kind === "expose-resolved");
+          const previous = existing?.sourceRootPath ?? null;
+          const claim = Boolean(existing) || request.kind === "expose-resolved";
+          if (link === null) {
+            owned = this.links.replaceOwnedLinkSync(target.materializedRootPath, previous, target.sourceRootPath, skill.name, claim);
+          } else {
+            const outcome = this.shared!.publish(target.registryKey, link, target.sourceRootPath, { claim, previous, name: skill.name });
+            if (outcome.kind === "workspace-owned") throw outcome.error;
+            owned = outcome.kind === "ready";
+          }
         } catch (error) {
           if (target.collisionPolicy !== "prefer_workspace" || !(error instanceof Error) || !error.message.startsWith("Workspace skill path collision")) throw error;
           await this.restoreManagedEntry(target.registryKey, transition, existing, options.onAcquired);
@@ -350,6 +350,10 @@ export class WorkspaceSkillMaterializer {
   private async reconcileResolved(target: AcquisitionTarget, acquiring: AcquiringRegistryEntry): Promise<AcquisitionOutcome> {
     const skillName = target.request.skill.name;
     const sourceAvailable = await this.links.hasValidSkillManifest(target.sourceRootPath);
+    if (sourceAvailable) {
+      const shared = await this.shared?.acquire(target.registryKey, target.sourceRootPath, acquiring.claimWhenAvailable, skillName);
+      if (shared) return shared;
+    }
     let state = await this.links.inspectPath(target.materializedRootPath, target.sourceRootPath);
     if (!sourceAvailable) {
       await this.reconcileUnavailable(target.runId, skillName, target.materializedRootPath, target.sourceRootPath, state);
@@ -425,6 +429,10 @@ export class WorkspaceSkillMaterializer {
     materializedRootPath: string, sourceRootPath: string | null,
     initialState?: WorkspaceSkillPathState): Promise<null> {
     const log = { runId, request: { skill: { name: skillName } }, materializedRootPath, sourceRootPath };
+    if (await this.shared?.keep(path.resolve(materializedRootPath))) {
+      this.warnDisposition(log, null, "skipped");
+      return null;
+    }
     let state = initialState ?? await this.links.inspectPath(materializedRootPath, sourceRootPath);
     for (let reclassificationCount = 0; reclassificationCount <= 1; reclassificationCount += 1) {
       if (state.kind === "missing" || state.kind === "same-source-symlink") {
@@ -481,13 +489,32 @@ export class WorkspaceSkillMaterializer {
       releasing = { phase: "releasing", sourceRootPath: entry.sourceRootPath, holderId: descriptor.holderId, cleanup: null };
       this.registry.set(descriptor.registryKey, releasing);
     }
-    const cleanup = this.links.removeLinkToSource(descriptor.registryKey, releasing.sourceRootPath);
+    const cleanup = this.shared?.release(descriptor.registryKey)
+      ?? this.links.removeLinkToSource(descriptor.registryKey, releasing.sourceRootPath);
     releasing.cleanup = cleanup;
     try {
       await cleanup;
       if (this.registry.get(descriptor.registryKey) === releasing) this.registry.delete(descriptor.registryKey);
       this.releasedHolders.add(descriptor.holderId);
     } finally { if (releasing.cleanup === cleanup) releasing.cleanup = null; }
+  }
+
+  /** DS-012: sharing began or ended: each link held here is put where it now belongs, one still being made when ready. */
+  private async settleHeld(): Promise<void> {
+    for (const key of [...this.registry.keys()]) {
+      let entry = this.registry.get(key);
+      if (entry?.phase === "acquiring" || entry?.phase === "transferring") {
+        await entry.readiness.catch(() => undefined);
+        entry = this.registry.get(key);
+      }
+      if (entry?.phase !== "ready") continue;
+      const held = entry;
+      try {
+        await this.shared?.settle(key, held.sourceRootPath, held.name, () => this.registry.get(key) === held);
+      } catch (error) {
+        this.logger.warn(`${this.profile.runtimeLabel} workspace skill at '${key}' was not moved: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
   }
 
   private warnDisposition(

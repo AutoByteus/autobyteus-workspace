@@ -14,6 +14,7 @@ import {
 import { WorkspaceRemovalGuard } from "./workspace-removal-guard.js";
 import { canonicalizeWorkspaceRootPath } from "./workspace-path-utils.js";
 import { assertWorkspaceFolder } from "./workspace-folder-check.js";
+import { RunFolderUnavailableError, type RunFolderCheck } from "./run-folder-check.js";
 import { InternalWorkspaces } from "./internal-workspaces.js";
 import { readShowInternalAgents } from "../config/show-internal-agents-setting.js";
 
@@ -45,6 +46,7 @@ export class WorkspaceManager {
   private readonly internalWorkspaces = new InternalWorkspaces();
   /** Installed applications' folders, shown only while "Show application runs" is on (autobyteus-732, DS-007). */
   private applicationRunVisibility: FolderListing | null = null;
+  private runFolderCheck: RunFolderCheck | null = null;
 
   static getInstance(): WorkspaceManager {
     if (!WorkspaceManager.instance) {
@@ -65,6 +67,11 @@ export class WorkspaceManager {
   /** Set once by the studio composition, which creates the visibility before the application platform exists. */
   useApplicationRunVisibility(visibility: FolderListing): void {
     this.applicationRunVisibility = visibility;
+  }
+
+  /** Set once by the host's composition of the file shares (autobyteus-834). */
+  useRunFolderCheck(check: RunFolderCheck): void {
+    this.runFolderCheck = check;
   }
 
   async createWorkspace(config: WorkspaceInput): Promise<FileSystemWorkspace> {
@@ -164,10 +171,15 @@ export class WorkspaceManager {
 
   /**
    * The workspace a run will work in. A read-only workspace (the Memory page's semantic memory view) is refused
-   * `WORKSPACE_NOT_RUNNABLE`, also before it would be created; every runtime resolves a run's workspace ID here.
+   * `WORKSPACE_NOT_RUNNABLE`, also before it would be created; every runtime resolves a run's workspace ID here. A folder
+   * that cannot be used now is refused `RunFolderUnavailableError`, before anything touches it (autobyteus-834).
    */
   async getOrCreateRunWorkspace(workspaceId: string): Promise<FileSystemWorkspace> {
     if (isSemanticMemoryWorkspaceId(workspaceId)) throw notRunnable(workspaceId);
+    const folder = this.activeWorkspaces.get(workspaceId)?.getBasePath()
+      ?? await this.workspaceRegistryStore.getRootPathByWorkspaceId(workspaceId);
+    const refusal = folder ? await this.runFolderCheck?.unavailable(folder) : null;
+    if (refusal) throw new RunFolderUnavailableError(refusal);
     const workspace = await this.getOrCreateWorkspace(workspaceId);
     if (workspace.readOnly) throw notRunnable(workspaceId);
     return workspace;

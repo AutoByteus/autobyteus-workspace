@@ -29,7 +29,8 @@ import type { RemoteOwnerCommand } from "../../agent-collaboration/execution/rem
 import {
   SHA256_HEX_PATTERN,
   TRANSFERRED_FILE_PIECE_MAX_BYTES,
-  type TransferredFile,
+  type SentFile,
+  type SharedFileQuestion,
 } from "../../agent-collaboration/execution/remote/transferred-files.js";
 
 /** A request body that does not have the shape of its kind: the gateway answers 400. */
@@ -61,20 +62,39 @@ const sizeOf = (value: unknown, label: string): number => {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) throw new MalformedRequestError(`${label} must be a non-negative integer.`);
   return value;
 };
-/** autobyteus-587: the reference files a message or work packet names, each `{sha256, size, name}`. */
-const filesOf = (value: unknown): readonly TransferredFile[] => {
+/** autobyteus-834: a file in a shared folder: the share and the file's path in it (checked against the share later). */
+const sharedPartsOf = (file: Record<string, unknown>, label: string) => {
+  const folder = field(() => objectRecord(file.sharedFolder, `${label}.sharedFolder`));
+  return {
+    sharedFolder: { nodeId: field(() => requiredString(folder.nodeId, `${label}.sharedFolder.nodeId`)),
+      name: field(() => requiredString(folder.name, `${label}.sharedFolder.name`)) },
+    path: field(() => requiredString(file.path, `${label}.path`)),
+  };
+};
+/** autobyteus-587: the reference files a message or work packet names: `{sha256, size, name}`, or a shared one. */
+const filesOf = (value: unknown): readonly SentFile[] => {
   if (!Array.isArray(value)) throw new MalformedRequestError("files must be an array.");
   return value.map((entry, index) => {
-    const file = field(() => objectRecord(entry, `files[${index}]`));
-    return { sha256: sha256Of(file.sha256, `files[${index}].sha256`), size: sizeOf(file.size, `files[${index}].size`),
-      name: field(() => requiredString(file.name, `files[${index}].name`)) };
+    const label = `files[${index}]`;
+    const file = field(() => objectRecord(entry, label));
+    const name = field(() => requiredString(file.name, `${label}.name`));
+    if (file.sharedFolder !== undefined) return { ...sharedPartsOf(file, label), name };
+    return { sha256: sha256Of(file.sha256, `${label}.sha256`), size: sizeOf(file.size, `${label}.size`), name };
+  });
+};
+const sharedQuestionsOf = (value: unknown): readonly SharedFileQuestion[] => {
+  if (!Array.isArray(value)) throw new MalformedRequestError("sharedFiles must be an array.");
+  return value.map((entry, index) => {
+    const label = `sharedFiles[${index}]`;
+    const file = field(() => objectRecord(entry, label));
+    return { ...sharedPartsOf(file, label), size: sizeOf(file.size, `${label}.size`) };
   });
 };
 
 export const parseReceivedFilesStatusRequest = (value: unknown): ReceivedFilesStatusRequest => {
   const body = field(() => objectRecord(value, "request"));
   if (!Array.isArray(body.files)) throw new MalformedRequestError("files must be an array.");
-  return { ...parseEnvelope(body), files: body.files.map((entry, index) => {
+  return { ...parseEnvelope(body), sharedFiles: sharedQuestionsOf(body.sharedFiles), files: body.files.map((entry, index) => {
     const file = field(() => objectRecord(entry, `files[${index}]`));
     return { sha256: sha256Of(file.sha256, `files[${index}].sha256`), size: sizeOf(file.size, `files[${index}].size`) };
   }) };

@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { FileSystemWorkspace } from "../../../src/workspaces/filesystem-workspace.js";
 import { TempWorkspace } from "../../../src/workspaces/temp-workspace.js";
+import { RunFolderUnavailableError } from "../../../src/workspaces/run-folder-check.js";
 import { WorkspaceManager } from "../../../src/workspaces/workspace-manager.js";
 import { buildFilesystemWorkspaceId } from "../../../src/workspaces/workspace-registry-store.js";
 
@@ -44,6 +45,22 @@ describe("WorkspaceManager", () => {
     (manager as unknown as { activeWorkspaces: Map<string, FileSystemWorkspace> }).activeWorkspaces.clear();
     vi.restoreAllMocks();
     fs.rmSync(appDataDir, { recursive: true, force: true });
+  });
+
+  it("refuses a run in a folder that cannot be used now, before anything touches it (autobyteus-834)", async () => {
+    const folder = path.join(appDataDir, "shared");
+    const id = buildFilesystemWorkspaceId(folder);
+    fs.writeFileSync(path.join(appDataDir, "workspaces.json"), JSON.stringify({ [id]: folder }));
+    const sentence = "“projects” on desktop can’t be reached. Check that it is on and connected, then try again.";
+    const unavailable = vi.fn(async (): Promise<string | null> => sentence);
+    manager.useRunFolderCheck({ unavailable });
+    await expect(manager.getOrCreateRunWorkspace(id)).rejects.toThrow(new RunFolderUnavailableError(sentence));
+    expect(unavailable).toHaveBeenCalledWith(folder);
+    expect(fs.existsSync(folder)).toBe(false);
+    expect(manager.getAllWorkspaces()).toEqual([]);
+    unavailable.mockResolvedValue(null);
+    fs.mkdirSync(folder);
+    expect((await manager.getOrCreateRunWorkspace(id)).getBasePath()).toBe(folder);
   });
 
   it("reads registered roots without activation, temp cleanup, existence checks or registry writes", async () => {

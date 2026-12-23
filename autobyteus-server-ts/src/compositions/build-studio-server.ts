@@ -86,6 +86,9 @@ import { composeAgentRuntimeStatus, type AgentRuntimeStatusHandle } from "./agen
 import { composeModelRouting } from "./model-routing-composition.js";
 import { composeRunEvents } from "./run-events-composition.js";
 import { composeNodeExtensions } from "./extensions-composition.js";
+import { composeFileShares } from "./file-shares-composition.js";
+import type { FileShares } from "../file-shares/file-shares.js";
+import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import { composePrivateNetwork, type PrivateNetwork } from "./private-network-composition.js";
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { ApplicationPageTokens } from "../application-platform/page-access/application-page-tokens.js";
@@ -211,8 +214,9 @@ export const buildStudioServer = async (input: {
     const remote = createLateRemoteCollaborationBinding(); // FU-011: composed below, after the run services; read on use
     const applicationRuns = createLateApplicationHost(workspaceManager); // autobyteus-732: the app runtime is composed after the run services
     // autobyteus-587: the node's received files and the outgoing files of cross-node messages and delegations.
+    let fileShares: FileShares | null = null; // composed from the extensions below; nothing asks before the node listens
     const files = composeRemoteFiles({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
-      channel: remote.channel, workspaces: workspaceManager });
+      channel: remote.channel, fileShares: () => fileShares, workspaces: workspaceManager });
     agentToolsMcpHost = createAgentToolsMcpHost({
       loggingConfig: input.loggingConfig,
       peerDiscovery: remote.discovery,
@@ -304,7 +308,10 @@ export const buildStudioServer = async (input: {
     });
     // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
     const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir(),
-      (id) => remoteCollaboration.services.peerExtensions.forExtension(id));
+      (id) => remoteCollaboration.services.peerExtensions.forExtension(id), async (read) => fileShares?.changed(await read()));
+    // autobyteus-834: what core knows about file shares, before any run can start.
+    const nodeFileShares = fileShares = composeFileShares({ extensions: nodeExtensions, ownNodeId: () => getNodeIdentityService().getNodeId(),
+      workspaces: workspaceManager, dataDir: input.appConfig.getAppDataDir() });
     // autobyteus-834: Off, Update and Remove end the extension's streams, on both nodes.
     nodeExtensions.onStopping(({ id }) => remoteCollaboration.services.endExtensionStreams(id));
     // autobyteus-808 (A-13): the application run lookup, built once, for the computers and the application platform.
@@ -329,7 +336,8 @@ export const buildStudioServer = async (input: {
     const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
-      running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
+      running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()),
+      availability: (folder) => nodeFileShares.availability(folder) });
     const applicationServices = createStudioApplicationServices({
       vaultSharing,
       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
@@ -454,7 +462,7 @@ export const buildStudioServer = async (input: {
         failedTurnContinuation: failedTurns.continuation, teamInputTarget: failedTurns.teamInputTarget, unitInputTarget: failedTurns.unitInputTarget,
         applicationRunOwners: applicationRuns.runVisibility, computers: computers.manager,
       });
-      await registerGraphql(app, { extensions: nodeExtensions });
+      await registerGraphql(app, { extensions: nodeExtensions, fileShares: nodeFileShares });
       // Last preClose hook: after the native drain and the WebSocket plugin's client close (AR-003).
       installClientConnectionClose(app);
       installNodeHttpsPort(app, vaultSharing.certificate);

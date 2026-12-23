@@ -55,6 +55,8 @@ type Context = Readonly<{
   /** A short folder for sockets (the part creates it): the `computer-engine` (autobyteus-770) and `shared-file-system` roles. */
   shortDir?: string;
   ownNodes?: OwnNodesContext;
+  /** The `shared-file-system` role (contract 5): a share was added or removed. It never rejects. */
+  sharesChanged?(): Promise<void>;
 }>;
 type InstallContext = Context & Readonly<{ progress(progress: ExtensionProgress): void }>;
 
@@ -158,6 +160,8 @@ export class ServerPartHost {
     hostNetwork?: HostNetworkContext;
     /** The extension's own nodes, for the `shared-file-system` role. */
     ownNodes?(id: string): OwnNodesContext;
+    /** Core's list of file shares, for the same role: `read` asks the part's `shares` action now. */
+    sharesChanged?(read: () => Promise<unknown>): Promise<void>;
   }>) {}
 
   /**
@@ -202,7 +206,12 @@ export class ServerPartHost {
     const base: Record<string, unknown> = { dir: dataDir, platform: this.deps.platform, log: (line: string) => this.deps.log(id, String(line)) };
     const ownNodesRole = description?.provides === "shared-file-system";
     if ((description?.provides === "computer-engine" || ownNodesRole) && shortDir) base.shortDir = shortDir;
-    const { privateNetwork, hostNetwork, ownNodes } = this.deps;
+    const { privateNetwork, hostNetwork, ownNodes, sharesChanged } = this.deps;
+    if (ownNodesRole && sharesChanged) {
+      // Asked of the module itself, not through the gate of page actions: also while the extension is being updated.
+      base.sharesChanged = () => sharesChanged(() => contained(async () => module.actions.shares!(ctx, { json: {}, bytes: null })))
+        .catch((error: unknown) => this.deps.log(id, `the list of shares was not taken: ${errorMessage(error)}`));
+    }
     if (ownNodesRole && ownNodes) {
       // Bound to this extension's id, and read at each call: the channel is composed beside the extensions.
       base.ownNodes = Object.freeze({

@@ -10,7 +10,7 @@ import type {
 } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { DelegatingRunRef } from "../../run-history/store/agent-run-metadata-types.js";
 import type { RunningAgentEntry } from "../../agent-collaboration/running/running-agent-entry.js";
-import type { TransferredFile } from "../../agent-collaboration/execution/remote/transferred-files.js";
+import type { SentFile, SharedFileQuestion } from "../../agent-collaboration/execution/remote/transferred-files.js";
 
 /**
  * The inter-node contract (design § Contract Between Nodes; CM-12). Every request carries the envelope; every
@@ -127,8 +127,11 @@ export type DeliverRemoteMessageRequest = RemoteEnvelope & Readonly<{
   content: string;
   messageType: string;
   createdAt: string;
-  /** autobyteus-587: the reference files, each already complete on the called node (uploaded first). */
-  files: readonly TransferredFile[];
+  /**
+   * autobyteus-587: the reference files, each already complete on the called node (uploaded first), or in a shared folder
+   * it can use (autobyteus-834; from this owner's own nodes only).
+   */
+  files: readonly SentFile[];
 }>;
 
 /** autobyteus-492: one message from an agent of the caller to a running agent of the called node, by run IDs only. */
@@ -140,14 +143,21 @@ export type DeliverRunMessageRequest = RemoteEnvelope & Readonly<{
   content: string;
   messageType: string;
   createdAt: string;
-  files: readonly TransferredFile[];
+  files: readonly SentFile[];
 }>;
 
-/** autobyteus-587: what the called node holds of each of these files (by SHA-256 and size). */
-export type ReceivedFilesStatusRequest = RemoteEnvelope & Readonly<{ files: readonly Readonly<{ sha256: string; size: number }>[] }>;
+/**
+ * autobyteus-587: what the called node holds of each of these files (by SHA-256 and size); autobyteus-834: and whether it
+ * can use each of these shared ones where it is.
+ */
+export type ReceivedFilesStatusRequest = RemoteEnvelope & Readonly<{
+  files: readonly Readonly<{ sha256: string; size: number }>[];
+  sharedFiles: readonly SharedFileQuestion[];
+}>;
 export type ReceivedFilesStatusAnswer = Readonly<{
   accepted: true; nodeId: string; maxFileBytes: number;
   files: readonly Readonly<{ sha256: string; receivedBytes: number; complete: boolean }>[];
+  sharedFiles: readonly boolean[];
 }> | RemoteRefusalAnswer;
 /** One piece of one file (the bytes are the request body). */
 export type ReceivedFilePieceRequest = RemoteEnvelope & Readonly<{ sha256: string; offset: number; size: number; bytes: Buffer }>;

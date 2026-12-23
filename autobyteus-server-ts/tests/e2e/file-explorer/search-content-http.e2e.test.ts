@@ -57,7 +57,7 @@ describe("search to protected content over real HTTP", () => {
     fs.mkdirSync(path.join(owned, "data"));
     appConfigProvider.initialize({ appDataDir: path.join(owned, "data") });
     app = fastify();
-    await app.register(async (graphqlApp) => registerGraphql(graphqlApp, { extensions: testExtensionManager() }));
+    await app.register(async (graphqlApp) => registerGraphql(graphqlApp, { extensions: testExtensionManager(), fileShares: { list: async () => [] } }));
     await app.register(registerWorkspaceRoutes, { prefix: "/rest" });
     base = await app.listen({ port: 0, host: "127.0.0.1" });
     const created = await gql('mutation($input: CreateWorkspaceInput!) { createWorkspace(input: $input) { workspaceId } }', { input: { rootPath: root } });

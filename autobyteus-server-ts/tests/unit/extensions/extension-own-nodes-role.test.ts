@@ -28,6 +28,8 @@ export default {
   actions: {
     async nodes(ctx) { return ctx.ownNodes.list(); },
     async shortDir(ctx) { return ctx.shortDir ?? null; },
+    async shares() { return { shares: ["mine"] }; },
+    async tell(ctx) { await ctx.sharesChanged(); return "told"; },
   },
   ${fromOwnNode}
 };
@@ -56,6 +58,8 @@ describe("the shared-file-system role (contract 5)", () => {
   let publisher: TestCatalogPublisher;
   let manager: ExtensionManager;
   const calls: string[] = [];
+  const told: unknown[] = [];
+  let failToTake = false;
 
   const ownNodes = (id: string): OwnNodesContext => ({
     list: async () => { calls.push(`list by ${id}`); return [FROM]; },
@@ -80,9 +84,15 @@ describe("the shared-file-system role (contract 5)", () => {
     web = new TestWeb();
     publisher = new TestCatalogPublisher(web);
     calls.length = 0;
+    told.length = 0;
+    failToTake = false;
     manager = composeExtensions({
       dataDir: root, platform: TEST_PLATFORM, isDesktopNode: true, runsInContainer: false,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch, ownNodes,
+      sharesChanged: async (read) => {
+        if (failToTake) throw new Error("not now");
+        told.push(await read());
+      },
     });
   });
 
@@ -121,6 +131,18 @@ describe("the shared-file-system role (contract 5)", () => {
     await expect(manager.calls.usable("share")).rejects.toMatchObject({ code: "EXTENSION_OFF" });
     await expect(manager.calls.askFromOwnNode("share", FROM, "who")).rejects.toMatchObject({ code: "EXTENSION_OFF" });
     await expect(manager.calls.askFromOwnNode("absent", FROM, "who")).rejects.toMatchObject({ code: "EXTENSION_NOT_INSTALLED" });
+  });
+
+  it("takes the part's `shares` answer when it says they changed, and never fails the part", async () => {
+    await publish(FROM_OWN_NODE);
+    await install();
+    told.length = 0;
+
+    expect(await manager.callAction("share", "tell", { json: null, bytes: null })).toBe("told");
+    expect(told).toEqual([{ shares: ["mine"] }]);
+    failToTake = true;
+    expect(await manager.callAction("share", "tell", { json: null, bytes: null })).toBe("told");
+    expect(told).toHaveLength(1);
   });
 
   it("does not load a part of the role without `fromOwnNode`", async () => {

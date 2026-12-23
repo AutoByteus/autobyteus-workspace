@@ -186,10 +186,15 @@ export class PeerGateway {
     return this.admit(body, caller, parseRunMessageRequest, (request, peer) => this.dependencies.messages.acceptRunMessage(request, peer));
   }
 
-  /** autobyteus-587: what this node holds of a peer's files, and its per-file limit (DS-003, RF-11). */
+  /**
+   * autobyteus-587: what this node holds of a peer's files, and its per-file limit (DS-003, RF-11); autobyteus-834: and
+   * whether it can use the shared ones where they are (one of this owner's own nodes may ask).
+   */
   receivedFilesStatus(body: unknown, caller: ClientIdentity | null): Promise<PeerGatewayResponse<ReceivedFilesStatusAnswer>> {
-    return this.admit(body, caller, parseReceivedFilesStatusRequest, async (request) =>
-      ({ accepted: true as const, ...await this.dependencies.receivedFiles.status(request.files) }));
+    return this.admit(body, caller, parseReceivedFilesStatusRequest, async (request, peer) => {
+      const status = await this.dependencies.receivedFiles.status(request.files, request.sharedFiles, peer);
+      return "code" in status ? status : { accepted: true as const, ...status };
+    });
   }
 
   /** autobyteus-587: one piece of a peer's file, into this node's received files only (RF-12). */

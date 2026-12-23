@@ -1,6 +1,7 @@
 import path from "node:path";
 import { OutgoingFiles } from "../../src/agent-collaboration/execution/remote/outgoing-files.js";
 import type { RemoteRunChannelAccess } from "../../src/agent-collaboration/execution/remote/remote-run-channel.js";
+import type { FileShares } from "../../src/file-shares/file-shares.js";
 import type { ClientIdentity } from "../../src/node-access/domain/client-identity.js";
 import type { PeerGateway } from "../../src/remote-collaboration/channel/peer-gateway.js";
 import { REMOTE_RECEIVED_FILES_PATH, REMOTE_RECEIVED_FILES_STATUS_PATH } from "../../src/remote-collaboration/domain/remote-requests.js";
@@ -18,14 +19,18 @@ export const inProcessPeerFiles = (input: Readonly<{
   /** The sending agent's workspace folder, or null (no workspace: its files are refused). */
   workspaceOf?: (agentRunId: string) => string | null;
   maxFileBytes?: () => number;
+  /** The node's file shares (autobyteus-834); none unless a test gives them. */
+  fileShares?: () => FileShares | null;
 }>): Readonly<{ receivedFiles: ReceivedFiles; outgoingFiles: OutgoingFiles; storeDir: string }> => {
   const storeDir = path.join(input.dataDir, "received_files");
-  const receivedFiles = new ReceivedFiles({ storeDir, memoryDir: input.memoryDir, maxFileBytes: input.maxFileBytes ?? (() => 2048 * 1024 * 1024) });
+  const fileShares = input.fileShares ?? (() => null);
+  const receivedFiles = new ReceivedFiles({ storeDir, memoryDir: input.memoryDir, maxFileBytes: input.maxFileBytes ?? (() => 2048 * 1024 * 1024), fileShares });
   // The run's workspace ID is its run ID here; the "workspace manager" answers the folder the test gave that run.
   const outgoingFiles = new OutgoingFiles({
     runs: { getActiveRun: (agentRunId: string) => ({ config: { workspaceId: agentRunId } }) as never },
     workspaces: { getWorkspaceRootPathForHistory: async (agentRunId: string) => input.workspaceOf?.(agentRunId) ?? null },
     channel: input.channel,
+    fileShares,
   });
   return { receivedFiles, outgoingFiles, storeDir };
 };

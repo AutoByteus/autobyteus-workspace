@@ -69,7 +69,7 @@ describe("SR-016 (587): a file from another node to an Org unit lands in the rec
     // The node's memory folder holds every agent folder it places into (the fixture's run folder is a sibling under the temp folder).
     // One form of the root on both sides, as the product configures one memory folder (autobyteus-619 REQ-004): a TMPDIR reached
     // through a link (macOS /var/folders → /private/var/folders) must not put the agent folders "outside" the memory folder.
-    const received = new ReceivedFiles({ storeDir: path.join(data, "received_files"), memoryDir: os.tmpdir(), maxFileBytes: () => 1024 * 1024 });
+    const received = new ReceivedFiles({ storeDir: path.join(data, "received_files"), memoryDir: os.tmpdir(), maxFileBytes: () => 1024 * 1024, fileShares: () => null });
     const f = await configuredRootFixture("standalone_team", { activity: "present", containedIn: IN_ORG, receivedFiles: received });
     try {
       expect(f.root.getExecutionTreeSnapshot().containedIn).toEqual(IN_ORG);
@@ -94,7 +94,7 @@ describe("SR-016 (587): a file from another node to an Org unit lands in the rec
     vi.spyOn(TokenUsageCapability.prototype, "assertCurrentSchemaReady").mockImplementation(() => undefined);
     const memoryDir = fs.mkdtempSync(path.join(os.tmpdir(), "org-agent-unit-received-"));
     dirs.push(memoryDir);
-    const received = new ReceivedFiles({ storeDir: path.join(memoryDir, "received_files"), memoryDir, maxFileBytes: () => 1024 * 1024 });
+    const received = new ReceivedFiles({ storeDir: path.join(memoryDir, "received_files"), memoryDir, maxFileBytes: () => 1024 * 1024, fileShares: () => null });
     const runId = "concierge_1";
     const metadata = { runId, agentDefinitionId: "concierge", workspaceRootPath: "/w", memoryDir: path.join(memoryDir, "agents", runId), llmModelIdentifier: "m",
       llmConfig: null, autoExecuteTools: false, runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: null, startedAt: "2026-11-22T09:00:00.000Z",

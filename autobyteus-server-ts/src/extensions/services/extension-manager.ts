@@ -215,9 +215,18 @@ export class ExtensionManager {
    * `null` when none does: the caller says the role is not set up.
    */
   async enabledProvider(role: ExtensionRole): Promise<string | null> {
+    return this.provider(role, false);
+  }
+
+  /** The installed extension that provides `role`, on or off (autobyteus-834: an off provider still has its shares). */
+  async installedProvider(role: ExtensionRole): Promise<string | null> {
+    return this.provider(role, true);
+  }
+
+  private async provider(role: ExtensionRole, offToo: boolean): Promise<string | null> {
     const states = await this.deps.store.read();
     for (const id of Object.keys(states).sort()) {
-      if (states[id]?.enabled !== true) continue;
+      if (!offToo && states[id]?.enabled !== true) continue;
       const installed = await this.readInstalled(id);
       if (installed.kind === "readable" && installed.description.provides === role) return id;
     }

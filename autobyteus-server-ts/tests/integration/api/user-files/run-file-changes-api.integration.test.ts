@@ -194,7 +194,7 @@ describe("Run file changes API integration", () => {
 
     app = fastify();
     await registerRunFileChangeRoutes(app, { projectionService });
-    await registerGraphql(app, { extensions: testExtensionManager() });
+    await registerGraphql(app, { extensions: testExtensionManager(), fileShares: { list: async () => [] } });
   });
 
   afterAll(async () => {

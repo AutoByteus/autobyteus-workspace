@@ -8,6 +8,7 @@ import { OutgoingFiles } from "../../../../../src/agent-collaboration/execution/
 import type { RemoteRunChannel } from "../../../../../src/agent-collaboration/execution/remote/remote-run-channel.js";
 import { TRANSFERRED_FILE_PIECE_MAX_BYTES } from "../../../../../src/agent-collaboration/execution/remote/transferred-files.js";
 import { ReceivedFiles } from "../../../../../src/remote-collaboration/inbound/received-files.js";
+import type { PeerNode } from "../../../../../src/remote-collaboration/domain/peer-node.js";
 
 /**
  * autobyteus-587 (RFC-001 RF-3, RF-4, RF-5, RF-11; DS-001, DS-002): the files of one cross-node message or delegation,
@@ -18,6 +19,8 @@ const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true }))); });
 
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+const SENDER: PeerNode = { nodeId: "srv_desktop", name: "desktop", address: "http://desktop:29695", machine: null, account: null, provider: null,
+  relation: "own", computer: false, addedAt: "2026-12-23T00:00:00.000Z", paired: true };
 
 const setup = async (options: { maxFileBytes?: number; workspace?: "none" } = {}) => {
   const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "outgoing-files-")));
@@ -25,10 +28,12 @@ const setup = async (options: { maxFileBytes?: number; workspace?: "none" } = {}
   const workspace = path.join(base, "work");
   await fs.mkdir(workspace);
   const receiving = new ReceivedFiles({ storeDir: path.join(base, "peer", "received_files"), memoryDir: path.join(base, "peer", "memory"),
-    maxFileBytes: () => options.maxFileBytes ?? 2048 * 1024 * 1024 });
+    maxFileBytes: () => options.maxFileBytes ?? 2048 * 1024 * 1024, fileShares: () => null });
   const pieces: { sha256: string; offset: number; length: number }[] = [];
   const channel = {
-    receivedFilesStatus: vi.fn(async (_nodeId: string, files: readonly { sha256: string; size: number }[]) => ({ accepted: true as const, ...await receiving.status(files) })),
+    isOwnUserNode: vi.fn(async () => false),
+    receivedFilesStatus: vi.fn(async (_nodeId: string, files: readonly { sha256: string; size: number }[]) =>
+      ({ accepted: true as const, ...await receiving.status(files, [], SENDER) })),
     putReceivedFilePiece: vi.fn(async (input: { sha256: string; offset: number; size: number; bytes: Buffer }) => {
       pieces.push({ sha256: input.sha256, offset: input.offset, length: input.bytes.byteLength });
       const answer = await receiving.appendPiece(input);
@@ -39,6 +44,7 @@ const setup = async (options: { maxFileBytes?: number; workspace?: "none" } = {}
     runs: { getActiveRun: (runId: string) => runId === "pm" ? { config: { workspaceId: options.workspace === "none" ? null : "ws_1" } } as never : null },
     workspaces: { getWorkspaceRootPathForHistory: async (id: string) => id === "ws_1" ? workspace : null },
     channel: () => channel as unknown as RemoteRunChannel,
+    fileShares: () => null,
   });
   const send = (referenceFiles: readonly string[], taskContextFiles?: readonly string[]) =>
     outgoing.send({ senderAgentRunId: "pm", nodeId: "srv_studio", peerName: "studio", referenceFiles, ...(taskContextFiles ? { taskContextFiles } : {}) });
@@ -56,7 +62,7 @@ describe("OutgoingFiles", () => {
       { sha256: sha(video), size: video.byteLength, name: "demo.mp4" }, { sha256: sha(pdf), size: pdf.byteLength, name: "brief.pdf" }] });
     expect(t.pieces.map((piece) => [piece.offset, piece.length])).toEqual([
       [0, TRANSFERRED_FILE_PIECE_MAX_BYTES], [TRANSFERRED_FILE_PIECE_MAX_BYTES, TRANSFERRED_FILE_PIECE_MAX_BYTES], [2 * TRANSFERRED_FILE_PIECE_MAX_BYTES, 5], [0, pdf.byteLength]]);
-    expect(await t.receiving.verify([{ sha256: sha(video), size: video.byteLength, name: "demo.mp4" }])).toEqual({ ok: true });
+    expect(await t.receiving.accept([{ sha256: sha(video), size: video.byteLength, name: "demo.mp4" }], SENDER)).toMatchObject({ accepted: true });
   });
 
   it("RF-11: a file the node holds complete is not uploaded again; one it holds in part resumes there", async () => {
