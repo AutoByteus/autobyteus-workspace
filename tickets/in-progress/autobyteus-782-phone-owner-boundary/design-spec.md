@@ -4,7 +4,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision: `SR-001`. Requirements: `requirements-doc.md` SR-001, direction approved by Ryan 2026-12-23 (his words are there).
+- Current solution revision: `SR-002`. Requirements: `requirements-doc.md` SR-002, direction approved by Ryan 2026-12-23 (his words are there).
 - User approval of the design: `Obtained` for the direction (one phone list in one place, closed by default, plus the data folder rule), 2026-12-23; details by the Solution Designer.
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md` (E-1 to E-9)
@@ -67,7 +67,7 @@ The Task's IMP-14, IMP-15 and `probe03-results.json`: the steps to reproduce fir
 
 ## Data Contract
 
-`Not Affected`: no stored or exchanged shape changes. One new refusal code in the existing shapes, `NODE_FILE_CLOSED_TO_PHONE`, message "This file belongs to AutoByteus itself and cannot be opened on a phone.": REST 403 `{ code, message }`; GraphQL `extensions.code` on `fileContent`; `folderChildren` answers its existing `{ "error": message }`.
+`Not Affected`: no stored or exchanged shape changes. One new refusal code in the existing shapes, `NODE_FILE_CLOSED_TO_PHONE`, message "This file belongs to AutoByteus itself and cannot be opened on a phone.": REST 403 `{ code, message }`; GraphQL `extensions.code` on `fileContent`; `folderChildren` keeps its one error form, `{ "error": message }`, with the same message and no code, as for its other refusals; the web already reads it.
 
 ## Persisted Data / State Transition Decision
 
@@ -91,7 +91,7 @@ The Task's IMP-14, IMP-15 and `probe03-results.json`: the steps to reproduce fir
 
 ### Narratives
 
-- **DS-001.** The gate admits the owner and phones to `/graphql`. Every Query and Mutation field's resolver is wrapped once when the endpoint is registered. The wrapper asks who calls: an owner runs the operation; a phone runs it when the list has it; anyone else, no identity included, is refused with `NODE_ROUTE_NOT_PERMITTED`. The operation's own code never starts. GraphQL resolves aliases and fragments before the wrapper, so they change nothing (E-6).
+- **DS-001.** The gate admits the owner and phones to `/graphql`. Every Query and Mutation field's resolver is wrapped once when the endpoint is registered. The wrapper asks who calls: an owner runs the operation; a phone runs it when the list has it; anyone else, no identity included, is refused with `NODE_ROUTE_NOT_PERMITTED`. The operation's own code never starts. GraphQL resolves aliases and fragments before the wrapper, so they change nothing (E-6). In a request that mixes listed and unlisted operations, the listed ones may run and the answer may be empty as a whole, since most root fields may not be null. The phone page sends none, so no second check before execution is added.
 - **DS-002.** `routeAccessFor` keeps its rules for exempt routes, tool endpoints, peers, vault clients and memory sync. For the rest it asks the list: listed, owner and phone; not listed, owner only.
 - **DS-003.** The route or query finds the file as today. When the caller is a phone it asks `isClosedToPhone(path)`. Closed: refusal. `searchFiles` leaves closed files out. The file stream does not open for a workspace whose own folder is closed.
 
@@ -219,7 +219,7 @@ Paths under `autobyteus-server-ts/` unless said otherwise.
 | `src/api/graphql/types/file-explorer.ts` | Modify | The three reads ask the rule | - |
 | `src/api/websocket/file-explorer.ts` | Modify | Asks before opening | - |
 | `src/api/security/node-access-gate.ts`, `src/node-files/node-file-reader.ts`, `src/api/graphql/schema.ts` | Keep | - | - |
-| `autobyteus-web/demo/graphql/unreachable-operations.json` | Modify | A field `sentByPhone`: the reasons whose operations the phone does send (the six groups of E-2 and a new `phoneApplications` for `ListApplications`); the out-of-date "applications" wording corrected | - |
+| `autobyteus-web/demo/graphql/unreachable-operations.json` | Modify | A field `sentByPhone`: the reasons whose operations the phone does send (the six groups of E-2 and a new `phoneApplications` for `ListApplications` and `GetApplicationById`); the out-of-date "applications" wording corrected | - |
 | `autobyteus-web/scripts/mobile-build-checks.mjs` | Modify | Exports `phoneOperations(webRoot)`: the answered operations plus those of `sentByPhone`; an unknown reason in `sentByPhone` fails | - |
 | `tests/architecture/others/phone-permissions-match-phone-page.test.ts` | Add | AC-004: the web's phone operations, resolved to root fields, equal the list; each listed REST and WebSocket route is registered | - |
 | `tests/architecture/others/node-access-boundaries.test.ts` | Modify | The import rule; scenario IDs | - |
@@ -273,7 +273,7 @@ Avoided: `requireOwner(context)` as the first line of each method. It works only
 
 ## Key Tradeoffs And Risks
 
-- **A phone screen misses an entry.** Most likely risk. Covered by the equality test (GraphQL) and by using every phone screen against a node whose refusal log must stay empty (REST, WebSocket).
+- **A phone screen misses an entry.** Most likely risk. The equality test finds a difference between the node's list and the web's file, for example after a new phone feature. It does not find a wrong reason in the web's file (that hid `GetApplicationById`). What finds that, and any missing REST or WebSocket route, is AC-005: every phone screen used against a node whose refusal log must stay empty, opening an application for the first time included. The architecture review also followed the callers of every unlisted operation the phone page reaches; only that one was sent.
 - **Reads are closed too, not only changes.** Slightly more entries, but a new query that returns something private is closed by default.
 - **The check runs on every root field.** Two comparisons; not measurable beside a request.
 - **An agent started from a phone can still read the vault.** Known, written down, autobyteus-441.
@@ -282,8 +282,9 @@ Avoided: `requireOwner(context)` as the first line of each method. It works only
 
 | Walk | Result | What Failed And What Changed |
 | --- | --- | --- |
-| UC-001 each screen's operations against the list | Fixed | The demo's "desktop only" reason hid `ListApplications`; it gets its own reason |
-| UC-002 saved keys, settings, accounts, skills, files; alias, fragment, mixed request | Pass | |
+| UC-001 each screen's operations against the list | Fixed | The demo's "desktop only" reason hid `ListApplications` and, found in review, `GetApplicationById` (root field `application`); both get their own reason and are on the list |
+| UC-002 saved keys, settings, accounts, skills, files; alias, fragment | Pass | |
+| UC-002 mixed request | Fixed | The refused operation does not run, but the answer may be empty as a whole; AC-001 now says so |
 | UC-003 REST default | Pass | |
 | UC-004 workspace at, in and above the data folder; link; `..`; letter case; alias | Fixed | A text comparison missed two forms (E-5); the rule compares folder identity |
 | UC-004 refused file in a mixed `searchFiles` answer, and the stream | Fixed | Search drops closed results; the stream refuses a closed workspace |
