@@ -246,7 +246,7 @@ there.
 **The one failing case, MSP-114.** A video referenced in a Team's messages never shows as a `video` element in the
 reference viewer. It is the desktop window with the owner's credential, not a phone screen. It failed twice on this branch
 and the same way on the base server (the 15 changed server sources at `dd3f17beb8`, rebuilt, then restored), so this
-change did not cause it. Recorded as FU-782-02.
+change did not cause it. Recorded as FU-782-02, urgent (a test that also fails on the base).
 
 ## Frontend Rendered-Result Check
 
