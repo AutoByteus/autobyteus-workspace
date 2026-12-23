@@ -168,6 +168,7 @@ None.
 | DEC-017 | Keep the compaction note across a reload? (F-004) | store it; live only | Live only: storing needs new data for a hint. The name "Latest prompt" keeps the figure true without it. The founder accepted the live-only note on 2026-10-12 | Solution Designer | Decided |
 | DEC-018 | A key is replaced or renamed | restart the count; go on | Go on: a changed value or label keeps the key and its usage. A new key starts at 0 | Solution Designer | Decided |
 | DEC-027 | One ticket or two | all in one; token figures first | Two: this ticket makes the token figures true, a second one adds limits, the Spending tab and provider refusals (`spend-limits/`) | Founder | His decision, 2026-12-23: "it's better to first fix the token meter problem", "let's only work on this" |
+| DEC-028 | The words for the kinds of money | "Billed per token", "at API prices"; "API cost", "API-equivalent cost" | On screen: "API cost"; "Subscription, API-equivalent cost"; "Billing unknown, API-equivalent cost"; the totals line begins "All calls:". Where this document says "billed per token" or "not billed per token", it means the kind of money, not the text. The contract's value stays `per_token` | Founder | His remarks, 2026-12-23: "Billed per token, kidding me? ... per million of token"; "equivalent API prices for subscription" |
 
 ## Traceability
 

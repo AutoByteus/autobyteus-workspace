@@ -139,3 +139,4 @@
 
 - This ticket: rows per runtime model with tokens, cost and the key that paid; prices; every call counted once; Token Statistics (it reads the stored totals that M-1 moves, so it cannot wait).
 - Second ticket: limits, Spending tab, reset, stopping agents, provider refusals, failed turns reported as completed. Full documents as of SR-016 are kept in `spend-limits/`.
+- 2026-12-23, the founder's own look at the Token tab: DEC-028 (words), in the design as `4b99a739`, reviewed. The design of this ticket alone is on `design/token-figures-687`; the second ticket's on `design/spend-limits`.
