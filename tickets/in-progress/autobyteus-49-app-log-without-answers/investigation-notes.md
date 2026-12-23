@@ -33,6 +33,19 @@
 
 **P2.** A pipe on descriptor 3 opened with `net.Socket` buffers, signals back-pressure and behaves at `process.exit` as `process.stdout` does on a pipe.
 
+**P3, 2026-12-23, after ARCH-REV-001.** Real worker source at 0b243f0d3e: unchanged, with the pipe only, and with the pipe plus one `error` listener on each patched stream. The host is killed with SIGKILL; the test app's `onStop` prints three times with a step after each. Removed afterwards.
+
+| `onStop` prints with | Today | Pipe only | Pipe and listeners |
+| --- | --- | --- | --- |
+| `console.log` | finishes, exit 0 | cut off after step 1, exit 1 | finishes, exit 0 |
+| `process.stdout.write` | finishes, exit 0 | cut off before step 1, exit 1 | finishes, exit 0 |
+| `console.error` | **cut off after step 1, exit 1** | the same | finishes, exit 0 |
+| `process.stderr.write` | **cut off before step 1, exit 1** | the same | finishes, exit 0 |
+
+**P4, 2026-12-23. How an old log is recognised.** Every message any version wrote starts with `{"jsonrpc":"2.0"`: read in each commit of `application-worker-entry.ts` and `application-worker-host-bridge-client.ts` since the first (48a66844f9, 2026-04-15), and seen in the unchanged engine's log in P3 (8 times). The changed engine's log holds none. A worker that answered at all has at least one, the answer to loading the app.
+
+**P5, 2026-12-23. Earlier migrations that touch `applications/`** (`git grep` over all migration folders; the reviewer checked all 48 folders and `frozen/`): `20261204_application_short_folders` renames folders and creates `workspace/`; `20260803_custom_provider_readable_identity` opens only `db/platform.sqlite` in each folder. Neither writes, reads or copies a log.
+
 ## Unknowns
 
 - Not run: the engine started from an installed desktop app (Electron in Node mode). The pipe is an ordinary Node `stdio` entry, so no difference is expected; validation should run it once if an installed or packaged engine is available.

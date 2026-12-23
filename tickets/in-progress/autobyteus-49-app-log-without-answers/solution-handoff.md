@@ -1,9 +1,9 @@
 # Solution Handoff: autobyteus-49
 
-- Result: Architecture Design Complete, SR-002. Task size Medium, architectural risk High. Route: `/architecture_reviewer`.
+- Result: Architecture Design Complete, SR-003 (answers ARCH-REV-001). Task size Medium, architectural risk High. Route: `/architecture_reviewer`.
 - Task: autobyteus-49 in Project `project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda`, a prerequisite of autobyteus-42. Requested by the Project Task Manager, run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`.
 - Workspace: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers`, branch `codex/autobyteus-49-app-log-without-answers`, base `origin/personal` 0b243f0d3e, finalization target `origin/personal`.
-- Documents (this folder): requirements-doc.md (approved, SR-001), investigation-notes.md, design-spec.md, solution-revision-record.md, follow-ups.md.
+- Documents (this folder): requirements-doc.md (approved, SR-001, clarified in SR-003), investigation-notes.md, design-spec.md, solution-revision-record.md, follow-ups.md; the reviewer's design-review-report.md and architecture-review-revision-record.md (ARCH-REV-001, on SR-002).
 
 ## Summary
 
@@ -16,8 +16,9 @@ Application backends send their answers on the same standard output that AutoByt
 
 ## Please look at in review
 
-- The removal of the old logs: complete, narrow, never blocking a start.
-- The registry's predecessors: that no earlier migration writes the file.
+- AR-001: the migration removes only a log that holds a message (design, Persisted Data Decision; P4).
+- AR-002: the redactor's `error` listener on both output streams (design, Ownership Map; P3), AC-007.
+- AR-003: predecessors classified (P5).
 
 ## Open risk
 
@@ -25,4 +26,4 @@ The engine started from an installed desktop app was not run (investigation, Unk
 
 ## Next
 
-Independent architecture review, then implementation.
+Architecture review round 2, then implementation.
