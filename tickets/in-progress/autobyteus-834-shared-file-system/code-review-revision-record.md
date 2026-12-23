@@ -5,6 +5,8 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review; IR-001 | N/A | Fail, `Local Fix` | CR-001 to CR-005 |
+| CRR-002 | `code-review-report.md` | Implementation Review; IR-002 | Fail, `Local Fix` | Fail, `Local Fix` | CR-001 to CR-005 resolved; CR-006, CR-007 new |
+| CRR-003 | `code-review-report.md` | Correction after the Solution Designer's answer; SR-008 | Fail, `Local Fix` | Fail, `Local Fix` and `Design Impact` | CR-008 new; CR-007 reworded |
 
 ## Revision Entries
 
@@ -33,3 +35,63 @@ None
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: macOS end to end and N-1; N-8 with the real relay; AC-022 on the page; UC-007 between real nodes
 - Evidence: `review-evidence/crr-001/`
+
+### CRR-002 — The five fixes, and read-only files
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-001 to CR-005
+- Relevant solution revision IDs: SR-007
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, `Local Fix` (CRR-001)
+- Current authoritative result: Fail, `Local Fix`
+- What changed in the review result and why: the five findings are resolved. A real mount showed that a save over a read-only file still goes through on Linux 7.0 (CR-006). It was there in round 1 and I missed it. The design's sentence on creates needs a rewording (CR-007).
+- Supported product scenario / material-premise basis changes: S-5 added
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, High | Resolved | IR-002, IMP-20 | `Create` read; my run of `saves.sh` on kernel 7.0 with the CR-006 refusal added: `failed: 0` |
+| CR-002 | Open, High | Resolved | IR-002, IMP-21 | `Remove`, `Rename`, `MakeHardLink`, `forget` read; my run of `git-flush.sh`, same build: 202 of 202 |
+| CR-003 | Open, High | Resolved | IR-002, IMP-23 | `reasonOf` read; the extension goes on trying after `unreachable`; unit tests only |
+| CR-004 | Open, High | Resolved | IR-002, IMP-23 | `createWorkspace` read; the new test starts with an unregistered folder. The error's text is the sentence alone, which the start operations send as it is |
+| CR-005 | Open, Medium | Resolved | IR-002, IMP-23, IMP-24, IMP-27 | No optional or nullable `fileShares` or `extensions` is left on these paths |
+
+- New or remaining finding IDs: CR-006 (High), CR-007 (Low, Solution Designer)
+- Material score or classification changes: 9.5 → 9.7; category 1 stays 7, category 5 from 8 to 10, category 10 from 10 to 9.5
+- Recommended recipient: `/implementation_engineer`; `/solution_designer` for the wording of CR-007
+- Remaining risks or uncertainty: the joined two-VM run on these commits; CR-003 with real clocks; the client limits C-14 and C-15; the open items of CRR-001
+- Evidence: `review-evidence/crr-002/`
+
+### CRR-003 — A limit accepted by mistake
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, correction of round 2
+- Review scope: `N/A` (no new code)
+- Triggering role, report path, and finding or case IDs: Solution Designer, `solution-revision-record.md` SR-008, `evidence/14-look-again-before-a-create.txt`; CR-007 and candidate C-14
+- Relevant solution revision IDs: SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-005; SR-008 is under review
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, `Local Fix` (CRR-002)
+- Current authoritative result: Fail, `Local Fix` (CR-006) and `Design Impact` (CR-008)
+- What changed in the review result and why: CRR-002 rejected candidate C-14 because the server "cannot know". I took that from the handoff without testing it. The Solution Designer's prototype prevents the mixed file on all three systems, so C-14 is now finding CR-008.
+- Supported product scenario / material-premise basis changes: C-14 from `Reject` to `Promote`
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open, High | Open | CRR-002 | With the Implementation Engineer |
+| CR-007 | Open, Low | Reworded, not committed | SR-008 | Both texts read in the worktrees |
+
+- New or remaining finding IDs: CR-006 (High), CR-007 (Low, until committed), CR-008 (High)
+- Material score or classification changes: scores unchanged (category 1 stays 7); `Design Impact` added
+- Recommended recipient: `/implementation_engineer` for CR-006; CR-008 goes on through architecture review
+- Remaining risks or uncertainty: as CRR-002, without C-14

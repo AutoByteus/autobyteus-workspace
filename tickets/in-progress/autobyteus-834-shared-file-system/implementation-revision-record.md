@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | `SR-007`, `ARCH-REV-005` | Implemented; ready for code review |
 | IR-002 | `code_reviewer`, `code-review-report.md`, CRR-001 (Fail) | CR-001 to CR-005 | `Local Fix` | `CRR-001`, `SR-007`, `ARCH-REV-005` | Fixed; ready for source review |
+| IR-003 | `code_reviewer`, `code-review-report.md`, CRR-002 (Fail) | CR-006 | `Local Fix` | `CRR-002`, `CRR-003`, `SR-007`, `ARCH-REV-005` | CR-006 fixed; CR-008 waits for SR-008 |
 
 ## Revision Entries
 
@@ -77,3 +78,31 @@
   macOS within about 3 s; handoff, "Known Risks"); the sentence "A create never empties a file that is there" in
   `design-spec.md` and the file server's `DESIGN.md` needs the Solution Designer's rewording; the two-VM joined run
   (IMP-16) was not repeated on these commits; the open items of IR-001 stand.
+
+### IR-003 — A save over a read-only file is refused
+
+- Triggering role, report path, and round: `code_reviewer`, `code-review-report.md`, second round (CRR-002): Fail, Local
+  Fix; corrected by CRR-003, which adds CR-008 (`Design Impact`, SR-008).
+- Triggering finding IDs: CR-006
+- Classification: `Local Fix`
+- Prior authoritative result: IR-002; CRR-002 resolved CR-001 to CR-005 and failed it on CR-006.
+- Current authoritative result: CR-006 fixed and committed (file server `7c37859`, `5a71d94`; extensions `1402bbd`);
+  CR-008 not built; `Large` / `High` unchanged.
+- Related solution revision IDs: `SR-007`; `SR-008` in architecture review
+- Related architecture-review revision IDs: `ARCH-REV-005`
+- Related code-review revision IDs: `CRR-002`, `CRR-003`
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Why this change is recorded: rework after the second source review.
+- Approved behavior or requirement IDs affected: REQ-004 / AC-008.
+- Implementation delta:
+  - File server `internal/share/operations.go`: a create that names a size on an existing file whose owner may not write
+    it is refused with `EACCES`; `internal/nfs/server_test.go` has the test.
+  - `README.md` of the file server and of the extensions: the append to a read-only file, and what the narrow case does to
+    a read-only file. `TESTING.md` of the file server: try a read-only file on real clients.
+  - `probes/fix-crr-001/saves.sh`: four read-only save cases and the append; a failed save prints what the file holds.
+- Changed files or areas: as above.
+- Local validation and result: IMP-28 to IMP-31 in the handoff; CR-006's cases pass on Linux 7.0, 6.8 and macOS.
+- Next recipient or routing: source review again, together with CR-008 once SR-008 has passed.
+- Remaining limitations or risks: CR-008 is open; the append limit; the open items of IR-001 and IR-002.
+

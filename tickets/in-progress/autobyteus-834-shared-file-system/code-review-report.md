@@ -11,21 +11,21 @@ repository, `F:` is the file server repository.
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (index)
 - Design Spec Reviewed As Context: `design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: the approved UI/UX specification, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-007
+- Relevant Solution Revision IDs: SR-007; SR-008 (in architecture review, not built yet)
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-005
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-002 (after IR-001)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-001
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: Implementation Engineer, IR-001 ready for source review
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: CRR-003 (a correction of CRR-002; no new code was reviewed)
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): the change since round 1 is bounded to the five findings: 11 product files in AutoByteus, 3 in the file server, a README in the extensions. Each changed file was read with its callers; the rest stands from CRR-001
+- Trigger: Implementation Engineer, IR-002, CR-001 to CR-005
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery re-entry fields: N/A
 
 ## Routing Classification Review
@@ -38,11 +38,11 @@ repository, `F:` is the file server repository.
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed:
-  - AutoByteus `0b243f0d3e..941c742a3f` (last product commit `dfbd5f6a19`)
-  - extensions `16d283b..8a03ffb`
-  - file server `6fe01d6..fa59c1b`
-- Files / areas reviewed: every changed product file in the three repositories; the documentation; the file server's workflows and its signing script (skimmed); the tests of the channel, the extension, the file shares, the workspace manager and the file server (the others by their case names).
+- Changed implementation and behavior reviewed (this round; round 1 covered the whole ticket):
+  - AutoByteus `941c742a3f..070691b156` (last code `6f62379da8`)
+  - extensions `8a03ffb..79820d8` (README only)
+  - file server `fa59c1b..917c3e1`
+- Files / areas reviewed: every product file changed since round 1, its tests, and the evidence IMP-20 to IMP-27. Round 1: every changed product file in the three repositories; the documentation; the file server's workflows and its signing script (skimmed); the tests of the channel, the extension, the file shares, the workspace manager and the file server (the others by their case names).
 - Explicit exclusions:
   - the uncommitted change to `docs/design-cases.md` in the AutoByteus worktree, which is not this ticket's;
   - generated GraphQL files;
@@ -53,7 +53,7 @@ repository, `F:` is the file server repository.
 - Approved requirements basis understood: one computer shares one chosen folder; the owner's other nodes use it at the same path, with the contents that were written (REQ-004), errors instead of hangs, and return without a click (REQ-005).
 - Design spec's use cases and production paths verified against the implementation: yes, by the handoff's behavior trace, each followed in the code.
 - Design review report and round confirmed: ARCH-REV-005, Pass.
-- Behavior-basis status: `Confirmed`. The approved behavior is clear; the code breaks it in the places the findings name.
+- Behavior-basis status: `Confirmed`. The approved behavior is clear; the code breaks it in the places CR-006 and CR-008 name.
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none
 
@@ -61,10 +61,10 @@ repository, `F:` is the file server repository.
 | --- | --- | --- | --- |
 | UC-001 | Confirmed | `E:ui/page.js` → page bridge → `share` in `E:server/index.mjs` → `F:internal/folder`, `share`, `nfs` | — |
 | UC-002 | Confirmed | `connect` → `door` → `ctx.ownNodes.open` → `S:remote-collaboration/channel/peer-extension-client.ts` → carrier → `inbound/extension-channel-receiver.ts` → mount | — |
-| UC-003 | Confirmed; the code breaks it (CR-001, CR-002, CR-004) | `S:file-shares/`, `S:workspaces/workspace-manager.ts`; file work in `F:internal/share/operations.go` | — |
-| UC-004 | Confirmed; the code breaks it (CR-003, CR-004) | states in `E:server/index.mjs`, `S:file-shares/share-unavailable-text.ts` | — |
+| UC-003 | Confirmed; the code breaks it in two cases (CR-006, CR-008). CR-001, CR-002 and CR-004 are resolved | `S:file-shares/`, `S:workspaces/workspace-manager.ts`; file work in `F:internal/share/operations.go` | — |
+| UC-004 | Confirmed; CR-003 and CR-004 are resolved | states in `E:server/index.mjs`, `S:file-shares/share-unavailable-text.ts` | — |
 | UC-005 | Confirmed | `stopSharing`, `disconnect`, `stop(ctx)`, `W:ExtensionDialogs.vue` | — |
-| UC-006 | Confirmed; the code breaks it when the clocks differ (CR-003) | `start(ctx)`, `S:restart-resume/runs-back-after-restart.ts` | — |
+| UC-006 | Confirmed; CR-003 is resolved | `start(ctx)`, `S:restart-resume/runs-back-after-restart.ts` | — |
 | UC-007 | Confirmed | `outgoing-files.ts` → `received-files.ts` → `FileShares.localPath` | — |
 | UC-008 | Confirmed | `shared-workspace-skill-entry.ts`, `workspace-skill-materializer.ts` | — |
 | UC-009 | Confirmed | guide, texts, document and the old Go packages removed | — |
@@ -78,16 +78,22 @@ repository, `F:` is the file server repository.
 | S-2 | UC-003, REQ-005, DEC-834-10 | User | An agent runs `git commit` in the share | Git writes each object under a temporary name, links the final name and removes the first | The same | Normal | `Write` → `MakeHardLink` → `Remove` → later a power cut of the storage computer | Everything older than a second is on the disk | git v2.51 `finalize_object_file_flags`; the requirement names the power cut | Supported Explicit Edge Scenario | Use |
 | S-3 | UC-004, UC-006, REQ-005 | System | The storage computer or its AutoByteus restarts | The share comes back without a click | Restart | Normal | connection ends → `open` every second → the node's gate | Connected again | Requirements UC-006 | Supported Normal Scenario | Use |
 | S-4 | UC-003, UC-004, REQ-011, AC-022 | User | The owner | Starts his first agent in a share whose computer is off | The chat's workspace menu, which lists that share and lets him choose it | Explicit Edge | `ensureWorkspaceByRootPath` → `createWorkspace` | The start is refused with the sentence | REQ-011, AC-022, the UI/UX specification | Supported Explicit Edge Scenario | Use |
+| S-5 | UC-003, REQ-004, AC-008 | User | An agent on a connected Linux computer | Saves over a file that its owner made read-only | Any program that opens a file for writing | Explicit Edge | Linux file client → door → `Share.Create` | "Permission denied", as on a local disk; the file stays | Real mount, kernel 7.0; the same on a local disk | Supported Explicit Edge Scenario | Use |
 
 ### Candidate Finding And Mechanism Gate
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check: Who Does This Whole Sequence, And Why; Coincidences It Needs | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | A create with size 0 on an existing file is not applied | S-1 | Every program on a current Linux that saves over a file it has not looked at. No coincidence | The old end of the file stays after the new text | `cr-001-truncate.log` | Promote | This ticket | CR-001 |
-| C-2 | Removing one name of a file ends its flush | S-2 | Git, for every object. One event, which the requirements name | After a power cut an object written long before can be empty | `cr-002-link-unlink_test.go.txt`; git's source | Promote | This ticket | CR-002 |
-| C-3 | A 401 ends a connection for good | S-3 | The storage node restarts and the other computer retries every second. One condition: its clock is behind by more than the start takes (seconds), or five minutes off | Unmounted, "stopped sharing", never tried again | Reading; `extension-channel.test.ts` fixes 401 → `notOwnNode` | Promote | This ticket | CR-003 |
-| C-4 | The folder is looked at before the share check | S-4 | The owner, with the first agent in that share. No coincidence beyond AC-022's own | He reads "No folder exists at the workspace path" or a raw I/O error | `cr-004-first-start.log` | Promote | This ticket | CR-004 |
-| C-5 | Collaborators decided by their absence | DESIGN.md, "A second instance of a service told apart by what it was not given"; Principle 13 | Engineering contract: the next developer who adds a runtime | Shared workspaces silently break for that runtime | Lines in CR-005 | Promote | This ticket | CR-005 |
+| C-1 | A create with size 0 on an existing file is not applied | S-1 | Every program on a current Linux that saves over a file it has not looked at. No coincidence | The old end of the file stays after the new text | `cr-001-truncate.log` | Promote | This ticket | CR-001, resolved |
+| C-2 | Removing one name of a file ends its flush | S-2 | Git, for every object. One event, which the requirements name | After a power cut an object written long before can be empty | `cr-002-link-unlink_test.go.txt`; git's source | Promote | This ticket | CR-002, resolved |
+| C-3 | A 401 ends a connection for good | S-3 | The storage node restarts and the other computer retries every second. One condition: its clock is behind by more than the start takes (seconds), or five minutes off | Unmounted, "stopped sharing", never tried again | Reading; `extension-channel.test.ts` fixes 401 → `notOwnNode` | Promote | This ticket | CR-003, resolved |
+| C-4 | The folder is looked at before the share check | S-4 | The owner, with the first agent in that share. No coincidence beyond AC-022's own | He reads "No folder exists at the workspace path" or a raw I/O error | `cr-004-first-start.log` | Promote | This ticket | CR-004, resolved |
+| C-5 | Collaborators decided by their absence | DESIGN.md, "A second instance of a service told apart by what it was not given"; Principle 13 | Engineering contract: the next developer who adds a runtime | Shared workspaces silently break for that runtime | Lines in CR-005 | Promote | This ticket | CR-005, resolved |
+| C-12 | A create that names a size also sets it on a file the owner made read-only | S-5 | An agent or script saves over a file somebody protected; that is what the protection is for. One condition: this computer has not looked at the file. No other coincidence | The protected text is gone and the program is told that all went well | `review-evidence/crr-002/cr-006-readonly.log` | Promote | This ticket | CR-006 |
+| C-13 | "A create never empties a file that is there" is no longer true | Engineering contract: `DESIGN.md` is what later changes follow | The next developer who reads the rule and takes the size out again | The rule contradicts the code and REQ-004 | `F:DESIGN.md:24`, `design-spec.md:842` | Promote | This ticket | CR-007 |
+| C-14 | An older Linux client, and macOS for about 3 s, name no size when the name was looked up and not found just before | S-1 | Agent A looks for a file, agent B on another computer makes it, A saves its own: several agents in one folder, which is what the feature is for. On Linux 6.8 the time between does not matter | The file holds a mix of both texts and nobody is told | IMP-20; `evidence/14-look-again-before-a-create.txt` | Promote | This ticket | CR-008. CRR-002 rejected it because "the server cannot know it". I had not tested that, and it is wrong |
+| C-15 | An append to a read-only file this computer has not looked at goes through on Linux 7.0 | S-5 | As C-12, with an append | One text is added | By reading: such a create names no size, and looks like a permitted opening for reading | Reject | — | The server cannot tell it apart; a residual risk |
+| C-16 | Two calls remove both names of one file at the same moment, and it stays open for a while | S-2 | Nobody does this | — | Reading | Reject | — | Contrived |
 | C-6 | A 404 from something else at the node's address ends the connection | S-3 | Another web server at the same address and port | — | Reading | Reject | — | Not a real sequence |
 | C-7 | A carrier stream stuck for 6 s by back-pressure is ended | S-1 | A very slow storage disk with a full window | It reconnects by itself | Reading | Reject | — | Speculative; a residual risk |
 | C-8 | Another account on the computer guesses the request numbers at the door | REQ-002 | An attacker with a local account; 2³² guesses within seconds | — | Reading | Reject | — | Not practical |
@@ -99,7 +105,7 @@ repository, `F:` is the file server repository.
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each confirmed use case | 1 | Fail | CR-001, CR-002, CR-003, CR-004 | As the findings say |
+| Runtime correctness of each confirmed use case | 1 | Fail | CR-006, CR-008. The fixes of CR-001 to CR-004 were traced and hold | As the findings say |
 | Implementation matches approved supplemental artifacts | 1 | Pass | Texts, states, focus and dialogs compared with the UI/UX specification; decisions k and l are recorded | — |
 | Data contract followed | 2 | Pass | `known-shares.json`, `share.json`, `connections.json`, the `sharedFiles` wire fields and contract 5 as designed | — |
 | Persisted-data transition decision followed | 2 | Pass | New files only; no old shape is read | — |
@@ -114,20 +120,20 @@ repository, `F:` is the file server repository.
 | No unjustified duplication | 4 | Pass | — | — |
 | Empty indirection | 4 | Pass | — | — |
 | Authoritative Boundary Rule | 4 | Pass | — | — |
-| Dependency graph | 5 | Pass | IMP-17: no new reciprocal pair, no group grows; the six listed edges are in the design's graph or recorded | — |
-| Visible dependencies | 5 | Fail | CR-005 | Make them required |
+| Dependency graph | 5 | Pass | IMP-27: no new reciprocal pair, no group grows; the six listed edges are in the design's graph or recorded | — |
+| Visible dependencies | 5 | Pass | CR-005 is resolved: required everywhere; used too early they throw. `composeFileShares` keeps `extensions: … \| null`, which the standalone host passes in words | — |
 | Interface clarity | 6 | Pass | `ask`, `open`, `fromOwnNode`: one subject each | — |
 | Separation of concerns, file responsibility | 7 | Pass — deviation recorded, reason holds | The extension's server part is one file of 1,359 non-empty lines: decision f, the design, and that repository's convention | — |
 | File placement | 7 | Pass | — | — |
 | Flat or over-split layout | 7 | Pass | — | — |
 | Naming | 8 | Pass | GLOSSARY has the new words; no version number in a name | — |
 | Patch-on-patch complexity | 9 | Pass | — | — |
-| Test scenarios clear and requirement-aligned | 11 | Pass, except the tests named in the findings | Two tests fix wrong behavior (CR-001, CR-003) and one skips the first start (CR-004); they change with those fixes | With the fixes |
+| Test scenarios clear and requirement-aligned | 11 | Pass | The tests CRR-001 named now prove the right behavior; CR-006 needs one more | With CR-006 |
 | Fixtures reusable, structure coherent | 11 | Pass | `F:internal/nfstest`, the extension's two joined computers | — |
 | No stale tests | 11 | Pass | The NFS Guide's specs are gone | — |
 | Test plan: tests outside the picked groups | 11 | Pass | None found | — |
 | Test plan: folder and name of each new test | 11 | Pass | New folders under `file-shares` | — |
-| Test plan: catalog | 11 | Pass | New group `file-shares`; `pnpm check:test-catalog` run by me: OK (3721 files, 66 groups) | — |
+| Test plan: catalog | 11 | Pass | New group `file-shares`; IMP-27: OK (3721 files, 66 groups) | — |
 | API/E2E readiness | 11 | Pass | Handoff lists what is open | — |
 
 ## Source File Size And Structure Audit
@@ -139,7 +145,7 @@ Non-empty lines. Listed: every changed source file above 400 lines, and every ot
 | `S:extensions/services/extension-manager.ts` | 500 | 499 | Pass | 67 | Pass: calls moved to `ExtensionCalls` | Pass | — | — |
 | `S:agent-execution/backends/shared/workspace-skill-materializer.ts` | 463 | 498 | Pass, two lines below the limit | 87 | Pass | Pass | — | — |
 | `S:remote-collaboration/channel/peer-client.ts` | 497 | 494 | Pass | 33 | Pass | Pass | — | — |
-| `S:compositions/build-studio-server.ts` | 473 | 485 | Pass | 26 | Pass | Pass | — | — |
+| `S:compositions/build-studio-server.ts` | 473 | 487 | Pass | about 30 | Pass | Pass | — | — |
 | `W:components/chat/ChatWorkspaceMenu.vue` | 414 | 439 | Pass | 31 | Pass | Pass | — | — |
 | `S:agent-collaboration/execution/communication/root-communication-engine.ts` | 433 | 433 | Pass | 6 | Pass | Pass | — | — |
 | `S:standalone-application-host/start-standalone-application-host.ts` | 419 | 425 | Pass | 8 | Pass | Pass | — | — |
@@ -150,8 +156,8 @@ Non-empty lines. Listed: every changed source file above 400 lines, and every ot
 | `S:remote-collaboration/channel/stream-carrier/stream-carrier.ts` | 0 | 208 | Pass | Above: new owner | Pass | Pass | — | — |
 | `E:server/index.mjs` | 0 | 1359 | Pass — deviation recorded, reason holds (decision f) | Above: new | Sections by concern | Pass | — | — |
 | `E:ui/page.js` | 0 | 496 | Pass | Above: new | Pass | Pass | — | — |
-| `F:internal/share/operations.go` | 0 | 356 | Pass | Above: new | Pass | Pass | — | — |
-| `F:internal/share/identity.go` | 0 | 318 | Pass | Above: new | Pass | Pass | — | — |
+| `F:internal/share/operations.go` | 0 | 379 | Pass | Above: new | Pass | Pass | — | — |
+| `F:internal/share/identity.go` | 0 | 333 | Pass | Above: new | Pass | Pass | — | — |
 | `F:internal/nfstest/client.go` | 0 | 297 | Pass | Above: test client, not in the program | Pass | Pass | — | — |
 | `F:internal/door/door.go` | 0 | 292 | Pass | Above: new | Pass | Pass | — | — |
 | `F:internal/nfs/reading.go`, `share/share.go`, `folder/folder.go`, `cmd/.../main.go` | 0 | 265, 234, 205, 212 | Pass | Above: new | Pass | Pass | — | — |
@@ -162,109 +168,79 @@ Non-empty lines. Listed: every changed source file above 400 lines, and every ot
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | Contract 5 grows by optional fields, as DESIGN.md rule 9 allows |
 | No legacy old-behavior retention in changed scope | Pass | The old NFS tool is removed whole |
-| Dead code removed in the touched files and modules | Pass | The `\| null` branches no host reaches are part of CR-005 |
+| Dead code removed in the touched files and modules | Pass | The `\| null` branches no host reached are gone |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-None beyond the branches CR-005 names.
+None.
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`
-- Why: `file_shares.md` says "`WorkspaceManager` asks before it touches the workspace's folder". That becomes true with CR-004. The contract's words for `notOwnNode` may need one sentence after CR-003.
-- Files or areas likely affected: `autobyteus-server-ts/docs/modules/file_shares.md`, `extensions.md`
+- Why: `F:DESIGN.md:24` (CR-007). `file_shares.md` ("asks before it touches the workspace's folder") is true now, and `extensions.md` says what a 401 means.
+- Files or areas likely affected: `F:DESIGN.md`, `design-spec.md`
 
 ## Additional Material Premise Validation
 
-Upstream decisions: unchanged. New or reclassified: None; S-1 to S-4 hold what the findings need.
+Upstream decisions: unchanged. New or reclassified: None; S-1 to S-5 hold what the findings need.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-001, CR-002, CR-003, CR-004 |
-| 2 | `Data Contract And Data-Model Tightness` | 10 | — |
-| 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
-| 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
-| 5 | `Dependency Graph And Direction` | 8 | CR-005 |
-| 6 | `API / Interface / Query / Command Clarity` | 10 | — |
-| 7 | `Separation Of Concerns And File Placement` | 10 | — |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-006, CR-008 |
+| 2 | `Data Contract And Data-Model Tightness` | 10 (carried from CRR-001) | — |
+| 3 | `Data-Flow Spine Clarity And Preservation` | 10 (carried from CRR-001) | — |
+| 4 | `Ownership Clarity And Boundary Encapsulation` | 10 (carried from CRR-001) | — |
+| 5 | `Dependency Graph And Direction` | 10 | — |
+| 6 | `API / Interface / Query / Command Clarity` | 10 (carried from CRR-001) | — |
+| 7 | `Separation Of Concerns And File Placement` | 10 (carried from CRR-001) | — |
 | 8 | `Naming Quality And Local Readability` | 10 | — |
-| 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | — |
-| 10 | `Cleanup Completeness` | 10 | — |
+| 9 | `No Backward-Compatibility / No Legacy Retention` | 10 (carried from CRR-001) | — |
+| 10 | `Cleanup Completeness` | 9.5 | CR-007 |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 9.5. The pass bar is 9.2 in every category, so this round fails on categories 1 and 5.
+Overall: 9.7. Category 1 is below the pass bar of 9.2.
 
 ## Findings
 
-### CR-001 — Saving over an existing file from a current Linux computer leaves the end of the old text
+CR-001 to CR-005 are resolved; the evidence is in `code-review-revision-record.md`, CRR-002.
 
-- Severity and category: `High`, 1 (data corruption)
-- Protects: UC-003, REQ-004 ("with the contents that were written"), AC-008, AC-009; candidate C-1
-- Problem: `F:internal/share/operations.go:176-178`. For an unchecked create on a file that exists, `Create` returns the file and ignores the attributes the call carries; the comment says the client empties the file "with its own call". Newer Linux clients do not. For `open(O_CREAT|O_TRUNC)` on a file the client has no entry for, they send one CREATE with size 0 and nothing after it (`nfs_atomic_open_v23`; in v6.12 and v6.17, not in v6.8).
-- Evidence: a real mount in a VM with Ubuntu 24.04's kernel 7.0.0-44, `review-evidence/crr-001/cr-001-truncate.sh` and `.log`. A shell `>`, Node's `writeFileSync` and Python's `open("w")` each left:
+### CR-006 — On a current Linux computer, a save over a read-only file goes through
 
-  ```text
-  {"name":"short"}
-  onfiguration","items":[1,2,3,4,5,6,7,8,9]}
-  ```
+- Severity and category: `High`, 1 (the user's file is overwritten)
+- Protects: UC-003, REQ-004, AC-008 ("the same results and contents as on a local disk"), and the file server's rule "The user's files come first"; candidate C-12
+- Problem: `F:internal/share/operations.go`, `Create`, the branch for a file that is there. It calls `SetAttributes`, which opens the file through `use(…, write)`. That lifts a read-only mode for the moment of opening, which is right for a file a program still has open (git), but not here. The Linux 7.0 client does not check the permission itself after such a create. So nobody does.
+- Evidence: a real mount, kernel 7.0.0-44, `review-evidence/crr-002/cr-006-readonly.sh` and `.log`, with a file of mode 444:
 
-  The computer's own file was damaged the same way once its cache was dropped. A file the program had looked at just before was right, which is probably why the 200 MB, git and P-tests did not show it.
-- `TestACreateNeverEmptiesAFile` (`F:internal/nfs/server_test.go:194`) fixes the wrong behavior.
-- Required action:
-  - When an unchecked create on an existing regular file carries a size, apply that size, and only the size (RFC 1813, and what Linux's own server does).
-  - Without a size, keep the content. The case behind the present rule, P-3's "a create emptied the other's file", stays solved: an append sends no size.
-  - Correct the comment and the test: no size keeps the content, size 0 empties it.
-  - Add a check on a real mount with a file the client has not looked at, on the 7.0 kernel.
-- Why proportionate: one branch; without it, ordinary saves damage files.
+  | Where | Not looked at | Looked at before |
+  | --- | --- | --- |
+  | Local disk | Permission denied, text kept | Permission denied, text kept |
+  | Our server | **no error, text replaced** | Permission denied, text kept |
+  | Linux's own server | no error, text replaced | Permission denied, text kept |
+
+  A shell `>` and Node's `writeFileSync` gave the same.
+- When it began: before CR-001's fix the same save also went through and damaged the file (by reading: the write lifts the mode too). I missed it in round 1; the fix did not cause it.
+- Why it is a finding although Linux's own server does the same: here the server can know. A client names a size in a create only when a program opens the file to empty it, and that always needs the right to write. The case the handoff reports is a finding of its own (CR-008).
+- Required action: in that branch, when a size is named and the owner may not write the file (mode without `0200`), answer "permission denied" (`EACCES`) and change nothing. Add a Go test, and the case to `probes/fix-crr-001/saves.sh`.
+- Tried by me in a scratch copy, three lines: all read-only cases then matched the local disk, `saves.sh` gave `failed: 0`, `git-flush.sh` 202 of 202 (`cr-006-readonly-with-refusal.log`). The Go tests passed there too, apart from `TestAnOrdinaryFolderMayBeShared`, which only fails because the copy is under `/tmp`.
 - Classification and owner: `Local Fix`, Implementation Engineer
 
-### CR-002 — A file that is written, linked and loses its first name is never put on the disk
+### CR-007 — The design rule on creates contradicts the code
 
-- Severity and category: `High`, 1 (data loss)
-- Protects: REQ-005, DEC-834-10 ("on the disk within a second"), UC-003; candidate C-2
-- Problem: `F:internal/share/operations.go:247`. `Remove` takes the file from the list of files to flush, though it lives on under another name. `Rename` does the same at line 273 for the file it replaces. Git writes every object this way: temporary name, `link` to the final name, `unlink` of the first (`finalize_object_file_flags`, v2.51). So no git object made in the share is flushed by the server; the operating system writes it some time later.
-- Consequence: a power cut of the storage computer can empty or lose objects of commits much older than the accepted last second.
-- Evidence: `review-evidence/crr-001/cr-002-link-unlink_test.go.txt`, which fails with: `the file still exists as 'final' but nothing waits to be flushed: map[]`. The power cut itself was not run.
-- Required action: keep the file on the list while it has another name (its link count before the removal was above 1), in `Remove` and in `Rename` over a file, with a test for each. The flush must then still find the file by its remaining name.
-- Classification and owner: `Local Fix`, Implementation Engineer
+- Severity and category: `Low`, 10
+- Problem: `F:DESIGN.md` and `design-spec.md` said "A create never empties a file that is there"; REQ-004 and AC-009 need the opposite for a create of size 0.
+- State: reworded by the Solution Designer in both files (SR-008), not committed yet. It is closed when the committed text is checked in the next round.
 
-### CR-003 — A passing 401 ends a connection for good
+### CR-008 — A save can mix two agents' texts in one file
 
-- Severity and category: `High`, 1. It breaks approved behavior on a supported path. It is the rarest of the four: the two clocks must differ by seconds.
-- Protects: REQ-005 ("It goes on by itself"), UC-004, UC-006; candidate C-3
-- Problem: `S:remote-collaboration/channel/peer-extension-client.ts:46` turns every 401 into `notOwnNode` ("unpaired there"). `E:server/index.mjs:750` answers `notOwnNode` by unmounting, saving `ended: true` and never trying again. But the gate gives the same 401 for causes that pass (`S:remote-collaboration/channel/node-key-peer-verifier.ts`):
-  - line 76: the request's time is before this node started. After a restart of the storage computer this holds for every request of a computer whose clock is behind by more than the start takes; the extension tries every second.
-  - line 76: the clocks are more than five minutes apart, for example until a woken computer has set its clock.
-  - line 90: the peers file could not be read just now.
-- Consequence: the share does not come back; the folder goes away and the page says it is no longer shared, until the owner connects again.
-- Evidence: by reading, not run. `extension-channel.test.ts` fixes 401 → `notOwnNode`.
-- Required action: read a 401 as `unreachable`, so that the extension goes on trying, and test that a 401 that later becomes an answer reconnects. Unpairing still ends the connection: it removes the record on both nodes (EC-08), and this node's own list then gives `notOwnNode`; the codes `NOT_AN_OWN_NODE` and `PEER_NOT_REGISTERED` keep doing so.
-- Known effect of this fix: if the other node unpairs while this one is off, this one shows "can't be reached" instead of "ended" until the owner disconnects. No access is given: the other node refuses. If you prefer to keep "ended" there, use a cause the gate can prove, not the bare 401. That would be a wider change, and I do not ask for it.
-- Classification and owner: `Local Fix`, Implementation Engineer. The design's table keeps its meaning: `notOwnNode` is "not paired, or not own".
-
-### CR-004 — The first start in a share that cannot be used shows the wrong error
-
-- Severity and category: `High`, 1
-- Protects: REQ-011, AC-022, UC-003, UC-004, DS-013 ("before anything touches it"); candidate C-4
-- Problem: `S:workspaces/workspace-manager.ts`, `createWorkspace`: a folder that is not yet a registered workspace goes to `assertWorkspaceFolder`, which calls `stat`, before `getOrCreateRunWorkspace` can ask the share check. The runs' services call `ensureWorkspaceByRootPath` first (for example `agent-run-provisioning-service.ts:259`, `team-run-service.ts:161`, `agent-org-run-service.ts:314`). The workspace menu lists an unusable share and lets the owner choose it.
-- Consequence: he reads "No folder exists at the workspace path. (…)", or, while the mount is dead, a raw I/O error after up to 5 s, in place of "“projects” on … can’t be reached. Check that it is on and connected, then try again."
-- Evidence: `review-evidence/crr-001/cr-004-first-start.test.ts.txt` and `.log`: expected the sentence, received `No folder exists at the workspace path.` The share check was not asked. The existing test writes the folder into `workspaces.json` first, and so does not see this.
-- Required action: for a folder that is not registered, ask the run folder check before the `stat`, and refuse with `RunFolderUnavailableError`. Test it with an unregistered folder.
-- Classification and owner: `Local Fix`, Implementation Engineer
-
-### CR-005 — Collaborators that decide by being absent
-
-- Severity and category: `Medium`, 5 (Principle 13; DESIGN.md, "A second instance of a service told apart by what it was not given")
-- Protects: engineering contract; candidate C-5
-- Problem:
-  - `S:agent-execution/backends/shared/workspace-skill-materializer.ts:50, 98`: `fileShares?` is optional, and without it no workspace is a shared one. All four runtimes pass it; only tests leave it out. A fifth runtime that forgets it writes links of its own computer into a shared workspace and breaks the skills of the others, with no error.
-  - `S:remote-collaboration/remote-collaboration-services.ts:94, 152`: `extensions?()` with `?? null`: a host that forgets it answers "not installed" to its own nodes, which ends their connections for good.
-  - `S:agent-collaboration/execution/remote/outgoing-files.ts:70`, `S:remote-collaboration/inbound/received-files.ts:83, 211` and `S:compositions/remote-files-composition.ts:25`: `fileShares()` may be `null`, "on a host without them". Every host gives a `FileShares`; the branch is never taken and the comment is wrong.
-  - `S:compositions/build-studio-server.ts:311`: `fileShares?.changed(…)` drops a change without a word when the value is not set yet.
-- Required action: make them required. Where the order of the composition needs a late value, read it through a function that throws when it is not there, as `processFileShares()` does. Tests pass a `FileShares` without shares, as `tests/setup/no-file-shares.ts` does.
-- Classification and owner: `Local Fix`, Implementation Engineer
+- Severity and category: `High`, 1 (the user's file is damaged, and nobody is told)
+- Protects: UC-003, REQ-004, AC-009 ("No text of another is lost"); candidate C-14
+- Problem: a computer looks for a name and finds nothing, another computer makes the file, and the first saves a shorter text over it. The client then sends a create without a size. `Share.Create` gives it the file as it is, and the end of the other text stays. Linux 6.8 does this at any time later, macOS within about 3 s.
+- Evidence: IMP-20 (`failed: 2` on 6.8, `LIMIT` on macOS); `evidence/14-look-again-before-a-create.txt`, the Solution Designer's runs. I did not repeat them.
+- Correction: CRR-002 accepted this as a limit. That was wrong. The prototype in `probes/look-again/` answers such a create once with an error that makes the client look again, and passed all save cases on Linux 7.0, Linux 6.8 and macOS 26.
+- Required action: build SR-008 after its architecture review, and remove the limit from both READMEs and from the handoff's Known Risks. The checks are the save cases of AC-009 on Linux 6.8, Linux 7.0 and macOS.
+- Classification and owner: `Design Impact`, Solution Designer (SR-008); then built by the Implementation Engineer
 
 ## Follow-ups
 
@@ -272,20 +248,25 @@ Overall: 9.5. The pass bar is 9.2 in every category, so this round fails on cate
 
 ## Classification
 
-`Local Fix`. The five findings are bounded and need no change to the requirements or the design.
+`Local Fix` for CR-006. `Design Impact` for CR-008, answered by SR-008. CR-007 is reworded.
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (rule: source review identifies an implementation-owned Local Fix). The fixes return for source review before API/E2E.
+- `/implementation_engineer` for CR-006 (rule: source review identifies an implementation-owned Local Fix). It returns for source review before API/E2E.
+- CR-008 is with `/architecture_reviewer` as SR-008. **The source does not go to API/E2E before SR-008 is built and reviewed.**
 
 ## Residual Risks
 
 - macOS was never run end to end, and what macOS asks with a signed app (N-1) is open. It blocks the release, not this review.
 - The real network program's relay (N-8) was shown through a stand-in only.
 - AC-022 with real agents on the page, and UC-007 between two real nodes, are still to be run in API/E2E.
-- CR-001 shows that clients of different kernels send different calls. AC-008 and AC-009 should run on both the 6.8 and the newer Ubuntu 24.04 kernel, with files the client has not looked at.
+- The joined two-VM run (IMP-16) was not repeated on the fixed server and file program. API/E2E runs that path.
+- CR-003 is shown by unit tests only. A real restart of the storage computer with a clock some seconds apart is worth one run in API/E2E.
+- `codex-thread-bootstrapper.integration.test.ts` was changed and is live-gated: IMP-24 skipped its 4 tests, so they have not run since.
+- C-15: an append to a read-only file that a Linux 7.0 computer has not looked at should go through (by reading). The server cannot tell it from a permitted opening for reading. SR-008 should not change this on 7.0, which sends the create again without looking (by reading). To be named in the READMEs.
+- AC-008 and AC-009 should run on both the 6.8 and the newer Ubuntu 24.04 kernel, with files the client has not looked at.
 - A very slow storage disk could hold a stream longer than the 6 s limit; it would reconnect by itself. Not seen.
-- I did not rerun the server, web and extension suites, the typechecks, the module check or the secret gate; the handoff's results stand. I ran the file server's Go tests from a scratch copy: all passed except `TestAnOrdinaryFolderMayBeShared`, which fails only because the copy was under `/tmp`, a system place on macOS.
+- I did not rerun the suites, the typechecks, the module check or the secret scan; IMP-20 to IMP-27 stand.
 
 ## Latest Authoritative Result
 
@@ -293,7 +274,7 @@ Overall: 9.5. The pass bar is 9.2 in every category, so this round fails on cate
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.5 `/10`; category 1: 7 (CR-001, CR-002, CR-003, CR-004); category 5: 8 (CR-005)
+- Score: overall 9.7 `/10`; category 1: 7 (CR-006, CR-008); category 10: 9.5 (CR-007)
 - Failure Origin (when applicable): N/A
-- Recommended Recipient: `/implementation_engineer`
+- Recommended Recipient: `/implementation_engineer` (CR-006); CR-008 is with the Solution Designer and `/architecture_reviewer` (SR-008)
 - Notes: nothing in the product worktrees was changed by this review.

@@ -56,6 +56,19 @@ away n; touch "$M/n"; expect "touched after not found" n "$LONG"
 away o; sleep 4; printf '%s\n' "$SHORT" > "$M/o"; expect "saved over 4 s after the name was looked up and not found" o "$SHORT"
 printf '%s\n' "$SHORT" > "$M/i"; expect "a new file" i "$SHORT"
 there j; cat "$M/j" > /dev/null; printf '%s\n' "$SHORT" > "$M/j"; expect "saved over after it was read (control)" j "$SHORT"
+# A file its owner made read-only (CR-006): saving over it fails and the file stays, as on a local disk.
+protected() { there "$1"; chmod 444 "$W/disk/$1"; }
+save_shell() { printf '%s\n' "$SHORT" > "$1"; }
+save_node() { node -e 'require("fs").writeFileSync(process.argv[1], process.argv[2] + "\n")' "$1" "$SHORT"; }
+# refused <case> <file> <command...>: the command must fail, and the file must stay.
+refused() { label=$1 kept=$2; shift 2; if "$@" 2>/dev/null; then sync; sleep 0.3; FAILED=$((FAILED + 1)); echo "FAIL $label: no error, the file holds: $(head -c 80 "$W/disk/$kept" | tr '\n' '|')"; else expect "$label" "$kept" "$LONG"; fi; }
+protected p; refused "a read-only file not saved over (shell)" p save_shell "$M/p"
+protected q; refused "a read-only file not saved over (node)" q save_node "$M/q"
+protected r; cat "$M/r" > /dev/null; refused "a read-only file not saved over after it was read" r save_shell "$M/r"
+cat "$M/s" 2>/dev/null; protected s; refused "a read-only file not saved over after it was looked up and not found" s save_shell "$M/s"
+# An append names no size, so the server cannot tell it from a permitted opening for reading.
+protected t; { printf 'more\n' >> "$M/t"; } 2>/dev/null; sync; sleep 0.3
+if [ "$(cat "$W/disk/t")" = "$LONG" ]; then echo "PASS a read-only file not appended to"; else echo "LIMIT a read-only file appended to (this client names no size)"; fi
 if [ "$(uname)" != Darwin ]; then
   printf '%s\n' "$LONG" > "$M/k"; sync; echo 2 | sudo tee /proc/sys/vm/drop_caches > /dev/null
   printf '%s\n' "$SHORT" > "$M/k"; expect "its own file saved over after its cache was dropped" k "$SHORT"
