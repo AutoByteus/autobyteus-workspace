@@ -117,3 +117,4 @@
 
 - The founder, looking at design revision 6: "Removed and other keys why do we show this? ... we basically just show what we have?" The row goes, and the tab's total is the sum of its keys.
 - Token Statistics keeps counting all usage, so the two totals can differ. No stored field changed.
+- Also his decision, same day: Spending is the last tab of the Key Vault (DEC-024).
