@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft`; thin page (SR-016) that starts from the list of agents, not from a chat (SR-019); the design follows
-- Current solution revision ID: SR-020
+- Current solution revision ID: SR-021
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -65,7 +65,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | --- | --- | --- | --- | --- |
 | UC-001 | A person opens the place | Sees all his agents and teams beside the place where the work happens, and the pieces of work there. Starts by dragging or clicking one, or by saying what a new one should do | - | New |
 | UC-002 | He wants an existing agent or team evaluated or improved | Drags it to the area, or clicks it; can add a sentence about what should be better; presses Start. The builder works to the end without talk: evaluates, improves where it finds a reason, compares old and new, says the result. It asks only what only he can do or decide: the sign-in, and whether to keep the new version | UC-008 | New |
-| UC-003 | He wants a new agent or team | Says in his own words what it should do. The builder asks what it must know, creates it and says so. It is then under Agents or Agent Teams like any other. The builder offers to test it | Its files do not load: the builder repairs them before it says it is done | New |
+| UC-003 | He wants a new agent or team | Says in his own words what it should do. The builder asks what it must know, creates it, evaluates and improves it, and adds it when it is finished. It is then under Agents or Agent Teams like any other, and in the page's list. He can have it earlier when he says so | Its files do not load: the builder repairs them before it says it is done | New |
 | UC-004 | He follows the work | In the conversation: what the builder does now, which test runs are done, its questions, which he answers there | - | New |
 | UC-005 | He reads the result of an evaluation | In the conversation: the verdict in words first, a short why, what was not tested. The test runs' outputs open from there; for old against new, both next to each other | - | New |
 | UC-006 | He wants the agent improved, after a result or from the start | The builder writes a new version, tests old against new, says better, no difference or worse, and asks whether to keep it. Until he says yes, his agent stays as it was | Not better: said; nothing changes. No computers yet: he can keep the new version without a comparison, or keep the old one | New |
@@ -117,7 +117,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-009 | Several pieces of work go on at the same time, each with the state every conversation has: working, needs your answer, or neither. That one waits for the computers, the builder says in the conversation | UC-007 | One pair of computers tests one comparison at a time (DEC-013) |
 | REQ-014 | Each piece of work is shown on the page with its agent or team, its state and its time. It opens the builder's conversation, where the result is and where he can write, but need not | UC-002, UC-004, UC-009 | The state is what the app knows of every conversation |
 | REQ-022 | The page lists all agents and teams he can evaluate or improve, with search; own ones and those of packages, the builder too. Drag and click do the same | UC-001 | The Agents and Agent Teams pages list them today |
-| REQ-015 | The page works with every agent or team that has the category `agent-builder`. With one, which is the normal case, nothing is to choose. With several, the user chooses beside the model; ours is chosen at first. Outside the page a builder is an agent like any other | UC-001 | The category is read and kept by the app today (E-22) |
+| REQ-015 | The page works with every agent or team that has the category `agent-builder`. With one, which is the normal case, nothing is to choose. With several, the user chooses; ours is chosen at first. The user chooses the runtime and model the builder works with, once for both ways to start; the last choice is kept. Outside the page a builder is an agent like any other | UC-001 | The category is read and kept by the app today (E-22) |
 | REQ-016 | Tests run in two computers that are kept. The builder creates and finds them with its tools, by the way its skill describes; the page has no setup of its own. The user signs in once in each, when the builder asks him | UC-014 | Agents create computers today; one that is kept and has AutoByteus in it is refused: PRE-001. Asking: PRE-002 |
 | REQ-017 | During a test the screens of the old and the new computer can be watched in the Computers tab; what the agents did, the builder says and writes | UC-015 | The app shows computers live in its Computers tab (E-17) |
 | REQ-018 | The two computers are seen where every computer is seen, in the Computers tab. The user can ask the builder to prepare them before he needs a test | UC-014 | Kept computers are listed there (E-17), in the app's own window |
@@ -127,7 +127,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs an application starts are left out of Workspaces today (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | Before test runs, the user knows what is missing: the Computer Engine, a key, or tools that do not exist in a computer | UC-008 | The refusals name the reason (E-06); E-04 |
-| REQ-013 | Test runs use the model the agent normally runs on, the same for old and new, and the result names it | UC-005 | N/A |
+| REQ-013 | Test runs use the runtime and model the agent normally runs on; when none is saved for it, those of the builder. Old and new use the same, and the result names it. The user can name another in the conversation | UC-005 | Only 2 of our 29 agents and teams save one in their package (E-22) |
 
 ## Acceptance Criteria
 

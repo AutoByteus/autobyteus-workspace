@@ -22,6 +22,7 @@
 | SR-018 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-002, REQ-015, AC-011, DEC-020, DEC-021 | Found by the category `agent-builder`; a choice when there are several |
 | SR-019 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-001, UC-002, REQ-004, REQ-014, REQ-022, AC-003, DEC-004, DEC-022 | The page starts from the list of agents, by drag or click, not from a chat |
 | SR-020 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-004, DEC-022 | Select to evaluate, write to create, go on in the conversation |
+| SR-021 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-003, REQ-013, REQ-015 | Runtime and model are chosen for both ways; a new agent is added when it is finished |
 
 ### SR-001: first requirements draft
 
@@ -166,3 +167,8 @@
 ### SR-020: two ways in, one conversation behind both
 
 - The user confirmed it: he selects what he wants to evaluate, he writes what he wants to create, and the chat stays for further input.
+
+### SR-021: runtime and model, and when a new agent appears
+
+- The user: the builder is an agent like any other, so he has to choose its runtime and model, also when he drags an agent.
+- The user: a new agent is shown when it is finished. Decided by me: he can have it earlier on request; which model the tested agent uses (REQ-013).
