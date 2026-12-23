@@ -1,5 +1,9 @@
 import fs from "node:fs";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import {
+  isClosedToPhone, NODE_FILE_CLOSED_TO_PHONE, NODE_FILE_CLOSED_TO_PHONE_MESSAGE,
+} from "../../node-files/phone-file-access.js";
+import { getClientIdentity } from "../security/node-access-gate.js";
 
 /**
  * Wherever a user file is opened (a viewer, a browser tab, the in-app browser, an agent's browser tool),
@@ -70,8 +74,14 @@ const requestedRange = (request: FastifyRequest, size: number, version: string):
   return parsed === "ignore" ? null : parsed;
 };
 
-/** The one way a node route answers with a user file's content. Route-specific headers (cache) stay with the route. */
+/**
+ * The one way a node route answers with a user file's content. Route-specific headers (cache) stay with the route.
+ * A phone is refused AutoByteus's own files here (NAS-96), before anything of the file is in the reply.
+ */
 export const sendUserFile = (reply: FastifyReply, content: UserFileContent, request: FastifyRequest): FastifyReply => {
+  if (getClientIdentity(request)?.kind === "phone" && isClosedToPhone(content.path)) {
+    return reply.code(403).send({ code: NODE_FILE_CLOSED_TO_PHONE, message: NODE_FILE_CLOSED_TO_PHONE_MESSAGE });
+  }
   reply.header("Content-Security-Policy", USER_FILE_SANDBOX);
   reply.header("X-Content-Type-Options", "nosniff");
   reply.type(content.mimeType);

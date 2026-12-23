@@ -1,12 +1,10 @@
-import { Arg, Ctx, Field, Mutation, ObjectType, Query, Resolver } from "type-graphql";
+import { Arg, Field, Mutation, ObjectType, Query, Resolver } from "type-graphql";
 import { GraphQLError } from "graphql";
 import { getProcessRemoteCollaboration } from "../../../remote-collaboration/remote-collaboration-services.js";
 import { RemoteCollaborationSettingsError } from "../../../remote-collaboration/domain/remote-collaboration-settings-error.js";
 import type { PeerNode, PeerRelation } from "../../../remote-collaboration/domain/peer-node.js";
 import type { PeerRefusal } from "../../../remote-collaboration/domain/peer-refusal.js";
 import type { PairOutcome } from "../../../remote-collaboration/pairing/peer-pairing.js";
-import type { GraphqlRequestContext } from "../graphql-request-context.js";
-import { requireOwner } from "../owner-access.js";
 
 @ObjectType()
 export class PeerNodeGql {
@@ -156,15 +154,13 @@ export class RemoteCollaborationSettingsResolver {
 
   /** The pair requests waiting for this node's owner (Accept / Reject). */
   @Query(() => [PendingPairRequestGql])
-  pendingPairRequests(@Ctx() context: GraphqlRequestContext): PendingPairRequestGql[] {
-    requireOwner(context);
+  pendingPairRequests(): PendingPairRequestGql[] {
     return getProcessRemoteCollaboration().pairing.pendingRequests().map((request) => ({ ...request }));
   }
 
   /** The pair requests this node sent that wait for the other owner, or were declined. */
   @Query(() => [OutstandingPairRequestGql])
-  outstandingPairRequests(@Ctx() context: GraphqlRequestContext): OutstandingPairRequestGql[] {
-    requireOwner(context);
+  outstandingPairRequests(): OutstandingPairRequestGql[] {
     return getProcessRemoteCollaboration().pairing.outstandingRequests().map((request) => ({ ...request }));
   }
 
@@ -179,9 +175,7 @@ export class RemoteCollaborationSettingsResolver {
     @Arg("forNodeId", () => String) forNodeId: string,
     @Arg("forMachine", () => String, { nullable: true }) forMachine: string | null,
     @Arg("nameForAsker", () => String, { nullable: true }) nameForAsker: string | null,
-    @Ctx() context: GraphqlRequestContext,
   ): PairingGrantGql {
-    requireOwner(context);
     try {
       const created = getProcessRemoteCollaboration().pairing.createGrant({ relation: relationOf(relation), forNodeId, forMachine, nameForAsker });
       return { grant: created.grant, expiresAt: created.expiresAt, addresses: [...created.addresses] };
@@ -202,9 +196,7 @@ export class RemoteCollaborationSettingsResolver {
     @Arg("name", () => String, { nullable: true }) name: string | null,
     /** autobyteus-661 DS-3: the machine of a node found on the private network; it is then paired over that network. */
     @Arg("machine", () => String, { nullable: true }) machine: string | null,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<PairOutcomeGql> {
-    requireOwner(context);
     return guarded(async () => toOutcome(await getProcessRemoteCollaboration().pairing.pair({ address, addresses, grant, nodeId, name, machine })));
   }
 
@@ -212,22 +204,18 @@ export class RemoteCollaborationSettingsResolver {
   acceptPairRequest(
     @Arg("id", () => String) id: string,
     @Arg("name", () => String, { nullable: true }) name: string | null,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<PeerNodeGql> {
-    requireOwner(context);
     return guarded(async () => toPeer(await getProcessRemoteCollaboration().pairing.accept(id, name)));
   }
 
   @Mutation(() => Boolean)
-  rejectPairRequest(@Arg("id", () => String) id: string, @Ctx() context: GraphqlRequestContext): Promise<boolean> {
-    requireOwner(context);
+  rejectPairRequest(@Arg("id", () => String) id: string): Promise<boolean> {
     return guarded(async () => { await getProcessRemoteCollaboration().pairing.reject(id); return true; });
   }
 
   /** Withdraws a pair request this node sent; a later acceptance is refused. False when none waited. */
   @Mutation(() => Boolean)
-  cancelPairRequest(@Arg("requestId", () => String) requestId: string, @Ctx() context: GraphqlRequestContext): boolean {
-    requireOwner(context);
+  cancelPairRequest(@Arg("requestId", () => String) requestId: string): boolean {
     return getProcessRemoteCollaboration().pairing.cancel(requestId);
   }
 
@@ -235,9 +223,7 @@ export class RemoteCollaborationSettingsResolver {
   changePeerAddress(
     @Arg("nodeId", () => String) nodeId: string,
     @Arg("address", () => String) address: string,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<PeerNodeGql> {
-    requireOwner(context);
     return guarded(async () => toPeer(await getProcessRemoteCollaboration().peers.changeAddress(nodeId, address)));
   }
 
@@ -245,16 +231,13 @@ export class RemoteCollaborationSettingsResolver {
   renamePeerNode(
     @Arg("nodeId", () => String) nodeId: string,
     @Arg("name", () => String) name: string,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<PeerNodeGql> {
-    requireOwner(context);
     return guarded(async () => toPeer(await getProcessRemoteCollaboration().peers.rename(nodeId, name)));
   }
 
   /** Unpair: the other node is told (when it can be reached) and the pair is removed here; its open sockets close (NA-11). */
   @Mutation(() => Boolean)
-  unpairPeerNode(@Arg("nodeId", () => String) nodeId: string, @Ctx() context: GraphqlRequestContext): Promise<boolean> {
-    requireOwner(context);
+  unpairPeerNode(@Arg("nodeId", () => String) nodeId: string): Promise<boolean> {
     return guarded(async () => { await getProcessRemoteCollaboration().pairing.unpair(nodeId); return true; });
   }
 }

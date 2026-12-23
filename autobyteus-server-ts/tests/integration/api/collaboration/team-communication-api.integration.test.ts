@@ -1,4 +1,5 @@
 import { testExtensionManager } from "../../../helpers/test-extension-manager.js";
+import { registerTestOwnerAccess } from "../../../helpers/node-access-test-gate.js";
 import { testViewStreams } from "../../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../../helpers/team-membership-test-collaborators.js";
 import { noDelegations, openTaskRecords } from "../../../helpers/no-delegations.js";
@@ -192,6 +193,7 @@ describe("Team communication API integration", () => {
     ]);
 
     app = fastify();
+    await registerTestOwnerAccess(app);
     await registerCollaborationMessageReferenceRoutes(app);
     await registerGraphql(app, { extensions: testExtensionManager() });
   });

@@ -7,7 +7,7 @@ type NodeAccessRefusalCode =
   | "NODE_CREDENTIAL_REQUIRED"
   | "NODE_CREDENTIAL_INVALID"
   | "NODE_ROUTE_NOT_PERMITTED"
-  /** A phone credential on a WebSocket that is not a phone WebSocket route. */
+  /** A phone credential on a WebSocket that is not on the phone list. */
   | "PHONE_ACCESS_ROUTE_REFUSED"
   /** A revoked phone. */
   | "REMOTE_ACCESS_DEVICE_REVOKED"

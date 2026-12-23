@@ -2,7 +2,7 @@
 // with its own data folder, test keys and loopback listeners in place of a provider. The test is the node's owner (the
 // launch credential) and one paired phone. Scenarios are named by their ID in docs/design/node_access_model.md.
 import "reflect-metadata";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import http from "node:http";
@@ -11,9 +11,21 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
+import { GitHubAgentPackageInstaller } from "../../../src/agent-packages/installers/github-agent-package-installer.js";
+import { ApplicationPackageArchiveInstaller } from "../../../src/application-packages/installers/application-package-archive-installer.js";
+import { getManagedBuiltInApplicationPackageRoot } from "../../../src/application-packages/utils/managed-built-in-application-package-root.js";
+import { buildApplicationStorageLayout } from "../../../src/application-storage/utils/application-storage-paths.js";
+import { composeRemoteFiles } from "../../../src/compositions/remote-files-composition.js";
+import { computerListsFolder, computersFolder } from "../../../src/computers/computer-folders.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { ContextFileLayout } from "../../../src/context-files/store/context-file-layout.js";
 import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
+import { MediaStorageService } from "../../../src/services/media-storage-service.js";
+import { GitHubSkillSourceStore } from "../../../src/skills/stores/github-skill-source-store.js";
+import { InternalWorkspaces } from "../../../src/workspaces/internal-workspaces.js";
 import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
+import { AdHocTasksLayout } from "../../../src/projects/stores/ad-hoc-tasks-layout.js";
+import { ProjectsLayout } from "../../../src/projects/stores/projects-layout.js";
 import { cannedStream } from "../helpers/anthropic-stream.js";
 import { startStudioE2eRuntimeServer, type StartedStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { openFixtureKeyrings } from "../helpers/test-keyrings.js";
@@ -325,11 +337,11 @@ describe("A paired phone's credential (autobyteus-782): only what a phone may do
     await fs.symlink(path.join(dataDir, "782-closed"), path.join(outside, "linked-data"));
     await fs.symlink(dataDir, path.join(above, "other-name"));
 
-    // One file by absolute path: itself, through a link, with `..`, by another name, in another letter case.
+    // One file by absolute path: itself, through a link, by another name, in another letter case (the route refuses
+    // `..` for everyone).
     const paths = [
       closed,
       path.join(outside, "linked-data", "secret-782.txt"),
-      `${dataDir}/memory/../782-closed/secret-782.txt`,
       path.join(above, "other-name", "782-closed", "secret-782.txt"),
       ...(existsSync(closed.toUpperCase()) ? [path.join(dataDir, "782-CLOSED", "SECRET-782.TXT")] : []),
     ];
@@ -374,6 +386,16 @@ describe("A paired phone's credential (autobyteus-782): only what a phone may do
         .fileContent).toBe("closed\n");
     }
 
+    // With `..` in a workspace path: out of a content folder into a closed one.
+    const aboveWorkspace = await createWorkspace("phone", above);
+    const dotted = { w: aboveWorkspace, p: "data/memory/../782-closed/secret-782.txt", f: "data/memory/../782-closed" };
+    const dottedFile = await request("phone", "GET", `/rest/workspaces/${aboveWorkspace}/content?path=${encodeURIComponent(dotted.p)}`);
+    expect({ status: dottedFile.status, code: dottedFile.json?.code }).toEqual({ status: 403, code: CLOSED_FILE });
+    expect(codesOf(await graphql("phone", "query($w: String!, $p: String!) { fileContent(workspaceId: $w, filePath: $p) }", dotted)))
+      .toEqual([CLOSED_FILE]);
+    expect(JSON.parse((await ok("phone", "query($w: String!, $f: String!) { folderChildren(workspaceId: $w, folderPath: $f) }", dotted))
+      .folderChildren as string)).toEqual({ error: CLOSED_MESSAGE });
+
     // The live view of a workspace folder that is closed to the phone does not open.
     const closedWorkspace = await createWorkspace("phone", dataDir);
     const liveViewUrl = new URL(`/ws/file-explorer/${closedWorkspace}`, started.mainUrl);
@@ -387,5 +409,79 @@ describe("A paired phone's credential (autobyteus-782): only what a phone may do
       socket.on("error", () => undefined);
     });
     expect(outcome).toEqual({ closed: 4004, messages: 0 });
+  }, 120_000);
+
+  /** Every folder whose files are the owner's content, as the code that owns the folder names it. */
+  const contentFolders = async (): Promise<Record<string, string>> => {
+    const config = appConfigProvider.config;
+    return {
+      defaultWorkspace: config.getTempWorkspaceDir(),
+      memory: config.getMemoryDir(),
+      media: new MediaStorageService().getMediaRoot(),
+      downloads: config.getDownloadDir(),
+      draftContextFiles: new ContextFileLayout({ appDataDir: dataDir, memoryDir: config.getMemoryDir() }).getDraftRootDirPath(),
+      projects: new ProjectsLayout().root,
+      adHocTasks: new AdHocTasksLayout().root,
+      skills: config.getSkillsDir(),
+      skillSources: new GitHubSkillSourceStore(dataDir).root,
+      agents: config.getAgentsDir(),
+      agentTeams: config.getAgentTeamsDir(),
+      agentOrgs: config.getAgentOrgsDir(),
+      agentPackages: new GitHubAgentPackageInstaller({ githubClient: {} as never, config }).getManagedRoot(),
+      applicationPackages: new ApplicationPackageArchiveInstaller({ dataDir, fetchUrl: fetch }).rootOfListing("acme/todo"),
+      builtInApplicationPackages: getManagedBuiltInApplicationPackageRoot(dataDir),
+      internalWorkspaces: new InternalWorkspaces().root(),
+      computers: await computersFolder(dataDir),
+      applicationWorkspace: buildApplicationStorageLayout(config, "app-782", "app-782").workspaceDir,
+    };
+  };
+
+  /** A received file, where its owner puts it: the composition names the folder nowhere else. */
+  const receiveFile = async (content: string): Promise<string> => {
+    const bytes = Buffer.from(content);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const { receivedFiles } = composeRemoteFiles({
+      appDataDir: dataDir, memoryDir: appConfigProvider.config.getMemoryDir(), channel: () => null,
+      workspaces: { getWorkspaceRootPathForHistory: async () => null } as never,
+    });
+    expect(await receivedFiles.appendPiece({ sha256, offset: 0, size: bytes.byteLength, bytes })).toMatchObject({ complete: true });
+    const entry = (await fs.readdir(dataDir, { withFileTypes: true, recursive: true }))
+      .find((found) => found.isFile() && found.name === sha256)!;
+    return path.join(entry.parentPath, entry.name);
+  };
+
+  it("NAS-97 a phone reads the content folders of the data folder, and no other file beside them", async () => {
+    const served: Array<[string, string, string]> = [];
+    for (const [name, folder] of Object.entries(await contentFolders())) {
+      const content = `content ${name}\n`;
+      served.push([name, await write(path.join(folder, "782-content", "file.txt"), content), content]);
+    }
+    served.push(["receivedFiles", await receiveFile("content received\n"), "content received\n"]);
+
+    const storage = buildApplicationStorageLayout(appConfigProvider.config, "app-782", "app-782");
+    const closed: Array<[string, string]> = [];
+    for (const [name, file] of [
+      ["dataFolderRoot", path.join(dataDir, "782-root.txt")],
+      ["environmentFile", path.join(dataDir, ".env")],
+      ["database", path.join(appConfigProvider.config.getDbDir(), "782.txt")],
+      ["logs", path.join(appConfigProvider.config.getLogsDir(), "782.txt")],
+      ["computerLists", path.join(computerListsFolder(dataDir), "782.txt")],
+      ["applicationDatabase", path.join(storage.dbDir, "782.txt")],
+      ["applicationLogs", path.join(storage.logsDir, "782.txt")],
+    ] as const) {
+      if (name !== "environmentFile") await write(file, "closed\n");
+      closed.push([name, file]);
+    }
+
+    const read = async (as: Caller, filePath: string) => request(as, "GET", `/rest/node-files/content?path=${encodeURIComponent(filePath)}`);
+    for (const [name, filePath, content] of served) {
+      const answer = await read("phone", filePath);
+      expect({ name, status: answer.status, text: answer.text }).toEqual({ name, status: 200, text: content });
+    }
+    for (const [name, filePath] of closed) {
+      const answer = await read("phone", filePath);
+      expect({ name, status: answer.status, code: answer.json?.code }).toEqual({ name, status: 403, code: CLOSED_FILE });
+      expect((await read("owner", filePath)).status, name).toBe(200);
+    }
   }, 120_000);
 });
