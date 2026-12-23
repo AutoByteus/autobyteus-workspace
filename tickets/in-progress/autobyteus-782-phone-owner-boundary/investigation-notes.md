@@ -6,7 +6,7 @@
 
 - Worktree `autobyteus-worktrees/autobyteus-782-phone-owner-boundary`, branch `codex/autobyteus-782-phone-owner-boundary`, base and finalization target `origin/personal` at `0b243f0d3e`. Not pushed.
 - Requested by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan. First step of the Task: explain the solution to him; nothing is built before he agrees.
-- Authorities read: `requirements-engineering.md`, `reality-check.md`, the changes of `design-principles.md`.
+- Authorities read, 2026-12-23: `requirements-engineering.md`, `reality-check.md`, `ticket-scope.md`, `design-principles.md` (in full), the repository's `DESIGN.md`, `docs/design/node_access_model.md`.
 
 ## Established
 
@@ -21,7 +21,36 @@
 | Phone screens | They use `CheckAgentRuntimes` and `UseAgentRuntimeAccount` only, no key, setting or sign-in operation (`useMobileAccounts.ts`). Files are browsed and read; no screen writes a file | Read (import trace from `pages/mobile.vue`, then the callers) |
 | What lies in the data folder | Secrets and node state (`db`, `secret-store`, `secrets`, `.env`, `mcps.json`, `node-access`, `remote-collaboration`, `mcp-gateway`, `agent-runtime-accounts`, `runtimes`, `integrations`, backups…) **and the user's own content** (`temp_workspace`, `skills`, `agents`, `projects`, `media`, `memory/semantic*`, `received_files`…) | Folder names and `app-config.ts` |
 
+## Second round (after Ryan's question about one permission list, 2026-12-23)
+
+| ID | Finding | How |
+| --- | --- | --- |
+| E-1 | GraphQL has 153 mutations and 142 queries; 31 `requireOwner(context)` calls in 5 resolver files. No `@Authorized` or middleware | `grep` over `src/api/graphql` |
+| E-2 | **The web already keeps an exact list of what the phone sends**: `autobyteus-web/demo/graphql/operations.ts` (answered by the iOS demo) and `unreachable-operations.json` (never sent to the demo node, each with a reason). `scripts/mobile-build-checks.mjs` and `mobileBuildChecks.spec.ts` fail when an operation is in neither. Seven groups are sent by the phone although the demo leaves them out: `accounts`, `pendingRemoteStart`, `tracePages`, `cancelPrepared`, `registeredWorkspace`, `staticCatalog`, and `ListApplications` (its reason "desktop pages only" is out of date since autobyteus-781) | Read; import trace from `app.vue`, the plugins and `pages/mobile.vue` (`evidence/phone-import-trace.mjs`, 856 files), then the callers of each doubtful store |
+| E-3 | REST: an unlisted route is open to phones (`node-route-permissions.ts`, last line of `routeAccessFor`); a WebSocket is closed until listed. Open to phones today without a phone screen: `/rest/upload-file`, `/rest/media` (list and delete), the Project Task context file routes | Read |
+| E-4 | Folders under the data folder: see the table below | `getAppDataDir()`/`dataDir` joins in `src` |
+| E-5 | Comparing path texts misses other letter case and `/System/Volumes/Data/...` on macOS: Node's `realpath` keeps both. Comparing `dev` and `ino` of each parent folder with the data folder caught all four forms (direct, link, letter case, alias); 26 us per check | Ran `evidence/folder-identity-check.mjs` on throwaway files |
+| E-6 | Wrapping the resolver of every Query and Mutation field refuses aliases, fragments and mutations before they run; a listed field in the same request still answers; `__typename` (the phone's credential check) needs no entry | Ran `evidence/central-check-try.mjs` on a three-field schema |
+| E-7 | Every file reply over REST is `sendUserFile`, except application pages, extension pages and Project Task context files (`tests/architecture/others/user-file-replies.test.ts` keeps it so). GraphQL reads files in `fileContent`, `folderChildren`, `searchFiles` only | Read |
+| E-8 | The phone's viewer shows "could not be opened" for a refusal code it does not know (`utils/fileExplorer/nodeFileContent.ts`). The file explorer stream does not retry after close code 4004 | Read |
+| E-9 | Downloads of private GitHub packages and skills are archives; the credential is a request header and is not stored in the package folders | Read (`github-request.ts`, `github-repository-client.ts`) |
+
+### What the phone sends (GraphQL root fields; the test of AC-004 is the authority)
+
+- **Queries:** agentBackgroundTaskView, agentDefinitions, agentOrgDefinitions, agentOrgRunModelOptions, agentRunCollaboration, agentRunHistoryPage, agentRunModelOptions, agentRuntimeAccountIdentities, agentRuntimes, agentTeamDefinitions, availableAgentRuntimes, collaborationParticipantMessages, collaboratorMentionCandidates, fileContent, folderChildren, getAgentOrgExecutionCheckpoint, getAgentOrgMemberFileChanges, getAgentOrgRootHistory, getAgentOrgRunConfig, getAgentOrgRunInspection, getAgentRunResumeConfig, getRunFileChanges, getTeamMemberFileChanges, getTeamRunExecutionCheckpoint, getTeamRunResumeConfig, listApplications, listUnavailableApplications, listCollaborationRootHistory, listWorkspaceRunHistory, pendingRemoteStarts, personProfile, providerModelCatalogSnapshots, remoteLaunchOptions, runTree, runtimeAvailability, runtimeAvailabilityKinds, runtimeCurrentModelDescriptors, searchFiles, switchProposal, taskWorkerTasks, teamRunModelOptions, workspaceMetadata, workspaces.
+- **Mutations:** cancelPendingRemoteStart, cancelPreparedAgentRun, checkAgentRuntimes, createWorkspace, ensureProviderModelCatalog, prepareAgentRun, reloadProviderModelCatalog, startPendingRemoteStart, stopTeamRunMember, terminateAgentOrgRun, terminateAgentRun, terminateAgentTeamRun, updateStoppedAgentOrgRunConfig, updateStoppedAgentRunSelection, updateTeamRunSelections, useAgentRuntimeAccount.
+
+Derived with `evidence/phone-root-fields.mjs`; it cannot read documents built from parts, so the background task view and the two pending-start mutations were added by reading. The avatar operations read `agentDefinitions`, `agentTeamDefinitions` and `agentOrgDefinitions`. `/rest/media` and `/rest/upload-file` are called only by stores of desktop pages (`pages/media.vue`, the definition forms, the profile settings).
+
+### The data folder (E-4)
+
+| Open to a phone: the owner's content | Closed: everything else, for example |
+| --- | --- |
+| the default workspace (`getTempWorkspaceDir()`, configurable), `memory`, `media`, `download`, `draft_context_files`, `received_files`, `projects`, `ad-hoc-tasks`, `skills`, `skill-sources`, `agents`, `agent-teams`, `agent-orgs`, `agent-packages`, `application-packages`, `internal-workspaces`, `computers`, `applications/<folder>/workspace` | `db` (vault and root key), `.env`, `mcps.json`, `node-access`, `remote-access`, `remote-collaboration`, `mcp-gateway`, `integrations`, `node-certificate`, `vault-sharing`, `memory-sync`, `agent-runtimes`, `runtimes`, `extensions`, `logs`, the rest of `applications/<folder>` |
+
 ## Consequence for the design
+
+Superseded in part by the second round: writing files and changing skills are closed by the list, so only reading needs the folder rule.
 
 Closing the whole data folder would break the phone's default workspace, project task files and skills. So: closed by default, open only for a short list of content folders, judged by real path for a phone's credential.
 
@@ -32,5 +61,4 @@ Closing the whole data folder would break the phone's default workspace, project
 
 ## Open
 
-- Prove the write paths and the skills path on an isolated node before the change (failing tests first).
-- AR-008: name what stays open (model routing, update checks).
+- Prove the write paths, the skills path and reading through a workspace on an isolated node before the change (failing tests first).

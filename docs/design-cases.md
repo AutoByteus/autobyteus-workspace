@@ -817,3 +817,12 @@ Principle 10 (one owner per fact); see also Case 59.
 - **What it missed:** admission accepts a local network in two ways: that stored answer, and `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. A node set up the second way was told that it refuses its own network. The architecture review agreed with the design; the code review found it by asking admission and the list the same question.
 - **The fix (SR-007):** `NetworkAdmission` answers `acceptsNetworkOf(address)`, and the list asks it.
 - **Notice it by:** when a page states what another owner decides, open that owner's decision and list every way it can say yes. Sharing one of its inputs is not sharing the decision. Ask the owner, or test both with the same case.
+
+### Case 63: A Permission Check Written In Every Operation (autobyteus-782)
+
+Principle 8 (one owner for coordination policy); see also Case 59.
+
+- **The design said:** each owner-only GraphQL operation refuses phones itself, with one shared helper as its first line. Extensions, application packages, the listing, pairing and the private network did so. A later design, which passed review, added the line to 28 more operations.
+- **What it missed:** the helper was shared, but the decision to call it was made again in every operation, and an operation without the line was open. A list of the forgotten ones closes today's gap and leaves the next one. The founder asked whether permissions by kind of client would be the better design.
+- **The fix:** one list says what a phone may use, one check at the endpoint applies it to every operation, and what is not listed is closed. A test compares the list with what the phone page really sends.
+- **Notice it by:** when a rule must hold for every operation, ask what happens to an operation nobody thought about. If the answer is "it is open", the rule belongs at the one entry they all pass, closed by default.
