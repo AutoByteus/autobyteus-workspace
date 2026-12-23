@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Draft` (used for the Product Team's third round; the user approves it together with the design)
-- Current solution revision ID: SR-008
+- Current solution revision ID: SR-009
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: none approved. The third round's early version (`bac40885`, Agent Builder) follows this document and is
+- Behavior-defining supplements: none approved. The third round's early version (`9c65fa4d`, Agent Builder, with the two computers) follows this document and is
   shown to the user. The second round (`1a87a6e5`) designed the earlier requirements
   (SR-003: a form, a list with verdicts, result pages) and is superseded. The brief:
   [product-design-request.md](product-design-request.md)
@@ -57,7 +57,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-003 | He wants a new agent or team | Says in his own words what it should do. The builder asks what it must know, creates it and says so. It is then under Agents or Agent Teams like any other. The builder offers to test it | Its files do not load: the builder repairs them before it says it is done | New |
 | UC-004 | He follows the work | In the conversation: what the builder does now, which test runs are done, its questions, which he answers there | - | New |
 | UC-005 | He reads the result of an evaluation | In the conversation: the verdict in words first, a short why, what was not tested. The test runs' outputs open from there; for old against new, both next to each other | - | New |
-| UC-006 | He wants the agent improved, after a result or from the start | The builder writes a new version, tests old against new, says better, no difference or worse, and asks whether to keep it. Until he says yes, his agent stays as it was | Not better: said; nothing changes | New |
+| UC-006 | He wants the agent improved, after a result or from the start | The builder writes a new version, tests old against new, says better, no difference or worse, and asks whether to keep it. Until he says yes, his agent stays as it was | Not better: said; nothing changes. No computers yet: he can keep the new version without a comparison, or keep the old one | New |
 | UC-007 | He has several pieces of work at the same time | Each is its own conversation. He sees which are working, which need his answer and which are done, and moves between them | More test runs than computers: the builder says it waits, and goes on when one is free | New |
 | UC-008 | Test runs are not possible on this node (E-06, E-07) | Creating still works. When a test is wanted: what is missing, and where to set it up | - | New |
 | UC-009 | He comes back later | Earlier pieces of work are there and can be continued, such as "I changed it, test it again" | The app was restarted during test runs (E-06): the work says so and can go on | New |
