@@ -94,3 +94,10 @@
 - C-10: the owner's limit and spend are always answered live, asked for by the design's rule 29a. C-6: a day before `counts_from` has no spend figure. No stored field added.
 - 2026-12-23, design revision 4 (`7b341c25`): U-1 and V-1 to V-4 are fixed. W-1 goes back: after "Open Key Vault", "Back to Workspace" still shows an empty page in the running design (AC-033), on the main way from a reached limit to Continue. C-6 now says that `total_usd` is the period's `billed_cost`, unrounded.
 - 2026-12-23, design revision 5 (`1e4070d6`) passed the Solution Designer's review: W-1, X-1 and X-2 are fixed, checked in the running design in both languages. The founder's own look comes next; the technical design starts after his confirmation.
+
+### SR-012 - A Spending tab
+
+- The founder looked at design revision 5 on 2026-12-23 (the DeepSeek key page with its open limit form): "The UI is way too complicated". He asked for a separate tab that also shows how much was used, and chose the name "Spending".
+- The pass of revision 5 is withdrawn. The review had checked whether each statement is right, not whether it is needed.
+- REQ-018, DEC-024: spend and limits on the Spending tab; the API keys tab goes back to what it was. DEC-011: monthly only is proposed, his answer is open; the contract's `period` field stays until then.
+- The designer gets the direction for this tab and is asked to simplify the other screens the same way.
