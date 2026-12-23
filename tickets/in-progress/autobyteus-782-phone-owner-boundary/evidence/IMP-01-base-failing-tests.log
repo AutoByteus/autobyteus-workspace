@@ -1,0 +1,123 @@
+==== excerpt of /tmp/check-logs/782-BASE-red.log
+# check: 782-BASE
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/e2e/node-access/phone-owner-boundary.e2e.test.ts --no-watch)
+# commit: c03f4586ad
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 06:26 CET, load 10.96 18.78 24.18
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/vault from 127.0.0.1
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/vault/keyrings/provider.anthropic.api-key/keys from 127.0.0.1
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/vault/sharing from 127.0.0.1
+     × NAS-86 a phone cannot view or write the Key Vault, over REST or GraphQL; the saved keys stay as the owner left them 64ms
+     × NAS-94 a phone cannot point the stored provider key at another server; its own run uses the owner's address 23ms
+     × NAS-94 a phone cannot use any of the six agent runtime operations; the owner reaches each 17ms
+     × NAS-94 a phone writes no file through any workspace, the data folder and the folder above it included 24ms
+     × NAS-94 a phone adds, changes or reads no skill, so no folder becomes reachable as a skill 8ms
+     × NAS-95 a REST route no phone screen uses is refused to a phone 3ms
+     × NAS-96 a phone reads no file of the data folder outside its content folders, through any route or workspace 4ms
+ FAIL  tests/e2e/node-access/phone-owner-boundary.e2e.test.ts > A paired phone's credential (autobyteus-782): only what a phone may do, and no file of AutoByteus itself > NAS-86 a phone cannot view or write the Key Vault
+AssertionError: expected [ { …(2) }, { …(2) }, { …(2) }, …(5) ] to deeply equal [ { …(2) }, { …(2) }, { …(2) }, …(5) ]
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "query { getSecretVaultStatus { health } }",
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "query { providerCredentialSettings { __typename } }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
+      "operation": "mutation($input: CustomProviderInputObject!) { createCustomProvider(input: $input) { __typename } }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
+      "operation": "mutation($input: CustomProviderInputObject!) { probeCustomProvider(input: $input) { __typename } }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
+      "operation": "mutation { replaceCustomProviderKey(providerId: \"provider_phone\", apiKey: \"sk-782-phone\") { __typename } }",
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "mutation { deleteCustomProvider(providerId: \"provider_phone\") { __typename } }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
+      "operation": "mutation { connectIntegration(id: \"none\", token: \"t\") { __typename } }",
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "mutation { disconnectGitHub { __typename } }",
+ FAIL  tests/e2e/node-access/phone-owner-boundary.e2e.test.ts > A paired phone's credential (autobyteus-782): only what a phone may do, and no file of AutoByteus itself > NAS-94 a phone cannot point the stored provider k
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "mutation($k: String!, $v: String!) { updateServerSetting(key: $k, value: $v) }",
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "mutation { deleteServerSetting(key: \"ANTHROPIC_BASE_URL\") }",
+ FAIL  tests/e2e/node-access/phone-owner-boundary.e2e.test.ts > A paired phone's credential (autobyteus-782): only what a phone may do, and no file of AutoByteus itself > NAS-94 a phone cannot use any of the six agent ru
+AssertionError: expected [ { …(2) }, { …(2) }, { …(2) }, …(3) ] to deeply equal [ { …(2) }, { …(2) }, { …(2) }, …(3) ]
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++       "AGENT_RUNTIME_UNKNOWN",
+      "operation": "mutation { updateAgentRuntime(runtimeKind: \"none\") }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++       "AGENT_RUNTIME_UNKNOWN",
+      "operation": "mutation { switchAgentRuntimeChannel(runtimeKind: \"none\") }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++       "AGENT_RUNTIME_UNKNOWN",
+      "operation": "mutation { addAgentRuntimeAccount(runtimeKind: \"none\") { code } }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++       "AGENT_RUNTIME_UNKNOWN",
+      "operation": "mutation { removeAgentRuntimeAccount(runtimeKind: \"none\", accountId: \"a\") { code } }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++       "AGENT_RUNTIME_UNKNOWN",
+      "operation": "mutation { startAgentRuntimeSignIn(runtimeKind: \"none\", accountId: \"a\") { code } }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++       "AGENT_RUNTIME_UNKNOWN",
+      "operation": "mutation { endAgentRuntimeSignIn(runtimeKind: \"none\") { code } }",
+ FAIL  tests/e2e/node-access/phone-owner-boundary.e2e.test.ts > A paired phone's credential (autobyteus-782): only what a phone may do, and no file of AutoByteus itself > NAS-94 a phone writes no file through any workspa
+AssertionError: expected [ { …(2) }, { …(2) }, { …(2) }, …(2) ] to deeply equal [ { …(2) }, { …(2) }, { …(2) }, …(2) ]
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "mutation($w: String!, $p: String!) { writeFileContent(workspaceId: $w, filePath: $p, content: \"phone\") }",
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "mutation($w: String!, $p: String!) { deleteFileOrFolder(workspaceId: $w, path: $p) }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
+      "operation": "mutation($w: String!, $p: String!) { moveFileOrFolder(workspaceId: $w, sourcePath: $p, destinationPath: \"moved.txt\") }",
+      "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
+      "operation": "mutation($w: String!, $p: String!) { renameFileOrFolder(workspaceId: $w, targetPath: $p, newName: \"renamed.txt\") }",
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "mutation($w: String!) { createFileOrFolder(workspaceId: $w, path: \"phone-made.txt\", isFile: true) }",
+ FAIL  tests/e2e/node-access/phone-owner-boundary.e2e.test.ts > A paired phone's credential (autobyteus-782): only what a phone may do, and no file of AutoByteus itself > NAS-94 a phone adds, changes or reads no skill, s
+AssertionError: expected [ { …(2) } ] to deeply equal [ { …(2) } ]
+-     "codes": [
+-       "NODE_ROUTE_NOT_PERMITTED",
++     "codes": undefined,
+      "operation": "mutation($p: String!) { addSkillSource(path: $p) { path } }",
+ FAIL  tests/e2e/node-access/phone-owner-boundary.e2e.test.ts > A paired phone's credential (autobyteus-782): only what a phone may do, and no file of AutoByteus itself > NAS-95 a REST route no phone screen uses is refus
+AssertionError: expected { route: '/rest/media', …(2) } to deeply equal { route: '/rest/media', …(2) }
+-   "code": "NODE_ROUTE_NOT_PERMITTED",
+-   "status": 403,
++   "status": 200,
+ FAIL  tests/e2e/node-access/phone-owner-boundary.e2e.test.ts > A paired phone's credential (autobyteus-782): only what a phone may do, and no file of AutoByteus itself > NAS-96 a phone reads no file of the data folder o
+AssertionError: expected { …(3) } to deeply equal { …(3) }
+-     "code": "NODE_FILE_CLOSED_TO_PHONE",
+-   "status": 403,
++   "status": 200,
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
+   Duration  11.55s (transform 7.48s, setup 156ms, import 9.95s, tests 949ms, environment 0ms)
+exit 1
+
