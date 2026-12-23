@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-004
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -33,6 +33,9 @@ Everything below was read, except E-11, which was measured from records. No eval
 | E-10 | The Agent Package Creator's journal, 2026-11-06 | The user and the Agent Package Creator decided against a separate evaluator beside the Creator, because each change would need a handoff. Here the user starts it himself, so no handoff arises, and the evaluator did not write what it judges. |
 | E-11 | Measured 2026-12-23 in the Agent Package Creator's run records: time from the first write of a criteria file to the first write of its `evaluation-report.md`, where both were found in the same folder | 30 evaluations: 6 minutes to 21 hours, median 54 minutes; 14 took at most 40 minutes. Waiting and extra rounds are included, so this is elapsed time, not work time. It replaces the "10 to 40 minutes" of the design brief. |
 | E-12 | `docs/modules/applications.md` (Show application runs), `run_history.md` line 362, `agent_definition.md` Internal Agents | Runs an application starts and runs of internal agents are left out of the run list and Workspaces by default. |
+| E-13 | `autobyteus-agents`, `agents/agent-package-creator/` (`agent.md`, `agent-config.json`, `agent-package-creation/SKILL.md`), read 2026-12-23 on `main` | One agent creates, checks, evaluates and updates agents, teams and skills, with the computer tools. Its creation skill works in a Git repository with a branch, checks and a pull request; the checks and an optional reviewer team are part of it. |
+| E-14 | `autobyteus-web/docs/agent_management.md` lines 188 to 194; `docs/modules/agent_packages.md` (folder watching) | A definition created or edited in a watched folder appears on the Agents page without a reload. An installed GitHub package's folder is replaced by its updates. Read, not tried. |
+| E-15 | `docs/modules/computers.md`, creation steps | At most 4 computers run on a node, temporary and kept together; a fifth is refused (`COMPUTER_LIMIT_REACHED`), not queued. |
 
 ## Unknowns
 
@@ -40,11 +43,12 @@ Everything below was read, except E-11, which was measured from records. No eval
 | --- | --- | --- |
 | U-1 | Whether an own agent or team chosen as evaluator returns a usable result | A trial before the design is final |
 | U-2 | When and how autobyteus-924 lets agents in computers use a subscription | autobyteus-924 |
-| U-3 | What the user means by creating a team in this place | DEC-003 |
+| U-3 | What the user means by creating a team in this place | Answered 2026-12-23: people create agents and teams there (DEC-003) |
+| U-4 | How an improved version of an agent from an installed package is kept, since an update replaces its folder | Architecture phase |
 
 ## Supplemental Artifact Inventory
 
 | Artifact | Owner | Purpose | Status |
 | --- | --- | --- | --- |
 | `product-design-request.md` | Solution Designer | Brief to the Product Team | sent |
-| `ui-ux-spec.md`, 42 pictures, clickable reference: `autobyteus-web-design`, branch `design/evaluations-927`, commit `145a426a` | Product Team | Design of UC-001 to UC-011 | checked 2026-12-23 (every picture seen); corrections asked |
+| `ui-ux-spec.md`, 42 pictures, clickable reference: `autobyteus-web-design`, branch `design/evaluations-927`, commit `145a426a` | Product Team | Design of the earlier requirements (SR-001 to SR-003); second round `1a87a6e5` | superseded by SR-004 |

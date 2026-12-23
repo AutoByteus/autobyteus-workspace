@@ -2,131 +2,152 @@
 
 ## Document Status
 
-- Status: `Draft`, ready for the user's approval together with the design; DEC-003 is his to decide
-- Current solution revision ID: SR-003
+- Status: `Draft` (used for the Product Team's third round; the user approves it together with the design)
+- Current solution revision ID: SR-004
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
-- Requested by: `/project_task_manager`, on the user's words of 2026-12-23
+- Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `1a87a6e5`), checked and consistent with this document; waiting for the user
+- Behavior-defining supplements: none valid. The Product Team's second round (`1a87a6e5`) designed the earlier requirements
+  (SR-003: a form, a list with verdicts, result pages) and is superseded; the third round is asked for in
+  [product-design-request.md](product-design-request.md)
+
+## The User's Direction (2026-12-23, this conversation)
+
+> "It's a special place where we basically talk to this evaluator agent team or evaluator agent … It's not like a list of tons
+> of stuff … it will simply ask the user, for example, which agent or agent team do you want to improve … or the user just
+> click, select one agent or agent team. The evaluator will start working." It creates two computers and compares old and new.
+
+> "Maybe I can run multiple evaluations at the same time … I want people to be able to use this page to create agents and agent
+> teams and do evaluation at the same time. Because a lot of people don't know currently how to create a new agent or agent
+> team … agent creation and evaluation should be together … it's not like you finish creation, that's it."
 
 ## Problem And Desired Outcome
 
-- Problem: an evaluation can only be started by asking an agent for it. Users do not know it exists, a new installation
-  has no agent that can do it (E-05), and the results lie as files in ticket folders (E-01, E-02).
-- Desired outcome: one place in the app where the user starts an evaluation of an agent or agent team himself, follows
-  it, reads the result with its evidence, and finds every earlier one.
-- Success: the user evaluates one of his agents without asking the Project Task Manager, and later compares a changed
-  agent with what he tested before.
+- Problem: many people do not know how to create an agent or a team, or that one can be evaluated. Both are possible today only
+  by asking the Agent Package Creator in a chat, and a new installation does not have it (E-03, E-05).
+- Desired outcome: one place where a person talks to one ready-made agent that creates agents and teams, tests them in real runs
+  and improves them, several at the same time.
+- Success: a person who never made an agent has a working, tested one from a conversation there; the user evaluates one of his
+  agents without asking the Project Task Manager.
+
+## Words
+
+- **The place:** its own page in the main menu. Its name is part of the design (DEC-015).
+- **The builder:** the ready-made agent the user talks to there. Its shown name is part of the design.
+- **A piece of work:** one conversation there, about one agent or team: creating, evaluating, improving, in any order.
 
 ## Use Cases
 
-"Current" for every `New` row: no current supported behavior in the app; the nearest today is a chat request to an agent
-(E-03). All are `Supported Normal Scenario`; the basis is the user's words in the Task unless named.
+"Current" for every `New` row: no current supported behavior in the app; the nearest today is a chat with the Agent Package
+Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's direction above unless named.
 
 | UC ID | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status |
 | --- | --- | --- | --- | --- |
-| UC-001 | The user opens **Evaluations** in the main menu | Sees his evaluations, newest first: what was tested, the question, the state or verdict, when | None yet: the page says in one line what an evaluation is and offers New evaluation | New |
-| UC-002 | The user starts an evaluation | Chooses one agent or agent team, writes in his own words what he wants to know, starts. The ready-made evaluator is already chosen | UC-008 | New |
-| UC-003 | The user chooses who evaluates | Replaces the ready-made evaluator with one of his own agents or agent teams, and may choose its runtime and model as elsewhere | The chosen one cannot run: said before the start | New |
-| UC-004 | The user follows a running evaluation | Sees that it works, what is being tested and which test runs are done; opens the evaluator's conversation | UC-007 | New |
-| UC-005 | The evaluator needs an answer (basis: evaluators ask today, E-04) | The evaluation shows it waits for the user; he answers in the evaluator's conversation and it goes on | - | New |
-| UC-006 | The user reads a result | Verdict in words first (Good, Mixed, Poor; compared: Better, No difference, Worse; either: Unclear), then why, the test runs with their outputs and the model they ran on, what was checked with its evidence, and what was not tested | - | New |
-| UC-007 | An evaluation does not finish: the user stops it, or it could not run (basis: E-04) | It stays in the list as Stopped or Could not run, with the reason and what was done so far. A restart of the app during the test runs is one reason (E-06: it removes the temporary computers) | - | New |
-| UC-008 | The user wants to start but test runs are not possible on this node (basis: E-06, E-07) | Says what is missing and leads to where it is set up; nothing starts | - | New |
-| UC-009 | The user changed an agent and evaluates it again | Starts from an earlier evaluation: same subject and question, compared with what was tested then. The result says better, no difference or worse, and shows both outputs | The earlier copy is unreadable: said; evaluating without comparison stays possible | New |
-| UC-013 | The user compares two versions that no evaluation has tested yet, such as a Git branch and main (basis: E-02) | Names them in his question. The result names both versions the way he did, and shows both outputs | A version cannot be found: the evaluator asks (UC-005) | New |
-| UC-010 | The user looks up one agent's evaluations | Narrows the list to that agent or team | No match: said | New |
-| UC-011 | The user deletes an evaluation | It and its kept files are gone after a confirmation | Running: stop first | New |
-| UC-012 | An agent is asked in a chat for an evaluation | Same as current | Same as current | Passing through |
+| UC-001 | A person opens the place | Can start at once: says what he wants, or clicks to create a new agent or team, or clicks an existing one to evaluate or improve | - | New |
+| UC-002 | He wants an existing agent or team evaluated | Chooses it, by click or in words. The builder starts, asking only what it must know | UC-008 | New |
+| UC-003 | He wants a new agent or team | Says in his own words what it should do. The builder asks what it must know, creates it and says so. It is then under Agents or Agent Teams like any other. The builder offers to test it | Its files do not load: the builder repairs them before it says it is done | New |
+| UC-004 | He follows the work | In the conversation: what the builder does now, which test runs are done, its questions, which he answers there | - | New |
+| UC-005 | He reads the result of an evaluation | In the conversation: the verdict in words first, a short why, what was not tested. The test runs' outputs open from there; for old against new, both next to each other | - | New |
+| UC-006 | He wants the agent improved, after a result or from the start | The builder writes a new version, tests old against new, says better, no difference or worse, and asks whether to keep it. Until he says yes, his agent stays as it was | Not better: said; nothing changes | New |
+| UC-007 | He has several pieces of work at the same time | Each is its own conversation. He sees which are working, which need his answer and which are done, and moves between them | More test runs than computers: the builder says it waits, and goes on when one is free | New |
+| UC-008 | Test runs are not possible on this node (E-06, E-07) | Creating still works. When a test is wanted: what is missing, and where to set it up | - | New |
+| UC-009 | He comes back later | Earlier pieces of work are there and can be continued, such as "I changed it, test it again" | The app was restarted during test runs (E-06): the work says so and can go on | New |
+| UC-010 | He compares versions he names, such as a branch and main (E-02) | Names them in the conversation; the result uses these names | Not found: the builder asks | New |
+| UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
+| UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
+| UC-013 | He wants his own agent or team to do this work | Replaces the builder for a piece of work and may choose its model as elsewhere | Cannot run: said before the start | New |
 
 ### Rejected Or Unclear Scenarios
 
 | Scenario | Validity | Why It Is Not A Use Case |
 | --- | --- | --- |
-| Evaluations on a schedule, or many at once as a suite | Unclear | Not asked for. "Many over the long term" is met by starting, repeating and finding them easily |
-| A numeric score or a ranking of agents | Unclear | No evidence that a score from one or two runs means anything; the 33 reports use words (E-02) |
+| A form for a new evaluation, a list with verdicts, a separate result page | Rejected | The user: "It's not like a list of tons of stuff" |
+| Evaluations on a schedule, or a suite over all agents in one start | Unclear | Not asked for. Several at once is UC-007 |
+| A numeric score or a ranking | Unclear | No evidence that a score from one or two runs means anything; our reports use words (E-02) |
 
 ## Scope Guardrail
 
-- **Out of scope:** changing the evaluated agent (the result names findings; the Agent Package Creator changes packages);
-  creating agents and teams inside this place (DEC-003); Agent Orgs as subject; the phone; importing the 33 old reports;
-  listing evaluations that other agents make in chats (DEC-007); sign-in inside computers (autobyteus-924).
-- **Non-goals:** proof that a verdict is right. It is an agent's judgement, shown with its evidence.
-- **Preserved:** UC-012; the `agent-package-evaluation` skill and the Agent Package Creator's use of it.
+- **Out of scope:** Agent Orgs; the phone; importing old reports; showing here what other chats created or evaluated;
+  publishing to GitHub from here; sign-in inside computers (autobyteus-924).
+- **Non-goals:** proof that a verdict is right. It is an agent's judgement, shown with the outputs.
+- **Preserved:** UC-012; Agents and Agent Teams with their own New buttons and forms; the Agent Package Creator and its skills.
 - **Project rule files:** DESIGN.md, TESTING.md and RELEASE.md are not changed.
 
 ### Prerequisites
 
 | ID | Finding And Evidence | Blocks | Sent To / Task Key | Status |
 | --- | --- | --- | --- | --- |
-| PRE-001 | Agents inside a computer reach a model only through this node's API keys; a subscription does not work there (E-07) | UC-002 for a user who has only subscriptions, the user himself included. It does not block the UI design | `/project_task_manager`; autobyteus-924 (exists) | sent |
+| PRE-001 | Agents inside a computer reach a model only through this node's API keys; a subscription does not work there (E-07) | Test runs (UC-002, UC-006) for a person who has only subscriptions. Creating (UC-003) is not blocked | `/project_task_manager`; autobyteus-924 (exists) | sent |
 
 ## Requirements
 
 | ID | Requirement | Use Cases | Feasibility Evidence |
 | --- | --- | --- | --- |
-| REQ-001 | Evaluations has its own entry in the main menu and its own list, detail and start pages | UC-001, UC-002 | N/A |
-| REQ-002 | Starting needs two things from the user: the agent or team, and what he wants to know in his own words. The evaluator works out the test requests and the criteria | UC-002 | The evaluator wrote its own criteria in the reports read (E-02) |
-| REQ-003 | A ready-made evaluator is there on a new installation, with nothing to import. The user can choose one of his own agents or teams instead | UC-002, UC-003 | The Agent Package Creator's run records mention all 33 evaluated tickets (E-02), so one agent can do it. Any agent as evaluator: unproven, to be tried before the design is final |
-| REQ-004 | Test runs never use the user's own data, memory or running agents | UC-002 | Done today in computers (E-04, E-06) |
-| REQ-005 | A result has a verdict in words, a short why, the test runs with their outputs, each criterion with its evidence, and what was not tested. No number as a grade | UC-006 | E-02 |
-| REQ-006 | The user sees the state at any time: running, waiting for your answer, done, stopped, could not run | UC-004, UC-005, UC-007 | N/A |
-| REQ-007 | The evaluation keeps an exact copy of what it tested, so a later one can compare with it, also for agents that are in no Git repository | UC-009 | A definition is a folder of text files (E-08); attached skills must be copied too (E-04) |
-| REQ-008 | Before the start, the app says what is missing for test runs and where to set it up | UC-008 | The computers' refusals name the reason (E-06) |
-| REQ-010 | When the chosen agent has tools that do not exist in a computer, the form names them before the start; starting stays possible, and the result lists what could not be tested because of them | UC-002, UC-006 | Known kinds in E-04 |
-| REQ-011 | Test runs use the model the agent normally runs on, the same for both versions, and the result names it | UC-006, UC-009 | N/A |
-| REQ-012 | An evaluation's conversation opens from the evaluation and leads back to it. Its runs are not listed in Workspaces, and the ready-made evaluator is not offered under Agents or in New chat | UC-004, UC-005 | Applications and internal agents already work this way (E-12) |
-| REQ-009 | Evaluations stay until the user deletes them, and survive a restart of the app | UC-001, UC-011 | N/A |
+| REQ-001 | The place has its own entry in the main menu and opens ready to talk | UC-001 | N/A |
+| REQ-002 | One ready-made agent there creates, evaluates and improves agents and teams. It is there on a new installation, with nothing to import | UC-002, UC-003, UC-006 | One agent does all three today (E-13); a built-in agent can carry its skills (E-05) |
+| REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
+| REQ-004 | The start needs a click or one sentence. Everything else the builder works out or asks | UC-001 to UC-003 | E-02 |
+| REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
+| REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of an installed package: U-4 |
+| REQ-007 | Test runs never use the user's own data, memory or running agents. Old and new run in separate computers | UC-002, UC-006 | Done today (E-04, E-06) |
+| REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade | UC-005 | E-02 |
+| REQ-009 | Several pieces of work run at the same time, each with its state: working, needs your answer, done, stopped | UC-007 | At most 4 computers run on a node, so 2 comparisons of old and new test at the same moment (E-06) |
+| REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs can be left out of Workspaces (E-12) |
+| REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
+| REQ-012 | Before test runs, the user knows what is missing: the Computer Engine, a key, or tools that do not exist in a computer | UC-008 | The refusals name the reason (E-06); E-04 |
+| REQ-013 | Test runs use the model the agent normally runs on, the same for old and new, and the result names it | UC-005 | N/A |
 
 ## Acceptance Criteria
 
 | ID | REQ | UC | Observable Expected Outcome |
 | --- | --- | --- | --- |
-| AC-001 | REQ-001 | UC-001 | On a new installation, Evaluations is in the menu and its empty page leads to New evaluation |
-| AC-002 | REQ-002, REQ-003 | UC-002 | With only an agent chosen and one sentence typed, Start works and the evaluation appears in the list as running |
-| AC-003 | REQ-003 | UC-003 | An own agent or team chosen as evaluator does the evaluation and its result appears in the same form |
-| AC-004 | REQ-004 | UC-002 | After an evaluation, the evaluated agent's own memory, runs and workspaces on the node are unchanged |
-| AC-005 | REQ-005 | UC-006 | From the result the user reaches every test run's request and output |
-| AC-006 | REQ-006 | UC-005, UC-007 | A question, a stop and a failed run each show their own state, with the reason |
-| AC-007 | REQ-007 | UC-009 | After the agent's text is changed, a new evaluation from the earlier one runs both texts and says better, no difference or worse |
-| AC-010 | REQ-007, REQ-011 | UC-013 | A question that names a branch and main gives a result with these two names, the model, and both outputs |
-| AC-011 | REQ-010 | UC-002 | Choosing an agent with browser tools names them as not available in test runs, and Start works |
-| AC-012 | REQ-012 | UC-004 | After several evaluations, Workspaces shows none of their runs; from the conversation one step leads back to the evaluation |
-| AC-008 | REQ-008 | UC-008 | Without the Computer Engine, or without model access in computers, Start is refused before anything runs, with the place to fix it |
-| AC-009 | REQ-009 | UC-001, UC-011 | Evaluations are there after a restart; a deleted one is gone with its files |
+| AC-001 | REQ-001, REQ-002 | UC-001 | On a new installation the place is in the menu, and the first message can be sent at once |
+| AC-002 | REQ-003, REQ-005 | UC-003 | From "I want an agent that …", a new agent stands under Agents and answers in a chat, without the user editing a file or form |
+| AC-003 | REQ-004 | UC-002 | Clicking an existing agent and sending starts the evaluation |
+| AC-004 | REQ-007 | UC-002 | After an evaluation, the agent's own memory, runs and workspaces on the node are unchanged |
+| AC-005 | REQ-006 | UC-006 | Until the user keeps a new version, the agent's files are unchanged; after his yes they are the new version |
+| AC-006 | REQ-008, REQ-013 | UC-005 | From the result the user reaches every test run's output, old next to new, and sees the model |
+| AC-007 | REQ-009 | UC-007 | Two evaluations and one creation run at the same time, each with its state; a third comparison waits for a computer and then runs |
+| AC-008 | REQ-010 | UC-009 | After a restart every piece of work is there and can be continued; none is in Workspaces |
+| AC-009 | REQ-011 | UC-009 | After the user changed an agent evaluated before, "test it again" compares it with what was tested then |
+| AC-010 | REQ-012 | UC-008 | Without the Computer Engine or a key, creating works, and a wanted test names what is missing and where to set it up |
+| AC-011 | REQ-002 | UC-013 | An own agent or team chosen instead of the builder does the work |
 
-Verification intent is completed after the design, for AC-003, AC-004 and AC-007 with real runs.
+Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: Yes. The Product Team designs it (brief: [product-design-request.md](product-design-request.md)).
+- Applicable: Yes. The Product Team designs it: [product-design-request.md](product-design-request.md).
 
 ## Data Continuity
 
-- New data only: the evaluations and their kept files, on the node. No existing data changes.
+- New data only: which conversations belong to the place, and their kept files, on the node. No existing data changes.
 
 ## Decisions
 
-| ID | Question | Reasoning And Recommendation | Owner | Status |
+| ID | Question | Reasoning | Owner | Status |
 | --- | --- | --- | --- | --- |
-| DEC-001 | Where does it live? | Its own menu item, **Evaluations**, beside Projects. An evaluation is about an agent *or* a team, so it fits neither of their pages alone, and users do not find what is hidden in one. The user proposed a menu item | Solution Designer | Decided |
-| DEC-002 | Ready-made evaluator or the user's own? | Both: a ready-made one is preselected, and the user can choose his own. A beginner cannot build one; the Agent Package Creator, one agent, works on ours today (E-02) | Solution Designer | Decided |
-| DEC-003 | Does this place also create agents and teams? | The user's words can mean it ("for the user to create their agent team and evaluate"). Recommendation: no. Agents, Agent Teams and the Agent Package Creator already create them; an own evaluator team is made there and chosen here | User | Needs user |
-| DEC-004 | A form with test cases and criteria, or one text box? | One text box. The evaluator is capable of the rest, and a form asks a beginner for what he does not know | Solution Designer | Decided |
-| DEC-005 | How to compare without Git? | Keep the tested copy with each evaluation (REQ-007). All but a few of our evaluations compare old with new (E-02), so this is the main long-term use | Solution Designer | Decided |
-| DEC-006 | Where do test runs happen? | In computers, as today. Never silently on the user's own node when a computer is not possible: the runs would write into the agent's real memory | Solution Designer | Decided |
-| DEC-007 | Which evaluations are listed? | Those started here. Evaluations that agents make on their own in chats can follow later | Solution Designer | Decided |
-| DEC-008 | Rows or Projects' cards; the verdict words; the menu's amber dot while an answer is needed; the states the designer added (unchanged or deleted agent, deleted earlier evaluation, engine being installed) | Accepted as designed: rows scan better for verdict and date, an evaluator can end without a verdict, and the dot goes as soon as the answer is given | Solution Designer | Decided |
-| DEC-009 | How long does the form say it takes? | "Can take an hour or more." The brief's 10 to 40 minutes came from two measurements and was wrong (E-11) | Solution Designer | Decided |
-| DEC-010 | Evaluate again on a result with two named versions | No Compare with: the question names both already. Accepted as designed | Solution Designer | Decided |
-| DEC-011 | Does the form warn that a restart ends an evaluation? | No. The result says it when it happened (UC-007). Whether an app update should wait or ask while an evaluation runs is settled in the architecture phase, after reading what an update does with running agents today | Solution Designer | Decided |
+| DEC-001 | Where does it live? | Its own menu item | User proposed, Solution Designer | Decided |
+| DEC-002 | Ready-made agent or the user's own? | Both; the ready-made one is preselected | User ("this evaluator agent team or evaluator agent") | Decided |
+| DEC-003 | Does the place also create agents and teams? | Yes. "Agent creation and evaluation should be together" | User, 2026-12-23 | Decided |
+| DEC-004 | Forms and pages, or a conversation? | A conversation. "A special place where we basically talk to this evaluator" | User, 2026-12-23 | Decided |
+| DEC-005 | Several at the same time? | Yes, each its own conversation (REQ-009) | User, 2026-12-23 | Decided |
+| DEC-006 | Where do test runs happen? | In computers, old and new in separate ones | User, 2026-12-23 | Decided |
+| DEC-007 | One agent for all, or a creator and a separate evaluator? | One. Creating, testing and improving is a loop, and a second agent means a handoff at each turn; the user and the Agent Package Creator chose this before (E-10, E-13). It then judges its own text: the outputs are shown for that reason, and UC-013 lets another agent judge | Solution Designer | Decided |
+| DEC-008 | Does the builder change an existing agent by itself? | No. It asks first (REQ-006) | Solution Designer | Decided |
+| DEC-009 | How long does an evaluation take? | It can take an hour or more (E-11) | Solution Designer | Decided |
+| DEC-010 | The name of the place | "Evaluations" no longer says what it is. The Product Team proposes, the user decides with the design | User | Open, with the design |
+
+IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
 ## Architecture Phase Input
 
-- The record of an evaluation is new stored data: contract first (DESIGN.md rule 13).
-- To verify: how an evaluator reports its result in a form the page can show; one source for the skill that a built-in
-  evaluator and the Agent Package Creator both use; stops, restarts and questions of a run that lasts an hour or more; what a restart
-  of the app does to it, and whether an app update should wait or ask (DEC-011).
+- One source for the skills the builder and the Agent Package Creator share. The Creator's own way of working (repositories,
+  branches, pull requests, a private-information check) does not fit a person without Git: what the builder does instead.
+- How a new version of an agent from an installed package is kept (U-4).
+- How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
+- Waiting for a free computer; stop; what a restart does to a piece of work; whether an app update should wait.
+- To try before the design is final: a person without Git creates, tests and improves an agent with these skills; U-1.

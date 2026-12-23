@@ -5,6 +5,7 @@
 | SR-001 | Requirements | Task autobyteus-927 | N/A | Draft | all | First coherent requirements draft, used for the Product Team's design |
 | SR-002 | Requirements | The Product Team's design, first round (`145a426a`) | Draft | Draft | UC-006, UC-007, UC-013, REQ-010 to REQ-012, AC-010 to AC-012, DEC-008, DEC-009 | Design checked; requirements extended; corrections asked |
 | SR-003 | Requirements | The Product Team's design, second round (`1a87a6e5`) | Draft | Draft, ready for the user | DEC-010, DEC-011, REQ-003, DEC-002 (wording) | Design consistent with the requirements; no further corrections |
+| SR-004 | Requirements | The user's direction in this conversation, 2026-12-23 | Draft, ready for the user | Draft | all | A conversation instead of forms and pages; creating, evaluating and improving in one place; several at once |
 
 ### SR-001: first requirements draft
 
@@ -33,3 +34,13 @@
 - Decided: DEC-010, DEC-011. Corrected: the claim that one agent did all 33 evaluations (authorship was not checked report by report).
 - Approval: none yet. The user approves the requirements and the design together and decides DEC-003.
 - Next action: his answer; then the Product Team is told, and the architecture phase starts.
+
+### SR-004: the user's direction
+
+- Classification: Requirement change by the user, after he saw the second round.
+- He decided: the place is a conversation with the evaluator; it also creates agents and teams; several run at the same time.
+- Superseded: the design of the second round (`1a87a6e5`) and the requirements it was made from (form, list with verdicts, result pages).
+- Kept: own menu item, computers, verdict in words, kept copies, the runs outside Workspaces, the usual model.
+- Decided by the Solution Designer: DEC-007 (one agent), DEC-008 (asks before it changes an existing agent). IDs assigned anew.
+- Approval: none yet; the user approves with the design.
+- Next action: the Product Team's third round.

@@ -1,64 +1,58 @@
-# Product Design Request: Evaluations (autobyteus-927)
+# Product Design Request, Third Round (autobyteus-927)
 
-Purpose: New Request. From the Solution Designer of autobyteus-927, on the user's direction.
+Purpose: Revision. The user saw the second round (`1a87a6e5`) and gave a new direction. It replaces the forms, the list with
+verdicts and the result pages. The first brief is in this file's Git history.
 
 ## The user's words (Ryan, 2026-12-23, voice)
 
-> "I think we need a place specifically, on the UI, maybe a separate menu item … when our platform is getting better and
-> better, a systematic evaluation is needed for all the agents and agent team … currently it's not so convenient … a lot of
-> user don't know … if we provide that specific user interface for the user to create their agent team and evaluate, and also
-> a place where that will be very transparent and convenient, even for me, because then in the long run, we can run a lot
-> of evaluations."
+> "It's a special place to run the evaluation agent or agent team … a special place where we basically talk to this evaluator …
+> It's not like a list of tons of stuff, you know. It will simply ask the user, for example, which agent or agent team do you
+> want to improve … the user just answer or the user just click, for example, select one agent or agent team. The evaluator will
+> start working."
 
-> "when I want to evaluate a certain thing, I don't have to come to you anymore, right? I just go there."
-
-He asked for you by name for this design. He follows in my conversation and may talk with you directly.
-
-## What an evaluation is
-
-An evaluator agent runs the user's agent or team on test requests in a separate computer, reads what it produced, and says
-how good it is, or whether a changed version is better than the old one. It takes about 10 to 40 minutes.
+> "How does the UI look like? Maybe I can run multiple evaluations at the same time … I want people to be able to use this page
+> to create agents and agent teams and do evaluation at the same time. Because a lot of people don't know currently how to create
+> a new agent or agent team … agent creation and evaluation should be together, should be on the same place … it's not like you
+> finish creation, that's it."
 
 ## What is wanted
 
-A main menu item **Evaluations** with these pages. It is a sibling of **Projects** (`ProjectsList.vue`, `docs/projects.md`):
-same page frame, header, New button, search and row style.
+One page in the main menu where a person **talks to one ready-made agent** (the builder) that creates agents and teams, tests them
+in real runs and improves them. The conversation is the page. The requirements are in `requirements-doc.md` (SR-004,
+UC-001 to UC-013).
 
-1. **The list.** Newest first: what was tested, the question, state or verdict, when. Narrow it to one agent or team. The
-   empty page must make a person who never heard of evaluation want to try one.
-2. **New evaluation.** Two inputs: which agent or team (with the app's existing picker), and one text box, "what do you want
-   to know?", in the user's own words. "Evaluated by" is already filled with the ready-made evaluator; it can be changed to
-   one of the user's own agents or teams, with the app's existing runtime and model control. No form for test cases or criteria.
-3. **One evaluation.**
-   - Running: what is being tested, which test runs are done, a way into the evaluator's conversation, Stop.
-   - Waiting for the user's answer.
-   - Done: the verdict in words first, a short why, the test runs with their request and output, what was checked with its
-     evidence, what was not tested. Compared with an earlier version: both outputs next to each other.
-   - Stopped, and Could not run, with the reason.
-4. **Evaluate again.** From an earlier evaluation: same subject and question, compared with the copy tested then.
-5. **Not possible yet.** The Computer Engine is not installed, or agents in computers have no model access. Say it before the
-   start, with the way to fix it.
-6. **Delete,** with a confirmation.
-
-The use cases, requirements and decisions are in `requirements-doc.md` (UC-001 to UC-011).
+1. **Opening it.** Ready to talk, like New chat. The two starts are obvious to someone who never made an agent: a new agent or
+   team, or one he already has (choose it with a click). A sentence alone is enough too.
+2. **The conversation.** The app's existing conversation. The builder's questions, its progress (computers, test runs), a created
+   agent and the result all appear in it. Show the few moments that need more than text, and only those:
+   - a created agent, with the way to open it and to try it;
+   - test runs working, old and new;
+   - a result: the verdict word first, why, the outputs to open, old next to new, what was not tested;
+   - a new version, and the question whether to keep it;
+   - something missing for a test: Computer Engine, key, tools.
+3. **Several at the same time.** A slim way to see the pieces of work and move between them: working, needs your answer, done.
+   Light, as with chats, not a page of its own. Earlier work stays reachable there.
+4. **Names.** "Evaluations" no longer fits the page. Propose the menu name and the builder's name, with one alternative each.
 
 ## Rules for the design
 
-- He reads a screen by scanning. A few words, the key fact first, detail only on open. No sentence repeats what the page
-  already shows. Settings and choices stay few.
-- No score, stars or percentage: a number would promise more than one or two runs can show.
-- Desktop, English and Simplified Chinese texts, the app's own components and wording.
-- Use real content: the reports in `autobyteus-agents/tickets/done/*/evaluation/evaluation-report.md` show true questions,
-  verdicts and criteria (for example `article-team-audit`, `event-networking`).
+- Reuse the app's conversation, composer, target menu and side panel. Take over from the second round what still fits: verdict
+  words, two outputs next to each other, the menu dot, runs outside Workspaces, the key and engine messages.
+- What a chat message already says needs no card. Few words, the key fact first.
+- An existing agent changes only after the user says yes. Creating works without the Computer Engine; only tests need it.
+- At most 4 computers run at once, so two comparisons of old and new test at the same moment; a third one waits, and says so.
+- An evaluation can take an hour or more.
+- Changing who does the work (an own agent or team, the model) stays possible but quiet.
+- No score. Desktop, English and Simplified Chinese.
 
 ## Proven or not
 
-- Proven today, in chats: the evaluator's method, the verdict and the evidence.
-- Not proven: one of the user's own agents or teams as evaluator (UC-003). Design it, and mark it.
-- Open with the user: whether agents and teams can also be created inside this place (DEC-003). Design without it.
-- Not in this design: the phone, schedules, Agent Orgs, changing the evaluated agent.
+- Proven today, in chats: one agent creates, evaluates and improves (the Agent Package Creator, in a Git repository).
+- Not proven: the same for a person without Git; an own agent or team in its place. Design them and mark them.
+- Open: how an improved version of an agent from an installed package is kept. Show the case of the user's own agent.
 
 ## What to return
 
-A clickable reference, the UI/UX specification and screenshots of every page and state above, sent to me first. I check them
-against the requirements and show them to the user.
+The clickable reference, the revised specification and pictures of the states above, to me first. Start with the opening page, one
+conversation that goes from a new agent to a tested one, one that improves an existing agent, and three pieces of work at once.
+Send me these before you finish the smaller states and the Chinese texts, so the direction is checked early.
