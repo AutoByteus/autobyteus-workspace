@@ -196,3 +196,4 @@
 - He asked how to sign in, when the computer has only a server: E-25.
 - The user wants to discuss the page and the sign-in before more is drawn. The Product Team was asked to stop; the address keeps showing `2278b8c7`.
 - His idea for the sign-in: a window of its own for each computer, as for a controlled node. It exists for kept computers (E-26).
+- Corrected: I had told the user that Sign in exists in a computer's window. It does not, because a computer is a relayed node (E-26). Idea to discuss for 924: a kept computer works like an ordinary Docker node, with accounts of its own.
