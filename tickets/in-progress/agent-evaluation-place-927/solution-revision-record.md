@@ -7,6 +7,7 @@
 | SR-003 | Requirements | The Product Team's design, second round (`1a87a6e5`) | Draft | Draft, ready for the user | DEC-010, DEC-011, REQ-003, DEC-002 (wording) | Design consistent with the requirements; no further corrections |
 | SR-004 | Requirements | The user's direction in this conversation, 2026-12-23 | Draft, ready for the user | Draft | all | A conversation instead of forms and pages; creating, evaluating and improving in one place; several at once |
 | SR-005 | Requirements | The Product Team's third round, early version (`631118e8`) | Draft | Draft | AC-003, REQ-014 | Direction right for the Solution Designer; shown to the user |
+| SR-006 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-013 withdrawn; REQ-015, AC-011, DEC-002, DEC-007, DEC-011 | One fixed builder, nothing else to select |
 
 ### SR-001: first requirements draft
 
@@ -54,3 +55,9 @@
 - Done by the designer in `bac40885`: evaluating is named on the opening page and is an equal answer after the click. Checked.
 - The user chose the name Agent Builder (DEC-010). The remaining states and Chinese texts are being designed.
 - Approval: none yet; he approves the finished design with these requirements.
+
+### SR-006: one fixed builder
+
+- The user: the Agent Builder must not offer many things to select; it creates, evaluates and optimizes, as the Agent Package Creator does.
+- Withdrawn: choosing an own agent or team in the builder's place (UC-013). Recommended to him: the builder is internal (DEC-011).
+- The Product Team was told and includes it in the version it is finishing. Approval: none yet.

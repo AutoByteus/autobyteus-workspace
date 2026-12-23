@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -36,12 +36,13 @@ Everything below was read, except E-11, which was measured from records. No eval
 | E-13 | `autobyteus-agents`, `agents/agent-package-creator/` (`agent.md`, `agent-config.json`, `agent-package-creation/SKILL.md`), read 2026-12-23 on `main` | One agent creates, checks, evaluates and updates agents, teams and skills, with the computer tools. Its creation skill works in a Git repository with a branch, checks and a pull request; the checks and an optional reviewer team are part of it. |
 | E-14 | `autobyteus-web/docs/agent_management.md` lines 188 to 194; `docs/modules/agent_packages.md` (folder watching) | A definition created or edited in a watched folder appears on the Agents page without a reload. An installed GitHub package's folder is replaced by its updates. Read, not tried. |
 | E-15 | `docs/modules/computers.md`, creation steps | At most 4 computers run on a node, temporary and kept together; a fifth is refused (`COMPUTER_LIMIT_REACHED`), not queued. |
+| E-16 | `autobyteus-server-ts/docs/modules/agent_definition.md`, Internal Agents and Built-In Agent Sync | An internal agent is hidden from the Agents page, every picker, `@`, `list_available_agents` and `delegate_task`, and its runs from the run history; opening its runs by ID still works. So hidden also means that other agents cannot hand it work. |
 
 ## Unknowns
 
 | ID | Unknown | Resolution |
 | --- | --- | --- |
-| U-1 | Whether an own agent or team chosen as evaluator returns a usable result | A trial before the design is final |
+| U-1 | Whether an own agent or team chosen as evaluator returns a usable result | No longer needed: the choice is withdrawn (DEC-002) |
 | U-2 | When and how autobyteus-924 lets agents in computers use a subscription | autobyteus-924 |
 | U-3 | What the user means by creating a team in this place | Answered 2026-12-23: people create agents and teams there (DEC-003) |
 | U-4 | How an improved version of an agent from an installed package is kept, since an update replaces its folder | Architecture phase |

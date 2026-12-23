@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` (used for the Product Team's third round; the user approves it together with the design)
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -59,7 +59,6 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-010 | He compares versions he names, such as a branch and main (E-02) | Names them in the conversation; the result uses these names | Not found: the builder asks | New |
 | UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
 | UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
-| UC-013 | He wants his own agent or team to do this work | Replaces the builder for a piece of work and may choose its model as elsewhere | Cannot run: said before the start | New |
 
 ### Rejected Or Unclear Scenarios
 
@@ -97,6 +96,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade | UC-005 | E-02 |
 | REQ-009 | Several pieces of work run at the same time, each with its state: working, needs your answer, done, stopped | UC-007 | At most 4 computers run on a node, so 2 comparisons of old and new test at the same moment (E-06) |
 | REQ-014 | Each agent or team has one conversation in the place; choosing it again continues there | UC-002, UC-009 | N/A |
+| REQ-015 | The builder is one fixed agent. Beside the agent or team to work on, the user can choose only its model. It is met only on its own page | UC-001 | Hiding an internal agent exists (E-16) |
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs can be left out of Workspaces (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | Before test runs, the user knows what is missing: the Computer Engine, a key, or tools that do not exist in a computer | UC-008 | The refusals name the reason (E-06); E-04 |
@@ -116,7 +116,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-008 | REQ-010 | UC-009 | After a restart every piece of work is there and can be continued; none is in Workspaces |
 | AC-009 | REQ-011 | UC-009 | After the user changed an agent evaluated before, "test it again" compares it with what was tested then |
 | AC-010 | REQ-012 | UC-008 | Without the Computer Engine or a key, creating works, and a wanted test names what is missing and where to set it up |
-| AC-011 | REQ-002 | UC-013 | An own agent or team chosen instead of the builder does the work |
+| AC-011 | REQ-015 | UC-001 | The opening page offers no other agent in the builder's place; Agents, New chat and @ do not offer the builder |
 
 Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.
 
@@ -133,15 +133,16 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | ID | Question | Reasoning | Owner | Status |
 | --- | --- | --- | --- | --- |
 | DEC-001 | Where does it live? | Its own menu item | User proposed, Solution Designer | Decided |
-| DEC-002 | Ready-made agent or the user's own? | Both; the ready-made one is preselected | User ("this evaluator agent team or evaluator agent") | Decided |
+| DEC-002 | Ready-made agent or the user's own? | Only the ready-made one. "If it's agent builder, then it shouldn't be like a user is allowed to select a lot of other things". Replaces the earlier choice of an own evaluator | User, 2026-12-23 | Decided |
 | DEC-003 | Does the place also create agents and teams? | Yes. "Agent creation and evaluation should be together" | User, 2026-12-23 | Decided |
 | DEC-004 | Forms and pages, or a conversation? | A conversation. "A special place where we basically talk to this evaluator" | User, 2026-12-23 | Decided |
 | DEC-005 | Several at the same time? | Yes, each its own conversation (REQ-009) | User, 2026-12-23 | Decided |
 | DEC-006 | Where do test runs happen? | In computers, old and new in separate ones | User, 2026-12-23 | Decided |
-| DEC-007 | One agent for all, or a creator and a separate evaluator? | One. Creating, testing and improving is a loop, and a second agent means a handoff at each turn; the user and the Agent Package Creator chose this before (E-10, E-13). It then judges its own text: the outputs are shown for that reason, and UC-013 lets another agent judge | Solution Designer | Decided |
+| DEC-007 | One agent for all, or a creator and a separate evaluator? | One. Creating, testing and improving is a loop, and a second agent means a handoff at each turn; the user and the Agent Package Creator chose this before (E-10, E-13). It then judges its own text: the outputs are shown for that reason. The user named the same three jobs again: create, evaluate, optimize | User and Solution Designer | Decided |
 | DEC-008 | Does the builder change an existing agent by itself? | No. It asks first (REQ-006) | Solution Designer | Decided |
 | DEC-009 | How long does an evaluation take? | It can take an hour or more (E-11) | Solution Designer | Decided |
 | DEC-010 | The name of the place | **Agent Builder**, for the menu item and the agent. The user: "great name, agent builder" | User, 2026-12-23 | Decided |
+| DEC-011 | Is the builder internal? | Yes, recommended: one door, its own page. Cost: other agents cannot hand work to it (E-16). They have the Agent Package Creator for that, which stays as it is. The user was not sure and can still decide otherwise | Solution Designer | Recommended to the user |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
@@ -152,4 +153,4 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 - How a new version of an agent from an installed package is kept (U-4).
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
 - Waiting for a free computer; stop; what a restart does to a piece of work; whether an app update should wait.
-- To try before the design is final: a person without Git creates, tests and improves an agent with these skills; U-1.
+- To try before the design is final: a person without Git creates, tests and improves an agent with these skills.
