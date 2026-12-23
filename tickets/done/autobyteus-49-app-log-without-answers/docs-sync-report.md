@@ -46,5 +46,5 @@
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: finalization, held until the Project Task Manager clears the merge.
+- Next delivery action: none; merged as `09d9278256`.
 - Notes: release notes written (`release-notes.md`) for the next release; no release from this ticket.

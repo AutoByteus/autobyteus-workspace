@@ -59,7 +59,8 @@ Finalize into `origin/personal` after the Project Task Manager's clearance. No r
 
 ## Release Decision
 
-- `No release`. Decided by the ticket's hold ("no release"). `release-notes.md` is ready for the next release; it has no "What you need to do" section, since no action is needed for the change to work.
+- `No release`. Decided by the ticket's hold and the Project Task Manager's clearance ("No release").
+- `release-notes.md` is ready for the next release. It states under "Known gaps" that the change was not run on macOS or in the packaged desktop app (a condition of the clearance). It has no "What you need to do" section, so under `RELEASE.md` a beta's generated notes would not carry that statement unless someone adds it.
 
 ## Docs Sync Result
 
@@ -76,11 +77,16 @@ None.
 ## Repository Finalization
 
 - Bootstrap context source: investigation-notes.md, solution-handoff.md
+- Clearance: first held, then GO from the Project Task Manager (the Mac Project Task Manager agreeing) for `9fbbc631be775b03cd66ef62ede89fa7675685ca` with `--no-ff`; condition: the release notes say what was not run. Done in the ticket-only commit `10c081e679`.
 - Ticket branch: `codex/autobyteus-49-app-log-without-answers`
-- Target: `origin` `personal`
-- Secret Gate `origin/personal..HEAD` (14 commits, before this record commit): PASS
-- Ticket branch push / merge / target push / user's checkout: **held**, waiting for the Project Task Manager's clearance
-- Repository finalization status: `Blocked` (hold, not a failure)
+- Ticket branch commit result: `Completed`, tip `10c081e679` (differs from the cleared hash in `release-notes.md` only)
+- Ticket branch push: not done; `RELEASE.md`'s finalization pushes only the merged state
+- Target: `origin` `personal`; advanced after verification: `No` (`8a5a843427` at the push)
+- Merge into target: `Completed`, `09d92782565e61ae1a0eb0cc8d1c945533e7bf69` on `finalize/autobyteus-49-app-log-without-answers`; its tree equals the ticket tip's
+- Secret Gate: PASS on the ticket range (16 commits) and on the merged state (17); artifact hygiene passed
+- Push target branch: `Completed`, `8a5a843427..09d9278256`
+- User's checkout (`autobyteus-workspace`): `Updated to 09d9278256` from `a13257553a` by fast-forward; its untracked folders untouched. Fast-forwarded again after this record commit
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -88,7 +94,11 @@ None.
 
 ## Post-Finalization Cleanup
 
-Pending finalization.
+- Ticket worktree `autobyteus-worktrees/autobyteus-49-app-log-without-answers` (held only build output beyond git): `Completed`
+- Worktree prune: `Completed`
+- Local branches (ticket and `finalize/`): `Completed`
+- Remote branch: `Not required` (none was pushed)
+- The implementation stage's temporary logs in `/tmp/ab49-*` (not referenced, not in use): removed
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -97,10 +107,13 @@ Pending finalization.
 
 ## Rollback Criteria
 
-If application backends fail to start or to answer after a release that carries this change (the new pipe), revert the merge commit and fix forward; nothing stored changes, so there is no data to roll back.
+If application backends fail to start or to answer with this change, revert the merge `09d9278256` (`git revert -m 1`) and fix forward. Nothing stored changes, so there is no data to roll back.
 
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No` (held)
-- Successful terminal package eligible: `No`, until finalization and cleanup are done
+- Repository finalization complete: `Yes`
+- Applicable release/deployment complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible: `Yes`, sent to the Solution Designer after this record is pushed; the merge commit and cleanup result go to the Project Task Manager, as asked
