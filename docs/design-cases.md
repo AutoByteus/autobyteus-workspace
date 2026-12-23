@@ -660,7 +660,7 @@ Principle 19 (walk the design against its use cases), applied to **every scope a
 - **Why it mattered:** the implementation would have had to choose between breaking the approved spec and reintroducing the bug the rule fixed.
 - **Notice it by:** a rule for "a profile" in a UI that edits nested profiles (agent, team, member; root, placed team, member). Name each scope's parent and walk the rule with the parent changing afterwards. Check a "same as X" basis by opening X's code.
 
-### Case 48: A Removed Route Whose Transport Contract Stayed (autobyteus-774, ARCH-REV-001 AR-001)
+### Case 48: A Removed Route Whose Transport Contract Stayed (autobyteus-774, ARCH-REV-001 AR-001; autobyteus-940, ARCH-REV-001 AR-003)
 
 Cited as Case 47 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
 
@@ -670,6 +670,7 @@ Principle 17 (no dead code), applied to **the layers between a route and its ser
 - **What the code does:** `:315` is the REST binding. The routes reach the host service through `ApplicationExecutionResourceRestContract` (`application-platform-runtime-contracts.ts:43-49`) and that binding. App backends use another path (`application-engine-context-capability-handler.ts:61`). Following the design would have left a contract entry and a binding that nothing reads. The compiler forces only the removal of the preview, whose service method goes away.
 - **The fix (SR-006):** the contract and the binding lose both entries. The host-service preview and the now-unused ref helper are removed. AF-09's citation is corrected.
 - **Notice it by:** for each removed route, follow its call down to the service (`grep` the method name) and list every file on the way. A method kept for another caller is cited at that caller's line, not at the first hit.
+- **Again in autobyteus-940 (AR-003), on the web side:** the design removed an upload route and its web client. The shared helper `isOwnerRefusal` had a branch for the HTTP `status` that only this client's error carried, and it was not in the inventory. Follow a removed client's errors upward too: list every shared helper that has a branch for them.
 
 ### Case 49: A Check Widened To More Subjects Without Walking It For Each Newly Reached One (autobyteus-774, CRR-002 CR-005; autobyteus-98, ARCH-REV-001 AR-001)
 
@@ -753,7 +754,7 @@ Principle 1 (trace each scenario through the real dependency), Principle 3 (each
 - **The fix (SR-005):** a hardware-address interface can be Tailscale only where the case needs it (the Windows app's mirrored WSL) and only with a single `/32` address, as Tailscale assigns; elsewhere exactly as before. The remaining crafted-network case was accepted as low (DEC-6) and told to the founder.
 - **Notice it by:** for each signal a check trusts, write who supplies it on the path in question. A signal the checked party (or the network in between) can set is not evidence about that party; narrow the case to where the supplier is trusted.
 
-### Case 56: The Walk Named A Step It Did Not Trace (autobyteus-843 round 2, SR-006)
+### Case 56: The Walk Named A Step It Did Not Trace (autobyteus-843 round 2, SR-006; autobyteus-940, ARCH-REV-001 AR-002)
 
 Principle 19 (walk the design against its use cases), Principle 1.
 
@@ -761,6 +762,7 @@ Principle 19 (walk the design against its use cases), Principle 1.
 - **What it missed:** that check is the desktop probing its own node from Windows, and in mirrored WSL Windows cannot reach its own Linux on any address but loopback. The same file already exempted Same Wi-Fi from this self-probe ("a self-probe that can never work"). The way stayed grey on the founder's PC; a tailnet device reached the node fine.
 - **The fix (SR-006):** one shared exception for ways the PC cannot self-probe on its own mirrored node: Tailscale readiness follows the node's own recognition, like Same Wi-Fi's follows its admission. Round 2's tests run the real app on the PC and pair a tailnet device.
 - **Notice it by:** in a walk, every "then X checks/uses Y as for any …" is a step to trace to its code, not a summary. When a nearby case of the same mechanism already has an exception, ask whether the new case meets the same condition. Prove the outcome the user sees (here the screen), not only the layer that changed.
+- **Again in autobyteus-940 (AR-002):** the walk said that an unreadable file "has its own message" before the owner is asked anything. The path check only called `stat`, which succeeds on such a file, and the ownership map said the check does not read it, so no owner would have found it. The fix: the check opens the file. For each refusal in a table, name the call that fails and its owner.
 
 ### Case 57: Removing A Store Whose Readers Carried Rules Without Saying So (autobyteus-314 SR-004)
 
@@ -789,7 +791,7 @@ Principle 10 (one owner per fact), Principle 1 (trace the real path through ever
 - **The fix (SR-015):** the router reads the run's `TURN_FAILED` event, the owner's fact, for its carrying turn. The input lifecycle's own gap is a follow-up (FU-005).
 - **Notice it by:** for each fact an outcome is mapped from, name the owner of that fact, not the nearest object that carries something like it. Check the mapping against every runtime's event shape.
 
-### Case 60: A Type Declared With The Facts Instead Of With The Owner That Applies It (autobyteus-127, ARCH-REV-001 AR-002)
+### Case 60: A Type Declared With The Facts Instead Of With The Owner That Applies It (autobyteus-127, ARCH-REV-001 AR-002; autobyteus-940, ARCH-REV-001 AR-001)
 
 Cited as Case 57 in autobyteus-127's records written before its merge (SR-004..SR-007, its architecture review records).
 
@@ -799,6 +801,7 @@ Principle 11 (dependency direction; list every planned edge).
 - **What it missed:** the left-out edge made the new folder reach back up into `llm/`, which already sits in a depth-3 cyclic group of `autobyteus-ts`; the architecture reviewer ran the module-cycles checker on a simulation of the planned imports and the group grew from 9 to 10 members. Moving the type down to the folder that applies it: no finding.
 - **The fix (SR-004):** the type lives in `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; the sanitizer's model input is a structural type, so it needs no edge to `models.ts`; the design lists every planned import, type-only ones included, and names `pnpm check:module-cycles` as the check.
 - **Notice it by:** when a new low-level folder needs a type, put the type in that folder and let the higher modules import it, not the other way round. List type-only imports in the dependency table: the cycle checker counts them.
+- **Again in autobyteus-940 (AR-001), with a check instead of a type:** a new path check was put in `application-packages/utils/` and imported a limit from `installers/`, which closed `utils -> installers -> listing -> utils`. The fix: the check sits in `services/`, beside its only caller. A rule of one command is not a general helper. Run the checker with stub files that hold the planned imports before handing the design on.
 
 ### Case 61: A Version Offered That Nobody Had Run (autobyteus-882, SR-006)
 

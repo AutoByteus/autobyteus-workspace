@@ -44,7 +44,7 @@
 - Non-goals: browsing a remote node's files; remembering the path of an installed file.
 - Preserved behavior: UC-004, UC-007; the warning and Replace question; data and settings kept on Replace; an installed file is copied, so the original may be moved or deleted.
 - Prerequisites: none.
-- Project rule files (DESIGN.md, TESTING.md, RELEASE.md): not changed.
+- Project rule files (DESIGN.md, TESTING.md, RELEASE.md): no rule changes. Only the words that name the removed upload go from DESIGN.md.
 - Review authority: a blocking finding cites a requirement, criterion or use case above; new behavior is a Requirement Gap.
 
 ## Requirements

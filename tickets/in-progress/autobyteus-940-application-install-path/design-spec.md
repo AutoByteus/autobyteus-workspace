@@ -4,7 +4,7 @@ Paths: `S` = `autobyteus-server-ts`, `W` = `autobyteus-web`. Lines are at base `
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004 (answers ARCH-REV-001)
 - Approved requirements baseline: SR-002, approved by Ryan on 2026-12-23 (quote in `requirements-doc.md`)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
@@ -32,12 +32,16 @@ The dialog has two ways in. A folder path goes to GraphQL `importApplicationPack
 | `S/src/application-packages/services/application-package-command-service.ts:165-191` | `installPackageFile` already does staging, busy, replace, rollback | Reuse it; only where the bytes come from changes |
 | `S/src/application-packages/application-package-error.ts:16`, `S/src/api/rest/application-package-files.ts:45` | `applicationName` is passed on many refusals and read only by the upload route | Becomes `application`, set only where it is read |
 | `S/src/api/graphql/types/workspace.ts:126` | Precedent: a GraphQL refusal with an extra extension the web reads | Same mechanism |
+| `evidence/architecture-review-module-cycles.txt` (Measured by the reviewer) | The path check in `utils/` closes the cycle `utils -> installers -> listing -> utils`; in `services/` the checker has no finding | The path check lives in `services/` |
+| Files and folders with mode 000 on this Mac (Measured, `investigation-notes.md`) | `stat` succeeds; opening them fails with `EACCES` | The path check opens what it found |
+| `W/utils/ownerRefusal.ts` and its callers (Read) | Only the upload client's error brings a REST `status`. The listing, packages and extensions stores pass it GraphQL errors only | The `status` branch goes with the upload |
 
 ## Change Scope
 
 - In scope: UC-001 to UC-006 and REQ-008. The import command and its GraphQL input, the refusal's extra field, the dialog, its store, removal of the upload route and client, their tests and the documents that describe them.
 - Derived consumers: `W/generated/graphql.ts` (regenerate). `registry.json`, the application catalog and the cards read the same `FILE` record as before.
-- Deliberately left alone: the listing's install, update and reinstall (only their unread name argument goes); the devkit's code; the folder pickers of other dialogs; the page's toolbar button and its text; the phone app; DESIGN.md, TESTING.md and RELEASE.md.
+- Deliberately left alone: the listing's install, update and reinstall (only their unread name argument goes); the devkit's code; the folder pickers of other dialogs; the page's toolbar button and its text; the phone app; TESTING.md and RELEASE.md.
+- `DESIGN.md`: only the stale words "the package file upload" go (rule 9, line 150). No rule changes.
 - Follow-ups: None.
 
 ## Terminology
@@ -78,6 +82,7 @@ GraphQL `importApplicationPackage(input)`. It returns the node's package list, a
 | Refusal extensions | `code` | Two codes are questions: `APPLICATION_FILE_NOT_CHECKED` (new) and `APPLICATION_ALREADY_INSTALLED`. All others are reasons | command service | store |
 | | `application { packageId, name }` | Only with `APPLICATION_ALREADY_INSTALLED` from a file: what would be replaced | command service | dialog (question text, "Replaced" mark) |
 
+- Text of `APPLICATION_FILE_NOT_CHECKED`: `<file name> is not from the list, so AutoByteus has not checked it. Install it only if you trust who sent it.` The dialog shows its own words; other callers of the mutation read this one.
 - Missing optional fields mean `false`. A folder ignores both.
 - Removed: `POST /rest/application-package-files`. No version compatibility is kept (DESIGN.md rule 9); the devkit does not use that route.
 - Stored data: unchanged.
@@ -112,11 +117,12 @@ DS-002: `question code -> store returns the question -> dialog shows it -> owner
 ## Ownership Map
 
 ```text
-resolveApplicationImportPath (S/src/application-packages/utils/application-import-path.ts; planned)
-- Decides: whether the text is an installable path, and whether it is a folder or a file; the messages below
+resolveApplicationImportPath (S/src/application-packages/services/application-import-path.ts; planned)
+- Decides: whether the text is an installable path, whether it is a folder or a file, and whether AutoByteus may read it;
+  the messages below. It opens what it found and closes it again, without reading the content
 - Holds or writes, creates, starts, publishes: none
 - Used by: DS-001 path check
-- Does not own: consent, reading the file, what a package must contain
+- Does not own: consent, reading the file's content, what a package must contain
 
 ApplicationPackageCommandService (existing, modified)
 - Now: importApplicationPackage links folders; installPackageFile(bytes, fileName, replace) is called by the upload route
@@ -146,13 +152,14 @@ ApplicationInstallDialog (existing, modified)
 
 | From | To | Used By | |
 | --- | --- | --- | --- |
-| command service | `utils/application-import-path.ts` | DS-001 path check | Allowed |
-| `application-import-path.ts` | `application-package-error.ts`, `APPLICATION_PACKAGE_MAX_BYTES` | messages, limit | Allowed |
+| command service | `services/application-import-path.ts` (same folder) | DS-001 path check | Allowed |
+| `services/application-import-path.ts` | `application-package-error.ts`; `APPLICATION_PACKAGE_MAX_BYTES` in `installers/application-package-archive-installer.ts` | messages, limit | Allowed: `services -> installers` exists |
+| `application-packages/utils/*` | `installers/`, `services/` | - | Forbidden: closes a module cycle |
 | GraphQL refusals | `application-package-error.ts` | `application` extension | Allowed (exists) |
 | dialog | packages store, page store | DS-001, DS-002 | Allowed (exists) |
 | dialog | GraphQL error shapes, `applicationPackageFileClient`, `pickFolderPath` | - | Forbidden |
 
-No new lookup, port or adapter.
+No new lookup, port or adapter. Check: `scripts/module-cycles/check.mjs`, no finding expected.
 
 ## Path Check: Order And Messages
 
@@ -162,15 +169,17 @@ No new lookup, port or adapter.
 | --- | --- | --- |
 | 1 | Not absolute (`~/x`, `C:\x`, `x`) | `Enter an absolute path on this node, for example /home/me/app.tar.gz.` |
 | 2 | Nothing there (`ENOENT`, `ENOTDIR`) | `There is no file or folder at <path> on this node.` |
-| 3 | Not readable (any other `stat` or read failure) | `AutoByteus cannot read <path>: <reason>.` |
-| 4 | A folder | returns `folder` |
-| 5 | Not a regular file, or its name does not end in `.tar.gz` or `.tgz` | `<name> is not a .tar.gz file. Enter the path of a .tar.gz application file or of an application folder.` |
-| 6 | Larger than 100 MiB | `<name> is larger than 100 MiB.` |
-| 7 | Otherwise | returns `file` |
+| 3 | A file that is not a regular file, or whose name does not end in `.tar.gz` or `.tgz` | `<name> is not a .tar.gz file. Enter the path of a .tar.gz application file or of an application folder.` |
+| 4 | A file larger than 100 MiB | `<name> is larger than 100 MiB.` |
+| 5 | AutoByteus may not read it: `EACCES` or `EPERM` from `stat`, or from opening the folder or file | `AutoByteus is not allowed to read <path>.` |
+| 6 | Any other failure of `stat` or of opening | `AutoByteus cannot read <path>: <the system's message>` |
+| 7 | Otherwise | returns `folder` or `file` |
 
+- A failure of `stat` is answered at once (rows 2, 5, 6); opening is the last step.
+- `stat` alone does not show that a file is unreadable, so the check opens the file (`fs.open`, read) or the folder (`fs.opendir`) and closes it. Opening tries the read itself, where `fs.access` only asks about permission. It comes after row 3, because opening a pipe would wait.
 - Links are followed, as today for folders.
 - The folder refusal without `applications/` reads: `This folder is not an application package: it has no 'applications' folder.`
-- All of this runs before the consent question, so a wrong path is never asked about.
+- All of this runs before the consent question, so none of these paths is ever asked about.
 - A broken archive is found after consent, with the installer's existing message.
 
 ## The Dialog
@@ -197,7 +206,7 @@ Text keys: `applicationsPage.file.title`, `.file.choose`, `.folder.title`, `.fol
 
 | Path | Change | What |
 | --- | --- | --- |
-| `S/src/application-packages/utils/application-import-path.ts` | Add | The path check |
+| `S/src/application-packages/services/application-import-path.ts` | Add | The path check |
 | `S/src/application-packages/utils/application-package-root-summary.ts` | Modify | `validateApplicationPackageRoot` keeps only the `applications/` check |
 | `S/src/application-packages/services/application-package-command-service.ts` | Modify | File branch, consent, private `installPackageFile`; `InstalledPackageFile`, `FILE_NAME_MAX_LENGTH` and the empty-name check go, since the name is a real file's |
 | `S/src/application-packages/application-package-error.ts` | Modify | New code; `applicationName` becomes `application` |
@@ -213,33 +222,37 @@ Text keys: `applicationsPage.file.title`, `.file.choose`, `.folder.title`, `.fol
 | `W/graphql/applicationPackages.ts` | Keep | The input type carries the new fields |
 | `W/generated/graphql.ts` | Modify | Regenerated |
 | `W/services/applications/applicationPackageFileClient.ts` and its spec | Remove | Replaced by the import mutation |
+| `W/utils/ownerRefusal.ts` | Modify | The REST `status` branch and its part of the comment go; `networkError.statusCode` stays |
 | `W/localization/messages/{en,zh-CN}/applicationsPage.ts` | Modify | Text keys above |
 | `W/components/folderPicker/WindowsFolderRefusal.vue`, `W/composables/useNativeFolderDialog.ts` | Keep | Other dialogs use them |
 | `S/docs/modules/application_listing.md`, `S/docs/design/node_access_model.md` (NAS-60, NAS-61), `W/docs/applications.md`, `docs/custom-application-development.md`, `GLOSSARY.md`, devkit `README.md` and `templates/basic/README.md` | Modify | The upload, "From a file" and "From a folder" wording. No npm publication for it |
+| `DESIGN.md:150` | Modify | The words "the package file upload" go |
+| `docs/design-cases.md` | Modify (done with this design) | Cases 48, 56 and 60 name this ticket |
 
 ### Tests
 
 | Path | Change |
 | --- | --- |
-| `S/tests/unit/application-packages/application-import-path.test.ts` | Add: one case per row of the path check |
+| `S/tests/unit/application-packages/application-import-path.test.ts` | Add: one case per row of the path check, and an unreadable folder. The unreadable cases are skipped when the test runs as root, which may read everything |
 | `S/tests/unit/application-packages/application-package-command-service*.test.ts` | Through `importApplicationPackage`: consent, replace, busy, folder unchanged |
 | `S/tests/unit/api/rest/app-pages/application-package-files-route.test.ts` | Remove with the route |
 | `S/tests/unit/node-access/node-route-permissions.test.ts` | Drop the route's row |
 | `S/tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts` | The new fields and the `application` extension |
 | `S/tests/e2e/applications/helpers/listing-harness.ts`, `application-listing.e2e.test.ts`, `application-listing-lifecycle.e2e.test.ts` | Install files by path; API-46-17 becomes a file over 100 MiB at a path; the phone refusal of a file import |
 | `W` specs: `ApplicationInstallDialog`, `applicationPackagesStore`, `applications-recovery`, `nativeFolderConsumers` (its row for this dialog goes) | Follow the new dialog and outcome |
+| `W/utils/__tests__/node-access/ownerRefusal.spec.ts` | The REST cases go: the test "knows the status an error from a REST client keeps" and the two `{ code, status }` lines of the test after it |
 | `W/tests/e2e/app-catalog/application-listing-probe.mjs` P08, P09 | Type the path; assert there is no file button and no Browse… |
 
 ## Legacy Removal And Compatibility
 
-- Removed: the upload route, its client, the file button and this dialog's Browse….
+- Removed: the upload route, its client, the REST `status` branch only that client reached, the file button and this dialog's Browse….
 - Compatibility kept: None. The devkit's call is today's contract, not a compatibility path.
 - Rejected: keeping the upload route "in case"; a second mutation for files, which would make the web guess what a path is.
 
 ## Tradeoffs And Risks
 
 - A file on the user's own computer must now be put on the node's machine first. Ryan was told and chose it (DEC-001).
-- The file is checked again on each answered question. It is read from disk only after consent, twice when a replace is asked.
+- The path is checked again on each answered question. The file's content is read only after consent, twice when a replace is asked.
 - The path is read with the node's rights. Only the owner may call the mutation, and an owner can already read files on the node.
 
 ## Design Walk
@@ -247,10 +260,13 @@ Text keys: `applicationsPage.file.title`, `.file.choose`, `.folder.title`, `.fol
 | Walk | Result |
 | --- | --- |
 | UC-001, UC-002, UC-006 | Pass |
-| UC-003, each message | Fixed: the path check runs before the consent question; an unreadable file has its own message |
+| UC-003: relative, missing, wrong ending, too large | Pass: `stat` and the text decide, rows 1 to 4, before consent |
+| UC-003: a file AutoByteus may not read | Fixed (AR-002): `stat` passes, opening fails with `EACCES`, row 5, before consent. SR-003 gave this to nobody |
+| UC-003: a broken or wrong application file | Pass: after consent, in the installer, with its message |
+| UC-003: a folder that is no application package | Pass: row 7, then `validateApplicationPackageRoot`. A folder AutoByteus may not read is row 5, no longer "no 'applications' folder" |
 | UC-004, UC-007 | Pass: same input, same folder branch |
-| UC-005 | Pass: every file of the upload has its removal row |
-| Ownership and dependencies | Fixed: an earlier idea let the web decide by the path's ending, which gave "file or folder" two owners |
+| UC-005 | Fixed (AR-003): followed the client's error into the store and `isOwnerRefusal`; its REST branch has a removal row |
+| Ownership and dependencies | Fixed: an earlier idea let the web decide by the path's ending, which gave "file or folder" two owners. Fixed (AR-001): the path check moved beside its caller, no module cycle |
 
 ## Guidance For Implementation
 

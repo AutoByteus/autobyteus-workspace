@@ -8,7 +8,7 @@
 - Repository mode: Git; branch `codex/autobyteus-940-application-install-path`
 - Resolved base: `origin/personal` at `959f3da568` (2026-12-23); finalization target `origin/personal` (RELEASE.md)
 - Bootstrap result: worktree created from the fetched base; no blocker
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Authorities read (requirements gate, 2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `handoff.md`, `reality-check.md`; project `DESIGN.md`
 - Authorities read (design gate, 2026-12-23): `design-principles.md`, `DESIGN.md`
 - Status: requirements and architecture investigation done
@@ -62,9 +62,15 @@ A `FILE` record keeps `fileName`; a `LOCAL_PATH` record keeps the folder. A file
 - `Read`: `applicationName` on `ApplicationPackageError` is passed by the listing service and read only by the upload route.
 - `Read`: `validateApplicationPackageRoot` has one caller, the command service.
 
+After ARCH-REV-001:
+
+- `Measured` by the reviewer (`evidence/architecture-review-module-cycles.txt`): the path check in `utils/` closes `utils -> installers -> listing -> utils`; in `services/` there is no finding. `Read`: `listing/application-listing-service.ts:7` imports `utils/`, and `installers/` imports `listing/`.
+- `Measured` on this Mac (Node 22, not root), a file and a folder with mode 000: `stat` succeeds for both; `fs.open` and `fs.opendir` fail with `EACCES`; `existsSync` of a folder inside answers `false`, which is why such a folder is told today that it has no `applications` folder.
+- `Read`: `isOwnerRefusal` is called by the listing store, the packages store and the extensions store. They pass it GraphQL errors, except `installFile`, whose `ApplicationPackageFileError` carries `status`. `extensionsStore`'s REST call (`callExtensionAction`) does not go through it, and its error has no `status`.
+
 ## Supplemental Artifact Inventory
 
-The three evidence files above (Solution Designer; support the design's data contract; no approval needed).
+The three evidence files above (Solution Designer; support the design's data contract; no approval needed). `evidence/architecture-review-module-cycles.txt` (Architecture Reviewer; supports the path check's place).
 
 ## Open Points
 

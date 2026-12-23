@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Task autobyteus-940 | N/A | N/A | Ready for Approval | UC-001 to UC-006, REQ-001 to REQ-007 | First baseline; DEC-001 with Ryan |
 | SR-002 | Requirements | Ryan's answer, 2026-12-23 | N/A | Ready for Approval | Approved | UC-005, REQ-001, REQ-007, REQ-008, AC-008, AC-009, DEC-001, DEC-004 to DEC-006 | File button and Browse… removed; beta release added |
 | SR-003 | Design | Approved requirements SR-002 | N/A | Approved, no design | Design Ready | UC-001 to UC-007 | One import call takes a file or a folder path; upload route removed. Medium / High |
+| SR-004 | Design | ARCH-REV-001, Fail | AR-001 to AR-005 | Design Ready, review Fail | Design Ready | UC-001 to UC-005, REQ-002, REQ-003, REQ-007 | Path check moved to `services/` and opens what it found; leftovers of the upload listed |
 
 ## Revision Entries
 
@@ -40,5 +41,20 @@
 - Requirements touched: UC-007 added as preserved behavior and UC-003's cases spelled out (evidence only, no renewed approval)
 - Written: `design-spec.md`, `evidence/contract-prototype*`
 - Task size / risk: Medium / High (node contract changes, a route is removed, consent for unchecked code)
+- Route: architecture review
+- Remaining gaps: none
+
+### SR-004 — Corrections from the first architecture review
+
+- Classification: Design Impact; intended behavior changed: No
+- Trigger: `design-review-report.md`, ARCH-REV-001 (Fail, 9.4). All five findings hold against the code
+- AR-001: the path check lives in `services/application-import-path.ts`, beside its only caller; no module cycle
+- AR-002: the path check finds an unreadable file before the consent question. It opens the file instead of the suggested `fs.access`, because opening tries the read itself. It covers an unreadable folder too
+- AR-003: the REST `status` branch of `ownerRefusal.ts` and its test cases are in the inventory
+- AR-004: the stale words in `DESIGN.md:150` go; the requirements' line on rule files says so (evidence only)
+- AR-005: the text of `APPLICATION_FILE_NOT_CHECKED` is written down
+- Design cases 48, 56 and 60 in `docs/design-cases.md` name this ticket
+- Approval: requirements baseline SR-002 stands; no renewed approval
+- Task size / risk: Medium / High, unchanged
 - Route: architecture review
 - Remaining gaps: none
