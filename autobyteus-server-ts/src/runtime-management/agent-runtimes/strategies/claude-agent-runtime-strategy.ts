@@ -18,10 +18,7 @@ const RELEASES_URL = "https://downloads.claude.ai/claude-code-releases";
 
 /** The failure text application launch readiness shows after "Claude Agent SDK authentication is unavailable: ". */
 const describeFailure = (result: RuntimeCommandResult): string =>
-  result.error?.message
-  ?? result.stderr.trim()
-  ?? result.stdout.trim()
-  ?? `exit code ${String(result.exitCode)}`;
+  result.error?.message ?? result.stderr.trim();
 
 /**
  * `loggedIn` from the status JSON: true/false when it says so; "absent" for a JSON object without a boolean
