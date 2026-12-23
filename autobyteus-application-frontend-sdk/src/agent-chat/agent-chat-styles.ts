@@ -38,7 +38,10 @@ export const AGENT_CHAT_STYLES = `
 .abc-icon-btn:focus-visible, .abc-panel button:focus-visible, .abc-input:focus-visible { outline: 2px solid var(--agent-chat-accent, #2563eb); outline-offset: 1px; }
 
 .abc-log-wrap { position: relative; flex: 1; min-height: 0; }
-.abc-log { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.55; }
+.abc-log { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px 16px; scroll-padding-bottom: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.55; }
+/* No line above the input: messages scrolled behind it fade out. The fade's height is the list's bottom padding (so
+   nothing is faded at the end) and its scroll padding (so what is scrolled into view stands above the fade). */
+.abc-log-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: linear-gradient(to top, var(--agent-chat-surface, #fff), transparent); pointer-events: none; }
 .abc-day { align-self: center; margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--agent-chat-muted, #64748b); }
 .abc-loading { margin: auto; color: var(--agent-chat-muted, #64748b); font-size: 14px; }
 
@@ -85,13 +88,13 @@ export const AGENT_CHAT_STYLES = `
 .abc-chip { min-height: 40px; padding: 8px 14px; border: 1px solid var(--agent-chat-border, #e2e8f0); border-radius: 12px; background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .abc-chip:hover { border-color: var(--agent-chat-accent, #2563eb); background: var(--agent-chat-accent-soft, #eff6ff); }
 
-.abc-jump { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px 0 8px; border: 0; border-radius: 999px; background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); font: inherit; font-size: 13px; font-weight: 600; box-shadow: 0 2px 10px rgba(15, 23, 42, .16), inset 0 0 0 1px var(--agent-chat-border, #e2e8f0); cursor: pointer; }
+.abc-jump { position: absolute; z-index: 1; left: 50%; bottom: 10px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px 0 8px; border: 0; border-radius: 999px; background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); font: inherit; font-size: 13px; font-weight: 600; box-shadow: 0 2px 10px rgba(15, 23, 42, .16), inset 0 0 0 1px var(--agent-chat-border, #e2e8f0); cursor: pointer; }
 
-.abc-workbar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px; border-top: 1px solid var(--agent-chat-border, #e2e8f0); font-size: 13px; color: var(--agent-chat-muted, #64748b); }
+.abc-workbar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px; font-size: 13px; color: var(--agent-chat-muted, #64748b); }
 .abc-worktext { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.abc-composer { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; padding: 10px 12px 12px 16px; border-top: 1px solid var(--agent-chat-border, #e2e8f0); }
-.abc-workbar:not([hidden]) + .abc-composer { border-top: 0; padding-top: 0; }
+.abc-composer { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; padding: 10px 12px 12px 16px; }
+.abc-workbar:not([hidden]) + .abc-composer { padding-top: 0; }
 .abc-input { flex: 1; min-width: 0; min-height: 44px; max-height: 168px; padding: 11px 14px; border: 1px solid var(--agent-chat-border, #e2e8f0); border-radius: 22px; background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); font: inherit; font-size: 15px; line-height: 1.45; resize: none; }
 .abc-input:focus { outline: none; border-color: var(--agent-chat-accent, #2563eb); box-shadow: 0 0 0 3px var(--agent-chat-accent-soft, #eff6ff); }
 .abc-input::placeholder { color: var(--agent-chat-muted, #64748b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
