@@ -121,7 +121,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-001 | The place has its own entry in the main menu and opens ready to talk. Its middle is the New chat page: the same message field with files, workspace, approval, model and effort; the title is Agent Builder | UC-001 | N/A |
 | REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: the category `agent-builder` says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
-| REQ-004 | There is one chat field for everything. Evaluating and improving an existing agent needs no typing: put it into the field and send. The page then gives the builder one fixed order with the agent's name, or the sentence he wrote. A new agent begins with what he writes there. The conversation then opens, and he goes on writing there when he wants | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
+| REQ-004 | There is one chat field for everything. Evaluating and improving an existing agent needs no typing: put it into the field and send. The page then gives the builder one fixed order with the agent's name, and with it what he wrote, if anything. A new agent begins with what he writes there. The conversation then opens, and he goes on writing there when he wants | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
 | REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
 | REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of a GitHub package: his own copy (DEC-018) |
 | REQ-007 | A test never uses the user's AutoByteus data, memory or running agents. Old and new run at the same time, in two test copies with separate data folders | UC-002, UC-006 | Tried: E-28 |
@@ -218,7 +218,8 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 - What a conversation does when its agent is no longer in the package (REQ-021).
 - How the own copy of a package agent is made and named (DEC-018), also when a team refers to that agent.
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
-- The tools of REQ-016: who owns a test copy, its data folder and port, how it is stopped and cleaned up, also after a crash; how the builder
+- The tools of REQ-016: first idea, two tools (start a test copy with package folders; remove it) and the copy as a paired node, so that
+  `delegate_task` and `send_message_to` work with it as they do with a computer (E-29). Who owns a test copy, its data folder and port, how it is stopped and cleaned up, also after a crash; how the builder
   reaches the agent in it without holding a credential of the node in a file.
 - API keys: they are in the Key Vault of the user's app, and a copy has none. How it uses one without the key being copied.
 - Claude Code writes the session files of a test into the user's own `~/.claude` (E-28): remove them, or say why they stay.
