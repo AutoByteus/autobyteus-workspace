@@ -8,6 +8,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, IR-001 | N/A | `Fail` | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation review, IR-002 | `Fail` | `Pass` | CR-001, CR-002 |
+| CRR-003 | `code-review-report.md` | Failure-origin review, API-REV-001 | `Pass` | `Fail` | CR-003 |
 
 ## Revision Entries
 
@@ -65,3 +66,30 @@
 - Material score or classification changes: category 1 from 7 to 10, category 10 from 9.5 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: not shown on WSL. Correction: CRR-001's REST reply with the credential in its body does not happen on a running node (IMP-17); `fileContent` was the leak.
+
+### CRR-003 — The path of a refused file is in the request log, and the requirement does not say whether it may be
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `API/E2E Failure-Origin Review`, round 3
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-13
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-002)
+- Current authoritative result: `Fail`, `Requirement Gap`
+- What changed in the review result and why: the general request log writes the address of every refused request. QR-001 and AC-006 forbid the path in the log without exception; autobyteus-436 allowed exactly this line. The Solution Designer decides which holds. API/E2E's preliminary `Local Fix` is not confirmed.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None | | | | |
+
+- New or remaining finding IDs: CR-003
+- Material score or classification changes: none; the scorecard is not repeated
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: none beyond the decision. Review gap: rounds 1 and 2 did not compare QR-001 with the request log.

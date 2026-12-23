@@ -4,7 +4,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 3). The source review of round 2 below stands unless this round says otherwise
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -18,20 +18,53 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-002 (IR-001 in round 1)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): the delta `329d3e853a..4c7de0e943` changes the behavior of one source file, `phone-file-access.ts`, where CR-001 is, plus two comments, docs and tests. Its four callers, its interface and its imports are unchanged. The merge of `origin/personal` (`329d3e853a`) has no file changed on both sides.
-- Trigger: implementation handoff IR-002, code at `4c7de0e943` (HEAD `a0b334d20e`, documents only)
-- Prior Review Round Reviewed: 1 (CRR-001)
-- Latest Authoritative Round: 2
-- Failure-origin and delivery fields: N/A
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3
+- Review Scope: `N/A` (failure-origin round); round 2 was a `Targeted Delta Review`
+- Review Scope Evidence of round 2: the delta `329d3e853a..4c7de0e943` changes the behavior of one source file, `phone-file-access.ts`, where CR-001 is, plus two comments, docs and tests. Its four callers, its interface and its imports are unchanged. The merge of `origin/personal` (`329d3e853a`) has no file changed on both sides.
+- Trigger: API/E2E round 1, `Fail`, at `5b3f944398`. Round 2: implementation handoff IR-002, code at `4c7de0e943` (HEAD `a0b334d20e`, documents only)
+- Prior Review Round Reviewed: 2 (CRR-002, `Pass`)
+- Latest Authoritative Round: 3
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: API-REV-001
+- Delivery fields: N/A
+- Failing Case IDs (with their acceptance-criteria IDs): API-13 (AC-006, QR-001; AC-007 through "As AC-006")
+- Exact Failing Commands / Execution Mode: the gated Docker suite `tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts`, case "QR-001 a refused request leaves neither the path nor the content …"; 5 passed, 1 failed
+- Failure Evidence Paths: `evidence/API-03-docker-suite.log`
+- Reality check of each failing case: the holder of a phone's credential asks for a closed file. Normal use of UC-004, no coincidence; the test held, delayed and scripted nothing. The run is valid.
+
+## Failure Origin (Round 3)
+
+**What happens.** A phone asks for a closed file over one of the three REST file routes and gets 403. The node's general request log then writes one line for that request with its address, and the address holds the path. The file's content is not logged, and a refused `fileContent` leaves no line.
+
+**Where it comes from.** `autobyteus-server-ts/src/logging/http-access-log-policy.ts`: by default it writes a line for every answer of 400 or more, with the address (`:69-76`). It does so for every route and every client. The branch does not change it. The branch does cause the new lines: the same reads answered 200 before, and those are not logged.
+
+**The code does what the design says.** The refusal itself writes nothing. The design does not mention the request log.
+
+**The requirement is the open point.**
+
+| Text | Says |
+| --- | --- |
+| This ticket, QR-001 and AC-006 | "A refusal never answers or logs the path or contents of a file"; "no path in the reply or log" |
+| autobyteus-436, QR-001, the ticket that added this file route (`tickets/done/phone-registered-folders-436/requirements-doc.md:106`) | "no path in a log **beyond the existing access log policy**" |
+
+In 436 the same kind of line (a refused file request with its path) was seen and passed (its API-03), and its code review rejected it as a finding (C-05). The wording of 782 drops that exception. Neither the requirements, the design nor the investigation says that this was meant to change the request log. So the literal text fails, and whether it was intended is not settled.
+
+**Consequence of the line.** I found nobody who learns anything from it. The path is the one the phone sent. The log lies in the data folder, which is closed to phones; on a Docker node `docker logs` is the owner's. For the owner the line is of use: it shows what a lost phone tried to open.
+
+**Classification: `Requirement Gap`, Solution Designer (CR-003).** Not a `Local Fix`: changing the code first would settle an open question in the requirement by adding a mechanism. The request log knows only the address and the status, and in the static route the path is part of the address itself, not a `path` parameter. To hide it, the file reply would have to tell the log that this 403 is a closed file. The lines for a missing or unreadable file would still hold their paths.
+
+**Review gap.** Yes, mine. In both rounds I accepted "the closed-file answer is not logged" and never compared QR-001 with the request log, although its default could be read in the source. The text conflict could have been raised in round 1.
+
+**Not reopened.** The rest of the source review stands. The two changed test files get their own review after API/E2E passes.
 
 ## Routing Classification Review
 
 - Task size: `Medium`
 - Architectural risk: `High`
-- Selected route: `Implementation Review`
+- Selected route: `API/E2E Failure-Origin Review` (round 3)
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: confirmed; a security boundary of every node.
 
@@ -195,7 +228,16 @@ Overall: 10.0. Categories 2 to 9 are carried from CRR-001, rechecked where the d
 
 ## Findings
 
-None. CR-001 and CR-002 are resolved; see `code-review-revision-record.md`, CRR-002.
+CR-001 and CR-002 are resolved; see `code-review-revision-record.md`, CRR-002.
+
+### CR-003 — The requirement forbids a log line that the node's request log has always written
+
+- Severity: not scored; a failure-origin round has no scorecard. It blocks AC-006 and AC-007.
+- Protects: AC-006, QR-001 (UC-004). Evidence and reasons: Failure Origin above.
+- Classification and owner: `Requirement Gap`, Solution Designer.
+- Action needed, one of:
+  1. **Recommended:** say what QR-001 and AC-006 cover: the reply and what the refusal itself writes, beyond the existing request log, as in autobyteus-436. The code stays; API/E2E adjusts case API-13 to that text (the content is still never logged, and no line but the request log's holds the path).
+  2. Confirm that the request log must leave the path out for a closed file. Then the design names how the log learns it, and implementation changes it.
 
 ## Follow-ups
 
@@ -216,26 +258,26 @@ All accepted: the route and field existence check in the E2E (it needs the runni
 
 ## Classification
 
-N/A: `Pass`.
+`Requirement Gap` (CR-003).
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer`; then a note to `/implementation_engineer`
+- `/solution_designer`
 
 ## Residual Risks
 
-- Not shown on WSL: that `/proc` is closed there. WSL 2 runs a Linux kernel, so the same answer is expected; one read of `/proc/self/environ` through `fileContent` as a phone on a WSL node settles it.
-- Not run yet, and API/E2E's: AC-006 on Linux, AC-007 on a Docker node, the node desktop screen, a fresh-start build, the live-model probe cases. The probe also does not reach a node for dictation and two application calls.
+- Not shown on a running WSL node; accepted by DEC-008.
+- API/E2E ran what round 2 left open, all passed except API-13; see its report for the platforms not checked.
 - Any new place outside the data folder where AutoByteus keeps a secret must be added to the rule.
 - Released versions have the hole until the release: DEC-006 is to be asked before the merge.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
+- Review Decision: `Fail` (failure-origin result; one open `Requirement Gap`)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (UC-004 as written)
 - Material-Premise Gate: `Pass`
-- Score: overall 10.0/10; no category below 10
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: no open finding.
+- Score: not repeated in this round; round 2 was 10.0/10
+- Failure Origin: requirement wording against the existing request log; not an implementation defect, not a test defect
+- Recommended Recipient: `/solution_designer`
+- Notes: with option 1 no source changes, and only API-13 has to be adjusted and run again.
