@@ -198,3 +198,12 @@
 - His idea for the sign-in: a window of its own for each computer, as for a controlled node. It exists for kept computers (E-26).
 - Corrected: I had told the user that Sign in exists in a computer's window. It does not, because a computer is a relayed node (E-26). Idea to discuss for 924: a kept computer works like an ordinary Docker node, with accounts of its own.
 - The user doubts the way with kept computers and asks for one inside the application. Recommended: test copies of the app's server on the same computer (DEC-024, E-27). His answer is open.
+
+### SR-024: tests in two test copies
+
+- Tried with the user's permission, works (E-28). The user: use this approach; the Mac's Claude skills and hooks in it are fine; the default
+  account is enough; no browser tools needed.
+- DEC-024 decided. Gone: the two computers, the sign-in, the Computers tab, the names, the enlarged screen (DEC-006, DEC-012, DEC-015, DEC-023,
+  AC-017); autobyteus-924 is no longer a prerequisite. Changed: UC-014, UC-015, REQ-007, REQ-009, REQ-012, REQ-016 to REQ-018, REQ-023,
+  AC-007, AC-010, AC-012, AC-013, DEC-013, DEC-014.
+- Open: the user's word on the page (the chat, his agents and teams beside it). Then the Product Team gets the change.
