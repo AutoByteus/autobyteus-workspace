@@ -257,6 +257,9 @@ name the scenario ID. "Owner" is the user on his desktop app.
 | NAS-91 | The same on a network not accepted | Gateway token | Same | 403 `NODE_NETWORK_REFUSED`: node TLS opens nothing for the gateway |
 | NAS-92 | The same on an accepted network | None or wrong token | Same | 401 `MCP_GATEWAY_TOKEN_REQUIRED` |
 | NAS-93 | A node whose copied address is answered by another certificate | Gateway token held locally | Connect, or a tool call in an open session | No request and no token sent |
+| NAS-94 | The owner's own paired node (autobyteus-834) | Signed peer request (NA-9) | `/rest/remote/extension-messages`, `/rest/remote/extension-streams` | Reaches the extension, when it is installed and on |
+| NAS-95 | A teammate's node, or a computer made for agents | Signed peer request | Same | Refused `NOT_AN_OWN_NODE`; the extension is not asked |
+| NAS-96 | Anyone else: a phone, the owner's desktop, or no credential | Phone or owner credential, or none | Same | Refused as for every `/rest/remote/*`: 403 `NODE_ROUTE_NOT_PERMITTED`, or 401 `NODE_CREDENTIAL_REQUIRED` |
 
 Out of the model: protection against software already running as the user on
 the same computer (it can read the user's files directly), and what each
