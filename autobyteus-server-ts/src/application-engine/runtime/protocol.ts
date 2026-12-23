@@ -8,9 +8,6 @@ import type {
   ApplicationAgentBindingListFilter,
   ApplicationAgentInput,
   ApplicationAgentTargetAddress,
-  ApplicationAgentEvent,
-  ApplicationAgentEventStreamError,
-  ApplicationAgentEventStreamClose,
   ApplicationWebSocketRequest,
   ApplicationExecutionResourceKind,
   ApplicationExecutionResourceSource,
@@ -189,8 +186,3 @@ export type ApplicationWorkerCloseWebSocketInput = {
 export type ApplicationWorkerWebSocketActionInput =
   | { action: "send"; sessionId: string; frame: ApplicationWebSocketIpcFrame }
   | { action: "close"; sessionId: string; code: number; reason: string };
-
-export type ApplicationAgentStreamWorkerNotification =
-  | { method: typeof APPLICATION_ENGINE_NOTIFICATION_AGENT_STREAM_EVENT; params: { subscriptionId: string; event: ApplicationAgentEvent } }
-  | { method: typeof APPLICATION_ENGINE_NOTIFICATION_AGENT_STREAM_ERROR; params: { subscriptionId: string; error: ApplicationAgentEventStreamError } }
-  | { method: typeof APPLICATION_ENGINE_NOTIFICATION_AGENT_STREAM_CLOSED; params: { subscriptionId: string; close: ApplicationAgentEventStreamClose } };
