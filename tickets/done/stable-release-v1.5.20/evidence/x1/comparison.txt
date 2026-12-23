@@ -1,0 +1,52 @@
+== before-1.5.19 -> after-first-start
+getAppDataMigrations: same
+getServerSettings: 1 differences
+     getServerSettings (length) | 10 => 7
+getSearchConfig: 7 differences
+     getSearchConfig.provider | "vertex_ai_search" => "<absent>"
+     getSearchConfig.vaultHealth | "READY" => "<absent>"
+     getSearchConfig.instructionCode | null => "<absent>"
+     getSearchConfig.serperStorageState | "CONFIGURED" => "<absent>"
+     getSearchConfig.serpapiStorageState | "MISSING" => "<absent>"
+     getSearchConfig.vertexAiSearchStorageState | "CONFIGURED" => "<absent>"
+     getSearchConfig.vertexAiSearchServingConfig | "projects/made-up/locations/global/collections/default_collection/engines/made-up/servingConfigs/default_searc => "<absent>"
+getGeminiSetupConfig: same
+qwenSetupStatus: 2 differences
+     qwenSetupStatus.effectiveBaseUrl | "http://127.0.0.1:47571/v1" => "<absent>"
+     qwenSetupStatus.endpointSource | "CONFIGURED" => "<absent>"
+getSecretVaultStatus: same
+agentDefinitions: same
+agentTeamDefinitions: same
+workspaces: same
+projects: same
+listApplications: same
+applicationPackages: same
+providerCredentialSettings: same
+listWorkspaceRunHistory: 3 differences
+     listWorkspaceRunHistory[<ws>].agentDefinitions[upgrade-helper].runs[59cd80db465ab39cf7f05f27c1f6].lastActivityAt | "2026-12-23T07:29:16.893Z" => "2026-12-23T07:32:40.925Z"
+     listWorkspaceRunHistory[<ws>].agentDefinitions[upgrade-helper].runs[29e5916344d1a73a8f97806eb949].lastActivityAt | "2026-12-23T07:29:11.454Z" => "2026-12-23T07:32:40.953Z"
+     listWorkspaceRunHistory[<ws>].teamDefinitions[upgrade-crew].runs[a416cdc7446fa9d27b9b27a26203].lastActivityAt | "2026-12-23T07:29:32.617Z" => "2026-12-23T07:32:40.982Z"
+projectTasks: same
+runs: same
+application: same
+== after-continue -> after-second-start
+getAppDataMigrations: same
+getServerSettings: same
+getSearchConfig: same
+getGeminiSetupConfig: same
+qwenSetupStatus: same
+getSecretVaultStatus: same
+agentDefinitions: same
+agentTeamDefinitions: same
+workspaces: same
+projects: same
+listApplications: same
+applicationPackages: same
+providerCredentialSettings: same
+listWorkspaceRunHistory: 3 differences
+     listWorkspaceRunHistory[<ws>].agentDefinitions[upgrade-helper].runs[59cd80db465ab39cf7f05f27c1f6].lastActivityAt | "2026-12-23T07:34:37.547Z" => "2026-12-23T07:36:25.245Z"
+     listWorkspaceRunHistory[<ws>].agentDefinitions[upgrade-helper].runs[29e5916344d1a73a8f97806eb949].lastActivityAt | "2026-12-23T07:34:31.158Z" => "2026-12-23T07:36:25.268Z"
+     listWorkspaceRunHistory[<ws>].teamDefinitions[upgrade-crew].runs[a416cdc7446fa9d27b9b27a26203].lastActivityAt | "2026-12-23T07:34:43.949Z" => "2026-12-23T07:36:25.288Z"
+projectTasks: same
+runs: same
+application: same

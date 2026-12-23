@@ -1,0 +1,32 @@
+Check: IMP-06. The gates TESTING.md asks for after every change.
+Command: pnpm -C autobyteus-web typecheck; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog; pnpm check:module-cycles --ticket
+Commit: web typecheck on abfd399c50; the rest on b4012edea8 (ticket documents only after abfd399c50).
+Environment: Linux 7.0, Node 22.23.2. Date: 2026-12-23.
+Look for: '[typecheck] PASS', three 'exit=0', and 'result: no new reciprocal folder pair (exit 0)'.
+
+--- web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 74.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 42.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+--- licensing, hygiene, test catalog, module cycles (mode --ticket)
+Licensing is consistent.
+Tracked files scanned: 10242
+licensing exit=0
+Tracked files scanned: 129353
+hygiene exit=0
+check:test-catalog: 3713 test files in 65 groups, 718 folder lines; OK
+test-catalog exit=0
+target:    origin/personal = 8a5a843427e9785c736e8b4bd7c62d669ca34fc6
+base:      0b243f0d3e44a384ffe238f1708ce44846ae8f8c
+candidate: b4012edea887b37c4f55bd006c17f724d1692178 (HEAD)
+  autobyteus-server-ts/src: files 2471; depth 1 85/688/62; depth 2 314/2033/108; depth 3 409/2600/128
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+module-cycles exit=0
