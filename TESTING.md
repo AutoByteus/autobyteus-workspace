@@ -545,7 +545,8 @@ or because Gradle's cache already holds a dependency the runner must download.
   test key and the package files it names; `Studio.start` runs a built node on its own runtime root that reads
   it through the developer overrides (`AUTOBYTEUS_APPLICATIONS_LISTING_URL` / `_PUBLIC_KEY`; the extension
   catalog's `AUTOBYTEUS_EXTENSIONS_CATALOG_URL` / `_PUBLIC_KEY` go in `extraEnvironment`), with `restart()`, a
-  paired phone's credential and the file-upload call. `application-listing*.e2e.test.ts` and
+  paired phone's credential and install-by-path calls
+  (`saveFile`, `installPath`, `installFile`). `application-listing*.e2e.test.ts` and
   `tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` use it. Build first, run each file in a clean
   environment and one at a time (each starts several nodes). To see a desktop window bound to such a node, run the
   node with `startBuiltTestServer` as the user that owns the worktree's test roots, then, from the isolated
