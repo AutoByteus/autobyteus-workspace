@@ -22,6 +22,7 @@
 | SR-015 | Requirements, contract | Founder 2026-12-23: a limit is a total, not monthly | - | SR-014 | His decision, DEC-011 closed; DEC-006 open | REQ-018, 020, 023, 032; AC-017, 019, 022, 032; C-7 to C-11 | Change asked of the designer |
 | SR-016 | Requirements, contract | Founder 2026-12-23: a reset after paying in more | - | SR-015 | His decision; DEC-006 open | REQ-018, 020, 023, 032; AC-022, 032; DEC-026; C-3, C-7, C-8 | Change asked of the designer |
 | SR-017 | Requirements, contract | Founder 2026-12-23: token figures first, limits in a second ticket | - | SR-016 | His decision; DEC-006 open | DEC-027; UC, REQ, AC and C-7 to C-12 listed in `spend-limits/README.md` | Smaller ticket; second ticket asked of the Project Task Manager |
+| SR-018 | Contract, one acceptance criterion | Founder 2026-12-23: check what can be calculated, remove what is redundant | L-1 to L-5, C-1 to C-8 | SR-017 | Corrected; DEC-006 open | M-1, C-1, C-5; AC-003; DEC-029 | Points sent to the designer |
 
 ## Revision Entries
 
@@ -140,3 +141,9 @@
 - This ticket: rows per runtime model with tokens, cost and the key that paid; prices; every call counted once; Token Statistics (it reads the stored totals that M-1 moves, so it cannot wait).
 - Second ticket: limits, Spending tab, reset, stopping agents, provider refusals, failed turns reported as completed. Full documents as of SR-016 are kept in `spend-limits/`.
 - 2026-12-23, the founder's own look at the Token tab: DEC-028 (words), in the design as `4b99a739`, reviewed. The design of this ticket alone is on `design/token-figures-687`; the second ticket's on `design/spend-limits`.
+
+### SR-018 - What can be known about earlier usage
+
+- All figures of the running design were recalculated: 10 runs, a Team, an Org, two periods, five groupings; no wrong sum.
+- Old records keep the distinct runtime, provider and model of a run (`token-usage-run-record-state.ts`, `identitySummary`). With one value each, the row can name them. Before, every old run would have read "Not split by runtime and model".
+- An old local run is known to have no bill; a cache rate over runtimes that partly did not report it is not known.

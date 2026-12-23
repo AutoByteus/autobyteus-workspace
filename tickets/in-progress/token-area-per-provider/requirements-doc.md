@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for design and UI design, on the founder's instruction of 2026-12-21 (below). DEC-006 (moving stored totals, M-1) still needs his explicit word before it ships
-- Current solution revision ID: `SR-017`
+- Current solution revision ID: `SR-018`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50 and 307 merged in, and F-002 and F-004 of autobyteus-880, FU-004 of autobyteus-882; 668 and 873 go to the second ticket)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -102,7 +102,7 @@ None.
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001, 002 | UC-001 | A synthesized run uses AutoByteus's own runtime with Sonnet 5.5 (key "Company"), then Codex GPT-6.1 Terra (subscription), then Antigravity Gemini 4 Neon (no price) | The live panel shows three rows in that order with each row's own tokens, calls, cache hit, output and cost / "not billed per token" / "No price — not in price list" | — | Server fold tests + web store/panel tests + desktop check with synthesized data |
 | AC-002 | REQ-003, 004 | UC-001, UC-003 | Same run | Cards show token totals across rows; cost total = API-key priced rows only; subscription API-price figure shown apart; "2.31M tokens have no price"; no "Mixed" text anywhere | All rows priced and API key → one total, no notes | Panel tests; repository search for the removed text |
-| AC-003 | REQ-001, 002 | UC-001 | The run is reopened after an app restart | Same rows as live | A run whose usage predates the change shows one row "Before per-runtime recording" with its totals | Restart E2E with synthesized data |
+| AC-003 | REQ-001, 002 | UC-001 | The run is reopened after an app restart | Same rows as live | A run whose usage predates the change shows one row with its totals: named when it used one runtime and model, else "Earlier usage"; on a local model "No bill" | Restart E2E with synthesized data |
 | AC-004 | REQ-005 | UC-002 | A synthesized Team: member A on AutoByteus's own runtime (key), member B on Codex (subscription); and an Org with members on two runtimes | Team total and Org views show rows per runtime model summed over members and name the included runs | — | Server roll-up tests; web tests |
 | AC-005 | REQ-005, 006 | UC-002 | A standalone run delegates a copy that works on another runtime | The host's panel shows the copy's runtime model as a row, says it includes 1 delegated run, and updates while the copy works | — | Web composable test; desktop check |
 | AC-006 | REQ-007 | UC-003 | Runs with each billing kind | Each row's billing label matches how the runtime was authenticated | A runtime that cannot tell shows "billing unknown" | Per-runtime unit tests from the probes |
@@ -169,6 +169,7 @@ None.
 | DEC-018 | A key is replaced or renamed | restart the count; go on | Go on: a changed value or label keeps the key and its usage. A new key starts at 0 | Solution Designer | Decided |
 | DEC-027 | One ticket or two | all in one; token figures first | Two: this ticket makes the token figures true, a second one adds limits, the Spending tab and provider refusals (`spend-limits/`) | Founder | His decision, 2026-12-23: "it's better to first fix the token meter problem", "let's only work on this" |
 | DEC-028 | The words for the kinds of money | "Billed per token", "at API prices"; "API cost", "API-equivalent cost" | On screen: "API cost"; "Subscription, API-equivalent cost"; "Billing unknown, API-equivalent cost"; the totals line is only "Input · Output · Cache hit"; its tooltip says that it covers all model calls so far. Where this document says "billed per token" or "not billed per token", it means the kind of money, not the text. The contract's value stays `per_token` | Founder | His remarks, 2026-12-23: "Billed per token, kidding me? ... per million of token"; "equivalent API prices for subscription" |
+| DEC-029 | Details of a row | always closed; always open; open with one row | Open when there is exactly one row, closed with several: most conversations use one model, and the founder missed the details | Solution Designer, user informed | Decided 2026-12-23 |
 
 ## Traceability
 

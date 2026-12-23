@@ -1,6 +1,6 @@
 # Data Contract: Usage And Cost (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-017. Spend limits (C-7 to C-12) moved to the second ticket: `spend-limits/data-contract.md`
+- Package `token-area-per-provider`, solution revision SR-018. Spend limits (C-7 to C-12) moved to the second ticket: `spend-limits/data-contract.md`
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -36,7 +36,7 @@ One row per run and runtime model.
 | `model_call_count` | Model calls | Fold | Row |
 | Tokens: `accounting_input_tokens`, `standard_input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `cache_creation_5m_input_tokens`, `cache_creation_1h_input_tokens`, `accounting_output_tokens`, `reasoning_output_tokens` | Input, its parts, output, and the thinking part of output | Fold | Row, its details, the cards |
 | Costs: `estimated_api_{input, standard_input, cache_read_input, cache_creation_input, cache_creation_5m_input, cache_creation_1h_input, output, reasoning_output, total}_cost` | Cost per part; empty when it has no price | Fold | Row, its details, the cards |
-| `cache_state` | Whether the runtime reports cache reads | Fold | "Cache hit" or "not reported" |
+| `cache_state` | Whether the runtime reports cache reads. An earlier-usage row of several runtimes, only some of which reported them, counts as not reported: a rate over a part of unknown size would be wrong | Fold | "Cache hit" or "not reported" |
 | `pricing_summary_json` | Currency, price status, what has no price, unit prices | Fold | Row price status, unit prices |
 
 ### C-2 `token_usage_run_records` (changed)
@@ -75,7 +75,7 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 
 | Added | Meaning |
 | --- | --- |
-| `runtime_models[]` | The rows of C-1, added up over the summary's runs, in order of first use. Each: `runtime_model_key`, `runtime_kind`, `model_display_name` (empty: "before per-runtime recording"), `billing`, `key` (see below), calls, tokens, `cache_read_input_token_rate`, `cache_state`, costs, `currency`, `price_status`, `missing_price_reasons[]`, `unit_prices` |
+| `runtime_models[]` | The rows of C-1, added up over the summary's runs, in order of first use. Each: `runtime_model_key`, `runtime_kind`, `model_display_name` (empty only for earlier usage of several runtimes or models), `billing`, `key` (see below), calls, tokens, `cache_read_input_token_rate`, `cache_state`, costs, `currency`, `price_status`, `missing_price_reasons[]`, `unit_prices` |
 | `runtime_models[].key` | `null` when no known key paid; else `{ id, label }`, with `label: null` when the key was removed |
 | `latest_runtime_model_key` | The row of the latest call |
 | `billed_cost` | Total of the `per_token` rows that have a cost; empty when none |
@@ -117,7 +117,7 @@ What was spent in the period is `billed_cost`; there is no second total. Spend p
 **M-1, once, at the first start of the new version** (one SQL migration):
 
 1. Create `token_usage_run_runtime_models`; add the columns of C-3.
-2. Give every run with usage one row, "before per-runtime recording": its token, cost, cache and price values copied unchanged, billing `unknown`, no key.
+2. Give every run with usage one row for its earlier usage: token, cost, cache and price values copied unchanged, no key. Runtime, provider and model are filled when the run's identity summary has exactly one value for each (`identitySummary`, status `single`); otherwise they stay empty: the usage cannot be split afterwards. Billing is `local` when the price status is `local_no_api_bill`, else `unknown`. The same holds for daily rows from before the change.
 3. Drop the moved columns from `token_usage_run_records`.
 
 Copying and dropping are one step, so the copy is always first. A run's totals are the same before and after. A backup of the database is taken first. Usage from before has no key, so what was billed counts from the day of the update.
