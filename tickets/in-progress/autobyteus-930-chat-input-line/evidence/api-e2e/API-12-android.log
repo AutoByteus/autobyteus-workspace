@@ -1,0 +1,16 @@
+# check: API-12
+# command: node API-12-android-chrome.cjs <worktree> emulator-5580 <port> <out> (pages built by API-12-phone-build.cjs, served on loopback, carried in by adb reverse; adb input swipe and tap)
+# commit: ec229bdd64 (source)
+# environment: throwaway emulator, Android 15 (API 35, google_apis arm64, Pixel 7 profile), Chrome 124.0.6367.219; released SDK 0.6.0 panel against branch panel, scripted client
+# date: 2026-12-23 10:04 CET
+Android 15 Chrome 124.0.6367.219
+released idle {"composerBorder":"0.761905px","workBorder":null,"client":308,"scroll":878,"distance":-0.3,"lastGap":16.2,"latest":false,"latestHit":null,"viewport":[412,783],"wrapBottom":715}
+PASS no line above the input (released has one) ["0.761905px","0px"]
+PASS at the end the last message stands above the fade {"composerBorder":"0px","workBorder":null,"client":309,"scroll":878,"distance":-0.5,"lastGap":16.2,"latest":false,"latestHit":null,"viewport":[412,783],"wrapBottom":716}
+PASS after a flick up, Latest shows and takes the tap {"composerBorder":"0px","workBorder":null,"client":309,"scroll":878,"distance":569,"lastGap":-553.3,"latest":true,"latestHit":true,"viewport":[412,783],"wrapBottom":716}
+PASS a finger tap on Latest's lower edge goes to the newest message {"composerBorder":"0px","workBorder":null,"client":309,"scroll":878,"distance":-0.5,"lastGap":16.2,"latest":false,"latestHit":null,"viewport":[412,783],"wrapBottom":716}
+released working {"composerBorder":"0px","workBorder":"0.761905px","client":279,"scroll":878,"distance":-1,"lastGap":16.2,"latest":false,"latestHit":null,"viewport":[412,783],"wrapBottom":686}
+released stream {"page":"/released.html","state":"stream","composerBorder":"0px","workBorder":"0.761905px","client":279,"scroll":3011,"distance":-0.2,"lastGap":15.9,"latest":false,"latestHit":null,"viewport":[412,783],"wrapBottom":686,"worstDistance":1,"latestShownSteps":0,"distinctHeights":30}
+PASS working: no line (released has one), at the end {"released":["0.761905px",-1],"branch":["0px",-1]}
+PASS the list follows the reply as it arrives, as the released panel does {"released":{"page":"/released.html","state":"stream","composerBorder":"0px","workBorder":"0.761905px","client":279,"scroll":3011,"distance":-0.2,"lastGap":15.9,"latest":false,"latestHit":null,"viewport":[412,783],"wrapBottom":686,"worstDistance":1,"latestShownSteps":0,"distinctHeights":30},"branch":{"page":"/branch.html","state":"stream","composerBorder":"0px","workBorder":"0px","client":279,"scroll":3011,"distance":-0.2,"lastGap":15.9,"latest":false,"latestHit":null,"viewport":[412,783],"wrapBottom":686,"worstDistance":1,"latestShownSteps":0,"distinctHeights":30}}
+RESULT PASS

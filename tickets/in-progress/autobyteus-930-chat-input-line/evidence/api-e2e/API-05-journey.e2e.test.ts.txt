@@ -1,0 +1,311 @@
+// autobyteus-930 API-05 / API-06 / API-07: the chat panel inside Lead Radar on a real AutoByteus node, phone and desktop.
+// Temporary probe; copied to tests/e2e/page/ of a scratch Lead Radar clone. It records what it measured and takes
+// pictures; the same file runs against the released panel (TMP930_LABEL=released) and the branch's (=branch).
+// Real: the node built from the worktree, Lead Radar packed with that panel, its worker, the native runtime, the live
+// connection, the phone bundle paired through Phone Access, the web app. Scripted: the model (it writes its reply one
+// piece at a time) and Tavily.
+import fs from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { POST_AGE_DAYS, POSTS, dayOf, quoteOf } from "../support/corpus.js";
+import { PROFILE_WITH_SITE, callTool, gate, heldBy, makeSyntheticKey, searchThenChat, startEnvironment, waitFor, waitWorkEnded, type Environment, type Json } from "../support/harness.js";
+import { answerFromCorpus } from "../support/tavily-stub.js";
+import { loadBrowser, reserveLoopbackPort, startStudioWeb, warmStudioWeb, type StudioWeb } from "../support/studio-web.js";
+
+const webDir = process.env.AUTOBYTEUS_WEB_DIR!;
+const label = process.env.TMP930_LABEL!;
+const out = process.env.TMP930_OUT!;
+const PHONE_HOST = "192.168.77.31";
+const key = makeSyntheticKey();
+const DISCLOSURE = "disclosure: I'm Ryan and I work on Cal.com";
+const SENTENCE = "cal.com: small agencies that lose calls to double booking";
+const PIECES = Array.from({ length: 40 }, (_, i) => `${i % 2 === 0 ? "\n\n" : " "}Point ${i + 1}: this lead asks for a booking tool that stops double booking, so the reply starts with that.`);
+
+let environment: Environment;
+let web: StudioWeb;
+let browser: Json;
+let phone: Json;
+let desktop: Json;
+const facts: Record<string, Json> = {};
+const errors: string[] = [];
+const sel = (id: string): string => `[data-testid="${id}"]`;
+const record = (name: string, value: Json): void => {
+  facts[name] = value;
+  console.log("TMP930", label, name, JSON.stringify(value));
+};
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const measureIn = () => {
+  const q = (s: string) => document.querySelector(s) as HTMLElement | null;
+  const log = q(".abc-log")!, wrap = q(".abc-log-wrap")!.getBoundingClientRect(), jump = q(".abc-jump")!, work = q(".abc-workbar")!;
+  const panel = q('[data-testid="agent-chat-panel"]')!;
+  const under = (s: string) => { const r = q(s)?.getBoundingClientRect(); return r && r.height ? +(wrap.bottom - r.bottom).toFixed(1) : null; };
+  const last = log.lastElementChild!.getBoundingClientRect();
+  const j = jump.hidden ? null : jump.getBoundingClientRect();
+  const after = getComputedStyle(log, "::after");
+  return {
+    size: panel.classList.contains("abc-tall") ? "tall" : panel.classList.contains("abc-peek") ? "peek" : "half",
+    composerBorder: getComputedStyle(q(".abc-composer")!).borderTopWidth,
+    workShown: !work.hidden, workBorder: work.hidden ? null : getComputedStyle(work).borderTopWidth, workText: work.hidden ? null : work.innerText.trim(),
+    panelColour: getComputedStyle(panel).backgroundColor,
+    fade: after.content === "none" ? null : { image: after.backgroundImage, height: after.height, position: after.position },
+    client: log.clientHeight, scroll: log.scrollHeight, distance: +(log.scrollHeight - log.scrollTop - log.clientHeight).toFixed(1),
+    lastGap: +(log.getBoundingClientRect().bottom - last.bottom).toFixed(1),
+    latest: !jump.hidden, latestHit: j ? jump.contains(document.elementFromPoint(j.left + j.width / 2, j.bottom - 2)) : null,
+    underCard: under(".abc-failure"), underList: under(".abc-options"),
+    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  };
+};
+/** Every animation frame until stopped: how far the list is from its end while the reply arrives. */
+const sample = () => {
+  const w = window as unknown as { __s: Json[]; __run: boolean };
+  w.__s = []; w.__run = true;
+  const tick = () => {
+    const log = document.querySelector(".abc-log") as HTMLElement;
+    w.__s.push({ d: +(log.scrollHeight - log.scrollTop - log.clientHeight).toFixed(1), h: log.scrollHeight,
+      latest: !(document.querySelector(".abc-jump") as HTMLElement).hidden, working: !(document.querySelector(".abc-workbar") as HTMLElement).hidden });
+    if (w.__run) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const summary = () => {
+  const w = window as unknown as { __s: Json[]; __run: boolean };
+  w.__run = false;
+  const s = w.__s;
+  const growing = s.filter((e) => e.working);
+  const over = growing.filter((e) => e.d > 1);
+  let run = 0, longest = 0;
+  for (const e of growing) { run = e.d > 1 ? run + 1 : 0; longest = Math.max(longest, run); }
+  return { frames: s.length, workingFrames: growing.length, heights: new Set(growing.map((e) => e.h)).size, firstHeight: growing[0]?.h, lastHeight: s.at(-1)?.h,
+    framesNotAtEnd: over.length, longestRunNotAtEnd: longest, worstDistance: Math.max(0, ...growing.map((e) => e.d)), framesWithLatest: growing.filter((e) => e.latest).length };
+};
+
+/** One chat surface: the application frame of a page. */
+const surface = (page: Json, frameSelector: string, frameOf: () => Json) => {
+  const app = (): Json => page.frameLocator(frameSelector).first();
+  const measure = async (): Promise<Json> => frameOf().evaluate(measureIn);
+  const shot = async (name: string): Promise<void> => {
+    fs.mkdirSync(out, { recursive: true });
+    await page.screenshot({ path: path.join(out, `${label}-${name}.png`) });
+  };
+  const still = async (): Promise<void> => {
+    let last = -1;
+    await waitFor("the list to stand still", async () => {
+      const top = await frameOf().evaluate(() => (document.querySelector(".abc-log") as HTMLElement).scrollTop);
+      const same = top === last; last = top;
+      await sleep(250);
+      return same || null;
+    }, 15_000);
+  };
+  const send = async (message: string): Promise<void> => {
+    await app().locator(sel("agent-chat-input")).click();
+    await app().locator(sel("agent-chat-input")).fill(message);
+    await app().locator(sel("agent-chat-send")).click();
+  };
+  return { app, measure, shot, still, send };
+};
+
+/** A real scroll gesture over the message list (touch on the phone, wheel on the desktop); positive is up, to older text. */
+const gesture = async (page: Json, app: () => Json, distance: number, source: "touch" | "mouse"): Promise<void> => {
+  const box = await app().locator(".abc-log").boundingBox();
+  const session = await page.context().newCDPSession(page);
+  await session.send("Input.synthesizeScrollGesture", { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2), yDistance: distance, gestureSourceType: source, speed: 1200 });
+  await session.detach();
+};
+
+/** The turn's tool has answered and the model is holding its reply: the agent is at work. */
+const heldStep = (message: string) => waitFor(`the held step of "${message}"`, () => {
+  const last = environment.model.requests.at(-1);
+  return Boolean(last && last.lastUserMessage.includes(message) && last.turnToolResults.length === 1) || null;
+}, 60_000);
+
+describe("autobyteus-930: Lead Radar's chat", () => {
+  beforeAll(async () => {
+    const webPort = await reserveLoopbackPort();
+    environment = await startEnvironment({ allowedOrigin: `http://127.0.0.1:${webPort}` });
+    environment.tavily.setBehavior(answerFromCorpus);
+    expect((await environment.configure([{ key: "tavilyApiKey", action: "SET_SECRET", secret: key }])).status).toBe(200);
+    const { chromium, executablePath } = loadBrowser(webDir);
+    browser = await chromium.launch({ headless: true, executablePath, args: ["--no-sandbox", "--disable-dev-shm-usage", `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
+    const node = environment.node;
+    const phoneOrigin = `http://${PHONE_HOST}:${new URL(node.baseUrl).port}`;
+    expect((await node.rest("PUT", "/remote-access/settings", { phoneAccessEnabled: true })).status).toBe(200);
+    const pairing = await node.rest("POST", "/remote-access/pairing-sessions", { connectionWay: "local_network", serverBaseUrl: phoneOrigin, serverName: "Test phone", trustedPrivateHttpAcknowledged: true });
+    expect(pairing.status).toBe(201);
+    const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: "en-US", timezoneId: "UTC" });
+    phone = await phoneContext.newPage();
+    phone.setDefaultTimeout(30_000);
+    phone.on("pageerror", (error: Json) => errors.push(`phone pageerror ${error.message}`));
+    await phone.goto(pairing.body.mobileUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await phone.locator(sel("mobile-pair-button")).click({ timeout: 60_000 });
+    await phone.locator(sel("mobile-run-list")).waitFor({ timeout: 60_000 });
+
+    web = await startStudioWeb(webDir, webPort, node.baseUrl, node.credential);
+    await warmStudioWeb(browser, web.url);
+    const desktopContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC" });
+    await desktopContext.setExtraHTTPHeaders({ authorization: `Bearer ${node.credential}` });
+    await desktopContext.addInitScript(() => { try { localStorage.setItem("autobyteus.localization.preference-mode", "en"); } catch { /* sandboxed frame */ } });
+    desktop = await desktopContext.newPage();
+    desktop.setDefaultTimeout(30_000);
+    desktop.on("pageerror", (error: Json) => errors.push(`desktop pageerror ${error.message}`));
+  }, 600_000);
+
+  afterAll(async () => {
+    record("page-errors", errors);
+    fs.writeFileSync(path.join(out, `${label}-facts.json`), JSON.stringify(facts, null, 2));
+    await browser?.close().catch(() => undefined);
+    await web?.stop().catch(() => undefined);
+    await environment?.cleanup();
+  }, 120_000);
+
+  it("on the phone and on the desktop: idle, a reply arriving piece by piece, a step being worked on, scrolling, a failed turn", async () => {
+    const hold = gate();
+    const holdDesktop = gate();
+    const stream = (): Json => ({ kind: "stream", pieces: PIECES, everyMs: 150 });
+    const dated = (post: Json, score: number, kind: string, platform: string, days: number): Json => ({
+      url: post.url, platform, title: post.title, quote: quoteOf(post, 0, 10), reason: `Reason ${score}`, score, kind, postedAt: dayOf(days),
+    });
+    environment.model.setScript(searchThenChat([
+      () => callTool("submit_profile", PROFILE_WITH_SITE),
+      () => callTool("search_tavily", { query: "scheduling tool double booking", scope: "posts" }),
+      () => callTool("submit_leads", { queriesRun: ["scheduling tool double booking"], leads: [
+        dated(POSTS.redditAsk!, 9, "asking", "reddit", POST_AGE_DAYS.redditAsk!),
+        dated(POSTS.redditPain!, 8, "complaining", "reddit", POST_AGE_DAYS.redditPain!),
+        dated(POSTS.hnAsk!, 7, "asking", "hackernews", POST_AGE_DAYS.hnAsk!),
+      ] }),
+      () => callTool("submit_drafts", { drafts: [POSTS.redditAsk!, POSTS.redditPain!, POSTS.hnAsk!].map((post, index) => ({ leadUrl: post.url, text: `Reply ${index + 1}. ${DISCLOSURE}` })) }),
+      () => ({ kind: "text", text: "I found 3 leads and wrote 3 drafts. The strongest one is the question about double booking: they are asking for a tool now, and nobody has answered with a fix yet." }),
+    ], {
+      "Walk me through": [stream as never],
+      "Find 1 more": [
+        () => callTool("search_tavily", { query: "booking links agencies", scope: "posts", timeRange: "month" }),
+        heldBy(hold, { kind: "text", text: "I found nothing newer than the three leads you have." }),
+      ],
+      "Look once more": [
+        () => callTool("search_tavily", { query: "agency calendar clashes", scope: "posts", timeRange: "month" }),
+        heldBy(holdDesktop, { kind: "text", text: "Still nothing newer." }),
+      ],
+      "Fail please": [() => ({ kind: "error", status: 500 })],
+    }));
+
+    // ---- phone ----
+    const appFrame = (): Json => phone.frames().find((frame: Json) => frame.url().includes("/application-pages/") && frame.url().includes("/assets/"));
+    const p = surface(phone, 'iframe[src*="/application-pages/"]', appFrame);
+    const button = phone.locator(sel("mobile-applications-button"));
+    const menu = phone.locator(sel("mobile-menu-button"));
+    await button.or(menu).first().waitFor();
+    if (await button.count()) await button.click();
+    else { await menu.click(); await phone.locator(sel("mobile-menu-applications")).click(); }
+    await phone.locator(sel(`mobile-application-row-${environment.applicationId}`)).click();
+    await p.app().locator("#request").waitFor({ timeout: 120_000 });
+    await p.app().locator("#request").fill(SENTENCE);
+    await p.app().locator("#start-button").tap();
+    const search = await waitFor("the search to end", async () => ((await environment.query("listSearches")) as Json[]).find((entry) => entry.request === SENTENCE && entry.status !== "running") ?? null, 120_000);
+    expect(search.status).toBe("done");
+    await waitWorkEnded(environment, search.searchId);
+    await p.app().locator(sel("agent-chat-launcher")).tap();
+    await p.app().locator(".abc-agent .abc-text", { hasText: "I found 3 leads" }).waitFor({ timeout: 60_000 });
+    await sleep(800);
+    record("phone-idle", await p.measure());
+    await p.shot("phone-1-idle");
+
+    // the reply arrives piece by piece
+    await appFrame().evaluate(sample);
+    await p.send("Walk me through why these three are worth a reply");
+    await p.app().locator(".abc-agent .abc-text", { hasText: "Point 14:" }).waitFor({ timeout: 60_000 });
+    record("phone-streaming-midway", await p.measure());
+    await p.shot("phone-2-streaming");
+    await p.app().locator(".abc-agent .abc-text", { hasText: "Point 40:" }).waitFor({ timeout: 60_000 });
+    await p.app().locator(sel("agent-chat-working")).waitFor({ state: "hidden", timeout: 60_000 });
+    record("phone-stream", await appFrame().evaluate(summary));
+    await waitWorkEnded(environment, search.searchId);
+    await sleep(800);
+    record("phone-after-reply", await p.measure());
+    await p.shot("phone-3-after-reply");
+
+    // scroll up with a finger, then tap Latest
+    await gesture(phone, p.app, 420, "touch");
+    await p.still();
+    record("phone-scrolled", await p.measure());
+    await p.shot("phone-4-scrolled");
+    await p.app().locator(".abc-jump").tap();
+    await sleep(300);
+    await p.still();
+    record("phone-after-latest", await p.measure());
+
+    // the agent works on a step: the work text stands where the line used to be
+    await p.send("Find 1 more");
+    await heldStep("Find 1 more");
+    await sleep(800);
+    record("phone-working", await p.measure());
+    await p.shot("phone-5-working");
+    await gesture(phone, p.app, 260, "touch");
+    await p.still();
+    record("phone-working-scrolled", await p.measure());
+    await p.shot("phone-6-working-scrolled");
+    hold.release();
+    await p.app().locator(".abc-agent .abc-text", { hasText: "nothing newer" }).waitFor({ timeout: 60_000 });
+    await waitWorkEnded(environment, search.searchId);
+
+    // a failed turn: the card, Switch model, the model list
+    await p.send("Fail please");
+    await p.app().locator(sel("agent-chat-switch-model")).waitFor({ timeout: 90_000 });
+    await waitWorkEnded(environment, search.searchId);
+    await sleep(800);
+    record("phone-failed-card", await p.measure());
+    await p.app().locator(sel("agent-chat-switch-model")).tap();
+    await p.app().locator(sel("agent-chat-picker-model")).waitFor({ timeout: 30_000 });
+    await sleep(600);
+    await p.still();
+    record("phone-failed-picker", await p.measure());
+    await p.shot("phone-7-switch-model");
+    await p.app().locator(sel("agent-chat-picker-model")).tap();
+    await p.app().locator(".abc-options").waitFor({ timeout: 30_000 });
+    await sleep(600);
+    await p.still();
+    record("phone-failed-list", await p.measure());
+    await p.shot("phone-8-model-list");
+
+    // ---- desktop, the same conversation ----
+    await desktop.goto(`${web.url}/applications/${encodeURIComponent(environment.applicationId)}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await desktop.getByRole("button", { name: "Enter", exact: true }).click({ timeout: 120_000 });
+    const desktopFrame = (): Json => desktop.frames().find((frame: Json) => frame.url().includes("/application-pages/") && frame.url().includes("/assets/"));
+    const d = surface(desktop, "iframe", desktopFrame);
+    await d.app().locator("#request").waitFor({ timeout: 120_000 });
+    await d.app().locator(".history-item").first().click();
+    await d.app().locator(sel("agent-chat-launcher")).click();
+    await d.app().locator(".abc-agent .abc-text", { hasText: "nothing newer" }).waitFor({ timeout: 60_000 });
+    await sleep(800);
+    await desktopFrame().evaluate(() => { const l = document.querySelector(".abc-log") as HTMLElement; l.scrollTop = l.scrollHeight; });
+    await sleep(300);
+    record("desktop-opened", await d.measure());
+    await desktopFrame().evaluate(sample);
+    await d.send("Walk me through them again");
+    await d.app().locator(".abc-bubble", { hasText: "Walk me through them again" }).waitFor({ timeout: 60_000 });
+    await d.app().locator(sel("agent-chat-working")).waitFor({ state: "visible", timeout: 60_000 });
+    await sleep(2500);
+    record("desktop-streaming-midway", await d.measure());
+    await d.shot("desktop-1-streaming");
+    await d.app().locator(sel("agent-chat-working")).waitFor({ state: "hidden", timeout: 90_000 });
+    record("desktop-stream", await desktopFrame().evaluate(summary));
+    await waitWorkEnded(environment, search.searchId);
+    await sleep(800);
+    record("desktop-after-reply", await d.measure());
+    await d.shot("desktop-2-after-reply");
+    await gesture(desktop, d.app, 360, "mouse");
+    await d.still();
+    record("desktop-scrolled", await d.measure());
+    await d.shot("desktop-3-scrolled");
+    await d.app().locator(".abc-jump").click();
+    await sleep(300);
+    await d.still();
+    record("desktop-after-latest", await d.measure());
+    await d.send("Look once more");
+    await heldStep("Look once more");
+    await sleep(800);
+    record("desktop-working", await d.measure());
+    await d.shot("desktop-4-working");
+    holdDesktop.release();
+    await waitWorkEnded(environment, search.searchId);
+  }, 600_000);
+});

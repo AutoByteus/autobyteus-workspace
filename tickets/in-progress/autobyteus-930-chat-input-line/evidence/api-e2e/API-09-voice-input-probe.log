@@ -1,0 +1,85 @@
+# check: API-09 (case VI-11)
+# command: pnpm -C autobyteus-web test:e2e:application-voice-input -- --output-dir=<folder> (env -i)
+# commit: ec229bdd64 (source); "released" = same tree with the frontend SDK build output swapped for the released 0.6.0 panel, which is the base panel
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, Playwright Chromium; probe-owned node, web server and data; load 27-34
+# date: 2026-12-23 09:53 CET
+==== voice
+Pass VI-01 the microphone shows while Voice Input is on; the page cannot use it itself
+Pass VI-02 dictate after typed text: recording, transcription, words added, nothing sent until Send
+Pass VI-03 the messages the page receives carry only the contract fields
+Pass VI-04 Voice Input off hides the microphone; on shows it again
+Pass VI-05 microphone denied, no speech, failed transcription: AutoByteus says why; the text stays
+Pass VI-06 changing the conversation ends the recording; each keeps its own unsent text
+Pass VI-07 closing the chat, leaving the app and reloading it release the microphone
+Pass VI-08 the notice Cancel and every covering surface end the recording
+Pass VI-09 opening a menu while the transcription runs keeps the words
+Pass VI-15 cancelled while the microphone is still opening: the late stream is stopped at once
+Pass VI-10 refused: timer, hidden page, covered page, another launch, a second dictation
+Fail VI-11 full screen: the notice is there, and in the desktop window stands under the Esc note
+Error: Timed out waiting for recording
+Fail: /private/tmp/ab930.ZIvB8E/probe/voice/result.json
+==== voice-branch-2
+Pass VI-01 the microphone shows while Voice Input is on; the page cannot use it itself
+Pass VI-02 dictate after typed text: recording, transcription, words added, nothing sent until Send
+Pass VI-03 the messages the page receives carry only the contract fields
+Pass VI-04 Voice Input off hides the microphone; on shows it again
+Pass VI-05 microphone denied, no speech, failed transcription: AutoByteus says why; the text stays
+Pass VI-06 changing the conversation ends the recording; each keeps its own unsent text
+Pass VI-07 closing the chat, leaving the app and reloading it release the microphone
+Pass VI-08 the notice Cancel and every covering surface end the recording
+Pass VI-09 opening a menu while the transcription runs keeps the words
+Pass VI-15 cancelled while the microphone is still opening: the late stream is stopped at once
+Pass VI-10 refused: timer, hidden page, covered page, another launch, a second dictation
+Fail VI-11 full screen: the notice is there, and in the desktop window stands under the Esc note
+Error: Timed out waiting for recording
+Fail: /private/tmp/ab930.ZIvB8E/probe/voice-branch-2/result.json
+==== voice-released
+Pass VI-01 the microphone shows while Voice Input is on; the page cannot use it itself
+Pass VI-02 dictate after typed text: recording, transcription, words added, nothing sent until Send
+Pass VI-03 the messages the page receives carry only the contract fields
+Pass VI-04 Voice Input off hides the microphone; on shows it again
+Pass VI-05 microphone denied, no speech, failed transcription: AutoByteus says why; the text stays
+Pass VI-06 changing the conversation ends the recording; each keeps its own unsent text
+Pass VI-07 closing the chat, leaving the app and reloading it release the microphone
+Pass VI-08 the notice Cancel and every covering surface end the recording
+Pass VI-09 opening a menu while the transcription runs keeps the words
+Pass VI-15 cancelled while the microphone is still opening: the late stream is stopped at once
+Pass VI-10 refused: timer, hidden page, covered page, another launch, a second dictation
+Fail VI-11 full screen: the notice is there, and in the desktop window stands under the Esc note
+Error: Timed out waiting for recording
+Fail: /private/tmp/ab930.ZIvB8E/probe/voice-released/result.json
+==== voice-diag (scratch copy of the probe that prints the state when the recording does not start)
+DIAG {"mic": "Start voice input", "live": 0, "opened": 0, "notice": false, "chat": null, "messages": [{"kind": "status", "available": true, "busy": false}, {"kind": "status", "available": true, "busy": false}, {"kind": "ended", "dictationId": "dictation-1-47yz8t3y", "text": null}]}
+==== voice-skip11 (scratch copy that skips VI-11, branch panel)
+Pass VI-01 the microphone shows while Voice Input is on; the page cannot use it itself
+Pass VI-02 dictate after typed text: recording, transcription, words added, nothing sent until Send
+Pass VI-03 the messages the page receives carry only the contract fields
+Pass VI-04 Voice Input off hides the microphone; on shows it again
+Pass VI-05 microphone denied, no speech, failed transcription: AutoByteus says why; the text stays
+Pass VI-06 changing the conversation ends the recording; each keeps its own unsent text
+Pass VI-07 closing the chat, leaving the app and reloading it release the microphone
+Pass VI-08 the notice Cancel and every covering surface end the recording
+Pass VI-09 opening a menu while the transcription runs keeps the words
+Pass VI-15 cancelled while the microphone is still opening: the late stream is stopped at once
+Pass VI-10 refused: timer, hidden page, covered page, another launch, a second dictation
+Pass VI-12 keyboard: the microphone and Cancel work without a pointer; names and status roles
+Fail VI-13 an application built with the released SDK: no microphone, nothing about dictation
+Error: {"title":"an application built with the released SDK: no microphone, nothing about dictation","releasedSdkRef":"application-sdk-v0.6.0","microphones":1,"messages":2,"hostLogLines":2,"typed":"typed as before"}
+Fail: /private/tmp/ab930.ZIvB8E/probe/voice-skip11/result.json
+---- released tag application-sdk-v0.6.0 (db3f4fe8cb, 2026-12-22) has the microphone: git grep -l agent-chat-mic application-sdk-v0.6.0 -- autobyteus-application-frontend-sdk/src
+application-sdk-v0.6.0:autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-voice.ts
+==== voice-skip13 (skips VI-11 and VI-13, branch panel)
+Pass VI-01 the microphone shows while Voice Input is on; the page cannot use it itself
+Pass VI-02 dictate after typed text: recording, transcription, words added, nothing sent until Send
+Pass VI-03 the messages the page receives carry only the contract fields
+Pass VI-04 Voice Input off hides the microphone; on shows it again
+Pass VI-05 microphone denied, no speech, failed transcription: AutoByteus says why; the text stays
+Pass VI-06 changing the conversation ends the recording; each keeps its own unsent text
+Pass VI-07 closing the chat, leaving the app and reloading it release the microphone
+Pass VI-08 the notice Cancel and every covering surface end the recording
+Pass VI-09 opening a menu while the transcription runs keeps the words
+Pass VI-15 cancelled while the microphone is still opening: the late stream is stopped at once
+Pass VI-10 refused: timer, hidden page, covered page, another launch, a second dictation
+Pass VI-12 keyboard: the microphone and Cancel work without a pointer; names and status roles
+Pass VI-14 the spoken words are in no console line and in neither server log
+Pass: /private/tmp/ab930.ZIvB8E/probe/voice-skip13/result.json

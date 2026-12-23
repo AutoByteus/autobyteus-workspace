@@ -1,0 +1,17 @@
+# check: API-13 chat panel on an iPhone simulator, released 0.6.0 panel (released.html) and this branch (branch.html)
+# command: xcrun simctl openurl <udid> http://127.0.0.1:<port>/<page>.html?state=<state>; screenshot with simctl io; the page posts window.measure() to the local server
+# commit: e17c75ffa9 (source ec229bdd64)
+# environment: own simulator, iPhone 17, iOS 26.1, Safari, headless boot; built panel with a fake chat runtime (no node, no model)
+# date: 2026-12-23 10:07 CET
+# limits: simulator, not a real phone; scrolling is script-driven (simctl has no touch input)
+# look for: branch composerBorder/workBorder 0px; released 1px; stream worstDistance 0; scrolled latest/latestHit true
+{"page":"/released.html","state":"idle","composerBorder":"1px","workBorder":null,"client":268,"scroll":917,"distance":0,"lastGap":16.1,"latest":false,"latestHit":null,"viewport":[402,714],"wrapBottom":646}
+{"page":"/released.html","state":"scrolled","composerBorder":"1px","workBorder":null,"client":268,"scroll":917,"distance":97,"lastGap":-80.9,"latest":true,"latestHit":true,"viewport":[402,714],"wrapBottom":646}
+{"page":"/released.html","state":"working","composerBorder":"0px","workBorder":"1px","client":238,"scroll":917,"distance":0,"lastGap":16.1,"latest":false,"latestHit":null,"viewport":[402,714],"wrapBottom":617}
+{"page":"/released.html","state":"working-scrolled","composerBorder":"0px","workBorder":"1px","client":238,"scroll":917,"distance":97,"lastGap":-80.9,"latest":true,"latestHit":true,"viewport":[402,714],"wrapBottom":617}
+{"page":"/released.html","state":"stream","composerBorder":"0px","workBorder":"1px","client":238,"scroll":3027,"distance":0,"lastGap":16.1,"latest":false,"latestHit":null,"viewport":[402,714],"wrapBottom":617,"worstDistance":0,"latestShownSteps":0,"distinctHeights":30}
+{"page":"/branch.html","state":"idle","composerBorder":"0px","workBorder":null,"client":269,"scroll":917,"distance":0,"lastGap":16.1,"latest":false,"latestHit":null,"viewport":[402,714],"wrapBottom":647}
+{"page":"/branch.html","state":"scrolled","composerBorder":"0px","workBorder":null,"client":269,"scroll":917,"distance":97,"lastGap":-80.9,"latest":true,"latestHit":true,"viewport":[402,714],"wrapBottom":647}
+{"page":"/branch.html","state":"working","composerBorder":"0px","workBorder":"0px","client":238,"scroll":917,"distance":0,"lastGap":16.1,"latest":false,"latestHit":null,"viewport":[402,714],"wrapBottom":617}
+{"page":"/branch.html","state":"working-scrolled","composerBorder":"0px","workBorder":"0px","client":238,"scroll":917,"distance":97,"lastGap":-80.9,"latest":true,"latestHit":true,"viewport":[402,714],"wrapBottom":617}
+{"page":"/branch.html","state":"stream","composerBorder":"0px","workBorder":"0px","client":238,"scroll":3027,"distance":0,"lastGap":16.1,"latest":false,"latestHit":null,"viewport":[402,714],"wrapBottom":617,"worstDistance":0,"latestShownSteps":0,"distinctHeights":30}

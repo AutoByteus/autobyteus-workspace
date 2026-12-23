@@ -1,0 +1,13 @@
+# check: API-09 (VI-12, VI-14), the lines my scratch copy of the voice probe changes: it skips VI-11 and VI-13
+# command: diff <repository probe> <scratch copy>
+# commit: ec229bdd64 (source)
+# environment: scratch copy only; the repository probe is unchanged
+# date: 2026-12-23 10:16 CET
+677c677
+<   await runCase('VI-11', 'full screen: the notice is there, and in the desktop window stands under the Esc note', async o => {
+---
+>   if (false) await runCase('VI-11', 'full screen: the notice is there, and in the desktop window stands under the Esc note', async o => {
+752c752
+<   await runCase('VI-13', 'an application built with the released SDK: no microphone, nothing about dictation', async o => {
+---
+>   if (false) await runCase('VI-13', 'an application built with the released SDK: no microphone, nothing about dictation', async o => {

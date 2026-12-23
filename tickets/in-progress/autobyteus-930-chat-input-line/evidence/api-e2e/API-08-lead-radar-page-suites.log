@@ -1,0 +1,20 @@
+# check: API-08
+# command: npx vitest run tests/e2e/page/lead-radar.ui.e2e.test.ts tests/e2e/page/lead-radar.phone.e2e.test.ts --no-watch --no-file-parallelism (RUN_LEAD_RADAR_E2E=1, server and web from the worktree)
+# commit: ec229bdd64 (source; HEAD e17c75ffa9 adds documents only); Lead Radar c3ba654
+# environment: Darwin 25.5.0 arm64; Lead Radar packed with this branch's frontend SDK dist laid over 0.6.0; made-up Codex key file
+# date: 2026-12-23 09:43 CET
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts (9 tests) 65164ms
+   ✓ Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work  1932ms
+   ✓ Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved  3018ms
+   ✓ Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do  1575ms
+   ✓ Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting  1855ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first  5137ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted  3549ms
+   ✓ Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop  23652ms
+   ✓ Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload  684ms
+   ✓ Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none  594ms
+ ✓ tests/e2e/page/lead-radar.phone.e2e.test.ts (1 test) 12974ms
+   ✓ Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close  7866ms
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  78.62s (transform 103ms, setup 0ms, collect 139ms, tests 78.14s, environment 0ms, prepare 83ms)

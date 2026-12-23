@@ -1,0 +1,30 @@
+# check: API-14 on Linux, the browser's own scrollbar is not faded, no line, Latest usable (this branch's built panel)
+# command: xvfb-run -a node linux-bars.cjs /tmp/pages /tmp/out   (script: API-14-linux-bars.cjs; input-box and Firefox-setting probes after it)
+# commit: e17c75ffa9 (source ec229bdd64)
+# environment: own throwaway Lima VM, Ubuntu 24.04.5 arm64, Xvfb, Playwright 1.58.2: Chromium 145, Firefox 146; built panel with a fake chat runtime
+# date: 2026-12-23 10:15 CET
+# look for: RESULT PASS; 'same with and without the fade' and the two control lines; INPUT lines identical for released and branch
+# note: two earlier runs failed only on the probe: it required a space-taking scrollbar from Firefox, which this build draws as an overlay
+platform Linux 6.8.0-147-generic arm64
+ENGINE chromium 145.0.7632.0
+scrollbar takes space (px) chromium 15
+PASS chromium: no line; Latest shows and takes the tap {"width":15,"composerBorder":"0px","workBorder":null,"client":588,"scroll":1018,"distance":97,"lastGap":-81.3,"latest":true,"latestHit":true,"viewport":[1280,720],"wrapBottom":654}
+PASS chromium: the scrollbar is drawn in the strip under the fade {"darkest":139}
+PASS chromium: the strip's pixels are the same with and without the fade (24 rows) {"withFade":{"dark":[139,139,139,139,139,142,252,252,252,252,252,252,139,139,139,139,139,252,252,252,252,252,252,252],"mean":[184,184,187,192,202,223,252,252,252,252,252,252,184,199,214,229,244,252,252,252,252,252,252,252]},"without":{"dark":[139,139,139,139,139,142,252,252,252,252,252,252,139,139,139,139,139,252,252,252,252,252,252,252],"mean":[184,184,187,192,202,223,252,252,252,252,252,252,184,199,214,229,244,252,252,252,252,252,252,252]}}
+PASS chromium control: a fade over the whole list area does wash it {"first":{"dark":[139,139,139,139,139,142,252,252,251,252,251,253,171,178,185,193,200,254,254,254,254,255,255,255],"mean":[184,184,187,192,202,223,252,252,252,252,252,253,204,218,230,241,250,254,254,254,254,255,255,255]}}
+ENGINE firefox 146.0.1
+scrollbar takes space (px) firefox 0
+PASS firefox: no line; Latest shows and takes the tap {"width":0,"composerBorder":"0px","workBorder":null,"client":586,"scroll":995,"distance":97,"lastGap":-81.1,"latest":true,"latestHit":true,"viewport":[1280,720],"wrapBottom":652}
+PASS firefox: the scrollbar is drawn in the strip under the fade {"darkest":128}
+PASS firefox: the strip's pixels are the same with and without the fade (24 rows) {"withFade":{"dark":[128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128],"mean":[228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228]},"without":{"dark":[128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128],"mean":[228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228]}}
+PASS firefox control: a fade over the whole list area does wash it {"first":{"dark":[128,128,128,128,128,128,128,128,132,140,148,156,164,172,180,188,195,203,211,219,227,235,243,251],"mean":[228,228,228,228,228,228,228,228,229,230,232,234,236,237,239,241,242,244,246,247,249,251,252,254]}}
+RESULT PASS
+----- input box (released and branch) and Firefox scrollbar settings -----
+INPUT chromium released {"scrollHeight":44,"clientHeight":42,"scrollbarWidth":17,"styleHeight":"44px"}
+INPUT chromium branch {"scrollHeight":44,"clientHeight":42,"scrollbarWidth":17,"styleHeight":"44px"}
+FIREFOX headless, prefs scrollbar width 0
+FIREFOX window, prefs scrollbar width 0
+FIREFOX window, GTK_OVERLAY_SCROLLING=0 scrollbar width 0
+FIREFOX no prefs space 0 darkest pixel at the right edge 126
+FIREFOX useOverlayScrollbars=0 space 0 darkest pixel at the right edge 126
+FIREFOX overlay always-visible space 0 darkest pixel at the right edge 126

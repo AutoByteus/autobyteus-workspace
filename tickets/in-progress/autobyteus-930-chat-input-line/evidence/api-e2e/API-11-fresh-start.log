@@ -1,0 +1,36 @@
+# check: API-11
+# command: git clone --shared of the worktree (tickets/ left out of the checkout); pnpm install --frozen-lockfile --prefer-offline; build and test the four SDK packages; node --test scripts/application-sdk/application-sdk-release.test.mjs; pnpm application-sdk:verify; pnpm application-sdk:verify-packed (the verify job of release-application-sdk.yml, without the publish-step test and npm dry run)
+# commit: e17c75ffa9 (source ec229bdd64)
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, ELECTRON_SKIP_BINARY_DOWNLOAD=1, the machine pnpm store
+# date: 2026-12-23 10:00 CET
+HEAD e17c75ffa9; dist folders before install:        0
+STEP build
+STEP test
+> @autobyteus/application-sdk-contracts@0.6.0 test /private/tmp/ab930.ZIvB8E/fresh/autobyteus-application-sdk-contracts
+# tests 17
+# pass 17
+# fail 0
+> @autobyteus/application-frontend-sdk@0.6.0 test /private/tmp/ab930.ZIvB8E/fresh/autobyteus-application-frontend-sdk
+# tests 78
+# pass 78
+# fail 0
+> @autobyteus/application-backend-sdk@0.6.0 test /private/tmp/ab930.ZIvB8E/fresh/autobyteus-application-backend-sdk
+ Test Files  3 passed (3)
+> @autobyteus/application-devkit@0.6.0 test /private/tmp/ab930.ZIvB8E/fresh/autobyteus-application-devkit
+# tests 126
+# pass 126
+# fail 0
+# tests 13
+# pass 13
+# fail 0
+STEP verify
+STEP verify-packed
+[verify-packed] the packed packages at 0.6.0 install, create a starter, typecheck, test, pack, validate and release
+STEP tarball
+autobyteus-application-backend-sdk-0.6.0.tgz
+autobyteus-application-devkit-0.6.0.tgz
+autobyteus-application-frontend-sdk-0.6.0.tgz
+autobyteus-application-sdk-contracts-0.6.0.tgz
+/private/tmp/ab930.ZIvB8E/runner-temp/application-sdk-tarballs/autobyteus-application-frontend-sdk-0.6.0.tgz fade rules: 1
+border-top left on composer or workbar: 0
+DONE

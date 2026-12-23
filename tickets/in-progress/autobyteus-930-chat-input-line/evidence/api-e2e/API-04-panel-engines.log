@@ -1,0 +1,424 @@
+# check: API-04
+# command: node API-04-panel-engines.cjs --tools=<worktree> --base=<released SDK 0.6.0 dist/agent-chat> --head=<branch dist/agent-chat> --out=<folder>
+# commit: ec229bdd64 (source; HEAD e17c75ffa9 adds documents only)
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, Playwright Chromium 145.0.7632.6, Firefox 146.0.1, WebKit 26.0; phone 390x844, desktop 1280x720
+# date: 2026-12-23 09:34 CET
+PASS builds: released has no fade, branch has it
+ENGINE chromium 145.0.7632.6
+{"engine":"chromium","build":"base","state":"phone-idle-end","composerBorder":"1px","workBorder":null,"client":343,"scroll":948,"top":605,"distance":0,"lastGap":15.9,"centre":120.7,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-idle-scrolled","composerBorder":"1px","workBorder":null,"client":343,"scroll":948,"top":508,"distance":97,"lastGap":-81.1,"centre":217.7,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-after-latest","composerBorder":"1px","workBorder":null,"client":343,"scroll":948,"top":605,"distance":0,"lastGap":15.9,"centre":120.7,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-working-end","composerBorder":"0px","workBorder":"1px","client":314,"scroll":948,"top":634,"distance":0,"lastGap":15.4,"centre":106.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-working-scrolled","composerBorder":"0px","workBorder":"1px","client":314,"scroll":948,"top":537,"distance":97,"lastGap":-81.6,"centre":203.2,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-empty","composerBorder":"1px","workBorder":null,"client":353,"scroll":353,"top":0,"distance":0,"lastGap":50,"centre":-4.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-loading","composerBorder":"1px","workBorder":null,"client":353,"scroll":353,"top":0,"distance":0,"lastGap":169.4,"centre":-4.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-loadError","composerBorder":"1px","workBorder":null,"client":353,"scroll":353,"top":0,"distance":0,"lastGap":235.1,"centre":-113.8,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-prepend","shift":0.2}
+{"engine":"chromium","build":"base","state":"phone-stream-done","composerBorder":"1px","workBorder":null,"client":343,"scroll":3081,"top":2738,"distance":0,"lastGap":16.4,"centre":-879.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"phone-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3081}
+PASS chromium base phone: no page error []
+{"engine":"chromium","build":"base","state":"phone-failed-picker","composerBorder":"1px","workBorder":null,"client":690,"scroll":1334,"top":629,"distance":15,"lastGap":0.3,"centre":157.1,"latest":false,"latestHit":null,"underList":null,"underCard":0.3}
+{"engine":"chromium","build":"base","state":"phone-failed-list","composerBorder":"1px","workBorder":null,"client":690,"scroll":1608,"top":736,"distance":182,"lastGap":-166.7,"centre":187.1,"latest":false,"latestHit":null,"underList":0.1,"underCard":-166.7}
+PASS chromium base phone: no page error on the failed turn []
+{"engine":"chromium","build":"base","state":"desktop-idle-end","composerBorder":"1px","workBorder":null,"client":587,"scroll":925,"top":338,"distance":0,"lastGap":15.7,"centre":242.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-idle-scrolled","composerBorder":"1px","workBorder":null,"client":587,"scroll":925,"top":241,"distance":97,"lastGap":-81.3,"centre":339.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-after-latest","composerBorder":"1px","workBorder":null,"client":587,"scroll":925,"top":338,"distance":0,"lastGap":15.7,"centre":242.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-working-end","composerBorder":"0px","workBorder":"1px","client":557,"scroll":925,"top":368,"distance":0,"lastGap":16.2,"centre":227.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-working-scrolled","composerBorder":"0px","workBorder":"1px","client":557,"scroll":925,"top":271,"distance":97,"lastGap":-80.8,"centre":324.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-empty","composerBorder":"1px","workBorder":null,"client":592,"scroll":592,"top":0,"distance":0,"lastGap":169.8,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-loading","composerBorder":"1px","workBorder":null,"client":592,"scroll":592,"top":0,"distance":0,"lastGap":289.2,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-loadError","composerBorder":"1px","workBorder":null,"client":592,"scroll":592,"top":0,"distance":0,"lastGap":474.6,"centre":-233.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-prepend","shift":-0.8}
+{"engine":"chromium","build":"base","state":"desktop-stream-done","composerBorder":"1px","workBorder":null,"client":587,"scroll":3057,"top":2470,"distance":0,"lastGap":15.2,"centre":-756.8,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"base","state":"desktop-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3057}
+PASS chromium base desktop: no page error []
+{"engine":"chromium","build":"base","state":"desktop-failed-picker","composerBorder":"1px","workBorder":null,"client":587,"scroll":1303,"top":700,"distance":16,"lastGap":-0.4,"centre":110.4,"latest":false,"latestHit":null,"underList":null,"underCard":-0.4}
+{"engine":"chromium","build":"base","state":"desktop-failed-list","composerBorder":"1px","workBorder":null,"client":587,"scroll":1577,"top":812,"distance":178,"lastGap":-162.4,"centre":135.4,"latest":false,"latestHit":null,"underList":0.4,"underCard":-162.4}
+PASS chromium base desktop: no page error on the failed turn []
+{"engine":"chromium","build":"head","state":"phone-idle-end","composerBorder":"0px","workBorder":null,"client":344,"scroll":948,"top":604,"distance":0,"lastGap":15.9,"centre":121.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-idle-scrolled","composerBorder":"0px","workBorder":null,"client":344,"scroll":948,"top":507,"distance":97,"lastGap":-81.1,"centre":218.2,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-after-latest","composerBorder":"0px","workBorder":null,"client":344,"scroll":948,"top":604,"distance":0,"lastGap":15.9,"centre":121.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-working-end","composerBorder":"0px","workBorder":"0px","client":314,"scroll":948,"top":634,"distance":0,"lastGap":15.4,"centre":106.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-working-scrolled","composerBorder":"0px","workBorder":"0px","client":314,"scroll":948,"top":537,"distance":97,"lastGap":-81.6,"centre":203.2,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-empty","composerBorder":"0px","workBorder":null,"client":354,"scroll":354,"top":0,"distance":0,"lastGap":50.5,"centre":-4.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-loading","composerBorder":"0px","workBorder":null,"client":354,"scroll":354,"top":0,"distance":0,"lastGap":169.9,"centre":-4.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-loadError","composerBorder":"0px","workBorder":null,"client":354,"scroll":354,"top":0,"distance":0,"lastGap":236.1,"centre":-114.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-prepend","shift":0.2}
+{"engine":"chromium","build":"head","state":"phone-stream-done","composerBorder":"0px","workBorder":null,"client":344,"scroll":3081,"top":2737,"distance":0,"lastGap":16.4,"centre":-879,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"phone-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3081}
+PASS chromium head phone: no page error []
+{"engine":"chromium","build":"head","state":"phone-failed-picker","composerBorder":"0px","workBorder":null,"client":691,"scroll":1334,"top":643,"distance":0,"lastGap":15.3,"centre":142.6,"latest":false,"latestHit":null,"underList":null,"underCard":15.3}
+{"engine":"chromium","build":"head","state":"phone-failed-list","composerBorder":"0px","workBorder":null,"client":691,"scroll":1608,"top":751,"distance":166,"lastGap":-150.7,"centre":171.6,"latest":false,"latestHit":null,"underList":16.1,"underCard":-150.7}
+PASS chromium head phone: no page error on the failed turn []
+{"engine":"chromium","build":"head","state":"desktop-idle-end","composerBorder":"0px","workBorder":null,"client":588,"scroll":925,"top":337,"distance":0,"lastGap":15.7,"centre":243,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-idle-scrolled","composerBorder":"0px","workBorder":null,"client":588,"scroll":925,"top":240,"distance":97,"lastGap":-81.3,"centre":340,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-after-latest","composerBorder":"0px","workBorder":null,"client":588,"scroll":925,"top":337,"distance":0,"lastGap":15.7,"centre":243,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-working-end","composerBorder":"0px","workBorder":"0px","client":557,"scroll":925,"top":368,"distance":0,"lastGap":16.2,"centre":227.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-working-scrolled","composerBorder":"0px","workBorder":"0px","client":557,"scroll":925,"top":271,"distance":97,"lastGap":-80.8,"centre":324.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-empty","composerBorder":"0px","workBorder":null,"client":593,"scroll":593,"top":0,"distance":0,"lastGap":170.3,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-loading","composerBorder":"0px","workBorder":null,"client":593,"scroll":593,"top":0,"distance":0,"lastGap":289.7,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-loadError","composerBorder":"0px","workBorder":null,"client":593,"scroll":593,"top":0,"distance":0,"lastGap":475.6,"centre":-233.8,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-prepend","shift":-0.8}
+{"engine":"chromium","build":"head","state":"desktop-stream-done","composerBorder":"0px","workBorder":null,"client":588,"scroll":3057,"top":2469,"distance":0,"lastGap":15.2,"centre":-756.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"chromium","build":"head","state":"desktop-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3057}
+PASS chromium head desktop: no page error []
+{"engine":"chromium","build":"head","state":"desktop-failed-picker","composerBorder":"0px","workBorder":null,"client":588,"scroll":1303,"top":715,"distance":0,"lastGap":15.6,"centre":94.9,"latest":false,"latestHit":null,"underList":null,"underCard":15.6}
+{"engine":"chromium","build":"head","state":"desktop-failed-list","composerBorder":"0px","workBorder":null,"client":588,"scroll":1577,"top":827,"distance":162,"lastGap":-146.4,"centre":119.9,"latest":false,"latestHit":null,"underList":16.4,"underCard":-146.4}
+PASS chromium head desktop: no page error on the failed turn []
+PASS chromium phone-idle-end: no line ["0px",null]
+PASS chromium phone-idle-scrolled: no line ["0px",null]
+PASS chromium phone-after-latest: no line ["0px",null]
+PASS chromium phone-working-end: no line ["0px","0px"]
+PASS chromium phone-working-scrolled: no line ["0px","0px"]
+PASS chromium phone-empty: no line ["0px",null]
+PASS chromium phone-loading: no line ["0px",null]
+PASS chromium phone-loadError: no line ["0px",null]
+PASS chromium phone-stream-done: no line ["0px",null]
+PASS chromium phone-failed-picker: no line ["0px",null]
+PASS chromium phone-failed-list: no line ["0px",null]
+PASS chromium desktop-idle-end: no line ["0px",null]
+PASS chromium desktop-idle-scrolled: no line ["0px",null]
+PASS chromium desktop-after-latest: no line ["0px",null]
+PASS chromium desktop-working-end: no line ["0px","0px"]
+PASS chromium desktop-working-scrolled: no line ["0px","0px"]
+PASS chromium desktop-empty: no line ["0px",null]
+PASS chromium desktop-loading: no line ["0px",null]
+PASS chromium desktop-loadError: no line ["0px",null]
+PASS chromium desktop-stream-done: no line ["0px",null]
+PASS chromium desktop-failed-picker: no line ["0px",null]
+PASS chromium desktop-failed-list: no line ["0px",null]
+PASS chromium control: the released panel has the line idle and working
+PASS chromium phone-idle-end: the fade adds no height {"released":[948,343],"branch":[948,344]}
+PASS chromium phone-idle-scrolled: the fade adds no height {"released":[948,343],"branch":[948,344]}
+PASS chromium phone-after-latest: the fade adds no height {"released":[948,343],"branch":[948,344]}
+PASS chromium phone-working-end: the fade adds no height {"released":[948,314],"branch":[948,314]}
+PASS chromium phone-working-scrolled: the fade adds no height {"released":[948,314],"branch":[948,314]}
+PASS chromium phone-stream-done: the fade adds no height {"released":[3081,343],"branch":[3081,344]}
+PASS chromium phone-idle-end: at the end, no Latest [0,false]
+PASS chromium phone-idle-end: the last message ends at or above the fade 15.9
+PASS chromium phone-working-end: at the end, no Latest [0,false]
+PASS chromium phone-working-end: the last message ends at or above the fade 15.4
+PASS chromium phone-after-latest: at the end, no Latest [0,false]
+PASS chromium phone-after-latest: the last message ends at or above the fade 15.9
+PASS chromium phone-stream-done: at the end, no Latest [0,false]
+PASS chromium phone-stream-done: the last message ends at or above the fade 16.4
+PASS chromium phone-idle-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS chromium phone-working-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS chromium phone: the failed card stands above the fade {"underCard":15.3,"released":0.3}
+PASS chromium phone: the model list stands above the fade {"underList":16.1,"released":0.1}
+PASS chromium phone-empty: centred as before [-4.2,-4.2]
+PASS chromium phone-loading: centred as before [-4.2,-4.2]
+PASS chromium phone-loadError: centred as before [-113.8,-114.3]
+PASS chromium phone: earlier messages keep the reading place as before [0.2,0.2]
+PASS chromium phone: the list follows the reply as it arrives (30 steps) {"branch":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3081},"released":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3081}}
+PASS chromium desktop-idle-end: the fade adds no height {"released":[925,587],"branch":[925,588]}
+PASS chromium desktop-idle-scrolled: the fade adds no height {"released":[925,587],"branch":[925,588]}
+PASS chromium desktop-after-latest: the fade adds no height {"released":[925,587],"branch":[925,588]}
+PASS chromium desktop-working-end: the fade adds no height {"released":[925,557],"branch":[925,557]}
+PASS chromium desktop-working-scrolled: the fade adds no height {"released":[925,557],"branch":[925,557]}
+PASS chromium desktop-stream-done: the fade adds no height {"released":[3057,587],"branch":[3057,588]}
+PASS chromium desktop-idle-end: at the end, no Latest [0,false]
+PASS chromium desktop-idle-end: the last message ends at or above the fade 15.7
+PASS chromium desktop-working-end: at the end, no Latest [0,false]
+PASS chromium desktop-working-end: the last message ends at or above the fade 16.2
+PASS chromium desktop-after-latest: at the end, no Latest [0,false]
+PASS chromium desktop-after-latest: the last message ends at or above the fade 15.7
+PASS chromium desktop-stream-done: at the end, no Latest [0,false]
+PASS chromium desktop-stream-done: the last message ends at or above the fade 15.2
+PASS chromium desktop-idle-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS chromium desktop-working-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS chromium desktop: the failed card stands above the fade {"underCard":15.6,"released":-0.4}
+PASS chromium desktop: the model list stands above the fade {"underList":16.4,"released":0.4}
+PASS chromium desktop-empty: centred as before [-4,-4]
+PASS chromium desktop-loading: centred as before [-4,-4]
+PASS chromium desktop-loadError: centred as before [-233.3,-233.8]
+PASS chromium desktop: earlier messages keep the reading place as before [-0.8,-0.8]
+PASS chromium desktop: the list follows the reply as it arrives (30 steps) {"branch":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3057},"released":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3057}}
+{"engine":"chromium","build":"base","ink":"scrolled","rows":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+{"engine":"chromium","build":"base","ink":"at-end","rows":[0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255]}
+PASS chromium control: the released panel cuts the same text with no fade [0,0,0,0,0,0]
+{"engine":"chromium","build":"head","ink":"scrolled","rows":[0,0,0,0,0,0,0,0,7,23,37,53,67,82,95,111,126,143,160,177,194,212,228,245]}
+{"engine":"chromium","build":"head","ink":"at-end","rows":[0,0,0,0,0,0,0,0,254,255,254,255,254,254,254,254,255,255,255,255,255,255,255,255]}
+PASS chromium: text behind the input fades out over 16 px [7,23,37,53,67,82,95,111,126,143,160,177,194,212,228,245]
+PASS chromium: at the end the last message is fully sharp and the 16 px under it are empty [0,0,0,0,0,0,0,0,254,255,254,255,254,254,254,254,255,255,255,255,255,255,255,255]
+PASS chromium: with forced colours the fade paints nothing {"withFade":[0,0,0,0,0,0],"without":[0,0,0,0,0,0]}
+PASS chromium: the 15 px scrollbar is not faded {"withFade":[232,232,232,232,232,232],"without":[232,232,232,232,232,232]}
+PASS chromium control: the first design's fade does wash that scrollbar {"first":[247,249,250,251,253,254],"without":[232,232,232,232,232,232]}
+ENGINE firefox 146.0.1
+{"engine":"firefox","build":"base","state":"phone-idle-end","composerBorder":"1px","workBorder":null,"client":341,"scroll":948,"top":607,"distance":0,"lastGap":15.9,"centre":119.7,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-idle-scrolled","composerBorder":"1px","workBorder":null,"client":341,"scroll":948,"top":510,"distance":97,"lastGap":-81.1,"centre":216.7,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-after-latest","composerBorder":"1px","workBorder":null,"client":341,"scroll":948,"top":607,"distance":0,"lastGap":15.9,"centre":119.7,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-working-end","composerBorder":"0px","workBorder":"1px","client":312,"scroll":949,"top":637,"distance":0,"lastGap":16.4,"centre":104.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-working-scrolled","composerBorder":"0px","workBorder":"1px","client":312,"scroll":949,"top":540,"distance":97,"lastGap":-80.6,"centre":201.2,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-empty","composerBorder":"1px","workBorder":null,"client":351,"scroll":351,"top":0,"distance":0,"lastGap":49,"centre":-4.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-loading","composerBorder":"1px","workBorder":null,"client":351,"scroll":351,"top":0,"distance":0,"lastGap":168.4,"centre":-4.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-loadError","composerBorder":"1px","workBorder":null,"client":351,"scroll":351,"top":0,"distance":0,"lastGap":233.1,"centre":-112.8,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-prepend","shift":0.1}
+{"engine":"firefox","build":"base","state":"phone-stream-done","composerBorder":"1px","workBorder":null,"client":341,"scroll":3081,"top":2740,"distance":0,"lastGap":16.4,"centre":-880.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"phone-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3081}
+PASS firefox base phone: no page error []
+{"engine":"firefox","build":"base","state":"phone-failed-picker","composerBorder":"1px","workBorder":null,"client":688,"scroll":1335,"top":631,"distance":16,"lastGap":0.4,"centre":156.1,"latest":false,"latestHit":null,"underList":null,"underCard":0.4}
+{"engine":"firefox","build":"base","state":"phone-failed-list","composerBorder":"1px","workBorder":null,"client":688,"scroll":1609,"top":738,"distance":183,"lastGap":-166.6,"centre":186.1,"latest":false,"latestHit":null,"underList":0.1,"underCard":-166.6}
+PASS firefox base phone: no page error on the failed turn []
+{"engine":"firefox","build":"base","state":"desktop-idle-end","composerBorder":"1px","workBorder":null,"client":585,"scroll":925,"top":340,"distance":0,"lastGap":15.7,"centre":241.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-idle-scrolled","composerBorder":"1px","workBorder":null,"client":585,"scroll":925,"top":243,"distance":97,"lastGap":-81.3,"centre":338.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-after-latest","composerBorder":"1px","workBorder":null,"client":585,"scroll":925,"top":340,"distance":0,"lastGap":15.7,"centre":241.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-working-end","composerBorder":"0px","workBorder":"1px","client":555,"scroll":925,"top":370,"distance":0,"lastGap":16.2,"centre":226.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-working-scrolled","composerBorder":"0px","workBorder":"1px","client":555,"scroll":925,"top":273,"distance":97,"lastGap":-80.8,"centre":323.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-empty","composerBorder":"1px","workBorder":null,"client":590,"scroll":590,"top":0,"distance":0,"lastGap":168.8,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-loading","composerBorder":"1px","workBorder":null,"client":590,"scroll":590,"top":0,"distance":0,"lastGap":288.1,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-loadError","composerBorder":"1px","workBorder":null,"client":590,"scroll":590,"top":0,"distance":0,"lastGap":472.6,"centre":-232.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-prepend","shift":0.1}
+{"engine":"firefox","build":"base","state":"desktop-stream-done","composerBorder":"1px","workBorder":null,"client":585,"scroll":3058,"top":2473,"distance":0,"lastGap":16.2,"centre":-758.8,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"base","state":"desktop-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3057}
+PASS firefox base desktop: no page error []
+{"engine":"firefox","build":"base","state":"desktop-failed-picker","composerBorder":"1px","workBorder":null,"client":585,"scroll":1303,"top":703,"distance":15,"lastGap":0.6,"centre":108.4,"latest":false,"latestHit":null,"underList":null,"underCard":0.6}
+{"engine":"firefox","build":"base","state":"desktop-failed-list","composerBorder":"1px","workBorder":null,"client":585,"scroll":1577,"top":814,"distance":178,"lastGap":-162.4,"centre":134.4,"latest":false,"latestHit":null,"underList":0.4,"underCard":-162.4}
+PASS firefox base desktop: no page error on the failed turn []
+{"engine":"firefox","build":"head","state":"phone-idle-end","composerBorder":"0px","workBorder":null,"client":342,"scroll":948,"top":606,"distance":0,"lastGap":15.9,"centre":120.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-idle-scrolled","composerBorder":"0px","workBorder":null,"client":342,"scroll":948,"top":509,"distance":97,"lastGap":-81.1,"centre":217.2,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-after-latest","composerBorder":"0px","workBorder":null,"client":342,"scroll":948,"top":606,"distance":0,"lastGap":15.9,"centre":120.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-working-end","composerBorder":"0px","workBorder":"0px","client":312,"scroll":949,"top":637,"distance":0,"lastGap":16.4,"centre":104.2,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-working-scrolled","composerBorder":"0px","workBorder":"0px","client":312,"scroll":949,"top":540,"distance":97,"lastGap":-80.6,"centre":201.2,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-empty","composerBorder":"0px","workBorder":null,"client":352,"scroll":352,"top":0,"distance":0,"lastGap":49.5,"centre":-4.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-loading","composerBorder":"0px","workBorder":null,"client":352,"scroll":352,"top":0,"distance":0,"lastGap":168.9,"centre":-4.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-loadError","composerBorder":"0px","workBorder":null,"client":352,"scroll":352,"top":0,"distance":0,"lastGap":234.1,"centre":-113.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-prepend","shift":0.1}
+{"engine":"firefox","build":"head","state":"phone-stream-done","composerBorder":"0px","workBorder":null,"client":342,"scroll":3081,"top":2739,"distance":0,"lastGap":16.4,"centre":-880,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"phone-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3081}
+PASS firefox head phone: no page error []
+{"engine":"firefox","build":"head","state":"phone-failed-picker","composerBorder":"0px","workBorder":null,"client":689,"scroll":1335,"top":646,"distance":0,"lastGap":16.4,"centre":140.6,"latest":false,"latestHit":null,"underList":null,"underCard":16.4}
+{"engine":"firefox","build":"head","state":"phone-failed-list","composerBorder":"0px","workBorder":null,"client":689,"scroll":1609,"top":753,"distance":167,"lastGap":-150.6,"centre":170.6,"latest":false,"latestHit":null,"underList":16.1,"underCard":-150.6}
+PASS firefox head phone: no page error on the failed turn []
+{"engine":"firefox","build":"head","state":"desktop-idle-end","composerBorder":"0px","workBorder":null,"client":586,"scroll":925,"top":339,"distance":0,"lastGap":15.7,"centre":242,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-idle-scrolled","composerBorder":"0px","workBorder":null,"client":586,"scroll":925,"top":242,"distance":97,"lastGap":-81.3,"centre":339,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-after-latest","composerBorder":"0px","workBorder":null,"client":586,"scroll":925,"top":339,"distance":0,"lastGap":15.7,"centre":242,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-working-end","composerBorder":"0px","workBorder":"0px","client":555,"scroll":925,"top":370,"distance":0,"lastGap":16.2,"centre":226.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-working-scrolled","composerBorder":"0px","workBorder":"0px","client":555,"scroll":925,"top":273,"distance":97,"lastGap":-80.8,"centre":323.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-empty","composerBorder":"0px","workBorder":null,"client":591,"scroll":591,"top":0,"distance":0,"lastGap":169.3,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-loading","composerBorder":"0px","workBorder":null,"client":591,"scroll":591,"top":0,"distance":0,"lastGap":288.6,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-loadError","composerBorder":"0px","workBorder":null,"client":591,"scroll":591,"top":0,"distance":0,"lastGap":473.6,"centre":-232.8,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-prepend","shift":0.1}
+{"engine":"firefox","build":"head","state":"desktop-stream-done","composerBorder":"0px","workBorder":null,"client":586,"scroll":3058,"top":2472,"distance":0,"lastGap":16.2,"centre":-758.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"firefox","build":"head","state":"desktop-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3057}
+PASS firefox head desktop: no page error []
+{"engine":"firefox","build":"head","state":"desktop-failed-picker","composerBorder":"0px","workBorder":null,"client":586,"scroll":1303,"top":717,"distance":0,"lastGap":15.6,"centre":93.9,"latest":false,"latestHit":null,"underList":null,"underCard":15.6}
+{"engine":"firefox","build":"head","state":"desktop-failed-list","composerBorder":"0px","workBorder":null,"client":586,"scroll":1577,"top":829,"distance":162,"lastGap":-146.4,"centre":118.9,"latest":false,"latestHit":null,"underList":16.4,"underCard":-146.4}
+PASS firefox head desktop: no page error on the failed turn []
+PASS firefox phone-idle-end: no line ["0px",null]
+PASS firefox phone-idle-scrolled: no line ["0px",null]
+PASS firefox phone-after-latest: no line ["0px",null]
+PASS firefox phone-working-end: no line ["0px","0px"]
+PASS firefox phone-working-scrolled: no line ["0px","0px"]
+PASS firefox phone-empty: no line ["0px",null]
+PASS firefox phone-loading: no line ["0px",null]
+PASS firefox phone-loadError: no line ["0px",null]
+PASS firefox phone-stream-done: no line ["0px",null]
+PASS firefox phone-failed-picker: no line ["0px",null]
+PASS firefox phone-failed-list: no line ["0px",null]
+PASS firefox desktop-idle-end: no line ["0px",null]
+PASS firefox desktop-idle-scrolled: no line ["0px",null]
+PASS firefox desktop-after-latest: no line ["0px",null]
+PASS firefox desktop-working-end: no line ["0px","0px"]
+PASS firefox desktop-working-scrolled: no line ["0px","0px"]
+PASS firefox desktop-empty: no line ["0px",null]
+PASS firefox desktop-loading: no line ["0px",null]
+PASS firefox desktop-loadError: no line ["0px",null]
+PASS firefox desktop-stream-done: no line ["0px",null]
+PASS firefox desktop-failed-picker: no line ["0px",null]
+PASS firefox desktop-failed-list: no line ["0px",null]
+PASS firefox control: the released panel has the line idle and working
+PASS firefox phone-idle-end: the fade adds no height {"released":[948,341],"branch":[948,342]}
+PASS firefox phone-idle-scrolled: the fade adds no height {"released":[948,341],"branch":[948,342]}
+PASS firefox phone-after-latest: the fade adds no height {"released":[948,341],"branch":[948,342]}
+PASS firefox phone-working-end: the fade adds no height {"released":[949,312],"branch":[949,312]}
+PASS firefox phone-working-scrolled: the fade adds no height {"released":[949,312],"branch":[949,312]}
+PASS firefox phone-stream-done: the fade adds no height {"released":[3081,341],"branch":[3081,342]}
+PASS firefox phone-idle-end: at the end, no Latest [0,false]
+PASS firefox phone-idle-end: the last message ends at or above the fade 15.9
+PASS firefox phone-working-end: at the end, no Latest [0,false]
+PASS firefox phone-working-end: the last message ends at or above the fade 16.4
+PASS firefox phone-after-latest: at the end, no Latest [0,false]
+PASS firefox phone-after-latest: the last message ends at or above the fade 15.9
+PASS firefox phone-stream-done: at the end, no Latest [0,false]
+PASS firefox phone-stream-done: the last message ends at or above the fade 16.4
+PASS firefox phone-idle-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS firefox phone-working-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS firefox phone: the failed card stands above the fade {"underCard":16.4,"released":0.4}
+PASS firefox phone: the model list stands above the fade {"underList":16.1,"released":0.1}
+PASS firefox phone-empty: centred as before [-4.3,-4.3]
+PASS firefox phone-loading: centred as before [-4.3,-4.3]
+PASS firefox phone-loadError: centred as before [-112.8,-113.3]
+PASS firefox phone: earlier messages keep the reading place as before [0.1,0.1]
+PASS firefox phone: the list follows the reply as it arrives (30 steps) {"branch":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3081},"released":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3081}}
+PASS firefox desktop-idle-end: the fade adds no height {"released":[925,585],"branch":[925,586]}
+PASS firefox desktop-idle-scrolled: the fade adds no height {"released":[925,585],"branch":[925,586]}
+PASS firefox desktop-after-latest: the fade adds no height {"released":[925,585],"branch":[925,586]}
+PASS firefox desktop-working-end: the fade adds no height {"released":[925,555],"branch":[925,555]}
+PASS firefox desktop-working-scrolled: the fade adds no height {"released":[925,555],"branch":[925,555]}
+PASS firefox desktop-stream-done: the fade adds no height {"released":[3058,585],"branch":[3058,586]}
+PASS firefox desktop-idle-end: at the end, no Latest [0,false]
+PASS firefox desktop-idle-end: the last message ends at or above the fade 15.7
+PASS firefox desktop-working-end: at the end, no Latest [0,false]
+PASS firefox desktop-working-end: the last message ends at or above the fade 16.2
+PASS firefox desktop-after-latest: at the end, no Latest [0,false]
+PASS firefox desktop-after-latest: the last message ends at or above the fade 15.7
+PASS firefox desktop-stream-done: at the end, no Latest [0,false]
+PASS firefox desktop-stream-done: the last message ends at or above the fade 16.2
+PASS firefox desktop-idle-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS firefox desktop-working-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS firefox desktop: the failed card stands above the fade {"underCard":15.6,"released":0.6}
+PASS firefox desktop: the model list stands above the fade {"underList":16.4,"released":0.4}
+PASS firefox desktop-empty: centred as before [-4,-4]
+PASS firefox desktop-loading: centred as before [-4,-4]
+PASS firefox desktop-loadError: centred as before [-232.3,-232.8]
+PASS firefox desktop: earlier messages keep the reading place as before [0.1,0.1]
+PASS firefox desktop: the list follows the reply as it arrives (30 steps) {"branch":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3057},"released":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3057}}
+{"engine":"firefox","build":"base","ink":"scrolled","rows":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+{"engine":"firefox","build":"base","ink":"at-end","rows":[0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255]}
+PASS firefox control: the released panel cuts the same text with no fade [0,0,0,0,0,0]
+{"engine":"firefox","build":"head","ink":"scrolled","rows":[0,0,0,0,0,0,0,0,8,24,39,54,68,82,95,112,127,143,160,178,195,211,228,245]}
+{"engine":"firefox","build":"head","ink":"at-end","rows":[0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255]}
+PASS firefox: text behind the input fades out over 16 px [8,24,39,54,68,82,95,112,127,143,160,178,195,211,228,245]
+PASS firefox: at the end the last message is fully sharp and the 16 px under it are empty [0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255]
+PASS firefox: with forced colours the fade paints nothing {"withFade":[0,0,0,93,255,255],"without":[0,0,0,93,255,255]}
+NOTE firefox: no scrollbar that takes space in this launch; scrollbar not checked here
+ENGINE webkit 26.0
+{"engine":"webkit","build":"base","state":"phone-idle-end","composerBorder":"1px","workBorder":null,"client":344,"scroll":940,"top":596,"distance":0,"lastGap":15.5,"centre":121.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-idle-scrolled","composerBorder":"1px","workBorder":null,"client":344,"scroll":940,"top":499,"distance":97,"lastGap":-81.5,"centre":218.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-after-latest","composerBorder":"1px","workBorder":null,"client":344,"scroll":940,"top":596,"distance":0,"lastGap":15.5,"centre":121.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-working-end","composerBorder":"0px","workBorder":"1px","client":314,"scroll":940,"top":626,"distance":0,"lastGap":15.5,"centre":106.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-working-scrolled","composerBorder":"0px","workBorder":"1px","client":314,"scroll":940,"top":529,"distance":97,"lastGap":-81.5,"centre":203.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-empty","composerBorder":"1px","workBorder":null,"client":353,"scroll":353,"top":0,"distance":0,"lastGap":50.8,"centre":-4.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-loading","composerBorder":"1px","workBorder":null,"client":353,"scroll":353,"top":0,"distance":0,"lastGap":169.8,"centre":-4.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-loadError","composerBorder":"1px","workBorder":null,"client":353,"scroll":353,"top":0,"distance":0,"lastGap":236.5,"centre":-114.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-prepend","shift":0}
+{"engine":"webkit","build":"base","state":"phone-stream-done","composerBorder":"1px","workBorder":null,"client":344,"scroll":3050,"top":2706,"distance":0,"lastGap":15.5,"centre":-867.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"phone-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3050}
+PASS webkit base phone: no page error []
+{"engine":"webkit","build":"base","state":"phone-failed-picker","composerBorder":"1px","workBorder":null,"client":690,"scroll":1324,"top":618,"distance":16,"lastGap":0,"centre":159,"latest":false,"latestHit":null,"underList":null,"underCard":0}
+{"engine":"webkit","build":"base","state":"phone-failed-list","composerBorder":"1px","workBorder":null,"client":690,"scroll":1598,"top":726,"distance":182,"lastGap":-166,"centre":188,"latest":false,"latestHit":null,"underList":0,"underCard":-166}
+PASS webkit base phone: no page error on the failed turn []
+{"engine":"webkit","build":"base","state":"desktop-idle-end","composerBorder":"1px","workBorder":null,"client":587,"scroll":917,"top":330,"distance":0,"lastGap":16,"centre":243,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-idle-scrolled","composerBorder":"1px","workBorder":null,"client":587,"scroll":917,"top":233,"distance":97,"lastGap":-81,"centre":340,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-after-latest","composerBorder":"1px","workBorder":null,"client":587,"scroll":917,"top":330,"distance":0,"lastGap":16,"centre":243,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-working-end","composerBorder":"0px","workBorder":"1px","client":557,"scroll":917,"top":360,"distance":0,"lastGap":16,"centre":228,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-working-scrolled","composerBorder":"0px","workBorder":"1px","client":557,"scroll":917,"top":263,"distance":97,"lastGap":-81,"centre":325,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-empty","composerBorder":"1px","workBorder":null,"client":592,"scroll":592,"top":0,"distance":0,"lastGap":170.5,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-loading","composerBorder":"1px","workBorder":null,"client":592,"scroll":592,"top":0,"distance":0,"lastGap":289.5,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-loadError","composerBorder":"1px","workBorder":null,"client":592,"scroll":592,"top":0,"distance":0,"lastGap":476,"centre":-234,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-prepend","shift":0}
+{"engine":"webkit","build":"base","state":"desktop-stream-done","composerBorder":"1px","workBorder":null,"client":587,"scroll":3027,"top":2440,"distance":0,"lastGap":16,"centre":-746,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"base","state":"desktop-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3027}
+PASS webkit base desktop: no page error []
+{"engine":"webkit","build":"base","state":"desktop-failed-picker","composerBorder":"1px","workBorder":null,"client":587,"scroll":1293,"top":690,"distance":16,"lastGap":0,"centre":111.5,"latest":false,"latestHit":null,"underList":null,"underCard":0}
+{"engine":"webkit","build":"base","state":"desktop-failed-list","composerBorder":"1px","workBorder":null,"client":587,"scroll":1567,"top":802,"distance":178,"lastGap":-162,"centre":136.5,"latest":false,"latestHit":null,"underList":0,"underCard":-162}
+PASS webkit base desktop: no page error on the failed turn []
+{"engine":"webkit","build":"head","state":"phone-idle-end","composerBorder":"0px","workBorder":null,"client":345,"scroll":940,"top":595,"distance":0,"lastGap":15.5,"centre":122,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-idle-scrolled","composerBorder":"0px","workBorder":null,"client":345,"scroll":940,"top":498,"distance":97,"lastGap":-81.5,"centre":219,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-after-latest","composerBorder":"0px","workBorder":null,"client":345,"scroll":940,"top":595,"distance":0,"lastGap":15.5,"centre":122,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-working-end","composerBorder":"0px","workBorder":"0px","client":314,"scroll":940,"top":626,"distance":0,"lastGap":15.5,"centre":106.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-working-scrolled","composerBorder":"0px","workBorder":"0px","client":314,"scroll":940,"top":529,"distance":97,"lastGap":-81.5,"centre":203.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-empty","composerBorder":"0px","workBorder":null,"client":354,"scroll":354,"top":0,"distance":0,"lastGap":51.3,"centre":-4.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-loading","composerBorder":"0px","workBorder":null,"client":354,"scroll":354,"top":0,"distance":0,"lastGap":170.3,"centre":-4.3,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-loadError","composerBorder":"0px","workBorder":null,"client":354,"scroll":354,"top":0,"distance":0,"lastGap":237.5,"centre":-115,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-prepend","shift":0}
+{"engine":"webkit","build":"head","state":"phone-stream-done","composerBorder":"0px","workBorder":null,"client":345,"scroll":3050,"top":2705,"distance":0,"lastGap":15.5,"centre":-867,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"phone-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3050}
+PASS webkit head phone: no page error []
+{"engine":"webkit","build":"head","state":"phone-failed-picker","composerBorder":"0px","workBorder":null,"client":691,"scroll":1324,"top":633,"distance":0,"lastGap":16,"centre":143.5,"latest":false,"latestHit":null,"underList":null,"underCard":16}
+{"engine":"webkit","build":"head","state":"phone-failed-list","composerBorder":"0px","workBorder":null,"client":691,"scroll":1598,"top":741,"distance":166,"lastGap":-150,"centre":172.5,"latest":false,"latestHit":null,"underList":16,"underCard":-150}
+PASS webkit head phone: no page error on the failed turn []
+{"engine":"webkit","build":"head","state":"desktop-idle-end","composerBorder":"0px","workBorder":null,"client":588,"scroll":917,"top":329,"distance":0,"lastGap":16,"centre":243.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-idle-scrolled","composerBorder":"0px","workBorder":null,"client":588,"scroll":917,"top":232,"distance":97,"lastGap":-81,"centre":340.5,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-after-latest","composerBorder":"0px","workBorder":null,"client":588,"scroll":917,"top":329,"distance":0,"lastGap":16,"centre":243.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-working-end","composerBorder":"0px","workBorder":"0px","client":557,"scroll":917,"top":360,"distance":0,"lastGap":16,"centre":228,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-working-scrolled","composerBorder":"0px","workBorder":"0px","client":557,"scroll":917,"top":263,"distance":97,"lastGap":-81,"centre":325,"latest":true,"latestHit":true,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-empty","composerBorder":"0px","workBorder":null,"client":593,"scroll":593,"top":0,"distance":0,"lastGap":171,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-loading","composerBorder":"0px","workBorder":null,"client":593,"scroll":593,"top":0,"distance":0,"lastGap":290,"centre":-4,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-loadError","composerBorder":"0px","workBorder":null,"client":593,"scroll":593,"top":0,"distance":0,"lastGap":477,"centre":-234.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-prepend","shift":0}
+{"engine":"webkit","build":"head","state":"desktop-stream-done","composerBorder":"0px","workBorder":null,"client":588,"scroll":3027,"top":2439,"distance":0,"lastGap":16,"centre":-745.5,"latest":false,"latestHit":null,"underList":null,"underCard":null}
+{"engine":"webkit","build":"head","state":"desktop-stream","worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3027}
+PASS webkit head desktop: no page error []
+{"engine":"webkit","build":"head","state":"desktop-failed-picker","composerBorder":"0px","workBorder":null,"client":588,"scroll":1293,"top":705,"distance":0,"lastGap":16,"centre":96,"latest":false,"latestHit":null,"underList":null,"underCard":16}
+{"engine":"webkit","build":"head","state":"desktop-failed-list","composerBorder":"0px","workBorder":null,"client":588,"scroll":1567,"top":817,"distance":162,"lastGap":-146,"centre":121,"latest":false,"latestHit":null,"underList":16,"underCard":-146}
+PASS webkit head desktop: no page error on the failed turn []
+PASS webkit phone-idle-end: no line ["0px",null]
+PASS webkit phone-idle-scrolled: no line ["0px",null]
+PASS webkit phone-after-latest: no line ["0px",null]
+PASS webkit phone-working-end: no line ["0px","0px"]
+PASS webkit phone-working-scrolled: no line ["0px","0px"]
+PASS webkit phone-empty: no line ["0px",null]
+PASS webkit phone-loading: no line ["0px",null]
+PASS webkit phone-loadError: no line ["0px",null]
+PASS webkit phone-stream-done: no line ["0px",null]
+PASS webkit phone-failed-picker: no line ["0px",null]
+PASS webkit phone-failed-list: no line ["0px",null]
+PASS webkit desktop-idle-end: no line ["0px",null]
+PASS webkit desktop-idle-scrolled: no line ["0px",null]
+PASS webkit desktop-after-latest: no line ["0px",null]
+PASS webkit desktop-working-end: no line ["0px","0px"]
+PASS webkit desktop-working-scrolled: no line ["0px","0px"]
+PASS webkit desktop-empty: no line ["0px",null]
+PASS webkit desktop-loading: no line ["0px",null]
+PASS webkit desktop-loadError: no line ["0px",null]
+PASS webkit desktop-stream-done: no line ["0px",null]
+PASS webkit desktop-failed-picker: no line ["0px",null]
+PASS webkit desktop-failed-list: no line ["0px",null]
+PASS webkit control: the released panel has the line idle and working
+PASS webkit phone-idle-end: the fade adds no height {"released":[940,344],"branch":[940,345]}
+PASS webkit phone-idle-scrolled: the fade adds no height {"released":[940,344],"branch":[940,345]}
+PASS webkit phone-after-latest: the fade adds no height {"released":[940,344],"branch":[940,345]}
+PASS webkit phone-working-end: the fade adds no height {"released":[940,314],"branch":[940,314]}
+PASS webkit phone-working-scrolled: the fade adds no height {"released":[940,314],"branch":[940,314]}
+PASS webkit phone-stream-done: the fade adds no height {"released":[3050,344],"branch":[3050,345]}
+PASS webkit phone-idle-end: at the end, no Latest [0,false]
+PASS webkit phone-idle-end: the last message ends at or above the fade 15.5
+PASS webkit phone-working-end: at the end, no Latest [0,false]
+PASS webkit phone-working-end: the last message ends at or above the fade 15.5
+PASS webkit phone-after-latest: at the end, no Latest [0,false]
+PASS webkit phone-after-latest: the last message ends at or above the fade 15.5
+PASS webkit phone-stream-done: at the end, no Latest [0,false]
+PASS webkit phone-stream-done: the last message ends at or above the fade 15.5
+PASS webkit phone-idle-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS webkit phone-working-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS webkit phone: the failed card stands above the fade {"underCard":16,"released":0}
+PASS webkit phone: the model list stands above the fade {"underList":16,"released":0}
+PASS webkit phone-empty: centred as before [-4.3,-4.3]
+PASS webkit phone-loading: centred as before [-4.3,-4.3]
+PASS webkit phone-loadError: centred as before [-114.5,-115]
+PASS webkit phone: earlier messages keep the reading place as before [0,0]
+PASS webkit phone: the list follows the reply as it arrives (30 steps) {"branch":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3050},"released":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3050}}
+PASS webkit desktop-idle-end: the fade adds no height {"released":[917,587],"branch":[917,588]}
+PASS webkit desktop-idle-scrolled: the fade adds no height {"released":[917,587],"branch":[917,588]}
+PASS webkit desktop-after-latest: the fade adds no height {"released":[917,587],"branch":[917,588]}
+PASS webkit desktop-working-end: the fade adds no height {"released":[917,557],"branch":[917,557]}
+PASS webkit desktop-working-scrolled: the fade adds no height {"released":[917,557],"branch":[917,557]}
+PASS webkit desktop-stream-done: the fade adds no height {"released":[3027,587],"branch":[3027,588]}
+PASS webkit desktop-idle-end: at the end, no Latest [0,false]
+PASS webkit desktop-idle-end: the last message ends at or above the fade 16
+PASS webkit desktop-working-end: at the end, no Latest [0,false]
+PASS webkit desktop-working-end: the last message ends at or above the fade 16
+PASS webkit desktop-after-latest: at the end, no Latest [0,false]
+PASS webkit desktop-after-latest: the last message ends at or above the fade 16
+PASS webkit desktop-stream-done: at the end, no Latest [0,false]
+PASS webkit desktop-stream-done: the last message ends at or above the fade 16
+PASS webkit desktop-idle-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS webkit desktop-working-scrolled: Latest shows and takes the tap at its lower edge [true,true]
+PASS webkit desktop: the failed card stands above the fade {"underCard":16,"released":0}
+PASS webkit desktop: the model list stands above the fade {"underList":16,"released":0}
+PASS webkit desktop-empty: centred as before [-4,-4]
+PASS webkit desktop-loading: centred as before [-4,-4]
+PASS webkit desktop-loadError: centred as before [-234,-234.5]
+PASS webkit desktop: earlier messages keep the reading place as before [0,0]
+PASS webkit desktop: the list follows the reply as it arrives (30 steps) {"branch":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3027},"released":{"worstDistance":0,"latestShown":0,"scrollHeights":30,"finalScroll":3027}}
+{"engine":"webkit","build":"base","ink":"scrolled","rows":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+{"engine":"webkit","build":"base","ink":"at-end","rows":[0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255]}
+PASS webkit control: the released panel cuts the same text with no fade [0,0,0,0,0,0]
+{"engine":"webkit","build":"head","ink":"scrolled","rows":[0,0,0,0,0,0,0,0,4,21,37,53,69,83,97,114,124,140,159,177,195,213,231,249]}
+{"engine":"webkit","build":"head","ink":"at-end","rows":[0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255]}
+PASS webkit: text behind the input fades out over 16 px [4,21,37,53,69,83,97,114,124,140,159,177,195,213,231,249]
+PASS webkit: at the end the last message is fully sharp and the 16 px under it are empty [0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255]
+NOTE webkit: no scrollbar that takes space in this launch; scrollbar not checked here
+RESULT PASS

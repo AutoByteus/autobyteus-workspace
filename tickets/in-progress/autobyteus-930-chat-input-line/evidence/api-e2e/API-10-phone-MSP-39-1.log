@@ -1,0 +1,9 @@
+# check: API-10
+# command: pnpm -C autobyteus-web test:e2e:mobile-shell -- --cases=MSP-39-1 --output-dir=<folder> (env -i)
+# commit: ec229bdd64 (source); branch panel
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, Playwright Chromium, paired phone 390x844 and 360 px
+# date: 2026-12-23 09:58 CET
+> node tests/e2e/phone/mobile-shell-probe.mjs -- --cases=MSP-39-1 --output-dir=/private/tmp/ab930.ZIvB8E/probe/msp39
+[mobile-shell] MSP-39-1 …
+[mobile-shell] MSP-39-1 Pass
+mobile-shell probe: Pass

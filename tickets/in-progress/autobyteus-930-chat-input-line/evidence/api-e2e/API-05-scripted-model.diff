@@ -1,0 +1,36 @@
+# check: API-05 (also API-06, API-07), the change to Lead Radar's stand-in model in my scratch clones
+# command: git -C <scratch Lead Radar clone> diff -- tests/e2e/support/scripted-model.ts
+# commit: Lead Radar c3ba654
+# environment: scratch clone only; nothing changed in the Lead Radar repository
+# date: 2026-12-23 10:16 CET
+diff --git a/tests/e2e/support/scripted-model.ts b/tests/e2e/support/scripted-model.ts
+index 604d855..2bd6cc6 100644
+--- a/tests/e2e/support/scripted-model.ts
++++ b/tests/e2e/support/scripted-model.ts
+@@ -36,6 +36,8 @@ export type ModelReply =
+   | { kind: "call"; calls: Array<{ name: string; arguments: Record<string, unknown> }> }
+   | { kind: "native"; name: string; arguments: Record<string, unknown> }
+   | { kind: "text"; text: string }
++  /** TMP930: the reply written one piece at a time. */
++  | { kind: "stream"; pieces: string[]; everyMs: number }
+   | { kind: "error"; status: number }
+   /** A 200 whose stream is not valid (the provider breaks the protocol). */
+   | { kind: "garbage" }
+@@ -144,7 +146,16 @@ export const startScriptedModel = async (initial: ModelScript): Promise<Scripted
+       return;
+     }
+     response.writeHead(200, { "content-type": "text/event-stream" });
+-    response.end(frames(reply, parsed.index));
++    if (reply.kind === "stream") {
++      for (const piece of reply.pieces) {
++        response.write(`data: ${JSON.stringify(chunk({ role: "assistant", content: piece }, null))}\n\n`);
++        await new Promise((resolve) => setTimeout(resolve, reply.everyMs));
++        if (response.destroyed) return;
++      }
++      response.end(`data: ${JSON.stringify(chunk({}, "stop"))}\n\ndata: [DONE]\n\n`);
++      return;
++    }
++    response.end(frames(reply as never, parsed.index));
+   });
+   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
