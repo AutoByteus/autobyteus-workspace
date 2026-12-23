@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`, complete and ready for the user's approval together with the design
-- Current solution revision ID: SR-010
+- Status: `Draft`; the user changed who prepares the computers (SR-011), the design follows
+- Current solution revision ID: SR-011
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -11,7 +11,7 @@
 - Date: 2026-12-23
 - Approved by and reference: not yet
 - Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `e6d874cf`, 45 pictures),
-  checked and consistent with this document; waiting for the user. Its brief: [product-design-request.md](product-design-request.md)
+  checked against SR-010; its preparation steps change with SR-011. Its brief: [product-design-request.md](product-design-request.md)
 
 ## The User's Direction (2026-12-23, this conversation)
 
@@ -26,6 +26,10 @@
 > "After they propose the changes, they will run this in two computers with our own product inside … one is the agents were run,
 > the old one … another one is the agent was run in the new one … the user has to sign in the account so that the evaluation can
 > happen … that's where we need to improve the UI." (Dictated; shortened)
+
+> "Do we really need to set up the computer for the user? … if we create the computer for the user … it becomes intransparent for
+> the agent. … Maybe it's better the agent created the computer by itself, because it knows that it created the computer, so it can
+> ask the user to sign in. There's another [ticket] about request user action." (Dictated; shortened)
 
 ## Problem And Desired Outcome
 
@@ -62,7 +66,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-010 | He compares versions he names, such as a branch and main (E-02) | Names them in the conversation; the result uses these names | Not found: the builder asks | New |
 | UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
 | UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
-| UC-014 | The first test on this node | The builder guides him in the conversation, step by step: the Computer Engine if it is missing; one click creates both computers; he signs in to his account in each, on its screen inside the Agent Builder. The builder checks the sign-in and starts the test. Later tests need no sign-in. With an API key he can use that instead | Sign-in cancelled or expired: said, with the way to sign in again; creating agents still works | New |
+| UC-014 | The first test on this node | The builder creates the two computers itself, with its own tools, and says so. It asks the user to sign in to his account in each; one click opens that computer's screen. It checks the sign-in and starts the test. Later it finds the same two computers again, and they need no sign-in. With an API key he can use that instead | The Computer Engine is missing: the builder asks him to install it. Sign-in cancelled or expired: it asks again; creating agents still works | New |
 | UC-015 | He watches a test | Sees the old and the new side by side: what the agent does in each, and the computer's screen when he wants it | - | New |
 
 ### Rejected Or Unclear Scenarios
@@ -85,7 +89,8 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | Finding And Evidence | Blocks | Sent To / Task Key | Status |
 | --- | --- | --- | --- | --- |
-| PRE-001 | A sign-in made inside a computer is ignored today, an agent cannot put a package into a kept computer, and nothing resets a kept computer between tests (924 E-07, E-10) | Tests on a subscription (UC-002, UC-006, UC-014). Creating (UC-003) and tests with an API key are not blocked | `/project_task_manager`; autobyteus-924 (exists) | sent; the user's words of SR-007 sent on |
+| PRE-001 | A sign-in made inside a computer is ignored today; an agent can create a kept computer only without AutoByteus; it cannot put a package into a kept one; nothing resets a kept one between tests (924 E-07, E-09, E-10) | Tests on a subscription (UC-002, UC-006, UC-014). Creating (UC-003) and tests with an API key are not blocked | `/project_task_manager`; autobyteus-924 (exists) | sent; the addition of SR-011 sent |
+| PRE-002 | An agent has no tool to ask the user for an action and wait for it; autobyteus-54 (`request_user_action`, on the Linux node) has begun, no code yet (E-19) | The sign-in request of UC-014 in its final form. Without it the builder asks in plain text, as agents do today | `/project_task_manager`; autobyteus-54 (exists) | sent |
 
 ## Requirements
 
@@ -102,9 +107,9 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-009 | Several pieces of work go on at the same time, each with its state: working, waits for the computers, needs your answer, done, stopped | UC-007 | One pair of computers tests one comparison at a time (DEC-013) |
 | REQ-014 | Each agent or team has one conversation in the place; choosing it again continues there | UC-002, UC-009 | N/A |
 | REQ-015 | The builder is one fixed agent. Beside the agent or team to work on, the user can choose only its model. It is met only on its own page | UC-001 | Hiding an internal agent exists (E-16) |
-| REQ-016 | Tests run in two computers that are kept, each signed in once by the user with his own account; the sign-in is offered inside the Agent Builder when it is needed | UC-014 | The sign-in opens and is finished on a computer's screen today (E-17); that a computer uses it is missing: PRE-001 |
+| REQ-016 | Tests run in two computers that are kept. The builder creates and finds them with its tools, by the way its skill describes; the page has no setup of its own. The user signs in once in each, when the builder asks him | UC-014 | Agents create computers today; one that is kept and has AutoByteus in it is refused: PRE-001. Asking: PRE-002 |
 | REQ-017 | During a test the old and the new are shown side by side, and each computer's screen can be opened | UC-015 | The app shows computers live in its Computers tab (E-17) |
-| REQ-018 | The setup of the two computers can be done and seen on the page at any time, not only when a test is wanted | UC-014 | N/A |
+| REQ-018 | The page shows the two computers, once they exist, with their state and screen. The user can ask the builder to prepare them before he needs a test | UC-014 | N/A |
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs can be left out of Workspaces (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | Before test runs, the user knows what is missing: the Computer Engine, a key, or tools that do not exist in a computer | UC-008 | The refusals name the reason (E-06); E-04 |
@@ -155,7 +160,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-011 | Is the builder internal? | Yes, recommended: one door, its own page. Cost: other agents cannot hand work to it (E-16). They have the Agent Package Creator for that, which stays as it is. The user was not sure and can still decide otherwise | Solution Designer | Recommended to the user |
 | DEC-012 | Which computers? | Two kept ones, signed in once each, as the user described here and in autobyteus-924 (its option E). An API key stays possible instead of the sign-in | User, 2026-12-23 | Decided |
 | DEC-013 | How many tests at the same moment? | Two signed-in computers serve one comparison. Recommendation: one pair first; other tests wait and start by themselves, while creating and writing new versions go on in parallel. A second pair means two more sign-ins and uses all 4 computers (E-15) | User | Needs user |
-| DEC-014 | Who prepares the two computers, and when? | The page creates them on one click, guided by the builder, when a test is wanted for the first time. The setup also has a fixed, quiet place on the page, where he can prepare it earlier and sees both computers' state: "it's more like a studio … user needs to be able to prepare the setups". Creating agents needs none of it. The user: "on the page they should already do that"; he asked for this suggestion | Solution Designer, on the user's words | Recommended to the user |
+| DEC-014 | Who prepares the two computers, and when? | The builder, with its own tools and skill, when a test is first wanted or when the user asks. Then it knows what it made, can ask for the sign-in and check it. The page's own setup steps are dropped; one click less | User, 2026-12-23 | Decided |
 | DEC-015 | What are the two computers called in the Computers tab and in Settings? | "Agent Builder: old version" and "Agent Builder: new version", as the designer proposed: the user sees whose they are | Solution Designer | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
@@ -169,5 +174,6 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 - Between two tests the kept computers must hold nothing of the earlier one except the sign-in (924 E-09, E-10).
 - A signed-in computer holds the login, and the tested agent can read it (924 R-1): what this means for agents from strangers.
 - One builder or a creator with a reviewer behind it (DEC-007); internal agent teams do not exist today (E-16).
+- Two pieces of work want the same two computers: who takes them and how the other one waits, now that agents hold them.
 - Waiting for a free computer; stop; what a restart does to a piece of work; whether an app update should wait.
 - To try before the design is final: a person without Git creates, tests and improves an agent with these skills.

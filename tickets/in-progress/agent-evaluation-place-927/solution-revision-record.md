@@ -12,6 +12,7 @@
 | SR-008 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-014, DEC-014 | The builder guides the preparation; the page creates both computers |
 | SR-009 | Requirements | The two computers in the design (`9c65fa4d`) | Draft | Draft | UC-006 | Design of the first evaluation right; shown to the user |
 | SR-010 | Requirements | The complete design (`e6d874cf`) | Draft | Draft, ready for the user | DEC-015 | Design complete and consistent; no corrections |
+| SR-011 | Requirements | The user's words on the complete design, 2026-12-23 | Draft, ready for the user | Draft | UC-014, REQ-016, REQ-018, DEC-014, PRE-001, PRE-002 | The builder creates the two computers itself and asks for the sign-in |
 
 ### SR-001: first requirements draft
 
@@ -92,3 +93,10 @@
 - Checked: the full specification and all 45 pictures. The first evaluation was clicked through in `9c65fa4d`; the states added since were not clicked through by me.
 - Decided: DEC-015. No corrections asked.
 - Approval: none yet. The user is asked to approve the requirements and the design together, with DEC-011, DEC-013 and DEC-014 as recommended.
+
+### SR-011: the builder prepares the computers itself
+
+- Classification: Requirement change by the user, when asked for the approval. The rest of the design (`e6d874cf`) he did not question.
+- Replaced: the page's own setup (its button Create and its steps). The builder does it with its tools and skill; the page only shows.
+- New prerequisite: PRE-002 (autobyteus-54). PRE-001 grew: an agent has to be able to create a kept computer with AutoByteus.
+- Next action: the Product Team changes this part; then the user's approval.

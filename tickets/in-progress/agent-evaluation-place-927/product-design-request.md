@@ -74,3 +74,18 @@ Send me these before you finish the smaller states and the Chinese texts, so the
 5. **API key.** Who has one can use it instead of signing in; then there is nothing to sign in to.
 
 Not proven: a computer uses its own sign-in only after autobyteus-924. Mark it.
+
+## Change of 2026-12-23: the builder prepares the computers itself
+
+This replaces points 1 and 2 of the addition above where they differ.
+
+> "If we create the computer for the user … it becomes intransparent for the agent. Maybe it's better the agent created the
+> computer by itself, because it knows that it created the computer, so it can ask the user to sign in." (Dictated; shortened)
+
+1. The builder creates both computers with its own tools. No button Create, no numbered setup; its work shows like any other work.
+2. What only the user can do, the builder asks for: sign in on a computer, install the Computer Engine. This is one kind of request:
+   what to do, one button that leads there, done when the builder has checked it. autobyteus-54 (`request_user_action`) makes this a
+   feature for all agents, so design it as that, not as something of the Agent Builder.
+3. The place at the top right only shows: the two computers once they exist, their state, Screen. No steps in it. Preparing early
+   means asking the builder.
+
