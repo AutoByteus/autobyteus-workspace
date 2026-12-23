@@ -1,0 +1,8 @@
+# API-14: demo phone build in the same clean clone (autobyteus-web/scripts/ changed), then the builds the phone probe needs.
+# Commit 40e3d50efb (clean clone), macOS arm64, 2026-12-23.
+# Command: node scripts/build-mobile-web.mjs --demo ; then pnpm build:mobile-web ; then the application frontend SDK build.
+The demo answers all 284 compiled operations (handled or listed as unreachable).
+Demo web assets written to <clone>/autobyteus-web/dist-mobile-demo/public
+The /mobile build holds no demo code.
+Mobile web assets written to <clone>/autobyteus-web/dist-mobile/public
+demo exit=0 probe-builds exit=0

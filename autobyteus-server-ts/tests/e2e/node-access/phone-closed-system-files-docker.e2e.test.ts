@@ -1,10 +1,10 @@
-// AutoByteus's own secrets outside the data folder stay closed to a paired phone on Linux (autobyteus-782, node access
-// model NA-7, NAS-98): the system's process information, and the server packages folder of a Docker or WSL node. Two
-// test-owned containers from the server image, bound to 127.0.0.1 on a free port, run this worktree's server package
+// AutoByteus's own files stay closed to a paired phone on a Linux node (autobyteus-782, node access model NA-7): the
+// system's process information and the server packages folder of a Docker or WSL node (NAS-98), and a Docker node's
+// data folder but for its content folders (NAS-96, NAS-97). Two test-owned containers from the server image, bound to 127.0.0.1 on a free port, run this worktree's server package
 // mounted read-only over `/opt/autobyteus/server-package` (TESTING.md, Docker server nodes):
 // - a node started as the desktop app starts its node on Linux: `node dist/app.js` with a made-up launch owner
 //   credential in its environment (AC-011);
-// - an ordinary Docker node, started by the image itself (AC-012).
+// - an ordinary Docker node, started by the image itself (AC-012, AC-007).
 //
 // Gate: RUN_PHONE_SYSTEM_FILES_DOCKER_E2E=1, Docker, and PHONE_SYSTEM_FILES_DOCKER_SERVER_PACKAGE: this worktree's
 // server package for the image's platform, built with
@@ -36,6 +36,13 @@ const CLOSED_FILE = "NODE_FILE_CLOSED_TO_PHONE";
 const CLOSED_MESSAGE = "This file belongs to AutoByteus itself and cannot be opened on a phone.";
 const SERVER_PACKAGES = "/home/autobyteus/server-packages";
 const OUTSIDE = "/tmp/outside-782";
+const DATA = "/home/autobyteus/data";
+/** A second mount of the data folder: the same folder under another name. */
+const DATA_AGAIN = "/mnt/data-again";
+/** The data folder's content folders (REQ-004); `temp_workspace` is the default workspace of a node not told otherwise. */
+const CONTENT_FOLDERS = new Set(["temp_workspace", "memory", "media", "download", "draft_context_files", "received_files",
+  "projects", "ad-hoc-tasks", "skills", "skill-sources", "agents", "agent-teams", "agent-orgs", "agent-packages",
+  "application-packages", "internal-workspaces", "computers"]);
 
 type Caller = "owner" | "phone";
 type TestNode = { name: string; url: string; owner: string; phone: string };
@@ -124,6 +131,10 @@ const workspaceRoutes = (workspaceId: string, file: string) => [
   `/rest/workspaces/${workspaceId}/static/${file}`,
 ];
 const FILE_CONTENT = "query($w: String!, $p: String!) { fileContent(workspaceId: $w, filePath: $p) }";
+const FOLDER_CHILDREN = "query($w: String!, $f: String!) { folderChildren(workspaceId: $w, folderPath: $f) }";
+const SEARCH_FILES = "query($w: String!, $q: String!) { searchFiles(workspaceId: $w, query: $q) }";
+/** The text only the fixture file of this name holds. */
+const bodyOf = (file: string) => `body-of-${path.posix.basename(file, ".txt")}`;
 
 /**
  * What the owner gets from a file route. A process pseudo-file reports size 0, so the REST file routes answer it with an
@@ -198,7 +209,7 @@ const expectOrdinaryFileOpen = async (node: TestNode) => {
   expect((await ok(node, "phone", FILE_CONTENT, { w: workspaceId, p: "report.md" })).fileContent).toBe("ordinary-782\n");
 };
 
-describe.skipIf(!READY)("A paired phone on a Linux node reads none of AutoByteus's own secrets outside the data folder (autobyteus-782)", () => {
+describe.skipIf(!READY)("A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782)", () => {
   afterAll(async () => {
     for (const name of containers) await execFileAsync("docker", ["rm", "-f", "-v", name]).catch(() => undefined);
     level.dispose();
@@ -284,5 +295,109 @@ describe.skipIf(!READY)("A paired phone on a Linux node reads none of AutoByteus
       await expectSearchClosed(node, copy, "vault-copy.txt");
       await expectOrdinaryFileOpen(node);
     }, 300_000);
+
+    it("NAS-96 the data folder is closed outside its content folders: at, in and above it, by a link, `..` or another name", async () => {
+      const closed = ["closed-root-782.txt", "db/closed-db-782.txt", "782-closed/closed-new-782.txt"];
+      const open = ["memory/open-memory-782.txt", "applications/probe/workspace/open-app-782.txt", "temp_workspace/open-default-782.txt"];
+      for (const file of [...closed, ...open]) {
+        await inside(node, `mkdir -p ${DATA}/${path.posix.dirname(file)} && printf '${bodyOf(file)}\\n' > ${DATA}/${file}`);
+      }
+      await inside(node, `mkdir -p ${OUTSIDE} ${DATA_AGAIN} && ln -sfn ${DATA} ${OUTSIDE}/linked-data`
+        + ` && ln -sfn ${DATA}/db/closed-db-782.txt ${OUTSIDE}/link-to-db.txt && mount --bind ${DATA} ${DATA_AGAIN}`);
+      // The premise: the second mount is the same folder under another name, not a copy and not a link.
+      expect((await inside(node, `stat -c %d:%i ${DATA} ${DATA_AGAIN}; test -L ${DATA_AGAIN} || echo no-link`)).trim().split("\n"))
+        .toEqual([expect.stringMatching(/^\d+:\d+$/), (await inside(node, `stat -c %d:%i ${DATA}`)).trim(), "no-link"]);
+
+      // By its own path (the route refuses `..` to everyone): direct, through a link to the folder or the file, by the other name.
+      for (const filePath of [
+        ...closed.map((file) => `${DATA}/${file}`),
+        `${OUTSIDE}/linked-data/db/closed-db-782.txt`,
+        `${OUTSIDE}/link-to-db.txt`,
+        `${DATA_AGAIN}/db/closed-db-782.txt`,
+      ]) {
+        const route = nodeFile(filePath);
+        await expectRouteClosed(node, route, "body-of-closed-");
+        // The whole reply: the code and the message, no path.
+        expect((await request(node, "phone", "GET", route)).json, filePath).toEqual({ code: CLOSED_FILE, message: CLOSED_MESSAGE });
+      }
+
+      // Through a workspace: the data folder, a folder in it, the folder above it, a link to it and its other name.
+      for (const [root, folder] of [
+        [DATA, "db"],
+        [`${DATA}/db`, ""],
+        [path.posix.dirname(DATA), "data/db"],
+        [`${OUTSIDE}/linked-data`, "db"],
+        [DATA_AGAIN, "db"],
+      ] as const) {
+        const file = folder ? `${folder}/closed-db-782.txt` : "closed-db-782.txt";
+        const workspaceId = await expectWorkspaceFileClosed(node, root, file, bodyOf("closed-db-782.txt"));
+        const children = (await ok(node, "phone", FOLDER_CHILDREN, { w: workspaceId, f: folder })).folderChildren as string;
+        expect({ root, children: JSON.parse(children) }).toEqual({ root, children: { error: CLOSED_MESSAGE } });
+        const found = async (as: Caller) =>
+          ((await ok(node, as, SEARCH_FILES, { w: workspaceId, q: "closed-db-782" })).searchFiles as string[]).includes(file);
+        expect({ root, owner: await found("owner"), phone: await found("phone") }).toEqual({ root, owner: true, phone: false });
+      }
+      // A workspace whose own folder is closed has no listing and no live view.
+      for (const root of [DATA, `${DATA}/db`, `${OUTSIDE}/linked-data`, DATA_AGAIN]) await expectFolderClosed(node, root);
+
+      // With `..` in a workspace path: out of a content folder into a closed one. (A URL path loses its `..` before it is
+      // sent, so the static route has no such case.)
+      const aboveId = await createWorkspace(node, path.posix.dirname(DATA));
+      const dotted = "data/memory/../db/closed-db-782.txt";
+      await expectRouteClosed(node, workspaceRoutes(aboveId, dotted)[0]!, bodyOf(dotted));
+      expect((await graphql(node, "phone", FILE_CONTENT, { w: aboveId, p: dotted })).errors?.map((error) => error.extensions?.code))
+        .toEqual([CLOSED_FILE]);
+      expect(JSON.parse((await ok(node, "phone", FOLDER_CHILDREN, { w: aboveId, f: "data/memory/../db" })).folderChildren as string))
+        .toEqual({ error: CLOSED_MESSAGE });
+
+      // The content folders stay open: by path, through the workspace above and as a workspace of their own.
+      for (const file of open) {
+        const answer = await request(node, "phone", "GET", nodeFile(`${DATA}/${file}`));
+        expect({ file, status: answer.status, text: answer.text }).toEqual({ file, status: 200, text: `${bodyOf(file)}\n` });
+        for (const [root, inWorkspace] of [
+          [path.posix.dirname(DATA), `data/${file}`],
+          [`${DATA}/${path.posix.dirname(file)}`, path.posix.basename(file)],
+        ] as const) {
+          const workspaceId = await createWorkspace(node, root);
+          expect((await ok(node, "phone", FILE_CONTENT, { w: workspaceId, p: inWorkspace })).fileContent).toBe(`${bodyOf(file)}\n`);
+          const found = (await ok(node, "phone", SEARCH_FILES, { w: workspaceId, q: path.posix.basename(file, ".txt") })).searchFiles as string[];
+          expect({ root, found: found.includes(inWorkspace) }).toEqual({ root, found: true });
+        }
+      }
+
+      // Every file the node itself keeps outside the content folders, its settings and database among them.
+      const own = (await inside(node, `find ${DATA} -type f`)).split("\n").filter(Boolean).filter((filePath) => {
+        const [first, , third] = filePath.slice(DATA.length + 1).split("/");
+        return !CONTENT_FOLDERS.has(first!) && !(first === "applications" && third === "workspace");
+      });
+      expect(own).toContain(`${DATA}/.env`);
+      expect(own.some((filePath) => filePath.startsWith(`${DATA}/db/`) && filePath.endsWith(".db")), own.join(", ")).toBe(true);
+      const answered: string[] = [];
+      for (const filePath of own) {
+        const answer = await request(node, "phone", "GET", nodeFile(filePath));
+        if (answer.status === 403 && answer.json?.code === CLOSED_FILE) continue;
+        // A database's side file may be gone by the time it is asked for.
+        if ((await inside(node, `test -e '${filePath}' && echo there || true`)).trim()) answered.push(`${answer.status} ${filePath}`);
+      }
+      console.info(`NAS-96 the node's own files asked for by a phone: ${own.length}`);
+      expect(answered).toEqual([]);
+    }, 600_000);
+
+    it("QR-001 a refused request leaves neither the path nor the content of the file in the node's log", async () => {
+      const file = "db/closed-logged-782.txt";
+      await inside(node, `mkdir -p ${DATA}/db && printf '${bodyOf(file)}\\n' > ${DATA}/${file}`);
+      const workspaceId = await createWorkspace(node, DATA);
+      for (const route of [nodeFile(`${DATA}/${file}`), ...workspaceRoutes(workspaceId, file)]) {
+        expect((await request(node, "phone", "GET", route)).status, route).toBe(403);
+      }
+      expect((await graphql(node, "phone", FILE_CONTENT, { w: workspaceId, p: file })).errors?.map((error) => error.extensions?.code))
+        .toEqual([CLOSED_FILE]);
+      // The node logs a request after it has answered it.
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      const log = await execFileAsync("docker", ["logs", node.name], { maxBuffer: 64 * 1024 * 1024 });
+      const lines = `${log.stdout}${log.stderr}`.split("\n")
+        .filter((line) => line.includes("closed-logged-782") || line.includes(bodyOf(file)));
+      expect(lines.map((line) => line.slice(0, 260))).toEqual([]);
+    }, 120_000);
   });
 });

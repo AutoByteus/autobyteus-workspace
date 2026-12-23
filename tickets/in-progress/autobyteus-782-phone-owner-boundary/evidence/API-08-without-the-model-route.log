@@ -1,0 +1,32 @@
+Case: API-08 check of the check — PH-01 with the phone list's /model route removed from the built server
+Date: 2026-12-23. Expected: PH-01 fails at the model change.
+
+model route lines left: 0
+       × PH-01: it reads what it can switch to, changes the model, reopens and continues the failed turn 976ms
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a paired phone's application page > PH-01: it
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+AssertionError: promise rejected "AssertionError: /model {"error":"NODE_ROU… { …(4) }" instead of resolving
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts:436:83
+    434|       expect(offered).toEqual(expect.arrayContaining([first, second]));
+    435|
+    436|       await expect(phonePage("/model", {}, { from: CODEX, to: to(first…
+       |                                                                                   ^
+    437|       expect(storedLaunch(agentRunId)).toMatchObject({ runtimeKind: "a…
+    438|       expect((await phonePage("", { version: "2" })).model).toMatchObj…
+
+Caused by: AssertionError: /model {"error":"NODE_ROUTE_NOT_PERMITTED","code":"NODE_ROUTE_NOT_PERMITTED","message":"This credential does not open this endpoint."}: expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ phonePage tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts:427:75
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts:436:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)

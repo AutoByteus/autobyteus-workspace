@@ -1,0 +1,36 @@
+Cases: API-03, API-04, API-13 — gated Docker suite phone-closed-system-files-docker.e2e.test.ts (with the two new cases)
+Code: server package built from 40e3d50efb (API-01), mounted read-only into two test-owned containers of image autobyteus/autobyteus-server:beta (arm64), bound to 127.0.0.1
+Date: 2026-12-23. Command: RUN_PHONE_SYSTEM_FILES_DOCKER_E2E=1 PHONE_SYSTEM_FILES_DOCKER_SERVER_PACKAGE=<package> env -i ... vitest run <suite> --reporter=verbose
+Result: 5 passed, 1 failed (API-13). Containers removed by the suite.
+
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > a node started as the desktop app starts it, with a launch credential in its environment > NAS-98 the process information is closed by its own path, a process ID and a link; an ordinary file still opens 263ms
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > a node started as the desktop app starts it, with a launch credential in its environment > NAS-98 the process information is closed through a workspace on it: content, static, fileContent, listing, search, live view 63ms
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > a node started as the desktop app starts it, with a launch credential in its environment > NAS-98 a deleted file that a program still holds open is closed through the process information 226ms
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > an ordinary Docker node > NAS-98 the server packages folder, where an update keeps a copy of the data folder, is closed; an ordinary file still opens 267ms
+NAS-96 the node's own files asked for by a phone: 104
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > an ordinary Docker node > NAS-96 the data folder is closed outside its content folders: at, in and above it, by a link, `..` or another name 1478ms
+ × tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > an ordinary Docker node > QR-001 a refused request leaves neither the path nor the content of the file in the node's log 2127ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "{\"level\":40,\"time\":1798023450061,\"pid\":131,\"hostname\":\"e89764713a2a\",\"reqId\":\"req-6z\",\"method\":\"GET\",\"url\":\"/rest/node-files/content?path=%2Fhome%2Fautobyteus%2Fdata%2Fdb%2Fclosed-logged-782.txt\",\"statusCode\":403,\"elapsedMs\":0.6200000000008004,\"msg\":\"http requ",
++   "{\"level\":40,\"time\":1798023450064,\"pid\":131,\"hostname\":\"e89764713a2a\",\"reqId\":\"req-70\",\"method\":\"GET\",\"url\":\"/rest/workspaces/agent_ws_26809e09fbb671c7757d542fc480637a667db1e6a36d7b942814b04b57c6f29b/content?path=db%2Fclosed-logged-782.txt\",\"statusCode\":403,\"el",
++   "{\"level\":40,\"time\":1798023450067,\"pid\":131,\"hostname\":\"e89764713a2a\",\"reqId\":\"req-71\",\"method\":\"GET\",\"url\":\"/rest/workspaces/agent_ws_26809e09fbb671c7757d542fc480637a667db1e6a36d7b942814b04b57c6f29b/static/db/closed-logged-782.txt\",\"statusCode\":403,\"elapsedMs\"",
++ ]
+
+ ❯ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts:400:55
+    398|       const lines = `${log.stdout}${log.stderr}`.split("\n")
+    399|         .filter((line) => line.includes("closed-logged-782") || line.i…
+    400|       expect(lines.map((line) => line.slice(0, 260))).toEqual([]);
+       |                                                       ^
+    401|     }, 120_000);
+    402|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
