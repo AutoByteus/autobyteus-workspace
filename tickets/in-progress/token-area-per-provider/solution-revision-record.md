@@ -14,7 +14,7 @@
 | SR-007 | Design (contract) | Product Designer 2026-12-22: two gaps on the failed-turn card | - | SR-006 | Corrected; approval unchanged | REQ-023 to 025; AC-030, 031; C-9 to C-11 | UI design goes on |
 | SR-008 | Requirements, contract | Founder 2026-12-22: cost per key must be visible | - | SR-007 | UC-019 added | REQ-032, AC-032, C-6, DEC-021 to 023 | Sent to the Product Team |
 | SR-009 | Contract, one acceptance criterion | UI design revision 1 (product-ticket token-area-687), G-1 to G-8 | - | SR-008 | None | AC-028 (one wording) | C-5, C-6, C-10, C-11 |
-| SR-010 | Requirements (two edge cases) | UI design revision 2 (e6b873a6), reviewed and passed 2026-12-22 | - | SR-009 | UI design passed; waits for the founder's look | AC-021, AC-033 | - |
+| SR-010 | Requirements (two edge cases) | UI design revision 2 (e6b873a6), reviewed and passed 2026-12-22 | - | SR-009 | UI pass withdrawn 2026-12-23; revision 3 asked | AC-021, AC-033 | - |
 
 ## Revision Entries
 
@@ -85,3 +85,4 @@
 - Design revision 2 (`design/token-area-687`, e6b873a6) passed the Solution Designer's review: limit cards follow Model Routing; no advice while a reset date is read.
 - AC-033: today "Back to Workspace" after "Open Key Vault" opens no conversation (seen in the reference, which uses the app's code; not yet run in the app). It lies on the way to Continue, so it belongs to this ticket.
 - AC-021: `noFallbackText` (`usage-limit-listener.ts`) says "usage limit" also for the owner's limit; and a notice after the card may take its buttons (`TurnFailureSegment.vue` offers Continue on the last message only).
+- 2026-12-23: pass withdrawn after a second review, screen by screen, that the founder asked for: R-1 to R-7 and T-1 to T-7 sent to the Product Team (a double-click on Change limit removed the limit; the main button at the owner's limit was the one that fails; and others). Revision 3 follows.
