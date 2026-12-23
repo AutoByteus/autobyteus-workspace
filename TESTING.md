@@ -507,6 +507,17 @@ or because Gradle's cache already holds a dependency the runner must download.
   uses a signed-in CLI (`claude`, `codex`) also needs the real `HOME` and, on macOS,
   `USER` and `LOGNAME`; without them the CLI reports "Not logged in" and the run hangs
   until its step timeout.
+- **No outside requests from E2E test code.** In an E2E test process without a live gate, the
+  global `fetch` reaches only this computer: `tests/setup/outside-requests.ts` refuses a
+  request to any other host, names it, and fails the test file. It does not cover other ways
+  out (`undici`'s own `fetch`, `node:http`, `axios`) or the programs a test starts. Answer the
+  request in the suite's stub, offline answers included. A host a suite reaches on purpose is
+  named with `outsideRequests.allow`. A live gate is named `RUN_<name>`; a gate whose suites
+  are all scripted here is added to `SCRIPTED_GATES` in
+  `tests/helpers/outside-request-guard.ts`, so the guard stays on. Every server test process
+  also sees an ordinary computer, not an AutoByteus image
+  (`tests/setup/user-install-node.mjs`); a server process a suite starts gets the same with
+  `--import`.
 - **Node credentials.** Every request to a node needs a credential (node access model,
   `autobyteus-server-ts/docs/design/node_access_model.md`). A test starts its node as the
   desktop app does: with a launch owner credential (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`) it
