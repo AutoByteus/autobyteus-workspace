@@ -1,0 +1,12 @@
+# IMP-06 AC-001: GROK_UNIFIED_URL answer removed from installVendorSourceStub, then restored | code commit 3a4c4fe40c | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | 2026-12-23 UTC
+# env -i with a scratch HOME/TMPDIR. Excerpt; full logs: /tmp/i151-n7cU on this container (not committed)
+# ac-001 | 3a4c4fe40c | 2026-12-23T02:25:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts --no-watch --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, Corepack offline
+     × AR-882 separates Grok's own check and Update from the optional unified version (autobyteus-882 AC-001…005) 102ms
+Error: Requests to hosts this test file does not answer: GET https://x.ai/cli/unified/latest
+     67|       if (refused.size) throw new Error(`Requests to hosts this test f…
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+# exit 1
+# afterwards: helper restored, git status clean apart from dist/
