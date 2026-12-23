@@ -2,7 +2,6 @@ import { AgentPackageDefinitionChangeHub } from "../agent-package-definitions/ch
 import {
   AgentPackageFolderWatcher,
   type PackageFolderWatchFactory,
-  type ParentFolderWatchFactory,
 } from "../agent-package-definitions/monitor/agent-package-folder-watcher.js";
 import type { AgentPackageDefinitionList } from "../agent-package-definitions/domain/agent-package-definition-types.js";
 import type { HostDefinitionServices } from "./host-definition-services.js";
@@ -28,7 +27,6 @@ export const composeAgentPackageDefinitionFeed = async (input: {
    */
   definitions: Pick<HostDefinitionServices, "agentPackageDefinitions" | "agentDefinitionChanges" | "personalSettings">;
   createWatcher?: PackageFolderWatchFactory;
-  createParentFolderWatch?: ParentFolderWatchFactory;
 }): Promise<AgentPackageDefinitionFeed> => {
   const { reloader } = input.definitions.agentPackageDefinitions;
   const { agentDefinitionChanges, personalSettings } = input.definitions;
@@ -36,7 +34,6 @@ export const composeAgentPackageDefinitionFeed = async (input: {
   const watcher = new AgentPackageFolderWatcher({
     sink: reloader,
     createWatcher: input.createWatcher,
-    createParentFolderWatch: input.createParentFolderWatch,
   });
   AgentPackageFolderWatcher.bindProcessInstance(watcher);
   const announce = (changedLists: readonly AgentPackageDefinitionList[]): void => {

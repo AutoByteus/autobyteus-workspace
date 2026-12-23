@@ -31,7 +31,7 @@ const KIND_OF_FOLDER: Readonly<Record<KindFolderName, AgentPackageDefinitionKind
   "agent-orgs": "agent_org",
 };
 
-export type PackageLayoutPath = Readonly<{
+type PackageLayoutPath = Readonly<{
   kindFolder: KindFolderName;
   /** Path segments below the kind folder; empty for the kind folder itself. */
   segments: readonly string[];
@@ -80,7 +80,7 @@ const positionOf = (layoutPath: PackageLayoutPath): Position => {
 };
 
 /** Locates a path inside one of a package folder's three kind folders, or null when it lies outside them. */
-export const locateInPackageLayout = (
+const locateInPackageLayout = (
   root: RegisteredPackageRoot,
   targetPath: string,
 ): PackageLayoutPath | null => {

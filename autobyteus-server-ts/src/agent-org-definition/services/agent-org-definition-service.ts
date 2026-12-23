@@ -23,7 +23,7 @@ import type { PersonalSetting } from "../../personal-settings/domain/personal-se
 type AgentOrgDefinitionFileStore = Pick<FileAgentOrgDefinitionProvider, "create" | "update" | "rendersDifferently" | "delete">;
 
 /** One AgentOrg admission entry from the agent package definitions; `definition` is the last good version, if any. */
-export type AgentOrgAdmissionEntry = Readonly<{
+type AgentOrgAdmissionEntry = Readonly<{
   definitionId: string;
   definition: AgentOrgDefinition | null;
   issue: DefinitionLoadIssue | null;
@@ -107,11 +107,6 @@ export class AgentOrgDefinitionService {
   async getFolderLoadIssues(id: string): Promise<DefinitionLoadIssueEntry[]> {
     await this.packageDefinitions.reloader.applyPendingChanges();
     return this.packageDefinitions.store.getFolderLoadIssues("agent_org", id);
-  }
-
-  /** Full reload of every registered agent package (manual Reload). */
-  async reloadAgentPackageDefinitions(): Promise<void> {
-    await this.packageDefinitions.reloader.reloadAllPackages();
   }
 
   private async validate(definition: AgentOrgDefinition, fallbackId?: string): Promise<void> {

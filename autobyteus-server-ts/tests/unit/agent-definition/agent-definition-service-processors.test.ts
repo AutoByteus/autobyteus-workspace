@@ -111,7 +111,7 @@ describe("AgentDefinitionService processor filtering", () => {
     expect(updated.inputProcessorNames).toEqual(["new_optional"]);
     expect(updated.lifecycleProcessorNames).toEqual(["new_lifecycle"]);
     // The stored definition is never mutated in place, and the owning unit is reconciled.
-    expect(definitions.store.getDefinition("agent", "test-id")?.inputProcessorNames).toEqual(["MANDATORY_A", "legacy_optional"]);
+    expect(definitions.store.getEntry("agent", "test-id")?.definition?.inputProcessorNames).toEqual(["MANDATORY_A", "legacy_optional"]);
     expect(definitions.reloader.reloadFoldersNow).toHaveBeenCalledWith("agent", ["test-id"]);
   });
 

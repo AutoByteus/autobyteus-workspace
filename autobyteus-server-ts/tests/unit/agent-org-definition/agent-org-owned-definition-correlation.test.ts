@@ -30,7 +30,7 @@ describe("correlateAgentOrgOwnedMembers (AR-014)", () => {
     expect(sources.map((source) => source.localDefinitionId)).toEqual(["b", "a"]);
     expect(sources[0]).toEqual({
       kind: "agent_org_owned", subject: "agent", definitionId: agentId("org", "b"), localDefinitionId: "b",
-      orgDefinitionId: "org", orgDefinitionName: "Org", orgDir: path.join("/root/agent-orgs", "org"),
+      orgDefinitionId: "org", orgDefinitionName: "Org",
       definitionDir: path.join("/root/agent-orgs", "org", "agents", "b"),
       mdPath: path.join("/root/agent-orgs", "org", "agents", "b", "agent.md"),
       configPath: path.join("/root/agent-orgs", "org", "agents", "b", "agent-config.json"),
