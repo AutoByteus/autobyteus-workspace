@@ -132,3 +132,4 @@
 - $490 of $500 is spent; he pays in $600, resets, and sets $590. Saved with the new amount in one step.
 - The reset stores the amount spent so far, not a day: the daily rows cannot be cut within a day. No usage record changes.
 - The total over the keys leaves the Spending tab: keys may count from different days.
+- 2026-12-23: the total limit (`22b9a4d8`) and the reset (`873a8e1b`) passed the Solution Designer's review in the running design. Two text points (Z-1, Z-2) go in with the founder's next feedback. He has confirmed the Spending tab before these two changes; the Token tab and Token Statistics are still to be seen by him.
