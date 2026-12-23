@@ -5,14 +5,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-006`
 - Package identifier: `autobyteus-782-phone-owner-boundary`
 - Request / ticket: autobyteus-782 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: the direction by Ryan in the Solution Designer's conversation, 2026-12-23. Asked "Shall I design it this way: one permission list for phones, plus the data folder rule?" he answered: "I think you did a really good analysis. You know the best about the design. Let's go. Yeah Because I just want to make If you think this is a right way to do it, then we have used design principles to do proper designs". The details below (`Decided` rows) are the Solution Designer's, within that direction.
-- Exact approved requirements baseline: `SR-004`: `SR-003` with one more case in AC-011 (AR-004; REQ-008 already asks for it). `SR-003` is `SR-002` plus UC-009, REQ-008, AC-011, AC-012 and DEC-007 (CR-001). Approved by the Solution Designer within Ryan's direction ("a phone cannot open AutoByteus's own files"), Ryan informed 2026-12-23. `SR-002` was (`SR-001` with the expected outcomes of AC-001, AC-006 and UC-004 made exact, and one step added to AC-005; Ryan's direction is unchanged)
+- Exact approved requirements baseline: `SR-006`: `SR-004` with the log clause of QR-001 and AC-006 made exact (DEC-009, approved by the Solution Designer). `SR-004` is `SR-003` with one more case in AC-011 (AR-004; REQ-008 already asks for it). `SR-003` is `SR-002` plus UC-009, REQ-008, AC-011, AC-012 and DEC-007 (CR-001). Approved by the Solution Designer within Ryan's direction ("a phone cannot open AutoByteus's own files"), Ryan informed 2026-12-23. `SR-002` was (`SR-001` with the expected outcomes of AC-001, AC-006 and UC-004 made exact, and one step added to AC-005; Ryan's direction is unchanged)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -106,7 +106,7 @@ As the team's template: a blocking finding cites a REQ, AC or UC of this documen
 | AC-003 | 001 | 003 | A phone's credential on every registered REST route that is not listed | 403 `NODE_ROUTE_NOT_PERMITTED` | — | Server test over the registered routes |
 | AC-004 | 002 | 001 | The list compared with what the web says the phone sends | Equal; a difference fails and names the operation | — | Test in the normal suites |
 | AC-005 | 002 | 001 | Every phone screen used on an isolated node with a phone's credential: run list, new run, conversation with stop, model change and earlier history, Team and Org run, delegation card, files and search, Artifacts, Activity, background tasks, run settings, node desktop, applications (list, open one for the first time after a page load, configure), accounts (check, switch), dictation, uploads | Works; the phone page receives no `NODE_ROUTE_NOT_PERMITTED` and no `NODE_FILE_CLOSED_TO_PHONE` | — | Existing `tests/e2e/phone` cases, with the refusals counted on the phone's side (the node does not log a closed file) |
-| AC-006 | 003 | 004 | A phone opens a data folder file through `/rest/node-files`, a workspace's content and static routes, `fileContent`, `folderChildren` and `searchFiles`; the workspace is the data folder, inside it, or above it; the path is direct, through a link, with `..`, with other letter case, or by another name of the folder | REST 403 and `fileContent`: code `NODE_FILE_CLOSED_TO_PHONE`; `folderChildren`: `{ "error": message }` with the same message and no entries; search returns none of its files; no path in the reply or log | A folder above the data folder still lists it by name | Server tests; letter case and the alias on macOS; the rest also on Linux |
+| AC-006 | 003 | 004 | A phone opens a data folder file through `/rest/node-files`, a workspace's content and static routes, `fileContent`, `folderChildren` and `searchFiles`; the workspace is the data folder, inside it, or above it; the path is direct, through a link, with `..`, with other letter case, or by another name of the folder | REST 403 and `fileContent`: code `NODE_FILE_CLOSED_TO_PHONE`; `folderChildren`: `{ "error": message }` with the same message and no entries; search returns none of its files; no path in the reply; no content in the log, and no line with the path except the node's existing request log (DEC-009) | A folder above the data folder still lists it by name | Server tests; letter case and the alias on macOS; the rest also on Linux |
 | AC-007 | 003 | 004 | The same main paths on a Docker node | As AC-006 | — | A test-owned container from the branch's image; never Ryan's nodes |
 | AC-008 | 004 | 005, 006 | A phone opens a file in each content folder, and one outside the data folder | The file | — | Server tests, one per folder; each path comes from the code that owns the folder, so a renamed folder fails the test |
 | AC-009 | 006 | 007 | The owner's credential on every operation, route and file above | As before | — | Existing suites; the same tests with the owner |
@@ -122,7 +122,7 @@ As the team's template: a blocking finding cites a REQ, AC or UC of this documen
 
 | ID | Related | Area | Requirement | Verification |
 | --- | --- | --- | --- | --- |
-| QR-001 | REQ-003 | Privacy | A refusal never answers or logs the path or contents of a file | AC-006 |
+| QR-001 | REQ-003 | Privacy | A refusal never answers the path or contents of a file, and writes no log line of its own that holds them. The node's existing request log is unchanged: it writes its usual line for an answer of 400 or more, with the address the caller sent and never the content (DEC-009) | AC-006 |
 | QR-002 | REQ-001 | Security | No new exploit detail or probe is pushed before the fix is on `personal`; no real key is read, printed or logged; Ryan's nodes are never probed | Every role |
 
 ## Data Continuity And Acceptable Loss
@@ -153,6 +153,7 @@ None open.
 | DEC-006 | Release | Not part of this approval; the Solution Designer asks Ryan after validation and **before the merge**: merging publishes the fix and this folder while released versions still have the holes, so a beta should follow at once | Ryan | Open, after validation |
 | DEC-007 | A phone can read the node's owner credential or a copy of the vault outside the data folder (CR-001) | Close both places in the same file rule. All of `/proc`, not only `environ`: nothing there is the owner's content, and child processes show their environment too. All of the server packages folder: it is AutoByteus's own. No phone screen opens either. A new way to hand over the credential alone would leave the other processes' environments readable | Solution Designer, Ryan informed | Decided |
 | DEC-008 | Evidence for REQ-008, UC-009 on a WSL node (API/E2E's request; the Windows test PC is off) | Accept other evidence, no WSL run. (1) The four AC-011/012 tests pass on Linux containers of both node kinds (IMP-13) and fail before the fix (IMP-09). (2) The one thing that could differ on WSL is the file system type of `/proc`, and Microsoft's own kernel source says it is the same: `PROC_SUPER_MAGIC 0x9fa0` (`include/uapi/linux/magic.h`), set in `proc_fill_super` (`fs/proc/root.c`), branch `linux-msft-wsl-6.6.y`; the Windows test PC ran 6.6.87.2 of it (autobyteus-792, W-12). **Unproven:** the read on a running WSL node. If it were wrong, a phone could read the owner credential there, as in every version released today. Likelihood very low, so the ticket does not wait for the PC | Solution Designer, Ryan informed 2026-12-23 | Decided |
+| DEC-009 | The node's request log writes its usual line for a refused file request, and the address in it holds the path (CR-003) | Leave the request log as it is; QR-001 and AC-006 are about the reply and what the refusal itself writes, as autobyteus-436 QR-001 said for the same route. The phone sent that path itself, the log is closed to phones, and the line shows the owner what a lost phone tried to open. Removing it would need a new link between the log and the file rule, for nobody | Solution Designer | Decided |
 
 ## Traceability
 

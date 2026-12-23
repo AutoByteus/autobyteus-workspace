@@ -7,6 +7,7 @@
 | SR-003 | Mixed | CRR-001, Fail | CR-001 | SR-002 | Requirements Approved; design Ready | UC-009, REQ-008, AC-005, AC-011, AC-012, DEC-006, DEC-007 | To architecture review, then the next implementation round |
 | SR-004 | Design | ARCH-REV-003, Fail | AR-004 | SR-003 | Requirements Approved; design Ready | AC-011 | To architecture review, then the next implementation round |
 | SR-005 | Evidence | API/E2E evidence request, WSL | N/A | SR-004 | Unchanged | REQ-008, UC-009; DEC-008 | Evidence Decision to API/E2E |
+| SR-006 | Requirements | CRR-003, `Requirement Gap` | CR-003 (API-13) | SR-005 | Requirements Approved; design unchanged | QR-001, AC-006 (AC-007 through it), DEC-009 | To architecture review; then API-13 adjusted and run again |
 
 ## SR-001: one list for phones, and a closed data folder
 
@@ -47,3 +48,9 @@
 
 - The read of `/proc` on a running WSL node is not run: the Windows test PC is off. Accepted instead: the Linux container tests and Microsoft's WSL kernel source, which uses the same file system type for `/proc`.
 - Requirements and design unchanged. Untested scope, to be named by API/E2E and delivery: the refusal on a running WSL node.
+
+## SR-006: what "never logs the path" means (CR-003)
+
+- QR-001 and AC-006 said "never logs the path" without the exception autobyteus-436 made for the same route: the node's existing request log. DEC-009 adds it.
+- No source change and no design change (the design says nothing about the request log). The test case API-13 follows the new text: no content in the log, and no line with the path except the request log's.
+- Approved by the Solution Designer: a detail within Ryan's direction; no product behavior changes. Classification unchanged: `Medium`, risk `High`.

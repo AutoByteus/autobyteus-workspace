@@ -4,7 +4,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision: `SR-004`. Requirements: `requirements-doc.md` SR-004, direction approved by Ryan 2026-12-23 (his words are there).
+- Current solution revision: `SR-004` (the design is unchanged by SR-005 and SR-006). Requirements: `requirements-doc.md` SR-006, direction approved by Ryan 2026-12-23 (his words are there).
 - User approval of the design: `Obtained` for the direction (one phone list in one place, closed by default, plus the data folder rule), 2026-12-23; details by the Solution Designer.
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md` (E-1 to E-10)

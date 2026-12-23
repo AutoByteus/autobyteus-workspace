@@ -1,5 +1,7 @@
 # Handoff: architecture review of autobyteus-782
 
+> **This round (SR-006): one sentence of the requirements, nothing else.** QR-001 and AC-006 now say that the node's existing request log is not part of the promise (DEC-009, answering CR-003). The design and the code are unchanged; your Pass ARCH-REV-004 covers both. Nothing is to be built: after a Pass the open work is API/E2E's, to adjust case API-13 to the new text and run it again. The rest of this file is the package as reviewed in ARCH-REV-004.
+
 - Package: `autobyteus-782-phone-owner-boundary`, `SR-004` (answers AR-004; with SR-003 it answers CR-001 of the code review; see the revision record). Classification: `Architecture Design Complete`, `Medium`, risk `High` (security boundary of every node).
 - Route: `/architecture_reviewer`, by the handoff rule for High risk.
 - Task: autobyteus-782 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, from `/project_task_manager`.
