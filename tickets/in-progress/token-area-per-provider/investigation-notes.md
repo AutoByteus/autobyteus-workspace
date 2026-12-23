@@ -140,4 +140,14 @@ Tests run: contract prototype 7 of 7, reproduction 3 of 3 (`env -i`, made-up dat
 
 ### Supplements
 
-`data-contract.md` (canonical contract), `audit-report.md`, `product-design-request.md`, `probes/`, `mockups/` (early, illustrative), `spend-limits/` (second ticket); UI design: design repository, branch `design/token-figures-687`.
+`data-contract.md` (canonical contract), `audit-report.md`, `product-design-request.md`, `probes/`, `mockups/` (early, illustrative), `spend-limits/` (second ticket, autobyteus-937); UI design: `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32`.
+
+### After The Final UI Package (2026-12-23)
+
+| Source | Finding |
+| --- | --- |
+| `ui-ux-spec.md` A-8 and the decision of 2026-12-22 | A member's figures include its delegated runs. `getTeamMemberSummary`, `AgentOrgMemberRunViewProjectionService.getTokenUsageSummary` return the member's own record only |
+| `delegated-run-resolver.ts` l.51, l.89 | Only the agent that delegated a run can give it another Task: one delegator per run |
+| `delegation-index.ts` l.224, l.326; `task-execution-resource-port.ts` l.21 | Every Task entry names `delegatorAgentRunId`; the index has the subtree of a run, not yet of an agent |
+| `token-usage-run-aggregate.ts` `buildRollUpSummary` | A sum keeps the agent's own latest prompt and context already |
+| `activeAgentWorkspaceTarget.ts` | Delegated agents and members opened inside another run are views of their own; today they read `getAgentRunTokenUsageSummary` |

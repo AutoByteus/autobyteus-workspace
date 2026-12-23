@@ -24,6 +24,7 @@
 | SR-017 | Requirements, contract | Founder 2026-12-23: token figures first, limits in a second ticket | - | SR-016 | His decision; DEC-006 open | DEC-027; UC, REQ, AC and C-7 to C-12 listed in `spend-limits/README.md` | Smaller ticket; second ticket asked of the Project Task Manager |
 | SR-018 | Contract, one acceptance criterion | Founder 2026-12-23: check what can be calculated, remove what is redundant | L-1 to L-5, C-1 to C-8 | SR-017 | Corrected; DEC-006 open | M-1, C-1, C-5; AC-003; DEC-029 | Points sent to the designer |
 | SR-019 | Approval, contract, architecture design | Founder 2026-12-23: satisfied, go on | - | SR-018 | Approved; DEC-006 decided; design `Ready` | M-1, C-2, C-3a, C-3b, C-4, C-5, C-5a, C-6; REQ-010, 031; AC-009, 029 | `design-spec.md` |
+| SR-020 | Contract, architecture design | Final UI package (`6d1adf32`), checked by the Solution Designer 2026-12-23 | - | SR-019 | Approval stands; design `Ready` | C-5a, C-5b, C-6; REQ-005; AC-005 | One agent query; Team and Org answers with members |
 
 ## Revision Entries
 
@@ -157,3 +158,10 @@
 - M-1 changed while designing: older app-data migrations run after the SQL step and still use the old columns, so dropping them would break an update from an older version. The new step only adds rows; the old figures stay as the backup. Told to the founder.
 - Contract additions found by tracing the code: run days (C-3a), the moment billing is recorded from (C-3b), `RUN_USAGE_CHANGED` (C-5a), an unreadable key name, one name per Claude model.
 - Approval impact: none. Stored figures are treated more carefully than approved; the two new texts state facts.
+
+### SR-020 - A member's figures include what it delegated
+
+- Found while checking the final UI package against the design: the approved screens count a member's delegated runs (decided 2026-12-22), the design and today's member queries did not.
+- One query answers for any agent; a Team or Org answers with its total and its members together. Three queries go.
+- Run details also answers `countsFrom`, for the tooltip on days before the update.
+- Approval impact: none; no screen and no stored record changes.

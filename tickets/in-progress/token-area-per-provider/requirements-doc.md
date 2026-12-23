@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-019`
+- Current solution revision ID: `SR-020`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50 and 307 merged in, and F-002 and F-004 of autobyteus-880, FU-004 of autobyteus-882; 668 and 873 go to the second ticket)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -11,8 +11,8 @@
 - Date: 2026-12-23
 - Approved by and reference: Solution Designer within the direction, user informed. The founder, 2026-12-21, after the summary of SR-004: "you should first design ... the data contract. After you design the data contract, then dedicate a task to the product team to work on the UI ... send you back so that you can review the UI, and if it's logical and consistent ... [I] do separate check".
 - The founder's final approval, 2026-12-23, after the report that asked him (1) to build it like the running design and (2) whether the update may move the stored totals after a backup: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work. you have good recommendation"
-- Exact approved requirements baseline: SR-019. Built on SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22), SR-012 (Spending tab, his decision of 2026-12-23), SR-013 (less on the screens, same facts) and SR-014 (the Spending tab shows only the keys he has, his decision of 2026-12-23); reduced by SR-017 (the split); words and earlier usage per SR-018. SR-019 adds no behavior beyond two texts for rare cases (an unreadable key name; days before the update in Run details)
-- Behavior-defining supplements: `data-contract.md` (SR-019, approved with the above); the UI design on branch `design/token-figures-687` of the design repository. Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
+- Exact approved requirements baseline: SR-019. Built on SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22), SR-012 (Spending tab, his decision of 2026-12-23), SR-013 (less on the screens, same facts) and SR-014 (the Spending tab shows only the keys he has, his decision of 2026-12-23); reduced by SR-017 (the split); words and earlier usage per SR-018. SR-019 adds no behavior beyond two texts for rare cases (an unreadable key name; days before the update in Run details). SR-020 writes into REQ-005 and AC-005 what the approved screens already say of a member's figures
+- Behavior-defining supplements: `data-contract.md` (SR-020, approved with the above); the UI design, `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32`. Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
 
@@ -48,7 +48,7 @@ UC-001 to UC-005 and UC-007 to UC-009.
 
 ### Out Of Scope
 
-- Spend limits, the Spending tab, stopping agents at a limit, a provider's refusal on AutoByteus's own runtime, and a failed turn reported as completed: the second ticket (`spend-limits/README.md`).
+- Spend limits, the Spending tab, stopping agents at a limit, a provider's refusal on AutoByteus's own runtime, and a failed turn reported as completed: the second ticket, autobyteus-937 (`spend-limits/README.md`).
 - Correcting the Claude cost total to the SDK's `costUSD`; several accounts per provider (autobyteus-498); per-call history.
 - Compaction itself (autobyteus-880).
 
@@ -80,7 +80,7 @@ None.
 | REQ-002 | The Token Meter shows, for any run with usage, one row per runtime model, in order of first use, each with its tokens, cache-hit rate, output, billing and cost or the reason it has no cost; the opened row adds model calls, the parts of input and output, and prices. A run with one runtime model shows the same row. | UC-001 | Must | Direction | Mock-up | DEC-002, DEC-003 |
 | REQ-003 | Overall figures are shown only where true: token totals across rows; one cost total per currency over the rows billed per token that have a price; the API-price figure of subscription rows shown separately as "not billed per token"; the tokens without a price stated as a count. No placeholder text replaces a known number. | UC-001, UC-003 | Must | Direction ("tokens add up; one total only when … a price is known") | All catalog prices are USD (P-02) | DEC-004, DEC-005 |
 | REQ-004 | The text "Mixed currencies/providers" and the `mixed` cost status disappear from the product; a row's cost status is one of: priced, partly priced (named missing parts), no price (named reason), local (no API bill). | UC-001, UC-002, UC-005 | Must | P-01–P-03, P-16 | Reproduction A | — |
-| REQ-005 | Team, Org and standalone roll-ups (including delegated copies) show the same per-runtime-model rows summed over their runs, and say which runs they include (for example "this agent and 3 delegated runs"). | UC-002 | Must | P-06, P-07 | Read | Direction |
+| REQ-005 | Team, Org and standalone roll-ups (including delegated copies) show the same per-runtime-model rows summed over their runs, and say which runs they include (for example "this agent and 3 delegated runs"). A member's own figures include what it delegated. | UC-002 | Must | P-06, P-07 | Read | Direction |
 | REQ-006 | A standalone roll-up updates while its delegated copies make model calls, without refetching on every call of every run (at most one refresh per roll-up in flight). | UC-002 | Must | autobyteus-57 | Read (`useTokenUsageWorkspaceScope.ts`) | Merged item |
 | REQ-007 | Each row states its billing: billed per token (with its key when one is known), subscription (not billed per token), local (no API bill), or unknown when the runtime cannot tell. | UC-003 | Must | P-11 | Measured for Claude (`apiKeySource`) and Codex (`account/read`), `data-contract.md`; Antigravity and Grok cannot tell: "unknown" | DEC-005 |
 | REQ-008 | Models used through the supported runtimes are priced when the provider publishes a price: missing catalog entries are added from official price pages; Antigravity effort-suffixed ids (`-low`, `-medium`, `-high`) resolve to their model's price; a model without a public price says so by name. | UC-004 | Must | P-09; autobyteus-56 b | Price probe | DEC-008 |
@@ -105,7 +105,7 @@ None.
 | AC-002 | REQ-003, 004 | UC-001, UC-003 | Same run | Cards show token totals across rows; cost total = API-key priced rows only; subscription API-price figure shown apart; "2.31M tokens have no price"; no "Mixed" text anywhere | All rows priced and API key → one total, no notes | Panel tests; repository search for the removed text |
 | AC-003 | REQ-001, 002 | UC-001 | The run is reopened after an app restart | Same rows as live | A run whose usage predates the change shows one row with its totals: named when it used one runtime and model, else "Earlier usage"; on a local model "No bill" | Restart E2E with synthesized data |
 | AC-004 | REQ-005 | UC-002 | A synthesized Team: member A on AutoByteus's own runtime (key), member B on Codex (subscription); and an Org with members on two runtimes | Team total and Org views show rows per runtime model summed over members and name the included runs | — | Server roll-up tests; web tests |
-| AC-005 | REQ-005, 006 | UC-002 | A standalone run delegates a copy that works on another runtime | The host's panel shows the copy's runtime model as a row, says it includes 1 delegated run, and updates while the copy works | — | Web composable test; desktop check |
+| AC-005 | REQ-005, 006 | UC-002 | A standalone run delegates a copy that works on another runtime | The host's panel shows the copy's runtime model as a row, says it includes 1 delegated run, and updates while the copy works. The same for a member of a Team or Org: the copy counts in that member's figures, and the members add up to the total | — | Web composable test; desktop check |
 | AC-006 | REQ-007 | UC-003 | Runs with each billing kind | Each row's billing label matches how the runtime was authenticated | A runtime that cannot tell shows "billing unknown" | Per-runtime unit tests from the probes |
 | AC-007 | REQ-008 | UC-004 | Usage on `gemini-3.8-flash-low`, `gemini-4-neon-medium`, `claude-fable-5-2`, `gpt-6.2-astra` | Each is priced from its catalog entry, or the row names "no public price" | — | Price resolution tests |
 | AC-008 | REQ-009 | UC-004 | A Codex update with non-zero `cacheWriteInputTokens` | Cache writes appear in the Codex row and are priced | — | Converter test from a probe frame |

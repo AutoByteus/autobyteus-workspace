@@ -1,6 +1,6 @@
 # Data Contract: Usage And Cost (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-019. Spend limits (C-7 to C-12) belong to the second ticket: `spend-limits/data-contract.md`
+- Package `token-area-per-provider`, solution revision SR-020. Spend limits (C-7 to C-12) belong to the second ticket: `spend-limits/data-contract.md`
 - Checked against `origin/personal` 959f3da568 (2026-12-23)
 - Status: complete, validated and approved. The founder, 2026-12-23: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work." This answers both questions he was asked: the screens, and moving stored totals after a backup (DEC-006). SR-019 makes the move safer than what he approved: nothing stored is changed or deleted (M-1)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -105,7 +105,14 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 
 `{ kind, runId }`: the usage under this run changed. Told after the call is saved, for the run itself, each run above it, and its Org. The page then reads that run's sum again, one read at a time. The message carries no figures.
 
-An Org run's sum does not exist today and is new: the query `getAgentOrgRunTokenUsageSummary(orgRunId)`.
+### C-5b The sums a page reads
+
+| Query | Answer |
+| --- | --- |
+| `getAgentRunTokenUsageSummary(runId)` | One agent and every run it delegated, at any depth |
+| `getTeamRunTokenUsage(teamRunId)`, `getAgentOrgRunTokenUsage(orgRunId)` (new) | `{ total, members[] }`: the summary of all, and of each member with what it delegated |
+
+A delegated run has one delegator, so it counts for exactly one member, and the members add up to the total (except a former member, who is only in the total). The latest prompt, context and model are always the agent's own, never a delegated run's. The live event carries the agent's own summary only. Runs on another node stay there and are not counted.
 
 ### C-6 Token Statistics
 
@@ -115,7 +122,7 @@ An Org run's sum does not exist today and is new: the query `getAgentOrgRunToken
 | --- | --- |
 | By runtime and model row | The figures, with provider, `billing`, `key`, `price_status`, `missing_price_reasons[]` and `unit_prices` |
 | `counts_from` | `billing_recorded_from`, when the period starts before it; else empty. A day or week wholly before it has no `billed_cost`: "not recorded", never $0 |
-| Run details row | Runs with usage in the period (C-3a); each has its run summary, marked as the run's whole life |
+| Run details | `{ rows, counts_from }`. Rows: the runs with usage in the period (C-3a); each has its run summary, marked as the run's whole life. For days before `counts_from` a run is listed on every day between its first and its last use |
 
 The page may group the table by runtime, provider, key or model. It then adds up the rows of the one answer it has; it reads nothing else and adds no calls.
 
@@ -168,6 +175,7 @@ The notice: `{ "type": "RUN_USAGE_CHANGED", "payload": { "kind": "agent_team", "
 | UC-001 | W1 a run on three runtimes; W2 read back; W6 one model on two keys | Rows in order of first use, each key its own row, rows add up to the run |
 | UC-001 | Claude, dated name on calls, a compaction, then the turn result | Two rows before the naming rule of C-4; one with it |
 | UC-002 | W3 several runs added up; a delegated run's call told to its Team, the host above it and the Org | One row per runtime model; the order of the notice needs no figures in it |
+| UC-002 | A Team where one member delegated a Team that delegated again | All of it counts for that member, once, and once in the total |
 | UC-001, old data | W4 an old run after M-1; W5 a run across the update | Totals unchanged |
 | UC-003 | Renamed, removed key; vault node not reachable; a node that changed from its own keys to another node's vault | Name; "removed"; "unreadable", which `label: null` alone could not say; found among the node's own keys |
 | UC-005 | A run used on day 1 and day 60; period day 20 to 30 | Not listed, from C-3a; the daily rows have no run and could not answer |
