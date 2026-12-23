@@ -622,7 +622,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     expect((await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body.sharing).toBe(true);
   });
 
-  it("a phone credential is refused every Key Vault view and write at /rest/vault, and the vault stays as it was (GraphQL is not proven: autobyteus-782)", async () => {
+  it("NAS-86 a phone credential is refused every Key Vault view and write at /rest/vault, and the vault stays as it was", async () => {
     const grant = await vaultGrant("Phone case client");
     const phone = await pairPhone("Vault Phone");
     const state = async () => ({ keyring: await sharedKeyring(), sharing: (await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body });

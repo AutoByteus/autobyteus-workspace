@@ -85,8 +85,8 @@ shared signed list, checked download, safe unpack and release versions), compose
 | GraphQL `applicationPackages`, `applicationPackageDetails(packageId)`, `importApplicationPackage(input: { sourceKind: LOCAL_PATH, source })`, `reloadApplicationPackage(packageId)`, `removeApplicationPackage(packageId)` | the packages of this node (`sourceKind` `BUILT_IN`, `LOCAL_PATH`, `LISTING`, `FILE`; `fileName` for a file install), and the folder install, reload and remove. There is no install from a repository link any more |
 | `POST /rest/application-package-files?fileName=<name>&replace=<true\|false>` | Install from a file: the body is the package file (`application/octet-stream`, at most 100 MiB). `200 { packageId, applicationName, replaced }`; `409 APPLICATION_ALREADY_INSTALLED` (with `applicationName`) when a file install of that application exists and `replace` is not `true`; `409 APPLICATION_BUSY`; `400 APPLICATION_PACKAGE_REFUSED` with the reason; `413` too large |
 
-Every operation refuses a phone credential with `NODE_ROUTE_NOT_PERMITTED` (GraphQL: `requireOwner`; the upload route is
-an owner action in `node-route-permissions.ts`; see [`node_access_model.md`](../design/node_access_model.md)).
+Every operation refuses a phone credential with `NODE_ROUTE_NOT_PERMITTED`: neither the GraphQL operations nor the upload
+route is on the phone list (`phone-permissions.ts`; [`node_access_model.md`](../design/node_access_model.md), NA-7).
 
 Error codes the client acts on: `APPLICATION_LISTING_NOT_VERIFIED`, `APPLICATION_NOT_LISTED`,
 `APPLICATION_NEEDS_NEWER_AUTOBYTEUS`, `APPLICATION_ALREADY_INSTALLED`, `APPLICATION_NOT_INSTALLED`, `APPLICATION_BUSY`,

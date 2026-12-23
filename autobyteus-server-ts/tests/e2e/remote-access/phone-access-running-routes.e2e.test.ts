@@ -26,6 +26,12 @@ import { resetRemoteAccessSettingsStoreForTests } from "../../../src/remote-acce
 import { runsInContainer } from "../../../src/server-addressing/runs-in-container.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 
+/**
+ * A route on the phone list that the app under test does not otherwise register: its handler here answers with the
+ * identity the gate established. A route nobody listed would be refused to a phone (NA-2).
+ */
+const PROBE_ROUTE = "/rest/node-desktop";
+
 type DevicesResponse = { devices: PairedDeviceSummary[] };
 type ProtectedProbeResponse = {
   ok: true;
@@ -57,7 +63,7 @@ describe("Phone Access running REST route behavior", () => {
     const phoneCredentials = new PhoneCredentialVerifier();
     await registerTestNodeAccess(app, { launchCredential: OWNER, verifiers: [phoneCredentials], revocationSources: [phoneCredentials] });
     await app.register(registerRemoteAccessRoutes, { prefix: "/rest" });
-    app.get("/rest/protected-probe", async (request: FastifyRequest): Promise<ProtectedProbeResponse> => ({
+    app.get(PROBE_ROUTE, async (request: FastifyRequest): Promise<ProtectedProbeResponse> => ({
       ok: true,
       identity: getClientIdentity(request),
     }));
@@ -169,7 +175,7 @@ describe("Phone Access running REST route behavior", () => {
 
     const mobileProtectedResponse = await inject({
       method: "GET",
-      url: "/rest/protected-probe",
+      url: PROBE_ROUTE,
       remoteAddress: "100.64.1.2",
       headers: { authorization: `Bearer ${activeExchange.credential}` },
     });
@@ -199,7 +205,7 @@ describe("Phone Access running REST route behavior", () => {
 
     const revokedCredentialResponse = await inject({
       method: "GET",
-      url: "/rest/protected-probe",
+      url: PROBE_ROUTE,
       remoteAddress: "100.64.1.2",
       headers: { authorization: `Bearer ${activeExchange.credential}` },
     });
@@ -291,14 +297,14 @@ describe("Phone Access running REST route behavior", () => {
 
     const protectedNoCredentialResponse = await inject({
       method: "GET",
-      url: "/rest/protected-probe",
+      url: PROBE_ROUTE,
       remoteAddress: "100.64.1.2",
       anonymous: true,
     });
     expect(protectedNoCredentialResponse.statusCode).toBe(401);
     expect(protectedNoCredentialResponse.json()).toMatchObject({ code: "NODE_CREDENTIAL_REQUIRED" });
 
-    const ownerProtectedResponse = await inject({ method: "GET", url: "/rest/protected-probe", remoteAddress: "100.64.1.2" });
+    const ownerProtectedResponse = await inject({ method: "GET", url: PROBE_ROUTE, remoteAddress: "100.64.1.2" });
     expect(ownerProtectedResponse.json() as ProtectedProbeResponse).toEqual({ ok: true, identity: { kind: "owner", credentialId: "launch" } });
 
     const graphqlNoCredentialResponse = await inject({

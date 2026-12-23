@@ -29,8 +29,8 @@ or URL.
   Before the route runs, the request gate refuses a request addressed to a name that is not
   the node's with HTTP 403 `REMOTE_ACCESS_HOST_REFUSED`, and a browser `Origin` that is not
   allowed with HTTP 403 `REMOTE_ACCESS_ORIGIN_REFUSED`, so the handshake fails and no socket
-  opens (`../features/remote_access.md`, Allowed Hosts and Allowed Origins). `/ws/node-desktop` is a phone WebSocket
-  route, so a paired phone's credential is accepted here.
+  opens (`../features/remote_access.md`, Allowed Hosts and Allowed Origins). `/ws/node-desktop` is on the phone
+  list, so a paired phone's credential is accepted here.
   The route, in this order:
   1. authorizes with the shared WebSocket policy (`authorizeRemoteAccessWebSocket`, the same as
      `/ws/terminal`): trusted network and loopback viewers, and paired phones with a valid

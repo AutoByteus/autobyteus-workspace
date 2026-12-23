@@ -5,7 +5,8 @@
 //
 // Cases (a node started with both old size keys set to 1 in its environment):
 //   BS-01 the old keys change nothing: a 40 MiB document and a 9 MiB video are accepted and stored whole (AC-002)
-//   BS-02 `GET /rest/context-files/size-limits` is gone (404) for the owner and a paired phone credential; the phone
+//   BS-02 `GET /rest/context-files/size-limits` is gone (404 for the owner; 403 for a paired phone, which reaches only
+//         what the phone list names); the phone
 //         credential uploads; a forged credential is refused (AC-003, QR-004)
 //   BS-03 a value saved for an old key through GraphQL is an ordinary custom setting (deletable) and changes nothing: a
 //         40 MiB document is still accepted (AC-002)
@@ -221,11 +222,12 @@ describe("context-file uploads on the built server (old size keys set; no size l
     for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
   }, 120_000);
 
-  it("BS-02: size-limits is gone (404) for the owner and a paired phone; the phone uploads; a forged credential is refused", async () => {
+  it("BS-02: size-limits is gone (owner 404, phone 403); the phone uploads; a forged credential is refused", async () => {
     expect((await getJson(`${url}/rest/context-files/size-limits`)).status).toBe(404);
     const phone = await pairPhone(server);
     const phoneHeaders = { authorization: `Bearer ${phone}` };
-    expect((await getJson(`${url}/rest/context-files/size-limits`, phoneHeaders)).status).toBe(404);
+    // A path that matches no route is not on the phone list (autobyteus-782).
+    expect((await getJson(`${url}/rest/context-files/size-limits`, phoneHeaders)).status).toBe(403);
     const upload = await streamUpload(server.port, { bytes: 12 * MiB, headers: phoneHeaders });
     expect(upload.status).toBe(200);
     const forged = await streamUpload(server.port, { bytes: MiB, headers: { authorization: `Bearer ${phone.slice(0, -4)}xxxx` } });

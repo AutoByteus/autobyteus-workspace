@@ -4,7 +4,6 @@ import { GraphQLJSON } from "graphql-scalars";
 import { ExtensionError, errorMessage } from "../../../extensions/domain/extension-error.js";
 import type { ExtensionItem, ExtensionList } from "../../../extensions/domain/extension-item.js";
 import type { GraphqlRequestContext } from "../graphql-request-context.js";
-import { requireOwner } from "../owner-access.js";
 
 @ObjectType()
 export class ExtensionProgressGql {
@@ -89,19 +88,16 @@ export class ExtensionsResolver {
     @Arg("refreshCatalog", () => Boolean, { defaultValue: false }) refreshCatalog: boolean,
     @Ctx() context: GraphqlRequestContext,
   ): Promise<ExtensionListGql> {
-    requireOwner(context);
     return toList(await context.extensions.list({ refreshCatalog }));
   }
 
   @Query(() => [String])
   async extensionLog(@Arg("id", () => String) id: string, @Ctx() context: GraphqlRequestContext): Promise<string[]> {
-    requireOwner(context);
     return context.extensions.readLog(id);
   }
 
   @Mutation(() => ExtensionItemGql, { nullable: true })
   async installExtension(@Arg("id", () => String) id: string, @Ctx() context: GraphqlRequestContext): Promise<ExtensionItemGql | null> {
-    requireOwner(context);
     return refused(async () => {
       const item = await context.extensions.install(id);
       return item ? toItem(item) : null;
@@ -110,7 +106,6 @@ export class ExtensionsResolver {
 
   @Mutation(() => ExtensionItemGql, { nullable: true })
   async updateExtension(@Arg("id", () => String) id: string, @Ctx() context: GraphqlRequestContext): Promise<ExtensionItemGql | null> {
-    requireOwner(context);
     return refused(async () => {
       const item = await context.extensions.update(id);
       return item ? toItem(item) : null;
@@ -119,7 +114,6 @@ export class ExtensionsResolver {
 
   @Mutation(() => ExtensionItemGql, { nullable: true })
   async removeExtension(@Arg("id", () => String) id: string, @Ctx() context: GraphqlRequestContext): Promise<ExtensionItemGql | null> {
-    requireOwner(context);
     return refused(async () => {
       const item = await context.extensions.remove(id);
       return item ? toItem(item) : null;
@@ -132,7 +126,6 @@ export class ExtensionsResolver {
     @Arg("enabled", () => Boolean) enabled: boolean,
     @Ctx() context: GraphqlRequestContext,
   ): Promise<ExtensionItemGql | null> {
-    requireOwner(context);
     return refused(async () => {
       const item = await context.extensions.setEnabled(id, enabled);
       return item ? toItem(item) : null;

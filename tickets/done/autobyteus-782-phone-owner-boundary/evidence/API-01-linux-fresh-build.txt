@@ -1,0 +1,16 @@
+Case: API-01 fresh-start Linux server build (the server Docker path)
+Commit: 40e3d50efb (clean shallow clone of the branch; code at 4c7de0e943; bf7688063e on top is documents only)
+Date: 2026-12-23. Host: macOS arm64, Docker Desktop 29, builder desktop-linux, platform linux/arm64
+Commands: docker buildx build -f autobyteus-server-ts/docker/Dockerfile.monorepo --target builder ...; then --target server-package --output type=local
+Result: exit 0. No 'error TS' / 'ELIFECYCLE' line in the log.
+Fresh: pnpm install --frozen-lockfile ran (not cached); only base-image layers were cached.
+
+--- excerpt ---
+131:#23 39.58 Progress: resolved 1687, reused 0, downloaded 1683, added 1687, done
+216:#23 47.21 Done in 46.1s using pnpm v10.28.2
+217:#23 DONE 48.4s
+315:#36 DONE 34.6s
+645:#37 DONE 44.1s
+696:#39 DONE 19.1s
+835:#39 DONE 9.1s
+836:server-package done 2026-12-23 11:54:44

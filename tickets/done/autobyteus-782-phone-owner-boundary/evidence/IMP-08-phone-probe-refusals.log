@@ -1,0 +1,22 @@
+# check: IMP-08 (node refusal logs of the phone probe)
+# command: grep -ahoE 'Node request refused [A-Z_]+' <run output dir>/server-*.log | sort | uniq -c
+# commit: 79bd8d7bae (server dist and phone bundle built from it)
+# environment: Darwin 25.5.0 arm64, Node v22.23.1
+# date: 2026-12-23
+== run 1: 11 node logs
+   8 Node request refused NODE_CREDENTIAL_INVALID
+ 223 Node request refused NODE_CREDENTIAL_REQUIRED
+ 207 Node request refused PHONE_ACCESS_DISABLED
+  11 Node request refused REMOTE_ACCESS_DEVICE_REVOKED
+lines with NODE_ROUTE_NOT_PERMITTED or NODE_FILE_CLOSED_TO_PHONE: 0
+HTTP answers with status 403 in the access log: 0
+== run 2: 12 node logs
+ 194 Node request refused NODE_CREDENTIAL_REQUIRED
+lines with NODE_ROUTE_NOT_PERMITTED or NODE_FILE_CLOSED_TO_PHONE: 0
+HTTP answers with status 403 in the access log: 0
+== run 3: 3 node logs
+   8 Node request refused NODE_CREDENTIAL_INVALID
+  43 Node request refused NODE_CREDENTIAL_REQUIRED
+  51 Node request refused REMOTE_ACCESS_DEVICE_REVOKED
+lines with NODE_ROUTE_NOT_PERMITTED or NODE_FILE_CLOSED_TO_PHONE: 0
+HTTP answers with status 403 in the access log: 0

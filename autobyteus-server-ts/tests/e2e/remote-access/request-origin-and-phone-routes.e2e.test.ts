@@ -19,7 +19,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
-import { PHONE_WEBSOCKET_ROUTES } from "../../../src/api/security/node-route-permissions.js";
+import { PHONE_WEBSOCKET_ROUTES } from "../../../src/api/security/phone-permissions.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import type { PairingExchangeResult } from "../../../src/remote-access/domain/models.js";
 import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";

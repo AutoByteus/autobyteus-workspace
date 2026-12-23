@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { createTestOwnerCredential } from "../../../test-support/node-access/owner-credential-attachment.mjs";
 import { NodeAccessGate } from "../../src/api/security/node-access-gate.js";
 import { registerNodeAccessPlugin } from "../../src/api/security/node-access-plugin.js";
 import { OpenSocketRegistry } from "../../src/api/security/open-socket-registry.js";
@@ -68,4 +69,15 @@ export const registerTestNodeAccess = async (app: FastifyInstance, options: Read
   );
   await registerNodeAccessPlugin(app, gate);
   return Object.freeze({ gate, openSockets, ownerCredentials });
+};
+
+/**
+ * The real gate for a test that calls its own app as the node's owner: a request that carries no credential gets the
+ * launch owner's, as the desktop attaches it (a GraphQL operation needs a client identity, NA-7). Register it before
+ * the routes.
+ */
+export const registerTestOwnerAccess = async (app: FastifyInstance): Promise<TestNodeAccess> => {
+  const credential = createTestOwnerCredential();
+  app.addHook("onRequest", async (request) => { request.headers.authorization ??= `Bearer ${credential}`; });
+  return registerTestNodeAccess(app, { launchCredential: credential });
 };

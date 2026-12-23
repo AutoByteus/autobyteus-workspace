@@ -1,12 +1,10 @@
-import { Arg, Ctx, Field, Mutation, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
+import { Arg, Field, Mutation, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
 import { GraphQLJSON } from "graphql-scalars";
 import type {
   ApplicationListingItem as ApplicationListingItemModel,
   ApplicationListingView,
 } from "../../../application-packages/listing/application-listing-service.js";
 import { reportingRefusals } from "../application-package-refusals.js";
-import type { GraphqlRequestContext } from "../graphql-request-context.js";
-import { requireOwner } from "../owner-access.js";
 import { getStudioApplicationListing } from "../studio-application-api-services.js";
 
 enum ApplicationListingStatusEnum {
@@ -63,36 +61,28 @@ export class ApplicationListingResolver {
   @Query(() => ApplicationListing)
   async applicationListing(
     @Arg("refresh", () => Boolean) refresh: boolean,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationListing> {
-    requireOwner(context);
     return reportingRefusals(async () => toListing(await getStudioApplicationListing().view(refresh)));
   }
 
   @Mutation(() => ApplicationListing)
   async installListedApplication(
     @Arg("listingId", () => String) listingId: string,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationListing> {
-    requireOwner(context);
     return reportingRefusals(async () => toListing(await getStudioApplicationListing().install(listingId)));
   }
 
   @Mutation(() => ApplicationListing)
   async updateListedApplication(
     @Arg("listingId", () => String) listingId: string,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationListing> {
-    requireOwner(context);
     return reportingRefusals(async () => toListing(await getStudioApplicationListing().update(listingId)));
   }
 
   @Mutation(() => ApplicationListing)
   async reinstallListedApplication(
     @Arg("listingId", () => String) listingId: string,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationListing> {
-    requireOwner(context);
     return reportingRefusals(async () => toListing(await getStudioApplicationListing().reinstall(listingId)));
   }
 }

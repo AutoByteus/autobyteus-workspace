@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { compiledOperations, DEMO_MARKERS, demoOperationCoverage, findDemoCode, handledOperations, sourceOperations } from '../../mobile-build-checks.mjs';
+import { compiledOperations, DEMO_MARKERS, demoOperationCoverage, findDemoCode, handledOperations, phoneOperations, sourceOperations } from '../../mobile-build-checks.mjs';
 
 const temps: string[] = [];
 const temp = (files: Record<string, string>): string => {
@@ -92,3 +92,22 @@ describe('the demo coverage of the web source, without a build (autobyteus-584)'
   });
 });
 
+
+describe('what a paired phone sends (autobyteus-782)', () => {
+  const rootSentBy = (sentByPhone: string[]) => temp({
+    'demo/graphql/operations.ts': 'export type DemoOperations = {\n  GetRunTree: [A, B];\n};\n',
+    'demo/graphql/unreachable-operations.json': JSON.stringify({
+      reasons: { desktop: 'desktop only', accounts: 'the phone only' },
+      sentByPhone,
+      operations: { CreateSkill: 'desktop', UseAccount: 'accounts' },
+    }),
+  });
+
+  it('is what the demo answers and what is listed under a reason the phone sends', () => {
+    expect([...phoneOperations(rootSentBy(['accounts']))].sort()).toEqual(['GetRunTree', 'UseAccount']);
+  });
+
+  it('refuses a reason in sentByPhone that the list does not define', () => {
+    expect(() => phoneOperations(rootSentBy(['accounts', 'nowhere']))).toThrow('nowhere');
+  });
+});
