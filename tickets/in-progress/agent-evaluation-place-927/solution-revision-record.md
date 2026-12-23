@@ -3,6 +3,7 @@
 | Revision ID | Phase | Trigger | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-927 | N/A | Draft | all | First coherent requirements draft, used for the Product Team's design |
+| SR-002 | Requirements | The Product Team's design, first round (`145a426a`) | Draft | Draft | UC-006, UC-007, UC-013, REQ-010 to REQ-012, AC-010 to AC-012, DEC-008, DEC-009 | Design checked; requirements extended; corrections asked |
 
 ### SR-001: first requirements draft
 
@@ -11,3 +12,14 @@
 - Approval: none yet. The user decides DEC-003 and approves the requirements with the design; nothing is built before.
 - Prerequisite: PRE-001 (autobyteus-924), sent to `/project_task_manager`.
 - Next action: the Product Team designs from `product-design-request.md`; then the check of its result and the user's approval.
+
+### SR-002: the design's first round
+
+- Classification: Refinement. Trigger: the Product Team's message of 2026-12-23 with commit `145a426a` and its eight points.
+- Checked: the specification and all 42 pictures against UC-001 to UC-011 and the app's own pages.
+- Accepted: DEC-008. Added from the designer's points: verdict words (UC-006), REQ-010, REQ-011, the hidden evaluator in REQ-012.
+- Added from the check: comparing versions not evaluated before (UC-013), runs outside Workspaces (REQ-012), a restart as a reason
+  (UC-007), the corrected duration (DEC-009, my error in the brief).
+- Asked of the Product Team: these corrections, and the list without its second filter.
+- Approval: none yet. DEC-003 is still open with the user.
+- Next action: check the corrected design, then show it to the user with the requirements.

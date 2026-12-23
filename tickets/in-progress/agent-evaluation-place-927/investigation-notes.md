@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -17,7 +17,7 @@ Solution Designer analyzes, then delegates the design to the Product Team; nothi
 
 ## Evidence
 
-Everything below was read, not run. No evaluation was started for this investigation.
+Everything below was read, except E-11, which was measured from records. No evaluation was started for this investigation.
 
 | ID | Source | Finding |
 | --- | --- | --- |
@@ -31,6 +31,8 @@ Everything below was read, not run. No evaluation was started for this investiga
 | E-08 | `docs/modules/agent_packages.md` | A definition is a folder of files. A GitHub package keeps only its installed revision, and an agent the user made in the app has no history. |
 | E-09 | `autobyteus-web/composables/useShellPrimaryNavigation.ts`; `components/projects/ProjectsList.vue`; `docs/projects.md` | The main menu: Chat, Agents, Agent Teams, Agent Orgs, Projects, Applications, Skills, Memory, Nodes, Integrations. Projects is the nearest sibling: a list with search, a New button, detail pages, desktop only. |
 | E-10 | The Agent Package Creator's journal, 2026-11-06 | The user and the Agent Package Creator decided against a separate evaluator beside the Creator, because each change would need a handoff. Here the user starts it himself, so no handoff arises, and the evaluator did not write what it judges. |
+| E-11 | Measured 2026-12-23 in the Agent Package Creator's run records: time from the first write of a criteria file to the first write of its `evaluation-report.md`, where both were found in the same folder | 30 evaluations: 6 minutes to 21 hours, median 54 minutes; 14 took at most 40 minutes. Waiting and extra rounds are included, so this is elapsed time, not work time. It replaces the "10 to 40 minutes" of the design brief. |
+| E-12 | `docs/modules/applications.md` (Show application runs), `run_history.md` line 362, `agent_definition.md` Internal Agents | Runs an application starts and runs of internal agents are left out of the run list and Workspaces by default. |
 
 ## Unknowns
 
@@ -45,3 +47,4 @@ Everything below was read, not run. No evaluation was started for this investiga
 | Artifact | Owner | Purpose | Status |
 | --- | --- | --- | --- |
 | `product-design-request.md` | Solution Designer | Brief to the Product Team | sent |
+| `ui-ux-spec.md`, 42 pictures, clickable reference: `autobyteus-web-design`, branch `design/evaluations-927`, commit `145a426a` | Product Team | Design of UC-001 to UC-011 | checked 2026-12-23 (every picture seen); corrections asked |

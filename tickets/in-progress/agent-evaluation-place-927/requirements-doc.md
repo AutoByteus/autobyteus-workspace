@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Draft` (used for the Product Team's design; the user approves it together with the design)
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: none yet (the Product Team's UI/UX specification will be one)
+- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `145a426a`), checked, corrections asked, not approved yet
 
 ## Problem And Desired Outcome
 
@@ -33,10 +33,11 @@
 | UC-003 | The user chooses who evaluates | Replaces the ready-made evaluator with one of his own agents or agent teams, and may choose its runtime and model as elsewhere | The chosen one cannot run: said before the start | New |
 | UC-004 | The user follows a running evaluation | Sees that it works, what is being tested and which test runs are done; opens the evaluator's conversation | UC-007 | New |
 | UC-005 | The evaluator needs an answer (basis: evaluators ask today, E-04) | The evaluation shows it waits for the user; he answers in the evaluator's conversation and it goes on | - | New |
-| UC-006 | The user reads a result | Verdict in words first, then why, the test runs with their outputs, what was checked with its evidence, and what was not tested | - | New |
-| UC-007 | An evaluation does not finish: the user stops it, or it could not run (basis: E-04) | It stays in the list as Stopped or Could not run, with the reason and what was done so far | - | New |
+| UC-006 | The user reads a result | Verdict in words first (Good, Mixed, Poor; compared: Better, No difference, Worse; either: Unclear), then why, the test runs with their outputs and the model they ran on, what was checked with its evidence, and what was not tested | - | New |
+| UC-007 | An evaluation does not finish: the user stops it, or it could not run (basis: E-04) | It stays in the list as Stopped or Could not run, with the reason and what was done so far. A restart of the app during the test runs is one reason (E-06: it removes the temporary computers) | - | New |
 | UC-008 | The user wants to start but test runs are not possible on this node (basis: E-06, E-07) | Says what is missing and leads to where it is set up; nothing starts | - | New |
 | UC-009 | The user changed an agent and evaluates it again | Starts from an earlier evaluation: same subject and question, compared with what was tested then. The result says better, no difference or worse, and shows both outputs | The earlier copy is unreadable: said; evaluating without comparison stays possible | New |
+| UC-013 | The user compares two versions that no evaluation has tested yet, such as a Git branch and main (basis: E-02) | Names them in his question. The result names both versions the way he did, and shows both outputs | A version cannot be found: the evaluator asks (UC-005) | New |
 | UC-010 | The user looks up one agent's evaluations | Narrows the list to that agent or team | No match: said | New |
 | UC-011 | The user deletes an evaluation | It and its kept files are gone after a confirmation | Running: stop first | New |
 | UC-012 | An agent is asked in a chat for an evaluation | Same as current | Same as current | Passing through |
@@ -75,6 +76,9 @@
 | REQ-006 | The user sees the state at any time: running, waiting for your answer, done, stopped, could not run | UC-004, UC-005, UC-007 | N/A |
 | REQ-007 | The evaluation keeps an exact copy of what it tested, so a later one can compare with it, also for agents that are in no Git repository | UC-009 | A definition is a folder of text files (E-08); attached skills must be copied too (E-04) |
 | REQ-008 | Before the start, the app says what is missing for test runs and where to set it up | UC-008 | The computers' refusals name the reason (E-06) |
+| REQ-010 | When the chosen agent has tools that do not exist in a computer, the form names them before the start; starting stays possible, and the result lists what could not be tested because of them | UC-002, UC-006 | Known kinds in E-04 |
+| REQ-011 | Test runs use the model the agent normally runs on, the same for both versions, and the result names it | UC-006, UC-009 | N/A |
+| REQ-012 | An evaluation's conversation opens from the evaluation and leads back to it. Its runs are not listed in Workspaces, and the ready-made evaluator is not offered under Agents or in New chat | UC-004, UC-005 | Applications and internal agents already work this way (E-12) |
 | REQ-009 | Evaluations stay until the user deletes them, and survive a restart of the app | UC-001, UC-011 | N/A |
 
 ## Acceptance Criteria
@@ -88,6 +92,9 @@
 | AC-005 | REQ-005 | UC-006 | From the result the user reaches every test run's request and output |
 | AC-006 | REQ-006 | UC-005, UC-007 | A question, a stop and a failed run each show their own state, with the reason |
 | AC-007 | REQ-007 | UC-009 | After the agent's text is changed, a new evaluation from the earlier one runs both texts and says better, no difference or worse |
+| AC-010 | REQ-007, REQ-011 | UC-013 | A question that names a branch and main gives a result with these two names, the model, and both outputs |
+| AC-011 | REQ-010 | UC-002 | Choosing an agent with browser tools names them as not available in test runs, and Start works |
+| AC-012 | REQ-012 | UC-004 | After several evaluations, Workspaces shows none of their runs; from the conversation one step leads back to the evaluation |
 | AC-008 | REQ-008 | UC-008 | Without the Computer Engine, or without model access in computers, Start is refused before anything runs, with the place to fix it |
 | AC-009 | REQ-009 | UC-001, UC-011 | Evaluations are there after a restart; a deleted one is gone with its files |
 
@@ -112,9 +119,11 @@ Verification intent is completed after the design, for AC-003, AC-004 and AC-007
 | DEC-005 | How to compare without Git? | Keep the tested copy with each evaluation (REQ-007). All but a few of our evaluations compare old with new (E-02), so this is the main long-term use | Solution Designer | Decided |
 | DEC-006 | Where do test runs happen? | In computers, as today. Never silently on the user's own node when a computer is not possible: the runs would write into the agent's real memory | Solution Designer | Decided |
 | DEC-007 | Which evaluations are listed? | Those started here. Evaluations that agents make on their own in chats can follow later | Solution Designer | Decided |
+| DEC-008 | Rows or Projects' cards; the verdict words; the menu's amber dot while an answer is needed; the states the designer added (unchanged or deleted agent, deleted earlier evaluation, engine being installed) | Accepted as designed: rows scan better for verdict and date, an evaluator can end without a verdict, and the dot goes as soon as the answer is given | Solution Designer | Decided |
+| DEC-009 | How long does the form say it takes? | "Can take an hour or more." The brief's 10 to 40 minutes came from two measurements and was wrong (E-11) | Solution Designer | Decided |
 
 ## Architecture Phase Input
 
 - The record of an evaluation is new stored data: contract first (DESIGN.md rule 13).
 - To verify: how an evaluator reports its result in a form the page can show; one source for the skill that a built-in
-  evaluator and the Agent Package Creator both use; stops, restarts and questions of a run that lasts 10 to 40 minutes.
+  evaluator and the Agent Package Creator both use; stops, restarts and questions of a run that lasts an hour or more; what a restart of the app does to it.
