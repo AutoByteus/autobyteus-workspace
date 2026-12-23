@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` (used for the Product Team's third round; the user approves it together with the design)
-- Current solution revision ID: SR-007
+- Current solution revision ID: SR-008
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -64,7 +64,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-010 | He compares versions he names, such as a branch and main (E-02) | Names them in the conversation; the result uses these names | Not found: the builder asks | New |
 | UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
 | UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
-| UC-014 | The first test on this node | The two computers are set up, and he signs in to his account in each, on its screen inside the Agent Builder. The test starts by itself after that. Later tests need no sign-in. With an API key he can use that instead | Sign-in cancelled or expired: said, with the way to sign in again; creating agents still works | New |
+| UC-014 | The first test on this node | The builder guides him in the conversation, step by step: the Computer Engine if it is missing; one click creates both computers; he signs in to his account in each, on its screen inside the Agent Builder. The builder checks the sign-in and starts the test. Later tests need no sign-in. With an API key he can use that instead | Sign-in cancelled or expired: said, with the way to sign in again; creating agents still works | New |
 | UC-015 | He watches a test | Sees the old and the new side by side: what the agent does in each, and the computer's screen when he wants it | - | New |
 
 ### Rejected Or Unclear Scenarios
@@ -156,6 +156,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-011 | Is the builder internal? | Yes, recommended: one door, its own page. Cost: other agents cannot hand work to it (E-16). They have the Agent Package Creator for that, which stays as it is. The user was not sure and can still decide otherwise | Solution Designer | Recommended to the user |
 | DEC-012 | Which computers? | Two kept ones, signed in once each, as the user described here and in autobyteus-924 (its option E). An API key stays possible instead of the sign-in | User, 2026-12-23 | Decided |
 | DEC-013 | How many tests at the same moment? | Two signed-in computers serve one comparison. Recommendation: one pair first; other tests wait and start by themselves, while creating and writing new versions go on in parallel. A second pair means two more sign-ins and uses all 4 computers (E-15) | User | Needs user |
+| DEC-014 | Who prepares the two computers, and when? | The page creates them on one click, guided by the builder, when a test is wanted for the first time. Not at the opening: creating agents needs none. The user: "on the page they should already do that"; he asked for this suggestion | Solution Designer, on the user's words | Recommended to the user |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
