@@ -26,3 +26,4 @@
 - Current authoritative result: ticket archived at `6f309b7fab`; `--no-ff` merge `a3376fdaef` pushed to `personal`; gates on the merge passed; user's checkout fast-forwarded. No release.
 - Terminal return to the Solution Designer: after the records push, the checkout update and the cleanup.
 - Remaining: the Project Task Manager needs the merge commit and `follow-ups.md`, relayed by the Solution Designer. No follow-up is urgent.
+- Guide deviation: `630a54feb6` was pushed before its Secret Gate scan; scanned right after, PASS (report, Project Release Guide).

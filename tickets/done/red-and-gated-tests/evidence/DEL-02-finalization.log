@@ -69,3 +69,8 @@ Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-
 secret gate: scanning 18 commit(s) in origin/personal..HEAD
 secret gate: PASS (no secrets found)
 # exit=0
+
+## bash scripts/check_secrets.sh a3376fdaef..630a54feb6   (records commit; run after its push)
+secret gate: scanning 1 commit(s) in a3376fdaef..630a54feb6
+secret gate: PASS (no secrets found)
+# exit=0

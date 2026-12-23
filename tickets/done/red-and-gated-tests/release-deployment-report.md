@@ -7,7 +7,7 @@ Finalize into `personal` on `origin`. No release, publication or deployment.
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md`, last changed at `a8485b2853`
-- Deviations from the guide and why: none. The user's checkout on this node is `/home/autobyteus/workspace/autobyteus-workspace`, not the Mac path the guide names.
+- Deviations from the guide and why: one. The records commit `630a54feb6` (three files of this ticket) was pushed before the Secret Gate had run on it: `gitleaks` was not on that command's `PATH`, and a pipe hid the failure. The gate was run on it right after the push: PASS, no secret. The user's checkout on this node is `/home/autobyteus/workspace/autobyteus-workspace`, not the Mac path the guide names.
 - Proposed guide fixes: none
 
 ## Handoff Summary
