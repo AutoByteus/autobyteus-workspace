@@ -1,0 +1,135 @@
+case: API-02 (b)
+command: ./node_modules/.bin/vitest run tests/e2e/api151-outside-routes.e2e.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+gate: RUN_API151_PROBE_E2E=1 (any unlisted RUN_* gate counts as live)
+cwd: autobyteus-server-ts; same wrapper as API-01
+commit: 3a4c4fe40c plus the throw-away probe file (source below; removed afterwards)
+date: 2026-12-23
+
+--- run
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/e2e/api151-outside-routes.e2e.test.ts > API151 ways out of the computer > the global fetch, its error caught by the caller 13ms
+ ✓ tests/e2e/api151-outside-routes.e2e.test.ts > API151 ways out of the computer > a stub that keeps the real fetch for what it does not answer 4ms
+ ✓ tests/e2e/api151-outside-routes.e2e.test.ts > API151 ways out of the computer > undici's own fetch (the LM Studio and Ollama transport) 7ms
+ ✓ tests/e2e/api151-outside-routes.e2e.test.ts > API151 ways out of the computer > node:http, a client that does not use fetch 3ms
+ ✓ tests/e2e/api151-outside-routes.e2e.test.ts > API151 ways out of the computer > a program the test starts 44ms
+ ✓ tests/e2e/api151-outside-routes.e2e.test.ts > API151 ways out of the computer > the image marker, here and in a started process 37ms
+stdout | tests/e2e/api151-outside-routes.e2e.test.ts > API151 ways out of the computer
+API151-OUTCOMES
+global fetch: not refused (ENOTFOUND)
+stub's kept fetch: not refused (ENOTFOUND)
+undici fetch: not refused (ENOTFOUND)
+http.get: not refused (ENOTFOUND)
+child process fetch: not refused (ENOTFOUND)
+marker in the test process: false
+marker in a started process: true
+marker in a started process with --import user-install-node.mjs: false
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  03:37:22
+   Duration  1.09s (transform 203ms, setup 248ms, import 107ms, tests 110ms, environment 0ms)
+
+# exit=0 ended 2026-12-23T03:37:24Z
+
+--- observer: what left the process or computer
+rows 13 errors 0
+    2 dns  api151-child-process.example                  other: /usr/bin/node -e fetch('https://api151-child-process.example/').then(()=>console.log('answered'),e=>console.log(e.cause?.code)) 
+    2 dns  api151-global-fetch.example                   VITEST WORKER (test process)
+    2 dns  api151-http-get.example                       VITEST WORKER (test process)
+    2 dns  api151-stub-pass-through.example              VITEST WORKER (test process)
+    2 dns  api151-undici-fetch.example                   VITEST WORKER (test process)
+    2 dns  checkpoint.prisma.io                          Prisma CLI checkpoint child
