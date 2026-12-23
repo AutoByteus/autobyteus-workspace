@@ -1,0 +1,23 @@
+# Throwaway probe for autobyteus-834 (removed with its branch): NFS through a relay standing in for the node-to-node link.
+name: probe-834-tunnel
+on:
+  push:
+    branches: [probe/834-tunnel]
+    paths: [.github/workflows/probe-834-tunnel.yml, .github/probe-834/**]
+permissions: {}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/probe-834 }
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.23", cache: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: .github/probe-834/run.sh

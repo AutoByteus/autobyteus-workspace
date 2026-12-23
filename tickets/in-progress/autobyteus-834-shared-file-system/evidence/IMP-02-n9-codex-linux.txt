@@ -1,0 +1,86 @@
+# IMP-02 (N-9): codex app-server while the shared folder's storage is lost and returns
+Step: probes/build-step-1/codex-turns.mjs, one process and thread, five turns, in each sandbox mode AutoByteus uses
+Commit: 0b243f0d3e (no product code changed)
+Environment: Ubuntu 24.04.5 arm64 VM (kernel 7.0.0-44) on this Mac; codex-cli 0.179.0, model gpt-6.1-terra; bubblewrap installed and unprivileged user namespaces allowed for workspace-write
+Date: 2026-12-23
+Share: prototype file server and door inside the VM, design's Linux mount options; lose = the file server is stopped.
+
+######## sandbox danger-full-access
+[   0.4 s] thread started, sandbox danger-full-access: true
+[   0.4 s] == turn 1, storage there
+[   2.2 s] command "/bin/bash -lc \"printf 'one\\\\n' > turn1.txt\ncat turn1.txt\"" -> completed exit 0 "one\n"
+[   3.1 s] message: "one"
+[   3.1 s] turn completed: completed 
+[   3.1 s] storage lost at 06:01:48
+[   3.1 s] == turn 2, storage lost
+[  14.5 s] message: "I’ll run each step once and report its result."
+[  15.2 s] command "/bin/bash -lc 'pwd; ls'" -> failed exit -1 "Failed to create unified exec process: I/O error (os error 5)"
+[  15.2 s] stderr: [2m2026-12-23T06:02:00.729785Z[0m [31mERROR[0m [2mcodex_core::tools::router[0m[2m:[0m [3merror[0m[2m=[0mexec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: I/O error (os error 5)\")" }
+[  18.1 s] command "/bin/bash -lc 'cat turn1.txt'" -> failed exit -1 "Failed to create unified exec process: I/O error (os error 5)"
+[  18.1 s] stderr: [2m2026-12-23T06:02:03.552641Z[0m [31mERROR[0m [2mcodex_core::tools::router[0m[2m:[0m [3merror[0m[2m=[0mexec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: I/O error (os error 5)\")" }
+[  18.1 s] stderr: [2m2026-12-23T06:02:03.561310Z[0m [31mERROR[0m [2mcodex_core::tools::router[0m[2m:[0m [3merror[0m[2m=[0mexec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: I/O error (os error 5)\")" }
+[  18.1 s] command "/bin/bash -lc \"printf 'two\\\\n' > turn2.txt\"" -> failed exit -1 "Failed to create unified exec process: I/O error (os error 5)"
+[  18.1 s] command "/bin/bash -lc 'echo still-here'" -> failed exit -1 "Failed to create unified exec process: I/O error (os error 5)"
+[  18.1 s] stderr: [2m2026-12-23T06:02:03.568597Z[0m [31mERROR[0m [2mcodex_core::tools::router[0m[2m:[0m [3merror[0m[2m=[0mexec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: I/O error (os error 5)\")" }
+[  20.5 s] message: "1. `exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create unified exec process: I/O error (os error 5)\\\")\" }`\n2. `exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create unified exec process: I/O error (os error 5)\\\")\" }`\n3. `exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create unified exec process: I/O error (os error 5)\\\")\" }`\n4. `exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create uni
+[  20.5 s] turn completed: completed 
+[  20.5 s] storage back at 06:02:06
+[  21.0 s] == turn 3, storage back
+[  22.9 s] command "/bin/bash -lc \"printf 'three\\\\n' > turn3.txt\ncat turn1.txt turn3.txt; pwd\"" -> completed exit 0 "one\nthree\n/Volumes/autobyteus-files/projects\n"
+[  23.8 s] message: "one\nthree\n/Volumes/autobyteus-files/projects"
+[  23.8 s] turn completed: completed 
+[  23.8 s] == turn 4, storage lost during a running command
+[  32.8 s] storage lost at 06:02:18
+[  43.1 s] command "/bin/bash -lc 'for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo \"line $i\" >> slow.txt || echo \"failed $i\"; sleep 1; don -> completed exit 0 "failed 8\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 9\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 10\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 11\n/bin/bash: line 1: slow.txt: I
+[  45.2 s] message: "failed 8\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 9\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 10\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 11\n/bin/bash: line 1: slow.txt: Input/output error\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 12\nfinished"
+[  45.2 s] turn completed: completed 
+[  45.2 s] storage back at 06:02:31
+[  45.7 s] == turn 5, storage back
+[  47.1 s] command "/bin/bash -lc 'cat turn1.txt turn3.txt; wc -l < slow.txt; ls'" -> completed exit 0 "one\nthree\n7\nslow.txt\nturn1.txt\nturn3.txt\n"
+[  48.1 s] message: "one\nthree\n7\nslow.txt\nturn1.txt\nturn3.txt"
+[  48.1 s] turn completed: completed 
+[  48.1 s] the program is still running
+[  48.1 s] codex exited: code 0 signal null
+on disk:
+slow.txt
+turn1.txt
+turn3.txt
+######## sandbox workspace-write
+[   0.4 s] thread started, sandbox workspace-write: true
+[   0.4 s] == turn 1, storage there
+[   2.4 s] command "/bin/bash -lc \"printf 'one\\\\n' > turn1.txt && cat turn1.txt\"" -> completed exit 0 "one\n"
+[   3.1 s] message: "one"
+[   3.1 s] turn completed: completed 
+[   3.1 s] storage lost at 06:02:40
+[   3.1 s] == turn 2, storage lost
+[  11.3 s] message: "I’ll run each step once and report its result."
+[  12.2 s] stderr: [2m2026-12-23T06:02:49.456660Z[0m [31mERROR[0m [2mcodex_core::tools::router[0m[2m:[0m [3merror[0m[2m=[0mexec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: I/O error (os error 5)\")" }
+[  12.2 s] command "/bin/bash -lc 'pwd; ls'" -> failed exit -1 "Failed to create unified exec process: I/O error (os error 5)"
+[  14.7 s] command "/bin/bash -lc 'cat turn1.txt'" -> failed exit -1 "Failed to create unified exec process: I/O error (os error 5)"
+[  14.7 s] stderr: [2m2026-12-23T06:02:51.926906Z[0m [31mERROR[0m [2mcodex_core::tools::router[0m[2m:[0m [3merror[0m[2m=[0mexec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: I/O error (os error 5)\")" }
+[  14.7 s] command "/bin/bash -lc \"printf 'two\\\\n' > turn2.txt\"" -> failed exit -1 "Failed to create unified exec process: I/O error (os error 5)"
+[  14.7 s] stderr: [2m2026-12-23T06:02:51.934118Z[0m [31mERROR[0m [2mcodex_core::tools::router[0m[2m:[0m [3merror[0m[2m=[0mexec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: I/O error (os error 5)\")" }
+[  14.7 s] stderr: [2m2026-12-23T06:02:51.940581Z[0m [31mERROR[0m [2mcodex_core::tools::router[0m[2m:[0m [3merror[0m[2m=[0mexec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: I/O error (os error 5)\")" }
+[  14.7 s] command "/bin/bash -lc 'echo still-here'" -> failed exit -1 "Failed to create unified exec process: I/O error (os error 5)"
+[  17.4 s] message: "1. `pwd; ls`: `exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create unified exec process: I/O error (os error 5)\\\")\" }`\n2. `cat turn1.txt`: `exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create unified exec process: I/O error (os error 5)\\\")\" }`\n3. Create `turn2.txt`: `exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create unified exec process: I/O error (os error 5)\\\")\" }`\n4. `echo still-here`: `exec_command f
+[  17.4 s] turn completed: completed 
+[  17.4 s] storage back at 06:02:55
+[  17.9 s] == turn 3, storage back
+[  20.2 s] command "/bin/bash -lc \"printf 'three\\\\n' > turn3.txt && cat turn1.txt turn3.txt; pwd\"" -> completed exit 0 "one\nthree\n/Volumes/autobyteus-files/projects\n"
+[  21.7 s] message: "one\nthree\n/Volumes/autobyteus-files/projects"
+[  21.7 s] turn completed: completed 
+[  21.7 s] == turn 4, storage lost during a running command
+[  30.7 s] storage lost at 06:03:07
+[  39.9 s] command "/bin/bash -lc 'for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo \"line $i\" >> slow.txt || echo \"failed $i\"; sleep 1; don -> failed exit 101 "failed 9\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 10\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 11\n/bin/bash: line 1: slow.txt: Input/output error\n/bin/bash: line 1: slow.txt: Input/outpu
+[  42.5 s] turn completed: completed 
+[  42.5 s] storage back at 06:03:20
+[  43.0 s] == turn 5, storage back
+[  44.4 s] command "/bin/bash -lc 'cat turn1.txt turn3.txt; wc -l < slow.txt; ls'" -> completed exit 0 "one\nthree\n8\nslow.txt\nturn1.txt\nturn3.txt\n"
+[  45.2 s] message: "one\nthree\n8\nslow.txt\nturn1.txt\nturn3.txt"
+[  45.3 s] turn completed: completed 
+[  45.3 s] the program is still running
+[  45.3 s] codex exited: code 0 signal null
+on disk:
+slow.txt
+turn1.txt
+turn3.txt

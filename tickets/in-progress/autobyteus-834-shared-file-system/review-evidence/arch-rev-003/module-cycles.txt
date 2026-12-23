@@ -1,0 +1,14 @@
+The project's own check (scripts/module-cycles/check.mjs), 2026-12-23, on a throwaway clone of 0b243f0d3e in /tmp (deleted).
+Stubs only: file-shares/file-shares.ts and known-shares.ts, and the planned type imports of FileShares in
+workspace-skill-materializer.ts, received-files.ts and outgoing-files.ts.
+
+1. known-shares.ts imports run-history/store/atomic-json-file-writer.ts, as the Dependency Rules plan:
+   new reciprocal folder pairs: 0
+   review: cyclic groups ... (3)
+     depth 1: enlarged or merged, 80 members; prior groups [79]; members that were in no cyclic group: file-shares
+     depth 2: enlarged or merged, 247 members; prior groups [246]; ... file-shares
+     depth 3: enlarged or merged, 281 members; prior groups [280]; ... file-shares
+       new edge inside the group: file-shares -> run-history  .../known-shares.ts:1 -> .../atomic-json-file-writer.ts
+2. The same without that import:
+   new reciprocal folder pairs: 0
+   review: no finding
