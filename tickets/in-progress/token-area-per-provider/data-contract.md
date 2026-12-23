@@ -1,6 +1,6 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-015
+- Package `token-area-per-provider`, solution revision SR-016
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -10,7 +10,7 @@
 - **Runtime model:** one agent runtime and one model that served model calls, with how they were paid. The Token Meter shows one row for each.
 - **Billing:** `per_token` (each token costs money: a key, or a pay-per-use account without one, such as Gemini through a Google Cloud project), `subscription` (a sign-in such as Claude Max or ChatGPT Plus, not billed per token), `local` (a local model, no bill), `unknown` (the runtime cannot tell).
 - **Spend:** the estimated cost, from AutoByteus's price lists, of the model calls this node made with one key. It is not the provider's invoice.
-- **Spend limit:** the most the owner wants this node to spend on one key in total, for example $490 of the $500 he paid in. It never starts again by itself; he raises it after paying in more. It is not a *usage limit*, which a provider or a plan sets.
+- **Spend limit:** the most the owner wants this node to spend on one key in total, for example $490 of the $500 he paid in. It never starts again by itself: after paying in more he raises it, or resets what was spent and sets a new one. It is not a *usage limit*, which a provider or a plan sets.
 - **Key** (existing word, autobyteus-779): one labelled key of a provider in the Key Vault.
 
 ## What Changed Against SR-003
@@ -51,16 +51,17 @@ Keeps identity, first and latest observation, model calls, latest model and runt
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
-| `billing`, `key_id` | As in C-1; empty for days before this change | The daily projection, in the same transaction | Statistics; **the spend of a key**: the sum of all its days |
+| `billing`, `key_id` | As in C-1; empty for days before this change | The daily projection, in the same transaction | Statistics; **the spend of a key**: the sum of all its days, less what was spent before a reset (C-7) |
 
 A key's spend is not stored a second time: these daily rows are its source.
 
-### C-7 `key_spend_limits` (new): one row per limited key, on the node that spends
+### C-7 `key_spend_limits` (new): one row per key with a limit or a reset, on the node that spends
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
 | `key_id` (primary key) | The key it limits | Settings | The limit check, Settings, Runtimes |
-| `amount_usd` | The most to spend; above 0 | Settings | Same |
+| `amount_usd` | The most to spend; above 0; empty when the key was reset and has no limit now | Settings | Same |
+| `spent_before_reset_usd`, `reset_at` | The key's whole spend at the moment of its last reset, and that moment; both empty without a reset. An amount, not only a day, because daily rows cannot be cut within a day | Settings, with a reset | The spend sum; "since Dec 23" |
 
 Created, changed and removed by the owner; removed together with its key. The key's name is not copied here: it is read from the Key Vault, so a renamed key shows its new name. A key from another node's vault can have a limit too, for what *this* node spends on it.
 
@@ -127,9 +128,8 @@ What was spent in the period is `billed_cost`; there is no second total. Spend p
 
 | Field | Meaning |
 | --- | --- |
-| `total_usd` | The sum of `keys[]`. Token Statistics covers a period and all usage, also of removed keys and without a labelled key, so its total can differ |
 | `counts_from` | The day of the update: spend is counted from then on (stored coverage start) |
-| `unpriced_tokens` | Tokens on these keys without a price, not counted |
+| `unpriced_tokens` | Tokens on these keys without a price since `counts_from`, not counted |
 | `keys[]` | A `KeySpend` for every labelled key of a cloud model provider, used or not, with its `provider` and `label`. The page groups and orders them |
 
 Amounts are sent unrounded and only the page rounds, so a key's money reads the same everywhere.
@@ -139,11 +139,12 @@ Amounts are sent unrounded and only the page rounds, so a key's money reads the 
 | Field | Meaning | Read By |
 | --- | --- | --- |
 | `key_id` | The key | Spending tab, Runtimes |
-| `spent_usd` | All its spend since `counts_from`, with or without a limit | Same |
+| `spent_usd` | All its spend since `counts_from`, or since its last reset | Same |
+| `reset_at` | Empty without a reset | "since Dec 23" on the Spending tab |
 | `limit` | `null`, or `{ amount_usd }` | Limit line |
 | `state` | `no_limit`, `below`, `near` (from 80 %), `reached` | Colour and text |
 
-Settings writes: set a limit (`key_id`, `amount_usd`), remove it (`key_id`). Refused: `AMOUNT_INVALID`, `KEY_NOT_FOUND`.
+Settings writes: save a key's limit (`key_id`, `amount_usd` or none, `reset_spent`). A reset and the new amount are saved in one step. There is no total over the keys, because they may count from different days; a total for a period is in Token Statistics. A reset changes no usage record. Refused: `AMOUNT_INVALID`, `KEY_NOT_FOUND`.
 
 ### C-9 Why a run has no usable key (existing `KeyProblem`, two new reasons)
 
@@ -273,9 +274,9 @@ Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 Added on 2026-12-22 after the review of the UI design: the figures of a period, a day and a table row are one set (C-6), an Org run has a server sum, and a switch notice says whose limit it was. All come from columns that C-1 and C-3 already have; no stored field was added. Dropped: a mark that a price step was assumed, because Grok always reports its calls.
 
-Simplified again on 2026-12-23 after the founder's words that a limit is money he has paid in, not a monthly amount: `period`, `counts_from` of a limit and its reset date are gone.
+Simplified again on 2026-12-23 after the founder's words that a limit is money he has paid in, not a monthly amount: `period`, `counts_from` of a limit and its reset date are gone. He then asked for a reset by hand after paying in more; it needs the two fields in C-7.
 
-Simplified on 2026-12-23 with the Spending tab: Token Statistics no longer has a second total and its own list of keys, because its table can be grouped by key; the answer for the Spending tab has the total and every key. The tokens without a price and the counting day are given once, not per key. No stored field changed.
+Simplified on 2026-12-23 with the Spending tab: Token Statistics no longer has a second total and its own list of keys, because its table can be grouped by key; the answer for the Spending tab has every key. The tokens without a price and the counting day are given once, not per key. No stored field changed.
 
 Added on 2026-12-22 after the founder's words "I don't have any transparency how much I spend": spend was visible per key and per run, but nowhere in total.
 

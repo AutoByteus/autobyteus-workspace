@@ -20,6 +20,7 @@
 | SR-013 | Requirements, contract | UI design revision 6 with grouping (6d043660), reviewed 2026-12-23 | Y-1, Y-2 | SR-012 | Corrected; DEC-006 and DEC-011 open | REQ-002, 017 to 019, 024, 032; UC-019; AC-016, 023, 032, 033; C-6, C-8 | Two points back to the designer |
 | SR-014 | Requirements, contract | Founder 2026-12-23: no row for removed and other keys | - | SR-013 | His decision; DEC-006 and DEC-011 open | REQ-032, DEC-025, C-8 | Change asked of the designer |
 | SR-015 | Requirements, contract | Founder 2026-12-23: a limit is a total, not monthly | - | SR-014 | His decision, DEC-011 closed; DEC-006 open | REQ-018, 020, 023, 032; AC-017, 019, 022, 032; C-7 to C-11 | Change asked of the designer |
+| SR-016 | Requirements, contract | Founder 2026-12-23: a reset after paying in more | - | SR-015 | His decision; DEC-006 open | REQ-018, 020, 023, 032; AC-022, 032; DEC-026; C-3, C-7, C-8 | Change asked of the designer |
 
 ## Revision Entries
 
@@ -125,3 +126,9 @@
 - His example: $500 paid in, limit $490, agents stop at $490; a monthly limit would promise the same money again next month. This replaces the Solution Designer's proposal "monthly only".
 - "Spent" on the Spending tab becomes the key's total since counting began, so that it can be compared with the limit. Periods stay in Token Statistics.
 - `period`, the limit's `counts_from` and its reset date leave the contract. Provider limits keep their reset dates.
+
+### SR-016 - A reset by hand
+
+- $490 of $500 is spent; he pays in $600, resets, and sets $590. Saved with the new amount in one step.
+- The reset stores the amount spent so far, not a day: the daily rows cannot be cut within a day. No usage record changes.
+- The total over the keys leaves the Spending tab: keys may count from different days.
