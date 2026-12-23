@@ -17,11 +17,11 @@ authorization owner is the node access gate (R-P2-AUTH-001, for the client kind)
 operations; everything else, and whatever is added later, is the owner's), so it cannot change settings, saved keys,
 runtime sign-ins, skills, packages or files (UC-P2-001, UC-P2-002, R-P2-AUTH-003, R-P2-AUTH-004, R-P2-AUTH-005,
 R-P2-AUTH-008, AC-P2-001, AC-P2-003), and it reads no file of AutoByteus's own data folder outside the content
-folders.
+folders, nothing of the system's process information and nothing of a Docker or WSL node's server packages.
 
 What remains: a run a phone starts works as the node's user, so its agent can read or change any file
 (autobyteus-441, autobyteus-310); a phone still creates workspaces (R-P2-AUTH-010), reads files outside the data
-folder (R-P2-AUTH-009) and controls a node's desktop; capabilities per session, token lifetime and rotation, and
+folder that are not AutoByteus's own (R-P2-AUTH-009) and controls a node's desktop; capabilities per session, token lifetime and rotation, and
 native secure storage.
 
 Phase Two must harden what a mobile session can do **after** pairing. Runtime isolation can reduce blast radius, but it does not replace backend authorization, token/session safety, or credential custody.

@@ -178,7 +178,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   owner's content (the default workspace, memory, media, projects, skills,
   agent definitions and the like) and stays readable on a phone. Every other
   file of the data folder is closed to phones
-  (`NODE_FILE_CLOSED_TO_PHONE`).
+  (`NODE_FILE_CLOSED_TO_PHONE`). Outside the data folder, the system's process
+  information and a Docker or WSL node's server packages are closed too.
 - **Way to connect:** how a phone reaches a node (`connectionWay`):
   `company_address` (an address set up for the node), `tailscale`, `vpn` (the
   user's own VPN) or `local_network` (the same Wi-Fi or LAN). The desktop's
