@@ -8,6 +8,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: Architecture Design Complete (Medium / High) | SR-001 | N/A | Fail (Design Impact) | 9.4; category 1 = 7 | AR-001 to AR-003 new |
 | ARCH-REV-002 | Round 2: SR-002, answers ARCH-REV-001 | SR-002 | Fail | Pass | 10; none below 10 | AR-001 to AR-003 resolved |
+| ARCH-REV-003 | Round 3: SR-003, answers CR-001 of CRR-001 | SR-003 | Pass | Fail (Design Impact) | 9.8; category 11 = 8 | AR-004 new |
 
 ## Revision Entries
 
@@ -54,3 +55,25 @@ None.
 - Score change: 9.4 to 10. Category 1: 7 to 10. Category 2: 8 to 10. Category 11: 8 to 10.
 - Recommended recipient: `/implementation_engineer`.
 - Remaining risks or uncertainty: file writes, the skills path, a workspace above the data folder and a Docker node are read in code only; REST and WebSocket entries are proved only by AC-005.
+
+### ARCH-REV-003 — Secrets outside the data folder
+
+- Canonical design review report: `tickets/in-progress/autobyteus-782-phone-owner-boundary/design-review-report.md`
+- Review round and trigger: round 3. SR-003 @ `bf5b914bc6`, after code review CRR-001 (CR-001).
+- Triggering role, report path, and finding IDs: `/solution_designer`; `code-review-report.md`; CR-001.
+- Relevant solution revision IDs: SR-003
+- Prior authoritative decision: Pass (ARCH-REV-002)
+- Current authoritative decision: Fail
+- What changed: the file rule also closes the process file system and the server packages folder. Both are right, and my own search found no third place. Step 1 of the rule lets a deleted but still open file through.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 to AR-003 | Resolved | Resolved | SR-002 | Not touched by SR-003 |
+
+- New or remaining finding IDs: AR-004 (Medium, category 11).
+- Material classification changes: none (Medium / High).
+- Score change: 10 to 9.8. Category 11: 10 to 8.
+- Recommended recipient: `/solution_designer`.
+- Remaining risks or uncertainty: `/proc` behavior is from the Linux manual, not run by this review; AC-011 proves it.

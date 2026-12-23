@@ -5,6 +5,7 @@
 | SR-001 | Mixed | Ryan's go, 2026-12-23 | N/A | N/A | Requirements Approved; design Ready | REQ-001 to REQ-007 | To architecture review |
 | SR-002 | Mixed | ARCH-REV-001, Fail | AR-001, AR-002, AR-003 | SR-001 | Requirements Approved; design Ready | UC-001, UC-004; AC-001, AC-005, AC-006, AC-008 | To architecture review again |
 | SR-003 | Mixed | CRR-001, Fail | CR-001 | SR-002 | Requirements Approved; design Ready | UC-009, REQ-008, AC-005, AC-011, AC-012, DEC-006, DEC-007 | To architecture review, then the next implementation round |
+| SR-004 | Design | ARCH-REV-003, Fail | AR-004 | SR-003 | Requirements Approved; design Ready | AC-011 | To architecture review, then the next implementation round |
 
 ## SR-001: one list for phones, and a closed data folder
 
@@ -34,3 +35,9 @@
 - AC-005 counts refusals on the phone's side now (CRR-001's note). DEC-006: Ryan is asked about the release before the merge.
 - CR-002 goes into the same implementation round. Structure unchanged; classification stays `Medium`, risk `High`.
 - `origin/personal` is at `d8efb41f67`; not merged here, to leave the implementation's branch as reviewed. The implementation engineer merges it at the start of the round (no file in common, per the code review).
+
+## SR-004: the file that is judged is the file that opens (AR-004)
+
+- Step 1 of the file rule took "no real path" as "nothing to read". A link in `/proc/<pid>/fd` opens a deleted file although it has no real path. The rule now follows the given path as opening does and closes it when the real path is missing or another file. Callers unchanged. AC-011 has the case.
+- No file with a credential was found that this would give away, but the promise is about any file there, and the fix is one comparison.
+- Intended behavior changed: `No` (REQ-008). No renewed approval. Classification unchanged: `Medium`, risk `High`.

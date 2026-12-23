@@ -5,14 +5,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Package identifier: `autobyteus-782-phone-owner-boundary`
 - Request / ticket: autobyteus-782 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: the direction by Ryan in the Solution Designer's conversation, 2026-12-23. Asked "Shall I design it this way: one permission list for phones, plus the data folder rule?" he answered: "I think you did a really good analysis. You know the best about the design. Let's go. Yeah Because I just want to make If you think this is a right way to do it, then we have used design principles to do proper designs". The details below (`Decided` rows) are the Solution Designer's, within that direction.
-- Exact approved requirements baseline: `SR-003`: `SR-002` plus UC-009, REQ-008, AC-011, AC-012 and DEC-007 (CR-001). Approved by the Solution Designer within Ryan's direction ("a phone cannot open AutoByteus's own files"), Ryan informed 2026-12-23. `SR-002` was (`SR-001` with the expected outcomes of AC-001, AC-006 and UC-004 made exact, and one step added to AC-005; Ryan's direction is unchanged)
+- Exact approved requirements baseline: `SR-004`: `SR-003` with one more case in AC-011 (AR-004; REQ-008 already asks for it). `SR-003` is `SR-002` plus UC-009, REQ-008, AC-011, AC-012 and DEC-007 (CR-001). Approved by the Solution Designer within Ryan's direction ("a phone cannot open AutoByteus's own files"), Ryan informed 2026-12-23. `SR-002` was (`SR-001` with the expected outcomes of AC-001, AC-006 and UC-004 made exact, and one step added to AC-005; Ryan's direction is unchanged)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -110,7 +110,7 @@ As the team's template: a blocking finding cites a REQ, AC or UC of this documen
 | AC-007 | 003 | 004 | The same main paths on a Docker node | As AC-006 | — | A test-owned container from the branch's image; never Ryan's nodes |
 | AC-008 | 004 | 005, 006 | A phone opens a file in each content folder, and one outside the data folder | The file | — | Server tests, one per folder; each path comes from the code that owns the folder, so a renamed folder fails the test |
 | AC-009 | 006 | 007 | The owner's credential on every operation, route and file above | As before | — | Existing suites; the same tests with the owner |
-| AC-011 | 008 | 009 | On Linux, a running node started with a launch credential as the desktop app does (a made-up one): a phone opens `/proc/self/environ`, `/proc/<pid>/environ` and a link to it through `/rest/node-files`, and through a workspace on `/proc/self` with the content and static routes, `fileContent`, `folderChildren`, `searchFiles` and the file stream | Refused as AC-006; the credential is in no reply. An ordinary file outside the data folder still opens | The owner still reads them | Server test on Linux in a test-owned container, failing first |
+| AC-011 | 008 | 009 | On Linux, a running node started with a launch credential as the desktop app does (a made-up one): a phone opens `/proc/self/environ`, `/proc/<pid>/environ` and a link to it through `/rest/node-files`, and through a workspace on `/proc/self` with the content and static routes, `fileContent`, `folderChildren`, `searchFiles` and the file stream. Also a file that is deleted but still open, at `/proc/<pid>/fd/<n>`, through a workspace on `/proc/<pid>` by the content route, the static route and `fileContent` | Refused as AC-006; the credential is in no reply. An ordinary file outside the data folder still opens | The owner still reads them | Server test on Linux in a test-owned container, failing first |
 | AC-012 | 008 | 009 | On a Docker node, a phone opens a file in `/home/autobyteus/server-packages/data-copy/` | Refused as AC-006 | — | Test-owned container; the folder may be made by the test |
 | AC-010 | 007 | all | Docs and `node-access-boundaries.test.ts` | NAS-86 is proven over REST and GraphQL and the test is green; "what stays reachable" names autobyteus-441 and autobyteus-310 | — | Test and review |
 

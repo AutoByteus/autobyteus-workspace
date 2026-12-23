@@ -1,6 +1,6 @@
 # Handoff: architecture review of autobyteus-782
 
-- Package: `autobyteus-782-phone-owner-boundary`, `SR-003` (answers CR-001 of the code review; see the revision record). Classification: `Architecture Design Complete`, `Medium`, risk `High` (security boundary of every node).
+- Package: `autobyteus-782-phone-owner-boundary`, `SR-004` (answers AR-004; with SR-003 it answers CR-001 of the code review; see the revision record). Classification: `Architecture Design Complete`, `Medium`, risk `High` (security boundary of every node).
 - Route: `/architecture_reviewer`, by the handoff rule for High risk.
 - Task: autobyteus-782 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, from `/project_task_manager`.
 - Goal: a paired phone's credential can do only what the phone page offers, and cannot open AutoByteus's own files in the data folder.
@@ -19,6 +19,7 @@
 **What changed since ARCH-REV-002 (SR-002, Pass)**
 
 - The file rule closes two more places to a phone: the system's process information, and the server packages folder of Docker and WSL nodes (design, "The Phone File Rule", steps 2 and 3; UC-009, REQ-008, AC-011, AC-012, DEC-007).
+- SR-004: step 1 of the rule judges the file that opens (AR-004), with one more case in AC-011.
 - FU-782-03 leaves the credential's way to the node to autobyteus-441. AC-005 counts refusals on the phone's side.
 - Everything else is as reviewed and built (IR-001, `79bd8d7bae`).
 

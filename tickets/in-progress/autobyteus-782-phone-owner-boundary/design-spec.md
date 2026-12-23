@@ -4,7 +4,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision: `SR-003`. Requirements: `requirements-doc.md` SR-003, direction approved by Ryan 2026-12-23 (his words are there).
+- Current solution revision: `SR-004`. Requirements: `requirements-doc.md` SR-004, direction approved by Ryan 2026-12-23 (his words are there).
 - User approval of the design: `Obtained` for the direction (one phone list in one place, closed by default, plus the data folder rule), 2026-12-23; details by the Solution Designer.
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md` (E-1 to E-9)
@@ -175,9 +175,9 @@ No new contract between files. Process-wide lookup used: `appConfigProvider.conf
 
 `isClosedToPhone(path)`:
 
-1. Take the real path. `ENOENT` or `ENOTDIR`: answer `false` (nothing to read; the caller answers "not found" as today). Any other error: `true`.
+1. **The file that is judged is the file that opens (SR-004).** First `stat` the given path, which follows every link as opening does. `ENOENT` or `ENOTDIR` there: answer `false` (nothing opens; the caller answers "not found" as today). Then take the real path and `stat` it. The real path is missing, or it is another file (`dev` or `ino` differ): `true`. Any other error in any step: `true`. This matters for links in `/proc/<pid>/fd` and `/proc/<pid>/root`: they lead to an open file directly, also to a deleted one or to one in another program's file system, while their text names something else (`symlink(7)`, "magic links").
 2. **Process information (SR-003):** the real path lies on the kernel's process file system (`fs.statfsSync(realPath).type === 0x9fa0`, `PROC_SUPER_MAGIC` in `statfs(2)`): `true`. The type, not the text `/proc`, so another mount of it is closed too. A link inside it that leads out, such as `/proc/self/root/…`, has a real path elsewhere and is judged by the next steps. macOS has no such file system.
-3. Walk from the path up to the root, comparing each folder's `dev` and `ino` (as bigint) with those of the default workspace, the data folder and, **when it exists (SR-003)**, the server packages folder `/home/autobyteus/server-packages`. The server packages folder first: `true`. A node without that folder skips the comparison; its absence must not end the check through the `ENOENT` answer of step 1.
+3. Walk from the path up to the root, comparing each folder's `dev` and `ino` (as bigint) with those of the default workspace, the data folder and, **when it exists (SR-003)**, the server packages folder `/home/autobyteus/server-packages`. The server packages folder first: `true`. A node without that folder skips the comparison; its absence must not change the answer. Only the `stat` of the given path in step 1 may answer "not closed" for `ENOENT`.
 4. The default workspace first: `false`. The data folder first: look at the names between it and the path. The first is a content folder, or they start with `applications/<folder>/workspace`: `false`. Otherwise, the data folder itself included: `true`.
 5. The root without a match: `false`.
 
@@ -300,6 +300,7 @@ Avoided: `requireOwner(context)` as the first line of each method. It works only
 | UC-004 workspace at, in and above the data folder; link; `..`; letter case; alias | Fixed | A text comparison missed two forms (E-5); the rule compares folder identity |
 | UC-004 refused file in a mixed `searchFiles` answer, and the stream | Fixed | Search drops closed results; the stream refuses a closed workspace |
 | UC-009 `/proc/self/environ` directly, by link, through a workspace on `/proc/self`; `/proc/self/root/<data folder>` | Fixed | SR-002 answered "open" for the first three (CR-001); step 2 closes them, the last was closed already |
+| UC-009 a deleted but open file, `/proc/<pid>/fd/<n>`, or `/proc/<pid>/root/…` of a program with its own file system, through a workspace on `/proc/<pid>` | Fixed | SR-003 answered "nothing to read" from the missing real path (AR-004); step 1 compares the opened file with the judged one |
 | UC-009 the data copy during an update; a node without that folder | Fixed | Step 3 |
 | UC-005 default workspace, configured elsewhere inside the data folder | Fixed | The default workspace is matched by identity, before the data folder |
 | UC-006, UC-007 | Pass | |
