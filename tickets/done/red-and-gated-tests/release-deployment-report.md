@@ -13,7 +13,7 @@ Finalize into `personal` on `origin`. No release, publication or deployment.
 ## Handoff Summary
 
 - Handoff summary artifact: [handoff-summary.md](handoff-summary.md), `Updated`
-- Delivery revision record: [delivery-revision-record.md](delivery-revision-record.md), `DR-001`
+- Delivery revision record: [delivery-revision-record.md](delivery-revision-record.md), `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -83,7 +83,13 @@ If a repaired test or the changed starter blocks other work, revert the target m
 - Ticket branch: `codex/red-and-gated-tests`
 - Ticket branch push result: not pushed (project guide pushes `personal` only)
 - Finalization target: `origin` / `personal`
-- Merge, gates, push and user's checkout: recorded in DR-002 after they happen.
+- Ticket branch commit result: `6f309b7fab`
+- Target advanced after verification: `No` (fetched again before the merge and before the push: `9705dc1c2d`)
+- Merge into target result: **`a3376fdaefb9c25ebf8564336c07f7198129c168`**, parents `9705dc1c2d` and `6f309b7fab`, tree equal to the ticket tip
+- Gates on the merge, all passed: module cycles (integrated strict) 76/220/254, 0 new; test catalog 3714 files; licensing; artifact hygiene; Secret Gate over 18 commits. Log: [DEL-02-finalization.log](evidence/DEL-02-finalization.log)
+- Push target branch result: `9705dc1c2d..a3376fdaef`, confirmed by `git ls-remote`
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): updated from `5d5d110536` to `a3376fdaef` by fast-forward (no local commit). Its four untracked folders are unchanged. The later records commit is reported in the terminal message.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -94,9 +100,12 @@ If a repaired test or the changed starter blocks other work, revert the target m
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree: `/home/autobyteus/workspace/.codex/worktrees/red-and-gated-tests`
+- Planned after this record is pushed: remove the worktree and the local branches `codex/red-and-gated-tests` and `finalize/red-and-gated-tests`. No remote ticket branch exists to delete. The result is reported in the terminal message.
 
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No` (next)
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup: follows this record; result in the terminal message
 - Unresolved blocker: `None`
