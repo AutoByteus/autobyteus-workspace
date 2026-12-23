@@ -10,6 +10,7 @@
 | CRR-002 | `code-review-report.md` | Implementation review, IR-002 | `Fail` | `Pass` | CR-001, CR-002 |
 | CRR-003 | `code-review-report.md` | Failure-origin review, API-REV-001 | `Pass` | `Fail` | CR-003 |
 | CRR-004 | `code-review-report.md` | Implementation review, IR-003 | `Fail` | `Pass` | CR-003 |
+| CRR-005 | `api-e2e-test-review-report.md` | Test-code review, API-REV-002 | `Pass` | `Pass` | None |
 
 ## Revision Entries
 
@@ -121,3 +122,30 @@
 - Material score or classification changes: none
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: API-13 has not run against the new text. Correction to CRR-003: two copies of the server's output lie outside the data folder and can be read by a phone (AR-005, DEC-009).
+
+### CRR-005 — The two changed test files
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: test-code review, round 1
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; API-03, API-08, API-13
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-004, source)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: first review of the test files API/E2E changed. The three new cases prove what they claim, and each was shown to fail for its reason.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None | | | | |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: not run on a WSL node (DEC-008), Linux x64, Windows, Mac Intel or the Android app.
