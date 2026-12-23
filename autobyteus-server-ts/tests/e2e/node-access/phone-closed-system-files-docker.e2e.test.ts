@@ -159,16 +159,12 @@ const expectWorkspaceFileClosed = async (
   return workspaceId;
 };
 
-/** A workspace whose own folder is closed: no listing, no search result of its files, no live view. */
-const expectFolderClosed = async (node: TestNode, root: string, fileName: string) => {
+/** A workspace whose own folder is closed: no listing and no live view of it. */
+const expectFolderClosed = async (node: TestNode, root: string) => {
   const workspaceId = await createWorkspace(node, root);
   const children = (await ok(node, "phone", "query($w: String!) { folderChildren(workspaceId: $w, folderPath: \"\") }",
     { w: workspaceId })).folderChildren as string;
   expect({ root, children: JSON.parse(children) }).toEqual({ root, children: { error: CLOSED_MESSAGE } });
-
-  const found = (await ok(node, "phone", "query($w: String!, $q: String!) { searchFiles(workspaceId: $w, query: $q) }",
-    { w: workspaceId, q: fileName })).searchFiles as string[];
-  expect({ root, found: found.filter((entry) => entry === fileName) }).toEqual({ root, found: [] });
 
   const liveViewUrl = new URL(`/ws/file-explorer/${workspaceId}`, node.url);
   liveViewUrl.protocol = "ws:";
@@ -181,6 +177,14 @@ const expectFolderClosed = async (node: TestNode, root: string, fileName: string
     socket.on("error", () => undefined);
   });
   expect({ root, outcome }).toEqual({ root, outcome: { closed: 4004, messages: 0 } });
+};
+
+/** A closed folder's files are in no search result of a phone's, though the same search finds them for the owner. */
+const expectSearchClosed = async (node: TestNode, root: string, fileName: string) => {
+  const workspaceId = await createWorkspace(node, root);
+  const found = async (as: Caller) => ((await ok(node, as, "query($w: String!, $q: String!) { searchFiles(workspaceId: $w, query: $q) }",
+    { w: workspaceId, q: fileName })).searchFiles as string[]).includes(fileName);
+  expect({ root, owner: await found("owner"), phone: await found("phone") }).toEqual({ root, owner: true, phone: false });
 };
 
 /** A file of the user's outside every closed place: the phone opens it as before (NAS-39). */
@@ -226,7 +230,10 @@ describe.skipIf(!READY)("A paired phone on a Linux node reads none of AutoByteus
 
     it("NAS-98 the process information is closed through a workspace on it: content, static, fileContent, listing, search, live view", async () => {
       await expectWorkspaceFileClosed(node, "/proc/self", "environ", launchCredential, "an empty file");
-      await expectFolderClosed(node, "/proc/self", "environ");
+      await expectFolderClosed(node, "/proc/self");
+      // A search of `/proc/self` answers nobody: the tree walk follows `/proc/self/root` into the whole file system.
+      // `attr` is a folder of it whose search ends.
+      await expectSearchClosed(node, "/proc/self/attr", "current");
     }, 300_000);
 
     it("NAS-98 a deleted file that a program still holds open is closed through the process information", async () => {
@@ -273,7 +280,8 @@ describe.skipIf(!READY)("A paired phone on a Linux node reads none of AutoByteus
       ] as const) {
         await expectWorkspaceFileClosed(node, root, file, "data-copy-782");
       }
-      await expectFolderClosed(node, copy, "vault-copy.txt");
+      await expectFolderClosed(node, copy);
+      await expectSearchClosed(node, copy, "vault-copy.txt");
       await expectOrdinaryFileOpen(node);
     }, 300_000);
   });

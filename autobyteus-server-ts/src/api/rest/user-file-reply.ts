@@ -76,7 +76,7 @@ const requestedRange = (request: FastifyRequest, size: number, version: string):
 
 /**
  * The one way a node route answers with a user file's content. Route-specific headers (cache) stay with the route.
- * A phone is refused AutoByteus's own files here (NAS-96), before anything of the file is in the reply.
+ * A phone is refused AutoByteus's own files here (NAS-96, NAS-98), before anything of the file is in the reply.
  */
 export const sendUserFile = (reply: FastifyReply, content: UserFileContent, request: FastifyRequest): FastifyReply => {
   if (getClientIdentity(request)?.kind === "phone" && isClosedToPhone(content.path)) {
