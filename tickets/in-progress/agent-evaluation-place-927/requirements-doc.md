@@ -89,8 +89,8 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | Finding And Evidence | Blocks | Sent To / Task Key | Status |
 | --- | --- | --- | --- | --- |
-| PRE-001 | A sign-in made inside a computer is ignored today; an agent can create a kept computer only without AutoByteus; it cannot put a package into a kept one; nothing resets a kept one between tests (924 E-07, E-09, E-10) | Tests on a subscription (UC-002, UC-006, UC-014). Creating (UC-003) and tests with an API key are not blocked | `/project_task_manager`; autobyteus-924 (exists) | sent; the addition of SR-011 sent |
-| PRE-002 | An agent has no tool to ask the user for an action and wait for it; autobyteus-54 (`request_user_action`, on the Linux node) has begun, no code yet (E-19) | The sign-in request of UC-014 in its final form. Without it the builder asks in plain text, as agents do today | `/project_task_manager`; autobyteus-54 (exists) | sent |
+| PRE-001 | A sign-in made inside a computer is ignored today; an agent can create a kept computer only without AutoByteus; it cannot put a package into a kept one; nothing resets a kept one between tests (924 E-07, E-09, E-10) | Tests on a subscription (UC-002, UC-006, UC-014). Creating (UC-003) and tests with an API key are not blocked | `/project_task_manager`; autobyteus-924 (exists) | sent; saved on 924 as a comment. Its team is stopped and gets it when the user lets it restart |
+| PRE-002 | An agent has no tool to ask the user for an action and wait for it; autobyteus-54 (`request_user_action`, on the Linux node) has begun, no code yet (E-19) | The sign-in request of UC-014 in its final form. Without it the builder asks in plain text, as agents do today | `/project_task_manager`; autobyteus-54 on the node ryan-ai-linux (here that key is another, cancelled Task) | sent; passed on, answer about a design awaited |
 
 ## Requirements
 
