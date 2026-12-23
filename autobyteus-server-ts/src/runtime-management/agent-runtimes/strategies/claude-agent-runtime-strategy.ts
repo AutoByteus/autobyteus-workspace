@@ -5,6 +5,7 @@ import path from "node:path";
 import { RuntimeKind } from "../../runtime-kind-enum.js";
 import { resolveClaudeCodeExecutablePath } from "../../claude/client/claude-sdk-executable-path.js";
 import { getClaudeSdkClient, type ClaudeSdkClient } from "../../claude/client/claude-sdk-client.js";
+import { buildClaudeSignInSpawnEnvironment } from "../../claude/client/claude-sdk-spawn-environment.js";
 import { commandTimeout } from "../../read-deadline.js";
 import type { AgentRuntimeStrategy } from "../agent-runtime-strategy.js";
 import type { SignInReading } from "../agent-runtime-sign-in-reader.js";
@@ -17,10 +18,7 @@ const RELEASES_URL = "https://downloads.claude.ai/claude-code-releases";
 
 /** The failure text application launch readiness shows after "Claude Agent SDK authentication is unavailable: ". */
 const describeFailure = (result: RuntimeCommandResult): string =>
-  result.error?.message
-  ?? result.stderr.trim()
-  ?? result.stdout.trim()
-  ?? `exit code ${String(result.exitCode)}`;
+  result.error?.message ?? result.stderr.trim();
 
 /**
  * `loggedIn` from the status JSON: true/false when it says so; "absent" for a JSON object without a boolean
@@ -67,12 +65,14 @@ export const createClaudeAgentRuntimeStrategy = (dependencies: Readonly<{
     return { version, channel: null, newerChannel: null };
   },
   /**
-   * `claude auth status --json`. Signed out prints `{"loggedIn": false, …}` and exits 1, so the JSON is read whatever
+   * `claude auth status --json`, asked without inherited API keys, as agents are started: with one, Claude answers for
+   * the key and names no email. Signed out prints `{"loggedIn": false, …}` and exits 1, so the JSON is read whatever
    * the exit code. Without JSON, the plain-text "logged in" fallback application readiness has always accepted.
    */
   async readSignIn(executable, _cwd, options): Promise<SignInReading> {
     const result = await runRuntimeCommand(
-      executable, ["auth", "status", "--json"], commandTimeout(options.deadline, SHORT_COMMAND_TIMEOUT_MS), options.account.build(process.env));
+      executable, ["auth", "status", "--json"], commandTimeout(options.deadline, SHORT_COMMAND_TIMEOUT_MS),
+      buildClaudeSignInSpawnEnvironment(options.account.build(process.env)));
     const status = readStatus(result.stdout);
     const loggedIn = status?.loggedIn;
     if (loggedIn === true) return { state: "signedIn", identity: status?.identity };

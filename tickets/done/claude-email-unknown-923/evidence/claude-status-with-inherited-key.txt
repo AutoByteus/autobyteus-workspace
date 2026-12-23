@@ -1,0 +1,3 @@
+no key in the environment:             exit 0, loggedIn true, authMethod claude.ai, email yes, orgName yes
+key inherited, as the check does today: exit 0, loggedIn true, authMethod api_key, email no, orgName no
+key inherited, agents' environment:    exit 0, loggedIn true, authMethod claude.ai, email yes, orgName yes

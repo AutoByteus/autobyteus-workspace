@@ -1,0 +1,18 @@
+// What the installed Claude says about its sign-in in an EMPTY config folder, with the network blocked.
+// Prints whether fields are there, never a value. Made-up key and token only.
+import { spawnSync } from 'node:child_process';
+const [claude, configDir, cwd, userHome, user] = process.argv.slice(2);
+const base = { HOME: userHome, USER: user, PATH: process.env.PATH, CLAUDE_CONFIG_DIR: configDir, DISABLE_AUTOUPDATER: '1',
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', HTTPS_PROXY: 'http://127.0.0.1:9', HTTP_PROXY: 'http://127.0.0.1:9' };
+const ask = (label, extra) => {
+  const run = spawnSync(claude, ['auth', 'status', '--json'], { env: { ...base, ...extra }, cwd, encoding: 'utf8', timeout: 60_000 });
+  const report = JSON.parse(run.stdout);
+  console.log(`${label.padEnd(34)} exit ${run.status}, loggedIn ${report.loggedIn}, authMethod ${report.authMethod}, email ${report.email ? 'yes' : 'no'}, orgName ${report.orgName ? 'yes' : 'no'}`);
+  return report;
+};
+const first = ask('nothing in the environment', {});
+if (first.loggedIn !== false || first.email) { console.log('STOP: the folder is not isolated'); process.exit(2); }
+ask('made-up ANTHROPIC_API_KEY', { ANTHROPIC_API_KEY: 'synthetic-not-a-key' });
+ask('made-up CLAUDE_CODE_API_KEY', { CLAUDE_CODE_API_KEY: 'synthetic-not-a-key' });
+ask('made-up login token', { CLAUDE_CODE_OAUTH_TOKEN: 'synthetic-not-a-token' });
+ask('made-up login token and API key', { CLAUDE_CODE_OAUTH_TOKEN: 'synthetic-not-a-token', ANTHROPIC_API_KEY: 'synthetic-not-a-key' });
