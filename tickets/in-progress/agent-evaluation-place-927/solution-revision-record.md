@@ -215,3 +215,8 @@
 
 - The user, with a picture of New chat: this page, with Agent Builder as its title; without a builder it says so and offers the package.
   Changed: REQ-001, REQ-020, UC-016, DEC-004. Sent to the Product Team.
+
+### SR-026: a sentence instead of an install button
+
+- The user: one click that installs a whole package scares a person who does not know what it installs. DEC-025; changed: UC-016, REQ-020,
+  AC-015, DEC-017. The filled-in address in Settings is my addition.

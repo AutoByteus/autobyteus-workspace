@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-025); the design follows
-- Current solution revision ID: SR-025
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-026); the design follows
+- Current solution revision ID: SR-026
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -87,7 +87,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
 | UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
 | UC-014 | The first test on this node | The builder starts the two test copies itself. The user signs in nowhere and sets up nothing: the copies use the login the app uses for its agents. Afterwards they are removed with their data | No login on this computer for the runtime: UC-008 | New |
-| UC-016 | A person opens the place on a node where no agent or team has the category | The page says that there is no agent for this yet and that the agent package has to be installed; one click installs it. Then he can start | No connection to GitHub: said, with Try again | New |
+| UC-016 | A person opens the place on a node where no agent or team has the category | One sentence says that Agent Builder needs the AutoByteus agent package, with a link to it on GitHub, where he sees what is in it. A second link opens Agent Packages in Settings with the address filled in; he imports it there himself. Back on the page he can start | The import fails: Settings says so, as today | New |
 | UC-015 | He wants to know what happens in a test | The builder says in the conversation what each version does and did; the outputs open from there | - | New |
 
 ### Rejected Or Unclear Scenarios
@@ -136,7 +136,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-018 | The main page has one panel on the right with the tabs Agents and Agent Teams. It can be collapsed like the app's own | UC-001 | The collapse button exists |
 | REQ-019 | The builder improves without an app release: a change in its GitHub package reaches the page with the package's update. The page knows nothing about how the builder creates or evaluates | UC-001 | Package updates exist (E-20) |
 | REQ-021 | The package can put another agent, or a team instead of an agent, in the builder's place. New pieces of work then go to it, with the same app. Earlier conversations stay readable | UC-001, UC-009 | Architecture phase |
-| REQ-020 | When no agent or team has the category, the page says so in place of the message field, says that the agent package has to be installed, and installs it with one click | UC-016 | Importing a GitHub package exists (E-20) |
+| REQ-020 | When no agent or team has the category, one sentence in place of the message field says which package is needed and leads to it on GitHub and to Agent Packages in Settings, with the address filled in. The page itself installs nothing | UC-016 | Importing a GitHub package exists there (E-20); the package is public |
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs an application starts are left out of Workspaces today (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | When a test is not possible, the user knows what is missing: a login or key, or a tool that does not exist in a test copy. A login other than the default one is not used | UC-008 | E-28 |
@@ -159,7 +159,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-014 | REQ-019 | UC-001 | After a changed text of the builder is merged in its repository and the package is updated, the next piece of work uses it, with the same app version |
 | AC-016 | REQ-021 | UC-001 | A package version that names a team instead of an agent: the next piece of work goes to the team, with the same app version, and the earlier conversations still open |
 | AC-018 | REQ-023 | UC-002, UC-003 | On a computer that has only the downloaded app and no developer tools, a person creates an agent, gets it evaluated and keeps an improved version |
-| AC-015 | REQ-020 | UC-016 | On a node without the package, one click adds it, and the first message gets an answer |
+| AC-015 | REQ-020 | UC-016 | On a node without the package, opening the page and its links installs nothing. After the user has imported the package in Settings, the page has the message field without a restart, and the first message gets an answer |
 | AC-012 | REQ-016, REQ-023 | UC-014 | With a Claude subscription signed in on this computer and no key, the first test runs without asking for anything. After it, no process and no data folder of a test copy is left |
 | AC-013 | REQ-016 | UC-009 | The app is closed or stopped by force during a test: after the next start no test copy is left running, and the conversation can go on |
 | AC-011 | REQ-015 | UC-001 | With one builder on the node, the opening page has no choice of a builder. With a second one it has, ours is chosen, and the first message goes to the chosen one. In Agents, New chat and @ the Agent Package Creator is found as today |
@@ -194,7 +194,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-014 | Who prepares a test, and when? | The builder, with its own tools, when a test is wanted. The user prepares nothing | User, 2026-12-23 | Decided |
 | DEC-015 | Names of the two computers | No computers any more (DEC-024) | Solution Designer | Withdrawn |
 | DEC-016 | Does 927 need more from the request than 54's draft gives (a button to a place, several actions, ending by itself)? | No. The description names what to do, and the user writes back. My three wishes to 54 are withdrawn: one form for all agents, decided once by the user | Solution Designer | Decided |
-| DEC-017 | Automatic updates of the builder's package? | Today they are off by default; the user is only told that an update exists (E-20). Recommendation: adding the package from this page also turns them on, and the page says so | Solution Designer | Recommended to the user |
+| DEC-017 | Automatic updates of the builder's package? | As for every package: the user's own setting, off by default, and he is told about an update (E-20). The page installs nothing any more, so it changes no setting either | Solution Designer | Decided |
 | DEC-018 | Where is the new version of an agent from a GitHub package kept? | As the user's own copy; the package's agent stays as it is. A package update replaces the folder, and with automatic updates it would replace his version without asking (E-08, E-20). In a package linked from a local folder, the files there are changed, as today | Solution Designer | Decided |
 | DEC-019 | Does the page have special cards for an evaluation (progress, verdict, old beside new)? | No. With them the app has to know how the builder evaluates, and a change of its method needs an app release. For the same reason no card for a created agent, no answer buttons of its own, no own place for the computers. Cost: less polish. The user's answer to the recommendation: "Exactly" | User, 2026-12-23 | Decided |
 | DEC-020 | How does the page find the builder, when the agent may become a team later? | By its category, `agent-builder`, in the top block of `agent.md` or `team.md`. No new field, and the app keeps the category when it saves. Moving it from an agent to a team needs one edit on GitHub. Replaces my proposals of an entry in the package and of a field `job` | User, 2026-12-23 | Decided |
@@ -202,6 +202,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-022 | How does he see and choose what he can evaluate, when the page is a chat? | From the list on the right, by dragging it into the chat or by a click. The page stays thin (REQ-019): it knows an agent, an order and a state, nothing about evaluating | User, 2026-12-23 | Decided |
 | DEC-023 | A screen large enough to sign in | No sign-in any more (DEC-024) | Solution Designer | Withdrawn |
 | DEC-024 | Where do test runs happen, so that every user can evaluate with his subscription? | In two temporary test copies on the same computer, on the login that is there; only the default account. Passing the Mac's login to computers (relay) is forbidden by Anthropic for a shipped feature (924). Tried with the downloaded app: E-28. Accepted by the user: the tested agent also sees the Claude skills and hooks of this computer, as every agent of the app does. The tested agent works on the user's computer with his rights, as every agent does; it is no protection against an agent from a stranger. Replaces DEC-006 and DEC-012 | User, 2026-12-23 | Decided |
+| DEC-025 | Does the page install the missing package with one click? | No. The user: "it installs our agent package and then the user doesn't know what has been installed, then they feel scared". A sentence, and the user imports it himself where he sees what it is | User, 2026-12-23 | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
