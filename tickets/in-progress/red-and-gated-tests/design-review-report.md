@@ -5,25 +5,25 @@
 - Upstream Requirements Doc: `requirements-doc.md` (SR-001)
 - Upstream Investigation Notes: `investigation-notes.md` (E1–E19)
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-002, records commit `382c29f526`)
-- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001–FU-003); `evidence/SD-01-trial.diff`, `SD-02-base.md`, `SD-03-outside-lookups.md`, `SD-04-results.md`
-- My evidence: `evidence/AR-01-probe-fix.diff` (applies after SD-01; 10 files, +24 / −27; the whole change is then 44 files)
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Reviewed Design Spec: `design-spec.md` (SR-003, records commit `cff032217e`)
+- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001–FU-004); `evidence/SD-01-trial.diff`, `SD-02-base.md`, `SD-03-outside-lookups.md`, `SD-04-results.md`
+- My evidence: `evidence/AR-01-probe-fix.diff` (round 1; now part of the design)
+- Relevant Solution Revision IDs: SR-001–SR-003
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Architecture Design Complete (Task autobyteus-153)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-003, the Design Impact revision for AR-001 and AR-002
+- Prior Review Round Reviewed: ARCH-REV-001 (Fail 9.72, AR-001, AR-002)
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis:
   - branch on `origin/personal` `9705dc1c2d`, current at review time;
-  - I applied SD-01 in a throwaway worktree, installed and built it, and ran the checks there. It applies cleanly: 40 files, +318 / −216;
+  - the change is SD-01, then AR-01. Neither file nor the base has changed since I built and tested them in round 1, so those runs still hold and I did not repeat them. This round I checked that both apply cleanly (44 files, +340 / −241) and reviewed the changed records;
   - this computer is an AutoByteus image host and I run as root, as the designer did;
   - S = `autobyteus-server-ts`. All other paths are in this ticket folder.
 
 ## Routing Classification Review
 
-- Task size: `Medium`. 40 files, no production file.
+- Task size: `Medium`. 44 files, no production file.
 - Architectural risk: `Low`. One shared rule reaches about 130 test files.
 - Independent Architecture Review required by the classification: `No` by size and risk, `Yes` by the standing user rule. This is not a routing inconsistency.
 - Classification evidence or correction required: none.
@@ -44,18 +44,18 @@
 
 ## The Designer's Four Points
 
-1. **Changed expectations (§2): accepted.** I compared each changed expectation with the old one. None checks less than before. Three check more: the tool names in NAT-1 and NAT-2, the count in C14-01, and the root stream in `agy-failure-transport`. One older check in an edited function no longer shows anything; see Suggestion 1.
+1. **Changed expectations (§2): accepted.** I compared each changed expectation with the old one. None checks less than before. Three check more: the tool names in NAT-1 and NAT-2, the count in C14-01, and the root stream in `agy-failure-transport`. In EX-01 one older check could no longer fail; the change now repairs it.
 2. **One environment for started servers (§4): accepted.** All 51 uses of `builtServerLaunchEnvironment()` spread it last, and no suite sets `NODE_OPTIONS` in a way that would now be lost. The standalone hosts that some suites start do not read the image marker for installs, so they need nothing.
-3. **The two root-only cases (DEC-004): accepted, and the limit is smaller than stated.** They pass on this very computer when the tests run as an ordinary user: 4 of 4. See Suggestion 2 for the command.
+3. **The two root-only cases (DEC-004): accepted, and the limit is smaller than stated.** They pass on this very computer when the tests run as an ordinary user: 4 of 4. The command is under Suggestion 2, and the design now records it.
 4. **The server start that failed once (E19): accepted as a follow-up.** Nothing shows that this change caused it, and FU-003 asks for what is missing to explain the next one.
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `evidence/SD-01-trial.diff` | Pass | Pass | Pass | Pass. It applies cleanly and matches the spec | Pass | Changes with AR-001 |
+| `evidence/SD-01-trial.diff` | Pass | Pass | Pass | Pass. Together with AR-01 it applies cleanly and matches the spec | Pass | None |
 | `evidence/SD-02`, `SD-03`, `SD-04` | Pass | Pass | Pass | Pass. My runs agree | Pass | None |
-| `follow-ups.md` | Pass | Pass | One row missing (AR-002) | Pass | Pass | AR-002 |
+| `follow-ups.md` | Pass | Pass | Pass. FU-004 is added and FU-002 names the fourth starter | Pass | Pass | None |
 
 ## Task Design Health Assessment Verdict
 
@@ -64,7 +64,7 @@
 | Assessment present | Pass | design-spec | None |
 | Root cause explicit | Pass | E1–E19, each with its deciding ticket | None |
 | Decision explicit | Pass | Five alternatives rejected with reasons | None |
-| Decision supported | Pass, except one claim | AR-002 | AR-002 |
+| Decision supported | Pass | E1–E19 | None |
 
 ## Data Contract Verdict
 
@@ -88,7 +88,7 @@
 
 ## Ownership Overlap Verdict
 
-`Pass`, with AR-002 (Low). `builtTestServerProcessEnvironment` is the one owner of what a started server gets.
+`Pass`. `builtTestServerProcessEnvironment` is the one owner of what a started server gets. The design now says that 13 other files still write a member stream's address themselves, and FU-004 records them.
 
 ## Dependency Graph Verdict
 
@@ -120,7 +120,7 @@
 
 ## Removal / Decommission Completeness Verdict
 
-`Fail` (AR-001). What the change itself replaces is gone.
+`Pass`. What the change replaces is gone, and so are the five older unused names. The type checker reports no unused name in the edited files.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -138,7 +138,7 @@
 
 ## Design Walk Verdict
 
-`Pass`. My runs, with SD-01 applied:
+`Pass`. My runs from round 1, with SD-01 applied:
 
 | Run | Result |
 | --- | --- |
@@ -152,7 +152,7 @@
 
 ## Material Premise Validation
 
-No finding rests on an assumed scenario. AR-001 and AR-002 are about the structure of the code.
+No finding is open, and none rested on an assumed scenario.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -160,31 +160,13 @@ None.
 
 ## Review Decision
 
-`Fail`, Design Impact.
+`Pass`.
 
 ## Findings
 
-### AR-001 — Unused code stays in five files that the change edits
-
-- Severity: `Medium`. Category 10. Protects REQ-007 (cleanup) and the rule that a change leaves no dead code in the files it touches (principle 17 of the team's design principles, and the user's standing direction).
-- **Problem.** The type checker, asked for unused names, reports these in edited files. All were there before:
-
-  | File under S/tests/e2e | Unused |
-  | --- | --- |
-  | `memory/memory/episodic-catalog.e2e.test.ts:61` | `CATALOG_TIME` |
-  | `tools/read-file-large-built-server.e2e.test.ts:48` | `readJson` |
-  | `runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts:74` | `database`, and then the import of `testRuntimeDatabase` |
-  | `runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts:109` | the same |
-  | `helpers/collaboration-root-harness.ts:264` | the parameter `address` of `conversationOf` |
-
-- **Cause.** The design's removal list covers only what this change replaces. The edited files were not checked for older unused names.
-- **Required update.** Remove all five. `AR-01` does. Without `address`, 13 calls in five suites lose an argument that nothing read, and one more parameter in `daily-assistant-collaborator` goes with it. Four of these suites are new to the change. With `AR-01` the type gate passes, no unused name is left in the edited files, and the suites pass.
-
-### AR-002 — The design says one place holds the member stream's address; 13 files still write it themselves
-
-- Severity: `Low` (a statement in the design and a missing follow-up). Category 5. Protects REQ-003.
-- **Problem.** The Health Assessment says of `memberStreamPath`: "a change of the protocol would change at once". That holds for the suites repaired here. 13 other server test files still build the same address by hand. Leaving them is right for this ticket, because they pass. But nothing records them, so the next protocol change would again be repaired file by file, as here.
-- **Required update.** Correct the sentence, and add a follow-up row for the 13 files (`git grep -lE "root_kind=" -- autobyteus-server-ts/tests`, without the helper).
+None open.
+- **AR-001 (round 1): `Resolved`.** AR-01 is part of the change, and design-spec.md §5 and Legacy Removal list the removals.
+- **AR-002 (round 1): `Resolved`.** The Health Assessment is corrected and FU-004 records the 13 files.
 
 ## Review Scorecard
 
@@ -194,30 +176,30 @@ None.
 | 2 | Data Contract And Persisted Data | N/A | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 9.5 | AR-002 |
+| 5 | Ownership Overlap And Reuse | 10 | — |
 | 6 | Dependency Graph | 10 | — |
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | N/A | — |
 | 9 | Owner-To-File Mapping | 10 | — |
-| 10 | Removal And Legacy | 8 | AR-001 |
+| 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: **9.72 / 10** (9 applicable categories). Every category needs at least 9.5 to pass.
+Overall: **10 / 10** (9 applicable categories).
 
 ## Classification
 
-`Design Impact`. No requirement changes.
+N/A (Pass).
 
 ## Recommended Recipient
 
-`/solution_designer`.
+`/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
 
 ## Residual Risks
 
-**Suggestions, not required:**
-1. **EX-01 looks for the turn on the wrong stream.** `attempt()` in `runtime-switch-members-extended` listens only to the Org's root stream, so `expect(failed.completed).toBe(false)` cannot fail any more (the cause of E3). The case still proves the refusal through its other checks. The change edits this function, and `AR-01` already has the repair: it also opens the member's stream. The suite passes with it.
+**Suggestions of round 1, all taken:**
+1. **EX-01 looks at the member's own stream too.** Without it, `expect(failed.completed).toBe(false)` could not fail any more.
 2. **Say how to run the root-only cases.** They pass on this computer as an ordinary user, with `setpriv --reuid 65534 --regid 65534 --clear-groups env -i PATH=… HOME=<a folder that user owns> TMPDIR=<the same> node_modules/.bin/vitest run <file>`, after giving that user `tests/`, `tests/.tmp`, `prisma/` and Vitest's cache folders. That turns "cannot run here" into "run it as an ordinary user".
-3. **One more way to start a server.** `environment-key-source.e2e.test.ts` starts the built server from its own script, so it does not get the shared environment. FU-002 could name it.
+3. **One more way to start a server.** FU-002 names `environment-key-source.e2e.test.ts`.
 
 **Risks:**
 - C14-01 depends on the names of two web constants. A rename fails the test and names what is missing.
@@ -225,7 +207,7 @@ Overall: **9.72 / 10** (9 applicable categories). Every category needs at least 
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (Design Impact)
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 9.72 / 10 (category 10 at 8, category 5 at 9.5)
-- Notes: if the revision is SD-01 plus `AR-01` plus the records, the next round needs to check only that difference.
+- Score: 10 / 10 (9 applicable categories)
+- Notes: no finding is open. The change to implement is `evidence/SD-01-trial.diff`, then `evidence/AR-01-probe-fix.diff`.
