@@ -329,6 +329,8 @@ Evidence files are in `evidence/`. Commits are AutoByteus's unless named.
   (AutoByteus, 14 commits). `gitleaks` on the extensions commits: none. On the file server commits it reports three test
   constants (`main_test.go:98`, `door_test.go:14`, `server_test.go:20`): each is the counting placeholder
   `0123456789abcdef0123456789abcdef`, a false positive; that repository has no allow list.
+- After IR-002: `scripts/check_secrets.sh` PASS (AutoByteus, 19 commits and this one); `gitleaks` on the new extensions
+  and file server commits: none.
 - Base merged this round: `No`
 - Not repeated after IR-002, and why: IMP-13 and IMP-19 (extensions code unchanged, `README.md` only); IMP-14 and IMP-15
   (web unchanged); IMP-07 and IMP-09 (the door and carrier are unchanged); **IMP-16, the joined two-VM run**, although
