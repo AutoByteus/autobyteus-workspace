@@ -58,3 +58,4 @@
 - Task size / risk: Medium / High, unchanged
 - Route: architecture review
 - Remaining gaps: none
+- Review result: Pass, ARCH-REV-002 (`design-review-report.md`, commit `35ffaa4dbd`), 2026-12-23
