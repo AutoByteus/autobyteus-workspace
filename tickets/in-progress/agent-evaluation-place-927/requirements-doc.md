@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft`; thin page (SR-016), the design follows
-- Current solution revision ID: SR-017
+- Current solution revision ID: SR-018
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -47,7 +47,7 @@
 ## Words
 
 - **The place:** its own page in the main menu. Its name is **Agent Builder** (DEC-010).
-- **The builder:** who the user talks to there: the agent or team of the `autobyteus-agents` package whose metadata says so (DEC-011, DEC-020). Today that is the
+- **The builder:** who the user talks to there: the agent or team with the category `agent-builder` (DEC-011, DEC-020), normally ours from the `autobyteus-agents` package. Today that is the
   Agent Package Creator, alone or with its team.
 - **The two computers:** the user's kept computers with AutoByteus inside for tests, one runs the old version, one the new.
 - **A piece of work:** one conversation there, about one agent or team: creating, evaluating, improving, in any order.
@@ -103,7 +103,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | ID | Requirement | Use Cases | Feasibility Evidence |
 | --- | --- | --- | --- |
 | REQ-001 | The place has its own entry in the main menu and opens ready to talk | UC-001 | N/A |
-| REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: a mark on the agent or team in our package says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
+| REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: the category `agent-builder` says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
 | REQ-004 | The start needs a click or one sentence. Everything else the builder works out or asks | UC-001 to UC-003 | E-02 |
 | REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
@@ -112,7 +112,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade. The builder gives it in the conversation and in files it writes; the page has no special display for it | UC-005 | E-02; the app shows Markdown and HTML files an agent wrote (E-21) |
 | REQ-009 | Several pieces of work go on at the same time, each with the state every conversation has: working, needs your answer, or neither. That one waits for the computers, the builder says in the conversation | UC-007 | One pair of computers tests one comparison at a time (DEC-013) |
 | REQ-014 | Each piece of work is a conversation like any other, with its title. A click on an existing agent or team starts one about it | UC-002, UC-009 | N/A |
-| REQ-015 | The builder on the page is fixed. Beside the agent or team to work on, the user can choose only its model. Outside the page it stays an agent like any other | UC-001 | N/A |
+| REQ-015 | The page works with every agent or team that has the category `agent-builder`. With one, which is the normal case, nothing is to choose. With several, the user chooses beside the model; ours is chosen at first. Outside the page a builder is an agent like any other | UC-001 | The category is read and kept by the app today (E-22) |
 | REQ-016 | Tests run in two computers that are kept. The builder creates and finds them with its tools, by the way its skill describes; the page has no setup of its own. The user signs in once in each, when the builder asks him | UC-014 | Agents create computers today; one that is kept and has AutoByteus in it is refused: PRE-001. Asking: PRE-002 |
 | REQ-017 | During a test the screens of the old and the new computer can be watched in the Computers tab; what the agents did, the builder says and writes | UC-015 | The app shows computers live in its Computers tab (E-17) |
 | REQ-018 | The two computers are seen where every computer is seen, in the Computers tab. The user can ask the builder to prepare them before he needs a test | UC-014 | Kept computers are listed there (E-17), in the app's own window |
@@ -143,7 +143,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-015 | REQ-020 | UC-016 | On a node without the package, one click adds it, and the first message gets an answer |
 | AC-012 | REQ-016 | UC-014 | On a node with a subscription and no key, the first test asks for the sign-in in both computers, then runs; the second test asks for nothing |
 | AC-013 | REQ-017 | UC-015 | During a comparison both screens are visible in the Computers tab |
-| AC-011 | REQ-015 | UC-001 | The opening page offers no other agent in the builder's place; in Agents, New chat and @ the Agent Package Creator is found as today |
+| AC-011 | REQ-015 | UC-001 | With one builder on the node, the opening page has no choice of a builder. With a second one it has, ours is chosen, and the first message goes to the chosen one. In Agents, New chat and @ the Agent Package Creator is found as today |
 
 Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.
 
@@ -178,7 +178,8 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-017 | Automatic updates of the builder's package? | Today they are off by default; the user is only told that an update exists (E-20). Recommendation: adding the package from this page also turns them on, and the page says so | Solution Designer | Recommended to the user |
 | DEC-018 | Where is the new version of an agent from a GitHub package kept? | As the user's own copy; the package's agent stays as it is. A package update replaces the folder, and with automatic updates it would replace his version without asking (E-08, E-20). In a package linked from a local folder, the files there are changed, as today | Solution Designer | Decided |
 | DEC-019 | Does the page have special cards for an evaluation (progress, verdict, old beside new)? | No. With them the app has to know how the builder evaluates, and a change of its method needs an app release. For the same reason no card for a created agent, no answer buttons of its own, no own place for the computers. Cost: less polish. The user's answer to the recommendation: "Exactly" | User, 2026-12-23 | Decided |
-| DEC-020 | How does the page find the builder, when the agent may become a team later? | By a mark on the agent or team itself: its metadata says that its job is agent building. The user's idea ("a special attribute … my job is agent builder"), better than my entry for the whole package: no new kind of file, and it moves from an agent to a team with one edit. The user does not choose; "it is always provided by us". Only one counts: a marked one of our package goes first, and another GitHub package cannot take the place | User, 2026-12-23; the rule for several marked ones: Solution Designer | Decided |
+| DEC-020 | How does the page find the builder, when the agent may become a team later? | By its category, `agent-builder`, in the top block of `agent.md` or `team.md`. No new field, and the app keeps the category when it saves. Moving it from an agent to a team needs one edit on GitHub. Replaces my proposals of an entry in the package and of a field `job` | User, 2026-12-23 | Decided |
+| DEC-021 | What if several have this category? | The user chooses ("as many as there are … user can select"); he expects that ours is normally the only one. Narrows DEC-002: still no choice while there is one | User, 2026-12-23 | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
@@ -186,10 +187,8 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 
 - The Agent Package Creator's way of working (repositories, branches, pull requests, a private-information check) does not fit a person
   without Git. What it does for him is a change in `autobyteus-agents`, not in the app.
-- The mark (DEC-020), the only thing page and package agree on. The user's place for it: the top block of `agent.md` and `team.md`, beside
-  `name`; proposed line `job: agent-builder`. When the app saves an agent or team it writes only the fields it knows, so it would drop the
-  line: the writer has to keep it (E-22). `category` does not fit: it is free text, and the
-  Creator and its Team have the same one. A copy the user makes of the builder must not carry the mark into a second place.
+- `agent-builder` as a category is the only thing page and package agree on (DEC-020). Only agents and teams of the top level count, not the
+  members inside a team: the Creator Team's reviewer has the same category as the Creator today. Which one is ours, also from a local folder.
 - What a conversation does when its agent is no longer in the package (REQ-021).
 - How the own copy of a package agent is made and named (DEC-018), also when a team refers to that agent.
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).

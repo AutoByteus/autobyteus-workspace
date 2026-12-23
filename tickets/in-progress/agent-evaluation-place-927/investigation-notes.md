@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-017
+- Current solution revision ID: SR-018
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -42,7 +42,7 @@ Everything below was read, except E-11, which was measured from records. No eval
 | E-19 | The Project Task Manager's journal, 2026-12-23 12:06; `computer-tool-contract.ts` (`create_computer`: `autobyteus`, `name`) | autobyteus-54 (`request_user_action`): an agent asks the user for something and AutoByteus shows that it waits for him. Started on the Linux node, no code. Its draft requirements (SR-003, read 2026-12-23): action name, description, files; the agent ends its turn; the user's next message answers; survives a restart. `create_computer` makes a temporary computer with AutoByteus, or a kept one without it, not both. |
 | E-20 | `autobyteus-server-ts/docs/modules/update_notifications.md` (settings table), `src/update-notifications/domain/settings.ts`, `src/built-in-agents/built-in-agent-registry.ts`; `git log` of `autobyteus-agents`, 2026-12-23 | The node checks GitHub packages every 30 minutes and tells the user about an update. Installing it automatically is one switch for all packages, off by default. A built-in agent is part of the app and changes only with an app release. No part of the app names the `autobyteus-agents` package, so a new installation does not have it. The Agent Package Creator and its Team had 57 commits in the last 60 days. |
 | E-21 | `autobyteus-web/docs/content_rendering.md` lines 25 to 58; `autobyteus-server-ts/src/agent-packages`, `autobyteus-agents` (top folder), 2026-12-23 | The app shows Markdown and HTML files that an agent wrote. A package is only its folders `agents`, `agent-teams` and `agent-orgs`: there is no file that says something about the package as a whole. |
-| E-22 | `src/agent-definition/utils/agent-md-parser.ts`, `src/agent-team-definition/utils/team-md-parser.ts` in `autobyteus-server-ts`; 12 agents and 17 teams of `autobyteus-agents`, 2026-12-23 | `agent.md` and `team.md` begin with the same block of `key: value` lines: name, description, category, and for agents role. An unknown line is ignored when read, so an older app is not disturbed by it. The writers put back only the known fields, so an edit in the app drops an unknown line. |
+| E-22 | `src/agent-definition/utils/agent-md-parser.ts`, `src/agent-team-definition/utils/team-md-parser.ts` in `autobyteus-server-ts`; 12 agents and 17 teams of `autobyteus-agents`, 2026-12-23 | `agent.md` and `team.md` begin with the same block of `key: value` lines: name, description, category, and for agents role. An unknown line is ignored when read, so an older app is not disturbed by it. The writers put back only the known fields, so an edit in the app drops an unknown line. The category is kept, is free text the user can edit, and the app only shows it. In our package the Creator, its Team and the reviewer inside the Team have `agent-package-creation`; nothing else has it, and nothing found reads this value. |
 
 ## Unknowns
 

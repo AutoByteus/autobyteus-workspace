@@ -19,6 +19,7 @@
 | SR-015 | Requirements | The user's question what the right product is; the state without the package (`056f39b9`) | Draft | Draft | DEC-018, DEC-019, REQ-006 | Own copy for package agents; removing the evaluation cards recommended to the user |
 | SR-016 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-002, REQ-008, REQ-009, REQ-014, REQ-017 to REQ-019, REQ-021, AC-006, AC-013, AC-016, DEC-007, DEC-019, DEC-020 | Thin page; the package names the builder |
 | SR-017 | Requirements | The user's idea, 2026-12-23 | Draft | Draft | REQ-002, DEC-020 | The mark is on the agent or team, not a file of the package |
+| SR-018 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-002, REQ-015, AC-011, DEC-020, DEC-021 | Found by the category `agent-builder`; a choice when there are several |
 
 ### SR-001: first requirements draft
 
@@ -148,3 +149,8 @@
 ### SR-017: a mark on the agent or team
 
 - The user's own proposal replaces mine of SR-016. Nothing changes on the screens, so the Product Team needs no message.
+
+### SR-018: the category, and a choice when there are several
+
+- The user prefers the category that exists over a new field, and lets the user choose when several agents have it.
+- The Product Team is asked for the choice beside the model, shown only then.
