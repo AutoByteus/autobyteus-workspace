@@ -1,0 +1,3 @@
+/* Control for IMP-07: the fade where SR-001 put it, over the whole list area. The check must report it as FADED. */
+.abc-log::after { content: none }
+.abc-log-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: linear-gradient(to top, var(--agent-chat-surface, #fff), transparent); pointer-events: none }

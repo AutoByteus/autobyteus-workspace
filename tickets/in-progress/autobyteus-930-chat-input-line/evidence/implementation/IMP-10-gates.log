@@ -1,0 +1,67 @@
+==== excerpt of /tmp/930-ir2.veNL5y/logs/IMP-10-hygiene.log
+# check: IMP-10
+# command: (cd <repository root>; python3 scripts/check_repository_artifact_hygiene.py)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:17 CET, load 26.85 25.60 24.91
+Repository artifact hygiene check passed.
+Tracked files scanned: 129435
+exit 0
+
+==== excerpt of /tmp/930-ir2.veNL5y/logs/IMP-10-licensing.log
+# check: IMP-10
+# command: (cd <repository root>; python3 scripts/check_licensing.py)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:17 CET, load 26.85 25.60 24.91
+Licensing is consistent.
+Tracked files scanned: 10243
+exit 0
+
+==== excerpt of /tmp/930-ir2.veNL5y/logs/IMP-10-localization-boundary.log
+# check: IMP-10
+# command: (cd <repository root>; pnpm -C autobyteus-web guard:localization-boundary)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:17 CET, load 27.74 25.80 24.98
+[guard:localization-boundary] Passed.
+exit 0
+
+==== excerpt of /tmp/930-ir2.veNL5y/logs/IMP-10-localization-literals.log
+# check: IMP-10
+# command: (cd <repository root>; pnpm -C autobyteus-web audit:localization-literals)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:17 CET, load 27.74 25.80 24.98
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+
+==== excerpt of /tmp/930-ir2.veNL5y/logs/IMP-10-module-cycles.log
+# check: IMP-10
+# command: (cd <repository root>; pnpm check:module-cycles --ticket)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:17 CET, load 27.74 25.80 24.98
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+
+==== excerpt of /tmp/930-ir2.veNL5y/logs/IMP-10-test-catalog.log
+# check: IMP-10
+# command: (cd <repository root>; pnpm check:test-catalog)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:17 CET, load 25.53 25.32 24.81
+check:test-catalog: 3714 test files in 65 groups, 718 folder lines; OK
+exit 0
+
+==== excerpt of /tmp/930-ir2.veNL5y/logs/IMP-10-web-boundary.log
+# check: IMP-10
+# command: (cd <repository root>; pnpm -C autobyteus-web guard:web-boundary)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:17 CET, load 27.74 25.80 24.98
+[guard:web-boundary] Passed.
+exit 0

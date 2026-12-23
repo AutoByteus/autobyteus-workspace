@@ -30,7 +30,19 @@ fs.mkdirSync(out, { recursive: true });
           roomUnderLastItem: Math.round(r.bottom - log.lastElementChild.getBoundingClientRect().bottom), bottom: r.bottom, right: r.right };
       });
       console.log(engine, scroll ? "scrolled" : "end", JSON.stringify(seen));
-      await page.screenshot({ path: path.join(out, `${engine}-${scroll ? "scrolled" : "end"}.png`), clip: { x: seen.right - 120, y: seen.bottom - 80, width: 120, height: 100 } });
+      const png = await page.screenshot({ path: path.join(out, `${engine}-${scroll ? "scrolled" : "end"}.png`), clip: { x: seen.right - 120, y: seen.bottom - 80, width: 120, height: 100 } });
+      // AC-002: the colour in the middle of the scrollbar, 2 px above the list's lower edge. Unfaded, it is exactly the
+      // thumb's at the end of the list and the track's when scrolled up.
+      if (seen.scrollbarWidth) {
+        const colour = await page.evaluate(async ([data, x, y]) => {
+          const image = new Image(); image.src = "data:image/png;base64," + data; await image.decode();
+          const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+          const context = canvas.getContext("2d"); context.drawImage(image, 0, 0);
+          return Array.from(context.getImageData(x, y, 1, 1).data.slice(0, 3)).join(",");
+        }, [png.toString("base64"), Math.round((120 - seen.scrollbarWidth / 2) * 2), 78 * 2]);
+        const expected = scroll ? "226,232,240" : "100,116,139";
+        console.log(engine, scroll ? "scrolled" : "end", `scrollbar colour ${colour}, expected ${expected}: ${colour === expected ? "unfaded" : "FADED"}`);
+      }
       await page.close();
     }
     await browser.close();

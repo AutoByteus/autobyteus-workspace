@@ -1,0 +1,10 @@
+==== excerpt of /tmp/930-ir2.veNL5y/logs/IMP-05-sdk-test.log
+# check: IMP-05
+# command: (cd <repository root>; nice -n 19 pnpm -C autobyteus-application-frontend-sdk test)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:14 CET, load 15.24 22.88 23.86
+# tests 78
+# pass 78
+# fail 0
+exit 0

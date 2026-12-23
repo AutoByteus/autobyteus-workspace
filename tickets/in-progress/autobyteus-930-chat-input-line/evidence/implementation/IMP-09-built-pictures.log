@@ -1,0 +1,11 @@
+# check: IMP-09
+# command: (cd <repository root>; nice -n 19 node tickets/in-progress/autobyteus-930-chat-input-line/evidence/implementation/IMP-09-built-pictures.cjs <worktree> /tmp/930-ir2.veNL5y/built)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:17 CET, load 21.74 24.63 24.56
+panel code bundled: dist/agent-chat/switch-controls.js dist/agent-chat/model-picker.js dist/agent-chat/agent-chat-switch.js dist/agent-chat/agent-chat-voice.js dist/agent-chat/agent-chat-view.js dist/agent-chat/agent-chat-styles.js
+Idle {"inputLine":"0px","workLine":null,"fade":"sticky 16px"}
+Idle, scrolled up {"inputLine":"0px","workLine":null,"fade":"sticky 16px"}
+Working {"inputLine":"0px","workLine":"0px","fade":"sticky 16px"}
+Working, scrolled up {"inputLine":"0px","workLine":"0px","fade":"sticky 16px"}
+exit 0

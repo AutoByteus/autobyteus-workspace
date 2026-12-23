@@ -1,0 +1,24 @@
+# check: IMP-07
+# command: (cd <repository root>; nice -n 19 node tickets/in-progress/autobyteus-930-chat-input-line/evidence/implementation/IMP-03-scrollbar.cjs <worktree> /tmp/930-ir2.veNL5y/bar-built)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:15 CET, load 26.55 24.67 24.46
+chromium end {"scrollbarWidth":15,"scrollHeight":612,"atEnd":true,"roomUnderLastItem":15,"bottom":654,"right":1280}
+chromium end scrollbar colour 100,116,139, expected 100,116,139: unfaded
+chromium scrolled {"scrollbarWidth":15,"scrollHeight":612,"atEnd":false,"roomUnderLastItem":-9,"bottom":654,"right":1280}
+chromium scrolled scrollbar colour 226,232,240, expected 226,232,240: unfaded
+firefox end {"scrollbarWidth":0,"scrollHeight":613,"atEnd":true,"roomUnderLastItem":16,"bottom":652,"right":1280}
+firefox scrolled {"scrollbarWidth":0,"scrollHeight":613,"atEnd":false,"roomUnderLastItem":-11,"bottom":652,"right":1280}
+exit 0
+# check: IMP-07
+# command: (cd <repository root>; nice -n 19 node tickets/in-progress/autobyteus-930-chat-input-line/evidence/implementation/IMP-03-scrollbar.cjs <worktree> /tmp/930-ir2.veNL5y/bar-control tickets/in-progress/autobyteus-930-chat-input-line/evidence/implementation/IMP-07-control-first-design.css)
+# commit: ec229bdd64
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:15 CET, load 28.03 25.01 24.58
+chromium end {"scrollbarWidth":15,"scrollHeight":612,"atEnd":true,"roomUnderLastItem":15,"bottom":654,"right":1280}
+chromium end scrollbar colour 238,240,242, expected 100,116,139: FADED
+chromium scrolled {"scrollbarWidth":15,"scrollHeight":612,"atEnd":false,"roomUnderLastItem":-9,"bottom":654,"right":1280}
+chromium scrolled scrollbar colour 252,252,253, expected 226,232,240: FADED
+firefox end {"scrollbarWidth":0,"scrollHeight":613,"atEnd":true,"roomUnderLastItem":16,"bottom":652,"right":1280}
+firefox scrolled {"scrollbarWidth":0,"scrollHeight":613,"atEnd":false,"roomUnderLastItem":-11,"bottom":652,"right":1280}
+exit 0
