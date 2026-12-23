@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; thin page (SR-016), the design follows
-- Current solution revision ID: SR-018
+- Status: `Draft`; thin page (SR-016) that starts from the list of agents, not from a chat (SR-019); the design follows
+- Current solution revision ID: SR-019
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -35,6 +35,10 @@
 > one, it's very hard to continuously update, because people who use our GitHub repository get automatic updates. … The agent builder
 > itself is basically still done by the Agent Package Creator or the Agent Package Creator Team." (Dictated; shortened)
 
+> "The user doesn't get a very clear view of how many agents or agent teams they can optimize. … on the right side … a list of all
+> the agents or agent teams that the user can optimize, and the user can just drag it directly to the area, and then optimize. … The
+> ideal case is that it is not a chat interface … if agent evaluation is end-to-end, why do we provide a chat interface?" (Shortened)
+
 ## Problem And Desired Outcome
 
 - Problem: many people do not know how to create an agent or a team, or that one can be evaluated. Both are possible today only
@@ -59,8 +63,8 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | UC ID | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status |
 | --- | --- | --- | --- | --- |
-| UC-001 | A person opens the place | Can start at once: says what he wants, or clicks to create a new agent or team, or clicks an existing one to evaluate or improve | - | New |
-| UC-002 | He wants an existing agent or team evaluated | Chooses it, by click or in words. The builder starts, asking only what it must know | UC-008 | New |
+| UC-001 | A person opens the place | Sees all his agents and teams beside the place where the work happens, and the pieces of work there. Starts by dragging or clicking one, or by saying what a new one should do | - | New |
+| UC-002 | He wants an existing agent or team evaluated or improved | Drags it to the area, or clicks it; can add a sentence about what should be better; presses Start. The builder works to the end without talk: evaluates, improves where it finds a reason, compares old and new, says the result. It asks only what only he can do or decide: the sign-in, and whether to keep the new version | UC-008 | New |
 | UC-003 | He wants a new agent or team | Says in his own words what it should do. The builder asks what it must know, creates it and says so. It is then under Agents or Agent Teams like any other. The builder offers to test it | Its files do not load: the builder repairs them before it says it is done | New |
 | UC-004 | He follows the work | In the conversation: what the builder does now, which test runs are done, its questions, which he answers there | - | New |
 | UC-005 | He reads the result of an evaluation | In the conversation: the verdict in words first, a short why, what was not tested. The test runs' outputs open from there; for old against new, both next to each other | - | New |
@@ -105,13 +109,14 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-001 | The place has its own entry in the main menu and opens ready to talk | UC-001 | N/A |
 | REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: the category `agent-builder` says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
-| REQ-004 | The start needs a click or one sentence. Everything else the builder works out or asks | UC-001 to UC-003 | E-02 |
+| REQ-004 | Evaluating and improving an existing agent needs no typing: choose it, press Start. The page then gives the builder one fixed order with the agent's name and his sentence, if he wrote one. A new agent needs one sentence | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
 | REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
 | REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of a GitHub package: his own copy (DEC-018) |
 | REQ-007 | Test runs never use the user's own data, memory or running agents. Old and new run in separate computers | UC-002, UC-006 | Done today (E-04, E-06) |
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade. The builder gives it in the conversation and in files it writes; the page has no special display for it | UC-005 | E-02; the app shows Markdown and HTML files an agent wrote (E-21) |
 | REQ-009 | Several pieces of work go on at the same time, each with the state every conversation has: working, needs your answer, or neither. That one waits for the computers, the builder says in the conversation | UC-007 | One pair of computers tests one comparison at a time (DEC-013) |
-| REQ-014 | Each piece of work is a conversation like any other, with its title. A click on an existing agent or team starts one about it | UC-002, UC-009 | N/A |
+| REQ-014 | Each piece of work is shown on the page with its agent or team, its state and its time. It opens the builder's conversation, where the result is and where he can write, but need not | UC-002, UC-004, UC-009 | The state is what the app knows of every conversation |
+| REQ-022 | The page lists all agents and teams he can evaluate or improve, with search; own ones and those of packages, the builder too. Drag and click do the same | UC-001 | The Agents and Agent Teams pages list them today |
 | REQ-015 | The page works with every agent or team that has the category `agent-builder`. With one, which is the normal case, nothing is to choose. With several, the user chooses beside the model; ours is chosen at first. Outside the page a builder is an agent like any other | UC-001 | The category is read and kept by the app today (E-22) |
 | REQ-016 | Tests run in two computers that are kept. The builder creates and finds them with its tools, by the way its skill describes; the page has no setup of its own. The user signs in once in each, when the builder asks him | UC-014 | Agents create computers today; one that is kept and has AutoByteus in it is refused: PRE-001. Asking: PRE-002 |
 | REQ-017 | During a test the screens of the old and the new computer can be watched in the Computers tab; what the agents did, the builder says and writes | UC-015 | The app shows computers live in its Computers tab (E-17) |
@@ -130,7 +135,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | --- | --- | --- | --- |
 | AC-001 | REQ-001, REQ-002 | UC-001 | The place is in the menu, and on a node with the package the first message can be sent at once |
 | AC-002 | REQ-003, REQ-005 | UC-003 | From "I want an agent that …", a new agent stands under Agents and answers in a chat, without the user editing a file or form |
-| AC-003 | REQ-004 | UC-002 | One click on an existing agent opens its conversation, where "find out how good it is" or a sentence about what should be better starts the work. Nothing is tested before that answer |
+| AC-003 | REQ-004, REQ-022 | UC-002 | Every agent and team of the node is in the list. Dragging or clicking one and pressing Start is enough to get, without typing, a result and the question whether to keep a new version. Nothing runs before Start |
 | AC-004 | REQ-007 | UC-002 | After an evaluation, the agent's own memory, runs and workspaces on the node are unchanged |
 | AC-005 | REQ-006 | UC-006 | Until the user keeps a new version, the agent's files are unchanged; after his yes they are the new version |
 | AC-006 | REQ-008, REQ-013 | UC-005 | From the builder's answer the user reaches every test run's output, old next to new, and sees the model |
@@ -162,7 +167,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-001 | Where does it live? | Its own menu item | User proposed, Solution Designer | Decided |
 | DEC-002 | Ready-made agent or the user's own? | Only the ready-made one. "If it's agent builder, then it shouldn't be like a user is allowed to select a lot of other things". Replaces the earlier choice of an own evaluator | User, 2026-12-23 | Decided |
 | DEC-003 | Does the place also create agents and teams? | Yes. "Agent creation and evaluation should be together" | User, 2026-12-23 | Decided |
-| DEC-004 | Forms and pages, or a conversation? | A conversation. "A special place where we basically talk to this evaluator" | User, 2026-12-23 | Decided |
+| DEC-004 | Forms and pages, or a conversation? | Neither a form nor a chat to begin with: a list of agents, an area, and Start. The conversation is behind each piece of work. The user changed his first wish ("a special place where we basically talk to this evaluator") when he saw the design | User, 2026-12-23 | Changed: DEC-022 |
 | DEC-005 | Several at the same time? | Yes, each its own conversation (REQ-009) | User, 2026-12-23 | Decided |
 | DEC-006 | Where do test runs happen? | In computers, old and new in separate ones | User, 2026-12-23 | Decided |
 | DEC-007 | The Agent Package Creator alone, or its Team? | The package decides, and can change it later (DEC-020). The user talks to one either way: a team answers through its coordinator | Solution Designer | Decided |
@@ -180,6 +185,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-019 | Does the page have special cards for an evaluation (progress, verdict, old beside new)? | No. With them the app has to know how the builder evaluates, and a change of its method needs an app release. For the same reason no card for a created agent, no answer buttons of its own, no own place for the computers. Cost: less polish. The user's answer to the recommendation: "Exactly" | User, 2026-12-23 | Decided |
 | DEC-020 | How does the page find the builder, when the agent may become a team later? | By its category, `agent-builder`, in the top block of `agent.md` or `team.md`. No new field, and the app keeps the category when it saves. Moving it from an agent to a team needs one edit on GitHub. Replaces my proposals of an entry in the package and of a field `job` | User, 2026-12-23 | Decided |
 | DEC-021 | What if several have this category? | The user chooses ("as many as there are … user can select"); he expects that ours is normally the only one. Narrows DEC-002: still no choice while there is one | User, 2026-12-23 | Decided |
+| DEC-022 | Is a chat still needed? | Not to start and not while it works. Behind each piece of work it stays, because the builder gives its result there, asks for the sign-in and the last decision, and a new agent needs his words. So the page also stays thin (REQ-019): it knows an agent, an order and a state, nothing about evaluating | Solution Designer, from the user's direction | Recommended to the user |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 

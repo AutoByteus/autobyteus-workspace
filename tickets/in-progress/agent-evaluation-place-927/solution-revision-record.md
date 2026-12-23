@@ -20,6 +20,7 @@
 | SR-016 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-002, REQ-008, REQ-009, REQ-014, REQ-017 to REQ-019, REQ-021, AC-006, AC-013, AC-016, DEC-007, DEC-019, DEC-020 | Thin page; the package names the builder |
 | SR-017 | Requirements | The user's idea, 2026-12-23 | Draft | Draft | REQ-002, DEC-020 | The mark is on the agent or team, not a file of the package |
 | SR-018 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-002, REQ-015, AC-011, DEC-020, DEC-021 | Found by the category `agent-builder`; a choice when there are several |
+| SR-019 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-001, UC-002, REQ-004, REQ-014, REQ-022, AC-003, DEC-004, DEC-022 | The page starts from the list of agents, by drag or click, not from a chat |
 
 ### SR-001: first requirements draft
 
@@ -154,3 +155,9 @@
 
 - The user prefers the category that exists over a new field, and lets the user choose when several agents have it.
 - The Product Team is asked for the choice beside the model, shown only then.
+
+### SR-019: a list and an area instead of a chat
+
+- The user: he does not see how many agents he can optimize, and an evaluation that runs to the end needs no chat.
+- The thin page stays: the app sends one fixed order and shows a state; the builder does the rest in a conversation behind the piece of work.
+- The Product Team is asked to draw it. He then sees it and decides (DEC-022).
