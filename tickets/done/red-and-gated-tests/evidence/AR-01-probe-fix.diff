@@ -1,0 +1,236 @@
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts b/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts
+index 56e76b2b9a..2b483680bb 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts
+@@ -261,7 +261,7 @@ export const startCollaborationHarness = async (label: string) => {
+     };
+     // autobyteus-461 SR-084: the root's delegated runs at every depth, from its tree (its view carries its own parts only).
+     const liveTree = async () => delegatedRunsTree(graphql, kind, rootId);
+-    const conversationOf = async (agentRunId: string, address: string) => {
++    const conversationOf = async (agentRunId: string) => {
+       // An agent of a run this root delegated to is read through its own run (autobyteus-461 CR-461-014).
+       if (agentRunId !== rootId && agentRunId !== managerRunId && !Object.values(members).includes(agentRunId)) {
+         return (await projectionByOwnRun(graphql, path.join(dataDir, "memory"), agentRunId))?.conversation ?? [];
+@@ -272,12 +272,12 @@ export const startCollaborationHarness = async (label: string) => {
+     };
+     /** One scripted tool call by an agent of the root; returns the tool result it reports. */
+     const calls = async (agentRunId: string, address: string, content: string, mentions?: Mention[]): Promise<Rec> => {
+-      const before = calledResults(await conversationOf(agentRunId, address)).length;
++      const before = calledResults(await conversationOf(agentRunId)).length;
+       await sendTo(agentRunId, content, mentions);
+       let results: string[] = [];
+-      await until(async () => { results = calledResults(await conversationOf(agentRunId, address)); return results.length > before; },
++      await until(async () => { results = calledResults(await conversationOf(agentRunId)); return results.length > before; },
+         `${kind} ${address} tool result for ${content.slice(0, 110)}`, 60_000)
+-        .catch(async (error) => { throw new Error(`${error}; the agent's conversation ends: ${JSON.stringify(stringsOf(await conversationOf(agentRunId, address)).slice(-8)).slice(0, 2000)}; raw trace tail:\n${await tracesOf(agentRunId)}`); });
++        .catch(async (error) => { throw new Error(`${error}; the agent's conversation ends: ${JSON.stringify(stringsOf(await conversationOf(agentRunId)).slice(-8)).slice(0, 2000)}; raw trace tail:\n${await tracesOf(agentRunId)}`); });
+       return toolResult(results[before]!);
+     };
+     // The runs delegated from this root at every depth: its view's rows, nested by placement, in base's shapes (rule 1).
+diff --git a/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts b/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
+index 17226f7781..f26431f3d8 100644
+--- a/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
+@@ -58,7 +58,6 @@ const suite = enabled ? describe : describe.skip;
+ 
+ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+ const exists = (p: string) => fs.access(p).then(() => true, () => false);
+-const CATALOG_TIME = /^\d{4}-\d\d-\d\d \d\d:\d\d$/;
+ const HEADER_RANGE = / · (\d{4}-\d\d-\d\d) (\d\d:\d\d) – (?:(\d{4}-\d\d-\d\d) )?(\d\d:\d\d) UTC(?: · |$)/;
+ const FIXED_SENTENCE = "Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.";
+ /** Contract §2.2 size rule. */
+diff --git a/autobyteus-server-ts/tests/e2e/projects/agent-runs/hand-started-run-refusal.e2e.test.ts b/autobyteus-server-ts/tests/e2e/projects/agent-runs/hand-started-run-refusal.e2e.test.ts
+index 62d71138cc..35da4eb3f5 100644
+--- a/autobyteus-server-ts/tests/e2e/projects/agent-runs/hand-started-run-refusal.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/projects/agent-runs/hand-started-run-refusal.e2e.test.ts
+@@ -55,9 +55,9 @@ suite("A Task can't be given to a run the user started (adoption withdrawn; real
+ 
+   /** One user turn, answered: the run is idle and has its own conversation. */
+   const answered = async (root: Awaited<ReturnType<CollaborationHarness["startRoot"]>>, content: string) => {
+-    const before = stringsOf(await root.conversationOf(root.managerRunId, "/")).filter((t) => /^OK/.test(t)).length;
++    const before = stringsOf(await root.conversationOf(root.managerRunId)).filter((t) => /^OK/.test(t)).length;
+     root.sendTo(root.managerRunId, content);
+-    await until(async () => stringsOf(await root.conversationOf(root.managerRunId, "/")).filter((t) => /^OK/.test(t)).length > before,
++    await until(async () => stringsOf(await root.conversationOf(root.managerRunId)).filter((t) => /^OK/.test(t)).length > before,
+       `${root.kind} run answered "${content}"`, 60_000);
+   };
+   const historyJson = async () => JSON.stringify(await h.graphql("{listWorkspaceRunHistory{agentDefinitions{runs{runId}} teamDefinitions{runs{teamRunId}}}}"));
+@@ -108,7 +108,7 @@ suite("A Task can't be given to a run the user started (adoption withdrawn; real
+     await answered(worker, "Still mine?");
+     await answered(team, "Still ours?");
+     for (const root of [worker, team]) {
+-      expect(stringsOf(await root.conversationOf(root.managerRunId, "/")).join("\n"), `${root.kind}: no Task delivered`).not.toContain("New Task assigned to you");
++      expect(stringsOf(await root.conversationOf(root.managerRunId)).join("\n"), `${root.kind}: no Task delivered`).not.toContain("New Task assigned to you");
+     }
+     for (const root of [pm, worker, team]) root.close();
+   }, 400_000);
+diff --git a/autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts b/autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
+index 1e8e30a283..6cf89f9f4a 100644
+--- a/autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
+@@ -198,10 +198,10 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
+     await root.sendTo(agentRunId, marker, [{ kind: "agent", definition_id: definitionId }]);
+     let received = "";
+     await until(async () => {
+-      received = stringsOf(await root.conversationOf(agentRunId, address)).find((text) => text.includes(marker) && text.includes("[Mentioned agents]")) ?? "";
++      received = stringsOf(await root.conversationOf(agentRunId)).find((text) => text.includes(marker) && text.includes("[Mentioned agents]")) ?? "";
+       return received !== "";
+     }, `${address} receives the message with its @ note`, 60_000).catch(async (error) => {
+-      const tail = stringsOf(await root.conversationOf(agentRunId, address)).slice(-4);
++      const tail = stringsOf(await root.conversationOf(agentRunId)).slice(-4);
+       throw new Error(`${error}; the agent's conversation ends: ${JSON.stringify(tail).slice(0, 2000)}`);
+     });
+     return received.slice(received.indexOf("[Mentioned agents]"));
+diff --git a/autobyteus-server-ts/tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts b/autobyteus-server-ts/tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts
+index 922b616dcc..a01d401c5b 100644
+--- a/autobyteus-server-ts/tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts
+@@ -94,17 +94,17 @@ suite("The Daily Assistant is an ordinary collaborator; the Model Router never i
+     await until(async () => Boolean(found = stringsOf(await read()).find((value) => value.includes(marker))), label, 60_000);
+     return found!;
+   };
+-  const toolsOf = async (root: Root, runId: string, address: string): Promise<string[]> => {
+-    const before = toolListsIn(await root.conversationOf(runId, address)).length;
++  const toolsOf = async (root: Root, runId: string): Promise<string[]> => {
++    const before = toolListsIn(await root.conversationOf(runId)).length;
+     root.sendTo(runId, "LIST_TOOLS");
+     let lists: string[] = [];
+-    await until(async () => (lists = toolListsIn(await root.conversationOf(runId, address))).length > before, `tool list of ${runId}`, 60_000);
++    await until(async () => (lists = toolListsIn(await root.conversationOf(runId))).length > before, `tool list of ${runId}`, 60_000);
+     return (JSON.parse(lists[before]!) as Rec[]).map((tool) => String(tool.name));
+   };
+   const candidatesOf = async (root: Root) => ((await h.graphql(
+     `query($k:String!,$id:String!,$f:String){collaboratorMentionCandidates(rootSubjectKind:$k,rootRunId:$id,focusedAgentRunId:$f){availability candidates{kind definitionId}}}`,
+     { k: "agent", id: root.rootId, f: root.rootId })).collaboratorMentionCandidates.candidates as Rec[]).map((candidate) => String(candidate.definitionId));
+-  const pmConversation = (root: Root) => () => root.conversationOf(root.rootId, "/");
++  const pmConversation = (root: Root) => () => root.conversationOf(root.rootId);
+ 
+   beforeAll(async () => {
+     priorArgvLog = process.env["AGY_FAKE_ARGV_LOG"];
+@@ -172,12 +172,12 @@ suite("The Daily Assistant is an ordinary collaborator; the Model Router never i
+     expect(launch).toEqual({ recorded: [F], capsule: F, addDirs: [F] });
+     // AC-003: the copy replied to its delegator by run id, and the PM's run received it.
+     let reply: Rec | undefined;
+-    await until(async () => Boolean(reply = calledResults(await roots.pm.conversationOf(copyRunId, "/daily_assistant")).map(toolResult)[0]),
++    await until(async () => Boolean(reply = calledResults(await roots.pm.conversationOf(copyRunId)).map(toolResult)[0]),
+       "the copy's send_message_to result", 60_000);
+     expect(reply, JSON.stringify(reply)).toMatchObject({ accepted: true, code: "DELIVERED", target_agent_run_id: roots.pm.rootId });
+     const atPm = await received(pmConversation(roots.pm), marker, "the PM received the Daily Assistant's report");
+     // ASM-001: the copy's Agent Tools include the reply tool (its template selects only list_available_agents of them).
+-    const tools = await toolsOf(roots.pm, copyRunId, "/daily_assistant");
++    const tools = await toolsOf(roots.pm, copyRunId);
+     expect(tools).toEqual(expect.arrayContaining(["send_message_to", "list_available_agents"]));
+     evidence["DAC-02"] = { taskId, delegated, agent, launch, reply, receivedAtPm: atPm.slice(0, 600), copyTools: tools,
+       promptStart: prompt.slice(0, 200) };
+@@ -218,7 +218,7 @@ suite("The Daily Assistant is an ordinary collaborator; the Model Router never i
+     const marker = `DA-SECOND-${randomUUID().slice(0, 8)}`;
+     const second = await roots.pm.calls(roots.pm.rootId, "/", callTool("delegate_task", { target_agent_run_id: copyRunId, task_id: await createTask(`Second Task. ${marker}`) }));
+     expect(second, JSON.stringify(second)).toMatchObject({ delegated: true, target_agent_run_id: copyRunId, isError: false });
+-    const atCopy = await received(() => roots.pm.conversationOf(copyRunId, "/daily_assistant"), marker, "the existing copy received the second Task");
++    const atCopy = await received(() => roots.pm.conversationOf(copyRunId), marker, "the existing copy received the second Task");
+     expect(taskAgentsIn(await roots.pm.liveTree()).map((agent) => agent.agentRunId), "no new copy for the second Task").toEqual(before);
+     evidence["DAC-04"] = { teamList, refused, second, receivedAtCopy: atCopy.slice(0, 400) };
+   }, 180_000);
+@@ -252,7 +252,7 @@ suite("The Daily Assistant is an ordinary collaborator; the Model Router never i
+     const marker = `MENTION-${randomUUID().slice(0, 8)}`;
+     roots.pm3.sendTo(roots.pm3.rootId, `Please involve the assistant. ${marker}`, [{ kind: "agent", definition_id: DA }]);
+     const stored = await received(pmConversation(roots.pm3), marker, "the PM received the @Daily Assistant message");
+-    const text = JSON.stringify(await roots.pm3.conversationOf(roots.pm3.rootId, "/"));
++    const text = JSON.stringify(await roots.pm3.conversationOf(roots.pm3.rootId));
+     expect(text).toContain("[Mentioned agents]");
+     expect(text).toContain("Daily Assistant (agent) at /daily_assistant");
+     expect(text).toContain("delegate_task");
+diff --git a/autobyteus-server-ts/tests/e2e/projects/collaboration/delegation-runtime-choice.e2e.test.ts b/autobyteus-server-ts/tests/e2e/projects/collaboration/delegation-runtime-choice.e2e.test.ts
+index e066b31644..f7a1d4b117 100644
+--- a/autobyteus-server-ts/tests/e2e/projects/collaboration/delegation-runtime-choice.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/projects/collaboration/delegation-runtime-choice.e2e.test.ts
+@@ -143,7 +143,7 @@ describe.runIf(gate)("Local launch choices with a scripted Codex app-server", ()
+       await root.sendTo(root.managerRunId, "Please assign the copy edit. [proof-778]");
+       await until(() => !!liveCall(), "live launch receipt", 60_000);
+     } finally { stream.terminate(); }
+-    const calls = async () => (await root.conversationOf(root.managerRunId, "/")).filter((row: Rec) => row.kind === "tool_call");
++    const calls = async () => (await root.conversationOf(root.managerRunId)).filter((row: Rec) => row.kind === "tool_call");
+     await until(async () => (await calls()).some((row: Rec) => row.toolName === "delegate_task" && !!row.toolResult),
+       "stored delegation receipt", 60_000);
+     const rows = await calls();
+diff --git a/autobyteus-server-ts/tests/e2e/projects/restart-resume/delegation-forest-restore.e2e.test.ts b/autobyteus-server-ts/tests/e2e/projects/restart-resume/delegation-forest-restore.e2e.test.ts
+index 3c4fb2d9b7..2f3bcbfa0e 100644
+--- a/autobyteus-server-ts/tests/e2e/projects/restart-resume/delegation-forest-restore.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/projects/restart-resume/delegation-forest-restore.e2e.test.ts
+@@ -113,7 +113,7 @@ suite("Delegation forest through Stop → reopen (real HTTP/WS/GraphQL/scoped MC
+     // The restored level-2 coordinator reaches its own task agent by run id.
+     const reached = await reopened.calls(forest.t2Coordinator, forest.t2CoordinatorAddress, callTool("send_message_to", { target_agent_run_id: forest.leaf, content: "Still there?" }));
+     expect(reached, `${label}: ${JSON.stringify(reached)}`).toMatchObject({ accepted: true });
+-    await until(async () => stringsOf(await reopened.conversationOf(forest.leaf, `/${segment(names.helper)}`)).some((text) => text.includes("Still there?")),
++    await until(async () => stringsOf(await reopened.conversationOf(forest.leaf)).some((text) => text.includes("Still there?")),
+       `${label}: the restored leaf receives the message`, 60_000);
+     const after = await reopened.liveTree();
+     expect(forestEdges(after), `${label}: the same forest after reopen`).toEqual(before);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
+index 7c5e2abaa6..971acc9401 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
+@@ -8,7 +8,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import {
+   executeGraphql,
+   removeOwnedTestRuntime,
+-  testRuntimeDatabase,
+   startBuiltTestServer,
+   testRuntimeRoot,
+ } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+@@ -71,7 +70,6 @@ const findDir = (base: string, name: string, depth = 0): string | null => {
+ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone run and Team member", () => {
+   const suffix = `lost-session-${process.pid}-${Date.now()}`;
+   const runtimeRoot = path.join(testRuntimeRoot, suffix);
+-  const database = testRuntimeDatabase(runtimeRoot);
+   const lostFile = path.join(runtimeRoot, "agy-lost-conversations.txt");
+   const argvLog = path.join(runtimeRoot, "agy-argv.jsonl");
+   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts
+index 1de256eb27..2225315334 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts
+@@ -9,7 +9,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import {
+   executeGraphql,
+   removeOwnedTestRuntime,
+-  testRuntimeDatabase,
+   startBuiltTestServer,
+   testRuntimeRoot,
+ } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+@@ -106,7 +105,6 @@ const startFakeLmStudio = async () => {
+ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets", () => {
+   const suffix = `rsm-extended-${process.pid}-${Date.now()}`;
+   const runtimeRoot = path.join(testRuntimeRoot, suffix);
+-  const database = testRuntimeDatabase(runtimeRoot);
+   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
+   let lm: Awaited<ReturnType<typeof startFakeLmStudio>>;
+   let nativeModel = "";
+@@ -204,10 +202,13 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
+   /** A first message that is expected to fail: resolves with what happened instead of throwing on the server's error. */
+   const attempt = async (stream: Stream, agentRunId: string, content: string) => {
+     const { socket, messages, isClosed } = await openSocket(stream, "attempt");
++    const member = stream.memberPath ? await openSocket({ ...stream, path: stream.memberPath(agentRunId) }, "attempt") : null;
++    const turn = member?.messages ?? messages;
+     if (messages.some((m) => m.type === "CONNECTED") && !messages.some((m) => m.type === "ERROR")) stream.send(socket, agentRunId, content);
+-    await until(() => messages.some((m) => stream.turnEnded(m) || stream.failed(m)) || isClosed(), "attempt: outcome", 60_000);
++    await until(() => turn.some((m) => stream.turnEnded(m)) || messages.some((m) => stream.failed(m)) || isClosed(), "attempt: outcome", 60_000);
+     await wait(500);
+-    const completed = messages.some((m) => stream.turnEnded(m));
++    const completed = turn.some((m) => stream.turnEnded(m));
++    member?.socket.close();
+     socket.close();
+     return { messages, completed, acks: messages.filter((m) => m.type === "AGENT_COMMAND_ACK").map((m) => m.payload) };
+   };
+diff --git a/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts
+index 67c42bbbbb..7825f0d8f5 100644
+--- a/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts
+@@ -45,7 +45,6 @@ const until = async <T>(probe: () => T | undefined | null | false | Promise<T |
+   }
+   throw new Error(`Timed out after ${ms} ms waiting for ${label}${last ? ` (${String(last)})` : ""}`);
+ };
+-const readJson = async (file: string): Promise<Json | null> => JSON.parse(await fs.readFile(file, "utf8").catch(() => "null")) as Json | null;
+ 
+ // --- scripted model (each agent's conversation carries its CASE tag) ----------------------------------------------
+ 

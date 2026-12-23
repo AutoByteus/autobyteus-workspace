@@ -58,7 +58,6 @@ const suite = enabled ? describe : describe.skip;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const exists = (p: string) => fs.access(p).then(() => true, () => false);
-const CATALOG_TIME = /^\d{4}-\d\d-\d\d \d\d:\d\d$/;
 const HEADER_RANGE = / · (\d{4}-\d\d-\d\d) (\d\d:\d\d) – (?:(\d{4}-\d\d-\d\d) )?(\d\d:\d\d) UTC(?: · |$)/;
 const FIXED_SENTENCE = "Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.";
 /** Contract §2.2 size rule. */
@@ -177,7 +176,7 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
    * The entry the contract gives for a run, computed from its folder and journal files on disk (header line 2 for the
    * range, the file size), the recorded workspace and the expected About.
    */
-  const expectedEntry = async (runId: string, about: string | null, recordedStart?: string) => {
+  const expectedEntry = async (runId: string, about: string | null) => {
     const dir = (await runDir(runId))!;
     const journalDir = path.join(dir, "work_journal");
     const manifest = JSON.parse(await fs.readFile(path.join(journalDir, "work_journal_manifest.json"), "utf8").catch(() => "null")) as Rec | null;
@@ -188,7 +187,7 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
       const match = HEADER_RANGE.exec(text.split("\n")[1] ?? "");
       files.push({ name: file.journal_file, size: Buffer.byteLength(text), from: match ? `${match[1]} ${match[2]}` : null, to: match ? `${match[3] ?? match[1]} ${match[4]}` : null });
     }
-    const start = files.find((f) => f.from)?.from ?? recordedStart ?? null;
+    const start = files.find((f) => f.from)?.from ?? null;
     const last = [...files].reverse().find((f) => f.to)?.to ?? null;
     const heading = start === null ? `## start unknown · ${runId}` : last ? `## ${start} → ${last} UTC · ${runId}` : `## ${start} UTC · ${runId}`;
     const lines = [heading];
@@ -200,11 +199,10 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     } else lines.push(`- Journal: no journal yet (run folder \`${dir}\`)`);
     return lines.join("\n");
   };
-  /** Waits until a catalog satisfies a check; returns its text and when it did. */
+  /** Waits until a catalog satisfies a check; returns when it did. */
   const catalogUntil = async (definitionId: string, check: (text: string) => boolean, label: string, ms = 75_000) => {
-    let text = "";
-    await until(async () => check(text = await readCatalog(definitionId).catch(() => "")), label, ms);
-    return { text, at: Date.now() };
+    await until(async () => check(await readCatalog(definitionId).catch(() => "")), label, ms);
+    return { at: Date.now() };
   };
   /** Every catalog file and index.md: relative path → stamp and text. */
   const catalogFiles = async () => {
@@ -213,8 +211,8 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     return out;
   };
   /** Waits until no file under episodic/ has changed for `quietMs` (the debounced passes have run). */
-  const settled = async (quietMs = 9_000, ms = 120_000) => {
-    const deadline = Date.now() + ms;
+  const settled = async (quietMs = 9_000) => {
+    const deadline = Date.now() + 120_000;
     let last = JSON.stringify(await listing(episodicDir));
     let since = Date.now();
     while (Date.now() - since < quietMs) {
@@ -527,24 +525,27 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     await settled();
     expect(parseCatalog(await readCatalog(ids.D)).byRun.get(runs.A)!.text).toBe(await expectedEntry(runs.A, null));
 
-    // Unwritable: every folder under episodic/ read-only; a new run of D starts (its entry must be written).
+    // Unwritable: a file stands where episodic/ belongs (a folder without write permission does not stop root); a new run of
+    // D starts (its entry must be written).
     roots.A4 = await h.startRoot("agent", { manager: ids.D });
     runs.A4 = roots.A4.rootId;
-    const folders = [episodicDir, ...(await fs.readdir(episodicDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => path.join(episodicDir, e.name))];
     const stale = await readCatalog(ids.D);
-    for (const folder of folders) await fs.chmod(folder, 0o555);
+    const aside = `${episodicDir}-aside`;
+    await fs.rename(episodicDir, aside);
+    await fs.writeFile(episodicDir, "");
     const warnFrom = warnings.length;
     let turnResult: Awaited<ReturnType<typeof turn>> | null = null;
     let secondTurn: Awaited<ReturnType<typeof turn>> | null = null;
     try {
       turnResult = await turn(roots.A4, runs.A4);
       await until(() => warnings.slice(warnFrom).some((line) => line.includes("EPISODIC_CATALOG_WRITE_FAILED")), "write failure logged", 75_000);
-      expect(await readCatalog(ids.D)).toBe(stale);
       // The run goes on: another turn completes and its journal is written.
       secondTurn = await turn(roots.A4, runs.A4);
     } finally {
-      for (const folder of folders) await fs.chmod(folder, 0o755);
+      await fs.rm(episodicDir);
+      await fs.rename(aside, episodicDir);
     }
+    expect(await readCatalog(ids.D)).toBe(stale);
     const failures = warnings.slice(warnFrom).filter((line) => line.includes("EPISODIC_CATALOG"));
     expect(failures.length).toBeGreaterThan(0);
     // Writable again: the agent's next change brings the catalog up to date (the new run's entry appears).

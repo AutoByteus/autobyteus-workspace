@@ -15,7 +15,7 @@ import { readAccessCode } from "../../../src/node-access/domain/access-code.js";
 import { RemoteCollaborationSettingsError } from "../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
 import {
   APP_RUN, CALLER, HOST, MINUTE, NODE_IMAGE, PLAIN_IMAGE, deferred, harness as harnessIn, listen, plain, refusalOf,
-  type Harness,
+  withoutComputersFolder, type Harness,
 } from "./computer-manager-harness.js";
 
 let root = "";
@@ -107,16 +107,10 @@ describe("New computer and its first start (DS-007, DS-008)", () => {
 
   it("folders that cannot be made: the error, no computer and nothing on disk (autobyteus-910)", async () => {
     const h = harness();
-    const computers = path.join(h.dataDir, "computers");
-    fs.mkdirSync(computers, { recursive: true });
-    fs.chmodSync(computers, 0o500);
-    try {
-      await expect(h.manager.createKept({ name: "Books", kind: "autobyteus", folders: [] })).rejects.toThrow(/EACCES/);
-    } finally {
-      fs.chmodSync(computers, 0o700);
-    }
+    await withoutComputersFolder(h, () =>
+      expect(h.manager.createKept({ name: "Books", kind: "autobyteus", folders: [] })).rejects.toThrow(/EEXIST/));
     expect(await h.records.read()).toEqual([]);
-    expect(fs.readdirSync(computers)).toEqual([]);
+    expect(fs.readdirSync(path.join(h.dataDir, "computers"))).toEqual([]);
     expect(h.calls).toEqual([]);
     expect((await made(h, "Books"))).toMatch(/^cmp_/);
   });

@@ -10,7 +10,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComputerRecordSteps } from "../../../src/computers/computer-record-steps.js";
 import {
-  APP_RUN, CALLER, OTHER, deferred, harness as harnessIn, named, plain, refusalOf, type Harness,
+  APP_RUN, CALLER, OTHER, deferred, harness as harnessIn, named, plain, refusalOf, withoutComputersFolder, type Harness,
 } from "./computer-manager-harness.js";
 
 let root = "";
@@ -185,13 +185,7 @@ describe("a named creation that does not finish (AC-006)", () => {
     expect(await stopped.records.read()).toEqual([]);
     expect(madeFolders(stopped)).toEqual([]);
 
-    const computers = path.join(h.dataDir, "computers");
-    fs.chmodSync(computers, 0o500);
-    try {
-      await expect(h.manager.create(CALLER, named(NAME))).rejects.toThrow(/EACCES/);
-    } finally {
-      fs.chmodSync(computers, 0o700);
-    }
+    await withoutComputersFolder(h, () => expect(h.manager.create(CALLER, named(NAME))).rejects.toThrow(/EEXIST/));
     expect(await h.records.read()).toHaveLength(1);
     expect(madeFolders(h)).toHaveLength(1);
     // The name and the place are free again.
