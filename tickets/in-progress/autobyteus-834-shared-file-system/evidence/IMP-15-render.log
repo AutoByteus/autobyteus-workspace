@@ -1,0 +1,31 @@
+# IMP-15: the rendered page, menu, card and dialogs in headless Chrome
+Step: render/render.mjs: the web app (dev) and a built node, with a stand-in extension part serving the real page's files
+Commit: the tree committed as a3488a403e, before its two literal-audit edits (covered by IMP-14's specs)
+Environment: macOS 26.5.2 arm64, Chrome headless, 1440 px (R8: 390 px)
+Date: 2026-12-23
+Screenshots: IMP-15-*.png. In IMP-15-04 the free-space line has no disk name after 'on': the stand-in gives none (the program always does, IMP-16).
+
+== run.log
+R1 install, card status line Pass
+R2 page greeted: own window has Browse…, the folder window fills the field Fail: Timed out waiting for folder filled
+R3 statusChanged: the card reads at once Pass
+R4 Turn off asks, focus on Cancel, Escape and Cancel leave it on Pass
+R5 Remove has the role's own text Pass
+R12 Browse… works right after the page opens (16 times), and what is typed stays across the card's refreshes Pass
+R6 workspace menu: connected share; choosing it sets the workspace Pass
+R7 workspace menu: own share, then shares that cannot be used; keyboard reaches them Pass
+R8 phone width: menu Pass
+R9 Chinese: card, Turn off, menu Pass
+R10 another computer's window: no Browse…, its name in the page and the menu Pass
+R11 Turn off confirmed: card Off, the page says so, the menu has no group Pass
+result: 11/12 pass
+== run2.log
+R1 install, card status line Pass
+R2 page greeted: own window has Browse…, the folder window fills the field Pass
+R10 another computer's window: no Browse…, its name in the page and the menu Pass
+result: 3/3 pass
+== run3.log
+R15 Nodes: no NFS Guide tab; an old link to it opens Manage Pass
+result: 1/1 pass
+
+R2 failed in run.log only for the first click issued right after Install: the driver scrolls the off-screen sandboxed (out-of-process) frame into view in the same moment, and that one click reaches no page. R12 (16 of 16 once the frame is on screen) and run2.log pass.
