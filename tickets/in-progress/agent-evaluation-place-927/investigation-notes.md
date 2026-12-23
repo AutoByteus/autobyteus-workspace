@@ -1,0 +1,47 @@
+# Investigation Notes
+
+## Investigation Meta
+
+- Package identifier: `agent-evaluation-place-927`
+- Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
+- Base and finalization target: `origin/personal` at `8a5a843427`
+- Bootstrap result: done
+- Current solution revision ID: SR-001
+- Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
+- Investigation status: complete for the requirements draft; architecture not started
+
+## Initial Request
+
+The Task autobyteus-927 with the user's words and his comment, read in full on 2026-12-23. The way of working is his: the
+Solution Designer analyzes, then delegates the design to the Product Team; nothing is built before he approves.
+
+## Evidence
+
+Everything below was read, not run. No evaluation was started for this investigation.
+
+| ID | Source | Finding |
+| --- | --- | --- |
+| E-01 | `find` for `evaluation-report.md` in `autobyteus-agents/tickets`, without copies inside run outputs | 33 evaluation reports from the last weeks, each in its ticket's folder. No place lists them. |
+| E-02 | The "Evaluated" line and the start of the verdict of all 33; three read closely (`event-networking/evaluation`, `article-team-audit`, `evaluation-sandboxes`) | One agent did them, the Agent Package Creator: its run records mention all 33 tickets (searched; authorship not checked report by report). All but a few compare an old text with a new one, named by Git commit. Verdicts are words: Better, No difference, Worse, Could not run. The three read closely share one form: verdict, runs, read as its user, criteria with evidence, old against new, defects, what was not tested. |
+| E-03 | Project Tasks; the Project Task Manager's journal | Evaluations start from a chat or a Task to the Agent Package Creator. There is no other entry. |
+| E-04 | `agent-package-evaluation/SKILL.md` and `references/live-checks.md`; `evaluation-sandboxes` report | Subjects run in fresh computers, never in the user's app. Attached skills must be copied with the package. One real evaluation took 40 minutes, and 10 with parallel computers (one measurement each). Subjects sometimes ask questions; some runs cannot finish. Agents that need Antigravity, media tools, integrations or browser tools cannot be tested in a computer. |
+| E-05 | `autobyteus-server-ts/src/built-in-agents/templates/`; `docs/modules/agent_definition.md` | A new installation has two built-in agents, Daily Assistant and Model Router. The Agent Package Creator comes only with the imported `autobyteus-agents` package. A built-in agent can carry its own skills. |
+| E-06 | `docs/modules/computers.md` | Computers need the Computer Engine extension, which the user installs. Refusals say why (not installed, off, not supported here). A node holds at most 4 temporary computers; they are removed 30 minutes after their last use. |
+| E-07 | autobyteus-924 `investigation-notes.md` E-01 to E-10 (its own reading and probes) | In a computer, agents reach a model through this node's relay. The API-key relay is on; the login relay is off, and a sign-in made inside a computer is ignored. The user's direction there is open. |
+| E-08 | `docs/modules/agent_packages.md` | A definition is a folder of files. A GitHub package keeps only its installed revision, and an agent the user made in the app has no history. |
+| E-09 | `autobyteus-web/composables/useShellPrimaryNavigation.ts`; `components/projects/ProjectsList.vue`; `docs/projects.md` | The main menu: Chat, Agents, Agent Teams, Agent Orgs, Projects, Applications, Skills, Memory, Nodes, Integrations. Projects is the nearest sibling: a list with search, a New button, detail pages, desktop only. |
+| E-10 | The Agent Package Creator's journal, 2026-11-06 | The user and the Agent Package Creator decided against a separate evaluator beside the Creator, because each change would need a handoff. Here the user starts it himself, so no handoff arises, and the evaluator did not write what it judges. |
+
+## Unknowns
+
+| ID | Unknown | Resolution |
+| --- | --- | --- |
+| U-1 | Whether an own agent or team chosen as evaluator returns a usable result | A trial before the design is final |
+| U-2 | When and how autobyteus-924 lets agents in computers use a subscription | autobyteus-924 |
+| U-3 | What the user means by creating a team in this place | DEC-003 |
+
+## Supplemental Artifact Inventory
+
+| Artifact | Owner | Purpose | Status |
+| --- | --- | --- | --- |
+| `product-design-request.md` | Solution Designer | Brief to the Product Team | sent |
