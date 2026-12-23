@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.75; Removal And Legacy 8 | AR-001, AR-002 |
+| ARCH-REV-002 | Round 2 / SR-003 (AR-001 and AR-002 fixes) | SR-003 | Fail (Design Impact) | Pass | 10; none below 10 | AR-001, AR-002 resolved |
 
 ## Revision Entries
 
@@ -26,4 +27,27 @@ None.
 - Material classification changes: none. Small/Low.
 - Score change and the resolved or new findings behind it: first score, 9.75; category 10 at 8 for AR-001.
 - Recommended recipient: `/solution_designer`.
+- Remaining risks or uncertainty: the report's Residual Risks.
+
+### ARCH-REV-002 — The test-only options are gone
+
+- Canonical design review report: `tickets/in-progress/dead-exports-sweep-4/design-review-report.md`
+- Review round and trigger: round 2, SR-003 at `66e2133152`, base `989c02b4ef`.
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; AR-001, AR-002.
+- Relevant solution revision IDs: SR-003
+- Prior authoritative decision: `Fail`, Design Impact.
+- Current authoritative decision: `Pass`.
+- What changed in the review result or what baseline was established: SD-01 now contains AR-01 and two small additions, which I reviewed. I ran the type gate, the cycle check, the scans and the 45 suites again on the new SD-01.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open | Resolved | SR-003 | The constant-argument scan lists none of the three; reloader suite 15 of 15; 45 suites, 437 passed |
+| AR-002 | Open | Resolved | SR-003 | The feed composition no longer takes the option; follow-ups.md FU-004 |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none. Still Small/Low.
+- Score change and the resolved or new findings behind it: 9.75 to 10; category 10 from 8 to 10.
+- Recommended recipient: `/implementation_engineer`.
 - Remaining risks or uncertainty: the report's Residual Risks.
