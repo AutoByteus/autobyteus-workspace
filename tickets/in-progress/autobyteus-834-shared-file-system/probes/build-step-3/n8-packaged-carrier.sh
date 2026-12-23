@@ -20,6 +20,9 @@ ls "$SERVER/dist/remote-collaboration/channel/carrier-process/carrier-process.js
     sleep 1
   done ) &
 WATCHER=$!
+# Also when the script is interrupted: the loop must not outlive it.
+trap 'kill $WATCHER 2>/dev/null' EXIT
+trap 'exit 130' INT TERM HUP
 env -i PATH="$PATH" HOME="$TESTHOME" TMPDIR="$TMPDIR" AUTOBYTEUS_E2E_NODE_BINARY="$BINARY" AUTOBYTEUS_E2E_SERVER_ROOT="$SERVER" \
   pnpm -C "$WORKTREE/autobyteus-server-ts" exec vitest run tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts \
   --no-watch --reporter=verbose >> "$LOG.test" 2>&1
