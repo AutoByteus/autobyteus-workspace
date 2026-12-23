@@ -73,4 +73,6 @@ export const definitionHandlers = {
   GetAgentTeamDefinitionAvatars: (_variables, world) => ({ __typename: 'Query', agentTeamDefinitions: world.definitions('team').map(({ id }) => ({ __typename: 'AgentTeamDefinition', id, avatarUrl: null })) }),
   GetAgentOrgDefinitionAvatars: (_variables, world) => ({ __typename: 'Query', agentOrgDefinitions: world.definitions('org').map(({ id }) => ({ __typename: 'AgentOrgDefinition', id, avatarUrl: null })) }),
   GetAllWorkspaces: () => ({ __typename: 'Query', workspaces: [demoWorkspace()] }),
+  // autobyteus-834: the demo node shares no folder.
+  GetFileShares: () => ({ __typename: 'Query', fileShares: [] }),
 } satisfies Partial<DemoGraphqlHandlers>;

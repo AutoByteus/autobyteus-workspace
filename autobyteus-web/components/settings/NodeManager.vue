@@ -62,11 +62,6 @@
       >
         <DockerNodeStartGuideCard />
       </div>
-      <div v-else-if="activeTab === 'nfsGuide'" id="node-manager-panel-nfsGuide"
-        class="mx-auto w-full max-w-7xl" role="tabpanel" aria-labelledby="node-manager-tab-nfsGuide"
-        data-testid="node-manager-panel-nfsGuide">
-        <NfsGuideCard :release="nfsPublishedRelease" />
-      </div>
     </div>
   </div>
 </template>
@@ -75,8 +70,6 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import DockerNodeStartGuideCard from '~/components/settings/DockerNodeStartGuideCard.vue';
-import { nfsPublishedRelease } from '~/utils/nfsLauncherCommands';
-import NfsGuideCard from '~/components/settings/NfsGuideCard.vue';
 import NodeManagerTabs from '~/components/settings/NodeManagerTabs.vue';
 import MemorySyncCard from '~/components/settings/MemorySyncCard.vue';
 import NodeList from '~/components/settings/nodes/NodeList.vue';
@@ -92,13 +85,13 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 const { t } = useLocalization();
 
 /** The Nodes page's tabs (one-nodes-tab REQ-701): Remote Collaboration is part of Manage Nodes. */
-type NodeManagerTabId = 'manage' | 'memorySync' | 'phoneSetup' | 'dockerGuide' | 'nfsGuide';
+type NodeManagerTabId = 'manage' | 'memorySync' | 'phoneSetup' | 'dockerGuide';
 
 const nodeStore = useNodeStore();
 const windowNodeContextStore = useWindowNodeContextStore();
 const route = useRoute();
 
-const validTabs = new Set<NodeManagerTabId>(['manage', 'memorySync', 'phoneSetup', 'dockerGuide', 'nfsGuide']);
+const validTabs = new Set<NodeManagerTabId>(['manage', 'memorySync', 'phoneSetup', 'dockerGuide']);
 const initialActiveTab = (): NodeManagerTabId => {
   const queryTab = typeof route.query.nodeTab === 'string' ? route.query.nodeTab : '';
   return validTabs.has(queryTab as NodeManagerTabId) ? queryTab as NodeManagerTabId : 'manage';

@@ -263,7 +263,7 @@ In the web code `nodeId` always means a node's ID; windows, registry changes and
 session refer to an entry by `entryId`.
 
 Nodes -> Manage Nodes (`components/settings/NodeManager.vue`, tabs Manage Nodes, Memory Sync,
-Phone Setup, Docker Guide, NFS Guide) is where the owner sees every node once, controls a node
+Phone Setup, Docker Guide) is where the owner sees every node once, controls a node
 with its access code, and pairs nodes so their agents work together (one-nodes-tab; since
 autobyteus-661 the approved structure of the design repository's
 `tickets/done/extensions-ui-516/ui-ux-spec.md` and `tickets/done/private-network-661/ui-ux-spec.md`).
