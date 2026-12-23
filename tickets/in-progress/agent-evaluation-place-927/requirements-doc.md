@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-026); the design follows
-- Current solution revision ID: SR-026
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-027); the design follows
+- Current solution revision ID: SR-027
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -80,7 +80,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-004 | He follows the work | In the conversation: what the builder does now, which test runs are done, its questions, which he answers there | - | New |
 | UC-005 | He reads the result of an evaluation | In the conversation: the verdict in words first, a short why, what was not tested. The test runs' outputs open from there; for old against new, both next to each other | - | New |
 | UC-006 | He wants the agent improved, after a result or from the start | The builder writes a new version, tests old against new, says better, no difference or worse, and asks whether to keep it. Until he says yes, his agent stays as it was | Not better: said; nothing changes. No test possible: he can keep the new version without a comparison, or keep the old one | New |
-| UC-007 | He has several pieces of work at the same time | Each is its own conversation. He sees which are working, which need his answer and which are done, and moves between them | A test copy cannot start, for example too little memory: the builder says so and tries later | New |
+| UC-007 | He has several pieces of work at the same time | Each is its own conversation. He sees which are working and which have answered, and moves between them | A test copy cannot start, for example too little memory: the builder says so and tries later | New |
 | UC-008 | Test runs are not possible on this node (E-06, E-07) | Creating still works. When a test is wanted: what is missing, and where to set it up | - | New |
 | UC-009 | He comes back later | Earlier pieces of work are there and can be continued, such as "I changed it, test it again" | The app was restarted during test runs (E-06): the work says so and can go on | New |
 | UC-010 | He compares versions he names, such as a branch and main (E-02) | Names them in the conversation; the result uses these names | Not found: the builder asks | New |
@@ -112,7 +112,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | ID | Finding And Evidence | Blocks | Sent To / Task Key | Status |
 | --- | --- | --- | --- | --- |
 | PRE-001 | Kept computers with a sign-in of their own (autobyteus-924) | Nothing any more: tests run in test copies (DEC-024) | `/project_task_manager`; autobyteus-924 | No longer a prerequisite |
-| PRE-002 | An agent has no tool to ask the user for something and wait for it; autobyteus-54 (`request_user_action`, on the Linux node) has begun, no code yet (E-19) | The builder's questions in their final form, and a right "Needs you". Without it the builder asks in plain text, as agents do today | `/project_task_manager`; autobyteus-54 on the node ryan-ai-linux (here that key is another, cancelled Task) | sent. 54 owns the form of the request, its Product Team draws it; 927 uses it as it is |
+| PRE-002 | A tool with which an agent asks the user for something (autobyteus-54) | Nothing any more: the user dropped it on 2026-12-23. The builder asks in plain text, as agents do today | - | Dropped |
 
 ## Requirements
 
@@ -125,9 +125,9 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
 | REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of a GitHub package: his own copy (DEC-018) |
 | REQ-007 | A test never uses the user's AutoByteus data, memory or running agents. Old and new run at the same time, in two test copies with separate data folders | UC-002, UC-006 | Tried: E-28 |
-| REQ-023 | Creating, evaluating and improving need only the downloaded app and the login or key its agents use: no Computer Engine, no source code of AutoByteus, no Git repository, no test vault, no tools the person has to install | UC-002, UC-003, UC-006 | The copies start from the downloaded app (E-28). The evaluator starts them from our source code today (E-24): a change in `autobyteus-agents` |
+| REQ-023 | Creating, evaluating and improving need only the downloaded app and the login or key its agents use: no Computer Engine, no source code of AutoByteus, no Git repository, no test vault, no tools the person has to install | UC-002, UC-003, UC-006 | Evaluating and improving an agent outside Git worked this way (E-32); its other scripts still need `python3`: a change in `autobyteus-agents` |
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade. The builder gives it in the conversation and in files it writes; the page has no special display for it | UC-005 | E-02; the app shows Markdown and HTML files an agent wrote (E-21) |
-| REQ-009 | Several pieces of work go on at the same time, each with the state every conversation has: working, needs your answer, or neither. Each comparison has its own two test copies | UC-007 | DEC-013; a copy uses about 300 MB of memory, without its agents (E-28) |
+| REQ-009 | Several pieces of work go on at the same time, each with the state every conversation has: working or not (DEC-016). Each comparison has its own two test copies | UC-007 | DEC-013; a copy uses about 300 MB of memory, without its agents (E-28) |
 | REQ-014 | Each piece of work is a conversation like any other. They are listed under Agent Builder with their state, so that he finds the one that needs him from every page | UC-002, UC-004, UC-009 | The state is what the app knows of every conversation |
 | REQ-022 | The page lists all agents and teams he can evaluate or improve, on two tabs, Agents and Agent Teams (the user, 2026-12-23), with search; own ones and those of packages, the builder too. Drag and click do the same | UC-001 | The Agents and Agent Teams pages list them today |
 | REQ-015 | The page works with every agent or team that has the category `agent-builder`. With one, which is the normal case, nothing is to choose. With several, the user chooses; ours is chosen at first. The user chooses the runtime and model the builder works with, once for both ways to start; the last choice is kept. Outside the page a builder is an agent like any other | UC-001 | The category is read and kept by the app today (E-22) |
@@ -193,7 +193,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-013 | How many tests at the same moment? | Each conversation has its own two copies: they need no sign-in, so the reason for waiting is gone. The user wants several at once (DEC-005). A limit only if the design phase finds that a normal computer needs one | Solution Designer | Decided |
 | DEC-014 | Who prepares a test, and when? | The builder, with its own tools, when a test is wanted. The user prepares nothing | User, 2026-12-23 | Decided |
 | DEC-015 | Names of the two computers | No computers any more (DEC-024) | Solution Designer | Withdrawn |
-| DEC-016 | Does 927 need more from the request than 54's draft gives (a button to a place, several actions, ending by itself)? | No. The description names what to do, and the user writes back. My three wishes to 54 are withdrawn: one form for all agents, decided once by the user | Solution Designer | Decided |
+| DEC-016 | How does the builder ask, and how does the user see that it waits for him? | In plain text. The list in the left menu shows the two states every conversation has: working or not. An own state "needs you" is dropped: without a tool for asking (PRE-002) the app cannot tell a question from a finished answer, and in both cases the user looks | Solution Designer | Recommended to the user |
 | DEC-017 | Automatic updates of the builder's package? | As for every package: the user's own setting, off by default, and he is told about an update (E-20). The page installs nothing any more, so it changes no setting either | Solution Designer | Decided |
 | DEC-018 | Where is the new version of an agent from a GitHub package kept? | As the user's own copy; the package's agent stays as it is. A package update replaces the folder, and with automatic updates it would replace his version without asking (E-08, E-20). In a package linked from a local folder, the files there are changed, as today | Solution Designer | Decided |
 | DEC-019 | Does the page have special cards for an evaluation (progress, verdict, old beside new)? | No. With them the app has to know how the builder evaluates, and a change of its method needs an app release. For the same reason no card for a created agent, no answer buttons of its own, no own place for the computers. Cost: less polish. The user's answer to the recommendation: "Exactly" | User, 2026-12-23 | Decided |
@@ -212,20 +212,17 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
   without Git. What it does for him is a change in `autobyteus-agents`, not in the app.
 - `agent-builder` as a category is the only thing page and package agree on (DEC-020). Only agents and teams of the top level count, not the
   members inside a team: the Creator Team's reviewer has the same category as the Creator today. Which one is ours, also from a local folder.
-- "Needs you" is right only when the builder asks with the request of PRE-002, for each question: questions while creating, keep or
-  not. A question as a plain message looks finished. This is a change in the builder's package.
 - "Working" has to include what the builder waits for: while the agents work in the test copies, the builder itself can be idle.
 - What a conversation does when its agent is no longer in the package (REQ-021).
 - How the own copy of a package agent is made and named (DEC-018), also when a team refers to that agent.
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
-- REQ-016: the evaluator starts the server of the installed app and calls its API, as today (E-30); no `delegate_task` into the copy. Open: whether
-  its skill's scripts do the start and the removal alone, run by the app's own program instead of `node` and `python3`, or whether the app
-  offers one tool each for these two steps. For a tool: where the server is and how it starts stays the app's business, and it can clean up
-  after a crash. Against: more in the app, which changes only with a release.
+- REQ-016: a script in the evaluator's skill does all of it (`probes/test-copy.mjs`, E-32), so the app needs no new tool. A small process beside
+  each copy ends it when the app above it is gone; this worked in the trial.
 - API keys: they are in the Key Vault of the user's app, and a copy has none. How it uses one without the key being copied.
 - Claude Code writes the session files of a test into the user's own `~/.claude` (E-28): remove them, or say why they stay.
-- To try: a long task and a team in a copy, Codex, an API key, Windows, two tests at once (E-28 is one short message).
+- To try: Codex, an API key, Linux and Windows (E-32 is Claude on a Mac). How many copies at once a small computer can take: the evaluator
+  started six by itself.
 - Which copy counts: a user can have the package from GitHub, as a local folder, or twice.
 - Stop; what a restart does to a piece of work; whether an app update should wait.
-- The evaluator's skill then uses only test copies (REQ-023); its helper scripts need `node` and `python3` today.
+- The evaluator's skill then uses only test copies (REQ-023); its scripts in `python3` have to be written for the app's own program.
 - To try before the design is final: a person without Git creates, tests and improves an agent with these skills.

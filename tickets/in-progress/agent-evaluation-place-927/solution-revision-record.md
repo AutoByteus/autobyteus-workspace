@@ -220,3 +220,9 @@
 
 - The user: one click that installs a whole package scares a person who does not know what it installs. DEC-025; changed: UC-016, REQ-020,
   AC-015, DEC-017. The filled-in address in Settings is my addition.
+
+### SR-027: the trial; no tool for asking
+
+- Trial with the user's permission: the evaluator did a whole evaluation with only the installed app (E-32). REQ-016 needs only the skill.
+- The user dropped autobyteus-54. PRE-002 dropped, DEC-016 new: plain text, no own state "needs you". The Product Team gets it with the user's
+  word on the page.
