@@ -10,6 +10,7 @@
 | ARCH-REV-002 | Round 2: SR-002, answers ARCH-REV-001 | SR-002 | Fail | Pass | 10; none below 10 | AR-001 to AR-003 resolved |
 | ARCH-REV-003 | Round 3: SR-003, answers CR-001 of CRR-001 | SR-003 | Pass | Fail (Design Impact) | 9.8; category 11 = 8 | AR-004 new |
 | ARCH-REV-004 | Round 4: SR-004, answers ARCH-REV-003 | SR-004 | Fail | Pass | 10; none below 10 | AR-004 resolved |
+| ARCH-REV-005 | Round 5: SR-006, answers CR-003 of CRR-003 | SR-005, SR-006 | Pass | Pass | 9.95; category 1 = 9.5 | AR-005 new (Low) |
 
 ## Revision Entries
 
@@ -100,3 +101,25 @@ None.
 - Score change: 9.8 to 10. Category 11: 8 to 10.
 - Recommended recipient: `/implementation_engineer`.
 - Remaining risks or uncertainty: `/proc` behavior is from the Linux manual, not run by this review; AC-011 proves it first.
+
+### ARCH-REV-005 — The request log is not part of the promise
+
+- Canonical design review report: `tickets/in-progress/autobyteus-782-phone-owner-boundary/design-review-report.md`
+- Review round and trigger: round 5. SR-006 @ `c07e9afd66`, after API/E2E case API-13 failed and CRR-003 classified it as a Requirement Gap.
+- Triggering role, report path, and finding IDs: `/solution_designer`; `code-review-report.md`; CR-003.
+- Relevant solution revision IDs: SR-005 (evidence decision, read only), SR-006
+- Prior authoritative decision: Pass (ARCH-REV-004)
+- Current authoritative decision: Pass
+- What changed: QR-001, AC-006 and DEC-009 leave the node's existing request log out of the promise. Design and code are unchanged, and ARCH-REV-004 stands for both.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 to AR-004 | Resolved | Resolved | SR-002, SR-004 | Not touched by SR-006 |
+
+- New or remaining finding IDs: AR-005 (Low, category 1): a reason in DEC-009 is not quite true.
+- Material classification changes: none (Medium / High).
+- Score change: 10 to 9.95. Category 1: 10 to 9.5.
+- Recommended recipient: `/implementation_engineer`, nothing to build; the open work is API/E2E's case API-13.
+- Remaining risks or uncertainty: the refusal on a running WSL node is untested (DEC-008).

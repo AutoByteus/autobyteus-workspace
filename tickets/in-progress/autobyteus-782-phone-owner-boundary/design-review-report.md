@@ -2,14 +2,14 @@
 
 > **Do not push this folder before the fix is on `personal`**: the repository is public.
 
-**Latest: round 4, ARCH-REV-004, `Pass` (10).** SR-004 resolves AR-004: the rule now judges the file that opens. With SR-003 it closes `/proc` and the server packages folder to a phone. Nothing is open; the design is ready for the next implementation round.
+**Latest: round 5, ARCH-REV-005, `Pass` (9.95; category 1 = 9.5).** SR-006 makes one requirement sentence exact: the node's existing request log is not part of the promise. That is right, and the design and the code stay as they are. One reason given for it is not quite true (AR-005, Low, wording only).
 
 ## Review Round Meta
 
-- Requirements: `requirements-doc.md` (SR-004, Approved). Investigation: `investigation-notes.md`. Solution record: `solution-revision-record.md`. Design: `design-spec.md` (SR-004). Supplements: none; the four scripts in `evidence/` were read, and the two phone scripts were run again. Also read: `code-review-report.md` (CRR-001), `follow-ups.md`, `autobyteus-server-ts/docs/design/node_access_model.md`.
-- Relevant solution revisions: SR-001 to SR-004. Review record: `architecture-review-revision-record.md`, `ARCH-REV-004`. Prior rounds: ARCH-REV-001 (Fail, 9.4), ARCH-REV-002 (Pass, 10), ARCH-REV-003 (Fail, 9.8). The older design (ARCH-REV-005 of autobyteus-910) is replaced and its AR-008 falls away.
-- Evidence basis: commit `7dca63d9e2` (code IR-001, `79bd8d7bae`). Only step 1 of the file rule and one case of AC-011 are new; the rest is carried from ARCH-REV-002 and ARCH-REV-003. I read the code and the Linux manual, and ran a small script on macOS for step 1. No node or container was started, so nothing about `/proc` was run by me.
-- `origin/personal` (`d8efb41f67`) changes no file in `src/node-files`, `src/api`, `src/node-access`, `src/computers`, `docker` or the desktop app's `electron` folder.
+- Requirements: `requirements-doc.md` (SR-006, Approved). Investigation: `investigation-notes.md`. Solution record: `solution-revision-record.md`. Design: `design-spec.md` (SR-004, unchanged by SR-005 and SR-006). Supplements: none; the four scripts in `evidence/` were read, and the two phone scripts were run again. Also read: `code-review-report.md` (CRR-001, CRR-003), `api-e2e-execution-coverage-report.md` (API-13), `follow-ups.md`, `autobyteus-server-ts/docs/design/node_access_model.md`.
+- Relevant solution revisions: SR-001 to SR-006. Review record: `architecture-review-revision-record.md`, `ARCH-REV-005`. Prior rounds: ARCH-REV-001 (Fail, 9.4), ARCH-REV-002 (Pass, 10), ARCH-REV-003 (Fail, 9.8), ARCH-REV-004 (Pass, 10). The older design (ARCH-REV-005 of autobyteus-910) is replaced and its AR-008 falls away.
+- Evidence basis: commit `c07e9afd66` (code IR-002, `4c7de0e943`; since then only two test files changed outside the ticket). This round read the new text of QR-001, AC-006 and DEC-009, the request log's code and the places the server's output is written to. Everything else is carried from ARCH-REV-004. I started no node or container.
+- At ARCH-REV-003, `origin/personal` (`d8efb41f67`) changed no file in `src/node-files`, `src/api`, `src/node-access`, `src/computers`, `docker` or the desktop app's `electron` folder.
 - Paths: server paths are under `autobyteus-server-ts/src/`, web paths under `autobyteus-web/`.
 
 ## Prior Findings
@@ -18,6 +18,20 @@
 | --- | --- |
 | AR-001, AR-002, AR-003 | Resolved in SR-002 (ARCH-REV-002); later revisions do not touch them |
 | AR-004 (Medium) | Resolved in SR-004. Step 1 runs `stat` on the given path, then compares it with the real path's file; a missing or different real path is closed. Only `ENOENT` or `ENOTDIR` of the given path answers "not closed". AC-011 has the case |
+
+## SR-006: The Request Log (DEC-009)
+
+| Claim | Checked |
+| --- | --- |
+| The log line is the node's general one | Yes. `logging/http-access-log-policy.ts` writes it for every route and client: by default for an answer of 400 or more, with method, address and status. It never has the content |
+| autobyteus-436 allowed it for the same route | Yes: "no path in a log beyond the existing access log policy" (its QR-001) |
+| The refusal writes nothing of its own | Yes. `sendUserFile` and the file rule log nothing |
+| The caller sent that path | Yes |
+| The log is closed to phones | Only the node's own log file is (AR-005) |
+| New text agrees with itself | Yes: QR-001, AC-006 and DEC-009 say the same; AC-007 follows AC-006 |
+| The design stands | Yes. It says nothing about the request log, and the code matches "The Phone File Rule" |
+
+Hiding the path would need a new link between the request log and the file rule. Leaving it as it is, is the proportionate answer.
 
 ## Routing Classification Review
 
@@ -112,13 +126,18 @@ I found no third place. What I looked at:
 
 ## Findings
 
-None.
+### AR-005 — Low, category 1: DEC-009 says the log is closed to phones, but copies of it are not
+
+- **Classification:** wording, Solution Designer. Relates to QR-001 and DEC-009.
+- **What is not right:** the node's own log file lies in the data folder and is closed. The server's output is also written to two places outside it, which the approved rule leaves readable: the desktop app's `~/.autobyteus/logs/app.log` (`electron/appDataPaths.ts:12-14`, `electron/server/baseServerManager.ts:341-359`), and a Docker node's `/var/log/supervisor/autobyteus_server.log` (`docker/supervisor-autobyteus-server.conf:15-16`).
+- **What follows:** a phone could read there which addresses were refused, the owner's or another phone's too. That gives names, not contents, as "What Stays Reachable" already accepts. A search of the log calls in the server, the starter and the desktop app found none that writes a credential, and the request log blanks tokens in addresses. So the decision stands without this reason, and nothing has to be built.
+- **Update:** in DEC-009, say that the node's own log file is closed and that copies of the output outside the data folder can be read; the request log's lines there hold addresses, never a file's content.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 10 | — |
+| 1 | Use Cases And Behavior Basis | 9.5 | AR-005 |
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
@@ -130,7 +149,7 @@ None.
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: 10 / 10. Category 11 was scored again; the others are carried from ARCH-REV-003.
+Overall: 9.95. Category 1 was scored again; the others are carried from ARCH-REV-004.
 
 ## Review Decision
 
@@ -142,26 +161,18 @@ N/A.
 
 ## Recommended Recipient
 
-`/implementation_engineer`.
-
-## Note For The Implementation (Not A Finding)
-
-- The equality test turns operation names into root fields. I ran `evidence/phone-root-fields.mjs` again: it leaves `StartPendingRemoteStart`, `CancelPendingRemoteStart` and `AgentBackgroundTaskView` unresolved, because it drops the inserted fragments, and finds no document for `PhoneCredentialCheck`, which asks only for `__typename`. The notes list the first three by hand, correctly. The test must resolve all of them, and must fail on a name it can't resolve instead of skipping it. The generated documents (`generated/graphql.ts`) hold only some of them.
-
-## Suggestion (Not A Finding)
-
-- `design-spec.md` still names the notes as "E-1 to E-9"; E-10 exists now.
+`/implementation_engineer`, by the handoff rule, with the note that nothing is to be built: the open work is API/E2E's (case API-13).
 
 ## Residual Risks
 
-- That `statfs` names the process file system in a container and in WSL comes from the manual (`statfs(2)`: `PROC_SUPER_MAGIC`, `0x9fa0`). AC-011 proves it first, which is the right order.
+- My search in round 3 ("Secrets Outside The Data Folder") did not list the two copies of the server's output named in AR-005. They hold no secret that I found, so its result stands.
+- That `statfs` names the process file system on a running WSL node is not tested (DEC-008). API/E2E proved it on Linux Docker nodes (AC-011).
 - The two places are found by search. A third one added later must be added to the rule; the design says so.
 - REST and WebSocket entries have no equality test. The design says so; AC-005 is their only proof.
 - Files that a runtime itself puts in its account folder (for example a plan or a picture an agent makes with the runtime's own tool) lie under `agent-runtime-accounts` when the account was added in AutoByteus. They will not open on the phone. That fits UC-008 and DEC-005, because the sign-in files lie there too. I did not measure how often it happens.
-- File writes, the skills path, a workspace above the data folder and a Docker node are read in code only. They are the build's first failing tests, as the design says.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-004, SR-004 at `7dca63d9e2`).
+- Review Decision: `Pass` (ARCH-REV-005, SR-006 at `c07e9afd66`).
 - Material-Premise Gate: `Pass` (MP-1 to MP-3).
-- Score: 10 in every category.
+- Score: 9.95; category 1 is 9.5 (AR-005, Low), all others 10.
