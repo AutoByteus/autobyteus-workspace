@@ -1,0 +1,32 @@
+# IMP-23: server typecheck and unit suite after the review fixes
+Commands: pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-server-ts test:unit --maxWorkers=2 --no-watch
+Commit: 6f62379da8
+Environment: macOS 26.5.2 arm64, node v22.23.1, unit suite under env -i with a temporary HOME
+Date: 2026-12-23
+
+## typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.2s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 34.1s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+## full unit suite
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ Test Files  1 failed | 1303 passed | 5 skipped (1309)
+      Tests  1 failed | 11677 passed | 9 skipped (11687)
+   Duration  919.39s (transform 20.85s, setup 52.90s, import 349.58s, tests 405.09s, environment 67ms)
+
+## the one failure (on the base since before this ticket: autobyteus-782)
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "NAS-86",
++ ]
+
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:120:21
+    118|     }

@@ -10,7 +10,7 @@
 - Supplemental task artifacts: the approved screens `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-file-system-834/ui-ux-spec.md` @ `0c0a91d7`; `probes/`, `evidence/`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report: N/A (initial)
+- Triggering rework report: `code-review-report.md` (CRR-001: Fail, Local Fix)
 
 ## Current Implementation Summary
 
@@ -18,11 +18,15 @@ Design steps 1 to 7 are built in three repositories, with two proofs they name s
 app) and the real network program's relay in N-8 (step 1, needs the owner's sign-in). Nothing is released, published or
 renamed, and nothing was mounted or installed on this Mac or on the founder's machines.
 
+**IR-002 fixes the five findings of the source review** (table below). One of them leaves a sentence of the design spec
+and of the file server's `DESIGN.md` to reword ("Design wording to correct"), and the fix showed a limit of the system's
+own NFS client that the program cannot close ("Known Risks").
+
 | Repository | Worktree | Branch | Head | Base |
 | --- | --- | --- | --- | --- |
-| AutoByteus | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system` | `codex/autobyteus-834-shared-file-system` | the commit of this handoff; last code commit `dfbd5f6a19` | `0b243f0d3e`, target `origin/personal` |
-| Extensions | `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system` | same name | `8a03ffb` (code `c04ad1f`) | `16d283b`, target `main` |
-| File server (today `autobyteus-nfs`) | `/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system` | same name | `fa59c1b` | `6fe01d6`, target `main` |
+| AutoByteus | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system` | `codex/autobyteus-834-shared-file-system` | the commit of this handoff; last code commit `6f62379da8` | `0b243f0d3e`, target `origin/personal` |
+| Extensions | `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system` | same name | `79820d8` (code `c04ad1f`) | `16d283b`, target `main` |
+| File server (today `autobyteus-nfs`) | `/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system` | same name | `917c3e1` | `6fe01d6`, target `main` |
 
 - AutoByteus: extension contract 5 (`ctx.ownNodes`, `ctx.shortDir`, `ctx.sharesChanged`, `fromOwnNode`, role
   `shared-file-system`), two node routes, the stream carrier process, file shares and the start of runs in them, runs
@@ -34,15 +38,36 @@ renamed, and nothing was mounted or installed on this Mac or on the founder's ma
 `origin/personal` is now `9705dc1c2d`, 29 commits ahead (autobyteus-49, -923, -928, version 1.5.20): no file in common
 with this branch and `git merge-tree` shows no conflict. Not merged here.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Local Fix` (after code review)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-007`
 - Related architecture-review revision IDs: `ARCH-REV-005`
-- Related code-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-001`, `CR-002`, `CR-003`, `CR-004`, `CR-005`
+
+### Source review findings (CRR-001), fixed in IR-002
+
+| Finding | What Changed | Where | Check |
+| --- | --- | --- | --- |
+| CR-001 saving over a file kept the old end | A create that names a size on a file that is there sets that size, and nothing else; without a size the content stays | `F:internal/share/operations.go` (`Create`) | IMP-20, IMP-22, IMP-25, IMP-26 |
+| CR-002 a hard-linked file was never flushed | A file that lives on under another name stays on the flush list after `Remove` and `Rename`, and its handle follows the other name; a new name of a waiting file waits too | `F:internal/share/{operations,identity,files}.go`, `linked_test.go` | IMP-21, IMP-22 |
+| CR-003 a passing 401 ended a connection | 401 reads `unreachable`; an unpair still ends it through the node's own list. One effect, as the report says: a node unpaired while it was off reads `unreachable` until the owner disconnects | `S:remote-collaboration/channel/peer-extension-client.ts`, `docs/modules/extensions.md` | IMP-23 (unit only) |
+| CR-004 wrong error on the first start in an unusable share | The share is asked before the folder is looked at | `S:workspaces/workspace-manager.ts` | IMP-23 |
+| CR-005 collaborators decided by their absence | `fileShares` (materializer, sent and received files) and `extensions` (channel receiver) are required. While the studio has not composed them, use fails loudly: a failed call, never "not installed" | `S:agent-execution/backends/shared/workspace-skill-materializer.ts`, `agent-collaboration/execution/remote/outgoing-files.ts`, `remote-collaboration/**`, `compositions/**` | IMP-23, IMP-24 |
+
+Also fixed, found while checking CR-004: the start operations answer with `String(error)`, so the chat would have shown
+"RunFolderUnavailableError: “projects” on …". The error's text is now the sentence alone (`run-folder-check.ts`).
+
+`composeFileShares` still takes `extensions: … | null`: the standalone application host has no extensions and says so.
+
+### Design wording to correct (the Solution Designer's; not changed by me)
+
+`design-spec.md` line 842, and the same sentence in the file server's `DESIGN.md`: "A create never empties a file that is
+there". With CR-001 a create that names size 0 does empty it, which is how a current Linux saves over a file (REQ-004,
+AC-009). Proposed: "A create that names no size never empties a file that is there; one that names a size sets it."
 
 ### Decisions the design did not settle
 
@@ -79,7 +104,7 @@ with this branch and `git merge-tree` shows no conflict. Not merged here.
 - Task size: `Large`
 - Architecture risk: `High`
 - Design classification section / evidence reference: design spec, "Task Size And Architectural Risk"
-- Classification confirmed or changed: `Confirmed`
+- Classification confirmed or changed: `Confirmed` (again after IR-002: the fixes change no contract, record or boundary)
 - Evidence and rationale: three repositories, 153 files in AutoByteus outside the ticket, a new node-to-node channel, an
   administrator step, a contract that is frozen once published, and the user's files pass through new code. No
   escalation trigger fired: N-4 and N-5 passed; N-8 passed against a stand-in relay only and N-1 is still open (both
@@ -97,8 +122,8 @@ with this branch and `git merge-tree` shows no conflict. Not merged here.
 | --- | --- | --- | --- |
 | UC-001 | One folder shared, after one administrator step | `E:ui/page.js` → `W:services/extensions/extensionPageBridge.ts` → actions `checkFolder`, `share` in `E:server/index.mjs` → `F:internal/folder` (refusals), `internal/share`, `internal/nfs` | Done. Linux path run in the VMs (IMP-16). The macOS password window was never run end to end |
 | UC-002 | The other computer lists and connects | action `connect` → step → `door` → `ctx.ownNodes.open` → `S:remote-collaboration/channel/peer-extension-client.ts`, `stream-carrier/`, `carrier-process/`, `inbound/extension-channel-receiver.ts` → mount | Done. Linux to Linux (IMP-16) |
-| UC-003 | Work in it; chosen in the chat's workspace menu | `S:file-shares/`, `api/graphql/types/file-shares.ts` → `W:stores/fileSharesStore.ts`, `components/chat/ChatSharedFolderOptions.vue`; `S:workspaces/run-folder-check.ts` | Done. git and a 200 MB file, same bytes (IMP-16) |
-| UC-004 | Something missing: pause, errors, named, comes back; REQ-011 sentence | states in `E:server/index.mjs`; `S:file-shares/share-unavailable-text.ts`; `run-folder-check.ts` | Done. Storage node stopped: card says it, a new start is refused with "“projects” on Office can’t be reached. Check that it is on and connected, then try again." in 280 ms, a file call errors in 3.6 s, all works again (IMP-16) |
+| UC-003 | Work in it; chosen in the chat's workspace menu | `S:file-shares/`, `api/graphql/types/file-shares.ts` → `W:stores/fileSharesStore.ts`, `components/chat/ChatSharedFolderOptions.vue`; `S:workspaces/run-folder-check.ts` | Done. git and a 200 MB file, same bytes (IMP-16). Saving over files and git's own files fixed in IR-002 (IMP-20, IMP-21) |
+| UC-004 | Something missing: pause, errors, named, comes back; REQ-011 sentence | states in `E:server/index.mjs`; `S:file-shares/share-unavailable-text.ts`; `run-folder-check.ts` | Done. Storage node stopped: card says it, a new start is refused with "“projects” on Office can’t be reached. Check that it is on and connected, then try again." in 280 ms, a file call errors in 3.6 s, all works again (IMP-16). The first start in such a share says the same (IR-002, unit test) |
 | UC-005 | Stop, Disconnect, Turn off, Remove | actions and `stop(ctx)`; `W:components/settings/extensions/ExtensionDialogs.vue` | Done. Stop: the other computer's folder gone 1.1 to 1.4 s later (30 cycles) |
 | UC-006 | Back after restart or crash, no password | `start(ctx)`; `S:restart-resume/runs-back-after-restart.ts` | Done. Node killed and started: mounted again (IMP-16). A run waiting for its share is covered by tests, not by the VM run |
 | UC-007 | Files in a share go by reference between own nodes | `S:agent-collaboration/execution/remote/outgoing-files.ts`, `transferred-files.ts`, `remote-collaboration/inbound/received-files.ts`, `channel/peer-received-files-wire.ts` | Done. Unit tests only (`outgoing-shared-files`, `received-files`, gateway, client, receiver): no run between two real nodes sent a file by reference |
@@ -134,6 +159,11 @@ with this branch and `git merge-tree` shows no conflict. Not merged here.
   folder unlock on a real macOS are untested together.
 - **AC-022 with real agents on the page is not done.** The sentence was read from `createAgentRun` with the Claude
   runtime, not from a chat with a running agent.
+- **The system's NFS client can still keep the old end, in one narrow case** (REQ-004, AC-009 "the last wins"): a
+  computer looked for a name and found none, another computer then made the file, and the first saves over it with a
+  shorter text. Linux with an older kernel (seen on 6.8, not on 7.0) and macOS within about 3 s name no size in that
+  call, so the server cannot know. Linux's own NFS server gives the same result on 6.8 (IMP-20). No mount option tried
+  changes it (`lookupcache=none`, `acdirmin=0,acdirmax=0`). Said in the extension's and the file server's `README.md`.
 - After Stop sharing, the other computer's row can read "can't be reached" for a moment before "No longer shared".
 - The other known limits are the design's ("Risks"), now also in the extensions `README.md`.
 
@@ -191,7 +221,7 @@ with this branch and `git merge-tree` shows no conflict. Not merged here.
   stops ("Internal Virtualization error", three times here, once on a VM that mounted nothing). Drive loops with a
   script inside the VM.
 - `linux-c` and `linux-d` are stopped. Both keep the installed two-node setup under `~/j` (throwaway test credentials)
-  for reuse; the builds there predate `dfbd5f6a19`. `linux-d` is my clone of `linux-c`: delete it once validation is
+  for reuse; the builds there predate `dfbd5f6a19` and the IR-002 fixes: build again before using them. `linux-d` is my clone of `linux-c`: delete it once validation is
   done. Scripts and steps: `probes/build-join/`.
 
 ## Test Impact Plan
@@ -259,8 +289,12 @@ Coverage decisions (by area):
 | `NfsGuideCard.spec.ts`, `nfsLauncherCommands.spec.ts` | `computers` | Stale / Remove | AC-019 | The tool is retired |
 | `NodeManager.spec.ts` | `remote-collaboration` | Needs Update | AC-019 | Tab removed |
 | `ChatWorkspaceMenu.sharedFolders.spec.ts`, card, dialog, bridge, store specs | `workspaces`, `extensions` | Needs Update + Add | AC-014, AC-015 | The approved screens |
+| File server `linked_test.go`, `internal/nfs/server_test.go` | — | Add + Needs Update | AC-009, DEC-834-10 | IR-002: CR-001, CR-002; `TestACreateNeverEmptiesAFile` fixed the wrong behavior |
+| `workspace-manager.test.ts`, `extension-channel.test.ts` | `workspaces`, `remote-collaboration` | Add + Needs Update | AC-022, REQ-005 | IR-002: CR-003, CR-004, receiver not composed |
+| Tests that build the materializers and received or sent files | `skills`, `collaboration` | Needs Update | — | IR-002: CR-005, the collaborator is required |
+| `probes/fix-crr-001/{saves,git-flush}.sh` | — | Add | AC-009, DEC-834-10 | Real mounts: files the client has not looked at |
 
-- Selected to run: IMP-08, IMP-11 to IMP-19.
+- Selected to run: IMP-08, IMP-11 to IMP-19; after IR-002 IMP-20 to IMP-27.
 
 ## Checks Run
 
@@ -279,16 +313,26 @@ Evidence files are in `evidence/`. Commits are AutoByteus's unless named.
 | IMP-13 | extensions `npm test`; the Computer Engine file alone | extensions `c04ad1f` | macOS | `E:` | AC-001 to 007, 013 | Pass (one known flake) | `IMP-13-extensions.log` | 161 of 162 (`not ok 27`, FU-834-04), 86 of 86 alone; Shared File System 22 of 22 |
 | IMP-14 | web typecheck, `components/settings components/chat services/extensions stores/__tests__/extensions demo`, three guards | `dfbd5f6a19` | macOS | `W:` | AC-014, 015, 019 | Pass | `IMP-14-web.log` | `production errors: 0`; 89 files, 742 tests; guards exit 0 |
 | IMP-15 | rendered check in headless Chrome, stand-in part, real page | tree of `a3488a403e` before two literal edits | macOS | page bridge, card, dialogs, menu | AC-014, 015, 019 | Pass | `IMP-15-render.log`, `IMP-15-*.png` | R1, R3 to R12, R15 Pass; see the log's note on R2 |
-| IMP-16 | built server, packed extension and built program on two Linux VMs (`probes/build-join/`) | `56c2cb48ea`, `445878c180`; extensions `be5bbe4`; program `fa59c1b` | two Ubuntu arm64 VMs | the whole Linux path | UC-001 to 006; AC-006, 008, 012, 013, 022 (sentence) | Pass after the `ws` fix | `IMP-16-joined-run.log` | `RunFolderUnavailableError: “projects” on Office can’t be reached`; `cycles with the folder gone: 30` |
+| IMP-16 | built server, packed extension and built program on two Linux VMs (`probes/build-join/`) | `56c2cb48ea`, `445878c180`; extensions `be5bbe4`; program `fa59c1b` | two Ubuntu arm64 VMs | the whole Linux path | UC-001 to 006; AC-006, 008, 012, 013, 022 (sentence) | Pass after the `ws` fix; the class name shown before the sentence was a defect I had missed, fixed in IR-002 | `IMP-16-joined-run.log` | `RunFolderUnavailableError: “projects” on Office can’t be reached`; `cycles with the folder gone: 30` |
 | IMP-17 | `pnpm check:module-cycles --ticket` | `dfbd5f6a19` | macOS | server, web imports | design health | Pass | `IMP-17-module-cycles.txt` | `new reciprocal folder pairs: 0` |
 | IMP-18 | file server `go test`, `go vet`, `gofmt -l`, `go test -race` | file server `fa59c1b` | macOS | `F:` | AC-008 to 013 | Pass | `IMP-18-file-server-go.log` | `ok` for six packages, `exit=0` |
 | IMP-19 | power cut one second after Share, before and after the fix | extensions `be5bbe4` → `c04ad1f` | Linux VM, ext4 | the part's records | AC-012 | Pass after the fix | `IMP-19-power-cut.log` | before `share.json 0 bytes`; after `share.json 162 bytes`, `"state":"ok"` |
+| IMP-20 | `probes/fix-crr-001/saves.sh` before and after CR-001; the same cases against Linux's own NFS server | file server `fa59c1b` → `917c3e1` | VMs: Linux 7.0 and 6.8, macOS 26 | `F:` create, on real clients | AC-009 | Pass, with the client limit below | `IMP-20-saving-over-real-mounts.log` | 7.0 `failed: 4` → `failed: 0`; 6.8 `failed: 2` both before and after, as with knfsd; macOS `LIMIT saved over right after` |
+| IMP-21 | `probes/fix-crr-001/git-flush.sh` before and after CR-002 | file server `fa59c1b` → `917c3e1` | Linux VM 7.0 | `F:` flushing | DEC-834-10 | Pass | `IMP-21-git-objects-flushed.log` | `flushes of files under .git/objects: 7` → `202` of 202 |
+| IMP-22 | file server `go vet`, `gofmt -l`, `go test -race`; the new tests by name | file server `917c3e1` | macOS | `F:` | AC-008 to 013 | Pass (replaces IMP-18) | `IMP-22-file-server-go.log` | `exit=0`; `--- PASS: TestAFileThatLosesOneOfItsNamesStillReachesTheDisk` |
+| IMP-23 | server typecheck; `test:unit` | `6f62379da8` | macOS | server | all | Pass, one known red (replaces IMP-11) | `IMP-23-server-unit.log` | `production errors: 0`; `11677 passed`; the one failure is `NAS-86` |
+| IMP-24 | private skills, node access, workspaces, stopped org and remote collaboration e2e, incl. two-server delegation and channel | `6f62379da8` | macOS, built server | studio composition, channel, routes | AC-003, 020, 021 | Pass (replaces IMP-12) | `IMP-24-server-e2e.log` | `149 passed \| 7 skipped (156)`; live-gated: the Codex bootstrapper file and one peer-status test |
+| IMP-25, 26 | `probes/build-step-2/n4-all.sh` again; on Linux also the Go tests in the VM | file server `917c3e1` | Linux and macOS VMs | `F:` | AC-008 to 011, 013 | Pass, same behaviour as IMP-05 and 06 | `IMP-25-n4-linux-after-fixes.log`, `IMP-26-n4-mac-after-fixes.log` | `program processes: 0`; `0 of them missing or wrong` |
+| IMP-27 | `pnpm check:module-cycles --ticket`; `pnpm check:test-catalog` | `6f62379da8` | macOS | imports, catalog | design health | Pass (replaces IMP-17) | `IMP-27-module-cycles-catalog.txt` | `new reciprocal folder pairs: 0`; the same 5 findings; `3721 test files in 66 groups` |
 
 - Other: `pnpm check:test-catalog` OK at `445878c180` (3721 files, 66 groups). `scripts/check_secrets.sh` PASS
   (AutoByteus, 14 commits). `gitleaks` on the extensions commits: none. On the file server commits it reports three test
   constants (`main_test.go:98`, `door_test.go:14`, `server_test.go:20`): each is the counting placeholder
   `0123456789abcdef0123456789abcdef`, a false positive; that repository has no allow list.
 - Base merged this round: `No`
+- Not repeated after IR-002, and why: IMP-13 and IMP-19 (extensions code unchanged, `README.md` only); IMP-14 and IMP-15
+  (web unchanged); IMP-07 and IMP-09 (the door and carrier are unchanged); **IMP-16, the joined two-VM run**, although
+  the file program and the server changed: the path on these commits is left to API/E2E.
 - Red on the base, not from this change: NAS-86 is named in no test title (autobyteus-782);
   `server-package-contents.test.ts` fails while a built `dist/` is present (autobyteus-894; 5 of 5 with `dist/` aside);
   Computer Engine's stop-timing tests (FU-834-04, sent 2026-12-23).

@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | `SR-007`, `ARCH-REV-005` | Implemented; ready for code review |
+| IR-002 | `code_reviewer`, `code-review-report.md`, CRR-001 (Fail) | CR-001 to CR-005 | `Local Fix` | `CRR-001`, `SR-007`, `ARCH-REV-005` | Fixed; ready for source review |
 
 ## Revision Entries
 
@@ -38,3 +39,41 @@
 - Remaining limitations or risks: N-1 (macOS questions, signed app) open before any release; N-8 shown with a stand-in
   relay only, not the real network program; macOS never run end to end; AC-022 not yet seen on the page with real agents;
   files by reference not run between two real nodes.
+
+### IR-002 — The five findings of the source review
+
+- Triggering role, report path, and round: `code_reviewer`, `code-review-report.md`, first round (Full Review): Fail, Local Fix.
+- Triggering finding IDs: CR-001, CR-002, CR-003, CR-004, CR-005
+- Classification: `Local Fix`
+- Prior authoritative result: IR-001 implemented and committed; CRR-001 failed it.
+- Current authoritative result: the five findings fixed and committed (AutoByteus `6f62379da8`, extensions `79820d8`, file
+  server `917c3e1`); `Large` / `High` unchanged.
+- Related solution revision IDs: `SR-007`
+- Related architecture-review revision IDs: `ARCH-REV-005`
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Why this change is recorded: rework after the source review.
+- Approved behavior or requirement IDs affected: REQ-004 / AC-009 (CR-001); DEC-834-10 (CR-002); REQ-005 (CR-003);
+  REQ-011 / AC-022 (CR-004); the project's design rule on collaborators (CR-005).
+- Implementation delta:
+  - CR-001, file server `internal/share/operations.go`: a create that names a size on an existing file sets that size and
+    nothing else; without a size the content stays. `TestACreateNeverEmptiesAFile` is replaced by two tests of that rule.
+  - CR-002, file server `internal/share/{operations,identity,files}.go`: a file with another name stays on the flush list
+    after a remove or a rename over it, its handle follows the other name, and a new name of a waiting file waits too.
+    `linked_test.go` is new.
+  - CR-003, `peer-extension-client.ts`: 401 reads `unreachable`; `docs/modules/extensions.md`.
+  - CR-004, `workspace-manager.ts`: the share is asked before the folder is looked at.
+  - CR-004, own addition, `run-folder-check.ts`: the error's text is the sentence alone, so the chat does not show the
+    class name before it.
+  - CR-005: `fileShares` and `extensions` required in the skill materializer, the remote collaboration services, the
+    channel receiver, sent and received files; the studio passes its own instances, which fail loudly if used early.
+  - `README.md` and `TESTING.md` of the file server, `README.md` of the extensions: the client's limit and what to test
+    with real file clients.
+- Changed files or areas: the handoff's "Source review findings" table.
+- Local validation and result: IMP-20 to IMP-27 in the handoff; all pass, apart from one red on the base (`NAS-86`).
+- Next recipient or routing: source review again (`Large` / `High`).
+- Remaining limitations or risks: the system's NFS client can keep the old end in one narrow case (older Linux kernel,
+  macOS within about 3 s; handoff, "Known Risks"); the sentence "A create never empties a file that is there" in
+  `design-spec.md` and the file server's `DESIGN.md` needs the Solution Designer's rewording; the two-VM joined run
+  (IMP-16) was not repeated on these commits; the open items of IR-001 stand.
