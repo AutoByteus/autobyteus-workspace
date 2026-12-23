@@ -248,8 +248,8 @@ Also fixed, found while checking CR-004: the start operations answer with `Strin
   stops ("Internal Virtualization error", three times here, once on a VM that mounted nothing). Drive loops with a
   script inside the VM.
 - `linux-c` and `linux-d` are stopped. Both keep the installed two-node setup under `~/j` (throwaway test credentials)
-  for reuse; the builds there predate `dfbd5f6a19` and the review fixes: build again before using them. `linux-d` is my clone of `linux-c`: delete it once validation is
-  done. Scripts and steps: `probes/build-join/`.
+  for reuse; the builds there are IMP-38's (server `6f62379da8`): build again after any later change. `linux-d` is my
+  clone of `linux-c`: delete it once validation is done. Scripts and steps: `probes/build-join/`.
 
 ## Test Impact Plan
 
@@ -326,7 +326,7 @@ Coverage decisions (by area):
 | `probes/look-again/saves.sh`, `review-evidence/arch-rev-006/agent-shapes.sh` | — | Run unchanged | AC-009 | The design's and the reviewer's real-mount checks |
 
 - Selected to run: IMP-08, IMP-11 to IMP-19; after IR-002 IMP-20 to IMP-27; after IR-003 IMP-28 to IMP-31; after IR-004
-  IMP-32 to IMP-37.
+  IMP-32 to IMP-38.
 
 ## Checks Run
 
@@ -366,6 +366,7 @@ Evidence files are in `evidence/`. Commits are AutoByteus's unless named.
 | IMP-35 | the three real-mount scripts | file server `ff25524` | VM, macOS 26.6 | the same, macOS client | AC-008, 009 | Pass; the one `FAIL` is the probe's own | `IMP-35-look-again-macos.log` | `failed: 0`, `failed: 0`, then `FAIL read-only, saved over (look, 0 s)`: `chmod: f13.txt: No such file or directory`. The probe's `chmod` runs while macOS still believes the name absent, so the file was never protected (ARCH-REV-006 found the same); its `5 s` case and `saves.sh`'s read-only cases pass |
 | IMP-36 | `probes/fix-crr-001/git-flush.sh` | file server `ff25524` | VM, Linux 7.0 | `F:` create and flushing | DEC-834-10 | Pass (replaces IMP-29) | `IMP-36-git-flush.log` | `flushes of files under .git/objects: 202` of 202 |
 | IMP-37 | extensions `npm test` | extensions `28cffb6` | macOS | `E:` | AC-001 to 007, 013 | Pass (replaces IMP-13) | `IMP-37-extensions.log` | `163`, `pass 163`. A run an hour earlier on the same code failed only test 27 (FU-834-04) |
+| IMP-38 | `probes/build-join/drive.mjs setup` to `stop`, with the new `unseen` step | AutoByteus `6f62379da8` (built server), extensions `28cffb6`, file server `d2b23db` | two VMs: Linux 7.0 stores, Linux 6.8 connects | the whole Linux path, the built parts together | UC-001 to 006; AC-006, 008, 009, 012, 013, 022 (sentence) | Pass (replaces IMP-16's steps; not its 30 stop cycles) | `IMP-38-joined-run.log` | `unseen`: `office holds: short`; `answered after 164ms`; `appended`; no `STEP FAILED` |
 
 - Other: `pnpm check:test-catalog` OK at `445878c180` (3721 files, 66 groups). `scripts/check_secrets.sh` PASS
   (AutoByteus, 14 commits). `gitleaks` on the extensions commits: none. On the file server commits it reports three test
@@ -378,12 +379,11 @@ Evidence files are in `evidence/`. Commits are AutoByteus's unless named.
 - Base merged this round: `No`
 - Not repeated after IR-004, and why: IMP-25, 26 and 30 (N-4: restarts, lost streams and disks are untouched; the opening
   with `system` is what every run of IMP-33 to IMP-36 used, through `carrier-stand-in.mjs`); IMP-23, 24 and 27 (AutoByteus
-  code unchanged since `6f62379da8`; it passes the open's input through unread); IMP-14, 15 (web unchanged).
-  **The real extension part was not run joined to the real program** on these commits: its first line is asserted by its
-  tests, the program's reading of it by the Go tests and the real mounts.
+  code unchanged since `6f62379da8`; it passes the open's input through unread); IMP-14, 15 (web unchanged); IMP-19 (the
+  records' flush is unchanged); IMP-16's 30 stop cycles.
 - Not repeated after IR-002, and why: IMP-13 and IMP-19 (extensions code unchanged, `README.md` only); IMP-14 and IMP-15
   (web unchanged); IMP-07 and IMP-09 (the door and carrier are unchanged); **IMP-16, the joined two-VM run**, although
-  the file program and the server changed: the path on these commits is left to API/E2E.
+  the file program and the server changed; IR-004 repeated its steps (IMP-38).
 - Red on the base, not from this change: NAS-86 is named in no test title (autobyteus-782);
   `server-package-contents.test.ts` fails while a built `dist/` is present (autobyteus-894; 5 of 5 with `dist/` aside);
   Computer Engine's stop-timing tests (FU-834-04, sent 2026-12-23).

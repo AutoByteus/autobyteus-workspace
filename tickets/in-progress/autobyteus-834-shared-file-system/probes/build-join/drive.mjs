@@ -58,12 +58,12 @@ const steps = {
     await save()
   },
   async share() {
-    run('office', 'mkdir -p ~/j/real-projects && ln -sfn ~/j/real-projects ~/j/projects-link && echo from-office-before > ~/j/real-projects/before.txt')
+    run('office', 'rm -rf ~/j/real-projects && mkdir -p ~/j/real-projects && ln -sfn ~/j/real-projects ~/j/projects-link && echo from-office-before > ~/j/real-projects/before.txt')
     const refused = act('office', 'share', { name: 'Bad Name', folder: '/' })
     say('office share of / with a bad name:', refused)
     const answer = act('office', 'share', { name: 'projects', folder: '/home/admin/j/projects-link' })
     say('office share answered:', answer)
-    await oneStep('office')
+    await oneStep('office', (s) => s.share?.state === 'ok') // no step on a computer set up before
     const shared = await until('office: the folder is shared', () => { const s = act('office', 'state'); return s.share?.state === 'ok' && !s.step && !s.busy && s }, 60_000)
     say('office share:', shared.share)
     say('office card:', item('office'))
@@ -88,6 +88,16 @@ const steps = {
     say('big file:', run('laptop', `cd ${SHARED} && dd if=/dev/urandom of=/tmp/big bs=1M count=200 status=none && /usr/bin/time -f "copy %es" cp /tmp/big big 2>&1 && sync && sha256sum /tmp/big big | awk '{print $1}' | uniq | wc -l`))
     say('office has the same:', run('office', 'sha256sum ~/j/real-projects/big | cut -c1-16'), 'laptop', run('laptop', 'sha256sum /tmp/big | cut -c1-16'))
     run('laptop', `rm ${SHARED}/big /tmp/big`)
+  },
+  /** SR-008: a save over a file this computer looked for and did not find, made meanwhile on the storage computer. */
+  unseen() {
+    const first = 'the first text, written on the office, longer than what is saved over it'
+    run('laptop', `cat ${SHARED}/unseen.txt 2>/dev/null; true`)
+    run('office', `echo '${first}' > ~/j/real-projects/unseen.txt`)
+    run('laptop', `echo short > ${SHARED}/unseen.txt && sync`)
+    const held = run('office', 'cat ~/j/real-projects/unseen.txt')
+    say('laptop kernel:', run('laptop', 'uname -r'), 'office holds:', held)
+    assert.equal(held, 'short')
   },
   /** The storage computer's node stops: the card, the menu's state and the chat's sentence on the other one. */
   async away() {

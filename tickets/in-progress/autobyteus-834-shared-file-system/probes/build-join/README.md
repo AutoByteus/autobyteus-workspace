@@ -23,7 +23,8 @@ Both VMs still hold the setup of the run under `~/j` (stopped). From empty:
 ## Steps
 
 1. Start both VMs headless; on the Mac keep `node forward.mjs` running (the VMs cannot reach each other).
-2. `node drive.mjs <step>`, one step each: `setup`, `ready`, `pair`, `share`, `connect`, `files`, `away`, `back`,
+2. `node drive.mjs <step>`, one step each: `setup`, `ready`, `pair`, `share`, `connect`, `files`, `unseen` (SR-008; its
+   failing case needs the connecting VM on kernel 6.8), `away`, `back`,
    `crash`, `ends`, `stop`.
 3. Thirty share and stop-sharing cycles: `node outside.mjs` (runs `inside.mjs` and `inside-office.mjs` in the VMs).
 4. Power cut right after Share: `node powercut.mjs`.

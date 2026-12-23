@@ -136,7 +136,7 @@
     again under its name.
   - `docs/design-cases.md`, Cases 63 and 64: the Solution Designer's, committed here as it asked.
 - Changed files or areas: as above.
-- Local validation and result: IMP-32 to IMP-37 in the handoff.
+- Local validation and result: IMP-32 to IMP-38 in the handoff (IMP-38: the built parts joined on two VMs again).
 - Next recipient or routing: source review of CR-006 and CR-008 together.
 - Remaining limitations or risks: a current Linux appends to a read-only file it has not looked at; the open items of
   IR-001 and IR-002.

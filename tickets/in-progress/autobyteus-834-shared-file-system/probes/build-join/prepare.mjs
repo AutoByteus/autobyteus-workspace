@@ -7,6 +7,7 @@ const rel = `${join}/rel`
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const pack = await fs.readFile(`${join}/shared-file-system-1.0.0.tar.gz`)
 const description = JSON.parse(await fs.readFile(`${repo}/shared-file-system/extension.json`, 'utf8'))
+await fs.writeFile(`${rel}/shared-file-system-1.0.0.tar.gz`, pack)
 const catalog = Buffer.from(JSON.stringify({ extensions: [{ ...description, packageUrl: 'http://127.0.0.1:8911/shared-file-system-1.0.0.tar.gz', sha256: sha(pack) }] }))
 const keys = generateKeyPairSync('ed25519')
 await fs.writeFile(`${rel}/extensions-catalog.json`, catalog)
