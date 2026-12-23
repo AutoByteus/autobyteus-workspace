@@ -3,15 +3,16 @@
 ## Document Status
 
 - Status: `Draft` (used for the Product Team's third round; the user approves it together with the design)
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: none valid. The Product Team's second round (`1a87a6e5`) designed the earlier requirements
-  (SR-003: a form, a list with verdicts, result pages) and is superseded; the third round is asked for in
+- Behavior-defining supplements: none approved. The third round's early version (`631118e8`, Agent Builder) follows this document and is
+  shown to the user. The second round (`1a87a6e5`) designed the earlier requirements
+  (SR-003: a form, a list with verdicts, result pages) and is superseded. The brief:
   [product-design-request.md](product-design-request.md)
 
 ## The User's Direction (2026-12-23, this conversation)
@@ -95,6 +96,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-007 | Test runs never use the user's own data, memory or running agents. Old and new run in separate computers | UC-002, UC-006 | Done today (E-04, E-06) |
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade | UC-005 | E-02 |
 | REQ-009 | Several pieces of work run at the same time, each with its state: working, needs your answer, done, stopped | UC-007 | At most 4 computers run on a node, so 2 comparisons of old and new test at the same moment (E-06) |
+| REQ-014 | Each agent or team has one conversation in the place; choosing it again continues there | UC-002, UC-009 | N/A |
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs can be left out of Workspaces (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | Before test runs, the user knows what is missing: the Computer Engine, a key, or tools that do not exist in a computer | UC-008 | The refusals name the reason (E-06); E-04 |
@@ -106,7 +108,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | --- | --- | --- | --- |
 | AC-001 | REQ-001, REQ-002 | UC-001 | On a new installation the place is in the menu, and the first message can be sent at once |
 | AC-002 | REQ-003, REQ-005 | UC-003 | From "I want an agent that …", a new agent stands under Agents and answers in a chat, without the user editing a file or form |
-| AC-003 | REQ-004 | UC-002 | Clicking an existing agent and sending starts the evaluation |
+| AC-003 | REQ-004 | UC-002 | One click on an existing agent opens its conversation, where "find out how good it is" or a sentence about what should be better starts the work. Nothing is tested before that answer |
 | AC-004 | REQ-007 | UC-002 | After an evaluation, the agent's own memory, runs and workspaces on the node are unchanged |
 | AC-005 | REQ-006 | UC-006 | Until the user keeps a new version, the agent's files are unchanged; after his yes they are the new version |
 | AC-006 | REQ-008, REQ-013 | UC-005 | From the result the user reaches every test run's output, old next to new, and sees the model |

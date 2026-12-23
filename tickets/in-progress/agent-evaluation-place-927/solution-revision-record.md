@@ -6,6 +6,7 @@
 | SR-002 | Requirements | The Product Team's design, first round (`145a426a`) | Draft | Draft | UC-006, UC-007, UC-013, REQ-010 to REQ-012, AC-010 to AC-012, DEC-008, DEC-009 | Design checked; requirements extended; corrections asked |
 | SR-003 | Requirements | The Product Team's design, second round (`1a87a6e5`) | Draft | Draft, ready for the user | DEC-010, DEC-011, REQ-003, DEC-002 (wording) | Design consistent with the requirements; no further corrections |
 | SR-004 | Requirements | The user's direction in this conversation, 2026-12-23 | Draft, ready for the user | Draft | all | A conversation instead of forms and pages; creating, evaluating and improving in one place; several at once |
+| SR-005 | Requirements | The Product Team's third round, early version (`631118e8`) | Draft | Draft | AC-003, REQ-014 | Direction right for the Solution Designer; shown to the user |
 
 ### SR-001: first requirements draft
 
@@ -44,3 +45,10 @@
 - Decided by the Solution Designer: DEC-007 (one agent), DEC-008 (asks before it changes an existing agent). IDs assigned anew.
 - Approval: none yet; the user approves with the design.
 - Next action: the Product Team's third round.
+
+### SR-005: the third round's early version
+
+- Checked: the specification, all 17 pictures, and the first journey clicked through in the reference.
+- Accepted from the designer: one click opens an agent's conversation (AC-003); one conversation for each agent or team (REQ-014).
+- Asked: evaluating must be visible on the opening page.
+- Open with the user: the direction and the names (DEC-010). Approval: none yet.
