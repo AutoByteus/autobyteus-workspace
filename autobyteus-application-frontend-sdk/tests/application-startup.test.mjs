@@ -5,7 +5,9 @@ import {
 } from '../dist/application-startup/application-startup-coordinator.js';
 import {
   normalizeStandaloneBootstrap,
+  StandaloneSameOriginBootstrapProvider,
 } from '../dist/application-startup/standalone-same-origin-bootstrap-provider.js';
+import { voiceInputOf } from '../dist/application-voice-input.js';
 
 const APPLICATION_ID = 'bundle-app__pkg__sample-app';
 
@@ -27,6 +29,7 @@ const runtimeBootstrap = {
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const noLinks = () => ({ openExternalLink: () => undefined, dispose: () => undefined });
+const noVoice = () => null;
 
 test('startup coordinator acquires one runtime bootstrap and hands off once', async () => {
   const states = [];
@@ -39,7 +42,7 @@ test('startup coordinator acquires one runtime bootstrap and hands off once', as
       value.rootElement.innerHTML = '<main>mounted</main>';
     },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice },
     render: ({ state }) => states.push(state),
   });
   await flush();
@@ -64,6 +67,7 @@ test('startup coordinator hands the provider\'s openExternalLink to the app and 
     provider: {
       acquire: async () => structuredClone(runtimeBootstrap),
       createExternalLinks: () => ({ openExternalLink: (url) => opened.push(url), dispose: () => { disposedLinks += 1; } }),
+      createVoiceInput: noVoice,
     },
     render: () => undefined,
   });
@@ -74,6 +78,38 @@ test('startup coordinator hands the provider\'s openExternalLink to the app and 
   assert.equal(disposedLinks, 1);
 });
 
+test('startup puts the provider\'s voice service beside the client before onBootstrapped, and disposes it once (autobyteus-39 app chat voice)', async () => {
+  let disposed = 0;
+  const voiceInput = { request: () => undefined, subscribe: () => () => undefined, dispose: () => { disposed += 1; } };
+  let found;
+  const handle = startApplicationWithDependencies({
+    rootElement: { innerHTML: '' },
+    onBootstrapped: ({ applicationClient }) => { found = voiceInputOf(applicationClient); },
+  }, {
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: () => voiceInput },
+    render: () => undefined,
+  });
+  await flush();
+  assert.equal(found, voiceInput);
+  handle.dispose();
+  handle.dispose();
+  assert.equal(disposed, 1);
+});
+
+test('a standalone page has no voice service (autobyteus-39 app chat voice)', async () => {
+  assert.equal(new StandaloneSameOriginBootstrapProvider({}).createVoiceInput(), null);
+  let found = 'unset';
+  startApplicationWithDependencies({
+    rootElement: { innerHTML: '' },
+    onBootstrapped: ({ applicationClient }) => { found = voiceInputOf(applicationClient); },
+  }, {
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice },
+    render: () => undefined,
+  });
+  await flush();
+  assert.equal(found, null);
+});
+
 test('startup coordinator contains business mount failures', async () => {
   const rendered = [];
   const handle = startApplicationWithDependencies({
@@ -82,7 +118,7 @@ test('startup coordinator contains business mount failures', async () => {
       throw new Error('Mount failed');
     },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice },
     render: (input) => rendered.push(input),
   });
   await flush();
@@ -102,6 +138,7 @@ test('startup disposal aborts provider work and is idempotent', async () => {
         return new Promise(() => undefined);
       },
       createExternalLinks: noLinks,
+      createVoiceInput: noVoice,
     },
     render: () => undefined,
   });

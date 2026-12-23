@@ -1,0 +1,23 @@
+Case ID: API-01 (mutation check)
+Command: the same spec with one temporary product change at a time, restored with git checkout
+Commit: 6e405c901c plus the new spec cases
+Date: 2026-12-22 13:06 CET
+Paths: the worktree is written <worktree>
+
+== Mutation A: VaultOptionKeys.vue remounts the list when the node's choice changes (:key="shown + active")
+ × components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > keeps the other open row when a first Gemini or search key is saved and the node’s choice is read again 19ms
+   → GEMINI: expected [] to deeply equal [ [ 'Default', 'default-typed' ] ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: GEMINI: expected [] to deeply equal [ [ 'Default', 'default-typed' ] ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+
+== Mutation B: VaultKeyField.vue no longer refuses a name that exists before the request (labelTaken check removed)
+ × components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > labels the first key, never echoes its value, and sends only the edited field when renaming 38ms
+ × components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > shows a refusal under its own row only, also for a name another row has just saved 20ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 passed (22)
+
+== Restored: git status of the two files:
+(empty above = clean)

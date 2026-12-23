@@ -25,6 +25,7 @@ vi.mock('~/stores/mobileNodeSessionStore', () => ({
 }))
 
 import { useApplicationHostStore } from '../../applicationHostStore'
+import { useAppLayoutStore } from '../../appLayoutStore'
 
 const createDeferred = <T>() => {
   let resolve!: (value: T) => void
@@ -60,6 +61,27 @@ describe('applicationHostStore', () => {
 
     fetchMock.mockReset()
     mobileSessionMock.activeCredential = null
+  })
+
+  it('says the page is covered while a controls menu, the side panel, the Stop question or the narrow navigation is open', () => {
+    const store = useApplicationHostStore()
+    const appLayout = useAppLayoutStore()
+    store.setShownApplication('bundle-app__pkg__brief-studio')
+    expect(store.isPageCovered).toBe(false)
+
+    const covers: [() => void, () => void][] = [
+      [() => store.setControlsMenuOpen(true), () => store.setControlsMenuOpen(false)],
+      [() => store.openSidePanel('activity'), () => store.closeSidePanel()],
+      [() => store.openSidePanel('configure'), () => store.closeSidePanel()],
+      [() => store.requestStop('bundle-app__pkg__brief-studio'), () => store.cancelStop()],
+      [() => appLayout.openMobileMenu(), () => appLayout.closeMobileMenu()],
+    ]
+    for (const [open, close] of covers) {
+      open()
+      expect(store.isPageCovered).toBe(true)
+      close()
+      expect(store.isPageCovered).toBe(false)
+    }
   })
 
   it('drops a stale in-flight launch result after clearLaunchState invalidates the route visit', async () => {

@@ -90,6 +90,7 @@ Types only; nothing here checks a value at run time.
 - `readApplicationIframeLaunchHints(...)`
 - `normalizeApplicationHostOrigin(...)`
 - `doesApplicationHostOriginMatch(...)`
+- `resolveApplicationHostTargetOrigin(...)`
 
 `iframeLaunchId` is an ephemeral iframe bootstrap correlation id only. It is not app business identity and is not included in normal backend request context.
 

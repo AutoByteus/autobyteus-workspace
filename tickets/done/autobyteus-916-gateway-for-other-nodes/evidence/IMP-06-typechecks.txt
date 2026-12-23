@@ -1,0 +1,17 @@
+IMP-06 both typechecks (excerpt: the [typecheck] lines)
+commands: pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck
+commit a6bf3377fe; 2026-12-22T17:37Z; Darwin 25.5.0; node v22.23.1
+
+== autobyteus-server-ts
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.0s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 35.0s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+== autobyteus-web
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

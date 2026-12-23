@@ -1,0 +1,20 @@
+# IMP-05 server integration suite (pnpm -C autobyteus-server-ts test:integration) | code commit 3a4c4fe40c | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | 2026-12-23 UTC
+# env -i with a scratch HOME/TMPDIR. Excerpt; full logs: /tmp/i151-n7cU on this container (not committed)
+ FAIL  tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts > supported Team Agent Tools MCP lifecycle integration > keeps a rejected member session active, deletes it before accepted Team stop, and restores the same route 
+AssertionError: promise rejected "TypeError: this.backend.processAccount is…" instead of resolving
+Caused by: TypeError: this.backend.processAccount is not a function
+ ❯ AgentRun.get processAccount [as processAccount] src/agent-execution/domain/agent-run.ts:148:46
+ Test Files  1 failed | 106 passed | 21 skipped (128)
+      Tests  1 failed | 617 passed | 73 skipped (691)
+   Duration  281.57s (transform 15.40s, setup 6.89s, import 145.93s, tests 109.75s, environment 8ms)
+# exit 1
+
+## the failing file with the base's vitest.config.ts (5167648835)
+# integration-base-control | 3a4c4fe40c | 2026-12-23T02:24:17Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts --config vitest.base-control.config.ts --no-watch
+# iso: env -i, scratch HOME/TMPDIR, Corepack offline
+AssertionError: promise rejected "TypeError: this.backend.processAccount is…" instead of resolving
+Caused by: TypeError: this.backend.processAccount is not a function
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+# exit 1

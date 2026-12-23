@@ -113,7 +113,7 @@ suite("Delegation forest through Stop → reopen (real HTTP/WS/GraphQL/scoped MC
     // The restored level-2 coordinator reaches its own task agent by run id.
     const reached = await reopened.calls(forest.t2Coordinator, forest.t2CoordinatorAddress, callTool("send_message_to", { target_agent_run_id: forest.leaf, content: "Still there?" }));
     expect(reached, `${label}: ${JSON.stringify(reached)}`).toMatchObject({ accepted: true });
-    await until(async () => stringsOf(await reopened.conversationOf(forest.leaf, `/${segment(names.helper)}`)).some((text) => text.includes("Still there?")),
+    await until(async () => stringsOf(await reopened.conversationOf(forest.leaf)).some((text) => text.includes("Still there?")),
       `${label}: the restored leaf receives the message`, 60_000);
     const after = await reopened.liveTree();
     expect(forestEdges(after), `${label}: the same forest after reopen`).toEqual(before);

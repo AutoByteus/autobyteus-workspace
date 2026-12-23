@@ -1,0 +1,65 @@
+# IMP-02 cheap gates, greps, module cycles, web guards | code commit 3a4c4fe40c | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | 2026-12-23 UTC
+# env -i with a scratch HOME/TMPDIR. Excerpt; full logs: /tmp/i151-n7cU on this container (not committed)
+
+# licensing | 3a4c4fe40c | 2026-12-23T02:12:33Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 scripts/check_licensing.py
+# iso: env -i, scratch HOME/TMPDIR, Corepack offline
+Licensing is consistent.
+Tracked files scanned: 10239
+# exit 0
+
+# hygiene | 3a4c4fe40c | 2026-12-23T02:12:33Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 scripts/check_repository_artifact_hygiene.py
+# iso: env -i, scratch HOME/TMPDIR, Corepack offline
+Repository artifact hygiene check passed.
+Tracked files scanned: 129308
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+
+# catalog | 3a4c4fe40c | 2026-12-23T02:12:33Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -s check:test-catalog
+# iso: env -i, scratch HOME/TMPDIR, Corepack offline
+check:test-catalog: 3712 test files in 65 groups, 718 folder lines; OK
+# exit 0
+
+# secrets | 3a4c4fe40c | 2026-12-23T02:12:33Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash scripts/check_secrets.sh 5167648835..HEAD
+# iso: env -i, scratch HOME/TMPDIR, Corepack offline
+secret gate: scanning 6 commit(s) in 5167648835..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+
+# acceptance-greps | 3a4c4fe40c | 2026-12-23T02:12:33Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash -c acc
+# iso: env -i, scratch HOME/TMPDIR, Corepack offline
+src files changed: 0
+--- changed lines with expect(
+none
+--- AC-004 git grep user-install-node-facts outside tickets
+none
+--- AC-005 vault initialize under tests/e2e
+autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts:22:    await getSecretVaultRuntime().initialize({ kind: "application", location });
+autobyteus-server-ts/tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts:130:    await getSecretVaultRuntime().initialize({ kind: "application", location: config.getOperationalDatabaseLocation() });
+autobyteus-server-ts/tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts:110:    await getSecretVaultRuntime().initialize({ kind: "application", location: config.getOperationalDatabaseLocation() });
+autobyteus-server-ts/tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts:120:    await getSecretVaultRuntime().initialize({ kind: 'application', location: config.getOperationalDatabaseLocation() });
+# exit 0
+
+## module-cycles (pnpm check:module-cycles --ticket)
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+
+## web guards: guard:web-boundary, guard:localization-boundary, audit:localization-literals
+# web-guards | 3a4c4fe40c | 2026-12-23T02:19:22Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash -c iso () 
+# iso: env -i, scratch HOME/TMPDIR, Corepack offline
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+# exit 0

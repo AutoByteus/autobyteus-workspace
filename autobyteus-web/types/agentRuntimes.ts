@@ -74,3 +74,11 @@ export interface AgentRuntime {
   /** ISO time this runtime's last check finished; null before the first one. */
   checkedAt: string | null
 }
+
+/** What the phone reads of a runtime for its Accounts screen (autobyteus-902, query `AgentRuntimeAccounts`). */
+export type RuntimeAccountsStatus = Pick<AgentRuntime, 'runtimeKind' | 'installed' | 'accountsMode' | 'runningAgentCount' | 'checkInProgress' | 'checkedAt'> & {
+  accounts: Array<Pick<RuntimeAccount, 'id' | 'active' | 'state' | 'email' | 'organization'>>
+  operation: Pick<AgentRuntimeOperation, 'kind' | 'state' | 'accountId'> | null
+  /** A Switch or Remove of one of its accounts runs on the node. */
+  accountChangeInProgress: boolean
+}

@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentRunService } from "../../../src/agent-execution/services/agent-run-service.js";
+import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
+import { StandaloneRunTransitions } from "../../../src/agent-execution/services/standalone-run-transitions.js";
 import { TeamRunService } from "../../../src/agent-team-execution/services/team-run-service.js";
 import { AgentRunResolver } from "../../../src/api/graphql/types/agent-run.js";
 import { AgentTeamRunResolver } from "../../../src/api/graphql/types/agent-team-run.js";
@@ -126,9 +128,14 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
       getActiveRun: vi.fn(() => null),
       terminateTeamRun: vi.fn(async () => false),
     };
+    const agentRunManager = { getActiveRun: studioFallthrough.getActiveRun };
+    // The owner's stop path is the real lifecycle service, which asks the manager for the run.
+    const lifecycleService = Object.assign(Object.create(StandaloneAgentRunLifecycleService.prototype), {
+      transitions: new StandaloneRunTransitions(), agentRunManager, historyCatalogService: unused,
+    }) as StandaloneAgentRunLifecycleService;
     const studioAgentRuns = new AgentRunService(tempRoot, {
-      agentRunManager: { getActiveRun: studioFallthrough.getActiveRun } as never, metadataService: unused,
-      historyCatalogService: unused, workspaceManager: unused, provisioningService: unused, lifecycleService: unused,
+      agentRunManager: agentRunManager as never, metadataService: unused,
+      historyCatalogService: unused, workspaceManager: unused, provisioningService: unused, lifecycleService,
       standaloneRuns: { stopRoot: studioFallthrough.stopRoot } as never,
       applicationRunOf, peerRunOf: NO_PEER_RUNS,
     });

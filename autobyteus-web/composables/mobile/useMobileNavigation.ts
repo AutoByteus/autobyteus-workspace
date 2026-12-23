@@ -3,13 +3,14 @@ import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from '
 
 /**
  * The phone's screens (UIS-001…UIS-010); the run list is the entry without a `screen` key. `applications`: the node's
- * installed applications; `app`: one open application, its ID in `app` (autobyteus-781).
+ * installed applications; `app`: one open application, its ID in `app` (autobyteus-781); `accounts`: the node's
+ * provider accounts (autobyteus-902).
  */
-export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings' | 'new' | 'applications' | 'app';
+export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings' | 'new' | 'applications' | 'app' | 'accounts';
 /** `settings`: the open run's runtime and model (autobyteus-458). */
 export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings';
 
-const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app'];
+const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app', 'accounts'];
 /** `full=1`: the Computers view's in-page full screen, its own entry, so Back leaves full screen first. */
 /** `activityItem`: an Activity row's details (autobyteus-590 D-6), its activity id. */
 /** `app`, `configure=1`: the open application and its Configure, an entry above it (autobyteus-781). */
@@ -92,7 +93,7 @@ export function useMobileNavigation() {
       : openActivityItemId.value ? { ...subjectKeys(), screen: 'activity' }
       : applicationConfigureOpen.value ? { ...subjectKeys(), screen: 'app', app: openApplicationId.value }
       : screen.value === 'app' ? { ...subjectKeys(), screen: 'applications' }
-        : screen.value === 'run' || screen.value === 'new' || screen.value === 'applications' ? { ...subjectKeys() }
+        : ['run', 'new', 'applications', 'accounts'].includes(screen.value) ? { ...subjectKeys() }
           : screen.value === 'list' ? route.query : { ...subjectKeys(), screen: 'run' };
     await router.replace({ path: route.path, query: parent });
   };
@@ -170,6 +171,8 @@ export function useMobileNavigation() {
     else await router.replace({ path: route.path, query: { ...subjectKeys(), screen: 'applications' } });
   };
   const openApplication = (applicationId: string) => push({ ...subjectKeys(), screen: 'app', app: applicationId });
+  /** Accounts (autobyteus-902): over the current screen, so that from a failed turn's card Back returns to the chat. */
+  const openAccounts = () => (screen.value === 'accounts' ? Promise.resolve() : push({ ...subjectKeys(), screen: 'accounts' }));
   /** Configure is an entry above the application; leaving it (← or a Save) is `back()`. */
   const openApplicationConfigure = () => (openApplicationId.value
     ? push({ ...subjectKeys(), screen: 'app', app: openApplicationId.value, configure: '1' })
@@ -179,7 +182,7 @@ export function useMobileNavigation() {
     screen, openRowKey, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
     openActivityItemId, openApplicationId, applicationConfigureOpen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
-    openDesktopFullScreen, openActivityItem, openApplications, openApplication, openApplicationConfigure,
+    openDesktopFullScreen, openActivityItem, openApplications, openApplication, openApplicationConfigure, openAccounts,
   };
 }
 

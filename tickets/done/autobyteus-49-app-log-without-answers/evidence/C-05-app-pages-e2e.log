@@ -1,0 +1,447 @@
+Check: C-05. Server end-to-end suites of app-pages, through the built server with real application workers.
+Command: under env -i with a temporary HOME and TMPDIR, in autobyteus-server-ts: vitest run tests/e2e/applications/app-pages tests/e2e/runtime/app-pages --no-watch
+Commit: 70ed8c3173 (code abfd399c50). Environment: Linux 7.0.0-48-generic, Node v22.23.2. Date: 2026-12-23 06:40.
+Look for: the 'Test Files' and 'Tests' summary lines at the end.
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:1563196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory
+CONV-05 journal: [{"family":"RUN_STARTED","reason":null},{"family":"RUN_TERMINATED","reason":"idle_shutdown"}]
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused
+CONV-06 expiries: []
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused
+CONV-06 pages: [ 53, 100 ]
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it
+CONV-08 turn events after the call: ["TURN_STARTED","TURN_COMPLETED"] | model requests after the call: 2
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run
+CONV-03 events: ["TURN_STARTED","ERROR","TURN_STARTED","ERROR","TURN_STARTED","ERROR"] reads at the ERROR: [{"turn":"c03a","failuresInRead":1,"expected":1},{"turn":"c03b","failuresInRead":2,"expected":2},{"turn":"c03c","failuresInRead":3,"expected":3}]
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 163404ms
+     ✓ CONV-01: tool events carry the call's ID, the declared tool name, its arguments, then its outcome and error  6142ms
+     ✓ CONV-04: while a turn runs the read says working, shutDownIfIdle leaves it (false), and the page's Stop ends the turn with the binding still ATTACHED  2670ms
+     ✓ CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory  4442ms
+     ✓ CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused  46190ms
+     ✓ CONV-07: after a restart of the node the ended conversation reads back, and reopen continues it with its memory  6961ms
+     ✓ CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it  16160ms
+     ✓ CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run  9463ms
+(node:1564068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts (4 tests) 104796ms
+     ✓ ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing  7622ms
+     ✓ ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)  5393ms
+     ✓ ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)  7225ms
+     ✓ ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's tool and no restart reminder, while the user's run gets one (AC-014)  11607ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts (6 tests) 94842ms
+     ✓ ARC-01 gives an imported application its own short folder, -2 to a second package with the same ID, and runs its agents in workspace/ (AC-009)  7810ms
+     ✓ ARC-02 the running feed lists the app on connect and on change, with its working agents, in every window; a wrong credential gets nothing (AC-003)  3475ms
+     ✓ ARC-03 Agent activity says Working and Done; the user's stop of one app run ends it as Stopped through the app; a member run alone cannot be stopped (REQ-011, SR-007)  4409ms
+     ✓ ARC-04 Stop ends the working run as Stopped, keeps Done, stops the worker, marks the app stopped in every window and refuses page traffic (AC-005)  3218ms
+     ✓ ARC-05 after a restart the app is still stopped and its ended runs still hidden; Enter starts a new worker and keeps its settings (AC-005)  6277ms
+     ✓ ARC-06 the run list and Workspaces keep only the user's runs; app runs are listed under the app with the switch, cannot be deleted, and are ordinary once the app is removed (AC-011)  1364ms
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts
+SW-01 page read with an open usage-limit failure: version 1 10 ms then 6 ms, version 2 257 ms then 77 ms
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing
+SW-02 suggested for the failure: {"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-4-neon-high","llmConfig":{}}
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (9 tests) 122406ms
+       ✓ SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts  4717ms
+       ✓ SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing  4942ms
+       ✓ SW-03: the switch ends the quiet run and commits; a second pick before any message re-edits the pending switch  2140ms
+       ✓ SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick  2320ms
+       ✓ SW-05: a switch while a turn runs is WORKING and changes nothing  8665ms
+       ✓ SW-06: a header switch taken back before any message leaves no trace; one that stays reaches the next message  11391ms
+       ✓ SW-07: a new thinking level on the same model is a switch too, with no model change row  6868ms
+       ✓ TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive  8874ms
+       ✓ TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown  3803ms
+ ✓ tests/e2e/applications/app-pages/application-page-isolation.e2e.test.ts (8 tests) 120355ms
+     ✓ API-10b admits Origin null on the page's own routes: preflight with a grant, backend query, and the notifications, backend-route and agent-communication WebSockets (AC-002 node side)  3260ms
+     ✓ API-10d refuses another application's page path, a guessed token and another application's token with 404 and runs no handler; the credential is checked first (AC-003, AC-004)  1384ms
+     ✓ API-10g rotates the tokens on a node restart (the old one gives 404, the descriptor gives a working new one) and keeps the page working on re-entry (AC-007)  18280ms
+     ✓ API-10h makes the descriptor 404 and the page routes refuse once the application's package is removed, and the other application keeps working (AC-007)  8409ms
+ ✓ tests/e2e/applications/app-pages/application-runs-outside-collaboration.e2e.test.ts (4 tests) 161439ms
+     ✓ AOC-01: a user's agent's message by run ID to a working app team member and to a working app agent answers not running; neither receives it (AC-015)  6272ms
+     ✓ AOC-02: list_running_agents lists the user's own working run and none of the application's runs (AC-015)  2215ms
+     ✓ AOC-03: the busy-run record holds the user's busy run and no busy application run; at a graceful stop the running-run record holds no application root (AC-014)  550ms
+     ✓ AOC-04: a peer node's agent's message with node to a working app team member here answers not running (AC-015)  79949ms
+(node:1570643) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 208138ms
+     ✓ OA-01 a paired phone starts and configures an application, but never stops, reloads, changes link trust or writes a secret; the owner can act (AC-007, NAS-63, NAS-75)  70922ms
+     ✓ OA-02 a phone's page runs under its own page pass, bound to the application and the device, and ends when the phone is revoked; the running feed states the node instance (NAS-72, NAS-73, NAS-74, NAS-76)  707ms
+     ✓ LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007)  17334ms
+     ✓ LT-02 starts on a global database written before table T existed: no migration, ask, trust stores again  10649ms
+     ✓ LT-03 a reload that finds an application's folder gone forgets that application's trust only (REQ-007, SR-010)  36049ms
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1573792) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Platform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data
+Updated config file path to /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/.env
+Loading environment from: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/.env
+◇ injected env (2) from ../../../../../../../tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data
+DB DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/db
+LOGS DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/logs
+DOWNLOAD DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/download
+MEMORY DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/memory
+============================================================
+Initialized server settings service with 42 predefined settings
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Node access: local control socket not opened. The node's local control socket path is 105 bytes, longer than the 103 bytes a Unix socket path may have: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Creating temp workspace at: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/temp_workspace.
+Initialized TempWorkspace at /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-01 an ACTIVE application stays usable after a package reload (AC-001)
+Added new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002)
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-03 imported while Codex is signed out, it is available with its setup served; after sign-in a repair keeps it ACTIVE (AC-002, AC-004)
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Creating new workspace for rootPath: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Created and registered workspace ID: agent_ws_413916c913974dfcfa2ccaa000c0c25f7739e856d0ea2f5f70cafc86ce88f0c9
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Creating new workspace for rootPath: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Reusing registered workspace ID: agent_ws_413916c913974dfcfa2ccaa000c0c25f7739e856d0ea2f5f70cafc86ce88f0c9
+
+stderr | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Memory file missing: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/memory/agent_teams/brief_studio_team_9b199610628e4968b325fd4437f42f59/brief_studio_researcher_f92f0da11fb04d6e9ddc1add985e3bd2/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd="/tmp/aabl49-api-e2e-3Nm0oLfB/tmp/application-reload-repair-e2e-fU3oMs/data/applications/brief-studio/workspace" pid=1574707 code=null signal=SIGKILL holders=1 cause="Codex app server process closed unexpectedly (SIGKILL)."
+
+ ✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts (6 tests) 17235ms
+     ✓ RE-01 an ACTIVE application stays usable after a package reload (AC-001)  2523ms
+     ✓ RE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002)  1216ms
+     ✓ RE-03 imported while Codex is signed out, it is available with its setup served; after sign-in a repair keeps it ACTIVE (AC-002, AC-004)  2284ms
+     ✓ RE-03b a package with a definition error is quarantined with its reason; fixing it and repairing returns it to ACTIVE (AC-010)  1839ms
+     ✓ RE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (MP-001)  1566ms
+     ✓ RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)  2144ms
+(node:1575086) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts (1 test | 1 skipped)
+(node:1575094) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/applications/app-pages/application-agent-conversation-codex-failure.e2e.test.ts (1 test | 1 skipped)
+stdout | tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1575102) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio
+Platform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM
+Updated config file path to /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM/.env
+Loading environment from: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM/.env
+◇ injected env (2) from ../../../../../../../tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM
+DB DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM/db
+LOGS DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM/logs
+DOWNLOAD DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM/download
+MEMORY DIRECTORY: /tmp/aabl49-api-e2e-3Nm0oLfB/tmp/app-key-problem-7gsvqM/memory
+============================================================
+
+stdout | tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio
+prisma:info Starting a sqlite pool with 9 connections.
+
+stdout | tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio
+[2026-12-23T05:58:58.463Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio
+prisma:info Starting a sqlite pool with 9 connections.
+
+ ❯ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests | 4 skipped) 32ms
+     ↓ agent: refused on first and later inputs, Continue and reopen
+     ↓ agent: missing on first and later inputs, Continue and reopen
+     ↓ team member: refused on first and later inputs, Continue and reopen
+     ↓ team member: missing on first and later inputs, Continue and reopen
+ ✓ tests/e2e/applications/app-pages/application-run-request.e2e.test.ts (1 test) 72870ms
+     ✓ names an app-started single-agent run and team run by their first input, in Agent activity and in the run history  9851ms
+(node:1575767) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts (2 tests) 168743ms
+   ✓ API-816-1 shows a refused listing install to a paired phone without diagnostics, then recovers it in place  83514ms
+   ✓ API-816-2 rechecks a signed Reinstall offer after damage and restores only the same version  85189ms
+stdout | tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts > standalone: a failed turn switches to another runtime and continues exactly once
+V31 standalone picker {
+  elapsedMs: 292,
+  suggested: {
+    runtimeKind: 'antigravity_cli',
+    llmModelIdentifier: 'gemini-3.8-flash-low',
+    llmConfig: null
+  }
+}
+
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 5398ms
+   ✓ standalone: a failed turn switches to another runtime and continues exactly once  5397ms
+ ✓ tests/e2e/applications/app-pages/application-removed-never-started-restart.e2e.test.ts (1 test) 74684ms
+     ✓ imports an app, removes its package without opening it, and starts again  74622ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio
+SecretVaultError: SECRET_VAULT_UNAVAILABLE
+ ❯ VaultEntries.requireOpen src/secret-management/entries/vault-entries.ts:87:13
+     85|   private requireOpen(): { rootKey: Buffer; metadata: SecretVaultMetad…
+     86|     if (this.health.state !== "READY" || !this.rootKey || !this.metada…
+     87|       throw new SecretVaultError(
+       |             ^
+     88|         this.health.state === "LOCKED" ? "VAULT_LOCKED" : "VAULT_UNAVA…
+     89|         this.health.state === "UNAVAILABLE",
+ ❯ VaultEntries.has src/secret-management/entries/vault-entries.ts:31:10
+ ❯ OwnKeyrings.hasIndex src/secret-management/keyrings/own-keyrings.ts:144:25
+ ❯ src/secret-management/keyrings/own-keyrings.ts:153:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 12 passed | 2 skipped (15)
+      Tests  55 passed | 6 skipped (61)
+   Start at  06:41:01
+   Duration  1399.79s (transform 32.35s, setup 1.11s, import 44.46s, tests 1314.34s, environment 2ms)
+
+exit=1

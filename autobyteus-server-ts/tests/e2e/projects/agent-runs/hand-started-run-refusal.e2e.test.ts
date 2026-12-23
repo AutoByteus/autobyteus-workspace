@@ -55,9 +55,9 @@ suite("A Task can't be given to a run the user started (adoption withdrawn; real
 
   /** One user turn, answered: the run is idle and has its own conversation. */
   const answered = async (root: Awaited<ReturnType<CollaborationHarness["startRoot"]>>, content: string) => {
-    const before = stringsOf(await root.conversationOf(root.managerRunId, "/")).filter((t) => /^OK/.test(t)).length;
+    const before = stringsOf(await root.conversationOf(root.managerRunId)).filter((t) => /^OK/.test(t)).length;
     root.sendTo(root.managerRunId, content);
-    await until(async () => stringsOf(await root.conversationOf(root.managerRunId, "/")).filter((t) => /^OK/.test(t)).length > before,
+    await until(async () => stringsOf(await root.conversationOf(root.managerRunId)).filter((t) => /^OK/.test(t)).length > before,
       `${root.kind} run answered "${content}"`, 60_000);
   };
   const historyJson = async () => JSON.stringify(await h.graphql("{listWorkspaceRunHistory{agentDefinitions{runs{runId}} teamDefinitions{runs{teamRunId}}}}"));
@@ -108,7 +108,7 @@ suite("A Task can't be given to a run the user started (adoption withdrawn; real
     await answered(worker, "Still mine?");
     await answered(team, "Still ours?");
     for (const root of [worker, team]) {
-      expect(stringsOf(await root.conversationOf(root.managerRunId, "/")).join("\n"), `${root.kind}: no Task delivered`).not.toContain("New Task assigned to you");
+      expect(stringsOf(await root.conversationOf(root.managerRunId)).join("\n"), `${root.kind}: no Task delivered`).not.toContain("New Task assigned to you");
     }
     for (const root of [pm, worker, team]) root.close();
   }, 400_000);

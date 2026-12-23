@@ -3,13 +3,9 @@
     <!-- The vault's keys are not known now, or this access key does not cover them -->
     <p v-if="ring.unknown" class="text-sm text-gray-600" data-testid="vault-keys-unknown">{{ t('settings.vault.unknown') }}</p>
     <p v-else-if="!ring.keys.length && connected && !ring.choiceRemoved" class="text-sm text-gray-600" data-testid="vault-keys-none">{{ problem ? t('settings.vault.noKeyOffline', { node: vaultName, provider: name }) : t('settings.vault.noKeyUseOnly', { node: vaultName, provider: name }) }}</p>
-    <template v-else-if="!ring.keys.length && !connected">
-      <div class="vault-rows"><div class="vault-row"><VaultKeyNewRow :key="`first-${keyring}`" :keyring="keyring" :initial-label="t('settings.vault.defaultLabel')" :cancellable="false" @saved="added" /></div></div>
-    </template>
-
     <template v-else>
       <p v-if="ring.choiceRemoved" class="mb-3" :class="amberBox" role="status" data-testid="vault-choice-removed">{{ t('settings.vault.choiceRemovedUnknown', { node: vaultName }) }}</p>
-      <p v-else-if="!ring.inUse" class="mb-3" :class="amberBox" role="status" data-testid="vault-no-key-in-use">{{ t('settings.vault.noneInUse') }}</p>
+      <p v-else-if="ring.keys.length && !ring.inUse" class="mb-3" :class="amberBox" role="status" data-testid="vault-no-key-in-use">{{ t('settings.vault.noneInUse') }}</p>
 
       <ul class="vault-rows" :class="connected ? 'divide-y divide-gray-100' : ''">
         <li v-for="key in ring.keys" :key="key.id" class="vault-row" :data-testid="`vault-key-${key.label}`">
@@ -38,11 +34,11 @@
             <div v-if="!connected" class="flex h-9 items-center justify-end max-lg:h-11"><button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.vault.remove')}: ${key.label}`" data-testid="vault-remove" @click="startRemoving(key)">{{ t('settings.vault.remove') }}</button></div>
           </div>
         </li>
-        <li v-if="adding" class="vault-row"><VaultKeyNewRow :keyring="keyring" cancellable @cancel="adding = false" @saved="added" /></li>
+        <li v-for="row in openRows" :key="row.id" class="vault-row"><VaultKeyNewRow :keyring="keyring" :initial-label="row.first ? t('settings.vault.defaultLabel') : undefined" :cancellable="ring.keys.length > 0 || openRows.length > 1" @cancel="closeRow(row.id)" @saved="added(row.id)" /></li>
       </ul>
 
       <!-- Beside the provider's name, at the right end of the header (VaultKeysTab.vue); below the keys when the bar has the name -->
-      <Teleport v-if="!connected && !adding" :key="String(bar)" :disabled="bar" defer to="#vault-header-actions"><button type="button" :class="[secondaryButton, bar ? 'mt-1 w-full' : '']" data-testid="vault-add" @click="startAdding"><Icon icon="heroicons:plus-20-solid" class="-ml-1 mr-1 h-4 w-4" aria-hidden="true" />{{ t('settings.vault.add') }}</button></Teleport>
+      <Teleport v-if="!connected" :key="String(bar)" :disabled="bar" defer to="#vault-header-actions"><button type="button" :class="[secondaryButton, bar ? 'mt-1 w-full' : '']" data-testid="vault-add" @click="startAdding"><Icon icon="heroicons:plus-20-solid" class="-ml-1 mr-1 h-4 w-4" aria-hidden="true" />{{ t('settings.vault.add') }}</button></Teleport>
 
       <p v-if="ring.keys.length > 1" class="mt-3 text-xs text-gray-500" data-testid="vault-use-note">{{ useNote }}</p>
     </template>
@@ -50,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useVault } from '~/stores/keyVaultStore'
 import { useSettingsLayout } from '~/composables/settings/useSettingsBar'
@@ -66,11 +62,17 @@ const { t, node, view, connected, problem, vaultName, busy, useKey, removeKey, r
 
 const { bar } = useSettingsLayout()
 const ring = computed(() => view(props.keyring))
-const adding = ref(false)
 const removing = ref<string | null>(null)
-const reset = () => { adding.value = false; removing.value = null }
+/** The open rows for new keys, each kept by its own ID so that what is typed in it stays. `first`: named "Default". */
+const openRows = ref<{ id: number; first: boolean }[]>([])
+let lastRowId = 0
+const openRow = (first = false) => { openRows.value.push({ id: ++lastRowId, first }) }
+const closeRow = (id: number) => { openRows.value = openRows.value.filter((row) => row.id !== id) }
+const reset = () => { openRows.value = []; removing.value = null }
 watch(() => props.keyring, reset)
 watch(connected, reset)
+/** Where keys can be added and there is none, there is always a row. */
+watchEffect(() => { if (!connected.value && !ring.value.keys.length && !openRows.value.length) openRow(true) })
 
 /** Another node may be connected: an access key was used. */
 const shared = computed(() => node.value.sharing && node.value.accessKeys.some((key) => key.lastUse))
@@ -81,12 +83,12 @@ const removeNote = (key: VaultKey) => key.id !== ring.value.inUse
   : t(shared.value ? 'settings.vault.removeInUseShared' : 'settings.vault.removeInUse', { provider: props.name })
 const labelProblem = (key: VaultKey, label: string) => !label ? t('settings.vault.missing.label') : labelTaken(props.keyring, label, key.id) ? t('settings.vault.labelTaken', { label, provider: props.name }) : ''
 
-const startAdding = () => { reset(); adding.value = true }
-const startRemoving = (key: VaultKey) => { reset(); removing.value = key.id }
+const startAdding = () => { removing.value = null; openRow() }
+const startRemoving = (key: VaultKey) => { removing.value = key.id }
 const use = async (key: VaultKey) => { if (await useKey(props.keyring, key.id)) notify(t('settings.vault.nowUses', { provider: props.name, label: key.label })) }
 const remove = async (key: VaultKey) => { if (await removeKey(props.keyring, key.id)) { removing.value = null; notify(t('settings.vault.removed', { label: key.label })) } }
 const saved = () => notify(t('settings.vault.saved', { provider: props.name }))
-const added = () => { adding.value = false; saved() }
+const added = (id: number) => { closeRow(id); saved() }
 </script>
 
 <!-- The rows of all keys share their columns: name, value, in use / Use / Save, Remove. So every value starts and ends at the same

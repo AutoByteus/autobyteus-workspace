@@ -1,0 +1,24 @@
+Check: IMP-07 (the two failing files of IMP-06, on the base)
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/node-access-boundaries.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts --maxWorkers=2 --no-watch
+Commit: 2adb47d78c (base; a git-archive copy without tickets/, its own frozen install and prebuild)
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+Excerpt of the full log /tmp/910-logs/unit-two-base.log (not committed):
+
+     × names every scenario of the contract's table (NAS-01…) in at least one test 683ms
+     × every E2E and integration test source waits 108ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > every E2E and integration test source waits
+AssertionError: expected [ …(2) ] to deeply equal []
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
+ Test Files  2 failed (2)
+      Tests  2 failed | 5 passed (7)

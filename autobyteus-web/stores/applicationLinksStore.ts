@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef, watch } from 'vue'
-import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
+import { hasRecentUserAction } from '~/utils/userActivation'
 import {
   createApplicationExternalLinkOpener,
   type ApplicationExternalLinkOpenerDependencies,
@@ -29,7 +29,6 @@ const originOf = (url: string): string | null => {
 export const useApplicationLinksStore = defineStore('applicationLinks', () => {
   const host = useApplicationHostStore()
   const running = useRunningApplicationsStore()
-  const appLayout = useAppLayoutStore()
   const windowNode = useWindowNodeContextStore()
 
   const pending = shallowRef<PendingApplicationLink | null>(null)
@@ -57,20 +56,6 @@ export const useApplicationLinksStore = defineStore('applicationLinks', () => {
     remember(applicationId, settings)
   }
 
-  const isShownAndRunning = (applicationId: string): boolean => (
-    host.shownApplicationId === applicationId
-    && host.launches[applicationId]?.status === 'ready'
-    && running.stateOf(applicationId) === 'RUNNING'
-    && !(host.stopPending && host.stopRequestApplicationId === applicationId)
-  )
-
-  const isSomethingOpen = (): boolean => (
-    host.controlsMenuOpen
-    || host.sidePanel !== null
-    || host.stopRequestApplicationId !== null
-    || appLayout.isMobileMenuOpen
-  )
-
   const isDesktop = typeof window !== 'undefined' && typeof window.electronAPI?.openApplicationLink === 'function'
 
   const dependencies: ApplicationExternalLinkOpenerDependencies = {
@@ -78,11 +63,11 @@ export const useApplicationLinksStore = defineStore('applicationLinks', () => {
     openInDesktop: (applicationId, url) => { void window.electronAPI?.openApplicationLink(applicationId, url) },
     openInBrowser: (url) => { window.open(url, '_blank', 'noopener,noreferrer') },
     consumeActivation: () => { window.open('about:blank') },
-    hasActivation: () => (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive === true,
+    hasActivation: hasRecentUserAction,
     autobyteusOrigins: () => [window.location.origin, originOf(windowNode.getBoundEndpoints().rest)]
       .filter((origin): origin is string => Boolean(origin) && origin !== 'null'),
-    isShownAndRunning,
-    isSomethingOpen,
+    isShownAndRunning: running.isShownAndRunning,
+    isSomethingOpen: () => host.isPageCovered,
     isTrusted: async (applicationId) => !isMobileRemoteAccessRuntime() && !(await loadLinkSettings(applicationId)),
     trust: (applicationId) => setAskBeforeOpening(applicationId, false),
     onPendingChange: (next) => { pending.value = next },

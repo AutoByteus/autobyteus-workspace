@@ -6,11 +6,11 @@ import path from "node:path";
  * folder with both `SKILL.md` and `integration.json`), and none named like an integration another source already
  * has. A plain presence rule: what an integration folder means is owned outside `skills/`.
  */
-export type IntegrationFolderRequirement = Readonly<{ reservedIds: readonly string[] }>;
+type IntegrationFolderRequirement = Readonly<{ reservedIds: readonly string[] }>;
 
 export type SkillSourceImportOptions = Readonly<{ requireIntegrationFolder?: IntegrationFolderRequirement }>;
 
-export type IntegrationFolderRequirementCode = "NO_INTEGRATION_FOLDER" | "RESERVED_INTEGRATION_FOLDER";
+type IntegrationFolderRequirementCode = "NO_INTEGRATION_FOLDER" | "RESERVED_INTEGRATION_FOLDER";
 
 export class IntegrationFolderRequirementError extends Error {
   constructor(readonly code: IntegrationFolderRequirementCode, readonly folderName: string | null = null) {
@@ -22,7 +22,7 @@ export class IntegrationFolderRequirementError extends Error {
 }
 
 /** The names of the top-level folders of `root` that hold both `SKILL.md` and `integration.json`, sorted. */
-export const listIntegrationFolderNames = (root: string): string[] => {
+const listIntegrationFolderNames = (root: string): string[] => {
   let entries: fs.Dirent[];
   try {
     entries = fs.readdirSync(root, { withFileTypes: true });

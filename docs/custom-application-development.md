@@ -36,6 +36,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.4.1 | 5 | 7 | 7 | 1 | 1.5.16-beta.9 |
 | 0.4.2 | 5 | 7 | 7 | 1 | 1.5.17-beta.1 |
 | 0.5.0 | 5 | 7 | 7 | 1 | 1.5.18-beta.1 |
+| 0.6.0 | 5 | 7 | 7 | 1 | 1.5.20-beta.11 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -44,6 +45,10 @@ The four packages always carry the same version. A version records the applicati
 **0.5.0:** [Switch models and continue failed turns](#change-the-model-or-continue-a-failed-turn) in application chat.
 `readConversation` now resolves to `ApplicationAgentConversationPage | ApplicationAgentConversationPageV2`.
 Narrow the result before using the new fields. No manifest or contract version change.
+
+**0.6.0:** The application chat has a microphone for dictation when AutoByteus offers it (Voice Input on); each
+conversation keeps its own unsent text. An application gets it after a rebuild with this SDK and a reinstall. On an
+older AutoByteus the chat has no microphone. No manifest or contract version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -674,6 +679,37 @@ panel does not reconnect automatically. If the connection drops during ongoing w
 `setConversation` switches to another binding, and `addNote` shows a line of your own (not stored). The
 panel adds one style element; restyle it with the `--agent-chat-*` custom properties.
 
+#### Dictating a message
+
+Inside AutoByteus the chat panel has a microphone left of Send when AutoByteus can dictate (the Voice Input extension is
+on for the window's node; on a phone, in the AutoByteus app). The user clicks it, speaks and clicks Stop; the words are
+added to the text in that conversation's box for the user to edit and send. Dictation never sends a message. You write no
+code for it.
+
+Your page does not get the microphone: its sandbox is unchanged, and `getUserMedia` still fails in it. AutoByteus records
+and transcribes, and your page receives only whether dictation is available or busy, the state of its own dictation and
+the words. Never audio, device names, voice settings, error details or a node address. AutoByteus shows its own messages
+for a denied microphone, no speech or a failed transcription.
+
+- **A dictation starts only** when the user has just clicked or pressed a key, your application is shown and running,
+  none of AutoByteus's menus, panels or questions is over it, and no other dictation runs.
+- **While the microphone is on** AutoByteus says "Microphone on for <your app>" with Cancel, outside your page.
+- **It is discarded, with no words,** when the user cancels, shows another conversation, closes or reduces the chat,
+  leaves, reloads or stops your application, or the window changes node. While the microphone is on, also when
+  AutoByteus's controls menu, Configure, Agent activity, Stop question, link question or narrow-window navigation opens
+  over your page. Once only the transcription runs, opening one of these changes nothing.
+- **Drafts.** The panel keeps each conversation's unsent text while the page is open, so words dictated for one
+  conversation never appear in another's box. Text written while no conversation is shown goes to the next one, unless
+  that one has its own.
+- **Standalone** (your page opened as a normal browser page) and on an older AutoByteus, the chat has no microphone.
+- **Your own fields** have no dictation; only the chat panel does.
+
+**What an existing application needs**, Lead Radar for example: application SDK 0.6.0 or later, AutoByteus
+1.5.20-beta.11 or later, a rebuild of the application and its reinstall. An application that
+calls `startApplication` and passes the client it got from startup to `mountAgentChat` needs no source change. (A copy of
+that client, or a wrapper around it, gets no microphone.) The manifest and the contract versions do not change. An
+application built with an older SDK keeps working without a microphone.
+
 ## Delete the runs your application started
 
 `context.agentExecution.delete(bindingId)` deletes one of your application's bindings with its runs. Give the user a
@@ -722,6 +758,7 @@ Since autobyteus-39 an application's page runs isolated from the node it is inst
   creates inherit the page's URL, and with it its access. Treat untrusted HTML you show as you would in any web page.
 
 Already-built applications need no change: the wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged.
+The page has no microphone either; dictation in the chat panel happens in AutoByteus ([Dictating a message](#dictating-a-message)).
 
 ## Links to outside sites
 
@@ -760,7 +797,9 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 
 - **The agent creates them.** Give an agent of your application the computer tools in its `agent-config.json`:
   `"toolNames": ["create_computer", "run_in_computer", "destroy_computer"]`. An application cannot create a computer
-  itself; its agents do, with the same tools, limits and refusals as any agent.
+  itself; its agents do, with the same tools, limits and refusals as any agent. They create only temporary computers:
+  `create_computer` with a `name` (a computer that stays in the user's list) refuses `COMPUTER_NOT_YOURS`, as does any
+  use or stop (`stop_computer`) of the user's computers.
 - **An application's computers** are the computers created by the runs it owns: its bindings' runs and, for a team,
   every member's run, for as long as they exist. A computer of the user's own run is never yours, and another
   application's never is.

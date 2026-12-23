@@ -97,7 +97,8 @@ import { NODE_DESKTOP_TARGET, type DesktopStreamEnd } from '~/utils/desktopStrea
 /**
  * The Computers tab (autobyteus-739 DS-004, autobyteus-808 flow 5.3): a tile per computer of the viewed run and per
  * computer the user keeps (in the desktop app), above the node desktop tile when the node has one. The node's list is
- * asked for while the tab shows, and again when one of the run's `create_computer` / `destroy_computer` calls settles.
+ * asked for while the tab shows, and again when one of the run's `create_computer` / `stop_computer` /
+ * `destroy_computer` calls settles.
  */
 type TileHandle = { focus: () => void };
 type Item = { computer: NodeComputer; title: string; temporary: boolean };
@@ -128,7 +129,7 @@ const items = computed<Item[]>(() => {
   return listed.sort((a, b) => firstRank.get(a.computer.computerId)! - firstRank.get(b.computer.computerId)!);
 });
 
-/** The run's settled calls that add or remove a computer: a new one means the list may have changed. */
+/** The run's settled calls that add, stop or remove a computer: a new one means the list may have changed. */
 const settledComputerCalls = computed(() => (runId.value
   ? activityStore.getToolActivities(runId.value)
     .filter((activity) => changesRunComputers(activity.toolName) && (activity.status === 'success' || activity.status === 'error'))

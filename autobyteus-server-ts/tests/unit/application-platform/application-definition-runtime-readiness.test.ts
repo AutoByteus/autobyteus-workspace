@@ -6,7 +6,6 @@ import {
 describe("ApplicationDefinitionRuntimeReadiness static adapter ownership", () => {
   it("rejects an unselected application open_tab declaration from the complete names snapshot", async () => {
     const reloadAgents = vi.fn(async () => undefined);
-    const reloadTeams = vi.fn(async () => undefined);
     const readiness = new ApplicationDefinitionRuntimeReadiness({
       bundleService: {
         listApplications: vi.fn(async () => [{
@@ -16,7 +15,7 @@ describe("ApplicationDefinitionRuntimeReadiness static adapter ownership", () =>
         }]),
       } as never,
       agentDefinitionService: { reloadAgentPackageDefinitions: reloadAgents } as never,
-      agentTeamDefinitionService: { reloadAgentPackageDefinitions: reloadTeams } as never,
+      agentTeamDefinitionService: {} as never,
       configurationService: {
         getApplicationLaunchConfigurationView: vi.fn(async () => ({
           readiness: { status: "RUNNABLE", issues: [] },
@@ -46,7 +45,6 @@ describe("ApplicationDefinitionRuntimeReadiness static adapter ownership", () =>
     expect(readiness.getSetupRequiredDetail("other-app")).toBeNull();
     // SR-009: application-package definitions are read on demand, so readiness does not reload the agent packages.
     expect(reloadAgents).not.toHaveBeenCalled();
-    expect(reloadTeams).not.toHaveBeenCalled();
   });
 });
 

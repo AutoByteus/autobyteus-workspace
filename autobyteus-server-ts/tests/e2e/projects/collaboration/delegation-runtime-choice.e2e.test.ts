@@ -143,7 +143,7 @@ describe.runIf(gate)("Local launch choices with a scripted Codex app-server", ()
       await root.sendTo(root.managerRunId, "Please assign the copy edit. [proof-778]");
       await until(() => !!liveCall(), "live launch receipt", 60_000);
     } finally { stream.terminate(); }
-    const calls = async () => (await root.conversationOf(root.managerRunId, "/")).filter((row: Rec) => row.kind === "tool_call");
+    const calls = async () => (await root.conversationOf(root.managerRunId)).filter((row: Rec) => row.kind === "tool_call");
     await until(async () => (await calls()).some((row: Rec) => row.toolName === "delegate_task" && !!row.toolResult),
       "stored delegation receipt", 60_000);
     const rows = await calls();

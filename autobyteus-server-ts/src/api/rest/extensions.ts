@@ -90,7 +90,7 @@ export async function registerExtensionRoutes(
         });
       },
     );
-    // N-1, N-2: owner and phone by the route table's default (not under `/rest/extensions`).
+    // N-1, N-2: owner and phone: both routes are on the phone list (`phone-permissions.ts`).
     actions.get("/voice-input", async () => ({
       available: isVoiceInputAvailable((await extensions.list({ refreshCatalog: false })).extensions),
     }));

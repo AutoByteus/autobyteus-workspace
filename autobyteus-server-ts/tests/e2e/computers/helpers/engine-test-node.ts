@@ -118,6 +118,11 @@ export class EngineTestNode {
     });
     this.lastPort = this.node.port;
     this.url = `http://127.0.0.1:${this.node.port}`;
+    this.evaluator = await this.newRun();
+  }
+
+  /** One more evaluator run with the same tools, for a case that needs another run; `callTool` speaks as `evaluator`. */
+  async newRun(): Promise<string> {
     const definition = (await this.gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
       input: { name: `evaluator-${randomUUID().slice(0, 6)}`, role: "assistant", description: "computer engine live e2e",
         instructions: "Answer in one short line.", category: "test",
@@ -128,7 +133,7 @@ export class EngineTestNode {
         autoExecuteTools: true, runtimeKind: "antigravity_cli", llmConfig: null },
     })).createAgentRun;
     if (!created.success) throw new Error(`evaluator run refused: ${String(created.message).slice(0, 300)}`);
-    this.evaluator = created.runId;
+    return created.runId;
   }
 
   /**

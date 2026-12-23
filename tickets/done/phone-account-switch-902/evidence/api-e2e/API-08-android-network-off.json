@@ -1,0 +1,61 @@
+{
+ "evidence": {
+  "case": "API-08",
+  "command": "node android.mjs <out> <step> (API-08-android.mjs.txt: real app on own emulator, Android 15 / WebView 124; held node API-08-hold.mjs.txt)",
+  "commit": "602a31858a build; tests a25fcacdf6",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": {
+  "network-off-during": {
+   "result": "Pass",
+   "away": "Can’t reach Golf Test Node. It isn’t known yet whether Codex App Server switched to codex-second@example.test. You’ll see it here when Golf Test Node answers. Retry",
+   "saidAfterMs": 4345,
+   "said": "Agents use codex-second@example.test from their next message.",
+   "sent": 1,
+   "was": "codex-own@example.test",
+   "phoneChose": "codex-second@example.test",
+   "computerChose": null,
+   "node": {
+    "inUse": "codex-second@example.test",
+    "changing": false,
+    "running": 0
+   },
+   "webView": [
+    {
+     "at": "18:10:56.847",
+     "event": "requestWillBeSent"
+    },
+    {
+     "at": "18:10:57.745",
+     "event": "loadingFailed",
+     "error": "net::ERR_INTERNET_DISCONNECTED"
+    }
+   ],
+   "relay": [
+    "18:01:39.859 link48 request UseAgentRuntimeAccount",
+    "18:01:46.239 link48 client closed with no answer UseAgentRuntimeAccount after 6380 ms",
+    "18:02:07.898 link52 request UseAgentRuntimeAccount",
+    "18:02:28.330 link54 request UseAgentRuntimeAccount",
+    "18:02:34.520 link54 client closed with no answer UseAgentRuntimeAccount after 6190 ms",
+    "18:02:56.266 link57 request UseAgentRuntimeAccount",
+    "18:03:16.771 link57 request UseAgentRuntimeAccount",
+    "18:03:22.961 link57 client closed with no answer UseAgentRuntimeAccount after 6190 ms",
+    "18:04:34.609 link63 request UseAgentRuntimeAccount",
+    "18:04:55.200 link63 request UseAgentRuntimeAccount",
+    "18:05:01.526 link63 client closed with no answer UseAgentRuntimeAccount after 6326 ms",
+    "18:10:56.843 link70 request UseAgentRuntimeAccount"
+   ]
+  },
+  "network-off-before": {
+   "result": "Pass",
+   "early": "Accounts Golf Test Node Codex App Server codex-own@example.test Switching… In use: codex-second@example.test codex-third@example.test Claude Agent SDK In use: team@example.test · North team@example.test · South Switch Antigravity CLI In use: agy-own@example.test Grok Build In use: grok-own@example.test Sign in and add accounts in AutoByteus on your computer.",
+   "away": "Can’t reach Golf Test Node. It isn’t known yet whether Codex App Server switched to codex-own@example.test. You’ll see it here when Golf Test Node answers. Retry",
+   "saidAfterMs": 13236,
+   "said": "The connection was lost. Agents use codex-second@example.test now.",
+   "sent": 0,
+   "node": "codex-second@example.test",
+   "was": "codex-second@example.test"
+  }
+ }
+}

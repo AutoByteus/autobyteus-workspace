@@ -1,0 +1,9 @@
+# check: IMP-11
+# command: node IMP-09-lead-radar-journey.mjs --mode=no-microphone --root=<worktree> --package=<lead-radar with its published dependencies (npm ci; npm run build; frontend SDK 0.5.0)>/dist/importable-package --output-dir=<new folder>
+# commit: 9ccae8f4fb (AutoByteus); Lead Radar e395d8e, source unchanged
+# environment: as IMP-09
+# date: 2026-12-22
+
+ok Lead Radar imported and configured {"name":"Lead Radar"}
+ok published SDK: no microphone, the chat sends as before {"status":200}
+Pass: /home/ryan-ai/hdd_drive/t39/lr-published/result.json

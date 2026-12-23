@@ -507,6 +507,17 @@ or because Gradle's cache already holds a dependency the runner must download.
   uses a signed-in CLI (`claude`, `codex`) also needs the real `HOME` and, on macOS,
   `USER` and `LOGNAME`; without them the CLI reports "Not logged in" and the run hangs
   until its step timeout.
+- **No outside requests from E2E test code.** In an E2E test process without a live gate, the
+  global `fetch` reaches only this computer: `tests/setup/outside-requests.ts` refuses a
+  request to any other host, names it, and fails the test file. It does not cover other ways
+  out (`undici`'s own `fetch`, `node:http`, `axios`) or the programs a test starts. Answer the
+  request in the suite's stub, offline answers included. A host a suite reaches on purpose is
+  named with `outsideRequests.allow`. A live gate is named `RUN_<name>`; a gate whose suites
+  are all scripted here is added to `SCRIPTED_GATES` in
+  `tests/helpers/outside-request-guard.ts`, so the guard stays on. Every server test process
+  also sees an ordinary computer, not an AutoByteus image
+  (`tests/setup/user-install-node.mjs`); a server process a suite starts gets the same with
+  `--import`.
 - **Node credentials.** Every request to a node needs a credential (node access model,
   `autobyteus-server-ts/docs/design/node_access_model.md`). A test starts its node as the
   desktop app does: with a launch owner credential (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`) it
@@ -835,6 +846,8 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
 - **No `uiautomator dump` in landscape.** A UiAutomation session freezes the current rotation: one dump while the
   phone is in landscape sets the system's `user_rotation` to landscape, and the phone then stays there after the app
   releases it. While the app is in landscape, read the window with `dumpsys` and the page through WebView DevTools.
+- **Leaving the app cuts its connections.** A few seconds after the app is left, Android closes its connections, and on
+  return the WebView can send an unanswered request a second time.
 
 ## Browser probes
 
@@ -853,7 +866,8 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
   including the "other window" sockets a case opens from the probe process:
   `autobyteus-web/tests/e2e/fixtures/probe-node-access.mjs` gives the node environment
   (`probeNodeEnvironment`), `ownerHeaders` for HTTP, `ownerSocketUrl` for WebSockets, and
-  `attachToBrowserContext` for a desktop window's context (never a phone's).
+  `attachToBrowserContext` for a desktop window's context (never a phone's). A probe that attaches
+  it needs Google Chrome: `chrome-headless-shell` does not send the added header on WebSockets.
 - Probes fail on browser errors. A probe whose fixture page renders product components must
   supply every boundary those components reach (GraphQL operations, WebSockets). Shared
   fixture helpers live in `autobyteus-web/tests/e2e/fixtures/`.
@@ -991,6 +1005,12 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
   not in the repository root.
 - Record in the validation report which layers ran, the exact commands, and anything not
   covered and why.
+- Committed evidence is public once pushed. A probe or fixture that records traffic writes no
+  query string, header or body that can carry a credential: a phone's access token travels in
+  the `?access_token=` of its WebSocket addresses. A throwaway node's token counts too.
+- After committing evidence and before handing it on, run `scripts/check_secrets.sh`
+  ([RELEASE.md, Secret Gate](RELEASE.md#secret-gate)). On a finding, fix what recorded the
+  value and take it out of the unpushed commits; a commit on top leaves it in history.
 
 ## Related documentation
 

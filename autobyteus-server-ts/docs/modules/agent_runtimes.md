@@ -101,6 +101,8 @@ On a node without a provider relay peer, Codex, Claude, Antigravity and Grok
 use their own sign-in for checks, model lists and runs. DeepSeek Harness
 uses the key in use for DeepSeek. Its row's nullable `key` gives the label or
 the key problem. Other rows and all rows on relayed nodes return `key: null`.
+The key is looked up only when a query selects it: a shared Key Vault can be
+away, and the phone's reading of the accounts must not wait for it.
 A relayed node uses the peer routing policy.
 
 The Accounts column no longer writes an authentication choice. Old beta
@@ -166,7 +168,7 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Runtime | Sign-in read | Newest version from | Update | Sign in from the page |
 | --- | --- | --- | --- | --- |
 | Codex | app-server `account/read`: account → signed in; `requiresOpenaiAuth === false` → not required (page shows "–"); otherwise signed out | The tag `github.com/openai/codex/releases/latest` redirects to (`rust-v` stripped; no REST API quota, GitHub's `web` gate) | `codex update` | `codex login` |
-| Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | `claude auth login` |
+| Claude | `claude auth status --json`, asked without inherited API keys, as agents are started (with one, Claude names the key and no email); JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | `claude auth login` |
 | Antigravity | `agy login --status` for identity; `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | `agy login` |
 | Grok | Identity: `grok whoami` only on unified builds, otherwise ACP `_x.ai/auth/info`; `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
 | DeepSeek Harness | on a non-relayed node, the selected key's label or a reason (no key in use, vault unreachable, access key refused or sharing off) with **Open Key Vault**; on a relayed node, relay status | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
@@ -200,7 +202,12 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   `BROWSER`, `COMMAND_LINE` or `API_KEY_SETTING` (a provider key in the vault,
   DeepSeek Harness). It only reads, and never
   starts work. `checkInProgress: Boolean!` says whether the node is checking
-  that row. The page uses it for **Check again** and fast polling. An account's
+  that row. The page uses it for **Check again** and fast polling.
+  `accountChangeInProgress: Boolean!` says whether a Switch or Remove of one of
+  that runtime's accounts runs, from before its first wait until just before it
+  answers. A client that lost that answer waits for it to be false before it
+  says which account is in use (the phone,
+  [Accounts](../../../autobyteus-web/docs/remote_access.md)). An account's
   `CHECKING` means no reading yet, even if a version-only check has finished;
   a known account keeps its previous reading while a check runs.
   Each row's `updates` has the update state, `latestVersion` and two nullable

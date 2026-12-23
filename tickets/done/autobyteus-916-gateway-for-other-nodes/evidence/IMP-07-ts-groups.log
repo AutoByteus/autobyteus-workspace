@@ -1,0 +1,6 @@
+IMP-07 autobyteus-ts groups ts-tools and ts-other: pnpm exec vitest run <test-catalog:files ts-tools ts-other> --maxWorkers=2
+commit 60a8dff9ab (code as at a6bf3377fe); 2026-12-22T17:38Z; Darwin 25.5.0; node v22.23.1; under env -i with a temporary HOME
+exit 0
+Failed to load image from URL/path '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/api-utils-1BqyXv/missing.png': ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/api-utils-1BqyXv/missing.png'
+ Test Files  162 passed | 1 skipped (163)
+      Tests  1045 passed | 1 skipped (1046)

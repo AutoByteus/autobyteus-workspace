@@ -1,0 +1,59 @@
+Case ID: API-01
+Command: env -i pnpm -C autobyteus-web test:nuxt components/settings/__tests__/settings/KeyVault.spec.ts --run --maxWorkers=2 --reporter=verbose
+Commit: 6e405c901c plus the two new spec cases (component code equals d59a3a0e22)
+Environment: macOS (Darwin 25.5.0), env -i with a scratch HOME, load averages: 49.25 28.64 24.28
+Date: 2026-12-22 13:06 CET
+Paths: the worktree is written <worktree>
+
+
+> autobyteus@1.5.20-beta.9 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/settings/__tests__/settings/KeyVault.spec.ts --run --maxWorkers=2 --reporter=verbose
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/__tests__/settings/KeyVault.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/__tests__/settings/KeyVault.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > uses the node’s selection and does not silently select a replacement after removal 52ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > labels the first key, never echoes its value, and sends only the edited field when renaming 24ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > checks and saves Qwen in one action, keeping a refused edit private and retryable 22ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > reads Others only there, preserves owner identity, and updates just the specified field 17ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > can change the search service without resubmitting its key or asking for the other ones 22ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > clears a new provider draft on leaving and never shows an old probe result on return 18ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > never sends a pending edit to a new node 8ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > opens the exact keyring from a failed turn, even if another Gemini option has keys 8ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > offers retry instead of reporting a damaged file when the node did not answer 10ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > gives a connected node a local choice without a key editor or any local fallback 7ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > names a removed choice even when no key remains, with no Add key action 5ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > does not present a missing index as an empty vault and shows test keys only when enabled 13ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > offers Add key for a provider, a Gemini mode and a search service that have no key 14ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > adds one row on each click and keeps what was typed in the rows already open 16ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > keeps the Default row and its typed key when the row below it is saved first 22ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > keeps the other open row when a first Gemini or search key is saved and the node’s choice is read again 27ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > shows a refusal under its own row only, also for a name another row has just saved 16ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > cancels only the row asked for, and keeps one row while a provider has no key 19ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > closes the only added row of a provider that has a key 10ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > keeps an open row and its text while a saved key is removed 14ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > opens the Default row when the last key is removed, and Add key closes an open Remove question 12ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts > Settings → Key Vault > offers no Add key for the Vertex project or a custom provider 10ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  13:06:35
+   Duration  7.43s (transform 4.41s, setup 6.36s, collect 322ms, tests 366ms, environment 127ms, prepare 103ms)
+

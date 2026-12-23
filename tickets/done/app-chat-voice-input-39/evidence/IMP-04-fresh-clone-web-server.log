@@ -1,0 +1,47 @@
+# check: IMP-04
+# command: in the clone of IMP-01, after git clean -xdf (no untracked or ignored files left): pnpm install --frozen-lockfile, then the step lines below in order (the desktop job's build steps without prepare-server and packaging, then the mobile web and server builds)
+# commit: b1a620598d
+# environment: Linux x86_64, Node v22.23.2, pnpm 10 via corepack, temporary HOME
+# date: 2026-12-22
+
+clean clone at b1a620598d, untracked files: 0
+step install exit 0 6s: pnpm install --frozen-lockfile
+step hygiene exit 0 3s: python3 -I scripts/check_repository_artifact_hygiene.py
+step licensing exit 0 6s: python3 -I scripts/check_licensing.py
+step guard-web-boundary exit 0 1s: pnpm -C autobyteus-web guard:web-boundary
+step guard-localization exit 0 0s: pnpm -C autobyteus-web guard:localization-boundary
+step audit-localization exit 0 1s: pnpm -C autobyteus-web audit:localization-literals
+step web-typecheck exit 0 164s: pnpm -C autobyteus-web typecheck
+step web-generate-electron exit 0 45s: env NODE_ENV=production pnpm -C autobyteus-web generate:electron
+step web-build-mobile exit 0 43s: pnpm -C autobyteus-web build:mobile-web
+step server-build exit 0 41s: pnpm -C autobyteus-server-ts build
+done b1a620598d
+
+## web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 76.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## web-generate-electron (last lines)
+▲  HTML content not prerendered because ssr: false was set.
+[log] │
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+[log] │
+└  ✨ You can now deploy dist/renderer to any static hosting!
+
+## web-build-mobile (last lines)
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+[log] │
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /home/ryan-ai/hdd_drive/t39/fresh/autobyteus-web/dist-mobile/public
+
+## server-build (last lines)
+> autobyteus-server-ts@0.1.1 build:full /home/ryan-ai/hdd_drive/t39/fresh/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agen
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.

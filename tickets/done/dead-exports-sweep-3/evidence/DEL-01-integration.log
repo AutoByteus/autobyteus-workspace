@@ -1,0 +1,76 @@
+# DEL-01 · autobyteus-150 delivery · integration refresh and cheap gates · 2026-12-22 · Linux aarch64, Node v22.23.5
+# Rerun plan:
+#   Written 2026-12-22T17:48Z, before running any delivery check.
+#   Merge 4b11e680cf (8e342525a1 + origin/personal 9e5503e2d7); validated before: c7bf5cc295 / c43540ed21 (source), 4d0913215e (gates).
+#   own: 37 product files plus the ticket folder; incoming: 3 files under tickets/done/autobyteus-910-agent-kept-computers; both: none; conflicts: none.
+#   1. Cheap gates: strict module cycles (required at delivery), test catalog, licensing, artifact hygiene, secrets. Both typechecks stand
+#      (no product file differs from c43540ed21). codegen:check and check:contract-dist: neither side changed their inputs.
+#   2. both: none.  3. own tests reached by incoming: none.  4. incoming tests: none.  5. environment changes: none.
+# Commands, in env -i with a scratch HOME/TMPDIR and a private network (loopback only), at the merge 4b11e680cf:
+#   pnpm check:module-cycles; pnpm check:test-catalog; python3 scripts/check_licensing.py;
+#   python3 scripts/check_repository_artifact_hygiene.py; bash scripts/check_secrets.sh origin/personal..HEAD
+## git rev-parse HEAD origin/personal
+4b11e680cfa58b7575599da0e809e6293097e69f
+9e5503e2d7675f07ca63d3e000b083e79d261d72
+# exit=0
+## pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 9e5503e2d7675f07ca63d3e000b083e79d261d72
+base:      9e5503e2d7675f07ca63d3e000b083e79d261d72
+candidate: 4b11e680cfa58b7575599da0e809e6293097e69f (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4951 source files in 17 scopes (base), 4951 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2470; depth 1 85/684/62; depth 2 314/2029/108; depth 3 409/2596/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 478; depth 1 11/30/2; depth 2 64/301/41; depth 3 79/352/46
+  autobyteus-web: files 1695; depth 1 21/72/11; depth 2 170/991/70; depth 3 215/1254/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit=0
+## pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3694 test files in 65 groups, 717 folder lines; OK
+# exit=0
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10203
+# exit=0
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 128790
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit=0
+## bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 29 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit=0

@@ -1,0 +1,19 @@
+# IMP-09 | 61b9af571e | 2026-12-22T14:47:21Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/sco/h TMPDIR=$D/sco/t pnpm test:conversation-order --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Setup failure: the web package was not Nuxt-prepared. Excerpt of /tmp/i150-N1dL/IMP-09-attempt1-web-not-prepared.log (72 lines)
+TSConfckParseError: failed to resolve "extends":"./.nuxt/tsconfig.json" in /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/tsconfig.json
+Caused by: Error: Cannot find module './.nuxt/tsconfig.json'
+ Test Files  3 failed (3)
+      Tests  no tests
+# exit 1
+
+# IMP-10 | 61b9af571e | 2026-12-22T14:47:28Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/sco/h TMPDIR=$D/sco/t pnpm test:native-input-history --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Setup failure: the web package was not Nuxt-prepared. Excerpt of /tmp/i150-N1dL/IMP-10-attempt1-web-not-prepared.log (70 lines)
+TSConfckParseError: failed to resolve "extends":"./.nuxt/tsconfig.json" in /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-web/tsconfig.json
+Caused by: Error: Cannot find module './.nuxt/tsconfig.json'
+ Test Files  1 failed (1)
+      Tests  no tests
+# exit 1

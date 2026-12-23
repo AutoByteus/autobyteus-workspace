@@ -1,0 +1,66 @@
+// Case: API-08, API-11. Temporary script of this validation round (copied for evidence, not part of the tests).
+// Date: 2026-12-22
+// Temporary (autobyteus-902 API/E2E, API-08/11): holds the stand-in node for a device. A relay stands in front of it so the
+// link can be cut. Control: http://127.0.0.1:<ctl>. Usage: node hold.mjs <root> <ctl port> [bind host]
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import net from 'node:net';
+import path from 'node:path';
+import { startAccountsStack, load, NODE_NAME, CODEX } from './accounts-stack.mjs';
+
+const { startNetworkLossRelay } = await load('tests/e2e/fixtures/network-loss-relay.mjs');
+const [root, ctl, bindHost = '127.0.0.1'] = process.argv.slice(2);
+await fs.mkdir(root, { recursive: true });
+const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
+const port = await freePort();
+const stack = await startAccountsStack({ root, port, bindHost });
+const relay = await startNetworkLossRelay({ targetPort: port });
+let armed = null;
+const emails = async () => Object.fromEntries(Object.entries(await stack.rows()).map(([kind, row]) => [kind, {
+  inUse: row.accounts.find(a => a.active)?.email, changing: row.accountChangeInProgress, running: row.runningAgentCount }]));
+
+const server = http.createServer(async (request, response) => {
+  const url = new URL(request.url, 'http://x');
+  const q = Object.fromEntries(url.searchParams);
+  const send = (body, status = 200) => { response.writeHead(status, { 'content-type': 'application/json' }); response.end(JSON.stringify(body)); };
+  try {
+    if (url.pathname === '/state') {
+      return send({ accounts: await emails(), turns: (await stack.turns()).length,
+        switchRequests: relay.events.filter(e => e.event === 'request' && e.what === 'UseAgentRuntimeAccount').length,
+        relay: relay.events.filter(e => e.event !== 'request' || /UseAgent/.test(e.what)).slice(-12).map(e => `${new Date(e.at).toISOString().slice(11, 23)} link${e.link} ${e.event} ${e.what}`) });
+    }
+    if (url.pathname === '/pairing') {
+      const base = `http://${q.host}:${q.relay === 'no' ? port : relay.port}`;
+      const pairing = await stack.rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: base, serverName: NODE_NAME, trustedPrivateHttpAcknowledged: true });
+      await fs.writeFile(path.join(root, 'secrets.json'), JSON.stringify({ link: pairing.body.mobileUrl }), { mode: 0o600 });
+      return send({ status: pairing.status, base });
+    }
+    if (url.pathname === '/use') return send(await stack.useOnNode(q.kind ?? CODEX, q.id === 'default' ? 'default' : stack.ids[q.id]));
+    if (url.pathname === '/set') { await stack.set(q.file, q.value ?? ''); return send({ ok: true }); }
+    if (url.pathname === '/relay') {
+      if (['cutBefore', 'cutAfter', 'loseAnswer', 'holdRequest'].includes(q.op)) armed = relay[q.op]('UseAgentRuntimeAccount').then(link => { armed = link; return link; });
+      else if (q.op === 'deliver') relay.deliver(await armed);
+      else if (q.op === 'restore') relay.restore();
+      else if (q.op === 'dropDead') relay.dropDead();
+      return send({ ok: true, op: q.op });
+    }
+    if (url.pathname === '/work') {
+      // A Codex agent at work: its turn runs until it is stopped, and stopping it waits while codex-interrupt says hold.
+      await stack.set('codex-turn', 'inProgress');
+      const run = await stack.codexRun(q.name ?? 'Night shift');
+      await run.send(`Keep working ${Date.now()}`);
+      await stack.set('codex-turn', 'complete');
+      return send({ runId: run.runId });
+    }
+    if (url.pathname === '/limit') { const run = await stack.limitRun(q.name ?? 'Parcel tracker', q.text ?? 'Find my parcel'); return send({ runId: run.runId }); }
+    if (url.pathname === '/quit') { send({ ok: true }); await relay.close(); await stack.stop(); server.close(); process.exit(0); }
+    return send({ error: 'unknown' }, 404);
+  } catch (error) {
+    return send({ error: stack.redact(error.message) }, 500);
+  }
+});
+server.listen(Number(ctl), '127.0.0.1');
+await fs.writeFile(path.join(root, 'ports.json'), JSON.stringify({ node: port, relay: relay.port, ctl: Number(ctl) }));
+console.log(`[hold] ready: node ${port}, relay ${relay.port}, control ${ctl}`);
+process.on('SIGINT', async () => { await relay.close(); await stack.stop(); process.exit(0); });
+process.on('SIGTERM', async () => { await relay.close(); await stack.stop(); process.exit(0); });

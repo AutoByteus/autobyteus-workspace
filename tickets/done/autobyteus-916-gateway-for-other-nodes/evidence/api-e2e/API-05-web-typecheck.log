@@ -1,0 +1,12 @@
+# Case: API-05 web typecheck (part of the desktop build) and the desktop app build for the E2E cases
+# Command: env -u ELECTRON_RUN_AS_NODE pnpm -C autobyteus-web build:electron:mac
+# Commit: 7810462b96 docs(review): autobyteus-916 CRR-002 implementation review Pass 10/10 (CR-001, CR-002 resolved)
+# Env: macOS 26.5.2 arm64, node v22.23.1; 2026-12-22T18:37:22Z
+19:37  up 13:35, 7 users, load averages: 253.10 157.79 97.96
+# Excerpt: the typecheck gate lines of the full desktop build log
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 49.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

@@ -48,6 +48,7 @@ import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
 import { installFullScreenDouble, type FullScreenDouble } from '~/utils/application/__tests__/fullScreenDouble'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+import { useVoiceInputStore } from '~/stores/voiceInputStore'
 
 const stub = (name: string, testId: string, emits: string[] = []) => defineComponent({
   name,
@@ -253,5 +254,27 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     host.openSidePanel('configure')
     await nextTick()
     expect(wrapper.find('[data-testid="application-configure-panel"]').exists()).toBe(true)
+  })
+
+  it('autobyteus-39 (app chat voice): names the shown application over its page while it has the microphone, inside the page area', async () => {
+    const wrapper = mountHost()
+    const host = useApplicationHostStore()
+    host.attach(APP)
+    feed([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }])
+    await goTo(`/applications/${APP}`, { view: 'app' })
+    const notice = () => wrapper.find('[data-testid="application-microphone-notice"]')
+    expect(notice().exists()).toBe(false)
+
+    const voice = useVoiceInputStore()
+    voice.recordingSource = 'application-chat'
+    voice.isRecording = true
+    await nextTick()
+    expect(notice().text()).toContain('applications.microphoneNotice.on:Signal Desk')
+    // Still nothing above the page: the notice lies over it, in the page area.
+    expect(wrapper.get('[data-testid="application-full-mode"]').element.children).toHaveLength(1)
+
+    voice.isRecording = false
+    await nextTick()
+    expect(notice().exists()).toBe(false)
   })
 })

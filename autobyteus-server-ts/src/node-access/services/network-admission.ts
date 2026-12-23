@@ -1,5 +1,12 @@
 import { normalizeClientAddress } from "../domain/client-address.js";
-import { createIpNetworkSet, parseIpNetwork, TAILSCALE_NETWORKS, type IpNetwork, type IpNetworkSet } from "../domain/ip-network.js";
+import {
+  createIpNetworkSet,
+  ipNetworksOverlap,
+  parseIpNetwork,
+  TAILSCALE_NETWORKS,
+  type IpNetwork,
+  type IpNetworkSet,
+} from "../domain/ip-network.js";
 import type {
   ConnectionAddresses,
   NetworkAdmissionCheck,
@@ -14,6 +21,9 @@ type AdmissionSnapshot = Readonly<{
   runsInContainer: boolean;
   tailscaleAddresses: ReadonlySet<string>;
   allowedLocalNetwork: IpNetworkSet;
+  /** The subnets of the local network this computer is on, allowed or not. */
+  localSubnets: readonly IpNetwork[];
+  localNetworkAllowed: boolean;
   /** autobyteus-736: the private ranges of the routed provider's VPN in use. */
   vpnNetwork: IpNetworkSet;
 }>;
@@ -24,6 +34,8 @@ const EMPTY_SNAPSHOT: AdmissionSnapshot = Object.freeze({
   runsInContainer: false,
   tailscaleAddresses: new Set<string>(),
   allowedLocalNetwork: createIpNetworkSet([]),
+  localSubnets: [],
+  localNetworkAllowed: false,
   vpnNetwork: createIpNetworkSet([]),
 });
 
@@ -37,6 +49,8 @@ const toSnapshot = (facts: NetworkAdmissionFacts): AdmissionSnapshot => ({
   runsInContainer: facts.runsInContainer,
   tailscaleAddresses: normalizedAddressSet(facts.tailscaleAddresses),
   allowedLocalNetwork: createIpNetworkSet(facts.localNetwork?.allowed ? networksOf(facts.localNetwork.subnets) : []),
+  localSubnets: networksOf(facts.localNetwork?.subnets ?? []),
+  localNetworkAllowed: facts.localNetwork?.allowed === true,
   // Only private IPv4 networks come from the VPN facts; a malformed range is left out (it never widens admission).
   vpnNetwork: createIpNetworkSet(networksOf(facts.vpnNetwork?.acceptedRanges ?? []).filter((network) => network.family === "ipv4" && network.prefix > 0)),
 });
@@ -56,6 +70,7 @@ export class NetworkAdmission implements NetworkAdmissionCheck {
   private timer: NodeJS.Timeout | null = null;
   private readonly unsubscribe: () => void;
   private readonly configuredNetworks: IpNetworkSet;
+  private readonly listedNetworks: readonly IpNetwork[];
 
   constructor(
     private readonly factsSource: NetworkAdmissionFactsSource,
@@ -64,6 +79,7 @@ export class NetworkAdmission implements NetworkAdmissionCheck {
     private readonly now: () => number = Date.now,
   ) {
     this.configuredNetworks = createIpNetworkSet(configuredNetworks);
+    this.listedNetworks = configuredNetworks;
     this.unsubscribe = factsSource.onAdmissionFactsChanged(() => {
       if (this.refreshing) this.changedWhileReading = true;
       void this.refresh().catch(() => undefined);
@@ -87,6 +103,21 @@ export class NetworkAdmission implements NetworkAdmissionCheck {
     if (this.matches(snapshot, connection)) return true;
     if (this.now() - this.lastRefreshAt < REFUSAL_REFRESH_MIN_INTERVAL_MS) return false;
     return this.matches(await this.refresh(), connection);
+  }
+
+  /**
+   * Whether this node accepts computers of the local network that `localAddress`, an address of this computer, is on
+   * (autobyteus-916): the owner allowed it, or a network in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` overlaps it (also in
+   * part: those computers get in). The facts are read again first. A question only: what is admitted does not change.
+   */
+  async acceptsNetworkOf(localAddress: string): Promise<boolean> {
+    const snapshot = await this.refresh();
+    const address = normalizeClientAddress(localAddress);
+    if (!address) return false;
+    return snapshot.localSubnets
+      .filter((subnet) => createIpNetworkSet([subnet]).contains(address.normalized, address.family))
+      .some((subnet) => snapshot.localNetworkAllowed ||
+        this.listedNetworks.some((listed) => ipNetworksOverlap(listed, subnet)));
   }
 
   private matches(snapshot: AdmissionSnapshot, connection: ConnectionAddresses): boolean {

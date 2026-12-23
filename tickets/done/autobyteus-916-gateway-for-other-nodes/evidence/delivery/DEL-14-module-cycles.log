@@ -1,0 +1,59 @@
+# DEL-14-module-cycles
+# commit ae8db3c52be416bb77d70e746547ad18b16315be
+# command: pnpm check:module-cycles
+# 2026-12-22T19:23:47Z 20:23  up 14:21, 7 users, load averages: 26.80 17.28 16.50
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = c5a1c15c5e4bb0dadda448c3864fd27ab0e1a4d2
+base:      c5a1c15c5e4bb0dadda448c3864fd27ab0e1a4d2
+candidate: ae8db3c52be416bb77d70e746547ad18b16315be (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4957 source files in 17 scopes (base), 4960 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2470 -> 2471; depth 1 85/684/62 -> 85/688/62; depth 2 314/2029/108 -> 314/2033/108; depth 3 409/2596/128 -> 409/2600/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 478 -> 480; depth 1 11/30/2 -> 12/32/2; depth 2 64/301/41 -> 65/303/41; depth 3 79/352/46 -> 80/354/46
+  autobyteus-web: files 1701; depth 1 21/72/11; depth 2 170/995/70 -> 170/996/70; depth 3 217/1265/79 -> 217/1266/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 79 members; prior groups [78]; members that were in no cyclic group: node-https
+    new edge inside the group: mcp-gateway -> node-https  T/V/D 1/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:8 -> autobyteus-server-ts/src/node-https/node-https-addresses.ts (V)
+    new edge inside the group: mcp-gateway -> remote-access  T/V/D 1/0/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:9 -> autobyteus-server-ts/src/remote-access/domain/models.ts (T)
+    new edge inside the group: mcp-gateway -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:10 -> autobyteus-server-ts/src/server-addressing/listen-address.ts (V)
+    new edge inside the group: node-https -> remote-access  T/V/D 1/0/0  autobyteus-server-ts/src/node-https/node-https-addresses.ts:2 -> autobyteus-server-ts/src/remote-access/domain/models.ts (T)
+    new edge inside the group: node-https -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/node-https/node-https-addresses.ts:1 -> autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 246 members; prior groups [245]; members that were in no cyclic group: node-https
+    new edge inside the group: mcp-gateway -> node-https  T/V/D 1/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:8 -> autobyteus-server-ts/src/node-https/node-https-addresses.ts (V)
+    new edge inside the group: mcp-gateway -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:10 -> autobyteus-server-ts/src/server-addressing/listen-address.ts (V)
+    new edge inside the group: node-https -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/node-https/node-https-addresses.ts:1 -> autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 280 members; prior groups [279]; members that were in no cyclic group: node-https
+    new edge inside the group: mcp-gateway -> node-https  T/V/D 1/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:8 -> autobyteus-server-ts/src/node-https/node-https-addresses.ts (V)
+    new edge inside the group: mcp-gateway -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:10 -> autobyteus-server-ts/src/server-addressing/listen-address.ts (V)
+    new edge inside the group: node-https -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/node-https/node-https-addresses.ts:1 -> autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0

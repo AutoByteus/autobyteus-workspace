@@ -38,7 +38,6 @@ export const scriptedDocker = (state: Readonly<{
   const containers = new Set<string>();
   const images = new Set<string>([PLAIN_IMAGE, NODE_IMAGE]);
   return {
-    containers,
     images,
     startContainer: vi.fn(async (spec: ComputerContainerSpec) => {
       state.calls.push(`run ${spec.computerId}`);
@@ -171,9 +170,14 @@ export const harness = (root: string, overrides: Partial<ManagerDeps> & {
 };
 export type Harness = ReturnType<typeof harness>;
 
-export const plain = (overrides: Partial<CreateComputerInput> = {}): CreateComputerInput => ({ sharedFolders: [], autobyteus: null, ...overrides });
-export const withNode = (packageFolder: string, overrides: Partial<CreateComputerInput> = {}): CreateComputerInput =>
-  ({ sharedFolders: [], autobyteus: { agentPackages: [packageFolder] }, ...overrides });
+/** A temporary computer's input (no name). */
+export type TemporaryInput = Extract<CreateComputerInput, { name: null }>;
+export const plain = (overrides: Partial<TemporaryInput> = {}): TemporaryInput => ({ name: null, sharedFolders: [], autobyteus: null, ...overrides });
+export const withNode = (packageFolder: string, overrides: Partial<TemporaryInput> = {}): TemporaryInput =>
+  ({ name: null, sharedFolders: [], autobyteus: { agentPackages: [packageFolder] }, ...overrides });
+/** A computer that stays (autobyteus-910): its name and whole listed folders. */
+export const named = (name: string, folders: readonly string[] = []): CreateComputerInput =>
+  ({ name, sharedFolders: folders.map((folder) => ({ name: folder })), autobyteus: null });
 
 export const deferred = <T = void>() => {
   let resolve!: (value: T | PromiseLike<T>) => void;
@@ -193,6 +197,24 @@ export const refusalOf = async (promise: Promise<unknown>) => {
   const error = await promise.catch((caught) => caught);
   expect(error).toBeInstanceOf(ComputerRefusal);
   return error as ComputerRefusal;
+};
+
+/**
+ * Runs `step` while no folder can be made for a new computer: a file is where the `computers` folder belongs. A folder
+ * without write permission would not do: root, as in a container, still writes to it.
+ */
+export const withoutComputersFolder = async (h: Harness, step: () => Promise<unknown>) => {
+  const computers = path.join(h.dataDir, "computers");
+  const aside = `${computers}-aside`;
+  fs.mkdirSync(computers, { recursive: true });
+  fs.renameSync(computers, aside);
+  fs.writeFileSync(computers, "");
+  try {
+    await step();
+  } finally {
+    fs.rmSync(computers);
+    fs.renameSync(aside, computers);
+  }
 };
 
 /** Waits for what the engine's queue holds (a stop enqueued by a step that ended the last running computer). */

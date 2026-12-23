@@ -1,0 +1,236 @@
+{
+  "startedAt": "2026-12-22T18:03:31.849Z",
+  "result": "Pass",
+  "platform": "linux-x64",
+  "node": "v22.23.2",
+  "cases": {
+    "VI-01": {
+      "title": "the microphone shows while Voice Input is on; the page cannot use it itself",
+      "sandbox": "allow-scripts allow-forms allow-modals",
+      "allow": "clipboard-write",
+      "ownMicrophone": "SecurityError",
+      "result": "Pass"
+    },
+    "VI-02": {
+      "title": "dictate after typed text: recording, transcription, words added, nothing sent until Send",
+      "recording": {
+        "status": "Recording... Tap stop when you are done. 0:01",
+        "notice": "Microphone on for Configuration Probe Cancel",
+        "name": "Stop recording"
+      },
+      "transcribing": {
+        "status": "Transcribing voice input... Still transcribing. The first recording after a pause can take up to 30 seconds.",
+        "outsidePanel": 0
+      },
+      "box": "Please summarize the meeting notes",
+      "sentBeforeSend": [],
+      "sent": [
+        [
+          "a",
+          "Please summarize the meeting notes"
+        ]
+      ],
+      "result": "Pass"
+    },
+    "VI-03": {
+      "title": "the messages the page receives carry only the contract fields",
+      "count": 8,
+      "shapes": [
+        "channel,contractVersion,eventName,payload | applicationId,iframeLaunchId,update | status | available,busy,kind",
+        "channel,contractVersion,eventName,payload | applicationId,iframeLaunchId,update | phase | dictationId,kind,phase",
+        "channel,contractVersion,eventName,payload | applicationId,iframeLaunchId,update | ended | dictationId,kind,text"
+      ],
+      "result": "Pass"
+    },
+    "VI-04": {
+      "title": "Voice Input off hides the microphone; on shows it again",
+      "hiddenAndShown": true,
+      "result": "Pass"
+    },
+    "VI-05": {
+      "title": "microphone denied, no speech, failed transcription: AutoByteus says why; the text stays",
+      "denied": {
+        "box": "keep me",
+        "toast": "Microphone permission is denied. Allow microphone access for AutoByteus and try again.",
+        "status": null
+      },
+      "noSpeech": {
+        "box": "keep me"
+      },
+      "failed": {
+        "box": "keep me"
+      },
+      "result": "Pass"
+    },
+    "VI-06": {
+      "title": "changing the conversation ends the recording; each keeps its own unsent text",
+      "releasedMs": 49,
+      "boxInB": "",
+      "boxBackInB": "draft for B",
+      "boxInA": "draft for A",
+      "transcriptions": 0,
+      "result": "Pass"
+    },
+    "VI-07": {
+      "title": "closing the chat, leaving the app and reloading it release the microphone",
+      "closeMs": 53,
+      "leaveMs": 148,
+      "boxAfterLeaving": "",
+      "afterReload": {
+        "box": "",
+        "micName": "Start voice input",
+        "messages": [
+          "status",
+          "status",
+          "status"
+        ]
+      },
+      "result": "Pass"
+    },
+    "VI-08": {
+      "title": "the notice Cancel and every covering surface end the recording",
+      "notice-cancel": {
+        "releasedMs": 55
+      },
+      "controls-menu": {
+        "releasedMs": 45
+      },
+      "configure": {
+        "releasedMs": 17
+      },
+      "activity": {
+        "releasedMs": 14
+      },
+      "stop-question": {
+        "releasedMs": 7
+      },
+      "link-question": {
+        "releasedMs": 152
+      },
+      "narrow": {
+        "releasedMs": 82
+      },
+      "transcriptions": 0,
+      "box": "",
+      "result": "Pass"
+    },
+    "VI-09": {
+      "title": "opening a menu while the transcription runs keeps the words",
+      "menuStillOpen": true,
+      "result": "Pass"
+    },
+    "VI-10": {
+      "title": "refused: timer, hidden page, covered page, another launch, a second dictation",
+      "timer": {
+        "tracksOpened": 0,
+        "refusals": 1,
+        "liveTracks": 0
+      },
+      "covered-and-typed-in-configure": {
+        "tracksOpened": 0,
+        "refusals": 1,
+        "liveTracks": 0
+      },
+      "hidden": {
+        "tracksOpened": 0,
+        "refusals": 1,
+        "liveTracks": 0
+      },
+      "another-launch": {
+        "tracksOpened": 0,
+        "answers": 0
+      },
+      "second": {
+        "tracksOpened": 0,
+        "answer": {
+          "kind": "ended",
+          "dictationId": "second-one",
+          "text": null
+        },
+        "stillRecording": 1
+      },
+      "result": "Pass"
+    },
+    "VI-11": {
+      "title": "full screen: the notice is there, and in the desktop window stands under the Esc note",
+      "browser": {
+        "application-full-screen-esc-note": null,
+        "application-microphone-notice": {
+          "x": 535,
+          "y": 24,
+          "width": 370,
+          "height": 36
+        }
+      },
+      "desktop": {
+        "application-full-screen-esc-note": {
+          "x": 608,
+          "y": 24,
+          "width": 224,
+          "height": 36
+        },
+        "application-microphone-notice": {
+          "x": 535,
+          "y": 68,
+          "width": 370,
+          "height": 36
+        }
+      },
+      "result": "Pass"
+    },
+    "VI-12": {
+      "title": "keyboard: the microphone and Cancel work without a pointer; names and status roles",
+      "focused": "agent-chat-mic",
+      "focusedWhileRecording": "agent-chat-mic",
+      "roles": {
+        "notice": "status",
+        "chatStatus": "status"
+      },
+      "cancelName": "Cancel",
+      "result": "Pass"
+    },
+    "VI-13": {
+      "title": "an application built with the released SDK: no microphone, nothing about dictation",
+      "releasedSdkRef": "application-sdk-v0.5.0",
+      "microphones": 0,
+      "messages": 0,
+      "hostLogLines": 0,
+      "typed": "typed as before",
+      "result": "Pass"
+    },
+    "VI-14": {
+      "title": "the spoken words are in no console line and in neither server log",
+      "consoleLines": 100,
+      "voiceConsoleLines": [
+        "[ApplicationIframeHost] received voice-input request kind=watch applicationId=bundle-app__…__… iframeLaunchId=bundle-app__…__…::iframe-launch-1",
+        "[ApplicationIframeHost] received voice-input request kind=start applicationId=bundle-app__…__… iframeLaunchId=bundle-app__…__…::iframe-launch-1",
+        "[ApplicationIframeHost] received voice-input request kind=stop applicationId=bundle-app__…__… iframeLaunchId=bundle-app__…__…::iframe-launch-1",
+        "[ApplicationIframeHost] received voice-input request kind=cancel applicationId=bundle-app__…__… iframeLaunchId=bundle-app__…__…::iframe-launch-1",
+        "[ApplicationIframeHost] received voice-input request kind=watch applicationId=bundle-app__…__… iframeLaunchId=bundle-app__…__…::iframe-launch-2",
+        "[ApplicationIframeHost] received voice-input request kind=start applicationId=bundle-app__…__… iframeLaunchId=bundle-app__…__…::iframe-launch-2",
+        "[ApplicationIframeHost] received voice-input request kind=stop applicationId=bundle-app__…__… iframeLaunchId=bundle-app__…__…::iframe-launch-2"
+      ],
+      "result": "Pass"
+    }
+  },
+  "browserErrors": [
+    "console: Permissions policy violation: microphone is not allowed in this document.",
+    "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "cleanup": {
+    "frontend": "terminated:1333781",
+    "backend": "terminated:1333443",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/tmp/ab39t/r2/tmp/voice-input-probe-4SMs5R",
+    "backendPort": 44453,
+    "frontendPort": 39689
+  },
+  "releasedSdkRef": "application-sdk-v0.5.0",
+  "browserVersion": "151.0.7922.173",
+  "warmupBrowserErrors": [],
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-12-22T18:05:09.847Z"
+}

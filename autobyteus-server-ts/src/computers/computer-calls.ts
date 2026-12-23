@@ -2,24 +2,29 @@ import type { FolderRequest } from "./shared-folders.js";
 
 /*
  * What the computer tools pass to `ComputerManager` and get back (data-contract §1, §2): who asks, what a new computer
- * needs, and the answers of create, run and list.
+ * needs, and the answers of create, run and list (stop answers as list does).
  */
 
 /** Who asks through the tools: the run of an agent that has them (the user acts over the owner routes). */
 export type ComputerCaller = Readonly<{ kind: "run"; runId: string }>;
 
 export type CreateComputerInput = Readonly<{
-  /** Folders from the Shared folders list (C-F): `{name}` or `{path, name}`. */
+  /** Folders from the Shared folders list (C-F): `{name}` or `{path, name}`; only `{name}` with a computer's name. */
   sharedFolders: readonly FolderRequest[];
-  /** Present: a computer with AutoByteus, with these agent packages imported into its node. */
-  autobyteus: Readonly<{ agentPackages: readonly string[] }> | null;
-}>;
+}> & (
+  /** A temporary computer; with `autobyteus`, one with AutoByteus, its node given these agent packages. */
+  | Readonly<{ name: null; autobyteus: Readonly<{ agentPackages: readonly string[] }> | null }>
+  /** A computer that stays (autobyteus-910): a plain one, in the user's list under this name. */
+  | Readonly<{ name: string; autobyteus: null }>
+);
 
 export type CollaboratorAddress = Readonly<{ name: string; address: string }>;
 
 /** data-contract §1.1. */
 export type CreatedComputer = Readonly<{
   computerId: string;
+  /** The name it is used by later; `null` for a temporary one. */
+  name: string | null;
   workspaceFolder: string;
   sharedFolders: readonly Readonly<{ name: string; pathInComputer: string; access: "read" | "read, write" }>[];
   node: Readonly<{

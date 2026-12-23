@@ -1,0 +1,10 @@
+# IMP-14 | architecture tests, e2e helper tests and server others integration on the final code (several read test sources)
+# command: pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=2 tests/architecture tests/unit/e2e-helpers tests/integration/others
+# commit: 0d37f9639f | date: 2026-12-23T12:55:02Z
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME, Corepack offline; scratch TMPDIR
+# full log (not committed): /tmp/i153-BcK1/scan-tests-r6.log
+
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
+ Test Files  1 failed | 29 passed (30)
+      Tests  1 failed | 127 passed (128)

@@ -1,0 +1,14 @@
+IMP-16 round 2 typechecks (server; autobyteus-ts)
+commit 413846f82b; 2026-12-22T18:04Z; Darwin 25.5.0; node v22.23.1
+
+== pnpm -C autobyteus-server-ts typecheck
+exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.3s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 37.6s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+== pnpm -C autobyteus-ts exec tsc -p tsconfig.json --noEmit (the project has errors already)
+exit 2
+error TS lines: 203
+in node-certificate, pinned-fetch, http-managed, tls-front or shared-vault-https files: 0

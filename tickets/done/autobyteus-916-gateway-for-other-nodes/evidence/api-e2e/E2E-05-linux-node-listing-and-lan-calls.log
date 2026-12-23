@@ -1,0 +1,25 @@
+# Case file: E2E-05-linux-node-listing-and-lan-calls.log
+# Step: Linux VM node: listing before and after AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=192.168.2.0/24; plain HTTPS calls from the Mac
+# Commit: 7810462b96 docs(review): autobyteus-916 CRR-002 implementation review Pass 10/10 (CR-001, CR-002 resolved)
+# Env: macOS 26.5.2 arm64; VM: Ubuntu 24.04 arm64 bridged on the same Wi-Fi; 2026-12-22T18:38:34Z
+--- node.env on the Linux node
+AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=192.168.2.0/24
+--- with the setting removed
+node stopped
+node ready (pid 1452)
+window http://127.0.0.1:8000 -> {"addresses":[],"localNetworkRefused":true}
+--- with the setting
+node stopped
+node ready (pid 1543)
+window http://127.0.0.1:8000 -> {"addresses":[{"reach":"local-network","url":"https://192.168.2.172:8000/mcp/gateway#cert-sha256=Zyc4vTwuEpJm82NrAcMUhM4CVwJYZA-UrajwYe6cOS4"}],"localNetworkRefused":false}
+--- from the Mac, over the local network
+gateway, no token: 401 certificate-matches=true {"error":"unauthorized","code":"MCP_GATEWAY_TOKEN_REQUIRED","message":"The MCP gateway token is required."}
+gateway, wrong token: 401 certificate-matches=true {"error":"unauthorized","code":"MCP_GATEWAY_TOKEN_REQUIRED","message":"The MCP gateway token is required."}
+gateway, its token: 200 certificate-matches=true {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{
+GET /rest/health, no credential: 200 certificate-matches=true {"status":"ok","message":"Server is running"}
+GET /rest/mcp-gateway/token, no credential: 401 certificate-matches=true {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."}
+GET /rest/mcp-gateway/addresses, no credential: 401 certificate-matches=true {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."}
+GET /rest/remote-access/network, no credential: 401 certificate-matches=true {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."}
+GET /rest/vault/shared/keyrings, no credential: 401 certificate-matches=true {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."}
+POST /graphql, no credential: 401 certificate-matches=true {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."}
+exit=0

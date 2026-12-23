@@ -25,6 +25,11 @@ export const createIpNetworkSet = (networks: readonly IpNetwork[]): IpNetworkSet
   });
 };
 
+/** Whether the two networks share an address: one then holds the other. An IPv4 and an IPv6 network never do. */
+export const ipNetworksOverlap = (a: IpNetwork, b: IpNetwork): boolean =>
+  a.family === b.family &&
+  createIpNetworkSet([{ ...a, prefix: Math.min(a.prefix, b.prefix) }]).contains(b.address, b.family);
+
 /** The address ranges Tailscale gives its devices. */
 export const TAILSCALE_NETWORKS: readonly IpNetwork[] = Object.freeze([
   parseIpNetwork("100.64.0.0/10")!,

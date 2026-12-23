@@ -1,0 +1,791 @@
+{
+ "evidence": {
+  "case": "API-13",
+  "command": "pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-902-1,...,MSP-902-16 --output-dir=<fresh> --browser-executable=<chrome-headless-shell 1208>",
+  "commit": "ca3b71cf80 (product sources as 602a31858a)",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": [
+  {
+   "at": 375,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/"
+  },
+  {
+   "at": 379,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/entry.De8IllmF.css"
+  },
+  {
+   "at": 379,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CHRTtdmp.js"
+  },
+  {
+   "at": 381,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/default.DuqoHzVr.css"
+  },
+  {
+   "at": 381,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/Bi2g80IL.js"
+  },
+  {
+   "at": 381,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BIikB2wU.js"
+  },
+  {
+   "at": 384,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BJrRpLgY.js"
+  },
+  {
+   "at": 384,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/ZzY-cZWV.js"
+  },
+  {
+   "at": 385,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BBIqH4lp.js"
+  },
+  {
+   "at": 385,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/Co2nR2Dr.js"
+  },
+  {
+   "at": 385,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DLYOBynj.js"
+  },
+  {
+   "at": 387,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CIBuJvRP.js"
+  },
+  {
+   "at": 388,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/D5H95wCc.js"
+  },
+  {
+   "at": 388,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BxkPDsMy.js"
+  },
+  {
+   "at": 389,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/D3WsWWaw.js"
+  },
+  {
+   "at": 390,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CeXTQn9A.js"
+  },
+  {
+   "at": 390,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/C02ZrJ8a.js"
+  },
+  {
+   "at": 392,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DMDNK4mR.js"
+  },
+  {
+   "at": 392,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/0W9rbh5d.js"
+  },
+  {
+   "at": 392,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/RdrituFT.js"
+  },
+  {
+   "at": 393,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CISxhGCm.js"
+  },
+  {
+   "at": 393,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/r-Ku_YHg.js"
+  },
+  {
+   "at": 393,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/GFomGdEL.js"
+  },
+  {
+   "at": 395,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/Cp6JK_K0.js"
+  },
+  {
+   "at": 395,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/B6jkJAEX.js"
+  },
+  {
+   "at": 395,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CCiuTZXB.js"
+  },
+  {
+   "at": 395,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/r3BOmNwD.js"
+  },
+  {
+   "at": 395,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CSH66qZb.js"
+  },
+  {
+   "at": 395,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/C037EsFx.js"
+  },
+  {
+   "at": 397,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/3QOIGKRI.js"
+  },
+  {
+   "at": 397,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BnHfNhdR.js"
+  },
+  {
+   "at": 397,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DSyFgo5l.js"
+  },
+  {
+   "at": 397,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CejUn2RQ.js"
+  },
+  {
+   "at": 397,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BMm9AEcu.js"
+  },
+  {
+   "at": 441,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DuE0gCfU.js"
+  },
+  {
+   "at": 442,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/B0tVd_gA.js"
+  },
+  {
+   "at": 442,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DbdAYfT0.js"
+  },
+  {
+   "at": 442,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/D2znTCvD.js"
+  },
+  {
+   "at": 442,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/Dwr7evs4.js"
+  },
+  {
+   "at": 442,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/C2ltrUTR.js"
+  },
+  {
+   "at": 448,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/useWorkspaceFileExplorer.DELgGqgb.css"
+  },
+  {
+   "at": 448,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/FullScreenImageModal.aod6xn15.css"
+  },
+  {
+   "at": 448,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/SystemInstructionActivityItem.D4mcvb-m.css"
+  },
+  {
+   "at": 448,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/MobileRemoteAccessShell.DUS3lQnj.css"
+  },
+  {
+   "at": 448,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DjZMrqvB.js"
+  },
+  {
+   "at": 451,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/vfDXyyUx.js"
+  },
+  {
+   "at": 451,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/C3wpAvVS.js"
+  },
+  {
+   "at": 451,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CT5m02xX.js"
+  },
+  {
+   "at": 451,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DZ1dYvty.js"
+  },
+  {
+   "at": 451,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CYS_VW3y.js"
+  },
+  {
+   "at": 456,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BJ94o3na.js"
+  },
+  {
+   "at": 456,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/x1Uzobm1.js"
+  },
+  {
+   "at": 456,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BxkPDsMy.js"
+  },
+  {
+   "at": 456,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/D3WsWWaw.js"
+  },
+  {
+   "at": 456,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CeXTQn9A.js"
+  },
+  {
+   "at": 458,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CIBuJvRP.js"
+  },
+  {
+   "at": 460,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BIikB2wU.js"
+  },
+  {
+   "at": 460,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/D5H95wCc.js"
+  },
+  {
+   "at": 460,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/C02ZrJ8a.js"
+  },
+  {
+   "at": 460,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/r-Ku_YHg.js"
+  },
+  {
+   "at": 461,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/GFomGdEL.js"
+  },
+  {
+   "at": 461,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/Co2nR2Dr.js"
+  },
+  {
+   "at": 464,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CejUn2RQ.js"
+  },
+  {
+   "at": 464,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/ZzY-cZWV.js"
+  },
+  {
+   "at": 464,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CCiuTZXB.js"
+  },
+  {
+   "at": 464,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BBIqH4lp.js"
+  },
+  {
+   "at": 464,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DLYOBynj.js"
+  },
+  {
+   "at": 464,
+   "link": 33,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/DMDNK4mR.js"
+  },
+  {
+   "at": 467,
+   "link": 31,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/0W9rbh5d.js"
+  },
+  {
+   "at": 467,
+   "link": 32,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/RdrituFT.js"
+  },
+  {
+   "at": 467,
+   "link": 39,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/CISxhGCm.js"
+  },
+  {
+   "at": 467,
+   "link": 34,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/BnHfNhdR.js"
+  },
+  {
+   "at": 468,
+   "link": 36,
+   "event": "request",
+   "what": "GET /mobile/_nuxt/Cp6JK_K0.js"
+  },
+  {
+   "at": 521,
+   "link": 40,
+   "event": "request",
+   "what": "GET /ws/agent-package-definitions?access_token=<redacted>"
+  },
+  {
+   "at": 527,
+   "link": 34,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 527,
+   "link": 36,
+   "event": "request",
+   "what": "POST /graphql"
+  },
+  {
+   "at": 527,
+   "link": 39,
+   "event": "request",
+   "what": "GET /rest/remote-access/status"
+  },
+  {
+   "at": 528,
+   "link": 32,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 529,
+   "link": 39,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 529,
+   "link": 32,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 530,
+   "link": 39,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 531,
+   "link": 32,
+   "event": "request",
+   "what": "ListWorkspaceRunHistory"
+  },
+  {
+   "at": 532,
+   "link": 39,
+   "event": "request",
+   "what": "ListCollaborationRootHistory"
+  },
+  {
+   "at": 534,
+   "link": 36,
+   "event": "request",
+   "what": "GetAllWorkspaces"
+  },
+  {
+   "at": 535,
+   "link": 34,
+   "event": "request",
+   "what": "GetAgentDefinitions"
+  },
+  {
+   "at": 536,
+   "link": 36,
+   "event": "request",
+   "what": "GetAgentTeamDefinitions"
+  },
+  {
+   "at": 537,
+   "link": 39,
+   "event": "request",
+   "what": "GetAgentOrgDefinitions"
+  },
+  {
+   "at": 540,
+   "link": 39,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 541,
+   "link": 41,
+   "event": "request",
+   "what": "GET /ws/run-status?access_token=<redacted>"
+  },
+  {
+   "at": 542,
+   "link": 39,
+   "event": "request",
+   "what": "GetAgentDefinitionAvatars"
+  },
+  {
+   "at": 593,
+   "link": 39,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  },
+  {
+   "at": 593,
+   "link": 36,
+   "event": "request",
+   "what": "CheckAgentRuntimes"
+  },
+  {
+   "at": 652,
+   "link": 36,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  },
+  {
+   "at": 3658,
+   "link": 36,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  },
+  {
+   "at": 3694,
+   "link": 36,
+   "event": "request",
+   "what": "UseAgentRuntimeAccount"
+  },
+  {
+   "at": 3790,
+   "link": 36,
+   "event": "cut after the node acted",
+   "what": ""
+  },
+  {
+   "at": 3790,
+   "link": 36,
+   "event": "answer swallowed",
+   "what": "379 bytes"
+  },
+  {
+   "at": 6662,
+   "link": 39,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  },
+  {
+   "at": 11664,
+   "link": 39,
+   "event": "client closed with no answer",
+   "what": "AgentRuntimeAccounts after 5002 ms"
+  },
+  {
+   "at": 14667,
+   "link": 34,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  },
+  {
+   "at": 19669,
+   "link": 32,
+   "event": "request",
+   "what": "POST /graphql"
+  },
+  {
+   "at": 19669,
+   "link": 31,
+   "event": "request",
+   "what": "GET /rest/remote-access/status"
+  },
+  {
+   "at": 19669,
+   "link": 33,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 19670,
+   "link": 34,
+   "event": "client closed with no answer",
+   "what": "AgentRuntimeAccounts after 5003 ms"
+  },
+  {
+   "at": 21671,
+   "link": 33,
+   "event": "client closed with no answer",
+   "what": "GET /rest/health after 2002 ms"
+  },
+  {
+   "at": 22072,
+   "link": 42,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 22073,
+   "link": 43,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 22074,
+   "link": 42,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 22074,
+   "link": 43,
+   "event": "request",
+   "what": "ListWorkspaceRunHistory"
+  },
+  {
+   "at": 22075,
+   "link": 44,
+   "event": "request",
+   "what": "ListCollaborationRootHistory"
+  },
+  {
+   "at": 22669,
+   "link": 44,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  },
+  {
+   "at": 22672,
+   "link": 44,
+   "event": "request",
+   "what": "POST /graphql"
+  },
+  {
+   "at": 22672,
+   "link": 43,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 22673,
+   "link": 44,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 22675,
+   "link": 43,
+   "event": "request",
+   "what": "ListWorkspaceRunHistory"
+  },
+  {
+   "at": 22675,
+   "link": 42,
+   "event": "request",
+   "what": "GET /rest/health"
+  },
+  {
+   "at": 22675,
+   "link": 44,
+   "event": "request",
+   "what": "ListCollaborationRootHistory"
+  },
+  {
+   "at": 23139,
+   "link": 31,
+   "event": "dead connection closed",
+   "what": ""
+  },
+  {
+   "at": 23139,
+   "link": 32,
+   "event": "dead connection closed",
+   "what": ""
+  },
+  {
+   "at": 23139,
+   "link": 36,
+   "event": "dead connection closed",
+   "what": ""
+  },
+  {
+   "at": 23139,
+   "link": 36,
+   "event": "client closed with no answer",
+   "what": "UseAgentRuntimeAccount after 19445 ms"
+  },
+  {
+   "at": 23139,
+   "link": 32,
+   "event": "client closed with no answer",
+   "what": "POST /graphql after 3470 ms"
+  },
+  {
+   "at": 23139,
+   "link": 31,
+   "event": "client closed with no answer",
+   "what": "GET /rest/remote-access/status after 3470 ms"
+  },
+  {
+   "at": 23139,
+   "link": 44,
+   "event": "request",
+   "what": "GET /rest/remote-access/status"
+  },
+  {
+   "at": 23139,
+   "link": 42,
+   "event": "request",
+   "what": "POST /graphql"
+  },
+  {
+   "at": 23139,
+   "link": 43,
+   "event": "request",
+   "what": "UseAgentRuntimeAccount"
+  },
+  {
+   "at": 23140,
+   "link": 44,
+   "event": "request",
+   "what": "GET /rest/remote-access/status"
+  },
+  {
+   "at": 25674,
+   "link": 43,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  },
+  {
+   "at": 28678,
+   "link": 43,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  },
+  {
+   "at": 31685,
+   "link": 43,
+   "event": "request",
+   "what": "AgentRuntimeAccounts"
+  }
+ ]
+}

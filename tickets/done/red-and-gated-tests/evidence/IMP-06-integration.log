@@ -1,0 +1,14 @@
+# IMP-06 | the whole server integration run
+# command: pnpm -C autobyteus-server-ts test:integration --maxWorkers=2
+# commit: 0b6b57aca8 | date: 2026-12-23T11:48:39Z
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, Corepack offline
+# full log (not committed): /tmp/i153-BcK1/integration.log
+
+ Test Files  108 passed | 21 skipped (129)
+      Tests  621 passed | 73 skipped (694)
+   Start at  11:48:40
+   Duration  417.38s (transform 21.36s, setup 11.15s, import 249.46s, tests 126.68s, environment 10ms)
+# exit 0
+lines with 'processAccount is not a function': 0
+the repaired case:
+ ✓ tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts (1 test) 297ms

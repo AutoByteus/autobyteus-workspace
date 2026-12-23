@@ -1,0 +1,34 @@
+Check: API-05 server E2E of the computers group (11 files of test-catalog:files computers, server-e2e)
+Command: pnpm -C autobyteus-server-ts exec vitest run <11 files> --no-watch --reporter=verbose (env -i, temporary HOME, host docker blocked, no live gates)
+Commit: 00a53463a9 plus this round's uncommitted e2e test change
+Environment: macOS arm64, Node v22.23.1, clone /private/tmp/910e
+Date: 2026-12-22
+
+--- files
+tests/e2e/applications/computers/application-computers-live.e2e.test.ts
+tests/e2e/computers/computer-desktop-live.e2e.test.ts
+tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+tests/e2e/computers/computer-engine-live.e2e.test.ts
+tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts
+tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+tests/e2e/computers/computer-live.e2e.test.ts
+tests/e2e/computers/plain-computer-live.e2e.test.ts
+tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts
+tests/e2e/computers/sandboxes-migration-live.e2e.test.ts
+tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts
+
+--- excerpt
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > GET /rest/node-desktop requires a starter to report a node desktop 64ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > streams the WSL starter desktop over its private socket (AC-B14) 17ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-01 streams the node desktop to the owner's desktop in either mode 8ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses every other query with 4400 before any desktop connection (AC-003) 17ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > answers 4404 NODE_DESKTOP_UNAVAILABLE on a node without a node desktop 4ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-12 NAS-10 refuses invalid, revoked and disabled phone credentials before any desktop connection (AC-005) 64ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021) 217ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021) 56ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012) 82ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends open phone streams at once when Phone Access is turned off (AC-012) 65ms
+ Test Files  1 passed | 10 skipped (11)
+      Tests  10 passed | 78 skipped (88)
+   Start at  16:00:41
+   Duration  14.12s (transform 8.17s, setup 544ms, import 11.62s, tests 595ms, environment 1ms)

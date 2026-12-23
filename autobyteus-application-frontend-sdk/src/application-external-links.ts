@@ -1,5 +1,6 @@
 import {
   createApplicationOpenLinkEnvelope,
+  resolveApplicationHostTargetOrigin,
   type ApplicationIframeLaunchHints,
 } from "@autobyteus/application-sdk-contracts";
 
@@ -41,8 +42,6 @@ export type ApplicationLinksWindow = {
 };
 
 const NEW_TAB_FEATURES = "noopener,noreferrer";
-/** The packaged desktop app's host origin; a `file:` parent is reached with "*", as the ready event is. */
-const PACKAGED_HOST_ORIGIN = "file://";
 
 const webUrlOf = (raw: string, base: string): URL | null => {
   try {
@@ -86,7 +85,7 @@ export const createStudioIframeExternalLinks = (
   launchHints: ApplicationIframeLaunchHints,
 ): ApplicationExternalLinks => {
   const pageRoot = pageRootOf(linksWindow.location.href);
-  const targetOrigin = launchHints.hostOrigin === PACKAGED_HOST_ORIGIN ? "*" : launchHints.hostOrigin;
+  const targetOrigin = resolveApplicationHostTargetOrigin(launchHints.hostOrigin);
 
   const post = (url: URL): void => {
     const parentWindow = linksWindow.parent as { postMessage?: (message: unknown, targetOrigin: string) => void };

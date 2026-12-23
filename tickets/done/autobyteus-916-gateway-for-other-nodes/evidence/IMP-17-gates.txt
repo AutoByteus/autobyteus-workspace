@@ -1,0 +1,45 @@
+IMP-17 round 2 cheap gates
+commit 413846f82b; 2026-12-22T18:05Z; Darwin 25.5.0; node v22.23.1
+
+== pnpm check:test-catalog
+check:test-catalog: 3700 test files in 65 groups, 718 folder lines; OK
+exit 0
+
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10213
+exit 0
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 128761
+exit 0
+
+== pnpm check:module-cycles --ticket (excerpt: counts of the changed source roots, then the findings)
+  autobyteus-server-ts/src: files 2470 -> 2471; depth 1 85/684/62 -> 85/688/62; depth 2 314/2029/108 -> 314/2033/108; depth 3 409/2596/128 -> 409/2600/128
+  autobyteus-ts/src: files 478 -> 480; depth 1 11/30/2 -> 12/32/2; depth 2 64/301/41 -> 65/303/41; depth 3 79/352/46 -> 80/354/46
+  autobyteus-web: files 1695; depth 1 21/72/11; depth 2 170/991/70 -> 170/992/70; depth 3 215/1254/79 -> 215/1255/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 79 members; prior groups [78]; members that were in no cyclic group: node-https
+    new edge inside the group: mcp-gateway -> node-https  T/V/D 1/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:8 -> autobyteus-server-ts/src/node-https/node-https-addresses.ts (V)
+    new edge inside the group: mcp-gateway -> remote-access  T/V/D 1/0/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:9 -> autobyteus-server-ts/src/remote-access/domain/models.ts (T)
+    new edge inside the group: mcp-gateway -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:10 -> autobyteus-server-ts/src/server-addressing/listen-address.ts (V)
+    new edge inside the group: node-https -> remote-access  T/V/D 1/0/0  autobyteus-server-ts/src/node-https/node-https-addresses.ts:2 -> autobyteus-server-ts/src/remote-access/domain/models.ts (T)
+    new edge inside the group: node-https -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/node-https/node-https-addresses.ts:1 -> autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 246 members; prior groups [245]; members that were in no cyclic group: node-https
+    new edge inside the group: mcp-gateway -> node-https  T/V/D 1/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:8 -> autobyteus-server-ts/src/node-https/node-https-addresses.ts (V)
+    new edge inside the group: mcp-gateway -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:10 -> autobyteus-server-ts/src/server-addressing/listen-address.ts (V)
+    new edge inside the group: node-https -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/node-https/node-https-addresses.ts:1 -> autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 280 members; prior groups [279]; members that were in no cyclic group: node-https
+    new edge inside the group: mcp-gateway -> node-https  T/V/D 1/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:8 -> autobyteus-server-ts/src/node-https/node-https-addresses.ts (V)
+    new edge inside the group: mcp-gateway -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts:10 -> autobyteus-server-ts/src/server-addressing/listen-address.ts (V)
+    new edge inside the group: node-https -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/node-https/node-https-addresses.ts:1 -> autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0

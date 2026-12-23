@@ -1,0 +1,15 @@
+heard by the node, answer lost; the computer then chooses C; the dead connection closes
+  WRONG  as built       in use B, requests the node got 2, switches run 3
+  right  ID per tap     in use C, requests the node got 2, switches run 2
+  right  request ended  in use C, requests the node got 1, switches run 2
+  right  both           in use C, requests the node got 1, switches run 2
+never heard by the node; the computer then chooses C; the dead connection closes
+  WRONG  as built       in use B, requests the node got 1, switches run 2
+  WRONG  ID per tap     in use B, requests the node got 1, switches run 2
+  right  request ended  in use C, requests the node got 0, switches run 1
+  right  both           in use C, requests the node got 0, switches run 1
+the connection breaks while the switch runs, app in front, nothing given up yet
+  WRONG  as built       in use B, requests the node got 2, switches run 1, page heard {"code":"AGENT_RUNTIME_BUSY"}
+  right  ID per tap     in use B, requests the node got 2, switches run 1, page heard {"code":null}
+  WRONG  request ended  in use B, requests the node got 2, switches run 1, page heard {"code":"AGENT_RUNTIME_BUSY"}
+  right  both           in use B, requests the node got 2, switches run 1, page heard {"code":null}

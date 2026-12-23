@@ -300,7 +300,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   reloaded while the server runs; and then reconciles, recovers, or quarantines
   only the affected applications. An `update` swaps the files of an installed listing or file package under the same
   package ID (the application keeps its identity, data and configuration) and swaps them back if the commit fails.
-- Every operation that installs, updates, reloads or removes a package is an owner action (`requireOwner` in GraphQL, the route table for the upload route): installing runs code on the node.
+- Every operation that installs, updates, reloads or removes a package is an owner action (none of them is on the phone list, `phone-permissions.ts`): installing runs code on the node.
 - Default list rows hide empty platform-owned built-in packages, show non-empty built-ins as `Platform Applications`, and keep raw internal built-in paths behind explicit details.
 - Linked local package rows may show the user-chosen root path directly; `LISTING` rows are named by the listing, `FILE` rows by the application and the file name; the managed folders AutoByteus owns for them (`<data>/application-packages/{listing,file}/…`) stay in details/debug-only surfaces.
 

@@ -1,0 +1,25 @@
+# check: API-05 log search (QR-001)
+# command: byte search for "summarize the meeting notes" in every file under the isolated instance data root, app HOME, temp and fake-runtime state; then voice lines of app.log
+# commit: a33b82c655
+# environment: the isolated desktop instance of API-04/05
+# date: 2026-12-22
+
+1 hit(s), 0 not the sent text: dataroot/electron/session-data/Cache/Cache_Data/f5fdd8452d203b84_0
+1 hit(s), 0 not the sent text: dataroot/electron/session-data/Cache/Cache_Data/1140351333dde6d7_0
+1 hit(s), 0 not the sent text: dataroot/electron/session-data/Cache/Cache_Data/7585b5d7ce46cadb_0
+1 hit(s), 0 not the sent text: dataroot/server-data/memory/agents/lead_radar_456d756df97347cd9b9bd29116012af4/raw_traces_active.jsonl
+1 hit(s), 0 not the sent text: dataroot/server-data/memory/agents/lead_radar_456d756df97347cd9b9bd29116012af4/work_journal/work_journal_active.md
+1 hit(s), 0 not the sent text: dataroot/server-data/memory/agents/lead_radar_b2987a67417545b7a83824ed390e1a93/raw_traces_active.jsonl
+1 hit(s), 0 not the sent text: dataroot/server-data/memory/agents/lead_radar_b2987a67417545b7a83824ed390e1a93/work_journal/work_journal_active.md
+1 hit(s), 0 not the sent text: dataroot/server-data/memory/agents/lead_radar_856d43f38a744f39a45fb0393211a912/raw_traces_active.jsonl
+1 hit(s), 0 not the sent text: dataroot/server-data/memory/agents/lead_radar_856d43f38a744f39a45fb0393211a912/work_journal/work_journal_active.md
+3 hit(s), 0 not the sent text: dataroot/server-data/applications/lead-radar/logs/worker.stdout.log
+3 hit(s), 0 not the sent text: appstate/turns.jsonl
+TOTAL 15 hits, 0 that are not the text the journey sent with Send (D-02: "... Only for Berlin.")
+leftover recording files: 0
+
+# what the host logs for voice messages (dataroot/logs/app.log):
+      8 [ApplicationIframeHost] received voice-input request kind=cancel
+     37 [ApplicationIframeHost] received voice-input request kind=start
+     11 [ApplicationIframeHost] received voice-input request kind=stop
+     17 [ApplicationIframeHost] received voice-input request kind=watch

@@ -15,6 +15,7 @@
  *   SW-07 a new thinking level on the same model is a switch with no model change row
  *   TM-01 a Team member: the switch posts nothing and the Team runs on; a second pick; continue; its events still arrive
  *   TM-02 an ended Team is restored for a member switch
+ *   PH-01 a paired phone's application page reads the options, changes the model, reopens and continues (autobyteus-782)
  *
  * Run (in autobyteus-server-ts, after `pnpm build`):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" \
@@ -399,6 +400,52 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect((await read(bindingId, 2, MEMBER)).model).toMatchObject(CODEX);
       expect(teamRunId).toBeTruthy();
       await waitUntil("the Team to end again", async () => (await q("idleProbe", { bindingId })).shutDown, (shutDown) => shutDown === true);
+    }, 300_000);
+  });
+
+  describe("a paired phone's application page", () => {
+    it("PH-01: it reads what it can switch to, changes the model, reopens and continues the failed turn", async () => {
+      setCodex("limit");
+      const { bindingId, agentRunId } = await q("launchProbeAgentRun", { launchRequestId: `sw844-${randomBytes(4).toString("hex")}`, text: "PHONE find leads" }) as { bindingId: string; agentRunId: string };
+      await waitUntil("the first turn to fail", () => status(bindingId), (value) => value === "FAILED");
+
+      // A paired phone, as the phone app pairs (node access NA-2).
+      expect((await rest("PUT", "/remote-access/settings", { phoneAccessEnabled: true })).status).toBe(200);
+      const session = (await rest("POST", "/remote-access/pairing-sessions", { connectionWay: "tailscale", serverBaseUrl: "https://desktop.tailnet.ts.net/mobile", serverName: "Switch" })).body as Json;
+      const exchange = await rest("POST", "/remote-access/pairing-exchanges", { pairingCode: session.payload.pairingCode, serverBaseUrl: String(session.mobileUrl).split("?", 1)[0], deviceName: "Switch Phone" });
+      const credential = exchange.body.credential as string;
+      expect(credential).toMatch(/^mra_/);
+
+      // As the phone opens an application: it asks for the page with its credential and gets a page path carrying its own
+      // pass; the page's requests have no other credential (the test attaches none to such a path).
+      const descriptor = await fetch(`${server.serverUrl}/rest/applications/${encodeURIComponent(applicationId)}/page`, { headers: { authorization: `Bearer ${credential}` } });
+      const phonePath = ((await descriptor.json()) as Json).pagePath as string;
+      expect(phonePath).toContain("/pp.");
+      const phonePage = async (suffix: string, query: Record<string, string> = {}, body?: unknown, method = body === undefined ? "GET" : "POST") => {
+        const search = new URLSearchParams(query).toString();
+        const answer = await rest(method, `${phonePath}/agent-conversations/${encodeURIComponent(bindingId)}${suffix}${search ? `?${search}` : ""}`, body);
+        expect(answer.status, `${suffix} ${JSON.stringify(answer.body)}`).toBe(200);
+        return answer.body as Json;
+      };
+
+      const failure = ((await phonePage("", { version: "2" })).entries as Json[]).find((entry) => entry.kind === "TURN_FAILURE")!;
+      const turnId = failure.turnId as string;
+      const offered = ((await phonePage("/switch-options", { turn: turnId })).models as Json[]).map((entry) => entry.llmModelIdentifier);
+      expect(offered).toEqual(expect.arrayContaining([first, second]));
+
+      await expect(phonePage("/model", {}, { from: CODEX, to: to(first), turnId })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      expect(storedLaunch(agentRunId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: first });
+      expect((await phonePage("", { version: "2" })).model).toMatchObject(autobyteus(first));
+
+      await expect(phonePage("/reopen", {}, undefined, "POST")).resolves.toEqual({ status: "ATTACHED" });
+      await q("watchProbe", { bindingId });
+      const requests = model.requests.length;
+      await expect(phonePage("/continue", {}, { turnId })).resolves.toEqual({ outcome: "ACCEPTED", reason: null });
+      await waitUntil("the continue turn's end", () => turnEnds(bindingId), (ended) => ended === 1);
+      const continued = model.requests.slice(requests);
+      expect(continued).toHaveLength(1);
+      expect(first.startsWith(continued[0]!.model)).toBe(true);
+      expect(continued[0]!.lastUser).toContain(CONTINUE);
     }, 300_000);
   });
 });

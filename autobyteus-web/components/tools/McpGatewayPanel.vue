@@ -10,30 +10,61 @@
       </header>
 
       <div class="mt-6 grid gap-4 lg:grid-cols-5">
-        <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 lg:col-span-3">
-          <div class="mb-2 flex items-center justify-between gap-3">
-            <label class="text-sm font-medium text-gray-700" for="mcp-gateway-endpoint">{{ t('tools.components.tools.McpGatewayPanel.endpoint') }}</label>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors"
-              :class="endpointCopied
-                ? 'border-green-200 bg-green-50 text-green-700'
-                : 'border-indigo-100 text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50'"
-              data-testid="mcp-gateway-copy-endpoint"
-              @click="copyEndpoint"
-            >
-              <Icon v-if="endpointCopied" icon="heroicons:check-20-solid" aria-hidden="true" class="h-4 w-4" />
-              <Icon v-else icon="heroicons:document-duplicate-20-solid" aria-hidden="true" class="h-4 w-4" />
-              <span>{{ endpointCopyLabel }}</span>
-            </button>
-          </div>
-          <div
-            id="mcp-gateway-endpoint"
-            class="rounded-lg border border-gray-200 bg-white px-3 py-3 font-mono text-sm leading-6 text-gray-900 shadow-inner"
-            data-testid="mcp-gateway-endpoint"
-          >
-            <span class="break-all">{{ gatewayUrl }}</span>
-          </div>
+        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-50/80 p-4 lg:col-span-3">
+          <fieldset class="min-w-0">
+            <legend class="mb-2 text-sm font-medium text-gray-700">{{ t('tools.components.tools.McpGatewayPanel.endpoint') }}</legend>
+            <ul class="space-y-3">
+              <li v-for="(row, index) in endpointRows" :key="row.url" data-testid="mcp-gateway-endpoint-row" :data-reach="row.reach">
+                <div class="flex items-center justify-between gap-3">
+                  <label class="flex min-w-0 items-center gap-2 text-sm text-gray-600" :class="{ 'cursor-pointer': hasChoice }">
+                    <input
+                      v-if="hasChoice"
+                      type="radio"
+                      name="mcp-gateway-address"
+                      class="h-4 w-4 flex-shrink-0 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                      :value="row.url"
+                      :checked="row.url === pickedRow.url"
+                      @change="pickedUrl = row.url"
+                    >
+                    <span :id="`mcp-gateway-address-${index}`">{{ t(row.labelKey) }}</span>
+                  </label>
+                  <button
+                    type="button"
+                    class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors"
+                    :class="copiedTarget === `address:${row.url}`
+                      ? 'border-green-200 bg-green-50 text-green-700'
+                      : 'border-indigo-100 text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50'"
+                    :aria-describedby="`mcp-gateway-address-${index}`"
+                    data-testid="mcp-gateway-copy-endpoint"
+                    @click="copyAddress(row.url)"
+                  >
+                    <Icon v-if="copiedTarget === `address:${row.url}`" icon="heroicons:check-20-solid" aria-hidden="true" class="h-4 w-4" />
+                    <Icon v-else icon="heroicons:document-duplicate-20-solid" aria-hidden="true" class="h-4 w-4" />
+                    <span>{{ copiedTarget === `address:${row.url}`
+                      ? t('tools.components.tools.McpGatewayPanel.copied')
+                      : t('tools.components.tools.McpGatewayPanel.copy') }}</span>
+                  </button>
+                </div>
+                <div
+                  class="mt-1 flex min-w-0 flex-wrap rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-sm leading-6 text-gray-900 shadow-inner"
+                  :title="row.url"
+                  data-testid="mcp-gateway-endpoint"
+                >
+                  <span class="max-w-full flex-shrink-0 break-all">{{ row.shown }}</span>
+                  <!-- The certificate's fingerprint: one line, cut, on a line of its own when less than "#cert…" would
+                       fit beside the address. Copy and the config always hold all of it. -->
+                  <span v-if="row.fingerprintPart" class="min-w-[6ch] flex-1 truncate text-gray-500">{{ row.fingerprintPart }}</span>
+                </div>
+              </li>
+            </ul>
+          </fieldset>
+          <p v-if="hasChoice" class="mt-3 text-xs leading-5 text-gray-500" data-testid="mcp-gateway-https-note">
+            {{ t('tools.components.tools.McpGatewayPanel.https_for_nodes') }}
+          </p>
+          <p v-if="nodeAddresses?.localNetworkRefused" class="mt-3 text-sm leading-6 text-gray-600" data-testid="mcp-gateway-local-network-refused">
+            {{ t('tools.components.tools.McpGatewayPanel.local_network_not_allowed') }}
+            <NuxtLink to="/nodes?nodeTab=phoneSetup" class="font-medium text-blue-700 underline">{{ t('tools.components.tools.McpGatewayPanel.allow_in_phone_setup') }}</NuxtLink>
+          </p>
         </div>
 
         <div class="rounded-xl border border-blue-100 bg-blue-50/80 p-4 text-sm text-blue-800 lg:col-span-2" data-testid="mcp-gateway-token">
@@ -100,8 +131,14 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import apiService from '~/services/api';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useLocalization } from '~/composables/useLocalization';
+import type { TranslationKey } from '~/localization/runtime/types';
 
-type CopyTarget = 'endpoint' | 'config' | 'token';
+type CopyTarget = `address:${string}` | 'config' | 'token';
+/** An https address another AutoByteus node can use, as the node lists them (autobyteus-916). */
+type NodeAddress = { reach: 'docker-same-computer' | 'local-network' | 'private-network'; url: string };
+type NodeAddressList = { addresses: NodeAddress[]; localNetworkRefused: boolean };
+/** A row of the Endpoint card. `url` is what is copied; `shown` and `fingerprintPart` are it, split at `#` for the eye. */
+type EndpointRow = { reach: 'window' | NodeAddress['reach']; labelKey: TranslationKey; url: string; shown: string; fingerprintPart: string };
 /** The node's MCP gateway token (autobyteus-437 NA-12): every client needs it, this computer included. */
 type GatewayToken = { token: string; source: 'environment' | 'node' };
 
@@ -118,11 +155,40 @@ const gatewayUrl = computed(() => {
   return `${windowNodeContextStore.nodeBaseUrl.replace(/\/+$/, '')}/mcp/gateway`;
 });
 
+const REACH_LABELS: Record<NodeAddress['reach'], TranslationKey> = {
+  'docker-same-computer': 'tools.components.tools.McpGatewayPanel.address_docker_same_computer',
+  'local-network': 'tools.components.tools.McpGatewayPanel.address_local_network',
+  'private-network': 'tools.components.tools.McpGatewayPanel.address_private_network',
+};
+
+const nodeAddresses = ref<NodeAddressList | null>(null);
+const loadNodeAddresses = async () => {
+  try {
+    nodeAddresses.value = (await apiService.get<NodeAddressList>('/mcp-gateway/addresses',
+      { params: { address: windowNodeContextStore.nodeBaseUrl } })).data;
+  } catch {
+    // The window's own address and the config work without the list.
+  }
+};
+
+const toRow = (reach: EndpointRow['reach'], labelKey: TranslationKey, url: string): EndpointRow => {
+  const hash = url.indexOf('#');
+  return { reach, labelKey, url, shown: hash < 0 ? url : url.slice(0, hash), fingerprintPart: hash < 0 ? '' : url.slice(hash) };
+};
+/** The window's own address first, then those the node lists for other nodes. */
+const endpointRows = computed(() => [
+  toRow('window', 'tools.components.tools.McpGatewayPanel.address_this_computer', gatewayUrl.value),
+  ...(nodeAddresses.value?.addresses ?? []).map(({ reach, url }) => toRow(reach, REACH_LABELS[reach], url)),
+]);
+const hasChoice = computed(() => endpointRows.value.length > 1);
+const pickedUrl = ref<string | null>(null);
+const pickedRow = computed(() => endpointRows.value.find(({ url }) => url === pickedUrl.value) ?? endpointRows.value[0]!);
+
 const configSnippet = computed(() => JSON.stringify({
   mcpServers: {
     autobyteus: {
       type: 'streamable-http',
-      url: gatewayUrl.value,
+      url: pickedRow.value.url,
       headers: {
         Authorization: t('tools.components.tools.McpGatewayPanel.bearer_token_placeholder'),
       },
@@ -162,13 +228,9 @@ const copyToken = () => {
   if (token.value) void copyText(token.value.token, 'token');
 };
 
-onMounted(() => { void loadToken(); });
+onMounted(() => { void loadToken(); void loadNodeAddresses(); });
 
-const endpointCopied = computed(() => copiedTarget.value === 'endpoint');
 const configCopied = computed(() => copiedTarget.value === 'config');
-const endpointCopyLabel = computed(() => endpointCopied.value
-  ? t('tools.components.tools.McpGatewayPanel.copied')
-  : t('tools.components.tools.McpGatewayPanel.copy'));
 const configCopyLabel = computed(() => configCopied.value
   ? t('tools.components.tools.McpGatewayPanel.copied')
   : t('tools.components.tools.McpGatewayPanel.copy_json'));
@@ -200,8 +262,8 @@ const copyText = async (value: string, target: CopyTarget) => {
   }
 };
 
-const copyEndpoint = () => {
-  void copyText(gatewayUrl.value, 'endpoint');
+const copyAddress = (url: string) => {
+  void copyText(url, `address:${url}`);
 };
 
 const copyConfigSnippet = () => {

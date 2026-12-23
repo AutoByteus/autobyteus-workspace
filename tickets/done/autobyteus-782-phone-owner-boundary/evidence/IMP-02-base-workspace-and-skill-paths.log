@@ -1,0 +1,26 @@
+==== excerpt of /tmp/check-logs/782-BASE-probe.log
+# check: 782-BASE
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/e2e/node-access/zz-base-probe.e2e.test.ts --no-watch)
+# commit: c03f4586ad
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 06:27 CET, load 22.42 20.03 24.16
+PROBE above: phone content :: "node state\n"
+PROBE above: phone static :: "node state\n"
+PROBE above: phone fileContent :: {"data":{"fileContent":"node state\n"}}
+PROBE above: phone searchFiles :: {"data":{"searchFiles":["data/782-node-state.txt"]}}
+PROBE above: phone writeFileContent :: {"data":{"writeFileContent":"{\"changes\":[{\"type\":\"modify\",\"path\":\"data/782-node-state.txt\"}]}"}}
+PROBE above: the node's file now :: "phone"
+PROBE above: phone moveFileOrFolder of the data folder :: {"data":{"moveFileOrFolder":"{\"changes\":[{\"type\":\"move\",\"node\":{\"id\":\"bafe83f3-cda2-52b6-abb7-f3bfbdd06ed5\",\"name\":\"taken.txt\",\"path\":\"taken.tx
+PROBE above: the node's file is at the workspace root now :: true
+PROBE skills: phone addSkillSource(data folder) :: {"data":{"addSkillSource":[{"path":"<above>/data/skills"},{"path":"<above>/data/782-skill-root"}]}}
+PROBE skills: phone skillFileContent :: {"data":{"skillFileContent":"kept in the data folder\n"}}
+PROBE skills: phone uploadSkillFile :: {"data":{"uploadSkillFile":true}}
+PROBE skills: the file now :: "phone"
+PROBE skills: phone deleteSkillFile :: {"data":{"deleteSkillFile":true}}
+PROBE skills: the file is gone :: true
+ ✓ tests/e2e/node-access/zz-base-probe.e2e.test.ts (1 test) 471ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  10.98s (transform 7.38s, setup 166ms, import 9.83s, tests 471ms, environment 0ms)
+exit 0
+

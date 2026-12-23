@@ -1,0 +1,42 @@
+diff --git a/autobyteus-server-ts/src/skills/services/skill-service.ts b/autobyteus-server-ts/src/skills/services/skill-service.ts
+index feda5ba117..ec2e044ddb 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-service.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-service.ts
+@@ -185,12 +185,9 @@ export class SkillService {
+     return skill?.managedSource?.sourceId === sourceId ? skill : null;
+   }
+ 
+-  inspectSkillSource(incoming: IncomingSkillSource) {
+-    const dependencies = this.getDiscoveryDependencies();
+-    const inspection = incoming.layout === "github_repository"
+-      ? inspectGitHubSkillRepository(incoming.path, dependencies)
+-      : { records: scanSkillCatalogSource({ ...incoming, tier: incoming.tier ?? 3 }, dependencies), warnings: [] };
+-    this.assertNoIncomingSkillNameConflicts(incoming);
++  inspectGitHubSkillSource(incoming: Pick<IncomingSkillSource, "path" | "excludedSourcePath">) {
++    const inspection = inspectGitHubSkillRepository(incoming.path, this.getDiscoveryDependencies());
++    this.assertNoIncomingSkillNameConflicts({ ...incoming, layout: "github_repository" });
+     return inspection;
+   }
+ 
+diff --git a/autobyteus-server-ts/src/skills/services/skill-source-service.ts b/autobyteus-server-ts/src/skills/services/skill-source-service.ts
+index b3a8088a78..205ce87b32 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-source-service.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-source-service.ts
+@@ -160,7 +160,7 @@ export class SkillSourceService {
+       let committed = false;
+       try {
+         if (options.requireIntegrationFolder) assertIntegrationFolderRequirement(prepared.rootPath, options.requireIntegrationFolder);
+-        const inspection = this.catalog.inspectSkillSource({ path: prepared.rootPath, layout: "github_repository" });
++        const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath });
+         if (!inspection.records.length) throw new Error("No valid skills found. Provide a root SKILL.md or a collection of skill folders.");
+         // No await: current name check, current registry reread and atomic publication are one turn.
+         const records = this.store.read();
+@@ -216,7 +216,7 @@ export class SkillSourceService {
+         }
+         const prepared = await this.repository.prepare(id, metadata);
+         generation = prepared.generation;
+-        const inspection = this.catalog.inspectSkillSource({ path: prepared.rootPath, layout: "github_repository",
++        const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath,
+           excludedSourcePath: this.store.repositoryPath(current) });
+         if (!inspection.records.length) throw new Error("Update contains no valid skills; previous source retained.");
+         await this.sourceChangeObserver?.sourceChanging(this.store.repositoryPath(current), prepared.rootPath);

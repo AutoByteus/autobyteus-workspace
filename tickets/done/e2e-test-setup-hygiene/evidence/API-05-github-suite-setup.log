@@ -1,0 +1,34 @@
+case: API-05
+command: ./node_modules/.bin/vitest run tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+gates: RUN_GITHUB_PROXY_E2E=1 RUN_AGY_FAILURE_E2E=1 RUN_GROK_SCRIPTED_E2E=1 ANTIGRAVITY_CLI_COMMAND=<S>/tests/fixtures/agy-shell-env-probe-cli.mjs; no AUTOBYTEUS_TEST_VAULT
+what it shows: the suite's beforeAll (openOwnVault, then the Studio server) and afterAll (close) run; each enabled case reaches its token read and skips. A skip is not a pass: the cases' GitHub behaviour was not tested.
+cwd: autobyteus-server-ts; same wrapper as API-01
+commit: 3a4c4fe40c
+date: 2026-12-23
+
+[live test skip] missing capability test.github.token (no test vault selected; set AUTOBYTEUS_TEST_VAULT); choose it in Settings → Key Vault on the sharing node
+[live test skip] missing capability test.github.token (no test vault selected; set AUTOBYTEUS_TEST_VAULT); choose it in Settings → Key Vault on the sharing node
+[live test skip] missing capability test.github.token (no test vault selected; set AUTOBYTEUS_TEST_VAULT); choose it in Settings → Key Vault on the sharing node
+[live test skip] missing capability test.github.token (no test vault selected; set AUTOBYTEUS_TEST_VAULT); choose it in Settings → Key Vault on the sharing node
+[live test skip] missing capability test.github.token (no test vault selected; set AUTOBYTEUS_TEST_VAULT); choose it in Settings → Key Vault on the sharing node
+[live test skip] missing capability test.github.token (no test vault selected; set AUTOBYTEUS_TEST_VAULT); choose it in Settings → Key Vault on the sharing node
+[live test skip] missing capability test.github.token (no test vault selected; set AUTOBYTEUS_TEST_VAULT); choose it in Settings → Key Vault on the sharing node
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): the AGY process's shell reaches GitHub; skill removed, added again, stop 1ms [missing capability test.github.token (no test va
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): a run of an agent without the skill gets no variables 0ms [missing capability test.github.token (no test vault selected; set A
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: only the member whose agent has the skill gets the variables 0ms [missing capability test.github.token (no test vault sel
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): an agent set to all installed skills gets GitHub; disabling the skill refuses its next call (DEC-002) 0ms [missing capability 
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI) team: a team-local member with the skill gets the variables 0ms [missing capability test.github.token (no test vault selected; 
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok (recorded fake CLI): the Grok process's shell reaches GitHub; skill removed, added again, stop 0ms [missing capability test.github.token (no 
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > native: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > claude: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > codex-workspace-write: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > codex-full-access: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > grok: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy-live: the agent's own shell reaches GitHub through the proxy; skill removed, added again, stop
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts > Runtime shells use GitHub through the credential proxy (live GitHub) > agy (scripted CLI): removing the source on the Skills page disconnects GitHub and refuses a running agent's next call (DEC-015) 0ms [missing capab
+ Test Files  1 passed (1)
+      Tests  13 skipped (13)
+# exit=0 ended 2026-12-23T03:39:07Z
+--- observer
+rows 3 errors 0
+    2 dns  checkpoint.prisma.io                          Prisma CLI checkpoint child

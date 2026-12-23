@@ -1,0 +1,1064 @@
+diff --git a/autobyteus-server-ts/tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts
+index 60a4343bf3..54f1c788dc 100644
+--- a/autobyteus-server-ts/tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts
+@@ -12,6 +12,7 @@ import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-co
+ import { AgentRunContext } from "../../../src/agent-execution/domain/agent-run-context.js";
+ import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
+ import { AgentRunService } from "../../../src/agent-execution/services/agent-run-service.js";
++import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
+ import { AgentRunStatusProjectionService } from "../../../src/agent-execution/services/agent-run-status-projection-service.js";
+ import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+@@ -24,7 +25,7 @@ import { createNoopAgentToolMcpRunSessionDeactivator } from "../../fixtures/agen
+ import { createAgentRunManagerInfrastructureFixture } from "../../fixtures/agent-run-manager-infrastructure-fixtures.js";
+ import { testBackendFactory } from "../../fixtures/agent-run-preparation-fixtures.js";
+ import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
+-import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
++import { NO_ELIGIBLE_STANDALONE_RUNS, OFFERED_STORED_MODEL_CHECKS } from "../../helpers/explicit-host-collaborators.js";
+ import { NO_CLOSED_DELEGATIONS } from "../../../src/remote-collaboration/inbound/closed-delegations.js";
+ import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+ import { NO_ROUTED_RUNS, NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
+@@ -218,9 +219,13 @@ const startHarness = async (terminationAccepted: boolean): Promise<Harness & Run
+     historyCatalogService: catalogService,
+     workspaceManager: {} as never,
+     provisioningService: {} as never,
+-    // terminateAgentRun ends a registered Agent collaboration root first; a manager-owned Error
+-    // runtime has none.
+-    lifecycleService: { terminateCollaborationRoot: vi.fn(async () => false) } as never,
++    lifecycleService: new StandaloneAgentRunLifecycleService(memoryDir, {
++      agentRunManager: manager,
++      historyCatalogService: catalogService,
++      workspaceManager: {} as never,
++      storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
++      modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn() },
++    }),
+   });
+   const studioHandle = configureE2eStudioApplicationApiServices({
+     agentDefinitionService: {} as never,
+diff --git a/autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts b/autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts
+index c34994caf1..a0be29e09b 100644
+--- a/autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts
+@@ -51,10 +51,9 @@ import WebSocket from "ws";
+ import { afterAll, beforeAll, describe, expect, it, type TestContext } from "vitest";
+ import { readLiveTestSecret } from "../../../../test-support/test-vault/live-test-secret.js";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
+ import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+-import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
++import { openOwnVault } from "../helpers/test-keyrings.js";
+ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+ import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
+ import { createFakeGrokCommand, grokAcpFixturePath, overrideEnv } from "../helpers/grok-fake-cli.js";
+@@ -121,7 +120,7 @@ const mask = (text: string) => text.replace(/rp_[A-Za-z0-9_-]+/g, "rp_<pass>");
+ 
+ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", () => {
+   let dataDir = "";
+-  let restoreSharedDatabase: (() => Promise<void>) | undefined;
++  let closeVault: (() => Promise<void>) | undefined;
+   let probeRoot = "";
+   let integrationSource = "";
+   let app: FastifyInstance | null = null;
+@@ -318,16 +317,10 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
+     process.env["AGY_SHELL_PROBE_DIR"] = probeRoot;
+     process.env["AGY_FAKE_CASE"] = "linked_skills";
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+-    appConfigProvider.config.initialize();
+-    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
+-    // Prisma bound to it before the server starts.
+-    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
++    closeVault = await openOwnVault(); // Where the connect stores the token.
+     const started = await startStudioE2eRuntimeServer();
+     app = started.fastify;
+     url = started.mainUrl;
+-    // As at server startup: the run database's own vault, where the connect stores the token.
+-    await resetSecretVaultRuntimeForTests();
+-    await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
+   }, 240_000);
+ 
+   afterAll(async () => {
+@@ -337,8 +330,7 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
+       if (secret) await gql("mutation { disconnectIntegration(id: \"github\") { state } }").catch(() => undefined);
+       await app.close();
+     }
+-    await resetSecretVaultRuntimeForTests();
+-    await restoreSharedDatabase?.();
++    await closeVault?.();
+     for (const [key, value] of [["LMSTUDIO_HOSTS", previous.lmStudioHosts], ["AGY_SHELL_PROBE_SCRIPT", previous.probeScript],
+       ["AGY_SHELL_PROBE_DIR", previous.probeDir], ["AGY_FAKE_CASE", previous.agyCase]] as const) {
+       if (value === undefined) delete process.env[key]; else process.env[key] = value;
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts b/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts
+index f2f54b8544..8bf4fade1a 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts
+@@ -1,29 +1,43 @@
++import { disableEnvironmentProviderApiKeySource } from "autobyteus-ts/secrets/provider-api-key-resolver.js";
+ import { KEYRING_IDS } from "../../../src/secret-management/catalog/provider-credential-catalog.js";
+-import { getSecretVaultRuntime } from "../../../src/secret-management/secret-vault-runtime.js";
++import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+ import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
+-import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
+ 
+-/** Only for in-process fixtures that initialize the application DB but skip startup's label-saved-keys migration. */
+-export const initializeTestKeyrings = () =>
+-  getSecretVaultRuntime().requireOwners().ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+-
+-/** A synthetic writer must not seed the database shared by the rest of the test process. */
+-export async function openFixtureKeyrings() {
++/**
++ * Opens the vault of this node's own data folder, as server startup does (autobyteus-623), and answers its close: a
++ * migrated copy of the test database, with Prisma bound to it. Call it before the server starts.
++ */
++export const openOwnVault = async (): Promise<() => Promise<void>> => {
+   const config = appConfigProvider.config;
+   if (!config.isInitialized()) config.initialize();
+-  const databaseLocation = config.getOperationalDatabaseLocation();
+-  const restore = await useMigratedTestDatabase(databaseLocation);
++  const location = config.getOperationalDatabaseLocation();
++  const restore = await useMigratedTestDatabase(location);
+   const close = async () => {
+-    try { await closeLiveServerVault(); } finally { await restore(); }
++    try { await resetSecretVaultRuntimeForTests(); } finally { await restore(); }
+   };
+   try {
+-    const source = await initializeLiveServerVault({ databaseLocation, appDataDir: config.getAppDataDir() });
+-    if (source.testTarget) throw new Error("This fixture must use only its own synthetic keys");
+-    await initializeTestKeyrings();
++    disableEnvironmentProviderApiKeySource();
++    await resetSecretVaultRuntimeForTests();
++    await getSecretVaultRuntime().initialize({ kind: "application", location });
++    return close;
++  } catch (error) {
++    await close();
++    throw error;
++  }
++};
++
++/**
++ * The node's own vault with its keyring index, which the startup migration label-saved-keys makes on a real server: for
++ * a suite that saves synthetic keys.
++ */
++export const openFixtureKeyrings = async (): Promise<() => Promise<void>> => {
++  const close = await openOwnVault();
++  try {
++    await getSecretVaultRuntime().requireOwners().ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+     return close;
+   } catch (error) {
+     await close();
+     throw error;
+   }
+-}
++};
+diff --git a/autobyteus-server-ts/tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+index 3eb757c7e7..fec4c32d02 100644
+--- a/autobyteus-server-ts/tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+@@ -25,7 +25,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
+ import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+-import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
++import { openOwnVault } from "../helpers/test-keyrings.js";
+ import { AgentDefinitionService } from "../../../src/agent-definition/services/agent-definition-service.js";
+ import { AgentTeamDefinitionService } from "../../../src/agent-team-definition/services/agent-team-definition-service.js";
+ import { AgentOrgDefinitionService } from "../../../src/agent-org-definition/services/agent-org-definition-service.js";
+@@ -35,7 +35,6 @@ import { DefinitionAdmissionService } from "../../../src/collaboration-definitio
+ import { AgentPackageService } from "../../../src/agent-packages/services/agent-package-service.js";
+ import { AgentPackageRegistryStore } from "../../../src/agent-packages/stores/agent-package-registry-store.js";
+ import { AgentPackageRootSettingsStore } from "../../../src/agent-packages/stores/agent-package-root-settings-store.js";
+-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
+ import { GitHubRateLimitGate, setGitHubRateLimitGateForTests } from "../../../src/integrations/github/github-rate-limit-gate.js";
+ import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
+ import { archiveReadRevision, headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
+@@ -59,7 +58,7 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
+   let graphql: typeof graphqlFn;
+   let closeStudioServices: (() => void) | null = null;
+   let suiteRoot: string;
+-  let restoreSharedDatabase: (() => Promise<void>) | undefined;
++  let closeVault: (() => Promise<void>) | undefined;
+   let archiveBytes: Buffer;
+   const requests: GitHubCall[] = [];
+   const responses: string[] = [];
+@@ -99,9 +98,8 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
+     fs.writeFileSync(path.join(suiteRoot, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+     appConfigProvider.resetForTests();
+     appConfigProvider.initialize({ appDataDir: suiteRoot });
+-    appConfigProvider.config.initialize();
+-    // The vault opens this suite's data folder's own database (autobyteus-623): a migrated copy, Prisma bound to it.
+-    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
++    // Where connectGitHub stores the token.
++    closeVault = await openOwnVault();
+     resetProcessAgentPackageDefinitionsForTests();
+     setGitHubRateLimitGateForTests(new GitHubRateLimitGate(() => path.join(suiteRoot, "github", "rate-limit.json")));
+     const agents = AgentDefinitionService.getInstance();
+@@ -113,9 +111,6 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
+         registry: new DefinitionSourceRegistry({ listImplementationOwnedTeamSources: async () => [] }), agents, teams, orgs,
+       }),
+     }).close;
+-    // As at server startup: this node's own vault, where connectGitHub stores the token.
+-    await resetSecretVaultRuntimeForTests();
+-    await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
+ 
+     // The package service as production composes it, over stores in this suite's data dir.
+     AgentPackageService.resetInstance();
+@@ -161,8 +156,7 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
+     closeStudioServices?.();
+     AgentPackageService.resetInstance();
+     setGitHubRateLimitGateForTests(null);
+-    await resetSecretVaultRuntimeForTests();
+-    await restoreSharedDatabase?.();
++    await closeVault?.();
+     appConfigProvider.resetForTests();
+     await fsp.rm(suiteRoot, { recursive: true, force: true });
+   });
+diff --git a/autobyteus-server-ts/tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts
+index fb5824a4d1..8748ef164a 100644
+--- a/autobyteus-server-ts/tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts
+@@ -6,6 +6,7 @@ import type { graphql as graphqlFn, GraphQLSchema } from 'graphql';
+ import { SecretValue } from 'autobyteus-ts';
+ import { initializePrisma, shutdownPrisma } from 'repository_prisma';
+ import { LLMProvider } from 'autobyteus-ts/llm/providers.js';
++import { providerSecretId } from 'autobyteus-ts/secrets/vault/provider-secret-id.js';
+ import { buildGraphqlSchema } from '../../../src/api/graphql/schema.js';
+ import { appConfigProvider } from '../../../src/config/app-config-provider.js';
+ import { getModelMetadataProvisioningService } from '../../../src/llm-management/services/model-metadata-provisioning-service.js';
+@@ -107,22 +108,12 @@ describe('local Gemini model metadata GraphQL E2E', () => {
+     config.initialize();
+     await resetSecretVaultRuntimeForTests();
+     await getSecretVaultRuntime().initialize({ kind: "application", location: config.getOperationalDatabaseLocation() });
+-    const management = getSecretVaultRuntime().requireService();
+-    await management.saveForConsumer({
+-      consumer: {
+-        kind: 'llm',
+-        providerId: LLMProvider.GEMINI,
+-        credentialSlot: 'geminiAiStudioApiKey',
+-      },
+-      value: SecretValue.fromString('synthetic-assembled-ai-studio-key'),
++    const { ownKeyrings } = getSecretVaultRuntime().requireOwners();
++    await ownKeyrings.add(providerSecretId(LLMProvider.GEMINI, 'geminiAiStudioApiKey'), {
++      label: 'Default', value: SecretValue.fromString('synthetic-assembled-ai-studio-key'),
+     });
+-    await management.saveForConsumer({
+-      consumer: {
+-        kind: 'llm',
+-        providerId: LLMProvider.GEMINI,
+-        credentialSlot: 'geminiVertexExpressApiKey',
+-      },
+-      value: SecretValue.fromString('synthetic-assembled-vertex-express-key'),
++    await ownKeyrings.add(providerSecretId(LLMProvider.GEMINI, 'geminiVertexExpressApiKey'), {
++      label: 'Default', value: SecretValue.fromString('synthetic-assembled-vertex-express-key'),
+     });
+     schema = await buildGraphqlSchema();
+     const require = createRequire(import.meta.url);
+diff --git a/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts b/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+index ce8828247d..982b961fe8 100644
+--- a/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+@@ -38,11 +38,6 @@ import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-unde
+ //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/personal-settings/package-personal-settings.e2e.test.ts --no-watch
+ // PERSONAL_SETTINGS_E2E_EVIDENCE_DIR keeps a JSON receipt (GitHub requests, settings files, backups).
+ 
+-// A node with user installs (not an AutoByteus image), whatever the host:
+-// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+-vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
+-  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+-
+ vi.mock("../../../src/api/graphql/schema.js", async (importOriginal) => {
+   const actual = await importOriginal<typeof import("../../../src/api/graphql/schema.js")>();
+   let built: ReturnType<typeof actual.buildGraphqlSchema> | null = null;
+diff --git a/autobyteus-server-ts/tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts b/autobyteus-server-ts/tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts
+index 2050842c1b..c05d7e21bb 100644
+--- a/autobyteus-server-ts/tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts
+@@ -21,10 +21,12 @@ import path from "node:path";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+ import { configureNodeIdentityCapability, resetNodeIdentityServiceForTests } from "../../../src/remote-access/services/node-identity-service.js";
++import { outsideRequests } from "../../helpers/outside-request-guard.js";
+ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+ 
+ const REFUSED_NAME = "lvh.me";
+ const resolvesToLoopback = await dns.lookup(REFUSED_NAME).then(({ address }) => address === "127.0.0.1" || address === "::1", () => false);
++outsideRequests.allow(REFUSED_NAME); // Resolves to this computer.
+ 
+ describe.skipIf(!resolvesToLoopback)(`A peer address at a host name its node refuses (${REFUSED_NAME} must resolve to loopback)`, () => {
+   let dataDir: string;
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-definition-changes-transport.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-definition-changes-transport.e2e.test.ts
+index a043cb4a60..de727a7452 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-definition-changes-transport.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-definition-changes-transport.e2e.test.ts
+@@ -10,10 +10,9 @@ import type { FastifyInstance } from "fastify";
+ import WebSocket from "ws";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../../src/secret-management/secret-vault-runtime.js";
+ import { readLiveTestSecret } from "../../../../../test-support/test-vault/live-test-secret.js";
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+-import { useMigratedTestDatabase } from "../../../helpers/migrated-test-database.js";
++import { openOwnVault } from "../../helpers/test-keyrings.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ import { until } from "../../helpers/agy-runtime-error-fixture.js";
+ import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
+@@ -113,7 +112,7 @@ const envOf = (text: string) => new Map(text.split("\n").filter((line) => /^[A-Z
+ 
+ suite("Skills added to or removed from a running agent's definition on Antigravity (real server; scripted AGY CLI)", () => {
+   let dataDir = "", workspace = "", argvLog = "", probeRoot = "", integrationSource = "";
+-  let restoreSharedDatabase: (() => Promise<void>) | undefined;
++  let closeVault: (() => Promise<void>) | undefined;
+   let app: FastifyInstance | undefined;
+   let url!: URL;
+   let secret: string | null = null;
+@@ -240,16 +239,10 @@ suite("Skills added to or removed from a running agent's definition on Antigravi
+     process.env["AGY_SHELL_PROBE_SCRIPT"] = SHELL_PROBE;
+     process.env["AGY_SHELL_PROBE_DIR"] = probeRoot;
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+-    appConfigProvider.config.initialize();
+-    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
+-    // Prisma bound to it before the server starts.
+-    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
++    closeVault = await openOwnVault(); // Where the connect stores the token.
+     const started = await startStudioE2eRuntimeServer();
+     app = started.fastify;
+     url = started.mainUrl;
+-    // As at server startup: the run database's own vault, where a GitHub connect stores the token.
+-    await resetSecretVaultRuntimeForTests();
+-    await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
+   }, 180_000);
+ 
+   afterAll(async () => {
+@@ -262,8 +255,7 @@ suite("Skills added to or removed from a running agent's definition on Antigravi
+     }
+     if (secret) await graphql("mutation { disconnectIntegration(id: \"github\") { state } }").catch((error) => errors.push(String(error)));
+     if (app) await app.close();
+-    await resetSecretVaultRuntimeForTests();
+-    await restoreSharedDatabase?.();
++    await closeVault?.();
+     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+     if (dataDir) await fs.rm(dataDir, { recursive: true, force: true });
+     expect(errors, "owned cleanup").toEqual([]);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+index 8b59d90f03..fc334832af 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+@@ -34,11 +34,9 @@ import type { FastifyInstance } from "fastify";
+ import WebSocket from "ws";
+ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import { until } from "../../helpers/agy-runtime-error-fixture.js";
+-import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+ import { addKey } from "../../helpers/key-vault.js";
+ import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
+-import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
+@@ -72,7 +70,6 @@ const cannedStream = (model: string, block: Json): string => {
+ 
+ describe("AutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)", () => {
+   const originalFetch = globalThis.fetch;
+-  const previousTestVaultSetting = capturedTestVaultSetting();
+   const anthropicBodies: Json[] = [];
+   /** When set, the next Anthropic request that offers this tool is answered with one call to it. */
+   let scriptedToolCall: { toolNamePart: string; input: Json } | null = null;
+@@ -160,6 +157,8 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
+   beforeAll(async () => {
+     globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+       const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
++      // The usage check of the saved key: Anthropic is offline for it.
++      if (url.href === "https://api.anthropic.com/v1/messages/count_tokens") throw new TypeError("fetch failed (controlled offline)");
+       if (url.hostname !== "api.anthropic.com" || url.pathname !== "/v1/messages") return originalFetch(input, init);
+       const raw = init?.body ?? (input instanceof Request ? await input.clone().text() : null);
+       const body = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw as ArrayBuffer)) as Json;
+@@ -182,7 +181,6 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
+     dataDir = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-edit-e2e-appdata-"));
+     await writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n", "utf-8");
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: "" });
+     closeFixture = await openFixtureKeyrings();
+     vi.stubEnv("CODEX_APP_SERVER_COMMAND", path.resolve(__dirname, "../../../fixtures/codex-usage-limit-app-server.mjs"));
+     vi.stubEnv("CODEX_FAKE_LOG", path.join(dataDir, "choice-turns"));
+@@ -206,7 +204,6 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
+     await app?.close();
+     app = null;
+     await closeFixture?.();
+-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
+     globalThis.fetch = originalFetch;
+     vi.unstubAllEnvs();
+     for (const dir of [workspaceRootPath, otherWorkspacePath, dataDir]) if (dir) await rm(dir, { recursive: true, force: true });
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts
+index 962c82fda0..74760c3995 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts
+@@ -33,14 +33,12 @@ import path from "node:path";
+ import type { FastifyInstance } from "fastify";
+ import WebSocket from "ws";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+-import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+ import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
+ import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
+ import { cannedStream } from "../../helpers/anthropic-stream.js";
+ import { addKey, startSharingFixture, vaultRequest } from "../../helpers/key-vault.js";
+ import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
+-import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
+@@ -63,7 +61,6 @@ const MODELS: Array<{ model: string; llmConfig: Json; expectedThinking: Json; ex
+ 
+ describe("AutoByteus Anthropic run resumes with a stored config key no schema declares (AC-011)", () => {
+   const originalFetch = globalThis.fetch;
+-  const previousTestVaultSetting = capturedTestVaultSetting();
+   const anthropicBodies: Json[] = [];
+   const markers = { shared: "synthetic-remote-" + randomUUID(), A: "synthetic-native-anthropic", B: "synthetic-second-" + randomUUID() };
+   const presented: string[] = [];
+@@ -186,7 +183,6 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
+     dataDir = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-e2e-appdata-"));
+     await writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n", "utf-8");
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+-    if (!LIVE) captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: "" });
+     if (LIVE) await initializeLiveServerVault();
+     else closeFixture = await openFixtureKeyrings();
+     const started = await startStudioE2eRuntimeServer();
+@@ -215,7 +211,6 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
+     app = null;
+     if (LIVE) await closeLiveServerVault();
+     else await closeFixture?.();
+-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
+     globalThis.fetch = originalFetch;
+     if (workspaceRootPath) await rm(workspaceRootPath, { recursive: true, force: true });
+     if (dataDir) await rm(dataDir, { recursive: true, force: true });
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts
+index 3cf0c92e43..f25672e173 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts
+@@ -37,11 +37,9 @@ import path from "node:path";
+ import type { FastifyInstance } from "fastify";
+ import WebSocket from "ws";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+-import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+ import { addKey } from "../../helpers/key-vault.js";
+ import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
+-import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
+@@ -82,7 +80,6 @@ const lastMessageText = (body: Json): string => JSON.stringify(((body.messages ?
+ 
+ describe("AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)", () => {
+   const originalFetch = globalThis.fetch;
+-  const previousTestVaultSetting = capturedTestVaultSetting();
+   const bodies: Json[] = [];
+   const script: Reply[] = [];
+   const unscripted: string[] = [];
+@@ -178,7 +175,6 @@ describe("AutoByteus native tool search through the real server, tools not auto-
+     dataDir = await mkdtemp(path.join(os.tmpdir(), "native-tool-search-e2e-appdata-"));
+     await writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n", "utf-8");
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: "" });
+     closeFixture = await openFixtureKeyrings();
+     const started = await startStudioE2eRuntimeServer();
+     app = started.fastify;
+@@ -220,7 +216,6 @@ describe("AutoByteus native tool search through the real server, tools not auto-
+     await app?.close();
+     app = null;
+     await closeFixture?.();
+-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
+     globalThis.fetch = originalFetch;
+     for (const dir of [workspaceRootPath, dataDir]) if (dir) await rm(dir, { recursive: true, force: true });
+   }, 120_000);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts
+index d9d95c02ae..93ac8a771f 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts
+@@ -25,7 +25,7 @@ import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
+  * remove it, and the endpoint decides usage, pacing and failures deterministically.
+  *
+  * Gate: RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 and a working dsh command (`DEEPSEEK_HARNESS_COMMAND` or `dsh`, Node.js
+- * 24.9+). Do not set AUTOBYTEUS_TEST_VAULT (the test vault is read-only; the suite skips with that reason).
++ * 24.9+).
+  *
+  * Command (clean environment, TESTING.md):
+  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 \
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+index 0aa9ec0c48..e8e3fac606 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+@@ -232,7 +232,7 @@ if (enabled) {
+     vi.stubEnv("GROK_BUILD_COMMAND", path.join(root, "not-installed"));
+     await fs.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+     appConfigProvider.config.setCustomAppDataDir(root);
+-    closeFixture = await openFixtureKeyrings(); // refuses a testTarget; disposable DB for both CLI lines
++    closeFixture = await openFixtureKeyrings(); // The disposable node's own vault, for both CLI lines.
+     server = await startStudioE2eRuntimeServer();
+   }, 120_000);
+ 
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-http-auth-agent-tool-call.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-http-auth-agent-tool-call.e2e.test.ts
+index 91191022a7..7d77c659d1 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-http-auth-agent-tool-call.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-http-auth-agent-tool-call.e2e.test.ts
+@@ -29,10 +29,9 @@ import WebSocket from "ws";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+ import { installRuntimeMcpSecretResolver } from "../../../../src/secret-management/resolution/mcp-secret-resolver.js";
+-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../../src/secret-management/secret-vault-runtime.js";
+ import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+-import { useMigratedTestDatabase } from "../../../helpers/migrated-test-database.js";
++import { openOwnVault } from "../../helpers/test-keyrings.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ import { AUTH_PROBE_TOOL, startAuthRequiredMcpServer, type AuthRequiredMcpServer } from "../../helpers/auth-required-mcp-server.js";
+ import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
+@@ -79,7 +78,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+ 
+ suite("Agents call tools of credential-protected remote MCP servers", () => {
+   let dataDir = "";
+-  let restoreSharedDatabase: (() => Promise<void>) | undefined;
++  let closeVault: (() => Promise<void>) | undefined;
+   let app: FastifyInstance | null = null;
+   let url: URL;
+   let hdr: AuthRequiredMcpServer;
+@@ -125,19 +124,13 @@ suite("Agents call tools of credential-protected remote MCP servers", () => {
+     dataDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "mcp-http-auth-agent-e2e-")));
+     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+-    appConfigProvider.config.initialize();
+-    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
+-    // Prisma bound to it before the server starts.
+-    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
++    closeVault = await openOwnVault();
+     hdr = await startAuthRequiredMcpServer({ requiredAuthorization: `Basic ${DUMMY}`, marker: "MARKER-HDR-7731" });
+     tok = await startAuthRequiredMcpServer({ requiredAuthorization: `Bearer ${DUMMY}`, marker: "MARKER-TOK-7732" });
+     const started = await startStudioE2eRuntimeServer();
+     app = started.fastify;
+     url = started.mainUrl;
+-    // The token (and an Authorization header) are stored as MCP secrets: as at server startup, open the run
+-    // database's own vault and let managed MCP servers resolve through it.
+-    await resetSecretVaultRuntimeForTests();
+-    await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
++    // The token (and an Authorization header) are stored as MCP secrets: managed MCP servers resolve them in the vault.
+     installRuntimeMcpSecretResolver();
+     for (const [serverId, target, credentials] of [
+       ["hdr", hdr, { token: null, headers: [{ name: "Authorization", secret: true, value: `Basic ${DUMMY}` }] }],
+@@ -168,8 +161,7 @@ suite("Agents call tools of credential-protected remote MCP servers", () => {
+     }
+     await hdr?.close();
+     await tok?.close();
+-    await resetSecretVaultRuntimeForTests();
+-    await restoreSharedDatabase?.();
++    await closeVault?.();
+     delete process.env["AGY_FAKE_CASE"];
+     if (dataDir) await fs.rm(dataDir, { recursive: true, force: true });
+   }, 120_000);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts
+index ac21e83896..6359dbb5ef 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts
+@@ -33,12 +33,11 @@ import WebSocket from "ws";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+ import { installRuntimeMcpSecretResolver } from "../../../../src/secret-management/resolution/mcp-secret-resolver.js";
+-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../../src/secret-management/secret-vault-runtime.js";
+ import { AGENT_TOOLS_MCP_SERVER_NAME } from "../../../../src/agent-tools/mcp/agent-tool-mcp-session.js";
+ import { getCodexThreadManager } from "../../../../src/agent-execution/backends/codex/thread/codex-thread-manager.js";
+ import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+-import { useMigratedTestDatabase } from "../../../helpers/migrated-test-database.js";
++import { openOwnVault } from "../../helpers/test-keyrings.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ import { AUTH_PROBE_TOOL, startAuthRequiredMcpServer, type AuthRequiredMcpServer } from "../../helpers/auth-required-mcp-server.js";
+ import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
+@@ -72,7 +71,7 @@ const isAlive = (pid: number) => { try { process.kill(pid, 0); return true; } ca
+ 
+ suite("Runtime × MCP tool matrix: project tools, external stdio and external HTTP", () => {
+   let dataDir = "";
+-  let restoreSharedDatabase: (() => Promise<void>) | undefined;
++  let closeVault: (() => Promise<void>) | undefined;
+   let stdioCwd = "";
+   let stdioPidFile = "";
+   let app: FastifyInstance | null = null;
+@@ -189,18 +188,12 @@ suite("Runtime × MCP tool matrix: project tools, external stdio and external HT
+     await fs.mkdir(stdioCwd);
+     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+-    appConfigProvider.config.initialize();
+-    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
+-    // Prisma bound to it before the server starts.
+-    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
++    closeVault = await openOwnVault();
+     httpServer = await startAuthRequiredMcpServer({ requiredAuthorization: `Bearer ${DUMMY}`, marker: "MARKER-MATRIX-HTTP-6610" });
+     const started = await startStudioE2eRuntimeServer();
+     app = started.fastify;
+     url = started.mainUrl;
+-    // The token (and an Authorization header) are stored as MCP secrets: as at server startup, open the run
+-    // database's own vault and let managed MCP servers resolve through it.
+-    await resetSecretVaultRuntimeForTests();
+-    await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
++    // The token (and an Authorization header) are stored as MCP secrets: managed MCP servers resolve them in the vault.
+     installRuntimeMcpSecretResolver();
+     for (const input of [
+       { serverId: "matrix_stdio", transportType: "STDIO", enabled: true, toolNamePrefix: "matrix_stdio",
+@@ -229,8 +222,7 @@ suite("Runtime × MCP tool matrix: project tools, external stdio and external HT
+       await app.close();
+     }
+     await httpServer?.close();
+-    await resetSecretVaultRuntimeForTests();
+-    await restoreSharedDatabase?.();
++    await closeVault?.();
+     delete process.env["AGY_FAKE_CASE"];
+     if (dataDir) await fs.rm(dataDir, { recursive: true, force: true });
+   }, 120_000);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
+index c7e6c14fd0..162f6b5e74 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
+@@ -1,5 +1,4 @@
+ import { addKey } from "../../helpers/key-vault.js";
+-import { initializeTestKeyrings } from "../../helpers/test-keyrings.js";
+ import { providerSecretId } from "autobyteus-ts/secrets/vault/provider-secret-id.js";
+ /**
+  * `list_available_agent_runtimes` and Settings → Model Routing's `availableAgentRuntimes` on a test-owned studio server
+@@ -39,11 +38,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import type { FastifyInstance } from "fastify";
+ import { omitEmptyToolResultFields } from "autobyteus-ts/tools/tool-result-json.js";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+-import { useMigratedTestDatabase } from "../../../helpers/migrated-test-database.js";
++import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
+ import { initializeRuntimeLoggerBootstrap } from "../../../../src/logging/runtime-logger-bootstrap.js";
+ import type { LoggingConfig } from "../../../../src/config/logging-config.js";
+ import { AGENT_TOOLS_MCP_SERVER_NAME } from "../../../../src/agent-tools/mcp/agent-tool-mcp-session.js";
+-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../../src/secret-management/secret-vault-runtime.js";
+ import { fakeRuntimeState, isProcessAlive } from "../../helpers/agent-runtimes-e2e-harness.js";
+ import { until } from "../../helpers/agy-runtime-error-fixture.js";
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+@@ -140,7 +138,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
+   const responses: string[] = [];
+   const workspace = path.join(fake.dataDir, "workspace");
+   let fastify: FastifyInstance;
+-  let restoreSharedDatabase: (() => Promise<void>) | undefined;
++  let closeVault: (() => Promise<void>) | undefined;
+   let baseUrl: URL;
+   let stub: ReturnType<typeof installProviderStub>;
+   let restoreStreams: () => void;
+@@ -196,14 +194,8 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
+     states.set("agy-models", "claude-sonnet-5-5-medium\\tClaude Sonnet 5.5 (Medium)\\ngemini-3.8-flash-high\\tGemini 3.8 Flash (High)");
+     fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
+-    if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
+-    // The vault opens this data folder's own database (autobyteus-623): a migrated copy, Prisma bound to it.
+-    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
++    closeVault = await openFixtureKeyrings();
+     initializeRuntimeLoggerBootstrap({ logsDir: path.join(fake.dataDir, "logs"), loggingConfig: LOGGING });
+-    // The server's vault, as server startup opens it (provider keys are saved and read through it).
+-    await resetSecretVaultRuntimeForTests();
+-    await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
+-    await initializeTestKeyrings();
+     stub = installProviderStub();
+     const started = await startStudioE2eRuntimeServer("127.0.0.1", { loggingConfig: LOGGING });
+     fastify = started.fastify;
+@@ -212,8 +204,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
+ 
+   afterAll(async () => {
+     await fastify?.close();
+-    await resetSecretVaultRuntimeForTests();
+-    await restoreSharedDatabase?.();
++    await closeVault?.();
+     stub?.restore();
+     restoreStreams?.();
+     await new Promise((resolve) => setTimeout(resolve, 500));
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
+index 5c8527f747..969e8b047a 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
+@@ -27,6 +27,7 @@ const runtimes = [
+   { cli: "grok", kind: "grok_build", model: "grok-4.7", turns: "turns.jsonl" },
+   ...process.platform === "darwin" ? [{ cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" }] : [],
+ ];
++const userInstallNode = pathToFileURL(path.resolve(import.meta.dirname, "../../../setup/user-install-node.mjs"));
+ const vendorSources = pathToFileURL(path.resolve(import.meta.dirname, "../../../../../autobyteus-web/tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs"));
+ const vendorAnswers = path.join(fake.root, "vendor-sources.json");
+ const newestVersion = "99.0.0";
+@@ -41,7 +42,7 @@ const start = async () => {
+     CODEX_APP_SERVER_COMMAND: process.env.CODEX_APP_SERVER_COMMAND, CLAUDE_CODE_EXECUTABLE_PATH: process.env.CLAUDE_CODE_EXECUTABLE_PATH,
+     ANTIGRAVITY_CLI_COMMAND: process.env.ANTIGRAVITY_CLI_COMMAND, GROK_BUILD_COMMAND: process.env.GROK_BUILD_COMMAND,
+     DEEPSEEK_HARNESS_COMMAND: fake.root + "/missing/dsh",
+-    NODE_OPTIONS: "--import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
++    NODE_OPTIONS: "--import " + userInstallNode.href + " --import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
+     CHECKPOINT_DISABLE: "1", AUTOBYTEUS_EXTENSIONS_CATALOG_URL: "http://127.0.0.1:1/catalog.json",
+   } });
+   const credential = server.ownerCredential;
+diff --git a/autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts b/autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+index fff1875215..6744f06a7e 100644
+--- a/autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+@@ -24,16 +24,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import type { FastifyInstance } from "fastify";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+ import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notifications/services/update-check-scheduler.js";
+-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
+-import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
++import { openOwnVault } from "../helpers/test-keyrings.js";
+ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+ import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type AgentRuntimeRow } from "../helpers/agent-runtimes-e2e-harness.js";
+ 
+-// The desktop's embedded node has user installs (never an AutoByteus image), whatever the host:
+-// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+-vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
+-  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+-
+ const fake = await vi.hoisted(async () => {
+   process.env.AUTOBYTEUS_DESKTOP_EMBEDDED_NODE = "1";
+   const { prepareFakeRuntimes } = await import("../helpers/agent-runtimes-e2e-harness.js");
+@@ -69,7 +63,7 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
+   let sources: ReturnType<typeof installVendorSourceStub>;
+   let client: ReturnType<typeof createGraphqlClient>;
+   let agentDefinitionId = "";
+-  let restoreDatabase: (() => Promise<void>) | undefined;
++  let closeVault: (() => Promise<void>) | undefined;
+   const evidence: Record<string, unknown> = {};
+ 
+   const gql = async (query: string, variables?: Record<string, unknown>) => {
+@@ -115,13 +109,8 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
+     states.set("codex-models", MODEL);
+     fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
+-    if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
+-    // The node's own vault, empty, opened as server startup opens it: each runtime row reads its key through it
+-    // (autobyteus-779). The vault opens this data folder's own migrated database (autobyteus-623).
+-    const location = appConfigProvider.config.getOperationalDatabaseLocation();
+-    restoreDatabase = await useMigratedTestDatabase(location);
+-    await resetSecretVaultRuntimeForTests();
+-    await getSecretVaultRuntime().initialize({ kind: "application", location });
++    // Each runtime row reads its key through the node's own vault, empty here (autobyteus-779).
++    closeVault = await openOwnVault();
+     sources = installVendorSourceStub(); // Codex 0.163.0 (installed 0.150.0), Claude 2.1.304 (installed 2.1.200), Antigravity 1.4.3 (installed)
+     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], shouldAdvanceTime: true });
+     // The scheduler's first tick (60 s + a random part) and the pass's spreading delays are chosen while the server
+@@ -142,8 +131,7 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
+   afterAll(async () => {
+     await fastify?.close();
+     vi.useRealTimers();
+-    await resetSecretVaultRuntimeForTests();
+-    await restoreDatabase?.();
++    await closeVault?.();
+     sources?.restore();
+     await new Promise((resolve) => setTimeout(resolve, 500));
+     const dir = process.env.UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR;
+diff --git a/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts b/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+index 7f408057e9..4f371137b9 100644
+--- a/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+@@ -41,11 +41,6 @@ import { headReadRepository, headReadResponse } from "../helpers/github-head-rea
+ //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch
+ // UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR keeps a JSON receipt of the GitHub requests and feed frames.
+ 
+-// A node with user installs (not an AutoByteus image), whatever the host:
+-// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+-vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
+-  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+-
+ type Frame = { type: string };
+ type Feed = { socket: WebSocket; frames: Frame[] };
+ type Notification = { kind: string; sourceId: string; name: string; repositoryUrl: string | null; defaultBranch: string | null;
+diff --git a/autobyteus-server-ts/tests/helpers/outside-request-guard.ts b/autobyteus-server-ts/tests/helpers/outside-request-guard.ts
+new file mode 100644
+index 0000000000..1c62628cff
+--- /dev/null
++++ b/autobyteus-server-ts/tests/helpers/outside-request-guard.ts
+@@ -0,0 +1,73 @@
++import { isLoopbackHost } from "../../../test-support/node-access/owner-credential-attachment.mjs";
++
++/**
++ * Gates of E2E suites whose models and providers are all scripted on this computer. Add a new such gate here: an
++ * unlisted `RUN_*` gate counts as live and turns the guard off for the whole run.
++ */
++const SCRIPTED_GATES = new Set([
++  "RUN_AGY_ERROR_BROWSER",
++  "RUN_AGY_FAILURE_E2E",
++  "RUN_BACKGROUND_TASK_STATUS_E2E",
++  "RUN_BUSY_STOP_NOW_E2E",
++  "RUN_CLAUDE_RESTORE_LOOPBACK",
++  "RUN_CODEX_PEER_BUDGET_E2E",
++  "RUN_CONTEXT_FILE_PROCESS_E2E",
++  "RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E",
++  "RUN_DEEPSEEK_HARNESS_STANDALONE_E2E",
++  "RUN_DISK_FULL_CONTEXT_FILE_E2E",
++  "RUN_GROK_SCRIPTED_E2E",
++  "RUN_HISTORY_LIST_TIMING",
++  "RUN_LARGE_CONTEXT_FILE_E2E",
++  "RUN_LARGE_RUN_ACTIVATION_TIMING",
++  "RUN_NATIVE_APP_TOOL_SEARCH_E2E",
++  "RUN_NATIVE_BACKGROUND_TASK_E2E",
++  "RUN_NATIVE_STANDALONE_SHUTDOWN_E2E",
++  "RUN_ORG_CONVERSION_COST_E2E",
++  "RUN_PEER_BACKGROUND_STATUS_E2E",
++  "RUN_PLATFORM_NOTICE_IDENTITY_E2E",
++  "RUN_READ_FILE_E2E",
++  "RUN_RESTART_REMINDER_E2E",
++  "RUN_ROUTING_WINDOW_E2E",
++  "RUN_RUNNING_RUNS_DOCKER_E2E",
++  "RUN_RUNNING_RUNS_E2E",
++  "RUN_STORED_ROUTER_E2E",
++  "RUN_TOKEN_TPS_E2E",
++  "RUN_TURN_FAILURE_CONTINUE_E2E",
++  "RUN_TURN_FAILURE_CONTINUE_LARGE_TEAM",
++  "RUN_USAGE_LIMIT_PEER_E2E",
++  "RUN_USAGE_LIMIT_SWITCH_E2E",
++]);
++/** Gates that do not start with `RUN_`. */
++const OTHER_LIVE_GATES = new Set(["SEARCH_MEMORY_LIVE_E2E"]);
++
++/** Whether a gate of this run asks for a real provider, tool or service. */
++export const isLiveRun = (environment: Readonly<Record<string, string | undefined>>): boolean =>
++  // `loopback` is the scripted form of `RUN_CODEX_PROVIDER_RESTORE`.
++  Object.entries(environment).some(([name, value]) => Boolean(value) && value !== "0" && value !== "loopback"
++    && (OTHER_LIVE_GATES.has(name) || (name.startsWith("RUN_") && !SCRIPTED_GATES.has(name))));
++
++/** Lets `fetch` reach this computer only: a request to any other host fails, names the host and is remembered. */
++export const createOutsideRequestGuard = () => {
++  const refused = new Set<string>();
++  const allowed = new Set<string>();
++  return {
++    guard: (realFetch: typeof fetch): typeof fetch => async (input, init) => {
++      const request = input instanceof Request ? input : null;
++      const url = new URL(request?.url ?? String(input));
++      if (!url.protocol.startsWith("http") || isLoopbackHost(url.hostname) || allowed.has(url.hostname)) return realFetch(input, init);
++      // Without the query, which can carry a key.
++      const refusal = `${init?.method ?? request?.method ?? "GET"} ${url.origin}${url.pathname}`;
++      refused.add(refusal);
++      throw new TypeError(`fetch failed: this test does not answer ${url.hostname} (${refusal})`);
++    },
++    /** A host name the suite reaches on purpose; the suite says why. */
++    allow: (hostname: string): void => { allowed.add(hostname); },
++    /** Product code may catch the failed request, so the test file fails at its end too. */
++    assertNothingRefused: (): void => {
++      if (refused.size) throw new Error(`Requests to hosts this test file does not answer: ${[...refused].join(", ")}`);
++    },
++  };
++};
++
++/** The guard of this test file's process, installed by `tests/setup/outside-requests.ts`. */
++export const outsideRequests = createOutsideRequestGuard();
+diff --git a/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts b/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
+deleted file mode 100644
+index 247c508feb..0000000000
+--- a/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
++++ /dev/null
+@@ -1,27 +0,0 @@
+-import { isDesktopEmbeddedNode } from "../../src/config/desktop-embedded-node.js";
+-import type * as NodePolicy from "../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+-
+-/**
+- * The agent-runtime node policy with this process's node facts pinned to user installs on a node that is not a
+- * temporary computer: a desktop or standalone node, not an AutoByteus image. The policy's rules stay its own; only the
+- * facts it reads from the host (`/opt/autobyteus/system-level`, `AUTOBYTEUS_TEMPORARY_COMPUTER`) are fixed. A suite
+- * about such a node uses it, so the host it runs on decides nothing: on an image host the real facts turned the runtime
+- * switch on by default and made every update pass check the agent runtimes against the real npm registry
+- * (autobyteus-149). The image node's own defaults are covered by
+- * `tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts`,
+- * `tests/unit/update-notifications/update-automation-settings-service.test.ts` ("autobyteus-344 C-8") and
+- * `tests/unit/compositions/update-notifications-composition.test.ts`.
+- *
+- * See `tests/e2e/update-notifications/update-notifications-live.e2e.test.ts` for the vi.mock call.
+- * Import this helper inside the mock factory and pass it the original policy module.
+- */
+-export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof NodePolicy => {
+-  const facts: NodePolicy.AgentRuntimeNodeFacts = { mode: "user", temporary: false };
+-  return {
+-    ...policy,
+-    agentRuntimeInstallMode: () => facts.mode,
+-    isTemporaryComputer: () => facts.temporary,
+-    installsAgentRuntimesByDefault: () => policy.installsAgentRuntimesByDefaultOf(facts),
+-    checksAgentRuntimes: () => policy.checksAgentRuntimesOf(facts, isDesktopEmbeddedNode()),
+-  };
+-};
+diff --git a/autobyteus-server-ts/tests/setup/outside-requests.ts b/autobyteus-server-ts/tests/setup/outside-requests.ts
+new file mode 100644
+index 0000000000..e3b4200da8
+--- /dev/null
++++ b/autobyteus-server-ts/tests/setup/outside-requests.ts
+@@ -0,0 +1,14 @@
++import path from "node:path";
++import { afterAll, expect } from "vitest";
++import { isLiveRun, outsideRequests } from "../helpers/outside-request-guard.js";
++
++/**
++ * E2E tests reach no host outside this computer (autobyteus-151), unless the run sets a live gate. Runs before the test
++ * file, so the `fetch` its stub keeps for the requests it does not answer is the guarded one.
++ */
++const E2E_ROOT = path.resolve(import.meta.dirname, "../e2e") + path.sep;
++
++if (expect.getState().testPath?.startsWith(E2E_ROOT) && !isLiveRun(process.env)) {
++  globalThis.fetch = outsideRequests.guard(globalThis.fetch);
++  afterAll(outsideRequests.assertNothingRefused);
++}
+diff --git a/autobyteus-server-ts/tests/setup/user-install-node.mjs b/autobyteus-server-ts/tests/setup/user-install-node.mjs
+new file mode 100644
+index 0000000000..4a857eb28d
+--- /dev/null
++++ b/autobyteus-server-ts/tests/setup/user-install-node.mjs
+@@ -0,0 +1,16 @@
++/**
++ * Every test process is an ordinary computer's node, where the user installs the agent runtimes, whatever computer
++ * runs the tests (autobyteus-151). An AutoByteus image marks itself with this file. There the node instead installs
++ * and updates the agent runtimes itself, so a server started by a test asked the real npm registry for versions and
++ * downloaded real runtimes into its data folder.
++ *
++ * The test setup runs it before every test file; a started server process gets it with `--import <this file>`. The
++ * rules for an image's node are tested with facts passed in (`agent-runtime-node-policy.test.ts`), and a real image
++ * node in containers (`agent-runtime-node-installs-container.e2e.test.ts`).
++ */
++import fs from 'node:fs';
++
++const IMAGE_MARKER = '/opt/autobyteus/system-level';
++const existsSync = fs.existsSync;
++
++fs.existsSync = (path) => path !== IMAGE_MARKER && existsSync(path);
+diff --git a/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts b/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+index a81b736e43..cd772f21fd 100644
+--- a/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
++++ b/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+@@ -14,15 +14,6 @@ import { UpdateNotificationService } from "../../../../../src/update-notificatio
+ import { UpdateChecksCapabilityService } from "../../../../../src/update-notifications/services/update-checks-capability-service.js";
+ import { UpdateAutomationSettingsService } from "../../../../../src/update-notifications/services/update-automation-settings-service.js";
+ 
+-// Use ordinary-node defaults for the two settings the automation service reads. The AutoByteus image
+-// marker enables agent-runtime updates and checks; update-automation-settings-service.test.ts and
+-// agent-runtime-node-policy.test.ts cover those image defaults.
+-vi.mock("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (importOriginal) => ({
+-  ...(await importOriginal<typeof import("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js")>()),
+-  installsAgentRuntimesByDefault: () => false,
+-  checksAgentRuntimes: () => false,
+-}));
+-
+ // The renderer's actual documents (gql template text, fragments inlined), run against the real
+ // schema, resolver and notification service over a test-owned app data directory.
+ const documentSource = fs.readFileSync(new URL("../../../../../../autobyteus-web/graphql/updateNotifications.ts", import.meta.url), "utf8");
+diff --git a/autobyteus-server-ts/tests/unit/setup/outside-request-guard.test.ts b/autobyteus-server-ts/tests/unit/setup/outside-request-guard.test.ts
+new file mode 100644
+index 0000000000..85e2a9ad3c
+--- /dev/null
++++ b/autobyteus-server-ts/tests/unit/setup/outside-request-guard.test.ts
+@@ -0,0 +1,61 @@
++import fs from "node:fs";
++import { describe, expect, it, vi } from "vitest";
++import { createOutsideRequestGuard, isLiveRun } from "../../helpers/outside-request-guard.js";
++
++const setup = () => {
++  const realFetch = vi.fn<typeof fetch>(async () => new Response("real"));
++  const requests = createOutsideRequestGuard();
++  return { realFetch, requests, guarded: requests.guard(realFetch) };
++};
++
++describe("the outside request guard of the E2E tests (autobyteus-151)", () => {
++  it.each(["http://127.0.0.1:8000/graphql", "http://localhost:1/", "http://[::1]:2/x", "data:text/plain,local"])(
++    "passes %s on to the real fetch", async (url) => {
++      const { realFetch, requests, guarded } = setup();
++      const init = { method: "POST" };
++      expect(await (await guarded(url, init)).text()).toBe("real");
++      expect(realFetch).toHaveBeenCalledExactlyOnceWith(url, init);
++      expect(requests.assertNothingRefused).not.toThrow();
++    });
++
++  it.each([
++    ["a string", "https://registry.npmjs.org/@openai/codex?key=secret", undefined],
++    ["a URL", new URL("https://registry.npmjs.org/@openai/codex?key=secret"), undefined],
++    ["a Request", new Request("https://registry.npmjs.org/@openai/codex?key=secret"), undefined],
++  ])("refuses another host given as %s, names it, and fails the file at its end even when the request's error was caught", async (_kind, input, init) => {
++    const { realFetch, requests, guarded } = setup();
++    const error = await guarded(input, init).catch((caught: unknown) => caught as Error);
++    expect(error).toBeInstanceOf(TypeError);
++    expect(String(error)).toContain("does not answer registry.npmjs.org (GET https://registry.npmjs.org/@openai/codex)");
++    expect(requests.assertNothingRefused).toThrow("GET https://registry.npmjs.org/@openai/codex");
++    expect(String(error)).not.toContain("secret");
++    expect(realFetch).not.toHaveBeenCalled();
++  });
++
++  it("lets a suite name a host it reaches on purpose", async () => {
++    const { requests, guarded } = setup();
++    requests.allow("lvh.me");
++    await guarded("http://lvh.me:8000/");
++    await expect(guarded("http://other.lvh.me/")).rejects.toThrow("other.lvh.me");
++  });
++
++  it.each([
++    [{}, false],
++    [{ RUN_CODEX_E2E: "" }, false],
++    [{ RUN_CODEX_E2E: "0" }, false],
++    [{ RUN_AGY_FAILURE_E2E: "1" }, false],
++    [{ RUN_CLAUDE_RESTORE_LOOPBACK: "1" }, false],
++    [{ RUN_CODEX_PROVIDER_RESTORE: "loopback" }, false],
++    [{ RUN_CODEX_PROVIDER_RESTORE: "sign-in" }, true],
++    [{ RUN_AGY_FAILURE_E2E: "1", RUN_GITHUB_PROXY_E2E: "1" }, true],
++    [{ RUN_CODEX_E2E: "1" }, true],
++    [{ SEARCH_MEMORY_LIVE_E2E: "claude" }, true],
++  ])("with %o the run is live: %s", (environment, live) => {
++    expect(isLiveRun(environment)).toBe(live);
++  });
++});
++
++it("a test process never sees an AutoByteus image, whatever computer runs it", () => {
++  expect(fs.existsSync("/opt/autobyteus/system-level")).toBe(false);
++  expect(fs.existsSync(import.meta.filename)).toBe(true);
++});
+diff --git a/autobyteus-server-ts/vitest.config.ts b/autobyteus-server-ts/vitest.config.ts
+index a6317a4625..ce56acf5e5 100644
+--- a/autobyteus-server-ts/vitest.config.ts
++++ b/autobyteus-server-ts/vitest.config.ts
+@@ -29,6 +29,9 @@ export default defineConfig({
+       "./tests/setup/prisma-env.ts",
+       // After the isolation: the launch owner credential of in-process servers (node access model NA-5).
+       "./tests/setup/test-launch-credential.ts",
++      "./tests/setup/user-install-node.mjs",
++      // After the launch credential: the guard passes local requests on to the `fetch` that attaches it.
++      "./tests/setup/outside-requests.ts",
+     ],
+     globalSetup: "./tests/setup/prisma-global-setup.ts",
+   },
+diff --git a/test-support/node-access/owner-credential-attachment.d.mts b/test-support/node-access/owner-credential-attachment.d.mts
+index 6ceda41b78..a9d59089a9 100644
+--- a/test-support/node-access/owner-credential-attachment.d.mts
++++ b/test-support/node-access/owner-credential-attachment.d.mts
+@@ -1,5 +1,7 @@
+ /** A fresh owner credential in the node's format (`own_` + 32 random bytes). */
+ export function createTestOwnerCredential(): string;
++/** Whether a URL's host name is this computer: `localhost` or a loopback address. */
++export function isLoopbackHost(hostname: string): boolean;
+ /** Patches this process's `fetch` and `http.request` to attach registered credentials; idempotent. */
+ export function installOwnerCredentialAttachment(): void;
+ /** Attaches `credential` to this process's `fetch` and `http.request` calls to the loopback node at `baseUrl`. */
+diff --git a/test-support/node-access/owner-credential-attachment.mjs b/test-support/node-access/owner-credential-attachment.mjs
+index 8f14d7bd2f..e1d9201d05 100644
+--- a/test-support/node-access/owner-credential-attachment.mjs
++++ b/test-support/node-access/owner-credential-attachment.mjs
+@@ -16,6 +16,7 @@ import http from 'node:http';
+  */
+ 
+ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
++export const isLoopbackHost = (hostname) => LOOPBACK_HOSTS.has(hostname.toLowerCase());
+ const credentialsByPort = new Map();
+ /** The credential for loopback ports without their own (suites that start built servers on ports they learn later). */
+ let loopbackCredential = null;
+@@ -36,7 +37,7 @@ const carriesHeaderCredential = (names) => names.some((name) => {
+ });
+ 
+ const credentialForUrl = (url) => {
+-  if (!LOOPBACK_HOSTS.has(url.hostname.toLowerCase())) return null;
++  if (!isLoopbackHost(url.hostname)) return null;
+   if (carriesUrlCredential(`${url.pathname}${url.search}`)) return null;
+   const port = url.port || (url.protocol === 'https:' || url.protocol === 'wss:' ? '443' : '80');
+   return credentialsByPort.get(port) ?? loopbackCredential;
+@@ -72,7 +73,7 @@ export const installOwnerCredentialAttachment = () => {
+     const hostname = String(options?.hostname ?? options?.host ?? target?.hostname ?? '').replace(/:\d+$/, '');
+     const port = String(options?.port ?? target?.port ?? '80');
+     const requestPath = options?.path ?? (target ? `${target.pathname}${target.search}` : '');
+-    const credential = LOOPBACK_HOSTS.has(hostname.toLowerCase()) && !carriesUrlCredential(requestPath)
++    const credential = isLoopbackHost(hostname) && !carriesUrlCredential(requestPath)
+       ? credentialsByPort.get(port) ?? loopbackCredential
+       : null;
+     if (credential) {

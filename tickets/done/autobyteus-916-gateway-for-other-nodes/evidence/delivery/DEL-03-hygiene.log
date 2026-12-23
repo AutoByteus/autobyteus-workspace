@@ -1,0 +1,9 @@
+# DEL-03-hygiene
+# commit 1879bb1ab82c6bdb4f0ceb30cb107e04b65ab051
+# command: python3 scripts/check_repository_artifact_hygiene.py
+# 2026-12-22T19:18:11Z 20:18  up 14:16, 7 users, load averages: 6.87 5.94 14.00
+Repository artifact hygiene check passed.
+Tracked files scanned: 128924
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0

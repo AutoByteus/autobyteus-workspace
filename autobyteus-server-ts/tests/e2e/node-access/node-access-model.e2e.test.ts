@@ -7,6 +7,7 @@
 // allowed network) are admitted; 203.0.113.9 (a café Wi-Fi) is not.
 // Peers: two paired peers (their public node keys) and one paired before node keys (no key) are in the node's
 // peers.json before it starts; the test signs as them with their keys (autobyteus-661 contract §5).
+// The node's Key Vault is open, so its owner can share keys with a vault client (autobyteus-779; NAS-83 to NAS-85).
 // Run (clean environment, TESTING.md):
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch
@@ -14,14 +15,18 @@ import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import http from "node:http";
+import https from "node:https";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { requestSharedVault } from "autobyteus-ts/secrets/shared-vault-https.js";
+import { readVaultAccessKey } from "autobyteus-ts/secrets/vault-access-key.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import { requestAccessCodeParts } from "../../../src/node-access/services/local-control-socket.js";
+import { NetworkAdmission } from "../../../src/node-access/services/network-admission.js";
 import type { PairingExchangeResult } from "../../../src/remote-access/domain/models.js";
 import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { PeerClient } from "../../../src/remote-collaboration/channel/peer-client.js";
@@ -31,6 +36,7 @@ import {
   startStudioE2eRuntimeServer,
   type StartedStudioE2eRuntimeServer,
 } from "../helpers/studio-runtime-test-server.js";
+import { openFixtureKeyrings } from "../helpers/test-keyrings.js";
 
 // The node under test is a node on a computer, not in a container, wherever the suite runs: NA-3's network admission is
 // what this suite checks. In a container a node admits every arrival (NA-4), which `tests/unit/node-access/
@@ -42,6 +48,8 @@ const THIS_COMPUTER = "127.0.0.1";
 const ALLOWED_NETWORK_CLIENT = "198.51.100.7";
 const CAFE_CLIENT = "203.0.113.9";
 const MADE_UP_OWNER_CREDENTIAL = `own_${randomBytes(32).toString("base64url")}`;
+const SHARED_RING = "provider.anthropic.api-key";
+const SHARED_VALUE = `nas-shared-${randomBytes(12).toString("hex")}`;
 
 const PEER_A = { nodeId: "srv_nas_peer_alpha_00000000000000000000", key: testNodeKey() };
 const PEER_B = { nodeId: "srv_nas_peer_bravo_00000000000000000000", key: testNodeKey() };
@@ -57,13 +65,14 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
   let dataDir: string;
   let outsideDir: string;
   let started: StartedStudioE2eRuntimeServer;
+  let closeKeyrings: (() => Promise<void>) | undefined;
   let ownNodeId: string;
   /** Every credential, code and secret the suite saw: none may appear in any output line (NAS-29). */
   const secrets: string[] = [MADE_UP_OWNER_CREDENTIAL];
   const output: string[] = [];
 
   const inject = async (options: {
-    method: "GET" | "POST" | "PUT" | "DELETE";
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     url: string;
     from?: string;
     credential?: string;
@@ -190,6 +199,44 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     files: [], // autobyteus-587: every message names its files (none here)
   });
 
+  const sharedKeyring = async () => ((await asOwner({ method: "GET", url: "/rest/vault" })).body.keyrings as
+    Array<{ id: string; inUse: string; keys: Array<{ id: string }> }>).find((ring) => ring.id === SHARED_RING);
+
+  /** The owner's steps: a key in the vault, sharing on, and a new access key for one vault client. */
+  const vaultGrant = async (name: string) => {
+    if (!await sharedKeyring()) {
+      const added = await asOwner({ method: "POST", url: `/rest/vault/keyrings/${SHARED_RING}/keys`, payload: { label: "Shared", value: SHARED_VALUE } });
+      expect(added.statusCode, JSON.stringify(added.body)).toBe(201);
+    }
+    expect((await asOwner({ method: "PUT", url: "/rest/vault/sharing", payload: { sharing: true } })).statusCode).toBe(200);
+    const made = await asOwner({ method: "POST", url: "/rest/vault/sharing/access-keys", payload: { name } });
+    expect(made.statusCode, JSON.stringify(made.body)).toBe(201);
+    const access = readVaultAccessKey(made.body.accessKey)!;
+    const bearer = access.bearer.revealToTrustedConsumer();
+    secrets.push(made.body.accessKey, bearer, SHARED_VALUE);
+    return { access, bearer, recordId: made.body.record.id as string };
+  };
+
+  /** One request over the node's own TLS with exactly the headers named: nothing attaches a credential to it. */
+  const overNodeTls = (method: "GET" | "POST", pathname: string, headers: Record<string, string> = {}, payload?: unknown): Promise<Answer> =>
+    new Promise((resolve, reject) => {
+      const request = https.request({
+        host: THIS_COMPUTER, port: Number(started.mainUrl.port), method, path: pathname, rejectUnauthorized: false,
+        headers: { ...(payload === undefined ? {} : { "content-type": "application/json" }), ...headers, connection: "close" },
+      }, (response) => {
+        const chunks: Buffer[] = [];
+        response.on("data", (chunk: Buffer) => chunks.push(chunk));
+        response.on("end", () => {
+          const text = Buffer.concat(chunks).toString("utf8");
+          let body: Record<string, any> = {};
+          try { body = JSON.parse(text) as Record<string, any>; } catch { body = { text }; }
+          resolve({ statusCode: response.statusCode ?? 0, body });
+        });
+      });
+      request.on("error", reject);
+      request.end(payload === undefined ? undefined : JSON.stringify(payload));
+    });
+
   const capture = (...args: unknown[]) => { output.push(args.map(String).join(" ")); };
 
   beforeAll(async () => {
@@ -214,6 +261,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     // A fresh data folder has nothing to migrate: startup marks both ready (as the other route E2Es do).
     configureNodeIdentityCapability(true);
     configureMemorySyncCapability(true);
+    closeKeyrings = await openFixtureKeyrings();
     started = await startStudioE2eRuntimeServer(THIS_COMPUTER);
     secrets.push(started.ownerCredential);
     ownNodeId = (await inject({ method: "GET", url: "/rest/remote-access/status" })).body.nodeId;
@@ -224,6 +272,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
   afterAll(async () => {
     vi.restoreAllMocks();
     await started?.fastify.close();
+    await closeKeyrings?.();
     await fs.rm(dataDir, { recursive: true, force: true });
     await fs.rm(outsideDir, { recursive: true, force: true });
   });
@@ -483,6 +532,124 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     expect(await graphql("{ __typename }", {}, { credential: token })).toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
     expect(await inject({ method: "GET", url: "/rest/node-access/owner-credentials", credential: token }))
       .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+  });
+
+  it("NAS-83 a vault client the node's network admission refuses lists and reads the shared keys over the node's own TLS, and is admitted to nothing else", async () => {
+    const grant = await vaultGrant("NAS-83 client");
+    // One computer has no address its own node refuses, so admission itself says no, as for a client outside the
+    // admitted networks. Only the gate's rule for the two shared reads over node TLS can then let a request through.
+    const admits = vi.spyOn(NetworkAdmission.prototype, "admits").mockResolvedValue(false);
+    try {
+      const target = {
+        address: `https://${THIS_COMPUTER}:${started.mainUrl.port}`, access: grant.access, name: "Follower", fingerprintOnly: true,
+      };
+      const list = await requestSharedVault(target) as { keyrings: Array<{ id: string; inUse: string }> };
+      const ring = list.keyrings.find((item) => item.id === SHARED_RING)!;
+      const read = await requestSharedVault({ ...target, read: { keyring: SHARED_RING, keyId: ring.inUse } }) as { value: string };
+      expect(read.value === SHARED_VALUE).toBe(true);
+      // The same client, grant and TLS get nowhere else, and without the node's TLS the two reads are refused too.
+      const refused = { statusCode: 403, body: { code: "NODE_NETWORK_REFUSED" } };
+      const headers = { authorization: `Bearer ${grant.bearer}` };
+      expect(await overNodeTls("GET", "/rest/health", headers)).toMatchObject(refused);
+      expect(await overNodeTls("GET", "/rest/vault", headers)).toMatchObject(refused);
+      expect(await overNodeTls("POST", "/graphql", headers, { query: "{ __typename }" })).toMatchObject(refused);
+      expect(await inject({ method: "GET", url: "/rest/vault/shared/keyrings", credential: grant.bearer })).toMatchObject(refused);
+    } finally {
+      admits.mockRestore();
+    }
+  });
+
+  it("NAS-84 without a valid vault grant the same two reads give no list and no key", async () => {
+    const grant = await vaultGrant("NAS-84 client");
+    const revoked = await vaultGrant("NAS-84 revoked client");
+    expect((await asOwner({ method: "DELETE", url: `/rest/vault/sharing/access-keys/${revoked.recordId}` })).statusCode).toBe(200);
+    const phone = await pairPhone("NAS-84 Phone");
+    const keyId = (await sharedKeyring())!.inUse;
+    const reads = (headers: Record<string, string>) => Promise.all([
+      overNodeTls("GET", "/rest/vault/shared/keyrings", headers),
+      overNodeTls("POST", "/rest/vault/shared/read", headers, { keyring: SHARED_RING, keyId }),
+    ]);
+    const bearer = (credential: string) => ({ authorization: `Bearer ${credential}` });
+    for (const [client, headers, status] of [
+      ["no credential", {}, 401],
+      ["a made-up access key", bearer(`vak_${randomBytes(32).toString("base64url")}`), 401],
+      ["a revoked access key", bearer(revoked.bearer), 401],
+      ["a made-up owner credential", bearer(MADE_UP_OWNER_CREDENTIAL), 401],
+      ["the owner's credential", bearer(started.ownerCredential), 403],
+      ["a phone credential", bearer(phone.credential), 403],
+    ] as const) {
+      for (const answer of await reads(headers)) {
+        expect(answer.statusCode, client).toBe(status);
+        expect(answer.body.keyrings, client).toBeUndefined();
+        expect(answer.body.value, client).toBeUndefined();
+        expect(JSON.stringify(answer.body).includes(SHARED_VALUE), client).toBe(false);
+      }
+    }
+    // Only the grant opens them.
+    expect((await reads(bearer(grant.bearer))).map((answer) => answer.statusCode)).toEqual([200, 200]);
+  });
+
+  it("NAS-85 a vault client with a valid grant is refused Key Vault management, every other route and every socket", async () => {
+    const grant = await vaultGrant("NAS-85 client");
+    const before = await sharedKeyring();
+    for (const [method, url, payload] of [
+      ["GET", "/rest/vault"],
+      ["GET", "/rest/vault/others"],
+      ["GET", "/rest/vault/sharing"],
+      ["POST", `/rest/vault/keyrings/${SHARED_RING}/keys`, { label: "Planted", value: "planted" }],
+      ["DELETE", `/rest/vault/keyrings/${SHARED_RING}/keys/${before!.inUse}`],
+      ["PUT", "/rest/vault/sharing", { sharing: false }],
+      ["POST", "/rest/vault/sharing/access-keys", { name: "Another" }],
+      ["DELETE", `/rest/vault/sharing/access-keys/${grant.recordId}`],
+      ["DELETE", "/rest/vault/connection"],
+      ["POST", "/graphql", { query: "{ __typename }" }],
+      ["GET", "/rest/node-access/owner-credentials"],
+      ["GET", "/rest/mcp-gateway/token"],
+      ["POST", "/rest/remote/messages", {}],
+      ["GET", "/rest/memory-sync/v1/health?memorySyncSourceId=nas-source"],
+      ["GET", "/rest/computers"],
+    ] as const) {
+      expect(await inject({ method, url, credential: grant.bearer, ...(payload ? { payload } : {}) }), `${method} ${url}`)
+        .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    }
+    const headers = { Authorization: `Bearer ${grant.bearer}` };
+    expect(await rawUpgrade("/graphql", headers)).toEqual({ kind: "refused", status: 403 });
+    for (const pathname of ["/ws/terminal/session_any", "/ws/projects", "/rest/vault/shared/keyrings"]) {
+      expect((await rawUpgrade(pathname, headers)).kind, pathname).not.toBe("open");
+    }
+    expect(await rawUpgrade("/ws/projects", headers)).toEqual({ kind: "closed", code: 4403, reason: "NODE_ROUTE_NOT_PERMITTED" });
+    expect(await sharedKeyring()).toEqual(before);
+    expect((await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body.sharing).toBe(true);
+  });
+
+  it("NAS-86 a phone credential is refused every Key Vault view and write at /rest/vault, and the vault stays as it was", async () => {
+    const grant = await vaultGrant("Phone case client");
+    const phone = await pairPhone("Vault Phone");
+    const state = async () => ({ keyring: await sharedKeyring(), sharing: (await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body });
+    const before = await state();
+    const keys = `/rest/vault/keyrings/${SHARED_RING}/keys`;
+    const accessKeys = "/rest/vault/sharing/access-keys";
+    for (const [method, url, payload] of [
+      ["GET", "/rest/vault"],
+      ["GET", "/rest/vault/others"],
+      ["GET", "/rest/vault/sharing"],
+      ["POST", keys, { label: "Planted", value: "planted" }],
+      ["PATCH", `${keys}/${before.keyring!.inUse}`, { label: "Renamed" }],
+      ["DELETE", `${keys}/${before.keyring!.inUse}`],
+      ["PUT", `/rest/vault/keyrings/${SHARED_RING}/in-use`, { keyId: before.keyring!.inUse }],
+      ["PUT", "/rest/vault/others", {}],
+      ["PUT", "/rest/vault/sharing", { sharing: false }],
+      ["POST", accessKeys, { name: "Another" }],
+      ["PATCH", `${accessKeys}/${grant.recordId}`, { name: "Renamed" }],
+      ["DELETE", `${accessKeys}/${grant.recordId}`],
+      ["PUT", "/rest/vault/connection", {}],
+      ["DELETE", "/rest/vault/connection"],
+      ["POST", "/rest/vault/connection/check"],
+    ] as const) {
+      expect(await inject({ method, url, credential: phone.credential, ...(payload ? { payload } : {}) }), `${method} ${url}`)
+        .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    }
+    expect(await state()).toEqual(before);
   });
 
   it("NAS-31 the node keeps no credential in its environment: a process it spawns sees none", () => {

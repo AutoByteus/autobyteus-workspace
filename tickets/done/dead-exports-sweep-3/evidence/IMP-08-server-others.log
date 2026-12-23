@@ -1,0 +1,66 @@
+# IMP-08 | 61b9af571e | 2026-12-22T14:45:11Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/soth/h TMPDIR=$D/soth/t pnpm -C autobyteus-server-ts exec vitest run tests/integration/others/prompt-engineering-removal.integration.test.ts tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-database-opens.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/e2e-node-credential-paths.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/person-profile-boundaries.test.ts tests/architecture/others/projects-boundaries.test.ts tests/architecture/others/runtime-labels-source-check.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts tests/architecture/others/tracked-imports.test.ts tests/architecture/others/user-file-replies.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts tests/unit/e2e-helpers/agy-live-model.test.ts tests/unit/e2e-helpers/built-test-server-live-data.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts tests/unit/e2e-helpers/live-model-choice.test.ts tests/unit/e2e-helpers/os-file-event-probe.test.ts tests/unit/e2e-helpers/probe-timeout-evidence.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/e2e-helpers/released-build-gate.test.ts tests/unit/e2e-helpers/restore-by-member-message.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts tests/unit/secret-management/others/live-e2e-harness.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts --no-watch --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Excerpt of /tmp/i150-N1dL/IMP-08.log (297 lines; scratch, not committed)
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 3ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
++ ]
+
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:117:21
+    115|     }
+    116|     const unnamed = contractIds.filter((id) => !testNames.some((name) …
+    117|     expect(unnamed).toEqual([]);
+       |                     ^
+    118|   }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+    119| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > every E2E and integration test source waits
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
++ ]
+
+ ❯ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts:64:23
+     62|       return reason ? [`${file}: ${reason}`] : [];
+     63|     });
+     64|     expect(offending).toEqual([]);
+       |                       ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 33 passed (35)
+      Tests  2 failed | 160 passed (162)
+   Start at  14:45:12
+   Duration  79.01s (transform 11.81s, setup 2.01s, import 24.88s, tests 46.65s, environment 2ms)
+
+# exit 1

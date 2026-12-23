@@ -1,0 +1,10 @@
+Check: IMP-12
+Command: node --test scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs (8 files)
+Commit: 1fe9c38844
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of scripts-node.log (not committed)
+# tests 116
+# pass 116
+# fail 0

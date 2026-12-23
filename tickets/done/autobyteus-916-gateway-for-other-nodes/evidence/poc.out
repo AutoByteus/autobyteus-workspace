@@ -1,0 +1,24 @@
+A up
+B up
+A import {"importMcpServerConfigs":{"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[]}}
+A discover {"discoverAndRegisterMcpServerTools":{"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}}
+host.docker.internal import {"importMcpServerConfigs":{"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"autobyteus","field":"header:Authorization"}]}}
+host.docker.internal discover {"discoverAndRegisterMcpServerTools":{"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}}
+host.docker.internal call through B 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"from A pid 73793: host.docker.internal"}]}}
+host.docker.internal raw no-token from container {"error":"unauthorized","code":"MCP_GATEWAY_TOKEN_REQUIRED","message":"The MCP gateway token is required."} 401
+tailscale import {"importMcpServerConfigs":{"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"autobyteus","field":"header:Authorization"}]}}
+tailscale discover {"discoverAndRegisterMcpServerTools":{"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}}
+tailscale call through B 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"from A pid 73793: tailscale"}]}}
+tailscale raw no-token from container {"error":"unauthorized","code":"MCP_GATEWAY_TOKEN_REQUIRED","message":"The MCP gateway token is required."} 401
+lan import {"importMcpServerConfigs":{"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"autobyteus","field":"header:Authorization"}]}}
+lan discover {"discoverAndRegisterMcpServerTools":{"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}}
+lan call through B 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"from A pid 73793: lan"}]}}
+lan raw no-token from container {"error":"unauthorized","code":"MCP_GATEWAY_TOKEN_REQUIRED","message":"The MCP gateway token is required."} 401
+loopback import {"importMcpServerConfigs":{"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"autobyteus","field":"header:Authorization"}]}}
+loopback discover {"discoverAndRegisterMcpServerTools":{"success":false,"message":"TypeError: fetch failed","discoveredTools":[]}}
+loopback call through B 200 {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Unknown MCP tool"}}
+loopback raw ERR Command failed: docker exec ab916-poc-node-b sh -c curl -s -m 5 -o - -w ' %{http_code}' -X POST http://127.0.0.1:39695/mcp/gateway
+two-way: B back to A over host.docker.internal {"importMcpServerConfigs":{"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"autobyteus","field":"header:Authorization"}]}} {"discoverAndRegisterMcpServerTools":{"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}}
+A imports B {"importMcpServerConfigs":{"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"autobyteus","field":"header:Authorization"}]}} {"discoverAndRegisterMcpServerTools":{"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}}
+two-way call on A ERR The operation was aborted due to timeout 20002 ms
+run dir /Users/normy/.cache/ab916-poc/run-7L4P5a

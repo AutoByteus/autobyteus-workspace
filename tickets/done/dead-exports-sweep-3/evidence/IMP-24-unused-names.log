@@ -1,0 +1,71 @@
+# IMP-24 | c43540ed21 | 2026-12-22T16:56:10Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters --pretty false
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+src/agent-collaboration/execution/communication/root-communication-engine.ts(9,8): error TS6133: 'RootExecutionIdentity' is declared but its value is never read.
+src/agent-collaboration/execution/remote/remote-child-commands.ts(3,1): error TS6133: 'CollaborationMemberNotFoundError' is declared but its value is never read.
+src/agent-collaboration/execution/remote/remote-child-commands.ts(4,1): error TS6133: 'peerAgentAddressOf' is declared but its value is never read.
+src/agent-collaboration/execution/remote/remote-child-commands.ts(5,1): error TS6133: 'PeerRun' is declared but its value is never read.
+src/agent-collaboration/execution/remote/remote-delegation.ts(13,1): error TS6192: All imports in import declaration are unused.
+src/agent-collaboration/execution/services/active-collaboration-root-directory.ts(163,21): error TS6133: 'boundary' is declared but its value is never read.
+src/agent-collaboration/execution/task/member-task-capability.ts(3,1): error TS6133: 'AgentTeamAddress' is declared but its value is never read.
+src/agent-collaboration/execution/task/member-task-capability.ts(4,1): error TS6133: 'PeerRunLink' is declared but its value is never read.
+src/agent-execution/backends/codex/agent-tools-mcp/codex-agent-tools-mcp-event-payload.ts(6,3): error TS6133: 'normalizeAgentToolsMcpToolNameForEvent' is declared but its value is never read.
+src/agent-execution/backends/shared/workspace-skill-materializer.ts(451,82): error TS6133: 'rollbackRunId' is declared but its value is never read.
+src/agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.ts(12,8): error TS6133: 'AgentApiStatus' is declared but its value is never read.
+src/agent-packages/services/agent-package-mappers.ts(6,3): error TS6133: 'buildGitHubPackageId' is declared but its value is never read.
+src/agent-team-execution/services/delegated-team-idle-shutdown.ts(23,32): error TS6138: Property 'options' is declared but its value is never read.
+src/agent-team-execution/services/team-root-materializer.ts(21,10): error TS6133: 'isTeamRunMessageEvent' is declared but its value is never read.
+src/agent-team-execution/services/team-root-materializer.ts(26,1): error TS6133: 'TeamRunEventPublisher' is declared but its value is never read.
+src/agent-tools/browser/browser-tool-input-parsers.ts(7,3): error TS6133: 'LIST_TABS_TOOL_NAME' is declared but its value is never read.
+src/agent-tools/browser/browser-tool-semantic-validators.ts(5,3): error TS6133: 'LIST_TABS_TOOL_NAME' is declared but its value is never read.
+src/api/graphql/types/agent-team-definition.ts(23,3): error TS6133: 'getStudioAgentDefinitionService' is declared but its value is never read.
+src/api/graphql/types/memory-explorer.ts(2,1): error TS6133: 'appConfigProvider' is declared but its value is never read.
+src/api/graphql/types/run-history.ts(4,3): error TS6133: 'InputType' is declared but its value is never read.
+src/api/graphql/types/run-history.ts(291,11): error TS6133: 'agentRunProjectionService' is declared but its value is never read.
+src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run.ts(7,1): error TS6133: 'TeamRunExecutionTreeSnapshot' is declared but its value is never read.
+src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run.ts(8,1): error TS6133: 'AgentOrgRunExecutionTreeSnapshot' is declared but its value is never read.
+src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run.ts(9,1): error TS6133: 'StandaloneRootTreeSnapshot' is declared but its value is never read.
+src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run.ts(10,1): error TS6133: 'ReleasedTeamTree' is declared but its value is never read.
+src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run.ts(11,1): error TS6133: 'ReleasedAgentOrgTree' is declared but its value is never read.
+src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run.ts(12,1): error TS6133: 'ReleasedStandaloneTree' is declared but its value is never read.
+src/app-data-migrations/frozen/server/run-history/store/agent-org-run-execution-tree-store.ts(26,22): error TS6138: Property 'writer' is declared but its value is never read.
+src/app-data-migrations/frozen/server/run-history/store/agent-org-run-file-commit-writer.ts(5,32): error TS6138: Property 'writer' is declared but its value is never read.
+src/app-data-migrations/frozen/team-run-execution-tree-v1/team-run-execution-tree-v1-schema.ts(9,3): error TS6196: 'ConfiguredAgentExecution' is declared but never used.
+src/app-data-migrations/migrations/agent-org-flat-team-families-v1/released-run-package-shapes/agent-org-run-execution-tree-v1-schema.ts(13,3): error TS6133: 'canonicalNonRootAddress' is declared but its value is never read.
+src/app-data-migrations/migrations/custom-provider-readable-id/custom-provider-readable-id-app-data-migration.ts(133,22): error TS6138: Property 'appDataDir' is declared but its value is never read.
+src/application-orchestration/services/application-orchestration-recovery-service.ts(63,15): error TS6133: 'ingressService' is declared but its value is never read.
+src/file-explorer/file-name-indexer.ts(18,11): error TS6133: 'idMap' is declared but its value is never read.
+src/llm-management/services/gemini-configuration-service.ts(121,11): error TS6133: 'management' is declared but its value is never read.
+src/run-history/domain/run-execution-tree-shared-records.ts(1,1): error TS6133: 'RuntimeKind' is declared but its value is never read.
+src/run-history/services/agent-run-history-catalog-service.ts(77,22): error TS6138: Property 'memoryDir' is declared but its value is never read.
+src/run-history/services/team-run-history-catalog-service.ts(53,32): error TS6138: Property 'memoryDir' is declared but its value is never read.
+src/run-history/store/agent-run-metadata-store.ts(99,22): error TS6138: Property 'writer' is declared but its value is never read.
+src/runtime-management/deepseek-harness/deepseek-harness-launch-profile.ts(13,3): error TS6133: 'DEEPSEEK_HARNESS_RELAY_ID' is declared but its value is never read.
+src/services/agent-streaming/agent-collaboration-stream-handler.ts(11,33): error TS6133: 'ContextFile' is declared but its value is never read.
+src/services/agent-streaming/agent-collaboration-stream-handler.ts(11,46): error TS6133: 'ContextFileType' is declared but its value is never read.
+src/services/agent-streaming/agent-collaboration-stream-handler.ts(12,1): error TS6133: 'composeCollaboratorMentionNote' is declared but its value is never read.
+src/services/agent-streaming/team-execution-view-projector.ts(2,15): error TS6196: 'RootTeamRun' is declared but never used.
+src/services/file-explorer-streaming/file-explorer-stream-handler.ts(176,23): error TS6133: 'sessionId' is declared but its value is never read.
+src/services/published-artifacts/published-artifact-publication-service.ts(20,3): error TS6133: 'EMPTY_PUBLISHED_ARTIFACT_PROJECTION' is declared but its value is never read.
+src/services/team-communication/team-communication-store.ts(54,52): error TS6133: 'owner' is declared but its value is never read.
+src/standalone-agent-run-root/domain/standalone-agent-run-root.ts(28,1): error TS6133: 'TeamMemberExecutionCommand' is declared but its value is never read.
+src/standalone-agent-run-root/services/standalone-agent-run-root-manager.ts(21,1): error TS6133: 'AgentLaunchConfiguration' is declared but its value is never read.
+src/standalone-agent-run-root/services/standalone-root-builder.ts(14,10): error TS6133: 'isStandaloneRootMessageEvent' is declared but its value is never read.
+src/standalone-agent-run-root/services/standalone-root-communication-port.ts(7,1): error TS6133: 'CollaborationCommunicationMessage' is declared but its value is never read.
+src/token-usage/providers/token-usage-analytics-provider.ts(12,8): error TS6133: 'TokenUsageCostSummaryAggregate' is declared but its value is never read.
+# exit 2
+
+--- IMP-24t: tsconfig.tests.json with the same two flags (1815 lines, scratch) ---
+# IMP-24t | c43540ed21 | 2026-12-22T16:56:32Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.tests.json --noEmit --noUnusedLocals --noUnusedParameters --pretty false
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+changed test files: 10
+unused-name diagnostics in them: 0
+all diagnostics in them (old type errors, in the baseline):
+tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts(316,5): error TS2322: Type 'Mock<() => Promise<{}>>' is not assignable to type 'AutoByteusLlmFactory | undefined'.
+tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts(68,11): error TS2353: Object literal may only specify known properties, and 'getAdditionalAgentPackageRoots' does not exist in type 'AppConfigLike'.
+tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts(135,73): error TS2345: Argument of type 'string | null | undefined' is not assignable to parameter of type 'string'.
+tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts(138,71): error TS2345: Argument of type 'string | null | undefined' is not assignable to parameter of type 'string'.
+tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts(158,37): error TS2345: Argument of type 'string | null | undefined' is not assignable to parameter of type 'string'.
+tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts(163,36): error TS2345: Argument of type 'string | null | undefined' is not assignable to parameter of type 'string'.
+tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts(75,49): error TS2345: Argument of type '{ externalRoots: string[]; }' is not assignable to parameter of type 'TestDefinitionConfig'.

@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
-import { mkdir } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { createServerLogger } from "../logging/server-app-logger.js";
 import { formatAccessCode } from "../node-access/domain/access-code.js";
 import type { PeerDirectory } from "../remote-collaboration/settings/peer-directory.js";
-import type { KeptComputerChange, KeptComputerInput } from "./computer-calls.js";
+import { closeBrowser } from "./computer-browser-close.js";
+import type { CreatedComputer, KeptComputerChange, KeptComputerInput } from "./computer-calls.js";
 import { containerSpecOf, environmentOf, keptVolumesOf, matchesDesired, type DesiredSpec } from "./computer-container-spec.js";
 import type { ComputerDocker } from "./computer-docker.js";
 import type { ComputerEngine } from "./computer-engine.js";
@@ -14,9 +15,9 @@ import { ComputerPairingError, type ComputerPairing } from "./computer-pairing.j
 import type { ComputerReadiness } from "./computer-readiness.js";
 import { isActive, keptIds, type ComputerRecordSteps } from "./computer-record-steps.js";
 import type { ComputerRecord } from "./computer-records-store.js";
-import { ComputerRefusal } from "./computer-refusal.js";
+import { ComputerRefusal, runningFullForCreation } from "./computer-refusal.js";
 import { COMPUTER_LIMITS } from "./computer-settings.js";
-import { releaseOf, type ComputerNote, type CurrentImages } from "./computer-views.js";
+import { createdComputerOf, releaseOf, type ComputerNote, type CurrentImages } from "./computer-views.js";
 import type { SharedFolders } from "./shared-folders.js";
 
 const logger = createServerLogger("computers");
@@ -31,7 +32,8 @@ export type StartEnd = "engine" | "user";
 
 type KeptStart = { generation: number; controller: AbortController; settled: Promise<void> };
 
-const notFound = (computerId: unknown) => new ComputerRefusal("COMPUTER_NOT_FOUND", `There is no computer ${String(computerId)} you made on this node.`);
+const notFound = (computerId: unknown) => new ComputerRefusal("COMPUTER_NOT_FOUND", `There is no computer ${String(computerId)} in the user's list on this node.`);
+const nameInUse = (name: string) => new ComputerRefusal("COMPUTER_NAME_TAKEN", `A computer named ${name} already exists: use that one, or choose another name.`);
 const interrupted = (name: string, end: unknown) => new ComputerRefusal("COMPUTER_START_INTERRUPTED", end === "engine"
   ? `The Computer Engine stopped while ${name} was starting: start it again.`
   : `${name} was stopped or deleted while it was starting.`);
@@ -49,8 +51,8 @@ const nameTaken = (records: readonly ComputerRecord[], name: string, except: str
   records.some((record) => record.owner.kind === "user" && record.computerId !== except && record.owner.name.toLowerCase() === name.toLowerCase());
 
 /**
- * The kept computers' lifecycle (autobyteus-808 DS-007…DS-012, DS-L1): the user's named computers, made stopped, started
- * by `docker start` when their container matches what they should have, else rebuilt with their named volumes, stopped
+ * The kept computers' lifecycle (autobyteus-808 DS-007…DS-012, DS-L1): the user's named computers, made in Settings or by
+ * a run (`create_computer { name }`, autobyteus-910), made stopped, started by `docker start` when their container matches what they should have, else rebuilt with their named volumes, stopped
  * (never removed) by Stop and idleness, changed, deleted, and given an access code. Every state change is a step of
  * `ComputerManager`'s records tail. Each start holds a generation (C-B): Stop, Delete and the engine's stops end it; the
  * sequence then writes nothing, stops what it started, and answers `COMPUTER_START_INTERRUPTED`; the next start or Delete
@@ -64,7 +66,7 @@ export class KeptComputers {
   constructor(private readonly deps: Readonly<{
     steps: ComputerRecordSteps;
     engine: Pick<ComputerEngine, "availability" | "ensureRunning" | "whenRunning" | "applied" | "isRunning">;
-    docker: Pick<ComputerDocker, "containerExists" | "start" | "stop" | "remove" | "removeVolume" | "startContainer">;
+    docker: Pick<ComputerDocker, "containerExists" | "exec" | "start" | "stop" | "remove" | "removeVolume" | "startContainer">;
     pulls: Pick<ComputerImagePulls, "prepare">;
     readiness: Pick<ComputerReadiness, "waitForBrowser">;
     pairing: Pick<ComputerPairing, "connect" | "pair" | "readSetupCode" | "waitUntilAnswering">;
@@ -92,6 +94,55 @@ export class KeptComputers {
 
   /** New computer (DS-007): a `stopped` record, then a start unless 4 computers run (`note: createdStopped`). */
   async create(input: KeptComputerInput): Promise<ComputerRecord> {
+    const { record, startNow } = await this.add(input, () => undefined);
+    if (!startNow) {
+      this.notes.set(record.computerId, Object.freeze({ code: "createdStopped" }));
+      return record;
+    }
+    return this.start(record.computerId).catch((error: unknown) => {
+      if (!(error instanceof ComputerRefusal && error.code === "COMPUTER_LIMIT_REACHED")) throw error;
+      this.notes.set(record.computerId, Object.freeze({ code: "createdStopped" }));
+      return record;
+    });
+  }
+
+  /**
+   * A run's computer that stays (autobyteus-910 DS-001): a plain one in the user's list, answered once it is ready. A
+   * refused or failed creation leaves nothing; a start that something else ended leaves what that left, and says so.
+   */
+  async createForRun(input: Readonly<{ name: string; folders: readonly string[] }>, run: Readonly<{ isRunActive: () => boolean }>): Promise<CreatedComputer> {
+    const { record } = await this.add({ ...input, kind: "plain" }, (records) => {
+      if (!run.isRunActive()) throw new ComputerRefusal("COMPUTER_RUN_ENDED", "The run that asked for this computer has ended.");
+      if (records.filter(isActive).length >= COMPUTER_LIMITS.maxRunning) throw runningFullForCreation();
+    });
+    try {
+      await this.start(record.computerId, { wait: true });
+    } catch (error) {
+      if (!(error instanceof ComputerRefusal && error.code === "COMPUTER_START_INTERRUPTED")) {
+        await this.takeBack(record);
+        // Another computer can take the last running place between the creation's step and the start's.
+        throw error instanceof ComputerRefusal && error.code === "COMPUTER_LIMIT_REACHED" ? runningFullForCreation() : error;
+      }
+      const left = await this.remaining(record.computerId);
+      throw new ComputerRefusal(error.code, `${error.message} ${left
+        ? "It stays in the user's list, stopped: run_in_computer starts it when it is needed." : "It no longer exists."}`);
+    }
+    const made = await this.remaining(record.computerId);
+    if (!made) throw notFound(record.computerId);
+    return createdComputerOf(made, null);
+  }
+
+  /** A computer as it is after a wait, for an answer: `null` when there is none or it is being deleted. */
+  async remaining(computerId: string): Promise<ComputerRecord | null> {
+    const record = (await this.deps.steps.read()).find((entry) => entry.computerId === computerId);
+    return record && record.state !== "removing" ? record : null;
+  }
+
+  /**
+   * A new computer's `stopped` record, then its folders. The step that writes it refuses a ninth computer, a taken name
+   * and what `admit` refuses; nothing is on disk before it.
+   */
+  private async add(input: KeptComputerInput, admit: (records: readonly ComputerRecord[]) => void): Promise<Readonly<{ record: ComputerRecord; startNow: boolean }>> {
     const name = keptName(input.name);
     if (input.kind !== "plain" && input.kind !== "autobyteus") throw new ComputerRefusal("COMPUTER_ARGUMENT_INVALID", "kind must be plain or autobyteus.");
     const folders = await this.listedFolders(input.folders);
@@ -116,24 +167,30 @@ export class KeptComputers {
       lastUsedAt: createdAt,
       state: "stopped",
     });
-    await mkdir(record.workspaceFolder, { recursive: true });
-    if (record.node) await mkdir(record.node.runMemoryFolder, { recursive: true });
     const startNow = await this.deps.steps.step((records) => {
       if (records.filter((entry) => entry.owner.kind === "user").length >= COMPUTER_LIMITS.maxKept) {
-        throw new ComputerRefusal("COMPUTER_KEPT_LIMIT_REACHED", `You have ${COMPUTER_LIMITS.maxKept} computers, the most you can keep: delete one first.`);
+        throw new ComputerRefusal("COMPUTER_KEPT_LIMIT_REACHED", `${COMPUTER_LIMITS.maxKept} computers stay on this node, the most there `
+          + "can be: one must be deleted first, in Settings → Extensions → Computer Engine.");
       }
-      if (nameTaken(records, name, null)) throw new ComputerRefusal("COMPUTER_NAME_TAKEN", `You already have a computer named ${name}.`);
+      if (nameTaken(records, name, null)) throw nameInUse(name);
+      admit(records);
       return { write: [...records, record], value: records.filter(isActive).length < COMPUTER_LIMITS.maxRunning };
     });
-    if (!startNow) {
-      this.notes.set(computerId, Object.freeze({ code: "createdStopped" }));
-      return record;
+    try {
+      await mkdir(record.workspaceFolder, { recursive: true });
+      if (record.node) await mkdir(record.node.runMemoryFolder, { recursive: true });
+    } catch (error) {
+      await this.takeBack(record);
+      throw error;
     }
-    return this.start(computerId).catch((error: unknown) => {
-      if (!(error instanceof ComputerRefusal && error.code === "COMPUTER_LIMIT_REACHED")) throw error;
-      this.notes.set(computerId, Object.freeze({ code: "createdStopped" }));
-      return record;
-    });
+    return { record, startNow };
+  }
+
+  /** The one cleanup of a creation that came to nothing: the computer (a start of it ends), then the folder made for it. */
+  private async takeBack(record: ComputerRecord): Promise<void> {
+    await this.delete(record.computerId)
+      .then(() => rm(path.dirname(record.workspaceFolder), { recursive: true, force: true }))
+      .catch((error: unknown) => logger.error(`Computer ${record.computerId} could not be removed after its failed creation: ${String(error)}`));
   }
 
   /**
@@ -176,10 +233,17 @@ export class KeptComputers {
     return begun.record;
   }
 
-  /** Stop (DS-009): `starting | ready → stopping`, its start ended and settled, its container stopped, then `stopped`. */
-  async stop(computerId: string, reason: "user" | "idle"): Promise<void> {
-    const claimed = await this.deps.steps.update(computerId, (record) => (record?.owner.kind === "user" && (record.state === "starting" || record.state === "ready")
-      ? { ...record, state: "stopping" } : null));
+  /**
+   * Stop (DS-009): `starting | ready → stopping`, its start ended and settled, the browser of one that was running
+   * closed (autobyteus-910 DS-006), its container stopped, then `stopped`. `admit` may refuse it inside the step that
+   * would claim the computer (an agent's stop).
+   */
+  async stop(computerId: string, reason: "user" | "idle" | "agent", admit?: (record: ComputerRecord) => void): Promise<void> {
+    const claimed = await this.deps.steps.update(computerId, (record) => {
+      if (record?.owner.kind !== "user" || (record.state !== "starting" && record.state !== "ready")) return null;
+      admit?.(record);
+      return { ...record, state: "stopping" };
+    });
     if (!claimed) {
       const record = (await this.deps.steps.read()).find((entry) => entry.computerId === computerId);
       if (!record || record.owner.kind !== "user" || record.state === "removing") throw notFound(computerId);
@@ -188,8 +252,14 @@ export class KeptComputers {
     logger.info(`Computer ${claimed.owner.kind === "user" ? claimed.owner.name : computerId} stops (${reason}).`);
     this.endStart(computerId, "user");
     await this.starts.get(computerId)?.settled;
-    await this.deps.engine.whenRunning(() => this.deps.docker.stop(computerId))
-      .catch((error: unknown) => logger.warn(`Computer ${computerId} did not stop cleanly: ${String(error)}`));
+    await this.deps.engine.whenRunning(async () => {
+      // A computer that was starting has no login to keep yet.
+      if (claimed.state === "ready") {
+        await closeBrowser(this.deps.docker, computerId)
+          .catch((error: unknown) => logger.warn(`The browser of computer ${computerId} was not closed before its stop: ${String(error)}`));
+      }
+      await this.deps.docker.stop(computerId);
+    }).catch((error: unknown) => logger.warn(`Computer ${computerId} did not stop cleanly: ${String(error)}`));
     await this.deps.steps.update(computerId, (record) => (record?.state === "stopping" ? { ...record, state: "stopped" } : null), this.deps.engineIdle);
   }
 
@@ -205,7 +275,7 @@ export class KeptComputers {
     const folders = change.folders === undefined ? null : await this.listedFolders(change.folders);
     const before = await this.deps.steps.update(computerId, (record, records) => {
       if (!record || record.owner.kind !== "user" || record.state === "removing") throw notFound(computerId);
-      if (name && nameTaken(records, name, computerId)) throw new ComputerRefusal("COMPUTER_NAME_TAKEN", `You already have a computer named ${name}.`);
+      if (name && nameTaken(records, name, computerId)) throw nameInUse(name);
       return { ...record, owner: Object.freeze({ kind: "user", name: name ?? record.owner.name, folders: folders ?? record.owner.folders }) };
     });
     const nodeId = before?.node?.nodeId;

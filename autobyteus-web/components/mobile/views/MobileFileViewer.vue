@@ -62,7 +62,7 @@ import { Icon } from '@iconify/vue';
 import FileViewer from '~/components/fileExplorer/FileViewer.vue';
 import MediaLoadingState, { type MediaLoadingKind } from '~/components/fileExplorer/viewers/MediaLoadingState.vue';
 import type { DownloadProgress } from '~/utils/download/responseBlobProgress';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import { useViewerZoomMemory } from '~/composables/mobile/useViewerZoomMemory';
 import { downloadMimeTypeOf, useMobileFileDownload } from '~/composables/mobile/useMobileFileDownload';
 import type { FileDataType, FileOpenMode, OpenFileState } from '~/stores/fileExplorerState';

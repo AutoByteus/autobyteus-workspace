@@ -20,7 +20,7 @@
 //   link goes to `http://links.example.test:<port>/781-link/…`, a recorder this module serves (mapped to 127.0.0.1 too).
 //
 // Cases:
-//   MSP-781-1 AC-001, AC-010 (list)  The run list's Applications button opens the list: the four applications, Phone Second
+//   MSP-781-1 AC-001, AC-010 (list)  Applications in the run list's menu opens the list: the four applications, Phone Second
 //                  marked Running, Phone Model and Phone Key "Not set up", Phone Probe plain; no install, update or browse
 //                  control; the router's `/applications` in the phone runtime opens the same screen; no sideways scroll at
 //                  390 and 360 px.
@@ -58,6 +58,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ownerSocketUrl } from '../fixtures/probe-node-access.mjs';
 import { MOBILE_APPLICATIONS_789_CASE_IDS, runMobileApplications789Cases } from './mobile-applications-789-cases.mjs';
+import { MOBILE_APPLICATIONS_39_CASE_IDS, runMobileApplications39Cases } from './mobile-applications-39-cases.mjs';
 
 const require = createRequire(import.meta.url);
 const NodeWebSocket = require('ws');
@@ -137,7 +138,7 @@ export const PHONE_PROBE_APPLICATIONS = [
 
 /**
  * Builds `specs` (entries of `PHONE_PROBE_APPLICATIONS`) under `packagesRoot`, each with the probe page whose link button
- * asks for `linkUrl`, imports them into a node through its owner GraphQL (`gql(query, variables)` returning `data`), and
+ * asks for `linkUrl` (or with the spec's own `page` source), imports them into a node through its owner GraphQL (`gql(query, variables)` returning `data`), and
  * returns their application IDs by local ID. The native real-app runs of autobyteus-781 import Phone Probe the same way.
  */
 export const importPhoneProbeApplications = async ({ gql, packagesRoot, linkUrl, specs = PHONE_PROBE_APPLICATIONS }) => {
@@ -145,16 +146,17 @@ export const importPhoneProbeApplications = async ({ gql, packagesRoot, linkUrl,
   const esbuild = createRequire(path.join(root, 'autobyteus-application-devkit/package.json'))('esbuild');
   const pageFile = path.join(packagesRoot, 'phone-probe-page.mjs');
   await fs.mkdir(packagesRoot, { recursive: true });
-  await fs.writeFile(pageFile, pageSource(linkUrl));
   const before = new Set((await gql('query{listApplications{id}}')).listApplications.map(app => app.id));
   for (const spec of specs) {
+    await fs.writeFile(pageFile, spec.page ?? pageSource(linkUrl));
     const pkg = buildConfigurationProbePackage({ destination: path.join(packagesRoot, spec.localId), applicationId: spec.localId, fields: spec.fields, ...(spec.model ? { model: spec.model } : {}) });
     const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
     await fs.writeFile(pkg.manifestPath, `${JSON.stringify({ ...manifest, name: spec.name, description: `${spec.name}: a test application of the phone probe (autobyteus-781).` }, null, 2)}\n`);
     await fs.writeFile(path.join(pkg.applicationRoot, 'backend', 'dist', 'entry.mjs'), BACKEND);
     await esbuild.build({ entryPoints: [pageFile], bundle: true, format: 'esm', outfile: path.join(pkg.applicationRoot, 'ui', 'app.js'),
       nodePaths: [path.join(root, 'autobyteus-application-devkit/node_modules'), path.join(root, 'node_modules')],
-      alias: { '@autobyteus/application-frontend-sdk': path.join(root, 'autobyteus-application-frontend-sdk/dist/index.js') }, logLevel: 'silent' });
+      // The folder, so that the package root and its `agent-chat` entry both resolve.
+      alias: { '@autobyteus/application-frontend-sdk': path.join(root, 'autobyteus-application-frontend-sdk/dist') }, logLevel: 'silent' });
     await fs.writeFile(path.join(pkg.applicationRoot, 'ui', 'index.html'),
       `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${spec.name}</title></head><body><main id="app"></main><script type="module" src="./app.js"></script></body></html>\n`);
     await gql('mutation($input: ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}', { input: { sourceKind: 'LOCAL_PATH', source: pkg.packageRoot } });
@@ -170,7 +172,7 @@ export const importPhoneProbeApplications = async ({ gql, packagesRoot, linkUrl,
 export const runMobileApplications781Cases = async (probe) => {
   const { runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, sleep, waitFor, assert, redact } = probe;
   const ids = ['MSP-781-1', 'MSP-781-2', 'MSP-781-3', 'MSP-781-4', 'MSP-781-5', 'MSP-781-6', 'MSP-781-8', 'MSP-781-7'];
-  if (probe.selected && ![...ids, ...MOBILE_APPLICATIONS_789_CASE_IDS].some(id => probe.selected.has(id))) return;
+  if (probe.selected && ![...ids, ...MOBILE_APPLICATIONS_789_CASE_IDS, ...MOBILE_APPLICATIONS_39_CASE_IDS].some(id => probe.selected.has(id))) return;
   const t0 = Date.now();
   const log = [];
   const note = (event, details = {}) => { log.push({ t: Date.now() - t0, event, ...details }); };
@@ -279,6 +281,11 @@ export const runMobileApplications781Cases = async (probe) => {
         runs: visible(document.querySelector('[data-testid="mobile-run-list"]')), configure: visible(document.querySelector('[data-testid="mobile-application-configure"]')),
         sheet: [...document.querySelectorAll('[role="dialog"]')].some(el => el.checkVisibility()) };
     });
+    /** Applications is a row of the run list's menu (autobyteus-902). */
+    const openApplicationsFromMenu = async () => {
+      await page.locator(sel('mobile-menu-button')).click();
+      await page.locator(sel('mobile-menu-applications')).click();
+    };
     const waitState = (label, states, timeout = 60_000) => waitFor(`${label}: ${states.join('|')}`, async () => states.includes(await screenState()), timeout);
     const toApplications = async () => {
       // From wherever the previous step left the phone (a sheet, Configure, an application, the run list), as a person
@@ -291,7 +298,7 @@ export const runMobileApplications781Cases = async (probe) => {
         }
         else if (shown.configure) await page.locator(sel('mobile-application-configure-back')).click();
         else if (shown.app) await page.locator(sel('mobile-application-back')).click();
-        else if (shown.runs) await page.locator(sel('mobile-applications-button')).click();
+        else if (shown.runs) await openApplicationsFromMenu();
         await sleep(400);
       }
       await page.locator(sel('mobile-applications-list')).waitFor({ timeout: 30_000 });
@@ -327,7 +334,7 @@ export const runMobileApplications781Cases = async (probe) => {
 
     await runCase('MSP-781-1', async () => {
       currentCase = 'MSP-781-1';
-      await page.locator(sel('mobile-applications-button')).click();
+      await openApplicationsFromMenu();
       await page.locator(sel('mobile-applications-list')).waitFor({ timeout: 30_000 });
       await waitFor('Phone Second marked Running', async () => (await rowFacts(app['phone-second']))?.running === true, 30_000);
       await waitFor('the not-set-up rows', async () => (await rowFacts(app['phone-model']))?.notSetUp && (await rowFacts(app['phone-key']))?.notSetUp, 30_000).catch(() => undefined);
@@ -636,13 +643,18 @@ export const runMobileApplications781Cases = async (probe) => {
       importApplications: specs789 => importPhoneProbeApplications({ gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages-789'), linkUrl, specs: specs789 }),
       setCase: (id) => { currentCase = id; } });
 
+    // autobyteus-39: dictation in an application's agent chat (`mobile-applications-39-cases.mjs`), its own browser context.
+    await runMobileApplications39Cases({ runCase, selected: probe.selected, browser, page, outputDir, waitFor, assert, sleep,
+      importApplications: specs39 => importPhoneProbeApplications({ gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages-39'), linkUrl, specs: specs39 }),
+      setCase: (id) => { currentCase = id; } });
+
     await runCase('MSP-781-8', async () => {
       currentCase = 'MSP-781-8';
       const id = app['phone-probe'];
       await page.setViewportSize({ width: 1180, height: 820 });
       await sleep(800);
       if ((await shownScreen()).app) await page.locator(sel('mobile-application-back')).click().catch(() => undefined);
-      await page.locator(sel('mobile-applications-button')).click().catch(() => undefined);
+      await openApplicationsFromMenu().catch(() => undefined);
       await page.locator(sel('mobile-applications-list')).waitFor({ timeout: 30_000 });
       const split = await page.evaluate(() => {
         const box = id => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x), w: Math.round(r.width), visible: r.width > 0 && getComputedStyle(el).visibility !== 'hidden' }; };

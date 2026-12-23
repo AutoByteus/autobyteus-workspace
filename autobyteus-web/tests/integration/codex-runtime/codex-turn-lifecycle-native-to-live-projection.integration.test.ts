@@ -96,6 +96,8 @@ const createNativeToProjectionHarness = (memoryDir?: string) => {
   const threadManager = {
     getThread: vi.fn(() => thread),
     terminateThread: vi.fn().mockResolvedValue(undefined),
+    // The account the run's process is signed in with, stamped on its failures; none is known here.
+    processAccount: vi.fn(() => null),
   };
   // The run's Agent Tools session (autobyteus-324): the backend reads the tools its thread opened with.
   const agentToolSessions = {

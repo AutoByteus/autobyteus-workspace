@@ -38,11 +38,6 @@ import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-unde
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/personal-settings/package-personal-settings.e2e.test.ts --no-watch
 // PERSONAL_SETTINGS_E2E_EVIDENCE_DIR keeps a JSON receipt (GitHub requests, settings files, backups).
 
-// A node with user installs (not an AutoByteus image), whatever the host:
-// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
-vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
-  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
-
 vi.mock("../../../src/api/graphql/schema.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../src/api/graphql/schema.js")>();
   let built: ReturnType<typeof actual.buildGraphqlSchema> | null = null;

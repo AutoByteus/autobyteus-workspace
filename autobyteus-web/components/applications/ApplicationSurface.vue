@@ -13,6 +13,7 @@
         data-testid="application-surface-canvas"
       >
         <ApplicationIframeHost
+          ref="iframeHost"
           :key="iframeMountKey"
           :descriptor="launchDescriptor"
           :bootstrap-envelope="pendingBootstrapEnvelope"
@@ -20,6 +21,7 @@
           @bootstrap-delivered="handleBootstrapDelivered"
           @ready="handleReady"
           @open-link="handleOpenLink"
+          @voice-input="dictation.handle"
         />
       </div>
 
@@ -84,6 +86,7 @@ import {
   type ApplicationIframeReadySignal,
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationIframeHost from '~/components/applications/ApplicationIframeHost.vue'
+import { useApplicationDictation, type ApplicationDictationPage } from '~/composables/applications/useApplicationDictation'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
 import type { ApplicationDetailRecord } from '~/stores/applicationStore'
@@ -335,6 +338,22 @@ const handleOpenLink = (url: string): void => {
   if (!descriptor || launchState.value !== 'bootstrapped') return
   void applicationLinks.request({ applicationId: descriptor.applicationId, url })
 }
+
+/**
+ * autobyteus-39 (app chat voice): this page's dictation. The page counts while it is bootstrapped and still the wanted
+ * launch: on Reload page the new launch ID arrives here before the old frame goes.
+ */
+const iframeHost = ref<InstanceType<typeof ApplicationIframeHost> | null>(null)
+const dictationPage = computed<ApplicationDictationPage | null>(() => {
+  const descriptor = launchDescriptor.value
+  if (!descriptor || launchState.value !== 'bootstrapped') return null
+  if (descriptor.iframeLaunchId !== props.iframeLaunchId?.trim()) return null
+  return { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId }
+})
+const dictation = useApplicationDictation({
+  page: dictationPage,
+  post: (update) => iframeHost.value?.postVoiceInput(update),
+})
 
 const handleBridgeError = (message: string): void => {
   failLaunch(message)

@@ -1,0 +1,22 @@
+Check ID: IMP-14
+Command: vitest run of a throw-away probe (tests/e2e/node-access/zz-probe-910.e2e.test.ts, not kept) in a copy of the base tree
+Commit: 2adb47d78c (base, built copy outside the worktree)
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home; a test-owned built node with its own data folder; fixture key values only.
+Date: 2026-12-22
+Proves: with only a paired phone's credential, GraphQL changes Key Vault secrets while GET /rest/vault is refused 403.
+
+PROBE phone GET /rest/vault :: {"status":403,"body":{"error":"NODE_ROUTE_NOT_PERMITTED","code":"NODE_ROUTE_NOT_PERMITTED","message":"This credential does not open this endpoint."}}
+PROBE owner vault before :: []
+PROBE phone createCustomProvider :: {"data":{"createCustomProvider":{"apiKeyConfigured":true,"provider":{"id":"provider_phone_probe"}}}}
+PROBE owner vault after create :: []
+PROBE phone replaceCustomProviderKey :: {"data":{"replaceCustomProviderKey":{"apiKeyConfigured":true}}}
+PROBE phone deleteCustomProvider :: {"data":{"deleteCustomProvider":{"deleted":true}}}
+PROBE owner vault after delete :: []
+PROBE phone disconnectGitHub :: {"data":{"disconnectGitHub":{"__typename":"GitHubConnection"}}}
+   ✓ PROBE910 what a phone can do to Key Vault  2439ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:34:26
+   Duration  3.02s (transform 112ms, setup 145ms, import 10ms, tests 2.44s, environment 0ms)
+
+Full log: /tmp/910-logs/nas86-probe.log

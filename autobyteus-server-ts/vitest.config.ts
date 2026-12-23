@@ -29,6 +29,9 @@ export default defineConfig({
       "./tests/setup/prisma-env.ts",
       // After the isolation: the launch owner credential of in-process servers (node access model NA-5).
       "./tests/setup/test-launch-credential.ts",
+      "./tests/setup/user-install-node.mjs",
+      // After the launch credential: the guard passes local requests on to the `fetch` that attaches it.
+      "./tests/setup/outside-requests.ts",
     ],
     globalSetup: "./tests/setup/prisma-global-setup.ts",
   },

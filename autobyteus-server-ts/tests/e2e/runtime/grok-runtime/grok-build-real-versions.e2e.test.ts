@@ -232,7 +232,7 @@ if (enabled) {
     vi.stubEnv("GROK_BUILD_COMMAND", path.join(root, "not-installed"));
     await fs.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(root);
-    closeFixture = await openFixtureKeyrings(); // refuses a testTarget; disposable DB for both CLI lines
+    closeFixture = await openFixtureKeyrings(); // The disposable node's own vault, for both CLI lines.
     server = await startStudioE2eRuntimeServer();
   }, 120_000);
 

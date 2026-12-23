@@ -1,6 +1,6 @@
 {
   "name": "autobyteus",
-  "version": "1.5.20-beta.9",
+  "version": "1.5.21-beta.1",
   "packageManager": "pnpm@10.28.1",
   "description": "AutoByteus Desktop Application",
   "license": "AGPL-3.0-only",
@@ -71,6 +71,7 @@
     "test:e2e:application-listing": "node tests/e2e/app-catalog/application-listing-probe.mjs",
     "test:e2e:application-setup-without-default-runtime": "node tests/e2e/app-config/application-setup-without-default-runtime-probe.mjs",
     "test:e2e:application-page-isolation": "node tests/e2e/app-pages/application-page-isolation-probe.mjs",
+    "test:e2e:application-voice-input": "node tests/e2e/app-pages/application-voice-input-probe.mjs",
     "test:e2e:remote-runs-in-tree": "node tests/e2e/remote-collaboration/remote-runs-in-tree-probe.mjs",
     "test:e2e:standalone-messages": "node tests/e2e/conversation-view/standalone-messages-probe.mjs",
     "test:e2e:mobile-shell": "node tests/e2e/phone/mobile-shell-probe.mjs",

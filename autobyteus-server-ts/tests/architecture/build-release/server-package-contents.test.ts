@@ -22,6 +22,8 @@ const listPackedFiles = (): string[] => {
   const result = spawnSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
     cwd: SERVER,
     encoding: "utf8",
+    // The list of a built package is over `spawnSync`'s default 1 MiB.
+    maxBuffer: 16 * 1024 * 1024,
     shell: process.platform === "win32",
   });
   expect(result.status, result.stderr).toBe(0);

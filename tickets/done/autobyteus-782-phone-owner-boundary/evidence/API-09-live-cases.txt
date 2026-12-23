@@ -1,0 +1,30 @@
+API-09: phone probe live cases MSP-98, MSP-106, MSP-107 with real models through the test vault
+Commit 40e3d50efb (clean clone), macOS arm64, 2026-12-23. The probe's own nodes; headless Chrome; env -i; node homes throwaway; a 'security' shim answers 'not found' (no keychain).
+Command: RUN_MOBILE_SHELL_LIVE_TOOL_LOGS=1 RUN_MOBILE_SHELL_LIVE_ORDER=1 AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 node --require <IMP-16 refusal tap> tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-98,MSP-106,MSP-107
+(A first launch stopped before any case: corepack was not on the cleared PATH.)
+
+== Run 1, the probe as committed
+[mobile-shell] MSP-98 …
+[mobile-shell] MSP-98 Pass
+[mobile-shell] MSP-106 …
+[mobile-shell] MSP-106 Fail: MSP-106-behind-sends: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-106-behind-sends: reopened, the phone keeps the node's times (AC-006); MSP-106-ahead-sends: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-106-ahead-sends: reop
+[mobile-shell] MSP-107 …
+[mobile-shell] MSP-107 Fail: MSP-107-behind-sends: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-107-behind-sends: reopened, the phone keeps the node's times (AC-006); MSP-107-ahead-sends: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-107-ahead-sends: reop
+mobile-shell probe: Fail
+phone refusals:
+{"summary":{"phoneContexts":8,"responses":1423,"graphqlReplies":334,"fileRouteReplies200":0,"fileContentReplies":0,"status403":0,"refusalsByCode":0}}
+Run 1 reading: in MSP-106 and MSP-107 every failed check is 'the phone keeps the node's times'; the order checks passed in every round. The node times read were all null:
+tests/e2e/helpers/history-entries.mjs returns no 'ts', and the cases read entry.ts. The node's frames carry payload.occurred_at.
+The probe, its helpers, the history projection and the stream code are identical to the base (git diff 5d5d110536 40e3d50efb). Not run on the base.
+
+== Run 2, MSP-106 and MSP-107 with a temporary fix in the scratch clone only (API-09-temporary-helper-fix.diff.txt)
+[mobile-shell] MSP-106 …
+[mobile-shell] MSP-106 Pass
+[mobile-shell] MSP-107 …
+[mobile-shell] MSP-107 Pass
+mobile-shell probe: Pass
+phone refusals:
+{"summary":{"phoneContexts":7,"responses":1348,"graphqlReplies":335,"fileRouteReplies200":0,"fileContentReplies":0,"status403":0,"refusalsByCode":0}}
+
+MSP-106: in both runs every Claude reply was the provider's own error 'API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01'.
+So it proves the phone's order, times and reopening in a Claude Team run, not a successful Claude reply. MSP-98 and MSP-107 had real replies (gpt-5.4-mini).

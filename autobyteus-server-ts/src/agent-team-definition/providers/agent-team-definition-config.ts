@@ -9,13 +9,13 @@ import {
   type CollaborationHandoff,
 } from "../../agent-collaboration/domain/collaboration-handoff.js";
 
-export type AgentTeamDefinitionConfigMember = Readonly<{
+type AgentTeamDefinitionConfigMember = Readonly<{
   memberName: string;
   ref: string;
   refScope: TeamMemberRefScope;
 }>;
 
-export type AgentTeamDefinitionConfigFile = Readonly<{
+type AgentTeamDefinitionConfigFile = Readonly<{
   coordinatorMemberName: string;
   members: readonly AgentTeamDefinitionConfigMember[];
   handoffs: readonly CollaborationHandoff[];
@@ -23,7 +23,7 @@ export type AgentTeamDefinitionConfigFile = Readonly<{
   defaultLaunchConfig: DefaultLaunchConfig | null;
 }>;
 
-export class AgentTeamDefinitionConfigParseError extends Error {
+class AgentTeamDefinitionConfigParseError extends Error {
   readonly code = "DEFINITION_CONTRACT_INVALID";
 
   constructor(message: string) {

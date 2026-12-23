@@ -42,7 +42,7 @@ const start = async () => {
     ANTIGRAVITY_CLI_COMMAND: process.env.ANTIGRAVITY_CLI_COMMAND, GROK_BUILD_COMMAND: process.env.GROK_BUILD_COMMAND,
     DEEPSEEK_HARNESS_COMMAND: fake.root + "/missing/dsh",
     NODE_OPTIONS: "--import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
-    CHECKPOINT_DISABLE: "1", AUTOBYTEUS_EXTENSIONS_CATALOG_URL: "http://127.0.0.1:1/catalog.json",
+    AUTOBYTEUS_EXTENSIONS_CATALOG_URL: "http://127.0.0.1:1/catalog.json",
   } });
   const credential = server.ownerCredential;
   const url = new URL(server.serverUrl);

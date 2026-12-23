@@ -1,0 +1,45 @@
+{
+  "startedAt": "2026-12-22T16:56:54.733Z",
+  "result": "Pass",
+  "steps": [
+    {
+      "name": "Lead Radar"
+    },
+    {
+      "name": "one search with a conversation shows the microphone"
+    },
+    {
+      "name": "dictated words land in the search’s box, nothing sent",
+      "notice": "Microphone on for Lead Radar Cancel",
+      "box": "Please summarize the meeting notes"
+    },
+    {
+      "name": "what the send answered",
+      "status": 200,
+      "body": "{\"result\":{\"accepted\":true}}",
+      "box": "",
+      "panel": "LF Lead Finder cal.com scheduling GPT-5.6-LUNA (default reasoning: medium) Codex App Server Today cal.com scheduling Please summarize the meeting notes for Berlin"
+    },
+    {
+      "name": "Send delivers exactly the edited text through Lead Radar",
+      "path": "commands/sendChatMessage",
+      "input": {
+        "searchId": "0532d453-049b-4ed7-9e76-f7d7f2c0c081",
+        "text": "Please summarize the meeting notes for Berlin"
+      }
+    },
+    {
+      "name": "each search keeps its own unsent text, dictated words included",
+      "transcriptions": 2
+    }
+  ],
+  "browserErrors": [],
+  "cleanup": {
+    "frontend": "terminated:1281434",
+    "backend": "terminated:1281320"
+  },
+  "error": null,
+  "browserVersion": "151.0.7922.173",
+  "warmupBrowserErrors": [],
+  "finishedAt": "2026-12-22T16:57:34.859Z"
+}

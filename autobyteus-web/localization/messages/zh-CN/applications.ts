@@ -75,6 +75,8 @@ const applicationMessages = {
   'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': '智能体',
   'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': '团队',
   'applications.fullMode.running': '运行中',
+  'applications.microphoneNotice.on': '麦克风正在使用：{{name}}',
+  'applications.microphoneNotice.cancel': '取消',
   'applications.fullMode.startingShort': '正在启动…',
   'applications.fullMode.stopping': '正在停止…',
   'applications.fullMode.stoppingName': '正在停止 {{name}}…',

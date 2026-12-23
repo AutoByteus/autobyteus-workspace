@@ -1,0 +1,30 @@
+# IMP-03 | gates
+# command: licensing, artifact hygiene, test catalog, secret gate, module cycles (0b6b57aca8); web guards (7c20afa84e, no web file changed since)
+# commit: 0b6b57aca8 | date: 2026-12-23T11:37:13Z
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, Corepack offline
+# full log (not committed): /tmp/i153-BcK1/licensing-r2.log
+
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10243
+# exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129455
+# exit 0
+== pnpm -s check:test-catalog
+check:test-catalog: 3714 test files in 65 groups, 718 folder lines; OK
+# exit 0
+== bash scripts/check_secrets.sh 9705dc1c2d..HEAD
+secret gate: scanning 7 commit(s) in 9705dc1c2d..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+== pnpm -s check:module-cycles --ticket
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+== web guards
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+# exit 0

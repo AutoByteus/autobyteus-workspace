@@ -1,0 +1,169 @@
+# check: API-R3 (rerun on the merged tree)
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others --no-watch --maxWorkers=2
+# commit: 7ea7ebb971 (merge 0f4ddbb108 of origin/personal 6303ae9239; product and test sources as at ff7a9bb2e5)
+# environment: Linux x86_64, Node v22.23.2, clean environment (env -i, temporary HOME), ticket worktree
+# date: 2026-12-22 20:50
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ❯ tests/architecture/others/node-access-boundaries.test.ts (4 tests | 1 failed) 410ms
+     ✓ registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 6ms
+     ✓ lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 4ms
+     ✓ leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 105ms
+     × names every scenario of the contract's table (NAS-01…) in at least one test 292ms
+stdout | tests/architecture/others/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1419945) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3786ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3782ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 12460ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  1004ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  4229ms
+     ✓ selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)  3500ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  3301ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 6936ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  1018ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2986ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  1703ms
+     ✓ autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration  484ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2142ms
+     ✓ finds no tracked code importing an untracked file in this repository  1970ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1522ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1520ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 1224ms
+     ✓ allows no import between production code and migration code, nor between migration folders  715ms
+     ✓ reaches every frozen file from a migration folder  502ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 179ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 183ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 144ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 12ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 90ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 72ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 44ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 28ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "NAS-86",
++ ]
+
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:117:21
+    115|     }
+    116|     const unnamed = contractIds.filter((id) => !testNames.some((name) …
+    117|     expect(unnamed).toEqual([]);
+       |                     ^
+    118|   }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+    119| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 15 passed (16)
+      Tests  1 failed | 80 passed (81)
+   Start at  20:50:15
+   Duration  85.61s (transform 8.84s, setup 1.23s, import 13.48s, tests 29.24s, environment 2ms)
+
+exit 1

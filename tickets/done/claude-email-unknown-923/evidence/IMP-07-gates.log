@@ -1,0 +1,66 @@
+==== excerpt of /tmp/923-logs/IMP-07-diff-check.log
+# check: IMP-07
+# command: (cd <repository root>; git diff --check 0b243f0d3e..HEAD)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:47 CET, load 16.91 21.70 20.43
+exit 0
+
+==== excerpt of /tmp/923-logs/IMP-07-hygiene.log
+# check: IMP-07
+# command: (cd <repository root>; python3 scripts/check_repository_artifact_hygiene.py)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:47 CET, load 16.90 21.78 20.45
+Tracked files scanned: 129335
+exit 0
+
+==== excerpt of /tmp/923-logs/IMP-07-licensing.log
+# check: IMP-07
+# command: (cd <repository root>; python3 scripts/check_licensing.py)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:47 CET, load 16.90 21.78 20.45
+Licensing is consistent.
+Tracked files scanned: 10240
+exit 0
+
+==== excerpt of /tmp/923-logs/IMP-07-module-cycles.log
+# check: IMP-07
+# command: (cd <repository root>; pnpm check:module-cycles --ticket)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:47 CET, load 16.91 21.70 20.43
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+
+==== excerpt of /tmp/923-logs/IMP-07-test-catalog.log
+# check: IMP-07
+# command: (cd <repository root>; pnpm check:test-catalog)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:47 CET, load 16.91 21.70 20.43
+check:test-catalog: 3713 test files in 65 groups, 718 folder lines; OK
+exit 0
+
+==== excerpt of /tmp/923-logs/IMP-07-typecheck-server.log
+# check: IMP-07
+# command: (cd <repository root>; pnpm -C autobyteus-server-ts typecheck)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:45 CET, load 25.71 23.61 20.69
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+exit 0
+
+==== excerpt of /tmp/923-logs/IMP-07-typecheck-web.log
+# check: IMP-07
+# command: (cd <repository root>; pnpm -C autobyteus-web typecheck)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:46 CET, load 21.25 22.83 20.59
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+

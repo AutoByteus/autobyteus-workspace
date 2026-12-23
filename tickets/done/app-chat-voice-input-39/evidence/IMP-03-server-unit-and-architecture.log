@@ -1,0 +1,34 @@
+# check: IMP-03
+# command: pnpm -C autobyteus-server-ts exec vitest run <the 12 server-unit files of app-pages> tests/architecture/others --no-watch; then, after the count fix, the application-framework-boundaries test alone
+# commit: b1a620598d (full run); the rerun on the content committed as 9ccae8f4fb
+# environment: Linux x86_64, Node v22.23.2, clean environment (env -i, temporary HOME), ticket worktree
+# date: 2026-12-22
+# note: the NAS-83..89 failure is at the base too: at e19bc82c07 only docs/design/node_access_model.md names those rows
+
+## full run
+     × keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1109ms
+     × names every scenario of the contract's table (NAS-01…) in at least one test 385ms
+ FAIL  tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+AssertionError: expected [ …(34) ] to have a length of 33 but got 34
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
+ Test Files  2 failed | 26 passed (28)
+      Tests  2 failed | 152 passed (154)
+   Duration  147.72s (transform 14.19s, setup 1.80s, import 20.99s, tests 61.00s, environment 3ms)
+
+## rerun of application-framework-boundaries.test.ts
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 5879ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  959ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2618ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  1300ms
+     ✓ autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration  401ms
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Duration  80.35s (transform 613ms, setup 421ms, import 935ms, tests 5.88s, environment 0ms)

@@ -75,6 +75,8 @@ const applicationMessages = {
   'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': 'Agent',
   'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': 'Team',
   'applications.fullMode.running': 'Running',
+  'applications.microphoneNotice.on': 'Microphone on for {{name}}',
+  'applications.microphoneNotice.cancel': 'Cancel',
   'applications.fullMode.startingShort': 'Starting…',
   'applications.fullMode.stopping': 'Stopping…',
   'applications.fullMode.stoppingName': 'Stopping {{name}}…',

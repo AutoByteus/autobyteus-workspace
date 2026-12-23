@@ -59,6 +59,15 @@ describe("messages (AC-001, AC-004)", () => {
   });
 });
 
+describe("computers (autobyteus-910)", () => {
+  it("names a computer that stays when it is made, and the computer a stop means, by ID or name", () => {
+    expect(lines("create_computer", { name: "Marketing computer" }, "{}")[0]).toBe('Create computer "Marketing computer" → ok');
+    expect(lines("create_computer", { sharedFolders: [] }, "{}")[0]).toBe("Create computer → ok");
+    expect(lines("stop_computer", { computerId: "cmp_1" }, "{}")[0]).toBe("Stop computer cmp_1 → ok");
+    expect(lines("stop_computer", { computerName: "Marketing computer" }, "{}")[0]).toBe("Stop computer Marketing computer → ok");
+  });
+});
+
 describe("project board (AC-001, AC-005)", () => {
   it("current tools", () => {
     expect(lines("create_task", { project_id: "p", title: "T1", description: "Body\nmore" }, "{}")).toEqual(["Create project task: T1 → ok", `${I}Body`, `${I}more`]);

@@ -7,6 +7,7 @@ import { installFakeDocument } from './agent-chat-fake-dom.mjs';
 
 const doc = installFakeDocument();
 const { mountAgentChat } = await import('../dist/agent-chat/index.js');
+const { offerVoiceInput } = await import('../dist/application-voice-input.js');
 
 const ADDRESS = { bindingId: 'b1', memberAddress: null };
 const FIRST_TURN = [
@@ -355,4 +356,113 @@ test('empty conversation hides model; header switches Thinking only and preserve
   await flush();
   assert.equal(by('model-layer'), null);
   assert.deepEqual(changes, [{ turnId: null, from, to: { ...from, llmConfig: { service_tier: 'fast', reasoning_effort: 'high' } } }]);
+});
+
+// autobyteus-39 (app chat voice): one panel shows many conversations; each keeps its own unsent text.
+const draftPanel = async (t, conversation, voice = null) => {
+  doc.body.replaceChildren();
+  const { agent, calls } = fakeAgent([page([], { working: false, ended: true })]);
+  const client = { agentCommunication: agent };
+  if (voice) offerVoiceInput(client, voice);
+  const handle = mountAgentChat({ client, agentName: 'Lead Finder', conversation });
+  t.after(() => handle.dispose());
+  handle.open();
+  await flush();
+  const input = doc.body.byTestId('agent-chat-input');
+  return { handle, input, calls, type: (text) => { input.value = text; input.dispatch('input'); } };
+};
+const conversationOf = (bindingId, memberAddress = null) => ({ address: { bindingId, memberAddress } });
+
+test('each conversation keeps its own unsent text; a sent message leaves none', async (t) => {
+  const { handle, input, type } = await draftPanel(t, conversationOf('a'));
+  type('for A');
+  handle.setConversation(conversationOf('b'));
+  assert.equal(input.value, '');
+  type('for B');
+  handle.setConversation(conversationOf('a'));
+  assert.equal(input.value, 'for A');
+  handle.setConversation(conversationOf('a', '/researcher'));
+  assert.equal(input.value, '', 'a team member\'s conversation is its own');
+  handle.setConversation(conversationOf('b'));
+  assert.equal(input.value, 'for B');
+  input.parent.dispatch('submit');
+  await flush();
+  handle.setConversation(conversationOf('a'));
+  handle.setConversation(conversationOf('b'));
+  assert.equal(input.value, '');
+});
+
+test('text written while no conversation is shown goes to the next one, unless that one has its own', async (t) => {
+  const { handle, input, type } = await draftPanel(t, null);
+  type('before any search');
+  handle.setConversation(conversationOf('a'));
+  assert.equal(input.value, 'before any search');
+  handle.setConversation(null);
+  assert.equal(input.value, '');
+  type('about nothing yet');
+  handle.setConversation(conversationOf('a'));
+  assert.equal(input.value, 'before any search', 'A has its own');
+  handle.setConversation(null);
+  assert.equal(input.value, 'about nothing yet');
+  handle.setConversation(conversationOf('b'));
+  assert.equal(input.value, 'about nothing yet');
+  handle.setConversation(null);
+  assert.equal(input.value, '', 'it moved to B');
+});
+
+/** A panel on `conversation` with a recording running; `prepare` sets the panel up before the microphone is clicked. */
+const recordingIn = async (t, conversation, prepare = () => undefined) => {
+  const requests = [];
+  let listener = () => undefined;
+  const voice = { request: (request) => requests.push(request), subscribe: (next) => { listener = next; return () => undefined; }, dispose: () => undefined };
+  const panel = await draftPanel(t, conversation, voice);
+  listener({ kind: 'status', available: true, busy: false });
+  prepare(panel);
+  doc.body.byTestId('agent-chat-mic').dispatch('click');
+  const dictationId = requests.at(-1).dictationId;
+  listener({ kind: 'phase', dictationId, phase: 'recording' });
+  return {
+    ...panel,
+    cancelled: () => requests.some((request) => request.kind === 'cancel' && request.dictationId === dictationId),
+    arrive: (text) => listener({ kind: 'ended', dictationId, text }),
+  };
+};
+
+test('showing another conversation cancels the dictation, and its words reach neither box', async (t) => {
+  const panel = await recordingIn(t, conversationOf('a'));
+  panel.type('for A');
+  panel.handle.setConversation(conversationOf('b'));
+  assert.equal(panel.cancelled(), true);
+  panel.arrive('too late');
+  assert.equal(panel.input.value, '');
+  panel.handle.setConversation(conversationOf('a'));
+  assert.equal(panel.input.value, 'for A');
+});
+
+test('setting the same conversation again keeps the box and the dictation', async (t) => {
+  const panel = await recordingIn(t, conversationOf('a'));
+  panel.type('for A');
+  panel.handle.setConversation(conversationOf('a'));
+  assert.equal(panel.cancelled(), false);
+  panel.arrive('and more');
+  assert.equal(panel.input.value, 'for A and more');
+});
+
+test('a dictation begun before any conversation goes on into the first one, with the box\'s text', async (t) => {
+  const panel = await recordingIn(t, null);
+  panel.handle.setConversation(conversationOf('a'));
+  assert.equal(panel.cancelled(), false);
+  panel.arrive('find leads');
+  assert.equal(panel.input.value, 'find leads');
+});
+
+test('a dictation begun with no conversation is cancelled when the next one shown has its own text', async (t) => {
+  const panel = await recordingIn(t, conversationOf('b'), ({ handle, type }) => {
+    type('B\'s own');
+    handle.setConversation(null);
+  });
+  panel.handle.setConversation(conversationOf('b'));
+  assert.equal(panel.cancelled(), true);
+  panel.arrive('too late');
+  assert.equal(panel.input.value, 'B\'s own');
 });

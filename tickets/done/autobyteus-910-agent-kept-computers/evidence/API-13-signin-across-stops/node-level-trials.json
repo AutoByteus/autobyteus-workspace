@@ -1,0 +1,81 @@
+{
+  "check": "API-13 node-level trials",
+  "commit": "f5d73616c7",
+  "date": "2026-12-22",
+  "note": "The two *_browser_closed_* trials are not evidence: their process pattern found no browser ('closed' is empty), so nothing was closed. The browser-closed case is measured in container-level-close-by-signal.json and container-level-variants.json.",
+  "results": [
+    {
+      "name": "agent_at_once_1",
+      "how": "agent",
+      "closed": null,
+      "before": true,
+      "stopped": true,
+      "stopMs": 404,
+      "containerExitCode": "",
+      "keptAfterStop": false
+    },
+    {
+      "name": "user_at_once_1",
+      "how": "user",
+      "closed": null,
+      "before": true,
+      "stopped": true,
+      "stopMs": 1424,
+      "containerExitCode": "0",
+      "keptAfterStop": false
+    },
+    {
+      "name": "agent_after_45s",
+      "how": "agent",
+      "waitMs": 45000,
+      "closed": null,
+      "before": true,
+      "stopped": true,
+      "stopMs": 2022,
+      "containerExitCode": "0",
+      "keptAfterStop": true
+    },
+    {
+      "name": "agent_at_once_2",
+      "how": "agent",
+      "closed": null,
+      "before": true,
+      "stopped": true,
+      "stopMs": 1607,
+      "containerExitCode": "0",
+      "keptAfterStop": false
+    },
+    {
+      "name": "user_at_once_2",
+      "how": "user",
+      "closed": null,
+      "before": true,
+      "stopped": true,
+      "stopMs": 1635,
+      "containerExitCode": "1",
+      "keptAfterStop": false
+    },
+    {
+      "name": "agent_browser_closed_1",
+      "how": "agent",
+      "closeBrowser": true,
+      "closed": "",
+      "before": true,
+      "stopped": true,
+      "stopMs": 1815,
+      "containerExitCode": "",
+      "keptAfterStop": false
+    },
+    {
+      "name": "agent_browser_closed_2",
+      "how": "agent",
+      "closeBrowser": true,
+      "closed": "",
+      "before": true,
+      "stopped": true,
+      "stopMs": 2425,
+      "containerExitCode": "",
+      "keptAfterStop": false
+    }
+  ]
+}

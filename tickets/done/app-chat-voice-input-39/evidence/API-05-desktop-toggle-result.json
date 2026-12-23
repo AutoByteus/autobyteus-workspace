@@ -1,0 +1,45 @@
+{
+  "_evidence": {
+    "check": "API-05 AC-003",
+    "command": "node step.mjs <port> toggle.mjs",
+    "commit": "a33b82c655",
+    "environment": "packaged Linux x64 desktop app of a33b82c655 as an isolated instance on an owned Xvnc display; private PipeWire server with a virtual microphone; Voice Input 2.0.2, built-in faster-whisper-small; fake Codex CLI as the agent runtime",
+    "date": "2026-12-22"
+  },
+  "startedAt": "2026-12-22T19:13:20.588Z",
+  "states": [
+    {
+      "label": "on at the start",
+      "samePage": true,
+      "chatOpen": true,
+      "microphone": true,
+      "sent": "typed while on",
+      "words": "Please summarize the meeting notes."
+    },
+    {
+      "label": "turned off",
+      "samePage": true,
+      "chatOpen": true,
+      "microphone": false,
+      "sent": "typed while off"
+    },
+    {
+      "label": "turned on again",
+      "samePage": true,
+      "chatOpen": true,
+      "microphone": true,
+      "sent": "typed after on",
+      "words": "Please summarize the meeting notes."
+    },
+    {
+      "label": "turned off again",
+      "samePage": true,
+      "chatOpen": true,
+      "microphone": false,
+      "sent": "typed after off"
+    }
+  ],
+  "browserErrors": [],
+  "result": "Pass",
+  "finishedAt": "2026-12-22T19:14:15.016Z"
+}

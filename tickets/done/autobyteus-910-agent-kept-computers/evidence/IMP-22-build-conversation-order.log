@@ -1,0 +1,14 @@
+Check: IMP-22
+Command: pnpm -C autobyteus-server-ts build, pnpm test:conversation-order, then the built closeBrowser's script read back
+Commit: e5dec70f34
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of ds006-conversation-order.log (not committed)
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  15:36:55
+   Duration  203.24s (transform 8.38s, setup 22.59s, collect 11.75s, tests 201.66s, environment 645ms, prepare 432ms)
+
+Built dist script: has the existsSync import, the DevTools version URL and Browser.close: true true true
+Script against the design's measured probe script (evidence/DES-01-*): the same but for the added existsSync import and no final console.log.

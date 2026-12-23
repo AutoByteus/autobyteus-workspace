@@ -3,6 +3,7 @@ import { NodeAccessGate } from "../api/security/node-access-gate.js";
 import { getNodeBrowserAccess } from "../api/security/node-browser-access.js";
 import { OpenSocketRegistry } from "../api/security/open-socket-registry.js";
 import { McpGatewayAccessGate } from "../mcp-gateway/mcp-gateway-access.js";
+import { mcpGatewayAddresses, type McpGatewayAddressList } from "../mcp-gateway/mcp-gateway-addresses.js";
 import { McpGatewayTokenService } from "../mcp-gateway/mcp-gateway-token-service.js";
 import { getMemoryHubCredentialService } from "../memory-sync/hub/memory-hub-credential-service.js";
 import { launchCredential } from "../node-access/launch-credential-intake.js";
@@ -19,6 +20,7 @@ import { PhoneCredentialVerifier } from "../remote-access/services/phone-credent
 import type { RemoteCollaborationServices } from "../remote-collaboration/remote-collaboration-services.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import type { PhonePagePassReader } from "../node-access/domain/credential-verification.js";
+import type { NodeCertificate } from "../node-https/node-certificate.js";
 import { getServerAddressCandidateService } from "../server-addressing/server-address-candidate-service.js";
 import { hostPort, listensOn, type ListenAddress } from "../server-addressing/listen-address.js";
 import { runsInContainer } from "../server-addressing/runs-in-container.js";
@@ -83,6 +85,8 @@ export type NodeAccess = Readonly<{
   launchController(): Promise<LaunchControllerFacts>;
   mcpGatewayTokens: McpGatewayTokenService;
   mcpGatewayAccess: McpGatewayAccessGate;
+  /** autobyteus-916: the https addresses the MCP gateway panel offers other nodes, for a window at this address. */
+  mcpGatewayAddresses(windowAddress: string): Promise<McpGatewayAddressList>;
   /** Closes the local control socket, stops the admission refresh and waits for the last-seen writes in progress. */
   close(): Promise<void>;
 }>;
@@ -101,6 +105,8 @@ export const startNodeAccess = async (input: Readonly<{
   /** The process's application page tokens: they read a phone page pass on application page routes (autobyteus-781). */
   pageTokens: PhonePagePassReader;
   vaultSharing: VaultSharing;
+  /** The node's certificate, the one its https port answers with. */
+  certificate: Pick<NodeCertificate, "ensure">;
 }>): Promise<NodeAccess> => {
   const config = { getAppDataDir: () => input.appDataDir };
   const ownerCredentials = new OwnerCredentialService(new OwnerCredentialStore(config), launchCredential());
@@ -144,6 +150,13 @@ export const startNodeAccess = async (input: Readonly<{
     launchController,
     mcpGatewayTokens,
     mcpGatewayAccess: new McpGatewayAccessGate(admission, mcpGatewayTokens),
+    mcpGatewayAddresses: (windowAddress) => mcpGatewayAddresses({
+      certificate: input.certificate,
+      network: () => getNodeNetworkService().getNodeNetwork(),
+      acceptsNetworkOf: (localAddress) => admission.acceptsNetworkOf(localAddress),
+      listen: input.listen ?? null,
+      dockerArrivesAsThisComputer: process.platform === "darwin",
+    }, windowAddress),
     close,
   });
 };

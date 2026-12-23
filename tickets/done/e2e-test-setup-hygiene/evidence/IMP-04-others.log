@@ -1,0 +1,46 @@
+# IMP-04 the others group, by layer | code commit 3a4c4fe40c | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | 2026-12-23 UTC
+# env -i with a scratch HOME/TMPDIR. Excerpt; full logs: /tmp/i151-n7cU on this container (not committed)
+
+## others-server
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/integration/others/prompt-engineering-removal.integration.test.ts tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-database-opens.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/e2e-node-credential-paths.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/person-profile-boundaries.test.ts tests/architecture/others/projects-boundaries.test.ts tests/architecture/others/runtime-labels-source-check.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts tests/architecture/others/tracked-imports.test.ts tests/architecture/others/user-file-replies.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts tests/unit/e2e-helpers/agy-live-model.test.ts tests/unit/e2e-helpers/built-test-server-live-data.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts tests/unit/e2e-helpers/live-model-choice.test.ts tests/unit/e2e-helpers/os-file-event-probe.test.ts tests/unit/e2e-helpers/probe-timeout-evidence.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/e2e-helpers/released-build-gate.test.ts tests/unit/e2e-helpers/restore-by-member-message.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts tests/unit/secret-management/others/live-e2e-harness.test.ts tests/unit/setup/outside-request-guard.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts --no-watch
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
++   "NAS-86",
+ Test Files  1 failed | 35 passed (36)
+      Tests  1 failed | 181 passed (182)
+# exit 1
+
+## others-web
+# iso env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/others tests/integration/others --maxWorkers=2
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+# exit 0
+
+## others-conversation-order
+# iso pnpm -s test:conversation-order --maxWorkers=2
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+# exit 0
+
+## others-native-input-history
+# iso pnpm -s test:native-input-history --maxWorkers=2
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+# exit 1
+
+## others-scripts
+# iso node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+# tests 116
+# pass 116
+# fail 0
+# exit 0
+
+## others-ts
+# iso pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+# exit 0
+
+# base: agentRunCollaborationChildHydration files at 5167648835: 0

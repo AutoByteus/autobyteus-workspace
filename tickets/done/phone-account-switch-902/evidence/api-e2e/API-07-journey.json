@@ -1,0 +1,99 @@
+{
+ "evidence": {
+  "case": "API-07",
+  "command": "node journey.mjs <out> (API-07-journey.mjs.txt: web desktop page on nuxt dev and two production phone pages on one node)",
+  "commit": "602a31858a",
+  "environment": "macOS 26 arm64 (Darwin 25.5.0); stand-in vendor programs, @example.test accounts only; own temp roots, ports and browsers",
+  "date": "2026-12-22"
+ },
+ "data": {
+  "steps": [
+   {
+    "at": "2026-12-22T17:41:11.697Z",
+    "name": "desktop card over its first 20 s",
+    "seen": [
+     {
+      "ms": 7,
+      "text": "Codex App Server usage limit reached Switch the model, or continue later. Continue Switch model Show the runtime’s message"
+     },
+     {
+      "ms": 3545,
+      "text": "Codex App Server usage limit reached codex-own@example.test · Resets at Oct 30, 07:57 PM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message"
+     }
+    ]
+   },
+   {
+    "at": "2026-12-22T17:41:11.758Z",
+    "name": "desktop limit card before a switch",
+    "card": "Codex App Server usage limit reached codex-own@example.test · Resets at Oct 30, 07:57 PM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message"
+   },
+   {
+    "at": "2026-12-22T17:41:19.801Z",
+    "name": "the phone lists what the computer lists",
+    "compare": {
+     "codex_app_server": [
+      "codex-own@example.test (in use)",
+      "codex-second@example.test [Switch]",
+      "codex-third@example.test [Switch]"
+     ],
+     "claude_agent_sdk": [
+      "team@example.test (in use)",
+      "team@example.test [Switch]"
+     ],
+     "grok_build": [
+      "grok-own@example.test (in use)"
+     ],
+     "antigravity_cli": [
+      "agy-own@example.test (in use)"
+     ]
+    }
+   },
+   {
+    "at": "2026-12-22T17:41:25.882Z",
+    "name": "a phone switch shows on the computer and on the other phone",
+    "note": "Agents use codex-second@example.test from their next message.",
+    "desktopWithoutReloadMs": 4555,
+    "phoneBMs": 4565
+   },
+   {
+    "at": "2026-12-22T17:41:47.451Z",
+    "name": "desktop card over its first 20 s",
+    "seen": [
+     {
+      "ms": 7,
+      "text": "Codex App Server usage limit reached Switch the model, or continue later. Continue Switch model Show the runtime’s message"
+     },
+     {
+      "ms": 3284,
+      "text": "Codex App Server usage limit reached codex-own@example.test Agents now use codex-second@example.test. Continue to use it. Continue Switch model Show the runtime’s message"
+     }
+    ]
+   },
+   {
+    "at": "2026-12-22T17:41:47.510Z",
+    "name": "desktop limit card after the phone switch",
+    "card": "Codex App Server usage limit reached codex-own@example.test Agents now use codex-second@example.test. Continue to use it. Continue Switch model Show the runtime’s message"
+   },
+   {
+    "at": "2026-12-22T17:41:50.168Z",
+    "name": "a computer switch shows on the open phones",
+    "followMs": 1530,
+    "noteA": ""
+   },
+   {
+    "at": "2026-12-22T17:41:51.237Z",
+    "name": "claude: the organization chosen on the phone",
+    "note": "Agents use team@example.test (South) from their next message. MCP servers you added in Claude Code stay with team@example.test (North).",
+    "desktop": {
+     "id": "aaad3c66-706e-4790-aa54-9c81aca02c4d",
+     "active": true,
+     "email": "team@example.test",
+     "organization": "South",
+     "switchable": false
+    }
+   }
+  ],
+  "browserErrors": [],
+  "result": "Pass"
+ }
+}

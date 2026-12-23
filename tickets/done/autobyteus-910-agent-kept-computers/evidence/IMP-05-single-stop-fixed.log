@@ -1,0 +1,11 @@
+Check: IMP-05
+Command: vitest run tests/integration/application-orchestration/application-run-single-stop.integration.test.ts
+Commit: f19eaf4122
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of single-stop-fixed.log (not committed)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:21:31
+   Duration  5.69s (transform 2.93s, setup 204ms, import 3.92s, tests 976ms, environment 0ms)

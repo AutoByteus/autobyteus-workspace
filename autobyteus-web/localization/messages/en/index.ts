@@ -31,7 +31,8 @@ import ownVpnMessages from './ownVpn';
 import remoteRunsMessages from './remoteRuns';
 import mobileNodeDesktopMessages from './mobileNodeDesktop';
 import mobileSettingsMessages from './mobileSettings';
-import mobileOnThisPhoneMessages from './mobileOnThisPhone';
+import mobileMenuMessages from './mobileMenu';
+import mobileAccountsMessages from './mobileAccounts';
 import embeddingSettingsMessages from './embeddingSettings';
 import agentRuntimesSettingsMessages from './agentRuntimesSettings';
 import modelRoutingSettingsMessages from './modelRoutingSettings';
@@ -91,7 +92,8 @@ const enMessages: TranslationCatalog = {
   ...remoteRunsMessages,
   ...mobileNodeDesktopMessages,
   ...mobileSettingsMessages,
-  ...mobileOnThisPhoneMessages,
+  ...mobileMenuMessages,
+  ...mobileAccountsMessages,
   ...embeddingSettingsMessages,
   ...agentRuntimesSettingsMessages,
   ...modelRoutingSettingsMessages,

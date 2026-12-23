@@ -1,10 +1,13 @@
 import type { ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationExternalLinks, ApplicationLinksWindow } from "../application-external-links.js";
+import type { ApplicationVoiceInput } from "../application-voice-input.js";
 
 export type ApplicationBootstrapProvider = {
   acquire: (signal: AbortSignal) => Promise<ApplicationRuntimeBootstrap>;
   /** After bootstrap: how this page opens outside links (autobyteus-749). */
   createExternalLinks: () => ApplicationExternalLinks;
+  /** After bootstrap: how this page asks its host to dictate (autobyteus-39, app chat voice); `null` without one. */
+  createVoiceInput: () => ApplicationVoiceInput | null;
 };
 
 export type ApplicationMessageEvent = {

@@ -5,6 +5,8 @@ import {
   createApplicationHostBootstrapEnvelope,
   createApplicationOpenLinkEnvelope,
   createApplicationUiReadyEnvelope,
+  createApplicationVoiceInputRequestEnvelope,
+  createApplicationVoiceInputUpdateEnvelope,
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationIframeHost from '../ApplicationIframeHost.vue'
 import type { ApplicationIframeLaunchDescriptor } from '~/utils/application/applicationLaunchDescriptor'
@@ -254,5 +256,37 @@ describe('ApplicationIframeHost', () => {
     expect(info.mock.calls.flat().join(' ')).toContain('received open-link event')
     expect(info.mock.calls.flat().join(' ')).not.toContain('reddit')
     wrapper.unmount()
+  })
+
+  it('autobyteus-39 (app chat voice): takes voice requests only from this frame\'s page, posts updates to that window, and logs no words', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
+    const wrapper = mount(ApplicationIframeHost, { props: { descriptor, bootstrapEnvelope: null } })
+    const contentWindowMock = { postMessage: vi.fn() }
+    Object.defineProperty(wrapper.get('iframe').element, 'contentWindow', { value: contentWindowMock, configurable: true })
+    const send = async (data: unknown, origin: string = PAGE_ORIGIN, source: unknown = contentWindowMock) => {
+      const event = new MessageEvent('message', { data, origin })
+      Object.defineProperty(event, 'source', { value: source, configurable: true })
+      window.dispatchEvent(event)
+      await nextTick()
+    }
+    const ids = { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId }
+    const start = createApplicationVoiceInputRequestEnvelope({ ...ids, request: { kind: 'start', dictationId: 'd1' } })
+
+    await send(start, NODE_ORIGIN)
+    await send(start, PAGE_ORIGIN, window)
+    await send({ ...start, contractVersion: '5' })
+    await send(createApplicationVoiceInputRequestEnvelope({ ...ids, applicationId: 'bundle-app__pkg__other', request: { kind: 'watch' } }))
+    await send(createApplicationVoiceInputRequestEnvelope({ ...ids, iframeLaunchId: 'earlier-launch', request: { kind: 'watch' } }))
+    await send({ ...start, payload: { ...ids, request: { kind: 'start', dictationId: 'd1', deviceId: 'mic' } } })
+    expect(wrapper.emitted('voiceInput')).toBeUndefined()
+
+    await send(start)
+    expect(wrapper.emitted('voiceInput')).toEqual([[{ kind: 'start', dictationId: 'd1' }]])
+
+    const update = { kind: 'ended' as const, dictationId: 'd1', text: 'private words' }
+    ;(wrapper.vm as unknown as { postVoiceInput: (value: typeof update) => void }).postVoiceInput(update)
+    expect(contentWindowMock.postMessage).toHaveBeenCalledWith(createApplicationVoiceInputUpdateEnvelope({ ...ids, update }), '*')
+    expect(info.mock.calls.flat().join(' ')).toContain('received voice-input request kind=start')
+    expect(info.mock.calls.flat().join(' ')).not.toContain('private words')
   })
 })

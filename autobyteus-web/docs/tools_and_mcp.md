@@ -13,8 +13,9 @@ The Tools and MCP module enables users to:
   selection flow; native AutoByteus, Codex App Server, and Claude Agent SDK
   runtimes consume the same registered names, with Codex/Claude receiving them
   through the server-hosted `autobyteus_agent_tools` runtime MCP bridge
-- View the stable general `/mcp/gateway` Streamable HTTP endpoint and the
-  current MCP-origin tool count/list for external MCP clients
+- View the stable general `/mcp/gateway` Streamable HTTP endpoint for external
+  MCP clients, the https addresses other AutoByteus nodes can use, the client
+  config and the gateway token
 - Preview MCP server connections before saving
 - Bulk import MCP server configurations from JSON
 - View tool parameters and schemas
@@ -77,6 +78,7 @@ flowchart TD
     subgraph "Backend"
         GraphQL[GraphQL API]
         MCPServers[MCP Servers]
+        NodeRest[Node REST routes]
     end
 
     ToolsPage --> LocalTools
@@ -89,7 +91,7 @@ flowchart TD
 
     LocalTools --> Store
     McpServers --> Store
-    McpGateway --> Store
+    McpGateway --> NodeRest
     McpForm --> Store
 
     Store --> GraphQL
@@ -183,8 +185,7 @@ the MCP server config; they see the selected registered tool names through the
 run-scoped `autobyteus_agent_tools` MCP descriptor. External MCP clients
 that are not tied to an AutoByteus AgentRun can instead use the backend's stable `/mcp/gateway`
 Streamable HTTP endpoint. That gateway exposes only currently registered
-MCP-origin tools and should be protected with `AUTOBYTEUS_MCP_GATEWAY_TOKEN` for
-non-local access.
+MCP-origin tools, and every client sends the gateway token.
 
 ## State Management (toolManagementStore.ts)
 
@@ -210,7 +211,7 @@ interface ToolManagementState {
 | `fetchLocalToolsGroupedByCategory()`          | Load local tools grouped by category |
 | `fetchMcpServers()`                           | Load all configured MCP servers      |
 | `fetchToolsForServer(serverId)`               | Load tools registered for a server   |
-| `fetchMcpGatewayTools()`                       | Load registered MCP-origin tools for the MCP Gateway panel with `tools(origin: MCP)` |
+| `fetchMcpGatewayTools()`                       | Load registered MCP-origin tools with `tools(origin: MCP)`; no view shows them |
 | `previewMcpServer(input)`                     | Test connection and preview tools    |
 | `configureMcpServer(input)`                   | Save MCP server configuration        |
 | `deleteMcpServer(serverId)`                   | Remove MCP server                    |
@@ -237,13 +238,20 @@ Provides the internal tab switcher used inside the MCP Servers area:
 
 Shows external-client guidance for the backend general MCP gateway:
 
-- endpoint: `${serverBaseUrl}/mcp/gateway`
-- example Streamable HTTP client JSON config
+- the Endpoint card: the window's own `${serverBaseUrl}/mcp/gateway` first, then
+  the https addresses for other AutoByteus nodes (Docker on the same computer,
+  the local network, the private network) from
+  `GET /rest/mcp-gateway/addresses?address=<window node address>`. Native radio
+  buttons pick one; each row has its own Copy; a failed request leaves the own
+  address. The panel shows and copies an address as the node gave it, cutting the
+  `#cert-sha256=` part for the eye only. A local network the node does not accept
+  is said in one line with a link to Phone Setup
+- example Streamable HTTP client JSON config for the picked address
 - the node's gateway token, hidden until shown, with Copy and Regenerate
   (`GET /rest/mcp-gateway/token`, `POST /rest/mcp-gateway/token/regenerate`,
   owner routes); a token set by `AUTOBYTEUS_MCP_GATEWAY_TOKEN` cannot be
   regenerated here
-- copy feedback for endpoint/config/token copy actions
+- copy feedback on the pressed Copy button only
 
 Gateway access control is backend-owned: every client sends `Authorization:
 Bearer <token>` and must come from a network the node admits (node access model
@@ -398,9 +406,8 @@ Shows "Needs secret: <fields>" when an env or header entry, or the token, is `MI
 ### Tool Queries
 
 ```graphql
-# Get tools (optionally filtered by origin/server). The MCP Gateway panel uses
-# variables: { origin: MCP } to show the same MCP-origin registry slice exposed
-# by /mcp/gateway.
+# Get tools (optionally filtered by origin/server). `origin: MCP` is the registry
+# slice /mcp/gateway exposes.
 query GetTools($origin: ToolOriginEnum, $sourceServerId: String) {
   tools(origin: $origin, sourceServerId: $sourceServerId) {
     name, description, origin, category
@@ -572,7 +579,7 @@ For MCP servers accessed over HTTP:
 
 | Field     | Description                                                              |
 | --------- | ------------------------------------------------------------------------ |
-| `url`     | Server endpoint URL                                                      |
+| `url`     | Server endpoint URL. An `https` URL ending in `#cert-sha256=<fingerprint>` is another node's gateway address ([use it from another node](../../autobyteus-server-ts/docs/modules/mcp_gateway.md#use-it-from-another-node)) |
 | `token`   | Optional token, sent as `Authorization: Bearer <token>`: input `{ value }` replaces it, `{ keep: true }` keeps the stored one, absent means none |
 | `headers` | Optional header rows `{name, secret, value}`, sent on every request (e.g. `Authorization: Basic …`) |
 

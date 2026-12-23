@@ -2418,6 +2418,16 @@ llm_model_identifier, occurred_at }`
   and the shown run takes a Continue: it is the run the card belongs to, not
   read-only, not a run of another node, not an installed application's run
   (`activeContextStore.canContinueFailedTurn`).
+- **Another account in use** (autobyteus-902). When the failed turn's account is
+  known and another account of that runtime is in use and signed in, Continue uses
+  it: the card with Continue says "Agents now use <account>. Continue to use it."
+  (a usage limit and a signed-out card alike), and a card without Continue says
+  nothing. The card reads the node again when the node's readings are forgotten
+  after a switch (`nodeRuntimeReadingVersion`), and keeps what it shows until the
+  new reading is there, or when that reading fails. On the paired phone
+  (`isMobileRemoteAccessRuntime`) a signed-out card says to sign in on the
+  computer and, with Continue and no other account in use, offers **Open
+  Accounts** ([Phone Access](./remote_access.md)).
 - **One click is one command** (`services/runContinuation/continueFailedTurn.ts`).
   The card is pending while the command is in flight; the command goes through
   the run's own stream (`CONTINUE_TURN { turn_id, switch_to? }` on the agent, Team

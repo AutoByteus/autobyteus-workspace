@@ -1,0 +1,21 @@
+diff --git a/autobyteus-web/tests/e2e/helpers/history-entries.mjs b/autobyteus-web/tests/e2e/helpers/history-entries.mjs
+index c287a47c8..cc87d4687 100644
+--- a/autobyteus-web/tests/e2e/helpers/history-entries.mjs
++++ b/autobyteus-web/tests/e2e/helpers/history-entries.mjs
+@@ -23,6 +23,7 @@ export const historyEntriesOfFrames = (frames) => {
+   const segments = new Map();
+   const tools = new Map();
+   for (const { type, payload } of frames ?? []) {
++    const rows = entries.length;
+     if (type === 'USER_MESSAGE') {
+       entries.push({ kind: 'message', role: 'user', content: payload.content, messageId: payload.message_id, turnId: payload.turn_id ?? null,
+         fileAttachments: (payload.context_file_paths ?? []).map((file) => ({ uri: file.uri, fileType: file.file_type, fileName: file.file_name ?? null })) });
+@@ -55,6 +56,8 @@ export const historyEntriesOfFrames = (frames) => {
+       entries.push({ kind: 'system_task_notification', role: null, content: payload.content, senderId: payload.sender_id,
+         messageId: payload.message_id ?? null });
+     }
++    // TEMPORARY (autobyteus-782 API-09): the node's time of the row, which MSP-106/107 compare with.
++    for (const entry of entries.slice(rows)) entry.ts = payload.occurred_at ?? null;
+   }
+   return entries;
+ };

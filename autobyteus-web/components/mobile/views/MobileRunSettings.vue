@@ -100,7 +100,7 @@ import MobileTeamChangeSheet from './MobileTeamChangeSheet.vue'
 import MobileTeamMemberRow from './MobileTeamMemberRow.vue'
 import { computed, onBeforeUnmount, watch, ref, nextTick } from 'vue';
 import { Icon } from '@iconify/vue';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
 import { useRunStopAction, type RunStopSubject } from '~/composables/runSettings/useRunStopAction';
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation';

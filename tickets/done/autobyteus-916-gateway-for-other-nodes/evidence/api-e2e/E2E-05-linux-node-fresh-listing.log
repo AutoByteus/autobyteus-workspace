@@ -1,0 +1,6 @@
+# Case file: E2E-05-linux-node-fresh-listing.log
+# Step: Linux VM node, first start, never allowed, no setting: the list asked for two window addresses (vm-journey.mjs addresses); output copied from the run's terminal
+# Commit: 7810462b96
+# Env: macOS 26.5.2 arm64; VM: Ubuntu 24.04 arm64 bridged on the same Wi-Fi; 2026-12-22T18:37:54Z
+window http://127.0.0.1:8000 -> {"addresses":[],"localNetworkRefused":true}
+window http://192.168.2.172:8000 -> {"addresses":[],"localNetworkRefused":true}

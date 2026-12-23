@@ -12,6 +12,7 @@ import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-co
 import { AgentRunContext } from "../../../src/agent-execution/domain/agent-run-context.js";
 import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
 import { AgentRunService } from "../../../src/agent-execution/services/agent-run-service.js";
+import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
 import { AgentRunStatusProjectionService } from "../../../src/agent-execution/services/agent-run-status-projection-service.js";
 import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
@@ -24,7 +25,7 @@ import { createNoopAgentToolMcpRunSessionDeactivator } from "../../fixtures/agen
 import { createAgentRunManagerInfrastructureFixture } from "../../fixtures/agent-run-manager-infrastructure-fixtures.js";
 import { testBackendFactory } from "../../fixtures/agent-run-preparation-fixtures.js";
 import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
-import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ELIGIBLE_STANDALONE_RUNS, OFFERED_STORED_MODEL_CHECKS } from "../../helpers/explicit-host-collaborators.js";
 import { NO_CLOSED_DELEGATIONS } from "../../../src/remote-collaboration/inbound/closed-delegations.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 import { NO_ROUTED_RUNS, NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
@@ -218,9 +219,13 @@ const startHarness = async (terminationAccepted: boolean): Promise<Harness & Run
     historyCatalogService: catalogService,
     workspaceManager: {} as never,
     provisioningService: {} as never,
-    // terminateAgentRun ends a registered Agent collaboration root first; a manager-owned Error
-    // runtime has none.
-    lifecycleService: { terminateCollaborationRoot: vi.fn(async () => false) } as never,
+    lifecycleService: new StandaloneAgentRunLifecycleService(memoryDir, {
+      agentRunManager: manager,
+      historyCatalogService: catalogService,
+      workspaceManager: {} as never,
+      storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+      modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn() },
+    }),
   });
   const studioHandle = configureE2eStudioApplicationApiServices({
     agentDefinitionService: {} as never,

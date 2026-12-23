@@ -63,7 +63,7 @@
 import { useLocalization } from '~/composables/useLocalization';
 import { computed, watch } from 'vue';
 import { Icon } from '@iconify/vue';
-import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
+import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import MobileTeamReferenceViewer from '~/components/mobile/views/MobileTeamReferenceViewer.vue';
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';

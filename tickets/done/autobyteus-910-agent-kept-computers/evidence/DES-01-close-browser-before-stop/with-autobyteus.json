@@ -1,0 +1,102 @@
+{
+  "image": "autobyteus/autobyteus-server:1.5.20-beta.9",
+  "trials": [
+    {
+      "close": false,
+      "before": true,
+      "closed": null,
+      "stopMs": 1289,
+      "keptAfterStop": false,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 56",
+        "err": "",
+        "ms": 700
+      },
+      "stopMs": 500,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 55",
+        "err": "",
+        "ms": 594
+      },
+      "stopMs": 635,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 57",
+        "err": "",
+        "ms": 579
+      },
+      "stopMs": 787,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 55",
+        "err": "",
+        "ms": 596
+      },
+      "stopMs": 681,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    },
+    {
+      "close": true,
+      "before": true,
+      "closed": {
+        "code": 0,
+        "out": "closed 55",
+        "err": "",
+        "ms": 671
+      },
+      "stopMs": 1393,
+      "keptAfterStop": true,
+      "sessionCookieAfterStop": false
+    }
+  ],
+  "node": "v22.23.5",
+  "chromium": "Chromium 156.0.8078.129 built on Ubuntu 24.04.5 LTS",
+  "closeOnce": {
+    "code": 0,
+    "out": "closed 56",
+    "err": "",
+    "ms": 588
+  },
+  "browserNotRunning": {
+    "code": 1,
+    "out": "",
+    "err": "node:internal/deps/undici/undici:15456\n      Error.captureStackTrace(err);\n            ^\n\nTypeError: fetch failed\n    at node:internal/deps/undici/undici:15456:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///app/[eval1]:2:41 {\n  [cause]: Err",
+    "ms": 84
+  },
+  "containerStopped": {
+    "code": 1,
+    "out": "",
+    "err": "Error response from daemon: container 7c1e9577016653d665039c38817d7cd13745a61939197fa9901d4a5118721f2b is not running",
+    "ms": 21
+  },
+  "cleanup": {
+    "containers": "",
+    "volumes": ""
+  }
+}

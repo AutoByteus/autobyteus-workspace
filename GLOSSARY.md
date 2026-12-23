@@ -169,9 +169,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `Content-Security-Policy: sandbox allow-scripts` (it runs in an opaque
   origin, never the node's), `X-Content-Type-Options: nosniff` and, where the
   route knows it, the file's `Content-Length`.
-- **Phone WebSocket route:** a WebSocket route pattern a paired phone's
-  credential may open (`PHONE_WEBSOCKET_ROUTES`). A phone credential on any
-  other WebSocket route is refused with `PHONE_ACCESS_ROUTE_REFUSED`.
+- **Phone list:** everything a paired phone's credential may use: named REST
+  routes, WebSocket routes and GraphQL queries and mutations
+  (`phone-permissions.ts`). Anything not on it is the owner's, what is added
+  later included. A WebSocket route outside it is refused with
+  `PHONE_ACCESS_ROUTE_REFUSED`.
+- **Content folder:** a folder inside a node's data folder that holds the
+  owner's content (the default workspace, memory, media, projects, skills,
+  agent definitions and the like) and stays readable on a phone. Every other
+  file of the data folder is closed to phones
+  (`NODE_FILE_CLOSED_TO_PHONE`). Outside the data folder, the system's process
+  information and a Docker or WSL node's server packages are closed too.
 - **Way to connect:** how a phone reaches a node (`connectionWay`):
   `company_address` (an address set up for the node), `tailscale`, `vpn` (the
   user's own VPN) or `local_network` (the same Wi-Fi or LAN). The desktop's
@@ -444,6 +452,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Controls menu** (autobyteus-749): the ⋯ menu of the shown application's navigation row, or of its strip tile: Full
   screen, Agent activity, Configure, Reload page, Stop application, as its state allows. There is no AutoByteus bar above
   an application.
+- **App chat dictation** (autobyteus-39): dictating a message in an application's agent chat. The page asks AutoByteus,
+  which records and transcribes with Voice Input and returns only the state and the words, into that conversation's box;
+  nothing is sent by dictation. In code `useApplicationDictation` and the voice source `application-chat`.
+- **Microphone notice** (autobyteus-39): AutoByteus's own "Microphone on for <app>" with Cancel, outside the application's
+  page, while that app's dictation has the microphone.
 - **Outside link** (autobyteus-749): an `http`/`https` address not under the application page's own path. The page asks
   AutoByteus to open it (`autobyteus.application.ui.open-link`); AutoByteus opens it in the user's browser after its
   checks and, unless the user trusts the app, its "Open link?" box. **Link trust:** the user's "Don't ask again" for one
@@ -671,10 +684,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   computer** (`owner.kind: "run"`) is an agent's (`create_computer`), removed
   after 30 minutes without use, by `destroy_computer` or by the user's Close; the
   UI tags it "Temporary". A **kept computer** (`owner.kind: "user"`,
-  autobyteus-808) is one the user made in Settings: named, kept with its files
-  across stops and starts, stopped (never removed) when unused, deleted only by
-  the user; agents use it by name (`list_computers`, `run_in_computer
-  { computerName }`). "Keep" is not a verb in the product.
+  autobyteus-808) is the user's, made in Settings or by an agent with
+  `create_computer { name }` (autobyteus-910): named, kept with its files across
+  stops and starts, stopped (never removed) when unused or by an agent's
+  `stop_computer`, deleted only by the user; agents use it by name
+  (`list_computers`, `run_in_computer { computerName }`). Texts for people and
+  agents say such a computer "stays"; "keep" is not a verb in the product.
   Its **kind**: **Plain** (`plain`, the desktop base image only) or **With AutoByteus** (`autobyteus`, the node's
   release image, paired as a peer marked `computer`, relayed through the node).
   Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one

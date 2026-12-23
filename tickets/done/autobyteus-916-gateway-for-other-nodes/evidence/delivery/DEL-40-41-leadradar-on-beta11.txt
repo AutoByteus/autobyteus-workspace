@@ -1,0 +1,22 @@
+# DEL-40 Lead Radar 1.4.0 release file (sha256 cfca14339c41a3bbf4e67bd87774b3882a32b1b7307a9a10d23891d64425d51c) on the released v1.5.20-beta.11 server
+### group real-node (2026-12-22T21:17:31Z, { 9.04 6.77 6.75 })
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+group real-node exit=0
+### group deletion (2026-12-22T21:21:42Z, { 4.38 6.00 6.47 })
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+group deletion exit=0
+### group page (2026-12-22T21:21:56Z, { 4.16 5.87 6.41 })
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+group page exit=0
+### group database (2026-12-22T21:23:13Z, { 4.16 5.53 6.24 })
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+group database exit=0
+# DEL-41 dictation journey, fake microphone device, same file and server
+box after dictation: "Please find more from the last month" transcriptions: 1
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0

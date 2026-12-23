@@ -1,0 +1,9 @@
+# check: IMP-02 (rerun after CRR-001: the changed spec only)
+# command: pnpm -C autobyteus-web exec vitest run components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts --maxWorkers=2
+# commit: 583e0a3717
+# environment: Linux x86_64, Node v22.23.2, clean environment (env -i, temporary HOME), ticket worktree
+# date: 2026-12-22
+
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts (10 tests) 250ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
