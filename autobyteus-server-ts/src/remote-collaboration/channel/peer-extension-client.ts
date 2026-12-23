@@ -42,8 +42,11 @@ export type PeerExtensionClientDependencies = Readonly<{
 
 /** The reason a node's refusal means; a part that is being updated answers as unreachable. */
 const reasonOf = (status: number, body: unknown): ExtensionCallReason => {
-  // Its gate does not take this node's signature: unpaired there. An older AutoByteus has no such route.
-  if (status === 401) return "notOwnNode";
+  // Its gate does not take this node's signature just now: this node's clock is behind that node's start or five minutes
+  // off, or it could not read its peers. These pass, so the caller tries again (REQ-005). Unpairing removes the record on
+  // both nodes, and this node's own list then answers `notOwnNode`.
+  if (status === 401) return "unreachable";
+  // An older AutoByteus has no such route.
   if (status === 404) return "notInstalled";
   switch ((body as { code?: unknown } | null)?.code) {
     case REMOTE_REFUSAL.NOT_AN_OWN_NODE:

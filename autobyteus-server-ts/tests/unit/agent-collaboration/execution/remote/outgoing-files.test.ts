@@ -9,6 +9,7 @@ import type { RemoteRunChannel } from "../../../../../src/agent-collaboration/ex
 import { TRANSFERRED_FILE_PIECE_MAX_BYTES } from "../../../../../src/agent-collaboration/execution/remote/transferred-files.js";
 import { ReceivedFiles } from "../../../../../src/remote-collaboration/inbound/received-files.js";
 import type { PeerNode } from "../../../../../src/remote-collaboration/domain/peer-node.js";
+import { processFileShares } from "../../../../../src/file-shares/file-shares.js";
 
 /**
  * autobyteus-587 (RFC-001 RF-3, RF-4, RF-5, RF-11; DS-001, DS-002): the files of one cross-node message or delegation,
@@ -28,7 +29,7 @@ const setup = async (options: { maxFileBytes?: number; workspace?: "none" } = {}
   const workspace = path.join(base, "work");
   await fs.mkdir(workspace);
   const receiving = new ReceivedFiles({ storeDir: path.join(base, "peer", "received_files"), memoryDir: path.join(base, "peer", "memory"),
-    maxFileBytes: () => options.maxFileBytes ?? 2048 * 1024 * 1024, fileShares: () => null });
+    maxFileBytes: () => options.maxFileBytes ?? 2048 * 1024 * 1024, fileShares: processFileShares });
   const pieces: { sha256: string; offset: number; length: number }[] = [];
   const channel = {
     isOwnUserNode: vi.fn(async () => false),
@@ -44,7 +45,7 @@ const setup = async (options: { maxFileBytes?: number; workspace?: "none" } = {}
     runs: { getActiveRun: (runId: string) => runId === "pm" ? { config: { workspaceId: options.workspace === "none" ? null : "ws_1" } } as never : null },
     workspaces: { getWorkspaceRootPathForHistory: async (id: string) => id === "ws_1" ? workspace : null },
     channel: () => channel as unknown as RemoteRunChannel,
-    fileShares: () => null,
+    fileShares: processFileShares,
   });
   const send = (referenceFiles: readonly string[], taskContextFiles?: readonly string[]) =>
     outgoing.send({ senderAgentRunId: "pm", nodeId: "srv_studio", peerName: "studio", referenceFiles, ...(taskContextFiles ? { taskContextFiles } : {}) });

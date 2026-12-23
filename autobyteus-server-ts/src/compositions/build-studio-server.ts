@@ -214,9 +214,8 @@ export const buildStudioServer = async (input: {
     const remote = createLateRemoteCollaborationBinding(); // FU-011: composed below, after the run services; read on use
     const applicationRuns = createLateApplicationHost(workspaceManager); // autobyteus-732: the app runtime is composed after the run services
     // autobyteus-587: the node's received files and the outgoing files of cross-node messages and delegations.
-    let fileShares: FileShares | null = null; // composed from the extensions below; nothing asks before the node listens
     const files = composeRemoteFiles({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
-      channel: remote.channel, fileShares: () => fileShares, workspaces: workspaceManager });
+      channel: remote.channel, fileShares: () => nodeFileShares, workspaces: workspaceManager }); // nodeFileShares: composed below
     agentToolsMcpHost = createAgentToolsMcpHost({
       loggingConfig: input.loggingConfig,
       peerDiscovery: remote.discovery,
@@ -304,13 +303,16 @@ export const buildStudioServer = async (input: {
       receivedFiles: files.receivedFiles,
       closedDelegations,
       taskResources: taskSide.resources,
-      extensions: () => extensions?.calls ?? null,
+      extensions: () => { // composed just below; nothing asks before the node listens
+        if (!extensions) throw new Error("The extensions are used before the studio composed them.");
+        return extensions.calls;
+      },
     });
     // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
     const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir(),
-      (id) => remoteCollaboration.services.peerExtensions.forExtension(id), async (read) => fileShares?.changed(await read()));
+      (id) => remoteCollaboration.services.peerExtensions.forExtension(id), async (read) => nodeFileShares.changed(await read()));
     // autobyteus-834: what core knows about file shares, before any run can start.
-    const nodeFileShares = fileShares = composeFileShares({ extensions: nodeExtensions, ownNodeId: () => getNodeIdentityService().getNodeId(),
+    const nodeFileShares: FileShares = composeFileShares({ extensions: nodeExtensions, ownNodeId: () => getNodeIdentityService().getNodeId(),
       workspaces: workspaceManager, dataDir: input.appConfig.getAppDataDir() });
     // autobyteus-834: Off, Update and Remove end the extension's streams, on both nodes.
     nodeExtensions.onStopping(({ id }) => remoteCollaboration.services.endExtensionStreams(id));

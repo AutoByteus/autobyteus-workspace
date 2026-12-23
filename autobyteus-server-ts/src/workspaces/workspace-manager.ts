@@ -74,6 +74,11 @@ export class WorkspaceManager {
     this.runFolderCheck = check;
   }
 
+  private async assertRunFolderAvailable(folder: string): Promise<void> {
+    const refusal = await this.runFolderCheck?.unavailable(folder);
+    if (refusal) throw new RunFolderUnavailableError(refusal);
+  }
+
   async createWorkspace(config: WorkspaceInput): Promise<FileSystemWorkspace> {
     const rootPathValue = config.rootPath;
     logger.info(`Creating new workspace for rootPath: ${String(rootPathValue)}`);
@@ -91,6 +96,8 @@ export class WorkspaceManager {
 
     const existingById = this.activeWorkspaces.get(workspace.workspaceId);
     if (!existingById && !(await this.workspaceRegistryStore.getRootPathByWorkspaceId(workspace.workspaceId))) {
+      // Asked first: a share that cannot be used is missing or dead on disk, and would be refused with that instead.
+      await this.assertRunFolderAvailable(normalizedRootPath);
       await assertWorkspaceFolder(rootPathValue);
     }
     if (existingById) {
@@ -178,8 +185,7 @@ export class WorkspaceManager {
     if (isSemanticMemoryWorkspaceId(workspaceId)) throw notRunnable(workspaceId);
     const folder = this.activeWorkspaces.get(workspaceId)?.getBasePath()
       ?? await this.workspaceRegistryStore.getRootPathByWorkspaceId(workspaceId);
-    const refusal = folder ? await this.runFolderCheck?.unavailable(folder) : null;
-    if (refusal) throw new RunFolderUnavailableError(refusal);
+    if (folder) await this.assertRunFolderAvailable(folder);
     const workspace = await this.getOrCreateWorkspace(workspaceId);
     if (workspace.readOnly) throw notRunnable(workspaceId);
     return workspace;

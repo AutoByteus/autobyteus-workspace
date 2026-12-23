@@ -198,7 +198,10 @@ half-closed stream. `ended` resolves once, with a word for the log, and never re
 
 `reason`: `notOwnNode` (not paired, or not own), `unreachable`, `notInstalled`, `off`, `refused` (the other part said no;
 its answer is `output`), `failed` (anything else; the log has the detail). A part being updated answers as
-`unreachable`. A part can be called before its `start(ctx)` is done (the node listens first): every call may be the
+`unreachable`, and so does a node that does not take this node's signature just now (401: the clocks are out of step, or
+it could not read its peers), so the caller tries again. `notOwnNode` comes from this node's own list, which an unpair
+empties on both nodes, or from the other node's own refusal; a node that was unpaired while it was off therefore reads
+`unreachable` until the owner disconnects. A part can be called before its `start(ctx)` is done (the node listens first): every call may be the
 first one, so the part reads its records at the first use, whichever call that is, and only then answers.
 
 The role action core calls: **`shares`** `{}` → `{ skillLinksDir, shares: [{ from: { nodeId, name } or null, name, path,

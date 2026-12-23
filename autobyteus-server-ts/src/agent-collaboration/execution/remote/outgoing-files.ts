@@ -66,8 +66,8 @@ export class OutgoingFiles {
     runs: Pick<AgentRunManager, "getActiveRun">;
     workspaces: Pick<WorkspaceManager, "getWorkspaceRootPathForHistory">;
     channel: RemoteRunChannelAccess;
-    /** The host's file shares (autobyteus-834); null on a host without them. */
-    fileShares(): Pick<FileShares, "shareOf" | "availability"> | null;
+    /** The host's file shares (autobyteus-834). */
+    fileShares(): Pick<FileShares, "shareOf" | "availability">;
   }>) {}
 
   async send(input: Readonly<{
@@ -130,7 +130,7 @@ export class OutgoingFiles {
     Promise<Readonly<{ accepted: true; files: Map<OpenedFile, SharedFile> }> | Readonly<{ accepted: false; message: string }>> {
     const none = () => Object.freeze({ accepted: true as const, files: new Map<OpenedFile, SharedFile>() });
     const shares = this.dependencies.fileShares();
-    if (!shares || !await channel.isOwnUserNode(input.nodeId)) return none();
+    if (!await channel.isOwnUserNode(input.nodeId)) return none();
     const candidates: { file: OpenedFile; shared: SharedFile }[] = [];
     // Asked once per share: whether this computer can use it now.
     const usableHere = new Map<string, boolean>();

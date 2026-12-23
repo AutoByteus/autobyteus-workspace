@@ -23,13 +23,13 @@ const coded = (code: string, message = code): Error => Object.assign(new Error(m
 const CERTIFICATE = "c".repeat(43);
 
 describe("ExtensionChannelReceiver", () => {
-  const receiver = (input: { peer?: PeerNode; extensions?: Partial<ExtensionsFromOwnNodes> | null } = {}) => {
+  const receiver = (input: { peer?: PeerNode; extensions?: Partial<ExtensionsFromOwnNodes> | "not composed" } = {}) => {
     const peer = input.peer ?? node();
-    const extensions = input.extensions === null ? null : {
+    const extensions = {
       usable: vi.fn(async () => undefined),
       askFromOwnNode: vi.fn(async (_id: string, from: unknown, asked: unknown) => ({ from, asked })),
       openFromOwnNode: vi.fn(async () => ({ refused: "no" })),
-      ...input.extensions,
+      ...(input.extensions === "not composed" ? {} : input.extensions),
     };
     const carrier = { certificate: vi.fn(async () => CERTIFICATE), accept: vi.fn(async (_owner: unknown, _stream: AcceptedStream) => ({} as never)) };
     const gateway = {
@@ -39,7 +39,10 @@ describe("ExtensionChannelReceiver", () => {
     return {
       carrier, extensions,
       subject: new ExtensionChannelReceiver({ gateway: gateway as never, carrier, nodeKey: { sign: vi.fn(async (data: string) => `signed:${data}`) },
-        extensions: () => extensions as ExtensionsFromOwnNodes | null }),
+        extensions: () => {
+          if (input.extensions === "not composed") throw new Error("not composed");
+          return extensions as ExtensionsFromOwnNodes;
+        } }),
     };
   };
   const question = { fromNodeId: "node-b", toNodeId: "node-a", extensionId: "share", input: { n: 1 } };
@@ -60,8 +63,8 @@ describe("ExtensionChannelReceiver", () => {
     const handOver = vi.fn(() => ({}));
     expect((await subject.message(question, null)).answer).toMatchObject({ accepted: false, code: "NOT_AN_OWN_NODE" });
     expect(await subject.acceptStream(opening, null, upgrade(handOver))).toMatchObject({ status: 403, answer: { code: "NOT_AN_OWN_NODE" } });
-    expect(extensions!.askFromOwnNode).not.toHaveBeenCalled();
-    expect(extensions!.usable).not.toHaveBeenCalled();
+    expect(extensions.askFromOwnNode).not.toHaveBeenCalled();
+    expect(extensions.usable).not.toHaveBeenCalled();
     expect(handOver).not.toHaveBeenCalled();
     expect(carrier.accept).not.toHaveBeenCalled();
   });
@@ -78,7 +81,10 @@ describe("ExtensionChannelReceiver", () => {
     });
     const large = receiver({ extensions: { askFromOwnNode: async () => "x".repeat(64 * 1024) } });
     expect((await large.subject.message(question, null)).answer).toMatchObject({ accepted: false, code: "EXTENSION_FAILED" });
-    expect((await receiver({ extensions: null }).subject.message(question, null)).answer).toMatchObject({ code: "EXTENSION_NOT_INSTALLED" });
+    // A node that has not composed its extensions yet: a failed call, never "not installed", which would end a connection.
+    const early = receiver({ extensions: "not composed" });
+    expect((await early.subject.message(question, null)).answer).toMatchObject({ accepted: false, code: "EXTENSION_FAILED" });
+    expect(await early.subject.acceptStream(opening, null, upgrade(() => ({})))).toMatchObject({ status: 403, answer: { code: "EXTENSION_FAILED" } });
   });
 
   it("NAS-94 hands a stream to the carrier with the answer signed for the carrier's certificate, and the part decides inside", async () => {
@@ -100,7 +106,7 @@ describe("ExtensionChannelReceiver", () => {
     const connection = { ended: new Promise<string>(() => undefined), end: () => undefined };
     accepted.joined(connection);
     expect(joined).toHaveBeenCalledWith(connection);
-    expect(extensions!.openFromOwnNode).toHaveBeenCalledWith("share", { nodeId: "node-b", name: "Studio B" }, "yes");
+    expect(extensions.openFromOwnNode).toHaveBeenCalledWith("share", { nodeId: "node-b", name: "Studio B" }, "yes");
   });
 
   it("refuses a stream whose connection cannot be handed over (this node's own TLS port)", async () => {
@@ -159,7 +165,7 @@ describe("PeerExtensionClient", () => {
   });
 
   it.each([
-    [401, { code: "NODE_CREDENTIAL_INVALID" }, "notOwnNode"],
+    [401, { code: "NODE_CREDENTIAL_INVALID" }, "unreachable"],
     [200, { accepted: false, code: "NOT_AN_OWN_NODE" }, "notOwnNode"],
     [200, { accepted: false, code: "PEER_NOT_REGISTERED" }, "notOwnNode"],
     [404, "Route not found", "notInstalled"],
@@ -176,6 +182,15 @@ describe("PeerExtensionClient", () => {
     const { nodes } = client({ answer: async () => reply(status, body), opened: { ok: false, kind: "answered", status, body: text } });
     expect(await nodes.ask("node-b", {})).toEqual({ ok: false, reason });
     expect(await nodes.open("node-b", {}, to)).toEqual({ ok: false, reason });
+  });
+
+  it("tries again after a 401: the same call answers once that node takes the signature", async () => {
+    let takes = false;
+    const { nodes } = client({ answer: async () => (takes ? reply(200, { accepted: true, nodeId: "node-b", output: "back" })
+      : reply(401, { code: "NODE_CREDENTIAL_INVALID" })) });
+    expect(await nodes.ask("node-b", {})).toEqual({ ok: false, reason: "unreachable" });
+    takes = true;
+    expect(await nodes.ask("node-b", {})).toEqual({ ok: true, output: "back" });
   });
 
   it("names a node it cannot reach `unreachable`, and another node's answer `failed`", async () => {

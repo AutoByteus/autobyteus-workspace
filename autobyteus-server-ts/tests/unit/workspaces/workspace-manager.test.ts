@@ -63,6 +63,23 @@ describe("WorkspaceManager", () => {
     expect((await manager.getOrCreateRunWorkspace(id)).getBasePath()).toBe(folder);
   });
 
+  it("refuses the first start in a share that cannot be used, before it looks at the folder (autobyteus-834)", async () => {
+    const folder = path.join(appDataDir, "shared");
+    const sentence = "“projects” on desktop can’t be reached. Check that it is on and connected, then try again.";
+    const unavailable = vi.fn(async (): Promise<string | null> => sentence);
+    manager.useRunFolderCheck({ unavailable });
+    // The folder is no workspace yet and, the share being away, is not there.
+    const refused = await manager.ensureWorkspaceByRootPath(folder).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(RunFolderUnavailableError);
+    expect(String(refused)).toBe(sentence);
+    expect(unavailable).toHaveBeenCalledWith(folder);
+    expect(manager.getAllWorkspaces()).toEqual([]);
+    expect(fs.existsSync(folder)).toBe(false);
+    unavailable.mockResolvedValue(null);
+    fs.mkdirSync(folder);
+    expect((await manager.ensureWorkspaceByRootPath(folder)).getBasePath()).toBe(folder);
+  });
+
   it("reads registered roots without activation, temp cleanup, existence checks or registry writes", async () => {
     const missing = path.join(appDataDir, "missing");
     const temp = path.join(appDataDir, "configured-temp");

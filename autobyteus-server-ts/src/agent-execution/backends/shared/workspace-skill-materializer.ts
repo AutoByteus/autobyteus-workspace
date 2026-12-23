@@ -46,8 +46,8 @@ type WorkspaceSkillMaterializerOptions = {
   fileSystem?: Partial<WorkspaceSkillFileSystem>;
   syncFileSystem?: Partial<WorkspaceSkillSyncFileSystem>;
   resolveManagedSkill?: (sourceId: string, name: string) => Skill | null;
-  /** The process's file shares (autobyteus-834), asked from the first link on; without them no workspace is shared. */
-  fileShares?: () => SharedSkillShares;
+  /** The process's file shares (autobyteus-834), asked from the first link on: they say which workspaces are shared. */
+  fileShares: () => SharedSkillShares;
 };
 
 type ResolvedRequest = Exclude<WorkspaceSkillReconciliationRequest, { kind: "reconcile-unresolved" }>;
@@ -82,12 +82,12 @@ export class WorkspaceSkillMaterializer {
   private readonly registry = new Map<string, WorkspaceSkillRegistryEntry>();
   private readonly logger: NonNullable<WorkspaceSkillMaterializerOptions["logger"]>;
   private readonly links: WorkspaceSkillLinks;
-  private readonly shared: SharedWorkspaceSkillEntry | null;
+  private readonly shared: SharedWorkspaceSkillEntry;
   private nextHolderId = 0;
   private readonly releasedHolders = new Set<number>();
 
   constructor(private readonly profile: WorkspaceSkillMaterializationProfile,
-    private readonly options: WorkspaceSkillMaterializerOptions = {}) {
+    private readonly options: WorkspaceSkillMaterializerOptions) {
     this.logger = options.logger ?? defaultLogger;
     this.links = new WorkspaceSkillLinks(profile.runtimeLabel, {
       lstat: options.fileSystem?.lstat ?? fs.lstat, readlink: options.fileSystem?.readlink ?? fs.readlink,
@@ -95,8 +95,8 @@ export class WorkspaceSkillMaterializer {
       mkdir: options.fileSystem?.mkdir ?? fs.mkdir, symlink: options.fileSystem?.symlink ?? fs.symlink,
       unlink: options.fileSystem?.unlink ?? fs.unlink,
     }, { ...syncFs, ...options.syncFileSystem });
-    this.shared = options.fileShares ? new SharedWorkspaceSkillEntry({ shares: options.fileShares, links: this.links,
-      fileSystem: { ...syncFs, ...options.syncFileSystem }, settleHeld: () => this.settleHeld() }) : null;
+    this.shared = new SharedWorkspaceSkillEntry({ shares: options.fileShares, links: this.links,
+      fileSystem: { ...syncFs, ...options.syncFileSystem }, settleHeld: () => this.settleHeld() });
   }
 
   async materializeConfiguredWorkspaceSkills(options: {
@@ -109,7 +109,7 @@ export class WorkspaceSkillMaterializer {
     workspaceCollisionPolicy: WorkspaceCollisionPolicy;
   }): Promise<WorkspaceSkillMaterializationResult> {
     const requests = options.requests ?? [];
-    if (requests.length) this.shared?.watch();
+    if (requests.length) this.shared.watch();
     const acquired: MaterializedWorkspaceSkill[] = [];
     const receipts: MaterializedWorkspaceSkill[] = [];
     const effectiveRequests: WorkspaceSkillReconciliationRequest[] = [];
@@ -226,7 +226,7 @@ export class WorkspaceSkillMaterializer {
       this.registry.set(target.registryKey, transition);
       try {
         await fs.mkdir(path.dirname(target.materializedRootPath), { recursive: true });
-        const link = await this.shared?.linkFor(target.registryKey) ?? null;
+        const link = await this.shared.linkFor(target.registryKey);
         await this.links.hasValidSkillManifest(target.sourceRootPath);
         options.assertAccepting?.();
         // No await from authority revalidation through link swap and holder publication.
@@ -243,7 +243,7 @@ export class WorkspaceSkillMaterializer {
           if (link === null) {
             owned = this.links.replaceOwnedLinkSync(target.materializedRootPath, previous, target.sourceRootPath, skill.name, claim);
           } else {
-            const outcome = this.shared!.publish(target.registryKey, link, target.sourceRootPath, { claim, previous, name: skill.name });
+            const outcome = this.shared.publish(target.registryKey, link, target.sourceRootPath, { claim, previous, name: skill.name });
             if (outcome.kind === "workspace-owned") throw outcome.error;
             owned = outcome.kind === "ready";
           }
@@ -351,7 +351,7 @@ export class WorkspaceSkillMaterializer {
     const skillName = target.request.skill.name;
     const sourceAvailable = await this.links.hasValidSkillManifest(target.sourceRootPath);
     if (sourceAvailable) {
-      const shared = await this.shared?.acquire(target.registryKey, target.sourceRootPath, acquiring.claimWhenAvailable, skillName);
+      const shared = await this.shared.acquire(target.registryKey, target.sourceRootPath, acquiring.claimWhenAvailable, skillName);
       if (shared) return shared;
     }
     let state = await this.links.inspectPath(target.materializedRootPath, target.sourceRootPath);
@@ -429,7 +429,7 @@ export class WorkspaceSkillMaterializer {
     materializedRootPath: string, sourceRootPath: string | null,
     initialState?: WorkspaceSkillPathState): Promise<null> {
     const log = { runId, request: { skill: { name: skillName } }, materializedRootPath, sourceRootPath };
-    if (await this.shared?.keep(path.resolve(materializedRootPath))) {
+    if (await this.shared.keep(path.resolve(materializedRootPath))) {
       this.warnDisposition(log, null, "skipped");
       return null;
     }
@@ -489,7 +489,7 @@ export class WorkspaceSkillMaterializer {
       releasing = { phase: "releasing", sourceRootPath: entry.sourceRootPath, holderId: descriptor.holderId, cleanup: null };
       this.registry.set(descriptor.registryKey, releasing);
     }
-    const cleanup = this.shared?.release(descriptor.registryKey)
+    const cleanup = this.shared.release(descriptor.registryKey)
       ?? this.links.removeLinkToSource(descriptor.registryKey, releasing.sourceRootPath);
     releasing.cleanup = cleanup;
     try {
@@ -510,7 +510,7 @@ export class WorkspaceSkillMaterializer {
       if (entry?.phase !== "ready") continue;
       const held = entry;
       try {
-        await this.shared?.settle(key, held.sourceRootPath, held.name, () => this.registry.get(key) === held);
+        await this.shared.settle(key, held.sourceRootPath, held.name, () => this.registry.get(key) === held);
       } catch (error) {
         this.logger.warn(`${this.profile.runtimeLabel} workspace skill at '${key}' was not moved: ${error instanceof Error ? error.message : String(error)}`);
       }

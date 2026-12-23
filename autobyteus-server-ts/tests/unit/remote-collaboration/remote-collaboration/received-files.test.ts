@@ -5,6 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { RECEIVED_FILE_GRACE_MS, ReceivedFiles, safeReceivedFileName } from "../../../../src/remote-collaboration/inbound/received-files.js";
 import type { PeerNode } from "../../../../src/remote-collaboration/domain/peer-node.js";
+import { processFileShares } from "../../../../src/file-shares/file-shares.js";
 
 /**
  * autobyteus-587 (RFC-001 § 3, RF-4, RF-7, RF-10, RF-11; DS-003, DS-004): the node's received files. Pieces append at the
@@ -24,7 +25,7 @@ const setup = async (options: { maxFileBytes?: number } = {}) => {
   roots.push(data);
   let now = Date.UTC(2026, 10, 21, 12);
   const received = new ReceivedFiles({ storeDir: path.join(data, "received_files"), memoryDir: path.join(data, "memory"),
-    maxFileBytes: () => options.maxFileBytes ?? 2048 * MiB, fileShares: () => null, now: () => now });
+    maxFileBytes: () => options.maxFileBytes ?? 2048 * MiB, fileShares: processFileShares, now: () => now });
   const agentFolder = path.join(data, "memory", "agents", "video_editor_1");
   const upload = async (bytes: Buffer, pieceSize = bytes.byteLength || 1) => {
     let last;

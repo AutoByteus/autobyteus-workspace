@@ -79,8 +79,8 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
     memoryDir: string;
     /** This node's per-file limit (`AUTOBYTEUS_RECEIVED_FILE_MAX_MB`), read at each request. */
     maxFileBytes(): number;
-    /** The host's file shares (autobyteus-834); null on a host without them. */
-    fileShares(): Pick<FileShares, "sharedPathOf" | "availability" | "localPath"> | null;
+    /** The host's file shares (autobyteus-834). */
+    fileShares(): Pick<FileShares, "sharedPathOf" | "availability" | "localPath">;
     now?(): number;
     /** How long a file in a shared folder is looked for. */
     sharedFileWaitMs?: number;
@@ -208,7 +208,7 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
   /** One file of a request as a root takes it; null when it is not there. */
   private async takenOf(file: SentFile): Promise<ReceivedFile | null> {
     if (isSharedFile(file)) {
-      const localPath = await this.dependencies.fileShares()?.localPath(file.sharedFolder, file.path) ?? null;
+      const localPath = await this.dependencies.fileShares().localPath(file.sharedFolder, file.path);
       return localPath === null ? null : Object.freeze({ localPath, name: file.name });
     }
     const stat = SHA256_HEX_PATTERN.test(file.sha256) ? await this.statOf(this.entryPath(file.sha256)) : null;
@@ -221,8 +221,8 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
    */
   private async canUse({ sharedFolder, path: inShare, size }: SharedFileQuestion): Promise<boolean> {
     const shares = this.dependencies.fileShares();
-    const sharedPath = await shares?.sharedPathOf(sharedFolder) ?? null;
-    if (!shares || sharedPath === null || (await shares.availability(sharedPath)).state !== "usable") return false;
+    const sharedPath = await shares.sharedPathOf(sharedFolder);
+    if (sharedPath === null || (await shares.availability(sharedPath)).state !== "usable") return false;
     const until = Date.now() + (this.dependencies.sharedFileWaitMs ?? SHARED_FILE_WAIT_MS);
     for (;;) {
       const file = await shares.localPath(sharedFolder, inShare);

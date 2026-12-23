@@ -57,17 +57,15 @@ export class ExtensionChannelReceiver {
     gateway: Pick<PeerGateway, "admit">;
     carrier: Pick<StreamCarrier, "certificate" | "accept">;
     nodeKey: Pick<NodeKey, "sign">;
-    /** `null` while this host has no extensions. */
-    extensions(): ExtensionsFromOwnNodes | null;
+    /** Throws while this node has not composed them: that is a failed call, never "not installed". */
+    extensions(): ExtensionsFromOwnNodes;
   }>) {}
 
   message(body: unknown, caller: ClientIdentity | null): Promise<PeerGatewayResponse<unknown>> {
     return this.dependencies.gateway.admit(body, caller, parseExtensionMessageRequest, async (request, peer) => {
       if (!isOwnUserNode(peer)) return NOT_OWN;
-      const extensions = this.dependencies.extensions();
-      if (!extensions) return refusal("EXTENSION_NOT_INSTALLED", "This node has no extensions.");
       try {
-        const output = await extensions.askFromOwnNode(request.extensionId, refOf(peer), request.input) ?? null;
+        const output = await this.dependencies.extensions().askFromOwnNode(request.extensionId, refOf(peer), request.input) ?? null;
         if (Buffer.byteLength(JSON.stringify(output)) > EXTENSION_MESSAGE_MAX_BYTES) {
           return refusal("EXTENSION_FAILED", "The extension's answer is over 64 KB.");
         }
@@ -82,14 +80,13 @@ export class ExtensionChannelReceiver {
   async acceptStream(query: unknown, caller: ClientIdentity | null, incoming: IncomingExtensionStream): Promise<Readonly<{ status: number; answer: unknown }> | null> {
     const admitted = await this.dependencies.gateway.admit(query, caller, parseExtensionStreamRequest, async (request, peer) => {
       if (!isOwnUserNode(peer)) return NOT_OWN;
-      const extensions = this.dependencies.extensions();
-      if (!extensions) return refusal("EXTENSION_NOT_INSTALLED", "This node has no extensions.");
       try {
+        const extensions = this.dependencies.extensions();
         await extensions.usable(request.extensionId);
+        return { accepted: true as const, request, peer, extensions };
       } catch (error) {
         return refusalOf(error);
       }
-      return { accepted: true as const, request, peer, extensions };
     });
     if (admitted.status !== 200 || !admitted.answer.accepted || !("request" in admitted.answer)) {
       return { status: admitted.status === 200 ? 403 : admitted.status, answer: admitted.answer };

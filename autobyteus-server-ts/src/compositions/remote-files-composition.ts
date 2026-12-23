@@ -21,8 +21,8 @@ export const composeRemoteFiles = (input: Readonly<{
   memoryDir: string;
   /** The host's channel to its peers (`() => null` on a host without peers: any file is then refused, nothing is sent). */
   channel: RemoteRunChannelAccess;
-  /** The host's file shares; null until it composes them. */
-  fileShares(): FileShares | null;
+  /** The host's file shares, read at use: the studio composes them after this. */
+  fileShares(): FileShares;
   workspaces: Pick<WorkspaceManager, "getWorkspaceRootPathForHistory">;
 }>): Readonly<{ receivedFiles: ReceivedFiles; outgoingFiles: OutgoingFiles }> => {
   const receivedFiles = new ReceivedFiles({

@@ -91,7 +91,7 @@ export const composeRemoteCollaboration = (input: Readonly<{
   /** autobyteus-661 DS-3: this node's private network as pairing reads it (read at use). */
   privateNetwork?: PairingPrivateNetwork;
   /** autobyteus-834: this node's extensions, read at use (they are composed after remote collaboration). */
-  extensions?(): ExtensionsFromOwnNodes | null;
+  extensions(): ExtensionsFromOwnNodes;
   handlers(services: Pick<RemoteCollaborationServices, "peers" | "catalogPort" | "client">): Readonly<{
     delegatedRuns: DelegatedRunHandler; messages: RemoteMessageHandler; availableAgents: AvailableAgentsHandler;
     availableAgentRuntimes: AvailableAgentRuntimesHandler;
@@ -149,7 +149,7 @@ export const composeRemoteCollaboration = (input: Readonly<{
   const carrier = new StreamCarrier();
   peers.onClientRevoked((revocation) => { if (revocation.kind === "peer" && revocation.id) carrier.endStreams({ peerNodeId: revocation.id }); });
   const peerExtensions = new PeerExtensionClient({ peers, signer, connector, carrier, ownNodeId: input.ownNodeId });
-  const extensionChannel = new ExtensionChannelReceiver({ gateway, carrier, nodeKey, extensions: () => input.extensions?.() ?? null });
+  const extensionChannel = new ExtensionChannelReceiver({ gateway, carrier, nodeKey, extensions: () => input.extensions() });
   return Object.freeze({ ...services, gateway, discovery, pairing, peerRequestVerifier, peerRelays, reachability, peerExtensions, extensionChannel,
     endExtensionStreams: (extensionId: string) => carrier.endStreams({ extensionId }),
     closeConnections: async () => {

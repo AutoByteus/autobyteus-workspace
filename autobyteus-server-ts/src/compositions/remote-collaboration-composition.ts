@@ -80,7 +80,7 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
   /** FU-003: this node's Task entries, which keep the members of a Team run a peer started for this node's delegation. */
   taskResources: PeerRunMembersTaskSide;
   /** autobyteus-834: this node's extensions, which calls from own nodes reach; read at use. */
-  extensions(): ExtensionsFromOwnNodes | null;
+  extensions(): ExtensionsFromOwnNodes;
 }>): Readonly<{ services: RemoteCollaborationServices; release: () => Promise<void> }> => {
   const resolve = (rootSubjectKind: RootSubjectKind, rootRunId: string) =>
     input.rootResolver.resolveOrRestore(createRootExecutionIdentity({ rootSubjectKind, rootRunId }));
