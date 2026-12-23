@@ -129,7 +129,7 @@ Read this day: the team's `shared/design-principles.md`, `DESIGN.md`, the migrat
 | `run-keys.ts`, `agent-run-termination.ts` l.187-199, `agent-run-resource-manager.ts` l.137 | A run's key is released only after its last events are saved |
 | `node-keyrings.ts`, `autobyteus-ts/src/secrets/shared-vault-client.ts` | With a connected vault, `view()` lists only that vault's keys, and none after a restart while it is not reachable: "not in the list" does not mean "removed" |
 | Prototype W10 (`token-usage-runtime-model-contract-prototype.test.ts`), real tracker, result builder and fold | A Haiku run with a compaction records two model names, `claude-haiku-4-5-20251001` and `claude-haiku-4-5` |
-| `child-rows-feed.ts`, `delegation-index.ts` l.193, 358, 371, `run-status-service.ts` l.359, web `runStatusFeed.ts` l.141-178 | A channel that tells every run above a change exists, with reconnect and hidden page handled |
+| `child-rows-feed.ts`, `delegation-index.ts` l.193, 358, 371, `run-status-service.ts` l.359, web `runStatusFeed.ts` l.141-178 | A channel that tells every run above a change exists, with reconnect and hidden page handled. Corrected after ARCH-REV-001: `runOfAgent` (l.358) knows only runs that a Task entry names |
 | `delegated-run-agents-reader.ts` | Finds an Org's delegated agents; its own agents need one more read. `agentsOf` reads a run's files, so it answers for a stopped run too |
 | `agy-stream-event-converter.ts` l.183-207, `antigravity-model-catalog.ts` | Provider from the name's start; nobody owns the `-low`, `-medium`, `-high` ending |
 | OpenAI prompt caching guide, https://developers.openai.com/api/docs/guides/prompt-caching (read through WebFetch) | "ordinary input" = input - cached - cache writes: writes are inside the input |
@@ -151,3 +151,13 @@ Tests run: contract prototype 7 of 7, reproduction 3 of 3 (`env -i`, made-up dat
 | `delegation-index.ts` l.224, l.326; `task-execution-resource-port.ts` l.21 | Every Task entry names `delegatorAgentRunId`; the index has the subtree of a run, not yet of an agent |
 | `token-usage-run-aggregate.ts` `buildRollUpSummary` | A sum keeps the agent's own latest prompt and context already |
 | `activeAgentWorkspaceTarget.ts` | Delegated agents and members opened inside another run are views of their own; today they read `getAgentRunTokenUsageSummary` |
+
+### After Architecture Review Round 1 (ARCH-REV-001, 2026-12-23)
+
+| Source | Finding |
+| --- | --- |
+| `active-collaboration-root-directory.ts`, `root-team-run.ts` l.234-238 and l.456-492, `live-agent-org-container.ts` l.151 | Live roots are registered with or without Tasks, until their agents have stopped and their last events are saved. An Org container claims no agent: its unit runs do |
+| `org-container-directory.ts` l.230-248 | Former units are in the container file, and `containerOfSync` answers for them; `unitRunsOf` leaves them out on purpose for the Team tab |
+| `task-statistics-tree-builder.ts` `teamRow` | Adds up only the records it is given |
+| `server-runtime.ts` l.158 and l.187 | The coverage record is created before the app-data migrations run |
+| `shared-vault-client.ts` l.54-57, l.94-106 | A failed list is not held back unless a key is held: each later `list()` waits again |

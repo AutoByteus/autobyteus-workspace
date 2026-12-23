@@ -2,9 +2,9 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-020`
+- Current solution revision ID: `SR-021`
 - Approved requirements baseline: `requirements-doc.md` SR-019, approved by the founder on 2026-12-23 ("if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work"); his answer covers the screens and moving stored totals (DEC-006)
-- Behavior-defining supplements: `data-contract.md` (SR-020, same approval); UI design, `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32` (same approval)
+- Behavior-defining supplements: `data-contract.md` (SR-021, same approval); UI design, `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32` (same approval)
 - User approval of the design: `Not required` (technical design within the approved direction)
 - Design status: `Ready`
 - Canonical investigation notes: `investigation-notes.md`, section "Architecture Investigation (2026-12-23)"
@@ -41,7 +41,11 @@ Constraints: SQL migrations run before app-data migrations, and released ones st
 | Relays | `credential-proxy/provider-relays/provider-relay-access.ts` `routeFor`, `routeForNativeProvider` | The only owner of where calls go | `UsageBillingResolver` asks it | None |
 | Claude, Codex sign-in | `probes/`; `runtime-management/codex/codex-account-sign-in.ts` | `apiKeySource`; `account.type` | Billing reported by the adapter | Antigravity, Grok: unknown |
 | Upgrade order | `docs/design/data_migration_guideline.md` §4 "Deployment order"; `20260819_token_usage_run_records_v1`, `agent-org-flat-team-families-v1` | They run after the SQL step and use the table | Additive SQL, old columns stay | None |
-| Tree | `agent-collaboration/delegation/child-rows-feed.ts`; `delegation-index.ts` l.193, l.358, l.371 | `chainOf`, `runOfAgent`, `agentsOf` answer for live and stopped runs | `RunUsageFeed`, Org sum | None |
+| Tree | `agent-collaboration/delegation/child-rows-feed.ts`; `delegation-index.ts` l.193, l.358, l.371 | `chainOf` and `agentsOf` answer for any run, live or stopped. `runOfAgent` answers only for runs that a Task entry names | `chainOf` for the runs above; not `runOfAgent` for the run itself | None |
+| Run of a live agent | `agent-collaboration/execution/services/active-collaboration-root-directory.ts` `placeOf`; `root-team-run.ts` l.234-238, l.456-492 | Every live root is registered, with or without a Task, until all its agents have stopped. `hasAgentExecution` leaves out a member that left; `ownsAgentRun` includes it | `RunUsageFeed` asks this directory | None |
+| Org units | `agent-org-execution/container/org-container-directory.ts` l.230-248; `agent-org-containers.ts` l.158-163 | The container file keeps former units; `unitRunsOf` gives current ones only | `allUnitRunsOf` for sums | None |
+| Coverage record | `server-runtime.ts` l.158, l.187 | Created at every start before the app-data migrations run | Date of M-1 on old versions | None |
+| Key names | `autobyteus-ts/src/secrets/shared-vault-client.ts` l.54-57, l.94-106 | While a vault is not reachable and no key is held, every `list()` asks again and waits for its timeout | Names answer from the list held | None |
 | Run status feed (web) | `services/runStatus/runStatusFeed.ts` l.141-150, l.174-178 | Reconnect and hidden page are already handled for one notice | The usage notice uses the same path | None |
 | OpenAI cache writes | developers.openai.com, prompt caching guide (2026-12-23): `ordinary = input_tokens - cached_tokens - cache_write_tokens` | Cache writes are part of the input | Codex `cacheWriteInputTokens` maps to `cache_creation_input_tokens`; the token basis already subtracts it | Codex has reported 0 so far |
 | Prices | Official pages, 2026-12-23 (see Guidance) | Public prices exist for every model of AC-007 (`gemini-3.8-flash` is in the catalog); not found for `gemini-3.7-flash` | Price-only list | Read again when coding |
@@ -133,8 +137,8 @@ In `data-contract.md` § 6. Checks run: contract prototype 7 of 7 and reproducti
 
 | Step | Source | Target | Owner | Validation | Failure |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Schema | Tables of C-1, C-3a; columns of C-3 (`billing` default `unknown`, `key_id`), C-3b; indexes: unique `(run_id, runtime_model_key)`, unique `(run_id, day)`, `day`; `UPDATE` daily rows to `local` where the single stored price status is `local_no_api_bill`; `billing_recorded_from` = now where the coverage record exists (integer milliseconds, as Prisma stores `DateTime`; checked with a Prisma read) | `prisma/migrations/<date>_token_usage_runtime_models` | Startup schema check | Server does not start on a half schema (as today) |
-| 2 | Record with usage, no rows | One earlier-usage row; run days from first to latest use | The app-data migration | Sum of rows = record's figures, in the transaction | A database error: `FAILED`, retried at the next start, history held back, the app opens and new runs work. One unreadable part of one record: figures copied, that part `unknown`, warning, `SUCCEEDED_WITH_WARNINGS` |
+| 1 | Schema | Tables of C-1, C-3a; columns of C-3 (`billing` default `unknown`, `key_id`), C-3b; indexes: unique `(run_id, runtime_model_key)`, unique `(run_id, day)`, `day`; `UPDATE` daily rows to `local` where the single stored price status is `local_no_api_bill`; `billing_recorded_from` = now where a coverage record exists (integer milliseconds, as Prisma stores `DateTime`; checked with a Prisma read) | `prisma/migrations/<date>_token_usage_runtime_models` | Startup schema check | Server does not start on a half schema (as today) |
+| 2 | Record with usage, no rows | One earlier-usage row; run days from first to latest use; `billing_recorded_from` = `coverage_start` where it is still empty and a row was written | The app-data migration | Sum of rows = record's figures, in the transaction | A database error: `FAILED`, retried at the next start, history held back, the app opens and new runs work. One unreadable part of one record: figures copied, that part `unknown`, warning, `SUCCEEDED_WITH_WARNINGS` |
 
 **Checklist (guideline §2).** (1) Need: a required fact only old data can supply. (2) Availability: only `token_usage_history` waits, as with its predecessor. (3) Shapes: below. (4) Disposition: with usage → row; no usage → skipped; already has rows → skipped; unreadable JSON part → row with `unknown`. (5) Commit: one SQLite transaction. (6) Boundary: frozen codecs; end of registry; earlier migrations classified: `20260819_token_usage_run_records_v1` is a writer, but it is our prerequisite, so it can never finish after ours; the two provider/model-name backfills write the old ledger it reads; `agent-org-flat-team-families-v1` changes only root attribution: none; every other: none (they touch no token table). The registry test names each. (7) Cost: one read per record, one insert per run with usage and one per day used. (8) References: `run_id` only; a deleted run keeps its usage as today. (9) Evidence: fixtures below, an upgrade test through the real runner from the ledger, and one from a copy of a made-up database of the last release. (10) Lessons: the predecessor (`token-usage-run-records-v1`) and autobyteus-461; rejected: dropping columns, a new table for records, a file backup.
 
@@ -153,6 +157,8 @@ In `data-contract.md` § 6. Checks run: contract prototype 7 of 7 and reproducti
 | 9 | Claude record whose identity summary has a dated and an undated name | Unnamed by the rule "exactly one value"; names that differ only by date or `[1m]` count as one |
 | 10 | Unreadable `pricing_summary_json` or `identity_summary_json` | Figures copied, unnamed or price reasons unknown, warning |
 | 11 | Daily rows: local, priced, mixed | `local`; `unknown`; `unknown` |
+| 12 | Usage, but no coverage record at the SQL step (a version before 2026-08-22); the same with a first M-1 that failed | `billing_recorded_from` = `coverage_start`, the first start of the new version; the same after the retry |
+| 13 | No usage at all, no coverage record | `billing_recorded_from` stays empty |
 
 ## Data-Flow Spine Inventory
 
@@ -170,16 +176,16 @@ In `data-contract.md` § 6. Checks run: contract prototype 7 of 7 and reproducti
 ## Primary Execution Spine(s)
 
 - DS-001: `Runtime adapter -> AgentRun event pipeline -> TokenUsageEventEnrichmentTransformer (context, billing DS-005, token basis, price) -> TokenUsageRunPersistenceTransformer -> TokenUsageRunStore -> TokenUsageRunAccumulator -> foldTokenUsageObservation -> SqlTokenUsageRunRepository (record, row, day) + TokenUsageAnalyticsProjectionWriter (daily row)`
-- DS-004: `TokenUsageAnalyticsView -> GraphQL tokenUsageAnalytics -> TokenUsageAnalyticsProvider -> SqlTokenUsageAnalyticsRepository -> buildUsageFigures -> page`; run list: `-> GraphQL tokenUsageTaskStatisticsInPeriod -> RunUsageStatisticsProvider -> run days, records, rows -> buildTokenUsageRunSummary -> TaskStatisticsTreeBuilder -> page`
+- DS-004: `TokenUsageAnalyticsView -> GraphQL tokenUsageAnalytics -> TokenUsageAnalyticsProvider -> SqlTokenUsageAnalyticsRepository -> buildUsageFigures -> page`; run list: `-> GraphQL tokenUsageTaskStatisticsInPeriod -> RunUsageStatisticsProvider -> run days -> records of those runs, and of every member of their Teams (by root Team) -> rows -> buildTokenUsageRunSummary -> TaskStatisticsTreeBuilder -> page`
 
 ## Return Or Event Spine(s)
 
 - DS-002: `saved event (summary, revision) -> agent stream and Team / Org stream -> tokenUsageRunSummaryMapper -> tokenUsageMeterStore.keep(summary) (higher revision wins) -> panel`. After a (re)connect: `stream snapshot applied -> scope reads the open view's figures again`.
-- DS-003: `AgentRunActivity (TOKEN_USAGE_UPDATED) -> RunUsageFeed (tree.runOfAgent, chainOf, containerOf) -> RunStatusService.usageChanged -> /ws/run-status RUN_USAGE_CHANGED -> RunStatusFeed -> runStatusStore.usageRevision -> scope reads the total (one in flight, one more if told meanwhile)`.
+- DS-003: `AgentRunActivity (TOKEN_USAGE_UPDATED) -> RunUsageFeed (activeRoots.rootOwning, tree.chainOf, containerOf) -> RunStatusService.usageChanged -> /ws/run-status RUN_USAGE_CHANGED -> RunStatusFeed -> runStatusStore.usageRevision -> scope reads the total (one in flight, one more if told meanwhile)`.
 
 ## Bounded Local / Internal Spines
 
-- DS-005 at `TokenUsageEventEnrichmentTransformer`: relayed route? → its credential kind; else own runtime → local or `per_token` with the held key; else DeepSeek Harness → `per_token` with the held key; else what the adapter reported; else `unknown`.
+- DS-005 at `TokenUsageEventEnrichmentTransformer`: the node is relayed (`ProviderRelayAccess.isRelayed()`)? → the credential kind of the runtime's route, no key; else own runtime → local or `per_token` with the held key; else DeepSeek Harness → `per_token` with the held key; else what the adapter reported; else `unknown`. The route's kind alone does not say that a node is relayed: DeepSeek Harness has a relay route on every node.
 - DS-003 at the scope: `idle -> reading -> (told again) -> reading once more -> idle`. Keeps QR-002.
 
 ## Spine Narratives
@@ -228,11 +234,11 @@ RunKeys (secret-management/run-keys.ts; existing, modified)
 - Does not own: labels (NodeKeyrings)
 
 NodeKeyrings (secret-management/keyrings/node-keyrings.ts; existing, modified)
-- After: also answers keyNames(): each known key's label, from the node's own keys and the connected vault, and whether the answer is complete
+- After: also answers keyNames(): each known key's label, from the node's own keys and the connected vault, and whether the answer is complete. It waits for the vault only until its first answer since the start; later it answers from the list held and renews it behind, so no model call and no page waits for a vault that cannot be reached
 - Does not own: which run used a key
 
 RunUsageFeed (agent-collaboration/delegation/run-usage-feed.ts; planned)
-- Decides: which runs are told that usage under them changed
+- Decides: which runs are told that usage under them changed: the live root that owns the agent (a member that left the Team but still works included), each run above it, and the Org of any of them, each once. An agent no live root owns: its own run
 - Publishes to: RunStatusService.usageChanged
 - Used by: DS-003
 - Does not own: figures; the connection
@@ -243,7 +249,7 @@ RunStatusService (agent-collaboration/execution/run-status-service.ts; existing,
 TokenUsageAnalyticsProvider (token-usage/providers/token-usage-analytics-provider.ts; existing, modified)
 - Decides: period figures, buckets, rows, counts_from, filter options
 RunUsageStatisticsProvider (token-usage/providers/statistics-provider.ts; existing, modified: only the run list stays)
-- Decides: which runs had usage in a period
+- Decides: which runs had usage in a period; that a Team is listed whole
 
 tokenUsageMeterStore (stores/tokenUsageMeterStore.ts; existing, modified)
 - Now: summaries, and its own Team sums
@@ -278,12 +284,13 @@ GraphQL resolvers and the stream mappers are thin.
 | Need | Search Terms | Places Searched | Existing Holder(s) | Decision | If New, Why |
 | --- | --- | --- | --- | --- | --- |
 | Tell views that something under a run changed | `chainOf`, `CHANGED`, `rowsChanged` | server collaboration, stream contracts | `ChildRowsFeed`, `RUN_TREE_CHANGED` | Extend the channel; new small feed | `ChildRowsFeed` publishes tree snapshots; usage has another source and no view stream |
+| The run of a live agent | `placeOf`, `runOfAgent`, `ownsAgentRun` | server | `ActiveCollaborationRootDirectory` | Extend with `rootOwning` | `placeOf` leaves out a member that left; the tree knows only runs with a Task |
 | Agent events on the node | `subscribeToEvents`, `activity` | server | `AgentRunActivity` | Extend: listener also gets the event type | - |
 | Read again after reconnect or a hidden page | `heldTreeChanges`, `lost` | web services | `RunStatusFeed` | Extend to both notices | - |
 | Which way a runtime is paid | `apiKeySource`, `account/read`, `relayCredentialKind`, `billing` | server | Sign-in readers, relay access | Create `UsageBillingResolver`, which asks them | They answer "signed in?", not "who pays this call" |
 | Local provider | `ollama`, `lmstudio`, `local_no_api_bill` | server, autobyteus-ts | `token-price-config-provider.ts` l.10-11 | Extend: export `isLocalModel`, used by price and billing | - |
 | Key label | `label`, `keyrings` | secret-management | `NodeKeyrings.view` | Extend | - |
-| Agents of an Org run; what one agent delegated | `agentRunIds`, `holders`, `delegatorAgentRunId` | run-history, delegation | `DelegatedRunAgentsReader`, `DelegationIndex` | Extend with `ownAgentRunIds`, `agentRunIdsDelegatedBy` | - |
+| Agents of an Org run; what one agent delegated | `agentRunIds`, `unitRunsOf`, `delegatorAgentRunId` | run-history, delegation, Org container | `DelegatedRunAgentsReader`, `DelegationIndex`, `OrgContainerDirectory` | Extend with `ownAgentRunIds`, `agentRunIdsDelegatedBy`, `allUnitRunsOf` | - |
 | Codex account type | `account/read` | runtime-management/codex | `codex-account-sign-in.ts` | Extend its answer | - |
 | Date-suffixed model names | `\d{8}`, `[1m]` | server, autobyteus-ts | None outside migrations | Create | No holder |
 | Prices without offering a model | `pricing`, `supported-model` | autobyteus-ts/llm | `supported-model-definitions.ts` offers every entry | Create `price-only-models.ts` | An entry there would make the model selectable |
@@ -334,7 +341,7 @@ GraphQL resolvers and the stream mappers are thin.
 | `token-usage/**` | `secret-management/keyrings` (key names) | names, received by constructor of the display names reader | Allowed |
 | `token-usage/**` | `secret-management/run-keys`, `credential-proxy/**` | - | Forbidden |
 | `token-usage/pricing/token-price-config-provider.ts` | `runtime-management/antigravity-model-id.ts` | price lookup | Allowed |
-| `agent-collaboration/delegation/run-usage-feed.ts` | types of `DelegationIndex`, `AgentRunActivity` | DS-003 | Allowed |
+| `agent-collaboration/delegation/run-usage-feed.ts` | types of `DelegationIndex`, `AgentRunActivity`, `ActiveCollaborationRootDirectory` | DS-003 | Allowed; the import check of ARCH-REV-001 found no new cycle |
 | `agent-collaboration/**` | `token-usage/**` for figures | - | Forbidden (the notice has none; the existing restore admission stays) |
 | `app-data-migrations/migrations/token-usage-earlier-usage-rows/**` | `token-usage/**` | - | Forbidden (sealed area; frozen copies) |
 | web components `components/usage/**` | stores | - | Forbidden: they get figures as props |
@@ -353,13 +360,15 @@ Collaborators come by constructor from `default-agent-run-event-pipeline.ts` (bi
 | --- | --- | --- | --- | --- |
 | `UsageBillingResolver.resolve({ runId, runtimeKind, modelProvider, reported })` → `{ billing, keyId }` | A call | Who paid | Run ID | Never throws; a failed read gives `unknown` and logs once per run |
 | `RunKeys.heldKeyIdOf(runId, keyring)` → `Promise<string \| null>` | A run's key | ID of the held key; waits for a running lookup; `null` when none or failed | Run ID, keyring | Changes nothing |
-| `NodeKeyrings.keyNames()` → `{ labels: Map<keyId, label>, complete }` | Keys of the node | `complete` is false when a connected vault is not `READY` | Key ID | No value, no request beyond today's list |
+| `NodeKeyrings.keyNames()` → `{ labels: Map<keyId, label>, complete }` | Keys of the node | `complete` is false when a connected vault is not `READY` | Key ID | No value, no request beyond today's list. Asked only when a row has a key. Uses `SharedVaultClient.heldList()`: the list held, renewed behind when due; waits only while nothing was answered since the start |
+| `ActiveCollaborationRootDirectory.rootOwning(agentRunId)` → root or `null` | A live agent | The root whose `ownsAgentRun` says yes, the agent's own run first | Agent run ID | Shares its search with `placeOf` |
+| `OrgContainerDirectory.allUnitRunsOf(orgRunId)` | Org run | Unit runs, current and former | Org run ID | For sums only; `unitRunsOf` keeps its meaning for the Team tab and the tree |
 | `runtimeModelKey(identity)` | Runtime model | The digest | Seven fields | One function |
 | `buildUsageFigures(sources)` | Rows or daily rows | Figures of C-5 | - | Pure |
-| `DelegatedRunAgentsReader.ownAgentRunIds(root)` | Team or Org run | Its own agents; for an Org also those of its unit runs | Root identity | Members of the answer |
+| `DelegatedRunAgentsReader.ownAgentRunIds(orgRun)` | Org run | The agents, current and former, of every unit run, current and former (`allUnitRunsOf`, `agentsOf`) | Org run ID | A Team needs none: its own agents are the records with its root Team ID, former members included, as today |
 | `DelegationIndex.subtreeOfAgent(agentRunId)`; `DelegatedRunAgentsReader.agentRunIdsDelegatedBy(agentRunId)` | An agent | The runs whose newest Task entry names it as `delegatorAgentRunId`, and all below them; their agents | Agent run ID (unique on the node) | Open and closed; peer runs left out, as in `subtreeOf` |
 | GraphQL `getAgentRunTokenUsageSummary(runId)` | An agent | It and what it delegated | Agent run ID | Exists; now serves every agent. `getStandaloneRunTokenUsageSummary`, `getTeamMemberTokenUsageSummary`, `getAgentOrgMemberTokenUsageSummary` go |
-| GraphQL `getTeamRunTokenUsage(teamRunId)`, `getAgentOrgRunTokenUsage(orgRunId)` | Team or Org run | `{ total, members[] }` | Run ID | The first replaces `getTeamRunTokenUsageSummary`; the second is new |
+| GraphQL `getTeamRunTokenUsage(teamRunId)`, `getAgentOrgRunTokenUsage(orgRunId)` | Team or Org run | `{ total, agents[] }`: one summary per own agent, former ones included; `total` over exactly these and what they delegated | Run ID | The first replaces `getTeamRunTokenUsageSummary`; the second is new |
 | GraphQL `tokenUsageTaskStatisticsInPeriod(startDate, endDate)` → `{ rows, countsFrom }` | Runs with usage in whole UTC days | Run list | Dates | Name kept; the other two statistics queries go |
 | `tokenUsageMeterStore.keep(summary)`, `read(ref)` | Figures | Highest revision of a live summary; reads a sum | Agent run ID; `{ kind, runId }` | One read in flight per ref |
 
@@ -427,7 +436,7 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 | `projections/token-usage-run-record-state.ts` | Modify | Latest facts on the record; adding to a row | |
 | `projections/usage-figures.ts` | Add | `buildUsageFigures` | |
 | `projections/token-usage-cost-summary-aggregate.ts` | Remove | | `usage-figures.ts` |
-| `projections/token-usage-run-aggregate.ts` | Modify | Summary of runs: figures, revision, latest context, own and delegated counts | |
+| `projections/token-usage-run-aggregate.ts` | Modify | Summary of runs: figures, revision, latest context, count of delegated runs | |
 | `projections/token-usage-model-display-projection.ts` | Modify | Names only; `buildTokenUsageModelDisplayEntries` goes (R-5) | |
 | `projections/token-usage-analytics-contribution.ts` | Modify | `billing`, `key_id`; `identity_key` = `runtimeModelKey()` | |
 | `projections/token-usage-pricing-summary.ts`, `token-usage-unit-price-summary.ts` | Modify | No mixed-currency branch | |
@@ -439,9 +448,9 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 | `services/token-usage-analytics-aggregation-policy.ts` | Modify | Buckets and coverage; cost quality, partition and reconciliation of mixed costs go | `usage-figures.ts` |
 | `services/token-usage-analytics-range-policy.ts` | Modify | No comparison period | |
 | `services/token-usage-analytics-projection-writer.ts` | Modify | New fields | |
-| `services/standalone-run-token-usage-summary-service.ts` → `agent-token-usage-summary-service.ts` | Rename, modify | `AgentTokenUsageSummaryService`: any agent with what it delegated; the members of a Team or Org | |
+| `services/standalone-run-token-usage-summary-service.ts` → `agent-token-usage-summary-service.ts` | Rename, modify | `AgentTokenUsageSummaryService`: any agent with what it delegated; the own agents and the total of a Team or Org | |
 | `providers/token-usage-analytics-provider.ts` | Modify | Figures, rows, `counts_from`, filter options | |
-| `providers/statistics-provider.ts` | Modify | Run list by run days | |
+| `providers/statistics-provider.ts` | Modify | Run list by run days; a Team whole | |
 | `providers/{task-statistics-tree-builder,token-usage-run-store}.ts` | Modify | Summaries from rows; Org sum | |
 | `providers/token-usage-display-names.ts` | Add | Model, provider and key names for summaries and Statistics | |
 | `providers/{token-usage-display-field-capturer,token-usage-capability}.ts` | Keep | | |
@@ -463,15 +472,18 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 | `runtime-management/antigravity-model-id.ts` | Add | `antigravityBaseModelId()` | |
 | `agent-execution/backends/{antigravity/stream/agy-stream-event-converter,deepseek-harness/deepseek-harness-call-usage,autobyteus/events/autobyteus-stream-event-converter,acp/events/acp-session-update-converter}.ts` | Keep | Billing comes from the resolver | |
 | `secret-management/run-keys.ts`, `keyrings/node-keyrings.ts` | Modify | `heldKeyIdOf`; `keyNames` | |
+| `autobyteus-ts/src/secrets/shared-vault-client.ts` | Modify | `heldList()` | |
 | **Server: notices, streams, API** | | | |
 | `agent-collaboration/execution/agent-run-activity.ts` | Modify | Listener also gets the event type | |
 | `agent-collaboration/delegation/run-usage-feed.ts` | Add | DS-003 | |
+| `agent-collaboration/execution/services/active-collaboration-root-directory.ts` | Modify | `rootOwning` | |
+| `agent-org-execution/container/org-container-directory.ts` | Modify | `allUnitRunsOf` | |
 | `agent-collaboration/execution/run-status-service.ts` | Modify | `usageChanged` | |
 | `compositions/collaboration-composition.ts` | Modify | Wiring | |
 | `agent-collaboration/execution/events/{agent-presentation-event,agent-presentation-message-projector,collaboration-agent-presentation-adapter}.ts`, `agent-team-execution/domain/team-agent-event.ts`, `agent-team-execution/services/{team-agent-event-adapter,team-run-agent-access}.ts`, `services/agent-streaming/{team-agent-event-websocket-projector,agent-run-event-message-mapper}.ts` | Modify | One details type and mapper (R-2); per-call token and cost fields go | |
 | `agent-collaboration/delegation/delegation-index.ts` | Modify | `subtreeOfAgent` | |
 | `run-history/services/{agent-org-member-run-view-projection-service,org-unit-member-views}.ts` | Modify | Their usage reads go | `AgentTokenUsageSummaryService` |
-| `run-history/services/delegated-run-agents-reader.ts`, `agent-org-execution/services/agent-org-run-service.ts`, `agent-team-execution/services/team-run-service.ts` | Modify | Org sum; run counts | |
+| `run-history/services/delegated-run-agents-reader.ts`, `agent-org-execution/services/agent-org-run-service.ts`, `agent-team-execution/services/team-run-service.ts` | Modify | Agents and sums of Team and Org | |
 | `agent-collaboration/execution/services/root-restore-admission.ts`, `startup/app-data-capability-readiness.ts` | Keep | | |
 | `startup/token-usage-current-schema-readiness.ts` | Modify | Columns in use, new tables and unique indexes | |
 | `api/graphql/types/usage-figures.ts` | Add | | |
@@ -486,7 +498,7 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 | `autobyteus-team-stream-contracts/src/token-usage-run-summary-dto.ts` | Remove | | The one above, plus the Team's root ID |
 | `autobyteus-team-stream-contracts/src/team-agent-message-dtos.ts`, `autobyteus-collaboration-stream-contracts/src/run-status-dtos.ts` | Modify | | |
 | **Web: figures (from the design branch)** | | | |
-| `types/usageFigures.ts`, `components/usage/{FactLine,RunRuntimeModels,RuntimeModelUsageList,RuntimeModelUsageParts,UsageMoneyFigures}.vue`, `components/usage/usageFormatting.ts`, `components/workspace/usage/RunUsageFigures.vue`, `localization/messages/{en,zh-CN}/tokenArea.ts` | Add | As designed | Not to port: `prototype/**`, `plugins/00.prototype-state.client.ts`, `Partial<UsageFigures>`, the name-based member filter |
+| `types/usageFigures.ts`, `components/usage/{FactLine,RunRuntimeModels,RuntimeModelUsageList,RuntimeModelUsageParts,UsageMoneyFigures}.vue`, `components/usage/usageFormatting.ts`, `components/workspace/usage/RunUsageFigures.vue`, `localization/messages/{en,zh-CN}/tokenArea.ts` | Add | As designed | Not to port: `prototype/**`, `plugins/00.prototype-state.client.ts`, `Partial<UsageFigures>`, the name-based member filter, the unread fields `latestRuntimeModelKey` and `ownRunCount` |
 | `components/workspace/usage/{TokenUsageMeterPanel,TeamTokenUsageSummary,TokenUsageThroughputCard}.vue`, `components/settings/TokenUsageStatistics.vue`, `components/settings/token-usage/{TokenUsageRunDetailsView,TokenUsageTaskStatisticsTable}.vue`, `components/settings/token-usage/analytics/{TokenUsageAnalyticsControls,TokenUsageAnalyticsSummaryCards,TokenUsageAnalyticsView,TokenUsageBreakdown,TokenUsageTrendChart}.vue` | Modify | As designed | |
 | `components/settings/token-usage/analytics/coverageText.ts` | Add | | |
 | `components/settings/token-usage/tokenUsageStatisticsUi.ts` | Modify | As designed: only what Run details still uses | `components/usage/usageFormatting.ts` |
@@ -504,7 +516,7 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 | `stores/{tokenUsageThroughput,tokenUsageCompactionMarks}.ts` | Keep | | |
 | `localization/messages/{en,zh-CN}/{token-usage-settings,shell,settings.generated,settings,index}.ts`, `demo/runtime.ts`, `tests/e2e/fixtures/token-meter-tps.page.vue`, `test-support/live-e2e/live-e2e-harness.ts` (repository root) | Modify | | |
 | **Documents** | | | |
-| `autobyteus-server-ts/docs/modules/token_usage.md`, `autobyteus-web/docs/token_meter.md` | Modify | | |
+| `autobyteus-server-ts/docs/modules/{token_usage,agent_orgs,standalone_agent_run_root}.md`, `autobyteus-web/docs/token_meter.md` | Modify | The last two of the server name queries that go | |
 | `GLOSSARY.md`, `docs/design-cases.md` (Case 64) | Modify | Written with this design | |
 
 ## Folder Boundary Check
@@ -532,7 +544,7 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 | R-1 partial-stream path in `claude-session.ts`, `claude-text-segment-projector.ts` | Dead: nothing reaches it (audit R-1) | - | |
 | R-5 `buildTokenUsageModelDisplayEntries`, `TokenUsageModelDisplayEntry` | Dead (audit R-5) | - | |
 | `isUncountedCallsTurn` comment "neither the model nor the call count" | Untrue with `modelCalls` | New comment; the function stays for turns without a count | |
-| Three of the four agent and member summary queries, and their store reads | Same question, two answers (only one counted delegated runs) | `getAgentRunTokenUsageSummary`, `members[]` | |
+| Three of the four agent and member summary queries, and their store reads | Same question, two answers (only one counted delegated runs) | `getAgentRunTokenUsageSummary`, `agents[]` | |
 | Contract prototype test | Its job ends | The real fold tests | Remove at the end |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
@@ -583,15 +595,19 @@ Steps 1 and 2 are one release: nothing ships between them.
 | UC-001 live, reopened, restart | `Fixed` | Claude's two model names gave two rows; `claudeModelId` |
 | UC-001 old run gets a new call | `Pass` | Capability is held back until M-1 is done, so no row can exist first |
 | UC-002 Team, host, Org, delegated in several depths; delegated run on another node | `Pass` | A peer's usage stays on its node, as today; not counted in "Includes n delegated runs" |
-| UC-002 a member that delegated: its figures, the members' sum and the total | `Fixed` | The approved screens count a member's delegated runs; the member queries did not. A run has one delegator (`DelegatedRunResolver` refuses any other), so every delegated run is one member's and the members add up to the total. Total and members come in one answer, so they are of one moment |
+| UC-002 a Team or Org without any Task | `Fixed` | The tree knows only runs with a Task, so the notice never came (AR-001); the directory of live roots knows every live agent's run |
+| UC-002 a member or unit removed, also while it still works | `Fixed` | Former units fell out of the Org total, and no source separated former members (AR-002); the server answers for every agent, the page shows its view's members |
+| UC-002 a member that delegated: its figures, the members' sum and the total | `Fixed` | The approved screens count a member's delegated runs; the member queries did not. A run has one delegator (`DelegatedRunResolver` refuses any other), so every delegated run is one agent's and the agents add up to the total. Total and agents come in one answer, so they are of one moment |
 | UC-003 each runtime, relayed node, custom provider, failed account read | `Pass` | - |
 | UC-003 key renamed, removed, vault away, own key after connecting to a vault | `Fixed` | `label: null` said "removed" for a key that only could not be read; `state` |
 | UC-004 prices, no public price, Grok with and without count | `Pass` | - |
 | UC-005 today, a past period, before the update, across it | `Fixed` | Period by first and last use listed idle runs; run days |
+| UC-005 a Team with a member idle in the period | `Fixed` | Only the active members were added up under the label of the whole life (AR-003); a Team is listed whole |
+| UC-003 vault not reachable while agents work | `Fixed` | Every call could wait for the vault's timeout to get a label; names come from the list held |
 | UC-007 four orders, repeats, late | `Pass` | - |
 | UC-008 reconnect, hidden page, read fails | `Fixed` | Totals came back by the notice, members did not; an applied snapshot reads the view's figures again |
 | UC-009 compaction, reload | `Pass` | - |
-| Update from a version before `20260819`, and a failed M-1 | `Fixed` | Dropping columns broke it; additive M-1 |
+| Update from a version before `20260819`, and a failed M-1 | `Fixed` | Dropping columns broke it; additive M-1. A version without a coverage record left `billing_recorded_from` empty (AR-005); the migration sets it |
 | Stop during a call; last call of a stopped run | `Pass` | Key is released after the last save |
 | Overlap check settled; no hidden edges; every removal has its replacement | `Pass` | - |
 
@@ -617,6 +633,7 @@ Steps 1 and 2 are one release: nothing ships between them.
 
 - Before closing REQ-008, compare the price list with the models that each runtime offers in the app's own model lists; every one has a price or `no_public_price`.
 - Codex cache writes: `cacheWriteInputTokens` / `cache_write_input_tokens` → `cache_creation_input_tokens`, in the total and in the last call; Codex does not say 30 minutes or 12 hours: priced at the default (30 minutes).
-- Views and their read: a run, or a delegated agent or Team member opened inside another run → that agent; Team → Team; Org → Org. The notice followed is that of the run the view belongs to. A member who left the Team or Org stays in the total, as today.
+- Views and their read: a run, or a delegated agent or Team member opened inside another run → that agent; Team → Team; Org → Org. The notice followed is that of the run the view belongs to. A member who left the Team or Org has no row and stays in the total.
+- Tests that must exist: the notice in a Team and in an Org without any Task, and for a member that left but still works (`RunUsageFeed` with the real directory and tree); an Org total after a unit was removed; Run details for a Team of two with one idle member; M-1 with shapes 12 and 13 through the real startup order; names with a vault that never answers.
 - UI texts the founder has not seen, both rare: a key whose name cannot be read now; the tooltip on "Runs with usage" for days before the update.
 - Do not build anything from `spend-limits/`.

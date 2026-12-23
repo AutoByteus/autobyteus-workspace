@@ -25,6 +25,7 @@
 | SR-018 | Contract, one acceptance criterion | Founder 2026-12-23: check what can be calculated, remove what is redundant | L-1 to L-5, C-1 to C-8 | SR-017 | Corrected; DEC-006 open | M-1, C-1, C-5; AC-003; DEC-029 | Points sent to the designer |
 | SR-019 | Approval, contract, architecture design | Founder 2026-12-23: satisfied, go on | - | SR-018 | Approved; DEC-006 decided; design `Ready` | M-1, C-2, C-3a, C-3b, C-4, C-5, C-5a, C-6; REQ-010, 031; AC-009, 029 | `design-spec.md` |
 | SR-020 | Contract, architecture design | Final UI package (`6d1adf32`), checked by the Solution Designer 2026-12-23 | - | SR-019 | Approval stands; design `Ready` | C-5a, C-5b, C-6; REQ-005; AC-005 | One agent query; Team and Org answers with members |
+| SR-021 | Contract, architecture design | ARCH-REV-001, round 1, `Fail` (Design Impact) | AR-001 to AR-007, all accepted | SR-020 | Approval stands; design `Ready` for round 2 | C-3b, C-5, C-5a, C-5b, C-6, M-1; AC-009, AC-014 | See entry |
 
 ## Revision Entries
 
@@ -165,3 +166,19 @@
 - One query answers for any agent; a Team or Org answers with its total and its members together. Three queries go.
 - Run details also answers `countsFrom`, for the tooltip on days before the update.
 - Approval impact: none; no screen and no stored record changes.
+
+### SR-021 - After architecture review round 1
+
+| Finding | Correction |
+| --- | --- |
+| AR-001 | The run of a calling agent comes from `ActiveCollaborationRootDirectory.rootOwning` (new, by `ownsAgentRun`), not from the Task tree. A member that left but still works is included, because its usage is in the total |
+| AR-002 | The answer lists every own agent, former ones included, and the total is over exactly these; the page shows the members of its view. Org: current and former units (`allUnitRunsOf`). Team: records by root Team, as today. `members[]` is now `agents[]` |
+| AR-003 | A Team is listed whole when any member had usage in the period; applied by the run list's provider. Delegated runs keep their own rows |
+| AR-004 | The three fields are removed from C-5, its example and the types to port |
+| AR-005 | The app-data migration sets the date to `coverage_start` where it is empty and earlier usage exists; shapes 12 and 13 |
+| AR-006 | DS-005 asks `isRelayed()` |
+| AR-007 | Both module docs are in the change list |
+| Suggestion on key names | Taken: with a vault that cannot be reached and no key held, every model call could wait for its timeout. Names come from the list held |
+| Suggestion on the cache-write text in Token Statistics | Not taken: the approved screens do not have it |
+
+- Approval impact: none. No screen, no stored record and no approved rule changes.

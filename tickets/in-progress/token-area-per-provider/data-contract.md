@@ -1,6 +1,6 @@
 # Data Contract: Usage And Cost (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-020. Spend limits (C-7 to C-12) belong to the second ticket: `spend-limits/data-contract.md`
+- Package `token-area-per-provider`, solution revision SR-021. Spend limits (C-7 to C-12) belong to the second ticket: `spend-limits/data-contract.md`
 - Checked against `origin/personal` 959f3da568 (2026-12-23)
 - Status: complete, validated and approved. The founder, 2026-12-23: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work." This answers both questions he was asked: the screens, and moving stored totals after a backup (DEC-006). SR-019 makes the move safer than what he approved: nothing stored is changed or deleted (M-1)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -57,7 +57,7 @@ Without it, a run that was used in January and March would be listed for Februar
 
 ### C-3b `token_usage_analytics_coverage` (one new column)
 
-`billing_recorded_from`: the moment this node began to record how usage was paid. Set by M-1 on a node with earlier usage tracking; empty on a node that recorded it from its first call. Read by Statistics for `counts_from`.
+`billing_recorded_from`: the moment this node began to record how usage was paid. Set by M-1 on a node with earlier usage (§ 4); empty on a node that recorded it from its first call. Read by Statistics for `counts_from`.
 
 ## 2. Messages
 
@@ -89,13 +89,12 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 | --- | --- |
 | `runtime_models[]` | The rows of C-1, added up over the summary's runs, in order of first use. Each: `runtime_model_key`, `runtime_kind`, `model_display_name` (empty only for earlier usage of several runtimes or models), `billing`, `key` (see below), calls, tokens, `cache_read_input_token_rate`, `cache_state`, costs, `price_status`, `missing_price_reasons[]`, `unit_prices` |
 | `runtime_models[].key` | `null` when no known key paid; else `{ id, label, state }`: `named` with its label; `removed` when this node's keys can be read and it is not among them; `unreadable` when they cannot be read now (the vault node is not reachable). `label` is set only for `named` |
-| `latest_runtime_model_key` | The row of the latest call |
-| `cache_read_input_token_rate`, `input_tokens_without_cache_figures` | Cache reads as a share of the input of rows whose runtime reports cache use; the input left out of it |
+| `cache_read_input_token_rate` | Cache reads as a share of the input of rows whose runtime reports cache use |
 | `billed_cost` | Total of the `per_token` rows that have a cost; empty when none |
 | `unbilled_api_price_cost` | What the `subscription` rows would cost at list prices; empty when none |
 | `other_cost` | Total of rows whose billing is `unknown`; empty when none |
 | `unpriced_tokens` | Tokens of rows with `price_status: no_price` |
-| `own_run_count`, `delegated_run_count` | The runs these figures cover |
+| `delegated_run_count` | How many delegated runs these figures include |
 
 `price_status` is one of `priced`, `partly_priced`, `no_price`, `local`. `missing_price_reasons[]` holds `model_not_found` or `no_public_price`. All costs are US dollars.
 
@@ -103,16 +102,16 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 
 ### C-5a `RUN_USAGE_CHANGED` on `/ws/run-status` (new)
 
-`{ kind, runId }`: the usage under this run changed. Told after the call is saved, for the run itself, each run above it, and its Org. The page then reads that run's sum again, one read at a time. The message carries no figures.
+`{ kind, runId }`: the usage under this run changed. Told after the call is saved, for the run of the calling agent, each run above it, and its Org, whether or not any of them ever delegated a Task. The page then reads that run's sum again, one read at a time. The message carries no figures.
 
 ### C-5b The sums a page reads
 
 | Query | Answer |
 | --- | --- |
 | `getAgentRunTokenUsageSummary(runId)` | One agent and every run it delegated, at any depth |
-| `getTeamRunTokenUsage(teamRunId)`, `getAgentOrgRunTokenUsage(orgRunId)` (new) | `{ total, members[] }`: the summary of all, and of each member with what it delegated |
+| `getTeamRunTokenUsage(teamRunId)`, `getAgentOrgRunTokenUsage(orgRunId)` (new) | `{ total, agents[] }`: the summary of all, and of each of its own agents with what it delegated |
 
-A delegated run has one delegator, so it counts for exactly one member, and the members add up to the total (except a former member, who is only in the total). The latest prompt, context and model are always the agent's own, never a delegated run's. The live event carries the agent's own summary only. Runs on another node stay there and are not counted.
+**Which agents.** `agents[]` holds every agent that the Team, or a unit of the Org, has or had and that used tokens: current, leaving and former. `total` is the sum over exactly these agents. A delegated run has one delegator, so it counts for exactly one of them. The page has a row for the members its view shows (current ones, and one still leaving); a former member has no row and stays in the total. The latest prompt, context and model are always the agent's own, never a delegated run's. The live event carries the agent's own summary only. Runs on another node stay there and are not counted.
 
 ### C-6 Token Statistics
 
@@ -122,7 +121,7 @@ A delegated run has one delegator, so it counts for exactly one member, and the 
 | --- | --- |
 | By runtime and model row | The figures, with provider, `billing`, `key`, `price_status`, `missing_price_reasons[]` and `unit_prices` |
 | `counts_from` | `billing_recorded_from`, when the period starts before it; else empty. A day or week wholly before it has no `billed_cost`: "not recorded", never $0 |
-| Run details | `{ rows, counts_from }`. Rows: the runs with usage in the period (C-3a); each has its run summary, marked as the run's whole life. For days before `counts_from` a run is listed on every day between its first and its last use |
+| Run details | `{ rows, counts_from }`. Rows: the runs with usage in the period (C-3a); each has its run summary, marked as the run's whole life. A Team is listed when any of its members had usage in the period, and then whole: every member with usage, also those idle in the period, and the Team's whole figures. A delegated run is a row of its own and is not added to its delegator here. For days before `counts_from` a run is listed on every day between its first and its last use |
 
 The page may group the table by runtime, provider, key or model. It then adds up the rows of the one answer it has; it reads nothing else and adds no calls.
 
@@ -137,8 +136,8 @@ The page may group the table by runtime, provider, key or model. It then adds up
 
 **M-1, at the first start of the new version.** It only adds; no stored figure is changed or deleted.
 
-1. SQL migration: create C-1 and C-3a, add the columns of C-3 and C-3b, set `billing` to `local` on daily rows whose price status says so, set `billing_recorded_from` where the coverage record exists.
-2. App-data migration, before agents can run: every run record with usage and no rows gets one earlier-usage row, with token, cost, cache and price values copied unchanged and no key, and its run days. Runtime, provider and model are filled when the record's identity summary has exactly one value for each; otherwise they stay empty: the usage cannot be split afterwards. Billing is `local` when the price status is `local_no_api_bill`, else `unknown`.
+1. SQL migration: create C-1 and C-3a, add the columns of C-3 and C-3b, set `billing` to `local` on daily rows whose price status says so, set `billing_recorded_from` to now where the coverage record exists.
+2. App-data migration, before agents can run: every run record with usage and no rows gets one earlier-usage row, with token, cost, cache and price values copied unchanged and no key, and its run days. Runtime, provider and model are filled when the record's identity summary has exactly one value for each; otherwise they stay empty: the usage cannot be split afterwards. Billing is `local` when the price status is `local_no_api_bill`, else `unknown`. Where it wrote such a row and `billing_recorded_from` is still empty (a version without a coverage record), it sets it to `coverage_start`: the server creates that record at the same start, just before this step.
 
 Why not drop the old columns, as approved: an update from an older version runs the SQL step first and older app-data migrations after it, and those still use these columns. Dropping them would break such an update. Kept, they are also the backup, and an older build still shows the old figures.
 
@@ -147,9 +146,8 @@ Why not drop the old columns, as approved: an update from an older version runs 
 A run on AutoByteus's own runtime with the Anthropic key "Company", then Codex on ChatGPT, then a model without a price.
 
 ```json
-{ "own_run_count": 1, "delegated_run_count": 0,
+{ "delegated_run_count": 0,
   "billed_cost": 4.19, "unbilled_api_price_cost": 1.28, "other_cost": null, "unpriced_tokens": 2309800,
-  "latest_runtime_model_key": "…antigravity…",
   "runtime_models": [
     { "runtime_kind": "autobyteus", "model_display_name": "claude-sonnet-5-5", "billing": "per_token",
       "key": { "id": "3f9c0a1b2c4d", "label": "Company", "state": "named" }, "model_call_count": 42, "price_status": "priced", "estimated_api_total_cost": 4.19 },
@@ -176,9 +174,12 @@ The notice: `{ "type": "RUN_USAGE_CHANGED", "payload": { "kind": "agent_team", "
 | UC-001 | Claude, dated name on calls, a compaction, then the turn result | Two rows before the naming rule of C-4; one with it |
 | UC-002 | W3 several runs added up; a delegated run's call told to its Team, the host above it and the Org | One row per runtime model; the order of the notice needs no figures in it |
 | UC-002 | A Team where one member delegated a Team that delegated again | All of it counts for that member, once, and once in the total |
+| UC-002 | A Team and an Org in which nobody ever delegated; a member removed while it works; a unit removed from the Org | The notice comes in all of them; the removed agent's usage stays in the total and has no row once it has left |
 | UC-001, old data | W4 an old run after M-1; W5 a run across the update | Totals unchanged |
 | UC-003 | Renamed, removed key; vault node not reachable; a node that changed from its own keys to another node's vault | Name; "removed"; "unreadable", which `label: null` alone could not say; found among the node's own keys |
 | UC-005 | A run used on day 1 and day 60; period day 20 to 30 | Not listed, from C-3a; the daily rows have no run and could not answer |
+| UC-005 | A Team of two, one member idle in the period | Listed whole, equal to the sum of its own agents over their whole life |
+| UC-005, old data | Update from a version that had no coverage record | `billing_recorded_from` is the start of that first run of the new version, not empty |
 | UC-007 | A page that keeps the highest `revision`: both orders, repeats, late copies | No state can count twice; the web test comes with the build |
 | UC-003 | The real Claude and Codex sign-ins | "Claude Max", "chatgpt" / "plus" |
 
