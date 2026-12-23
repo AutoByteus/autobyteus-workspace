@@ -209,16 +209,20 @@ describe("A node's surface for a paired phone (autobyteus-782)", () => {
     expect(answered).toEqual(names.map((field) => ({ field, codes: [REFUSED], value: null })));
   }, 180_000);
 
-  it("NAS-94 an alias, a fragment or a listed field beside it does not reach a refused operation", async () => {
-    for (const [query, refusedAt] of [
-      ["query { workspaces: privateNetwork { state } }", "workspaces"],
-      ["query { ...Refused } fragment Refused on Query { nodeVisibility { privateNetwork } }", "nodeVisibility"],
-      ["query { ... on Query { applicationPackages { __typename } } }", "applicationPackages"],
-      ["query { workspaces { __typename } applicationPackages { __typename } }", "applicationPackages"],
+  it("NAS-94 NAS-29 an alias, a fragment or a listed field beside it does not reach a refused operation, and each refusal is logged once", async () => {
+    for (const [query, refusedAt, field] of [
+      ["query { workspaces: privateNetwork { state } }", "workspaces", "Query.privateNetwork"],
+      ["query { ...Refused } fragment Refused on Query { nodeVisibility { privateNetwork } }", "nodeVisibility", "Query.nodeVisibility"],
+      ["query { ... on Query { applicationPackages { __typename } } }", "applicationPackages", "Query.applicationPackages"],
+      ["query { workspaces { __typename } applicationPackages { __typename } }", "applicationPackages", "Query.applicationPackages"],
     ] as const) {
+      const logged = vi.spyOn(console, "warn");
       const answer = await graphql("phone", query);
       expect(answer.errors?.map((error) => ({ path: error.path, code: error.extensions?.code })), query)
         .toEqual([{ path: [refusedAt], code: REFUSED }]);
+      expect(logged.mock.calls.map((call) => call[0]).filter((line) => String(line).startsWith("Node request refused ")), query)
+        .toEqual([`Node request refused ${REFUSED} /graphql from 127.0.0.1 ${field}`]);
+      logged.mockRestore();
     }
     // The same fields answer the owner.
     const owner = await graphql("owner", "query { nodeVisibility { privateNetwork localNetwork } applicationPackages { __typename } }");

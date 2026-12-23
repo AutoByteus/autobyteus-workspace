@@ -1,5 +1,4 @@
 import { testExtensionManager } from "../../../helpers/test-extension-manager.js";
-import { registerTestOwnerAccess } from "../../../helpers/node-access-test-gate.js";
 import { testViewStreams } from "../../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../../helpers/team-membership-test-collaborators.js";
 import { noDelegations, openTaskRecords } from "../../../helpers/no-delegations.js";
@@ -187,9 +186,11 @@ describe("Team communication API integration", () => {
       AgentRunManager.releaseProcessInstance(ownedAgentRunManager);
     };
 
-    const [{ registerCollaborationMessageReferenceRoutes }, { registerGraphql }] = await Promise.all([
+    // The gate is imported after the module reset too: it and the GraphQL entry share the module that holds the identity.
+    const [{ registerCollaborationMessageReferenceRoutes }, { registerGraphql }, { registerTestOwnerAccess }] = await Promise.all([
       import("../../../../src/api/rest/collaboration-message-references.js"),
       import("../../../../src/api/graphql/index.js"),
+      import("../../../helpers/node-access-test-gate.js"),
     ]);
 
     app = fastify();

@@ -169,9 +169,16 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `Content-Security-Policy: sandbox allow-scripts` (it runs in an opaque
   origin, never the node's), `X-Content-Type-Options: nosniff` and, where the
   route knows it, the file's `Content-Length`.
-- **Phone WebSocket route:** a WebSocket route pattern a paired phone's
-  credential may open (`PHONE_WEBSOCKET_ROUTES`). A phone credential on any
-  other WebSocket route is refused with `PHONE_ACCESS_ROUTE_REFUSED`.
+- **Phone list:** everything a paired phone's credential may use: named REST
+  routes, WebSocket routes and GraphQL queries and mutations
+  (`phone-permissions.ts`). Anything not on it is the owner's, what is added
+  later included. A WebSocket route outside it is refused with
+  `PHONE_ACCESS_ROUTE_REFUSED`.
+- **Content folder:** a folder inside a node's data folder that holds the
+  owner's content (the default workspace, memory, media, projects, skills,
+  agent definitions and the like) and stays readable on a phone. Every other
+  file of the data folder is closed to phones
+  (`NODE_FILE_CLOSED_TO_PHONE`).
 - **Way to connect:** how a phone reaches a node (`connectionWay`):
   `company_address` (an address set up for the node), `tailscale`, `vpn` (the
   user's own VPN) or `local_network` (the same Wi-Fi or LAN). The desktop's
