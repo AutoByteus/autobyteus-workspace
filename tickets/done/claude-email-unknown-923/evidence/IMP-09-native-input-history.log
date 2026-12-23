@@ -1,0 +1,13 @@
+==== excerpt of /tmp/923-logs/IMP-09-native-input-history.log
+# check: IMP-09
+# command: (cd <repository root>; pnpm test:native-input-history)
+# commit: de0379161d
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:52 CET, load 37.27 31.29 25.54
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+   Duration  7.62s (transform 4.29s, setup 7.05s, collect 0ms, tests 0ms, environment 211ms, prepare 145ms)
+exit 1
+

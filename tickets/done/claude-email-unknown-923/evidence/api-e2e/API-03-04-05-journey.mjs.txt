@@ -1,0 +1,271 @@
+// autobyteus-923 temporary journey (API-03, API-04, API-05). A built node whose settings file holds a MADE-UP Anthropic
+// key, the built phone page it serves, and the desktop page on `pnpm dev`. Claude is the stand-in, or (--claude=real) the
+// installed Claude kept to `auth status` in an empty config folder with the network blocked.
+// Usage: node journey.mjs --worktree=<dir> --out=<evidence file> --shots=<dir> --claude=stand-in|real --real-home=<dir> --real-claude=<path>
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { createWriteStream, existsSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const arg = name => process.argv.find(item => item.startsWith(`--${name}=`))?.slice(name.length + 3);
+const worktree = arg('worktree'), outFile = arg('out'), shots = arg('shots'), mode = arg('claude');
+const webDir = path.join(worktree, 'autobyteus-web');
+const serverDir = path.join(worktree, 'autobyteus-server-ts');
+const { chromium } = createRequire(path.join(webDir, 'package.json'))('playwright-core');
+const access = await import(pathToFileURL(path.join(webDir, 'tests/e2e/fixtures/probe-node-access.mjs')));
+const fakeCli = path.join(serverDir, 'tests/fixtures/agent-runtimes-fake-cli.mjs');
+const vendorStub = path.join(webDir, 'tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs');
+const compiled = path.join(serverDir, 'dist/runtime-management/agent-runtimes/strategies/claude-agent-runtime-strategy.js');
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CLAUDE = 'claude_agent_sdk';
+const PHONE_HOST = '192.168.77.31';
+const ROWS = '{agentRuntimes{runtimeKind checkInProgress accounts{id active state email organization}}}';
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const waitFor = async (what, fn, ms = 90_000) => {
+  const end = Date.now() + ms;
+  let last;
+  while (Date.now() < end) {
+    try { const value = await fn(); if (value) return value; } catch (error) { last = error; }
+    await sleep(250);
+  }
+  throw new Error(`timed out: ${what}${last ? `: ${last.message}` : ''}`);
+};
+const freePort = () => new Promise(resolve => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
+// Public repository: no address in evidence, not even a reserved-domain one.
+const mask = text => String(text).replace(/@example\./g, '[at]example.').replace(/\s+/g, ' ').trim();
+const lines = [];
+const say = (line) => { lines.push(mask(line)); console.log(mask(line)); };
+const results = [];
+const check = (id, what, ok, seen) => { results.push({ id, ok }); say(`${ok ? 'PASS' : 'FAIL'} ${id} ${what} | seen: ${seen}`); };
+
+const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'api923-journey-')));
+const binDir = path.join(root, 'bin'), stateDir = path.join(root, 'state'), configDir = path.join(root, 'claude-config');
+const calls = path.join(root, 'claude-calls.log');
+for (const dir of [binDir, stateDir, configDir, path.join(root, 'home'), path.join(root, 'codex-home'), shots]) await fs.mkdir(dir, { recursive: true });
+for (const name of ['codex', 'claude']) await fs.symlink(fakeCli, path.join(binDir, name));
+const set = (file, value) => fs.writeFile(path.join(stateDir, file), value);
+await set('interactive', 'yes');
+await set('codex-account', 'signedOut');
+await set('claude-account', 'signedOut');
+const vendorAnswers = path.join(root, 'vendor-sources.json');
+await fs.writeFile(vendorAnswers, JSON.stringify({ codex: { status: 200, body: 'rust-v0.163.0' }, claude: { status: 503, body: 'no' },
+  grok: { status: 503, body: 'no' }, antigravity: { status: 503, body: 'no' } }));
+
+// The wrapper notes whether the key reached Claude (never its value). Real Claude: `auth status` and `--version` only.
+const wrapper = path.join(root, 'claude-under-test');
+const note = `case "$1 $2" in "auth status"|"auth login") printf '%s %s: API key in its environment: %s\\n' "$1" "$2" "\${ANTHROPIC_API_KEY:+yes}" >> '${calls}';; esac`;
+const run = mode === 'real'
+  ? `case "$1 $2" in "auth status"|"--version ") ;; *) echo "refused: $1 $2" >> '${calls}'; exit 1;; esac
+HOME='${arg('real-home')}' CLAUDE_CONFIG_DIR='${configDir}' DISABLE_AUTOUPDATER=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 exec '${arg('real-claude')}' "$@"`
+  : `exec '${path.join(binDir, 'claude')}' "$@"`;
+await fs.writeFile(wrapper, `#!/bin/sh\n${note}\n${run}\n`, { mode: 0o755 });
+
+const port = await freePort(), frontendPort = await freePort();
+const nodeUrl = `http://127.0.0.1:${port}`, frontendUrl = `http://127.0.0.1:${frontendPort}`;
+const children = new Set();
+const start = (command, args, cwd, env, log) => {
+  const out = createWriteStream(log, { flags: 'a' });
+  const child = spawn(command, args, { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.pipe(out); child.stderr.pipe(out);
+  children.add(child);
+  return child;
+};
+const exited = child => child.exitCode !== null || child.signalCode !== null;
+const stop = async (child) => {
+  for (const signal of ['SIGTERM', 'SIGKILL']) {
+    if (!child || exited(child)) return;
+    try { process.kill(-child.pid, signal); } catch { return; }
+    await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(15_000)]);
+  }
+};
+
+let node = null;
+const startNode = async (data) => {
+  const dataDir = path.join(root, data);
+  if (!existsSync(dataDir)) {
+    await fs.mkdir(dataDir, { recursive: true });
+    await fs.writeFile(path.join(dataDir, '.env'), `AUTOBYTEUS_SERVER_HOST=${nodeUrl}\nAPP_ENV=test\nLOG_LEVEL=WARN\nENABLE_UPDATE_CHECKS=false\nANTHROPIC_API_KEY=synthetic-not-a-key\n`);
+  }
+  const missing = name => path.join(root, 'not-installed', name);
+  node = start(process.execPath, ['--import', pathToFileURL(vendorStub).href, path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(port), '--data-dir', dataDir], serverDir, {
+    PATH: `${binDir}:${process.env.PATH}`, HOME: path.join(root, 'home'), TMPDIR: process.env.TMPDIR, USER: process.env.USER, APP_ENV: 'test', LOG_LEVEL: 'WARN',
+    AUTOBYTEUS_SERVER_HOST: nodeUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, BROWSER: path.join(binDir, 'node-desktop-browser'), DISPLAY: '', WAYLAND_DISPLAY: '',
+    CODEX_APP_SERVER_COMMAND: path.join(binDir, 'codex'), CODEX_HOME: path.join(root, 'codex-home'), CLAUDE_CODE_EXECUTABLE_PATH: wrapper, CLAUDE_CONFIG_DIR: configDir,
+    ANTIGRAVITY_CLI_COMMAND: missing('agy'), GROK_BUILD_COMMAND: missing('grok'), DEEPSEEK_HARNESS_COMMAND: missing('dsh'),
+    FAKE_RUNTIME_STATE_DIR: stateDir, FAKE_VENDOR_SOURCES_FILE: vendorAnswers, CHECKPOINT_DISABLE: '1', ENABLE_UPDATE_CHECKS: 'false',
+    AUTOBYTEUS_EXTENSIONS_CATALOG_URL: 'http://127.0.0.1:1/catalog.json', ...access.probeNodeEnvironment(),
+  }, path.join(root, `node-${data}.log`));
+  await waitFor('node health', async () => (await fetch(`${nodeUrl}/rest/health`, { headers: access.ownerHeaders() })).ok, 180_000);
+  await rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true });
+};
+const rest = async (method, route, body) => {
+  const response = await fetch(`${nodeUrl}/rest${route}`, { method, headers: access.ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify(body) });
+  return { status: response.status, body: await response.json().catch(() => null) };
+};
+const gql = async (query) => {
+  const body = await (await fetch(`${nodeUrl}/graphql`, { method: 'POST', headers: access.ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query }) })).json();
+  if (body.errors) throw new Error(JSON.stringify(body.errors));
+  return body.data;
+};
+const claudeRow = async () => (await gql(ROWS)).agentRuntimes.find(row => row.runtimeKind === CLAUDE);
+const checked = () => waitFor('the node finished its check', async () => (await gql(ROWS)).agentRuntimes.every(row => !row.checkInProgress && row.accounts.every(a => a.state !== 'UNCHECKED')));
+
+let browser = null, desktop = null, phoneBrowser = null, phone = null, frontend = null;
+const openDesktop = async () => {
+  await desktop.goto(`${frontendUrl}/settings?section=agent-runtimes`, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+  await desktop.locator('[data-testid="agent-runtimes-card"]').waitFor({ timeout: 240_000 });
+};
+const cell = () => desktop.locator(`[data-testid="runtime-${CLAUDE}-accounts"]`);
+const desktopText = async () => mask(await cell().innerText());
+const openPhone = async () => {
+  await phoneBrowser?.close();
+  phoneBrowser = await chromium.launch({ headless: true, executablePath: CHROME, args: [`--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
+  const pairing = await rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: `http://${PHONE_HOST}:${port}`, serverName: 'Api923 Node', trustedPrivateHttpAcknowledged: true });
+  if (pairing.status !== 201) throw new Error(`pairing ${pairing.status}`);
+  const context = await phoneBrowser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'en-US' });
+  phone = await context.newPage();
+  phone.on('pageerror', error => say(`phone page error: ${error.message}`));
+  await phone.goto(pairing.body.mobileUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+  await phone.locator('[data-testid="mobile-pair-button"]').click({ timeout: 60_000 });
+  await phone.locator('[data-testid="mobile-pair-button"]').waitFor({ state: 'detached', timeout: 60_000 });
+  await phone.locator('[data-testid="mobile-menu-button"]').click({ timeout: 60_000 });
+  await phone.locator('[data-testid="mobile-menu-accounts"]').click();
+  await phone.locator('[data-testid="mobile-accounts-list"]').waitFor({ timeout: 60_000 });
+};
+const section = () => phone.locator(`[data-testid="mobile-accounts-${CLAUDE}"]`);
+const phoneText = async () => mask(await section().innerText());
+const phoneCheckAgain = async () => {
+  await phone.locator('[data-testid="mobile-accounts-check"][aria-label="Check again"]').click({ timeout: 60_000 });
+  await sleep(500);
+  await checked();
+};
+/** Both screens and the node's list, once both screens say what `phoneWant` and `deskWant` match (or after 20 s). */
+const read = async (label, shot, phoneWant, deskWant) => {
+  await waitFor(label, async () => phoneWant.test(await phoneText()) && deskWant(await desktopText(), await cell().locator('[data-testid="account-sign-in"]').count()), 20_000).catch(() => undefined);
+  const seen = { phone: await phoneText(), desktop: await desktopText(), signInButtons: await cell().locator('[data-testid="account-sign-in"]').count(), node: (await claudeRow()).accounts };
+  say(`-- ${label}`);
+  say(`   phone, Claude: ${seen.phone}`);
+  say(`   desktop, Claude accounts cell: ${seen.desktop} (Sign in buttons: ${seen.signInButtons})`);
+  say(`   node's list: ${JSON.stringify(seen.node.map(a => ({ state: a.state, email: a.email, organization: a.organization })))}`);
+  await phone.screenshot({ path: path.join(shots, `${mode}-${shot}-phone.png`) });
+  await desktop.screenshot({ path: path.join(shots, `${mode}-${shot}-desktop.png`) });
+  return seen;
+};
+const EMAIL = /claude-own\[at\]example\.invalid/;
+const keyNotes = async (label) => {
+  const all = (await fs.readFile(calls, 'utf8').catch(() => '')).split('\n').filter(Boolean);
+  const tally = all.reduce((sum, line) => sum.set(line, (sum.get(line) ?? 0) + 1), new Map());
+  say(`   Claude was started (${label}): ${[...tally].map(([line, n]) => `${n} x "${line.endsWith(': ') ? `${line}no` : line}"`).join('; ')}`);
+  await fs.writeFile(calls, '');
+  return all;
+};
+const sha = async file => createHash('sha256').update(await fs.readFile(file)).digest('hex').slice(0, 12);
+
+const original = await fs.readFile(compiled, 'utf8');
+const fixedSha = await sha(compiled);
+const fixedCall = 'buildClaudeSignInSpawnEnvironment(options.account.build(process.env)))';
+if (!original.includes(fixedCall)) throw new Error('the compiled check is not the fixed one');
+const asOnBase = () => fs.writeFile(compiled, original.replace(fixedCall, 'options.account.build(process.env))'));
+const asFixed = () => fs.writeFile(compiled, original);
+
+let failure = null;
+try {
+  say(`Claude: ${mode === 'real' ? 'the installed program (auth status only, empty config folder, network blocked)' : 'the stand-in program'}; node settings file: ANTHROPIC_API_KEY=synthetic-not-a-key; compiled check ${fixedSha}`);
+  if (mode === 'stand-in') await set('claude-account', 'signedIn');
+  await asOnBase();
+  await startNode('data-upgrade');
+  frontend = start('pnpm', ['dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir, { PATH: process.env.PATH, HOME: path.join(root, 'home'), TMPDIR: process.env.TMPDIR, COREPACK_HOME: path.join(arg('real-home'), '.cache/node/corepack'), NODE_ENV: 'development', BACKEND_NODE_BASE_URL: nodeUrl }, path.join(root, 'frontend.log'));
+  await waitFor('frontend', async () => (await fetch(frontendUrl)).ok, 300_000);
+  browser = await chromium.launch({ headless: true, executablePath: CHROME });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US' });
+  await access.attachToBrowserContext(context);
+  await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
+  desktop = await context.newPage();
+  desktop.on('pageerror', error => say(`desktop page error: ${error.message}`));
+  await openDesktop();
+  await sleep(4000); // a cold dev server reloads once (TESTING.md)
+
+  const symptom = async (label, shot, signInNote) => {
+    await checked(); await openDesktop(); await openPhone();
+    const seen = await read(label, shot, /Email unknown/, text => /Email unknown/.test(text));
+    check(mode === 'real' ? 'API-05' : 'API-03', `${signInNote}, check as on the base: signed in with "Email unknown" on both screens`,
+      /Email unknown/.test(seen.phone) && /Email unknown/.test(seen.desktop) && seen.node[0].state === 'SIGNED_IN' && seen.node[0].email === null, `phone "${seen.phone}"`);
+  };
+  await symptom('BEFORE, check as on the base', 'before', mode === 'real' ? 'no Claude sign-in' : 'Claude signed in');
+  if (mode === 'stand-in') {
+    await set('claude-account', 'signedOut');
+    await phoneCheckAgain(); await openDesktop();
+    const seen = await read('BEFORE, check as on the base, Claude signed out', 'before-out', /Email unknown/, text => /Email unknown/.test(text));
+    check('API-04', 'control: signed out, check as on the base: still shown signed in', seen.node[0].state === 'SIGNED_IN' && seen.signInButtons === 0, `phone "${seen.phone}"`);
+    await set('claude-account', 'signedIn');
+  }
+  const beforeCalls = await keyNotes('check as on the base');
+  check(mode === 'real' ? 'API-05' : 'API-03', 'the settings file\'s key reaches Claude with the base check', beforeCalls.some(l => l === 'auth status: API key in its environment: yes'), `${beforeCalls.length} start(s)`);
+
+  // The upgrade: the same node data, the fixed check.
+  await stop(node);
+  await asFixed();
+  await startNode('data-upgrade');
+  await checked(); await openDesktop(); await openPhone();
+  if (mode === 'real') {
+    const seen = await read('AFTER, the fixed check, no Claude sign-in', 'after', /Not signed in/, (text, buttons) => buttons === 1);
+    check('API-05', 'installed Claude, key and no sign-in: signed out on both screens, Sign in offered',
+      seen.node[0].state === 'SIGNED_OUT' && /Not signed in/.test(seen.phone) && seen.signInButtons === 1, `phone "${seen.phone}"`);
+  } else {
+    const seen = await read('AFTER, the same node data with the fixed check, Claude signed in', 'after', EMAIL, text => EMAIL.test(text));
+    check('API-03', 'after the upgrade the phone and the desktop show the email', EMAIL.test(seen.phone) && EMAIL.test(seen.desktop), `phone "${seen.phone}"`);
+    check('API-03', 'the node\'s list holds email and organization', seen.node[0].state === 'SIGNED_IN' && !!seen.node[0].email && seen.node[0].organization === 'North', JSON.stringify(seen.node[0].organization));
+    check('API-03', 'a single account: the screens show no organization (498 REQ-002)', !/North/.test(seen.phone) && !/North/.test(seen.desktop), 'no "North" on either screen');
+
+    await stop(node);
+    await set('claude-account', 'signedOut');
+    await startNode('data-new');
+    await checked(); await openDesktop(); await openPhone();
+    const never = await read('A node never signed in: key only, fixed check', 'never', /Not signed in/, (text, buttons) => buttons === 1);
+    check('API-04', 'key and never signed in: "Not signed in" on the phone, Sign in on the desktop', never.node[0].state === 'SIGNED_OUT' && never.node[0].email === null && /Not signed in/.test(never.phone) && never.signInButtons === 1, `phone "${never.phone}"`);
+
+    await cell().locator('[data-testid="account-sign-in"]').click();
+    const terminal = desktop.locator(`[data-testid="runtime-${CLAUDE}-sign-in-terminal"]`);
+    await waitFor('the sign-in program asks', async () => (await terminal.locator('.xterm-rows').textContent()).includes('FAKE-SECRET-pty-prompt'), 30_000);
+    await terminal.locator('textarea').focus();
+    await desktop.keyboard.type('FAKE-SECRET-input');
+    await desktop.keyboard.press('Enter');
+    await terminal.waitFor({ state: 'detached', timeout: 30_000 });
+    await waitFor('the node reads the new sign-in', async () => (await claudeRow()).accounts[0].email, 30_000);
+    await checked(); await openPhone();
+    const signed = await read('After Sign in on the desktop', 'signed-in', EMAIL, text => EMAIL.test(text));
+    check('API-04', 'after Sign in: the email on both screens', EMAIL.test(signed.phone) && EMAIL.test(signed.desktop), `desktop "${signed.desktop}"`);
+
+    await set('claude-account', 'signedOut');
+    await phoneCheckAgain(); await openDesktop();
+    const ended = await read('The sign-in ended, phone "Check again"', 'ended', /Not signed in/, (text, buttons) => buttons === 1);
+    check('API-04', 'sign-in ended: the phone says "Not signed in" under the last email, the desktop offers Sign in', ended.node[0].state === 'SIGNED_OUT' && /Not signed in/.test(ended.phone) && ended.signInButtons === 1, `phone "${ended.phone}"`);
+  }
+  const afterCalls = await keyNotes('fixed check');
+  check(mode === 'real' ? 'API-05' : 'API-03', 'with the fixed check no `auth status` start gets the key', afterCalls.some(l => l.startsWith('auth status')) && !afterCalls.includes('auth status: API key in its environment: yes'), `${afterCalls.filter(l => l.startsWith('auth status')).length} status start(s)`);
+} catch (error) {
+  failure = error;
+  say(`STOPPED: ${error.message.split('\n')[0]}`);
+  await phone?.screenshot({ path: path.join(shots, `${mode}-stopped-phone.png`) }).catch(() => undefined);
+  await desktop?.screenshot({ path: path.join(shots, `${mode}-stopped-desktop.png`) }).catch(() => undefined);
+} finally {
+  await asFixed();
+  say(`compiled check restored: ${(await sha(compiled)) === fixedSha ? 'yes' : 'NO'}`);
+  await phoneBrowser?.close().catch(() => undefined);
+  await browser?.close().catch(() => undefined);
+  for (const child of children) await stop(child);
+  say(`cleanup: processes left ${[...children].filter(child => !exited(child)).length}`);
+  if (failure) { await fs.copyFile(path.join(root, 'node-data-upgrade.log'), path.join(shots, `${mode}-node.log`)).catch(() => undefined); await fs.copyFile(path.join(root, 'frontend.log'), path.join(shots, `${mode}-frontend.log`)).catch(() => undefined); }
+  await fs.rm(root, { recursive: true, force: true });
+  say(`temp root removed: ${existsSync(root) ? 'NO' : 'yes'}`);
+  const failed = results.filter(result => !result.ok).length;
+  say(`RESULT: ${!failure && !failed ? 'Pass' : 'Fail'} (${results.length - failed} of ${results.length} checks)`);
+  await fs.appendFile(outFile, `${lines.join('\n')}\n`);
+  process.exit(!failure && !failed ? 0 : 1);
+}

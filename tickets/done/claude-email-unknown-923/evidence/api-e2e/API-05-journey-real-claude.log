@@ -1,0 +1,25 @@
+# Case: API-05
+# Command: env -i PATH HOME=<temp> TMPDIR node journey.mjs --claude=real   (the script: API-03-04-05-journey.mjs.txt)
+# Commit: 2960ad6cf8
+# Environment: macOS 25.5.0 arm64, Node v22.23.1, Google Chrome headless; own node and pnpm dev; installed Claude 2.1.354 (Claude Code), auth status only, empty CLAUDE_CONFIG_DIR, network blocked; made-up key
+# Date: 2026-12-23
+
+Claude: the installed program (auth status only, empty config folder, network blocked); node settings file: ANTHROPIC_API_KEY=synthetic-not-a-key; compiled check a8a968a0ccc5
+-- BEFORE, check as on the base
+phone, Claude: Claude Agent SDK In use: Email unknown
+desktop, Claude accounts cell: In use: Email unknown Add account (Sign in buttons: 0)
+node's list: [{"state":"SIGNED_IN","email":null,"organization":null}]
+PASS API-05 no Claude sign-in, check as on the base: signed in with "Email unknown" on both screens | seen: phone "Claude Agent SDK In use: Email unknown"
+Claude was started (check as on the base): 3 x "auth status: API key in its environment: yes"
+PASS API-05 the settings file's key reaches Claude with the base check | seen: 3 start(s)
+-- AFTER, the fixed check, no Claude sign-in
+phone, Claude: Claude Agent SDK Not signed in
+desktop, Claude accounts cell: Sign in (Sign in buttons: 1)
+node's list: [{"state":"SIGNED_OUT","email":null,"organization":null}]
+PASS API-05 installed Claude, key and no sign-in: signed out on both screens, Sign in offered | seen: phone "Claude Agent SDK Not signed in"
+Claude was started (fixed check): 2 x "auth status: API key in its environment: no"
+PASS API-05 with the fixed check no `auth status` start gets the key | seen: 2 status start(s)
+compiled check restored: yes
+cleanup: processes left 0
+temp root removed: yes
+RESULT: Pass (4 of 4 checks)
