@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
+import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
 // autobyteus-461 C14-01 (code review round 14): every history list read reads each listed Team's and Org's rows, and each
 // delegated child's own file, through RunViewChildren.read() (listed-team-rows.ts, collaboration-root-history.ts); the web
@@ -31,15 +32,15 @@ const AGENTS_PER_ROOT = Number(process.env.HISTORY_LIST_TIMING_AGENTS ?? 10);
 const TEAMS_PER_ROOT = Number(process.env.HISTORY_LIST_TIMING_TEAMS ?? 2);
 const READS = 15;
 
-// The web's own list queries (autobyteus-web graphql/queries/runHistoryQueries.ts, collaborationRootHistoryQueries.ts).
-const LIST_WORKSPACE_RUN_HISTORY = `query ListWorkspaceRunHistory($limitPerAgent: Int = 6) { listWorkspaceRunHistory(limitPerAgent: $limitPerAgent) {
-  workspaceRootPath workspaceName
-  agentDefinitions { agentDefinitionId agentName runs { runId summary createdAt lastActivityAt archivedAt terminatedAt status isActive shouldConnectStream statusSource hasCollaboration } }
-  teamDefinitions { teamDefinitionId teamDefinitionName runs { teamRunId teamDefinitionId teamDefinitionName coordinatorAddress workspaceRootPath summary createdAt lastActivityAt archivedAt terminatedAt isActive rootTeam
-    members { memberAddress displayName agentRunId status runtimeKind workspaceRootPath } } } } }`;
-const LIST_COLLABORATION_ROOT_HISTORY = `query ListCollaborationRootHistory { listCollaborationRootHistory { __typename
-  ... on AgentOrgRootHistoryObject { root_subject_kind root_run_id created_at last_activity_at archived_at is_active summary org closed_task_executions }
-  ... on AgentTeamRootHistoryObject { root_subject_kind root_run_id } } }`;
+/** One of the web's own query texts, read from its source, so the measurement follows what the web asks. */
+const webQuery = (file: string, name: string): string => {
+  const source = fs.readFileSync(new URL(`../../../../autobyteus-web/graphql/queries/${file}`, import.meta.url), "utf8");
+  const text = new RegExp(`export const ${name} = gql\`([^\`]+)\``).exec(source)?.[1];
+  if (!text) throw new Error(`${name} not found in ${file}`);
+  return text;
+};
+const LIST_WORKSPACE_RUN_HISTORY = webQuery("runHistoryQueries.ts", "ListWorkspaceRunHistory");
+const LIST_COLLABORATION_ROOT_HISTORY = webQuery("collaborationRootHistoryQueries.ts", "ListCollaborationRootHistory");
 
 const stats = (ms: number[]) => {
   const sorted = [...ms].sort((a, b) => a - b);
@@ -86,17 +87,10 @@ suite("C14-01: the history list reads' time with many delegated runs under liste
     };
     return { listWorkspaceRunHistory: await run(LIST_WORKSPACE_RUN_HISTORY), listCollaborationRootHistory: await run(LIST_COLLABORATION_ROOT_HISTORY) };
   };
-  const rowsIn = (value: unknown): number => {
-    let count = 0;
-    const visit = (v: unknown) => {
-      if (Array.isArray(v)) { v.forEach(visit); return; }
-      if (!v || typeof v !== "object") return;
-      const r = v as Rec;
-      if ((r.startedAt ?? r.started_at) && (r.agentRunId ?? r.agent_run_id ?? r.teamRunId ?? r.team_run_id)) count += 1;
-      Object.values(r).forEach(visit);
-    };
-    visit(value);
-    return count;
+  /** The delegated runs a root's tree lists, at every depth (the list reads carry none: autobyteus-461 SR-084). */
+  const delegatedCount = async (root: Awaited<ReturnType<CollaborationHarness["startRoot"]>>): Promise<number> => {
+    const count = (runs: Rec[]): number => runs.reduce((sum, run) => sum + 1 + count(run.taskExecutions as Rec[]), 0);
+    return count((await delegatedRunsTree(h.graphql, root.kind, root.rootId)).taskExecutions);
   };
 
   it("times the two list reads before and after many delegations under listed Teams and Orgs", async () => {
@@ -121,16 +115,15 @@ suite("C14-01: the history list reads' time with many delegated runs under liste
       }
     }
     measurement.delegated = delegated;
-    // The listed rows show every delegated run before the second measurement.
+    // Every delegated run is in its root's tree before the second measurement.
     await until(async () => {
-      const team = rowsIn(await h.graphql(LIST_WORKSPACE_RUN_HISTORY));
-      const org = rowsIn(await h.graphql(LIST_COLLABORATION_ROOT_HISTORY));
-      measurement.rowsListed = { team, org };
-      return team + org >= delegated;
+      const counts = await Promise.all(roots.map(delegatedCount));
+      measurement.delegatedListed = counts.reduce((sum, count) => sum + count, 0);
+      return measurement.delegatedListed >= delegated;
     }, "every delegated run listed under its Team or Org", 180_000);
     await timeReads();
     measurement.after = await timeReads();
     console.log(`C14-01 measurement: ${JSON.stringify(measurement)}`);
-    expect(measurement.rowsListed).toBeTruthy();
+    expect(measurement.delegatedListed).toBe(delegated);
   }, 1_800_000);
 });

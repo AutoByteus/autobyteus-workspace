@@ -58,7 +58,6 @@ const suite = enabled ? describe : describe.skip;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const exists = (p: string) => fs.access(p).then(() => true, () => false);
-const CATALOG_TIME = /^\d{4}-\d\d-\d\d \d\d:\d\d$/;
 const HEADER_RANGE = / · (\d{4}-\d\d-\d\d) (\d\d:\d\d) – (?:(\d{4}-\d\d-\d\d) )?(\d\d:\d\d) UTC(?: · |$)/;
 const FIXED_SENTENCE = "Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.";
 /** Contract §2.2 size rule. */
@@ -527,24 +526,27 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
     await settled();
     expect(parseCatalog(await readCatalog(ids.D)).byRun.get(runs.A)!.text).toBe(await expectedEntry(runs.A, null));
 
-    // Unwritable: every folder under episodic/ read-only; a new run of D starts (its entry must be written).
+    // Unwritable: a file stands where episodic/ belongs (a folder without write permission does not stop root); a new run of
+    // D starts (its entry must be written).
     roots.A4 = await h.startRoot("agent", { manager: ids.D });
     runs.A4 = roots.A4.rootId;
-    const folders = [episodicDir, ...(await fs.readdir(episodicDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => path.join(episodicDir, e.name))];
     const stale = await readCatalog(ids.D);
-    for (const folder of folders) await fs.chmod(folder, 0o555);
+    const aside = `${episodicDir}-aside`;
+    await fs.rename(episodicDir, aside);
+    await fs.writeFile(episodicDir, "");
     const warnFrom = warnings.length;
     let turnResult: Awaited<ReturnType<typeof turn>> | null = null;
     let secondTurn: Awaited<ReturnType<typeof turn>> | null = null;
     try {
       turnResult = await turn(roots.A4, runs.A4);
       await until(() => warnings.slice(warnFrom).some((line) => line.includes("EPISODIC_CATALOG_WRITE_FAILED")), "write failure logged", 75_000);
-      expect(await readCatalog(ids.D)).toBe(stale);
       // The run goes on: another turn completes and its journal is written.
       secondTurn = await turn(roots.A4, runs.A4);
     } finally {
-      for (const folder of folders) await fs.chmod(folder, 0o755);
+      await fs.rm(episodicDir);
+      await fs.rename(aside, episodicDir);
     }
+    expect(await readCatalog(ids.D)).toBe(stale);
     const failures = warnings.slice(warnFrom).filter((line) => line.includes("EPISODIC_CATALOG"));
     expect(failures.length).toBeGreaterThan(0);
     // Writable again: the agent's next change brings the catalog up to date (the new run's entry appears).

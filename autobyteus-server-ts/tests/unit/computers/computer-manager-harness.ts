@@ -200,5 +200,23 @@ export const refusalOf = async (promise: Promise<unknown>) => {
   return error as ComputerRefusal;
 };
 
+/**
+ * Runs `step` while no folder can be made for a new computer: a file is where the `computers` folder belongs. A folder
+ * without write permission would not do: root, as in a container, still writes to it.
+ */
+export const withoutComputersFolder = async (h: Harness, step: () => Promise<unknown>) => {
+  const computers = path.join(h.dataDir, "computers");
+  const aside = `${computers}-aside`;
+  fs.mkdirSync(computers, { recursive: true });
+  fs.renameSync(computers, aside);
+  fs.writeFileSync(computers, "");
+  try {
+    await step();
+  } finally {
+    fs.rmSync(computers);
+    fs.renameSync(aside, computers);
+  }
+};
+
 /** Waits for what the engine's queue holds (a stop enqueued by a step that ended the last running computer). */
 export const drained = (h: Harness) => h.engine.whenRunning(async () => undefined);

@@ -5,10 +5,12 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
+import { memberStreamPath } from "../helpers/agent-stream-frames.js";
 
 // A user's Stop (INTERRUPT_GENERATION) is harmless to repeat (autobyteus-533 REQ-001, REQ-002, AC-001…AC-004): through
 // the real server and the scripted AGY CLI (HOLD_TURN keeps a turn running until it is stopped), on a standalone agent
-// run (/ws/agent/:id) and a Team member (/ws/agent-team/:id), every Stop is answered `accepted`:
+// run (/ws/agent/:id) and a Team member (/ws/agent-team/:id takes the Stop, the member's own stream shows its turn), every
+// Stop is answered `accepted`:
 //   - a Stop to an idle run (no turn);
 //   - two Stops sent together (they join; the turn ends once);
 //   - a second Stop after the first ended the turn. AGY takes its run offline after a Stop, so for the standalone run
@@ -31,9 +33,11 @@ const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
 const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
 const suite = enabled ? describe : describe.skip;
 type TFrame = { type: string; payload: Rec };
-type StopStream = { socket: WebSocket; frames: TFrame[] };
+/** `frames`: the agent's own stream. `commandFrames`: the stream the Stop is sent on, which answers it. */
+type StopStream = { socket: WebSocket; commandFrames: TFrame[]; frames: TFrame[] };
 type StopRoute = { send(content: string): void; interruptPayload(): Rec; isRunning(frame: TFrame): boolean };
 const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const status = (frame: TFrame) => frame.type === "AGENT_STATUS" ? String(frame.payload.status ?? frame.payload.new_status) : "";
 const isTurnEnd = (frame: TFrame) => /^TURN_(INTERRUPTED|COMPLETED)$/.test(frame.type);
 
 suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)", () => {
@@ -58,14 +62,14 @@ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)", 
     }
   }, 180_000);
 
-  const open = async (route: string, id: string, ready: (frames: TFrame[]) => boolean): Promise<StopStream> => {
-    const socket = new WebSocket(`ws://${new URL(h.url).host}/ws/${route}/${id}`);
+  const open = async (route: string, ready: (frames: TFrame[]) => boolean): Promise<StopStream> => {
+    const socket = new WebSocket(`ws://${new URL(h.url).host}${route}`);
     sockets.push(socket);
     const frames: TFrame[] = [];
     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw)) as TFrame));
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     await until(() => ready(frames), `${route} ready`, 60_000);
-    return { socket, frames };
+    return { socket, commandFrames: frames, frames };
   };
 
   /** Sends Stop at each offset (ms after the first), after holding a turn when `hold`; returns each ack and the turn ends. */
@@ -85,7 +89,7 @@ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)", 
       s.socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload }));
       sent.push(payload.command_id as string);
     }
-    const ackOf = (id: string) => s.frames.find((f) => f.type === "AGENT_COMMAND_ACK" && f.payload.command_id === id);
+    const ackOf = (id: string) => s.commandFrames.find((f) => f.type === "AGENT_COMMAND_ACK" && f.payload.command_id === id);
     await until(() => sent.every(ackOf), "acks", 30_000);
     await settle(300);
     return {
@@ -109,8 +113,7 @@ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)", 
     const created = (await h.graphql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
       { input: { agentDefinitionId: ids.manager, ...h.config() } })).createAgentRun;
     expect(created.success, created.message).toBe(true);
-    const s = await open("agent", created.runId as string, (frames) => frames.some((f) => f.type === "CONNECTED"));
-    const status = (f: TFrame) => f.type === "AGENT_STATUS" ? String(f.payload.status ?? f.payload.new_status) : "";
+    const s = await open(`/ws/agent/${created.runId as string}`, (frames) => frames.some((f) => f.type === "CONNECTED"));
     await expectQuietStops(s, {
       send: (content) => { const id = randomUUID(); s.socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { content, message_id: id, dedupe_key: id } })); },
       interruptPayload: () => ({ command_id: randomUUID() }),
@@ -121,13 +124,14 @@ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)", 
   it("Team member", async () => {
     const root = await h.startRoot("team", ids);
     const member = root.managerRunId;
-    const s = await open("agent-team", root.rootId, (frames) => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));
-    const memberStatus = (f: TFrame) => JSON.stringify(f.payload).includes(member) && /STATUS/.test(f.type)
-      ? String(f.payload.status ?? (f.payload.payload as Rec | undefined)?.status ?? f.payload.new_status ?? "") : "";
+    const team = await open(`/ws/agent-team/${root.rootId}`, (frames) => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));
+    const own = await open(memberStreamPath(member, "agent_team", root.rootId), (frames) => frames.some((f) => f.type === "CONNECTED"));
+    // The Team's stream answers the commands; the member's own stream shows its status and its turns.
+    const s: StopStream = { socket: team.socket, commandFrames: team.frames, frames: own.frames };
     await expectQuietStops(s, {
       send: (content) => { void root.sendTo(member, content); },
       interruptPayload: () => ({ command_id: randomUUID(), agent_run_id: member }),
-      isRunning: (f) => memberStatus(f) === "running",
+      isRunning: (f) => status(f) === "running",
     });
   }, 600_000);
 });

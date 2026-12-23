@@ -30,6 +30,8 @@ const ENABLED = process.env.RUN_READ_FILE_E2E === "1" && process.platform !== "w
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const EVIDENCE_DIR = process.env.READ_FILE_E2E_EVIDENCE_DIR?.trim() || null;
 const MODEL_KEY = "read-file-fixture";
+/** Holds the whole log: a 2 MiB part alone is about 540,000 tokens, and a step over the model's budget ends the turn. */
+const CONTEXT_TOKENS = 4_194_304;
 const NODE = process.execPath;
 
 type Json = Record<string, any>;
@@ -43,7 +45,6 @@ const until = async <T>(probe: () => T | undefined | null | false | Promise<T | 
   }
   throw new Error(`Timed out after ${ms} ms waiting for ${label}${last ? ` (${String(last)})` : ""}`);
 };
-const readJson = async (file: string): Promise<Json | null> => JSON.parse(await fs.readFile(file, "utf8").catch(() => "null")) as Json | null;
 
 // --- scripted model (each agent's conversation carries its CASE tag) ----------------------------------------------
 
@@ -70,7 +71,7 @@ class ScriptedModel {
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     if (req.method === "GET") {
       res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: 65536, loaded_instances: [{ config: { context_length: 65536 } }] }] }));
+      res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: CONTEXT_TOKENS, loaded_instances: [{ config: { context_length: CONTEXT_TOKENS } }] }] }));
       return;
     }
     let raw = "";

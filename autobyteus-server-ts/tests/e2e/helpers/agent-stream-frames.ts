@@ -11,6 +11,13 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history
 type Rec = Record<string, any>;
 export type AgentStreamFrame = { type: string; payload: Rec };
 
+/**
+ * The path of a Team's or an Org's member's own stream. Only this stream carries the member's turns, segments, tools, file
+ * changes and errors; the root's stream answers the commands and shows the member's status and usage (autobyteus-688 C-6).
+ */
+export const memberStreamPath = (agentRunId: string, rootKind: "agent_team" | "agent_org", rootRunId: string): string =>
+  `/ws/agent/${encodeURIComponent(agentRunId)}?root_kind=${rootKind}&root_run_id=${encodeURIComponent(rootRunId)}`;
+
 /** The frames a client applies for one received message: a `SEGMENT_CONTENT_BATCH` is its items, each a `SEGMENT_CONTENT`. */
 export const agentStreamFramesOf = (message: { type?: unknown; payload?: unknown }): AgentStreamFrame[] => {
   if (typeof message.type !== "string") return [];

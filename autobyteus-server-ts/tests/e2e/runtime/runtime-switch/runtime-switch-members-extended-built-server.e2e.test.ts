@@ -9,10 +9,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { memberStreamPath } from "../../helpers/agent-stream-frames.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { readOrgRunTree } from "../../helpers/org-run-tree.js";
 import { delegatedRunsTree, readRunTree } from "../../helpers/run-tree-delegated.js";
@@ -105,7 +105,6 @@ const startFakeLmStudio = async () => {
 describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets", () => {
   const suffix = `rsm-extended-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let lm: Awaited<ReturnType<typeof startFakeLmStudio>>;
   let nativeModel = "";
@@ -142,7 +141,7 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
   const orgAgents = (tree: Json): Json[] => tree.rootOrg.members.flatMap((member: Json) => "agentRunId" in member ? [member] : member.members);
   const orgAgent = (tree: Json, address: string): Json => orgAgents(tree).find((member) => member.address === address)!;
 
-  type Stream = Readonly<{ path: string; memberPath?: (id: string) => string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire, agentRunId: string): boolean; failed(message: Wire): boolean }>;
+  type Stream = Readonly<{ path: string; memberPath?: (id: string) => string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire): boolean; failed(message: Wire): boolean }>;
   const agentStream = (runId: string): Stream => ({
     path: `/ws/agent/${runId}`,
     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
@@ -150,13 +149,14 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
     failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
   const teamStream = (teamRunId: string): Stream => ({
+    memberPath: (id) => memberStreamPath(id, "agent_team", teamRunId),
     path: `/ws/agent-team/${teamRunId}`,
     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
-    turnEnded: (message, agentRunId) => message.payload.agent_run_id === agentRunId && (message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED"),
+    turnEnded: message => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED",
     failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
   const orgStream = (orgRunId: string): Stream => ({
-    memberPath: id => "/ws/agent/" + id + "?root_kind=agent_org&root_run_id=" + orgRunId,
+    memberPath: (id) => memberStreamPath(id, "agent_org", orgRunId),
     path: `/ws/agent-org/${orgRunId}`,
     send: (socket, agentRunId, content) => {
       const id = `e2e-${randomUUID()}`;
@@ -184,13 +184,13 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
   };
   const talk = async (stream: Stream, agentRunId: string, content: string, label: string) => {
     const { socket, messages } = await openSocket(stream, label);
-    // Org commands go to the root, but only the member's stream carries the turn (688 C-6).
+    // A member's commands go to its root, but only the member's stream carries the turn (688 C-6).
     const member = stream.memberPath ? await openSocket({ ...stream, path: stream.memberPath(agentRunId) }, label) : null;
     const turn = member?.messages ?? messages;
     const errors = () => (member ? [...messages, ...turn] : messages).filter(stream.failed);
     try {
       stream.send(socket, agentRunId, content);
-      await until(() => turn.some(m => stream.turnEnded(m, agentRunId)) || errors().length > 0, label + ": turn end", 120_000);
+      await until(() => turn.some(m => stream.turnEnded(m)) || errors().length > 0, label + ": turn end", 120_000);
       expect(errors().map(m => m.payload), label + ": errors").toEqual([]);
       await wait(300);
     } finally {
@@ -202,10 +202,13 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
   /** A first message that is expected to fail: resolves with what happened instead of throwing on the server's error. */
   const attempt = async (stream: Stream, agentRunId: string, content: string) => {
     const { socket, messages, isClosed } = await openSocket(stream, "attempt");
+    const member = stream.memberPath ? await openSocket({ ...stream, path: stream.memberPath(agentRunId) }, "attempt") : null;
+    const turn = member?.messages ?? messages;
     if (messages.some((m) => m.type === "CONNECTED") && !messages.some((m) => m.type === "ERROR")) stream.send(socket, agentRunId, content);
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)) || isClosed(), "attempt: outcome", 60_000);
+    await until(() => turn.some((m) => stream.turnEnded(m)) || messages.some((m) => stream.failed(m)) || isClosed(), "attempt: outcome", 60_000);
     await wait(500);
-    const completed = messages.some((m) => stream.turnEnded(m, agentRunId));
+    const completed = turn.some((m) => stream.turnEnded(m));
+    member?.socket.close();
     socket.close();
     return { messages, completed, acks: messages.filter((m) => m.type === "AGENT_COMMAND_ACK").map((m) => m.payload) };
   };
@@ -379,7 +382,7 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
     // The host is restored by its first message; it wakes the copy, whose switch fails after the native candidate wrote its instruction.
     await obstruct(copyDir());
     const hostStream = agentStream(host.runId);
-    const hostAttempt = async (content: string) => { const { socket, messages } = await openSocket(hostStream, "host"); hostStream.send(socket, host.runId, content); await until(() => messages.some((m) => hostStream.turnEnded(m, host.runId) || hostStream.failed(m)), "host turn end", 120_000); await wait(500); socket.close(); };
+    const hostAttempt = async (content: string) => { const { socket, messages } = await openSocket(hostStream, "host"); hostStream.send(socket, host.runId, content); await until(() => messages.some((m) => hostStream.turnEnded(m) || hostStream.failed(m)), "host turn end", 120_000); await wait(500); socket.close(); };
     const wake = `CALL_TOOL:${JSON.stringify({ name: "send_message_to", arguments: { target_agent_run_id: copyRunId, content: "NATIVE-COPY-TURN: carry on." } })}`;
     await hostAttempt(wake);
     await wait(4000);

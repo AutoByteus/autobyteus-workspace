@@ -41,7 +41,7 @@ suite('controlled agent drives Org publication through real public boundaries', 
     const keyOfCopy = (copy: any) => copy.teamRunId ? `team:${copy.teamRunId}` : `agent:${copy.agentRunId}`;
     const send = async (content: string, extra = {}) => {
       const commandId = randomUUID();
-      const before = stream.projected().filter(f => f.type === 'TURN_COMPLETED').length;
+      const before = stream.agentFrames.filter(f => f.type === 'TURN_COMPLETED').length;
       stream.socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: {
         root_subject_kind: 'agent_org', root_run_id: run.rootId, target_agent_run_id: run.runId,
         command_id: commandId, message_id: randomUUID(), dedupe_key: randomUUID(), content,
@@ -50,7 +50,7 @@ suite('controlled agent drives Org publication through real public boundaries', 
       await until(() => stream.frames.some(f => f.type === 'AGENT_COMMAND_ACK' && f.payload.command_id === commandId), 'correlated command ACK');
       const ack = stream.frames.find(f => f.type === 'AGENT_COMMAND_ACK' && f.payload.command_id === commandId)!;
       expect(ack.payload.state, JSON.stringify(ack)).toBe('accepted');
-      await until(() => stream.projected().filter(f => f.type === 'TURN_COMPLETED').length > before, 'emulated actor turn completed');
+      await until(() => stream.agentFrames.filter(f => f.type === 'TURN_COMPLETED').length > before, 'emulated actor turn completed');
       return ack;
     };
     const call = (name: string, args: object) => send('CALL_TOOL:' + JSON.stringify({ name, arguments: args }));

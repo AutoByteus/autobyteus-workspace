@@ -73,6 +73,7 @@ const createAgentBackend = (input: {
     runtimeKind: RuntimeKind.AUTOBYTEUS,
     getContext: () => context,
     isActive: () => active,
+    processAccount: () => null,
     inputCapabilities: { activeTurnAppend: "unsupported" },
     compactionRecovery: { kind: "unsupported" }, backgroundTaskInspection: { kind: "unsupported" } as const,
     getPlatformAgentRunId: () => null,

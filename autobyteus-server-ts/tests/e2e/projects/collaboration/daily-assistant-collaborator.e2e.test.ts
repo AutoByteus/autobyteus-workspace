@@ -94,17 +94,17 @@ suite("The Daily Assistant is an ordinary collaborator; the Model Router never i
     await until(async () => Boolean(found = stringsOf(await read()).find((value) => value.includes(marker))), label, 60_000);
     return found!;
   };
-  const toolsOf = async (root: Root, runId: string, address: string): Promise<string[]> => {
-    const before = toolListsIn(await root.conversationOf(runId, address)).length;
+  const toolsOf = async (root: Root, runId: string): Promise<string[]> => {
+    const before = toolListsIn(await root.conversationOf(runId)).length;
     root.sendTo(runId, "LIST_TOOLS");
     let lists: string[] = [];
-    await until(async () => (lists = toolListsIn(await root.conversationOf(runId, address))).length > before, `tool list of ${runId}`, 60_000);
+    await until(async () => (lists = toolListsIn(await root.conversationOf(runId))).length > before, `tool list of ${runId}`, 60_000);
     return (JSON.parse(lists[before]!) as Rec[]).map((tool) => String(tool.name));
   };
   const candidatesOf = async (root: Root) => ((await h.graphql(
     `query($k:String!,$id:String!,$f:String){collaboratorMentionCandidates(rootSubjectKind:$k,rootRunId:$id,focusedAgentRunId:$f){availability candidates{kind definitionId}}}`,
     { k: "agent", id: root.rootId, f: root.rootId })).collaboratorMentionCandidates.candidates as Rec[]).map((candidate) => String(candidate.definitionId));
-  const pmConversation = (root: Root) => () => root.conversationOf(root.rootId, "/");
+  const pmConversation = (root: Root) => () => root.conversationOf(root.rootId);
 
   beforeAll(async () => {
     priorArgvLog = process.env["AGY_FAKE_ARGV_LOG"];
@@ -172,12 +172,12 @@ suite("The Daily Assistant is an ordinary collaborator; the Model Router never i
     expect(launch).toEqual({ recorded: [F], capsule: F, addDirs: [F] });
     // AC-003: the copy replied to its delegator by run id, and the PM's run received it.
     let reply: Rec | undefined;
-    await until(async () => Boolean(reply = calledResults(await roots.pm.conversationOf(copyRunId, "/daily_assistant")).map(toolResult)[0]),
+    await until(async () => Boolean(reply = calledResults(await roots.pm.conversationOf(copyRunId)).map(toolResult)[0]),
       "the copy's send_message_to result", 60_000);
     expect(reply, JSON.stringify(reply)).toMatchObject({ accepted: true, code: "DELIVERED", target_agent_run_id: roots.pm.rootId });
     const atPm = await received(pmConversation(roots.pm), marker, "the PM received the Daily Assistant's report");
     // ASM-001: the copy's Agent Tools include the reply tool (its template selects only list_available_agents of them).
-    const tools = await toolsOf(roots.pm, copyRunId, "/daily_assistant");
+    const tools = await toolsOf(roots.pm, copyRunId);
     expect(tools).toEqual(expect.arrayContaining(["send_message_to", "list_available_agents"]));
     evidence["DAC-02"] = { taskId, delegated, agent, launch, reply, receivedAtPm: atPm.slice(0, 600), copyTools: tools,
       promptStart: prompt.slice(0, 200) };
@@ -218,7 +218,7 @@ suite("The Daily Assistant is an ordinary collaborator; the Model Router never i
     const marker = `DA-SECOND-${randomUUID().slice(0, 8)}`;
     const second = await roots.pm.calls(roots.pm.rootId, "/", callTool("delegate_task", { target_agent_run_id: copyRunId, task_id: await createTask(`Second Task. ${marker}`) }));
     expect(second, JSON.stringify(second)).toMatchObject({ delegated: true, target_agent_run_id: copyRunId, isError: false });
-    const atCopy = await received(() => roots.pm.conversationOf(copyRunId, "/daily_assistant"), marker, "the existing copy received the second Task");
+    const atCopy = await received(() => roots.pm.conversationOf(copyRunId), marker, "the existing copy received the second Task");
     expect(taskAgentsIn(await roots.pm.liveTree()).map((agent) => agent.agentRunId), "no new copy for the second Task").toEqual(before);
     evidence["DAC-04"] = { teamList, refused, second, receivedAtCopy: atCopy.slice(0, 400) };
   }, 180_000);
@@ -252,7 +252,7 @@ suite("The Daily Assistant is an ordinary collaborator; the Model Router never i
     const marker = `MENTION-${randomUUID().slice(0, 8)}`;
     roots.pm3.sendTo(roots.pm3.rootId, `Please involve the assistant. ${marker}`, [{ kind: "agent", definition_id: DA }]);
     const stored = await received(pmConversation(roots.pm3), marker, "the PM received the @Daily Assistant message");
-    const text = JSON.stringify(await roots.pm3.conversationOf(roots.pm3.rootId, "/"));
+    const text = JSON.stringify(await roots.pm3.conversationOf(roots.pm3.rootId));
     expect(text).toContain("[Mentioned agents]");
     expect(text).toContain("Daily Assistant (agent) at /daily_assistant");
     expect(text).toContain("delegate_task");

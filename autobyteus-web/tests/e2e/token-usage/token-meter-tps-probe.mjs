@@ -1,8 +1,10 @@
 // Durable TPS browser regression (output-tps-precision AC-001,005–008). Owns temporary route, Nuxt and Chromium.
 // Prerequisites: pnpm install, web dependency builds, nuxt prepare; Chromium or --browser-executable.
 // Run: pnpm -C autobyteus-web test:e2e:token-meter-tps --output-dir <fresh-absolute-directory>
-// Default: deterministic reports (not runtime proof). --backend-url/--run-id/--file: real server
-// supplied by token-meter-tps-transport.e2e.test.ts, production AgentStreamingService/WS intake.
+// Default: deterministic reports (not runtime proof). --backend-url/--frontend-port/--run-id/--file: real server
+// supplied by token-meter-tps-transport.e2e.test.ts, production AgentStreamingService/WS intake. The page reaches that
+// server through this Nuxt dev proxy, which adds the owner credential of AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL; the
+// server must allow the origin of --frontend-port (TESTING.md § Browser probes).
 // Cases: "—"/120 generation/tiny call kept/90 end-to-end/model vs totals/offline/keyboard help/en/zh narrow/
 // selection/reload "—"; live: scripted AGY end-to-end + generation + tiny calls on the real per-call event.
 // Browser errors fail; receipts retain hashes, wire frames, checks and cleanup. No paid inference.
@@ -38,13 +40,16 @@ const port = async () => {
 let browser, child, installed = false;
 try {
   await fs.copyFile(path.join(scriptDir, '../fixtures/token-meter-tps.page.vue'), route, 1); installed = true;
-  const uiPort = await port(), backendPort = backend ? Number(new URL(backend).port) : await port(); result.ports = { uiPort, backendPort };
+  const uiPort = backend ? Number(option('frontend-port')) : await port(), backendPort = backend ? Number(new URL(backend).port) : await port(); result.ports = { uiPort, backendPort };
+  const frontendUrl = `http://127.0.0.1:${uiPort}`;
+  const proxied = backend ? { AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL: process.env.AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL,
+    AUTOBYTEUS_DEVELOPMENT_FRONTEND_URL: frontendUrl } : {};
   const log = createWriteStream(path.join(out, 'nuxt.log'));
   child = spawn(path.join(web, 'node_modules/.bin/nuxi'), ['dev', '--host', '127.0.0.1', '--port', String(uiPort)], {
-    cwd: web, detached: true, env: { PATH: process.env.PATH, HOME: process.env.HOME, NUXT_TELEMETRY_DISABLED: '1', BACKEND_NODE_BASE_URL: `http://127.0.0.1:${backendPort}` }, stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: web, detached: true, env: { PATH: process.env.PATH, HOME: process.env.HOME, NUXT_TELEMETRY_DISABLED: '1', BACKEND_NODE_BASE_URL: `http://127.0.0.1:${backendPort}`, ...proxied }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   child.stdout.pipe(log); child.stderr.pipe(log); result.nuxtPid = child.pid;
-  const url = `http://127.0.0.1:${uiPort}/probe-token-meter-tps` + (backend ? '?' + new URLSearchParams({ backend, runId: option('run-id'), file: option('file') }) : '');
+  const url = `${frontendUrl}/probe-token-meter-tps` + (backend ? '?' + new URLSearchParams({ backend: frontendUrl, runId: option('run-id'), file: option('file') }) : '');
   const deadline = Date.now() + 120000;
   while (true) {
     if (child.exitCode !== null || Date.now() > deadline) throw new Error('Nuxt readiness failed');
@@ -75,6 +80,9 @@ try {
       return r.fulfill({ status: data === null ? 500 : 200, contentType: 'application/json', body: JSON.stringify({ data }) });
     });
     await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, ws => ws.send(JSON.stringify({ type: 'connected' })));
+    // Two more requests every window makes since autobyteus-210 and the voice input extension.
+    await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
+    await page.route('**/rest/voice-input', r => r.fulfill({ json: { available: false } }));
   }
   await page.goto(url); await page.locator('[data-test="throughput-card"]').waitFor();
   await pause(4000); // settle cold Vite optimization/reload

@@ -10,12 +10,12 @@
  * Times are `Date.now()` of the server process (the same clock as the test on one host).
  */
 import { appendFileSync } from "node:fs";
+import { isLoopbackHost } from "../../../test-support/node-access/owner-credential-attachment.mjs";
 
 const file = process.env.PROVIDER_CALL_RECORDER_FILE;
 const originalFetch = globalThis.fetch;
 let counter = 0;
 const write = (line) => { try { appendFileSync(file, `${JSON.stringify(line)}\n`); } catch { /* recording must never break a call */ } };
-const isLocal = (host) => host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
 const maxOf = (text, field) => {
   let max = null;
   for (const match of text.matchAll(new RegExp(`"${field}"\\s*:\\s*(\\d+)`, "g"))) max = Math.max(max ?? 0, Number(match[1]));
@@ -28,7 +28,7 @@ if (file && typeof originalFetch === "function") {
     let parsed = null;
     try { parsed = new URL(url); } catch { /* not absolute */ }
     const method = String(init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-    if (!parsed || isLocal(parsed.hostname) || method !== "POST" || typeof init?.body !== "string") return originalFetch(input, init);
+    if (!parsed || isLoopbackHost(parsed.hostname) || method !== "POST" || typeof init?.body !== "string") return originalFetch(input, init);
     let body;
     try { body = JSON.parse(init.body); } catch { return originalFetch(input, init); }
     const index = counter++;
