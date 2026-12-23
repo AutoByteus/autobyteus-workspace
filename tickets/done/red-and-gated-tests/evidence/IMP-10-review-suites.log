@@ -1,0 +1,38 @@
+# IMP-10 | the suites code review named for CR-001, and the e2e helper tests
+# command: RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs RUN_READ_FILE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=2 agy-interrupt-resend-transport read-file-large-built-server tests/unit/computers tests/unit/e2e-helpers
+# commit: 130c528580 | date: 2026-12-23T12:26:13Z
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, Corepack offline
+# full log (not committed): /tmp/i153-BcK1/crfix-suites.log
+
+ ✓ tests/e2e/tools/read-file-large-built-server.e2e.test.ts (1 test) 8740ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts (3 tests) 9005ms
+ ✓ tests/unit/computers/computer-manager.test.ts (39 tests) 5713ms
+ ✓ tests/unit/computers/computer-kept.test.ts (28 tests) 2731ms
+ ✓ tests/unit/computers/computer-agent-kept.test.ts (21 tests) 1469ms
+ ✓ tests/unit/e2e-helpers/restore-by-member-message.test.ts (3 tests) 1441ms
+ ✓ tests/unit/computers/shared-folders.test.ts (14 tests) 818ms
+ ✓ tests/unit/computers/computer-pairing.test.ts (18 tests) 779ms
+ ✓ tests/unit/computers/computer-browser-close.test.ts (4 tests) 438ms
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 415ms
+ ✓ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts (4 tests) 156ms
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 204ms
+ ✓ tests/unit/computers/computer-engine.test.ts (12 tests) 167ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (10 tests) 76ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 68ms
+ ✓ tests/unit/computers/computer-docker-pull.test.ts (5 tests) 27ms
+ ✓ tests/unit/e2e-helpers/agy-live-model.test.ts (7 tests) 13ms
+ ✓ tests/unit/computers/computer-images-and-records.test.ts (6 tests) 37ms
+ ✓ tests/unit/computers/computer-engine-role.test.ts (25 tests) 11ms
+ ✓ tests/unit/computers/computer-docker-endpoint.test.ts (2 tests) 11ms
+ ✓ tests/unit/e2e-helpers/built-test-server-live-data.test.ts (4 tests) 8ms
+ ✓ tests/unit/computers/computer-readiness.test.ts (3 tests) 5ms
+ ✓ tests/unit/computers/computer-container-spec.test.ts (5 tests) 5ms
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 4ms
+ ✓ tests/unit/e2e-helpers/live-model-choice.test.ts (5 tests) 4ms
+ ✓ tests/unit/e2e-helpers/probe-timeout-evidence.test.ts (2 tests) 4ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 2ms
+ Test Files  28 passed (28)
+      Tests  237 passed (237)
+   Duration  59.60s (transform 12.90s, setup 1.84s, import 20.54s, tests 32.35s, environment 2ms)
+# exit 0

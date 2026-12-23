@@ -1,0 +1,121 @@
+# IMP-07 | leftover removals in edited files: evidence that nothing reached them
+# command: tsc -p tsconfig.tests.json --noEmit --pretty false --noUnusedLocals, with the removals and with them reverted; lists compared without line/column
+# commit: 0b6b57aca8 (removals) against 7c20afa84e (before) | date: 2026-12-23T11:50:10Z
+# environment: AutoByteus image host as root, Node v22.23.5; env -i, scratch HOME and TMPDIR
+
+errors other than the unused-name codes, before: 773; after: 773; lines that differ: 0 (the typecheck script's baseline is 773)
+unused-name errors (TS6133, TS6138, TS6192, TS6196) in the 44 changed files, after: 0
+
+suites that pass a whole Run object to toEqual/toStrictEqual/toMatchObject/toContainEqual/objectContaining, among the 72 files that use the fixture: none
+untyped reads of .thrown or (as any).address under autobyteus-server-ts/tests/e2e: none
+
+== the removals (git diff 7c20afa84e 0b6b57aca8)
+ .../controlled-org-publication-http.e2e.test.ts           |  8 ++++----
+ .../tests/e2e/helpers/agent-stream-frames.ts              |  6 +++---
+ .../tests/e2e/helpers/agy-runtime-error-fixture.ts        |  8 ++++----
+ .../tests/e2e/helpers/collaboration-root-harness.ts       |  8 ++++----
+ .../on-demand-stored-models-startup.e2e.test.ts           |  6 +++---
+ .../tests/e2e/memory/memory/episodic-catalog.e2e.test.ts  | 15 +++++++--------
+ .../agy-interrupt-resend-transport.e2e.test.ts            |  4 ++--
+ .../e2e/tools/read-file-large-built-server.e2e.test.ts    |  9 ++++-----
+ 8 files changed, 31 insertions(+), 33 deletions(-)
+
++++ b/autobyteus-server-ts/tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts
+@@ -42 +42 @@ suite('controlled agent drives Org publication through real public boundaries',
+-    const send = async (content: string, extra = {}) => {
++    const send = async (content: string) => {
+@@ -48 +48 @@ suite('controlled agent drives Org publication through real public boundaries',
+-        context_file_paths: [], image_urls: [], ...extra,
++        context_file_paths: [], image_urls: [],
+@@ -137 +137 @@ suite('controlled agent drives Org publication through real public boundaries',
+-    const beforeStop = await fixture.projection({ ...run, runId: helperCopy.agentRunId, address: helperCopy.address });
++    const beforeStop = await fixture.projection({ ...run, runId: helperCopy.agentRunId });
+@@ -151 +151 @@ suite('controlled agent drives Org publication through real public boundaries',
+-    expect((await fixture.projection({ ...run, runId: helperCopy.agentRunId, address: helperCopy.address })).conversation).toEqual(beforeStop.conversation);
++    expect((await fixture.projection({ ...run, runId: helperCopy.agentRunId })).conversation).toEqual(beforeStop.conversation);
++++ b/autobyteus-server-ts/tests/e2e/helpers/agent-stream-frames.ts
+@@ -52,2 +52,2 @@ export const shownText = (frames: ReadonlyArray<{ type: string; payload?: Rec }>
+-export const waitConnected = async (frames: ReadonlyArray<{ type: string }>, timeoutMs = 30_000): Promise<void> => {
+-  const deadline = Date.now() + timeoutMs;
++export const waitConnected = async (frames: ReadonlyArray<{ type: string }>): Promise<void> => {
++  const deadline = Date.now() + 30_000;
+@@ -55 +55 @@ export const waitConnected = async (frames: ReadonlyArray<{ type: string }>, tim
+-    if (Date.now() > deadline) throw new Error(`CONNECTED not received within ${timeoutMs} ms (frames: ${frames.map((frame) => frame.type).join(", ")})`);
++    if (Date.now() > deadline) throw new Error(`CONNECTED not received within 30000 ms (frames: ${frames.map((frame) => frame.type).join(", ")})`);
++++ b/autobyteus-server-ts/tests/e2e/helpers/agy-runtime-error-fixture.ts
+@@ -18 +18 @@ export type Wire = { type: string; payload: Record<string, any> };
+-export type Run = { scope: Scope; rootId: string; runId: string; address: string; tree?: any };
++export type Run = { scope: Scope; rootId: string; runId: string; tree?: any };
+@@ -79 +79 @@ export class AgyRuntimeErrorFixture {
+-      run = { scope, rootId: result.runId, runId: result.runId, address: "/" };
++      run = { scope, rootId: result.runId, runId: result.runId };
+@@ -87 +87 @@ export class AgyRuntimeErrorFixture {
+-      run = { scope, rootId: result.teamRunId, runId: member.agentRunId, address: member.memberAddress, tree };
++      run = { scope, rootId: result.teamRunId, runId: member.agentRunId, tree };
+@@ -95 +95 @@ export class AgyRuntimeErrorFixture {
+-      run = { scope, rootId: result.agentOrgRunId, runId: member.agentRunId, address: member.address, tree };
++      run = { scope, rootId: result.agentOrgRunId, runId: member.agentRunId, tree };
++++ b/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts
+@@ -129 +129 @@ export const startCollaborationHarness = async (label: string) => {
+-  const mcpCall = async (agentRunId: string, name: string, args: Rec): Promise<{ isError: boolean; text: string; thrown?: boolean }> => {
++  const mcpCall = async (agentRunId: string, name: string, args: Rec): Promise<{ isError: boolean; text: string }> => {
+@@ -140 +140 @@ export const startCollaborationHarness = async (label: string) => {
+-      return { isError: true, thrown: true, text: String((error as Error).message ?? error) };
++      return { isError: true, text: String((error as Error).message ?? error) };
+@@ -160 +160 @@ export const startCollaborationHarness = async (label: string) => {
+-  const tracesOf = async (agentRunId: string, lines = 6): Promise<string> => {
++  const tracesOf = async (agentRunId: string): Promise<string> => {
+@@ -162 +162 @@ export const startCollaborationHarness = async (label: string) => {
+-    return text === null ? "(no memory folder)" : text.trim().split("\n").slice(-lines).map((line) => line.slice(0, 600)).join("\n");
++    return text === null ? "(no memory folder)" : text.trim().split("\n").slice(-6).map((line) => line.slice(0, 600)).join("\n");
++++ b/autobyteus-server-ts/tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts
+@@ -37 +37 @@ const G5 = "can't start: its saved model";
+-type Chat = { model: string; at: number };
++type Chat = { model: string };
+@@ -70 +70 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
+-    chats.push({ model: String(request.model), at: Date.now() });
++    chats.push({ model: String(request.model) });
+@@ -85 +85 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
+-    chats.push({ model: String(request.model), at: Date.now() });
++    chats.push({ model: String(request.model) });
++++ b/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
+@@ -179 +179 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
+-  const expectedEntry = async (runId: string, about: string | null, recordedStart?: string) => {
++  const expectedEntry = async (runId: string, about: string | null) => {
+@@ -190 +190 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
+-    const start = files.find((f) => f.from)?.from ?? recordedStart ?? null;
++    const start = files.find((f) => f.from)?.from ?? null;
+@@ -202 +202 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
+-  /** Waits until a catalog satisfies a check; returns its text and when it did. */
++  /** Waits until a catalog satisfies a check; returns when it did. */
+@@ -204,3 +204,2 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
+-    let text = "";
+-    await until(async () => check(text = await readCatalog(definitionId).catch(() => "")), label, ms);
+-    return { text, at: Date.now() };
++    await until(async () => check(await readCatalog(definitionId).catch(() => "")), label, ms);
++    return { at: Date.now() };
+@@ -215,2 +214,2 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
+-  const settled = async (quietMs = 9_000, ms = 120_000) => {
+-    const deadline = Date.now() + ms;
++  const settled = async (quietMs = 9_000) => {
++    const deadline = Date.now() + 120_000;
++++ b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts
+@@ -225,2 +225,2 @@ suite("AGY interrupt followed by a new message through the app WebSocket", () =>
+-      const until = async (predicate: () => boolean, ms = 20_000) => {
+-        const deadline = Date.now() + ms;
++      const until = async (predicate: () => boolean) => {
++        const deadline = Date.now() + 20_000;
++++ b/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts
+@@ -51 +51 @@ const until = async <T>(probe: () => T | undefined | null | false | Promise<T |
+-type ModelRequest = { caseId: string; at: number; lastUser: string; toolResults: string[] };
++type ModelRequest = { caseId: string; toolResults: string[] };
+@@ -83,2 +83 @@ class ScriptedModel {
+-      caseId: JSON.stringify(messages).match(/CASE:([A-Z0-9-]+)/)?.[1] ?? "unknown", at: Date.now(),
+-      lastUser: textOf([...messages].reverse().find((message) => message.role === "user")?.content ?? ""),
++      caseId: JSON.stringify(messages).match(/CASE:([A-Z0-9-]+)/)?.[1] ?? "unknown",
+@@ -103 +102 @@ class ScriptedModel {
+-type Session = Readonly<{ url: string; gql: <T = any>(query: string, variables?: Json) => Promise<T>; child: ChildProcess; output: () => string }>;
++type Session = Readonly<{ url: string; gql: <T = any>(query: string, variables?: Json) => Promise<T>; child: ChildProcess }>;
+@@ -142 +141 @@ class TestNode {
+-    return Object.freeze({ url, gql, child, output: () => output });
++    return Object.freeze({ url, gql, child });

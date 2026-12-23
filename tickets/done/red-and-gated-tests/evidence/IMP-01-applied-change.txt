@@ -1,0 +1,9 @@
+# IMP-01 | the applied change is exactly SD-01 then AR-01
+# command: git read-tree 9705dc1c2d; git apply --cached evidence/SD-01-trial.diff; then AR-01-probe-fix.diff; git write-tree; git diff <tree> 7c20afa84e -- . :!tickets (temporary index)
+# commit: 7c20afa84e | date: 2026-12-23T11:49:50Z
+
+tree from base + the two diffs: a7d6e24bc6e859ee6f3613f611a8e018191a963d
+files that differ from 7c20afa84e outside tickets/: 0
+base to 7c20afa84e outside tickets/: 44 files changed, 340 insertions(+), 241 deletions(-)
+base to 0b6b57aca8 outside tickets/ (with the removals): 44 files changed, 369 insertions(+), 272 deletions(-)
+files under src/ in base..0b6b57aca8: 0

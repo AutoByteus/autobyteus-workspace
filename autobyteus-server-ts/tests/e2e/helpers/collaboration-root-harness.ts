@@ -126,7 +126,7 @@ export const startCollaborationHarness = async (label: string) => {
     return text.slice(text.indexOf("\n---", 3) + 4).trim();
   };
   /** A tool call as the run's own CLI makes it: over the run's scoped MCP endpoint. Returns the result, or the protocol error it got. */
-  const mcpCall = async (agentRunId: string, name: string, args: Rec): Promise<{ isError: boolean; text: string; thrown?: boolean }> => {
+  const mcpCall = async (agentRunId: string, name: string, args: Rec): Promise<{ isError: boolean; text: string }> => {
     const config = JSON.parse(await fs.readFile(path.join(await capsuleOf(agentRunId), ".agents", "mcp_config.json"), "utf8")) as Rec;
     const server = config.mcpServers?.autobyteus_agent_tools;
     if (!server) throw new Error(`autobyteus_agent_tools is not configured for run ${agentRunId}`);
@@ -137,12 +137,12 @@ export const startCollaborationHarness = async (label: string) => {
       const result = await client.callTool({ name, arguments: args }) as Rec;
       return { isError: result.isError === true, text: JSON.stringify(result.structuredContent ?? result.content) };
     } catch (error) {
-      return { isError: true, thrown: true, text: String((error as Error).message ?? error) };
+      return { isError: true, text: String((error as Error).message ?? error) };
     } finally { await client.close(); }
   };
 
-  /** The last raw-trace lines of a run (diagnostics for a timed-out step). */
-  const tracesOf = async (agentRunId: string, lines = 6): Promise<string> => {
+  /** A run's active raw trace, or null when the run has no memory folder. */
+  const activeTraceOf = async (agentRunId: string): Promise<string | null> => {
     const walk = async (dir: string): Promise<string | null> => {
       for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
         const full = path.join(dir, entry.name);
@@ -154,10 +154,20 @@ export const startCollaborationHarness = async (label: string) => {
       return null;
     };
     const dir = await walk(path.join(dataDir, "memory"));
-    if (!dir) return "(no memory folder)";
-    const text = await fs.readFile(path.join(dir, "raw_traces_active.jsonl"), "utf8").catch(() => "");
-    return text.trim().split("\n").slice(-lines).map((line) => line.slice(0, 600)).join("\n");
+    return dir ? fs.readFile(path.join(dir, "raw_traces_active.jsonl"), "utf8").catch(() => "") : null;
   };
+  /** The last raw-trace lines of a run (diagnostics for a timed-out step). */
+  const tracesOf = async (agentRunId: string): Promise<string> => {
+    const text = await activeTraceOf(agentRunId);
+    return text === null ? "(no memory folder)" : text.trim().split("\n").slice(-6).map((line) => line.slice(0, 600)).join("\n");
+  };
+  /**
+   * The texts an agent was given to read, in order: a task, a user's message, another agent's message with its header. The
+   * conversation a view shows has another agent's message without the header (autobyteus-688 DEC-013).
+   */
+  const inputTextsOf = async (agentRunId: string): Promise<string[]> =>
+    ((await activeTraceOf(agentRunId)) ?? "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Rec)
+      .filter((record) => record.trace_type === "user" || record.trace_type === "system_task_notification").map((record) => String(record.content));
 
   /**
    * A root of one kind: its members by address, a way to send a scripted tool call to any agent of it, and its live tree.
@@ -251,7 +261,7 @@ export const startCollaborationHarness = async (label: string) => {
     };
     // autobyteus-461 SR-084: the root's delegated runs at every depth, from its tree (its view carries its own parts only).
     const liveTree = async () => delegatedRunsTree(graphql, kind, rootId);
-    const conversationOf = async (agentRunId: string, address: string) => {
+    const conversationOf = async (agentRunId: string) => {
       // An agent of a run this root delegated to is read through its own run (autobyteus-461 CR-461-014).
       if (agentRunId !== rootId && agentRunId !== managerRunId && !Object.values(members).includes(agentRunId)) {
         return (await projectionByOwnRun(graphql, path.join(dataDir, "memory"), agentRunId))?.conversation ?? [];
@@ -261,13 +271,13 @@ export const startCollaborationHarness = async (label: string) => {
       return storedWindowEntries(graphql, agentRunId, { kind: kind === "team" ? "agent_team" : "agent_org", runId: rootId });
     };
     /** One scripted tool call by an agent of the root; returns the tool result it reports. */
-    const calls = async (agentRunId: string, address: string, content: string, mentions?: Mention[]): Promise<Rec> => {
-      const before = calledResults(await conversationOf(agentRunId, address)).length;
-      await sendTo(agentRunId, content, mentions);
+    const calls = async (agentRunId: string, address: string, content: string): Promise<Rec> => {
+      const before = calledResults(await conversationOf(agentRunId)).length;
+      await sendTo(agentRunId, content);
       let results: string[] = [];
-      await until(async () => { results = calledResults(await conversationOf(agentRunId, address)); return results.length > before; },
+      await until(async () => { results = calledResults(await conversationOf(agentRunId)); return results.length > before; },
         `${kind} ${address} tool result for ${content.slice(0, 110)}`, 60_000)
-        .catch(async (error) => { throw new Error(`${error}; the agent's conversation ends: ${JSON.stringify(stringsOf(await conversationOf(agentRunId, address)).slice(-8)).slice(0, 2000)}; raw trace tail:\n${await tracesOf(agentRunId)}`); });
+        .catch(async (error) => { throw new Error(`${error}; the agent's conversation ends: ${JSON.stringify(stringsOf(await conversationOf(agentRunId)).slice(-8)).slice(0, 2000)}; raw trace tail:\n${await tracesOf(agentRunId)}`); });
       return toolResult(results[before]!);
     };
     // The runs delegated from this root at every depth: its view's rows, nested by placement, in base's shapes (rule 1).
@@ -313,5 +323,5 @@ export const startCollaborationHarness = async (label: string) => {
     if (priorCase === undefined) delete process.env["AGY_FAKE_CASE"]; else process.env["AGY_FAKE_CASE"] = priorCase;
     expect(errors, "owned cleanup").toEqual([]);
   };
-  return { graphql, config, agentDefinition, teamDefinition, orgDefinition, startRoot, reopenRoot, terminate, stopServer, promptOf, mcpCall, close, dataDir, workspace, url };
+  return { graphql, config, agentDefinition, teamDefinition, orgDefinition, startRoot, reopenRoot, terminate, stopServer, promptOf, inputTextsOf, mcpCall, close, dataDir, workspace, url };
 };

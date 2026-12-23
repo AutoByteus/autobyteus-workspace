@@ -16,10 +16,11 @@ relay sends the call to the relay node, which adds its own key (autobyteus-581).
 each call to the run's session: that is where dsh's token usage, compaction boundaries and turn liveness come from,
 because dsh reports none of them over ACP.
 
-dsh runs only where the process runs the credential proxy (the studio). The standalone application host has none:
-there dsh shows as unavailable with the reason "DeepSeek Harness needs the AutoByteus credential proxy, which this
-host does not run.", and a launch is refused before dsh starts (`PROVIDER_RELAY_UNAVAILABLE`). dsh never falls back
-to a key it finds itself.
+dsh runs only where the process runs the credential proxy: the studio does, and the standalone application host does
+unless its node is relayed. In a process without it dsh shows as unavailable with the reason "DeepSeek Harness needs
+the AutoByteus credential proxy, which this host does not run.", and a launch is refused before dsh starts
+(`PROVIDER_RELAY_UNAVAILABLE`). dsh never falls back to a key it finds itself: without a DeepSeek key in the vault a
+launch is refused before dsh starts.
 
 dsh is a developer preview. AutoByteus has no version gate for it: a change that breaks the integration is handled as
 a bug.
@@ -160,8 +161,8 @@ version from the npm registry into its store and runs it with its private Node).
   removed, forced compaction (completed and refused), keep-alive streaming and a stall under a shortened idle timeout,
   and the memory of concurrent dsh processes.
 - `tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts` (`RUN_DEEPSEEK_HARNESS_STANDALONE_E2E=1`, after
-  `pnpm -C autobyteus-server-ts build`): the standalone application host shows dsh unavailable and refuses a dsh launch
-  before dsh starts.
+  `pnpm -C autobyteus-server-ts build`): the standalone application host shows dsh available and, without a DeepSeek key,
+  refuses a dsh launch before dsh starts.
 
 Each file's header gives its full command. The dsh suites need a working dsh command (`DEEPSEEK_HARNESS_COMMAND` or `dsh`
 on `PATH`, Node.js 24.9 or later), except the standalone-host suite, which uses a stand-in.

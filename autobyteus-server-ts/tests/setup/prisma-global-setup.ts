@@ -15,6 +15,8 @@ export default async (): Promise<void> => {
     env: {
       ...process.env,
       DATABASE_URL: databaseUrl,
+      // The tests reach only this computer: Prisma does not ask its version service.
+      CHECKPOINT_DISABLE: "1",
     },
   });
 };

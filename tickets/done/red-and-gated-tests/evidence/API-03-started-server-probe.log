@@ -1,0 +1,73 @@
+# case: API-03
+# command: node probe.mjs changed|base (temporary): startBuiltTestServer from test-support/live-e2e/test-runtime-bootstrap.mjs, or from a temporary copy of base 9705dc1c2d's; the suite passes its own NODE_OPTIONS preload; then { agentRuntimeInstallMode } and the server process's environment. Each run once with the image marker seen and once with /opt/autobyteus hidden by an empty mount
+# commit: e5f939be6b (test code as of 0d37f9639f)
+# environment: ENV-1: AutoByteus image host, Linux aarch64, root, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME, TMPDIR=/tmp (private), no outside network: every request ends at an observer
+# written: 2026-12-23T14:54:07Z
+
+== API-03-changed-marker-seen
+RESULT {"starter":"changed","imageMarkerOnThisComputer":true,"serverInstallMode":"USER","suiteOwnPreloadLoaded":true,"serverEnvironment":["NODE_OPTIONS=--import file:///home/autobyteus/workspace/.codex/worktrees/red-and-gated-tests/autobyteus-server-ts/tests/setup/user-install-node.mjs --import /var/tmp/api153/own-preload.mjs","CHECKPOINT_DISABLE=1"]}
+# exit=0 ended 2026-12-23T14:47:00Z
+  checkpoint.prisma.io lookups recorded (rows): 0
+
+== API-03-base-marker-seen
+RESULT {"starter":"base","imageMarkerOnThisComputer":true,"serverInstallMode":"NODE","suiteOwnPreloadLoaded":true,"serverEnvironment":["NODE_OPTIONS=--import /var/tmp/api153/own-preload.mjs"]}
+# exit=0 ended 2026-12-23T14:47:06Z
+  checkpoint.prisma.io lookups recorded (rows): 2
+
+== API-03-changed-marker-hidden
+RESULT {"starter":"changed","imageMarkerOnThisComputer":false,"serverInstallMode":"USER","suiteOwnPreloadLoaded":true,"serverEnvironment":["NODE_OPTIONS=--import file:///home/autobyteus/workspace/.codex/worktrees/red-and-gated-tests/autobyteus-server-ts/tests/setup/user-install-node.mjs --import /var/tmp/api153/own-preload.mjs","CHECKPOINT_DISABLE=1"]}
+# exit=0 ended 2026-12-23T14:47:12Z
+  checkpoint.prisma.io lookups recorded (rows): 0
+
+== API-03-base-marker-hidden
+RESULT {"starter":"base","imageMarkerOnThisComputer":false,"serverInstallMode":"USER","suiteOwnPreloadLoaded":true,"serverEnvironment":["NODE_OPTIONS=--import /var/tmp/api153/own-preload.mjs"]}
+# exit=0 ended 2026-12-23T14:47:19Z
+  checkpoint.prisma.io lookups recorded (rows): 2
+
+== probe source
+// autobyteus-153 API-03: what a built server a test starts is, through startBuiltTestServer (the changed one, or
+// base's copy of it). Run from autobyteus-server-ts. Prints one RESULT line.
+import fs from "node:fs";
+import path from "node:path";
+const W = "/home/autobyteus/workspace/.codex/worktrees/red-and-gated-tests";
+const variant = process.argv[2];
+const boot = await import(`${W}/test-support/live-e2e/${variant === "base" ? "test-runtime-bootstrap.base-api153.mjs" : "test-runtime-bootstrap.mjs"}`);
+const runtimeRoot = path.join(boot.testRuntimeRoot, `api153-probe-${variant}-${process.pid}`);
+const loaded = path.join("/var/tmp/api153", `own-preload-loaded-${variant}-${process.pid}`);
+const own = "/var/tmp/api153/own-preload.mjs";
+fs.writeFileSync(own, `import fs from "node:fs"; if (process.env.API153_LOADED_FILE) fs.writeFileSync(process.env.API153_LOADED_FILE, "loaded");\n`);
+let server;
+try {
+  server = await boot.startBuiltTestServer({ runtimeRoot, environment: {
+    HOME: path.join(runtimeRoot, "home"), NODE_OPTIONS: `--import ${own}`, API153_LOADED_FILE: loaded } });
+  const data = await boot.executeGraphql(server.serverUrl, "{ agentRuntimeInstallMode }");
+  const environ = fs.readFileSync(`/proc/${server.child.pid}/environ`, "utf8").split("\0")
+    .filter((line) => /^(NODE_OPTIONS|CHECKPOINT_DISABLE)=/.test(line));
+  console.log(`RESULT ${JSON.stringify({ starter: variant, imageMarkerOnThisComputer: fs.existsSync("/opt/autobyteus/system-level"),
+    serverInstallMode: data.agentRuntimeInstallMode, suiteOwnPreloadLoaded: fs.existsSync(loaded), serverEnvironment: environ })}`);
+} finally {
+  await server?.stop().catch((error) => console.log(`STOP ${error.message}`));
+  await boot.removeOwnedTestRuntime(runtimeRoot);
+  fs.rmSync(loaded, { force: true });
+}
+
+== API-03R: the same probe, also asking { runtimeAvailabilityKinds } and runtimeAvailability(runtimeKind) (the design's risk: a server that is an ordinary node takes agent programs from PATH)
+# on this computer: claude, codex, agy, grok, dsh resolve on PATH to /home/autobyteus/data/agent-runtimes/bin
+-- changed starter
+   serverInstallMode USER
+   autobyteus: available
+   codex_app_server: available
+   claude_agent_sdk: available
+   antigravity_cli: no: Not signed in on this node. Run `agy` to sign in.
+   grok_build: available
+   deepseek_harness: available
+# exit=0 ended 2026-12-23T14:55:43Z
+-- base starter
+   serverInstallMode NODE
+   autobyteus: available
+   codex_app_server: available
+   claude_agent_sdk: available
+   antigravity_cli: no: Not signed in on this node. Run `agy` to sign in.
+   grok_build: available
+   deepseek_harness: available
+# exit=0 ended 2026-12-23T14:55:50Z

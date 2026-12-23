@@ -97,6 +97,12 @@ const until = async <T>(check: () => T | Promise<T>, label: string, ms = 120_000
 const textOf = (content: unknown): string => typeof content === "string" ? content
   : Array.isArray(content) ? content.map((part) => typeof part === "string" ? part : String((part as Rec)?.text ?? "")).join("") : "";
 
+/** The platform gives every run this tool (autobyteus-496), so a word search finds it beside the agent's own tool. */
+const PLATFORM_TOOL = "search_memory";
+/** The tools a `search_tools` answer lists, best match first. */
+const foundTools = (answer: string): string[] =>
+  answer.split("\n").filter((line) => line.startsWith("{")).map((line) => (JSON.parse(line) as Rec).name as string);
+
 /** The scripted OpenAI-compatible endpoint: LM Studio's model list, and streamed chat completions from `SCRIPTS`. */
 const startScriptedModel = async () => {
   const exchanges: Exchange[] = [];
@@ -258,8 +264,7 @@ let host; try { host = await startStandaloneApplicationHost(${JSON.stringify({ p
 
     // (c) the sibling agent's tool is not found: its exact name only word-matches this agent's own tool (the ranking is unchanged),
     //     and a query by the sibling's argument name finds nothing and lists this agent's tool among the searchable ones.
-    expect(results[2]).toMatch(/^Found 1 tool\./);
-    expect(results[2]).toContain('"name":"lookup_record"');
+    expect(foundTools(results[2]!)).toEqual(["lookup_record", PLATFORM_TOOL]);
     expect(results[2]).not.toContain("lookup_ticket");
     expect(results[3]).toMatch(/^No searchable tool matches "ticketNumber"\. Searchable tools: /);
     const searchable = results[3]!.split("Searchable tools: ")[1]!.replace(/\.$/, "").split(", ");
@@ -283,8 +288,7 @@ let host; try { host = await startStandaloneApplicationHost(${JSON.stringify({ p
   it("NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs", () => {
     const results = toolResultsOf("desk");
     expect(results).toHaveLength(2);
-    expect(results[0]).toMatch(/^Found 1 tool\./);
-    expect(results[0]).toContain('"name":"lookup_ticket"');
+    expect(foundTools(results[0]!)).toEqual(["lookup_ticket", PLATFORM_TOOL]);
     expect(results[0]).toContain('"ticketNumber"');
     expect(results[0]).not.toContain("lookup_record");
     expect(results[1]).toContain("NAT ticket 9 found");

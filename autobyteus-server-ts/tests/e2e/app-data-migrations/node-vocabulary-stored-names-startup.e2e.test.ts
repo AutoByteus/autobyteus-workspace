@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { pairNodes } from "../helpers/pair-nodes.js";
@@ -24,7 +25,7 @@ import { pairNodes } from "../helpers/pair-nodes.js";
  * two migrations of the turned-back files are pending; a faithful ledger would also mark every later migration as never run
  * over data already in their shape (TESTING.md; autobyteus-546 A10).
  *
- * Prerequisites: `pnpm -C autobyteus-server-ts build`; `sqlite3` on PATH.
+ * Prerequisites: `pnpm -C autobyteus-server-ts build`.
  * Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
  *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts --no-watch
  *
@@ -135,10 +136,15 @@ const databaseOf = (node: Node) => {
   if (found.length !== 1) throw new Error(`${node.name}: expected one database, found ${JSON.stringify(found)}`);
   return found[0];
 };
-const sqlite = (node: Node, sql: string) => execFileSync("sqlite3", [databaseOf(node), sql], { encoding: "utf-8" }).trim();
-const forgetMigrations = (node: Node, ids: string[]) =>
-  sqlite(node, `DELETE FROM app_data_migration_records WHERE migration_id IN (${ids.map((id) => `'${id}'`).join(",")});`);
-const migrationStatus = (node: Node, id: string) => sqlite(node, `SELECT status FROM app_data_migration_records WHERE migration_id='${id}';`);
+const inDatabase = <T>(node: Node, use: (database: DatabaseSync) => T): T => {
+  const database = new DatabaseSync(databaseOf(node));
+  try { return use(database); } finally { database.close(); }
+};
+const forgetMigrations = (node: Node, ids: string[]) => inDatabase(node, (database) => {
+  for (const id of ids) database.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
+});
+const migrationStatus = (node: Node, id: string) => inDatabase(node, (database) =>
+  database.prepare("SELECT status FROM app_data_migration_records WHERE migration_id = ?").get(id)?.status);
 
 const paths = (node: Node) => ({
   identity: path.join(node.dataDir, "remote-access", "node-identity.json"),

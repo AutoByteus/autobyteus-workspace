@@ -38,6 +38,8 @@ export function createSanitizedTestEnvironment(
   extra?: Record<string, string | undefined>,
 ): NodeJS.ProcessEnv;
 export function reserveLoopbackPort(): Promise<number>;
+/** What every built server a test starts gets: an ordinary computer's node, and no Prisma version check. */
+export function builtTestServerProcessEnvironment(nodeOptions?: string): Readonly<{ NODE_OPTIONS: string; CHECKPOINT_DISABLE: string }>;
 /** The account's home from the OS account record (not `HOME`); `HOME`'s folder when the OS has no record. */
 export function resolveAccountHome(): string;
 /** Throws `TEST_SERVER_LIVE_DATA_REFUSED` when a path is inside `<account home>/.autobyteus`. */

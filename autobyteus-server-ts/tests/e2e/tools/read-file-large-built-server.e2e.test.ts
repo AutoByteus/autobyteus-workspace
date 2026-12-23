@@ -30,6 +30,8 @@ const ENABLED = process.env.RUN_READ_FILE_E2E === "1" && process.platform !== "w
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const EVIDENCE_DIR = process.env.READ_FILE_E2E_EVIDENCE_DIR?.trim() || null;
 const MODEL_KEY = "read-file-fixture";
+/** Holds the whole log: a 2 MiB part alone is about 540,000 tokens, and a step over the model's budget ends the turn. */
+const CONTEXT_TOKENS = 4_194_304;
 const NODE = process.execPath;
 
 type Json = Record<string, any>;
@@ -43,11 +45,10 @@ const until = async <T>(probe: () => T | undefined | null | false | Promise<T | 
   }
   throw new Error(`Timed out after ${ms} ms waiting for ${label}${last ? ` (${String(last)})` : ""}`);
 };
-const readJson = async (file: string): Promise<Json | null> => JSON.parse(await fs.readFile(file, "utf8").catch(() => "null")) as Json | null;
 
 // --- scripted model (each agent's conversation carries its CASE tag) ----------------------------------------------
 
-type ModelRequest = { caseId: string; at: number; lastUser: string; toolResults: string[] };
+type ModelRequest = { caseId: string; toolResults: string[] };
 type Reply = { toolCalls?: Array<{ name: string; args: Json }>; text?: string };
 type Step = (request: ModelRequest) => Reply;
 const textOf = (content: unknown): string => typeof content === "string" ? content
@@ -70,7 +71,7 @@ class ScriptedModel {
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     if (req.method === "GET") {
       res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: 65536, loaded_instances: [{ config: { context_length: 65536 } }] }] }));
+      res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: CONTEXT_TOKENS, loaded_instances: [{ config: { context_length: CONTEXT_TOKENS } }] }] }));
       return;
     }
     let raw = "";
@@ -79,8 +80,7 @@ class ScriptedModel {
     const messages = (Array.isArray(body.messages) ? body.messages : []) as Json[];
     const lastAssistant = messages.map((message) => message.role).lastIndexOf("assistant");
     const request: ModelRequest = {
-      caseId: JSON.stringify(messages).match(/CASE:([A-Z0-9-]+)/)?.[1] ?? "unknown", at: Date.now(),
-      lastUser: textOf([...messages].reverse().find((message) => message.role === "user")?.content ?? ""),
+      caseId: JSON.stringify(messages).match(/CASE:([A-Z0-9-]+)/)?.[1] ?? "unknown",
       toolResults: messages.slice(lastAssistant + 1).filter((message) => message.role === "tool").map((message) => textOf(message.content)),
     };
     const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
@@ -99,7 +99,7 @@ class ScriptedModel {
 
 // --- the node ---------------------------------------------------------------------------------------------------
 
-type Session = Readonly<{ url: string; gql: <T = any>(query: string, variables?: Json) => Promise<T>; child: ChildProcess; output: () => string }>;
+type Session = Readonly<{ url: string; gql: <T = any>(query: string, variables?: Json) => Promise<T>; child: ChildProcess }>;
 const children: ChildProcess[] = [];
 
 class TestNode {
@@ -110,7 +110,6 @@ class TestNode {
     await fs.writeFile(path.join(root, ".env"), `AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\nLMSTUDIO_HOSTS=${env.LMSTUDIO_HOSTS ?? ""}\n`);
     return new TestNode(root, env);
   }
-  get runningRuns(): string { return path.join(this.root, "restart-resume", "running-runs.json"); }
   get workspace(): string { return path.join(this.root, "workspace"); }
 
   async start(): Promise<Session> {
@@ -138,7 +137,7 @@ class TestNode {
       if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
       return body.data;
     };
-    return Object.freeze({ url, gql, child, output: () => output });
+    return Object.freeze({ url, gql, child });
   }
 
   /** SIGTERM is the graceful stop the app's quit sends; SIGKILL leaves no graceful end (a crash). */
