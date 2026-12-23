@@ -4,7 +4,9 @@
 // Run from the worktree root, under `env -i PATH=… HOME=<temporary> TMPDIR=<temporary>`, after the server build:
 //   node tickets/in-progress/autobyteus-49-app-log-without-answers/evidence/API-probe-message-channel.mjs studio <out-dir>
 //   node …/API-probe-message-channel.mjs standalone <out-dir>
-//   node …/API-probe-message-channel.mjs attach <out-dir> <server-url> <data-dir> <credential-file>   (desktop instance)
+// API-07, the desktop app's runtime: the same `studio` run under Electron's Node, as the desktop starts its server
+// (`ELECTRON_RUN_AS_NODE=1 <electron> …/dist/app.js`; workers inherit both):
+//   ELECTRON_RUN_AS_NODE=1 <electron> …/API-probe-message-channel.mjs studio <out-dir>
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
@@ -21,7 +23,7 @@ const { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } =
   await import(path.join(serverRoot, "tests/fixtures/application-configuration/build-package.mjs"));
 const bootstrap = await import(path.join(root, "test-support/live-e2e/test-runtime-bootstrap.mjs"));
 
-const [mode, outDir, ...rest] = process.argv.slice(2);
+const [mode, outDir] = process.argv.slice(2);
 fs.mkdirSync(outDir, { recursive: true });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const tag = randomBytes(4).toString("hex");
@@ -35,7 +37,9 @@ const ERROR_MARK = `mk49-error-${tag}`;
 const MODEL_KEY = "probe49-model";
 
 const results = [];
-const check = (id, name, ok, detail = "") => {
+const ELECTRON = process.versions.electron ?? null;
+const check = (caseId, name, ok, detail = "") => {
+  const id = ELECTRON && caseId !== "PROBE" ? "API-07" : caseId;
   results.push({ id, ok });
   console.log(`${ok ? "PASS" : "FAIL"} ${id} ${name}${detail ? ` | ${detail}` : ""}`);
 };
@@ -239,9 +243,13 @@ const journey = async ({ ids, host, paths, headers, dataDir, model }) => {
   const bigMs = Date.now() - started;
   const bytes = Buffer.byteLength(big.text, "utf8");
   check(ids.large, `${host}: a ${bytes}-byte multi-byte answer arrives identical`, big.text === UNIT.repeat(300_000), `${bigMs} ms`);
-  started = Date.now();
-  const after = await answered("printThenAnswer", { partial: PRINTED.partial, childPartial: PRINTED.childPartial, answerMark: MARKS.unterminatedAnswer });
-  check(ids.large, `${host}: an answer right after output without a line break arrives identical`, after.text === MARKS.unterminatedAnswer, `${Date.now() - started} ms`);
+  // PROBE49_BASE=1 (the control run on the base's engine files): the base loses an answer that follows output
+  // without a line break and the request would only time out, so that one request is left out there.
+  if (!process.env.PROBE49_BASE) {
+    started = Date.now();
+    const after = await answered("printThenAnswer", { partial: PRINTED.partial, childPartial: PRINTED.childPartial, answerMark: MARKS.unterminatedAnswer });
+    check(ids.large, `${host}: an answer right after output without a line break arrives identical`, after.text === MARKS.unterminatedAnswer, `${Date.now() - started} ms`);
+  }
   await sleep(1500);
 
   const stdoutLog = workerLog(dataDir, "worker.stdout.log");
@@ -307,7 +315,8 @@ async function studio() {
   const model = new ScriptedModel();
   await model.listen();
   const runtimeRoot = path.join(bootstrap.testRuntimeRoot, `aabl49-${Date.now()}-${tag}`);
-  const environment = () => ({ HOME: temp("home"), OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: model.origin });
+  const environment = () => ({ HOME: temp("home"), OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: model.origin,
+    ...(ELECTRON ? { ELECTRON_RUN_AS_NODE: "1" } : {}) });
   const start = async () => bootstrap.startBuiltTestServer({ runtimeRoot, port: await bootstrap.reserveLoopbackPort(), timeoutMs: 240_000, environment: environment() });
   let server;
   try {
@@ -318,7 +327,9 @@ async function studio() {
     const app = await installApp(server.serverUrl, studioHeaders, model, path.join(temp("pkg"), "package"));
     const dataDir = server.runtimeRoot;
     const ids = { messages: "API-01", logs: "API-02", large: "API-03" };
+    console.log(`     server started with ${process.execPath.split("/").pop()} (node ${process.version}${ELECTRON ? `, electron ${ELECTRON}` : ""})`);
     const first = await journey({ ids, host: "Studio", paths: studioPaths(server.serverUrl, app.applicationId, studioHeaders), headers, dataDir, model });
+    if (ELECTRON) check("API-07", "desktop runtime: the worker runs on Electron's Node", first.worker.electron === ELECTRON, `electron ${first.worker.electron}`);
     searchLogs("API-01", "Studio", dataDir, { "the server process's own output": server.output() });
     excerpt("Studio", first.stdoutLog);
     excerpt("Studio", first.stderrLog);
@@ -364,7 +375,7 @@ async function studio() {
     check("API-04", "host killed: the worker is gone", !alive(third.pid));
     check("API-04", "host killed: onStop finished every step and the worker exited 0", readIf(stopRecord(dataDir)) === STOPPED, JSON.stringify(readIf(stopRecord(dataDir))));
     searchLogs("API-04", "Studio, after the three stops", dataDir);
-    fs.copyFileSync(path.join(dataDir, "logs", "server.log"), path.join(outDir, "API-01-studio-server.log"));
+    fs.copyFileSync(path.join(dataDir, "logs", "server.log"), path.join(outDir, ELECTRON ? "API-07-desktop-runtime-server.log" : "API-01-studio-server.log"));
   } finally {
     if (server && server.child.exitCode === null) server.child.kill("SIGKILL");
     await sleep(500);
@@ -441,30 +452,9 @@ async function standalone() {
   }
 }
 
-/** The desktop instance: its server is running already. The credential is read from a file this run wrote. */
-async function attach([serverUrl, dataDir, credentialFile, modelPort]) {
-  const model = new ScriptedModel();
-  await model.listen(Number(modelPort));
-  try {
-    const authorization = fs.readFileSync(credentialFile, "utf8").trim();
-    const studioHeaders = { authorization };
-    const app = await installApp(serverUrl, studioHeaders, model, path.join(temp("pkg"), "package"));
-    const ids = { messages: "API-07", logs: "API-07", large: "API-07" };
-    const result = await journey({ ids, host: "desktop", paths: studioPaths(serverUrl, app.applicationId, studioHeaders), headers: { authorization, origin: "null" }, dataDir, model });
-    console.log(`     desktop: the worker runs on ${result.worker.electron ? `Electron ${result.worker.electron}` : "plain Node"}`);
-    check("API-07", "desktop: the worker runs on Electron's Node", Boolean(result.worker.electron));
-    searchLogs("API-07", "desktop", dataDir);
-    excerpt("desktop", result.stdoutLog);
-    excerpt("desktop", result.stderrLog);
-  } finally {
-    model.close();
-  }
-}
-
 try {
   if (mode === "studio") await studio();
   else if (mode === "standalone") await standalone();
-  else if (mode === "attach") await attach(rest);
   else throw new Error(`Unknown mode ${mode}`);
 } catch (error) {
   check("PROBE", "the run reached its end", false, String(error?.stack ?? error).slice(0, 3000));

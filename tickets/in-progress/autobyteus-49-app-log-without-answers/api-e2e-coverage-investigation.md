@@ -89,7 +89,7 @@ and a host that ends without stopping the application does not cut its `onStop` 
 | Built Studio server | worktree | `startBuiltTestServer` (`test-support/live-e2e/`) | about 65 s to start on this disk; own data folder | its health wait | `stop()`; `removeOwnedTestRuntime` |
 | Standalone host | a temporary devkit project | `autobyteus-app create`, then `start` | same engine | "Standalone application ready" | Ctrl-C (SIGINT) |
 | Scripted model endpoint | the probe | own HTTP server on 127.0.0.1, announced as an LM Studio host | OpenAI-compatible | answers `GET /models` | closed by the probe |
-| Desktop instance | worktree | `isolated-app start --build` | several minutes to build | `start` reports ports | `isolated-app stop` |
+| Electron runtime | scratch folder | unpack `electron-v42.11.16-linux-x64.zip` from the download cache, checksum compared with the package's `checksums.json` | no display needed as Node | prints its versions | folder removed |
 
 | Data / Fixture / Identity Need | Existing Project Mechanism Or Creation Method | Environment / Data-Safety Notes | Cleanup / Retention |
 | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Not picked: `app-catalog` (its lifecycle e2e only checks files), `app-sdks` (no 
 | API-04 | UC-002; REQ-002; AC-007 | Passed | Same server: package reload, AutoByteus quit, AutoByteus killed while the app is loaded | Temporary Probe | Same script: reload, SIGTERM, SIGKILL; read `onStop` steps, exit code and logs | Same |
 | API-05 | UC-001, 005; AC-001, 006 | UC-*, as written | Standalone host started by the devkit's `start` | Temporary Probe | Devkit project, `start`, the same marked requests; search `logs` folders and the terminal | The developer's real entry; the durable test uses no host |
 | API-06 | UC-002; AC-002 | Passed | Same standalone host: logs, terminal, Ctrl-C | Temporary Probe | Print, child print, failing request, then Ctrl-C | Same |
-| API-07 | UC-001, 002 | UC-*, as written | Desktop app of a worktree build (server and workers on Electron's Node) | Temporary Probe | Isolated instance: install the test app, send the marked requests, search its data and log folders | No repository surface runs workers under Electron |
+| API-07 | UC-001, 002 | UC-*, as written | The desktop app's runtime: built server and workers on Electron 42.11.16's Node | Temporary Probe | The API-01..04 run with the server started as the desktop starts it (`ELECTRON_RUN_AS_NODE=1 <electron> dist/app.js`) | No repository surface runs workers under Electron |
 
 - Test progress log needed: `Yes` ([api-e2e-test-progress.md](api-e2e-test-progress.md))
 
@@ -183,13 +183,18 @@ None.
 - Testing guideline used: `TESTING.md` (isolated desktop instance), `docs/isolated-app-instances.md`
 - Web-equivalent behavior: none changed
 - Shell-specific or lifecycle behavior: the embedded server spawns the application worker with Electron's Node
-- Chosen validation approach: one isolated instance of a worktree build; install the test app, use it, read its logs
-- How the run avoids disturbing an already-running desktop application: isolated HOME, data folder, ports and display
+- Chosen validation approach: the built server under the Electron binary as Node, which is how the desktop starts it, with
+  the same journey and log searches. **Changed during execution** from a packaged isolated instance: this host has no C
+  toolchain (`make`, `gcc`), which the desktop build's native rebuild needs, and the only shell-specific part of this
+  change is which Node the server and its workers run on. The packaged app itself is not launched (Not Tested below).
+- How the run avoids disturbing an already-running desktop application: its own HOME, data folder and ports; no window
 
 ## Live Environment And Fixture Plan
 
 - Startup order: scripted model endpoint; built Studio server on a fresh data folder; then the standalone host on another
-  fresh folder; then the desktop instance. One heavy run at a time.
+  fresh folder; then the Electron runtime run. One heavy run at a time.
+- Added during execution: API-06 control, the standalone run with the base's engine files put into the built server
+  (and restored), to tell whether the observed Ctrl-C behaviour is old. All file runs under `umask 022` (C-05).
 - Environment choices: no real provider or CLI; `OLLAMA_HOSTS` points at a closed port, `LMSTUDIO_HOSTS` at the scripted model.
 - Seed data: the test app package only. Marks are invented words with a per-run random suffix.
 - Evidence: the probe's assertion output, log excerpts, the list of searched files, the terminal output.
@@ -200,6 +205,7 @@ None.
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |
 | --- | --- | --- | --- | --- |
 | A server run natively on Windows (devkit with a built server folder; desktop on Windows runs its server in its own Linux) | No Windows machine or emulator here; a CI run needs a push, which this ticket does not do | Reasoned, not observed: Node writes synchronously on Windows only for descriptors 1 and 2 (`lib/net.js`, Node 22), so what the worker writes to descriptor 3 just before `process.exit(0)` (the stop reply, a notification sent in `onStop`) may be lost there. `stopEngine` still ends in the stopped state | No | FU-003 in `follow-ups.md` |
+| Packaged desktop app launch (Linux, macOS, Windows) | No C toolchain for the Linux desktop build; no Mac or Windows | The shell only starts the server with piped output; the server and worker runtime is API-07 | No | none |
 | macOS | No Mac | POSIX descriptors, as on Linux; not observed | No | none |
 | Installed Windows desktop app (its WSL server) | No Windows | Same Linux code as tested here | No | none |
 
