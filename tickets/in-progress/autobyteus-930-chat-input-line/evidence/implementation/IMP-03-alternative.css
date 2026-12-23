@@ -1,0 +1,2 @@
+.abc-log-wrap::after { content: none }
+.abc-log::after { content: ""; position: sticky; bottom: -16px; flex: none; height: 16px; margin: -12px -16px -16px; background: linear-gradient(to top, var(--agent-chat-surface, #fff), transparent); pointer-events: none }

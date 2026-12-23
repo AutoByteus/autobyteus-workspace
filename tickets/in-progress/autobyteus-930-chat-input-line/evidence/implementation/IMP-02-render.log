@@ -1,0 +1,28 @@
+# check: IMP-02
+# command: (cd <repository root>; nice -n 19 node tickets/in-progress/autobyteus-930-chat-input-line/evidence/design/render-chat.cjs --out=/tmp/930-scratch.sthMZu/after)
+# commit: ed6a26bb67
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:07 CET, load 19.52 23.19 23.94
+chromium phone-end {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":16}
+chromium phone-scrolled {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+chromium phone-working {"inputLine":"0px","workLine":"0px","atEnd":true,"roomUnderLastItem":15}
+chromium phone-working-scrolled {"inputLine":"0px","workLine":"0px","atEnd":false,"roomUnderLastItem":-82,"latestClickable":true}
+chromium phone-tall {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":94}
+chromium phone-empty {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":51}
+chromium phone-failed-picker {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":15}
+chromium phone-failed-list {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-151,"roomUnderList":16}
+chromium phone-own-surface {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+chromium desktop-scrolled {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-9}
+chromium desktop-working {"inputLine":"0px","workLine":"0px","atEnd":true,"roomUnderLastItem":16}
+webkit phone-end {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":16}
+webkit phone-scrolled {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+webkit phone-working {"inputLine":"0px","workLine":"0px","atEnd":true,"roomUnderLastItem":16}
+webkit phone-working-scrolled {"inputLine":"0px","workLine":"0px","atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+webkit phone-tall {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":100}
+webkit phone-empty {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":51}
+webkit phone-failed-picker {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":16}
+webkit phone-failed-list {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-150,"roomUnderList":16}
+webkit phone-own-surface {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+webkit desktop-scrolled {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-3}
+webkit desktop-working {"inputLine":"0px","workLine":"0px","atEnd":true,"roomUnderLastItem":16}
+exit 0

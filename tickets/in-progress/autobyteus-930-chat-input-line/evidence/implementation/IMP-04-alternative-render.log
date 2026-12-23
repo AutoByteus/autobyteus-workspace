@@ -1,0 +1,28 @@
+# check: IMP-04
+# command: apply IMP-04-alternative-fade.patch, run evidence/design/render-chat.cjs without --proposal, restore the file
+# commit: ed6a26bb67 plus the patch (uncommitted)
+# date: 2026-12-23
+chromium phone-end {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":16}
+chromium phone-scrolled {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+chromium phone-working {"inputLine":"0px","workLine":"0px","atEnd":true,"roomUnderLastItem":15}
+chromium phone-working-scrolled {"inputLine":"0px","workLine":"0px","atEnd":false,"roomUnderLastItem":-82,"latestClickable":true}
+chromium phone-tall {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":94}
+chromium phone-empty {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":51}
+chromium phone-failed-picker {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":15}
+chromium phone-failed-list {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-151,"roomUnderList":16}
+chromium phone-own-surface {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+chromium desktop-scrolled {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-9}
+chromium desktop-working {"inputLine":"0px","workLine":"0px","atEnd":true,"roomUnderLastItem":16}
+webkit phone-end {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":16}
+webkit phone-scrolled {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+webkit phone-working {"inputLine":"0px","workLine":"0px","atEnd":true,"roomUnderLastItem":16}
+webkit phone-working-scrolled {"inputLine":"0px","workLine":"0px","atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+webkit phone-tall {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":100}
+webkit phone-empty {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":51}
+webkit phone-failed-picker {"inputLine":"0px","workLine":null,"atEnd":true,"roomUnderLastItem":16}
+webkit phone-failed-list {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-150,"roomUnderList":16}
+webkit phone-own-surface {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-81,"latestClickable":true}
+webkit desktop-scrolled {"inputLine":"0px","workLine":null,"atEnd":false,"roomUnderLastItem":-3}
+webkit desktop-working {"inputLine":"0px","workLine":"0px","atEnd":true,"roomUnderLastItem":16}
+diff against evidence/design/proposal.log: none (22 of 22 lines equal)
+pictures against IMP-02's: webkit 11 of 11 byte-identical; chromium 6 identical, 5 differ, no visible difference

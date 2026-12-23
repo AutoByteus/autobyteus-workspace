@@ -1,0 +1,20 @@
+# check: IMP-03
+# command: (cd <repository root>; nice -n 19 node tickets/in-progress/autobyteus-930-chat-input-line/evidence/implementation/IMP-03-scrollbar.cjs <worktree> /tmp/930-scratch.sthMZu/bar-design)
+# commit: ed6a26bb67
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:11 CET, load 35.43 26.54 24.93
+chromium end {"scrollbarWidth":15,"scrollHeight":612,"atEnd":true,"roomUnderLastItem":15,"bottom":654,"right":1280}
+chromium scrolled {"scrollbarWidth":15,"scrollHeight":612,"atEnd":false,"roomUnderLastItem":-9,"bottom":654,"right":1280}
+firefox end {"scrollbarWidth":0,"scrollHeight":613,"atEnd":true,"roomUnderLastItem":16,"bottom":652,"right":1280}
+firefox scrolled {"scrollbarWidth":0,"scrollHeight":613,"atEnd":false,"roomUnderLastItem":-11,"bottom":652,"right":1280}
+exit 0
+# check: IMP-03
+# command: (cd <repository root>; nice -n 19 node tickets/in-progress/autobyteus-930-chat-input-line/evidence/implementation/IMP-03-scrollbar.cjs <worktree> /tmp/930-scratch.sthMZu/bar-sticky tickets/in-progress/autobyteus-930-chat-input-line/evidence/implementation/IMP-03-alternative.css)
+# commit: ed6a26bb67
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:11 CET, load 38.44 27.32 25.21
+chromium end {"scrollbarWidth":15,"scrollHeight":612,"atEnd":true,"roomUnderLastItem":15,"bottom":654,"right":1280}
+chromium scrolled {"scrollbarWidth":15,"scrollHeight":612,"atEnd":false,"roomUnderLastItem":-9,"bottom":654,"right":1280}
+firefox end {"scrollbarWidth":0,"scrollHeight":613,"atEnd":true,"roomUnderLastItem":16,"bottom":652,"right":1280}
+firefox scrolled {"scrollbarWidth":0,"scrollHeight":613,"atEnd":false,"roomUnderLastItem":-11,"bottom":652,"right":1280}
+exit 0
