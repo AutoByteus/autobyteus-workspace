@@ -1,0 +1,7 @@
+case ENV-2 | 2026-12-24 00:29 | commit 9327c18eec | pnpm --silent isolated-app start --build
+instanceId iso-63458-ca88
+executablePath /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-940-application-install-path/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+backendUrl http://127.0.0.1:63459
+controlEndpoint http://127.0.0.1:63458
+dataRoot /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-tWrq3O
+ownsDataRoot True
