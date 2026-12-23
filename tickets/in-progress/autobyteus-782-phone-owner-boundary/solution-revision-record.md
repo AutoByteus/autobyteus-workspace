@@ -6,6 +6,7 @@
 | SR-002 | Mixed | ARCH-REV-001, Fail | AR-001, AR-002, AR-003 | SR-001 | Requirements Approved; design Ready | UC-001, UC-004; AC-001, AC-005, AC-006, AC-008 | To architecture review again |
 | SR-003 | Mixed | CRR-001, Fail | CR-001 | SR-002 | Requirements Approved; design Ready | UC-009, REQ-008, AC-005, AC-011, AC-012, DEC-006, DEC-007 | To architecture review, then the next implementation round |
 | SR-004 | Design | ARCH-REV-003, Fail | AR-004 | SR-003 | Requirements Approved; design Ready | AC-011 | To architecture review, then the next implementation round |
+| SR-005 | Evidence | API/E2E evidence request, WSL | N/A | SR-004 | Unchanged | REQ-008, UC-009; DEC-008 | Evidence Decision to API/E2E |
 
 ## SR-001: one list for phones, and a closed data folder
 
@@ -41,3 +42,8 @@
 - Step 1 of the file rule took "no real path" as "nothing to read". A link in `/proc/<pid>/fd` opens a deleted file although it has no real path. The rule now follows the given path as opening does and closes it when the real path is missing or another file. Callers unchanged. AC-011 has the case.
 - No file with a credential was found that this would give away, but the promise is about any file there, and the fix is one comparison.
 - Intended behavior changed: `No` (REQ-008). No renewed approval. Classification unchanged: `Medium`, risk `High`.
+
+## SR-005: evidence decision for WSL (DEC-008)
+
+- The read of `/proc` on a running WSL node is not run: the Windows test PC is off. Accepted instead: the Linux container tests and Microsoft's WSL kernel source, which uses the same file system type for `/proc`.
+- Requirements and design unchanged. Untested scope, to be named by API/E2E and delivery: the refusal on a running WSL node.
