@@ -186,7 +186,9 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 
 - The Agent Package Creator's way of working (repositories, branches, pull requests, a private-information check) does not fit a person
   without Git. What it does for him is a change in `autobyteus-agents`, not in the app.
-- The mark (DEC-020): its field and name, the only thing page and package agree on. `category` does not fit: it is free text, and the
+- The mark (DEC-020), the only thing page and package agree on. The user's place for it: the top block of `agent.md` and `team.md`, beside
+  `name`; proposed line `job: agent-builder`. When the app saves an agent or team it writes only the fields it knows, so it would drop the
+  line: the writer has to keep it (E-22). `category` does not fit: it is free text, and the
   Creator and its Team have the same one. A copy the user makes of the builder must not carry the mark into a second place.
 - What a conversation does when its agent is no longer in the package (REQ-021).
 - How the own copy of a package agent is made and named (DEC-018), also when a team refers to that agent.
