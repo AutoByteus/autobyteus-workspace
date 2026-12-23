@@ -294,11 +294,10 @@ export class Studio {
   }
 
   /** Installs the file or folder at `source`, an absolute path on the node, as the dialog does; `answers` reply to the node's questions. */
-  installPath(source: string, answers: { acceptUncheckedFile?: boolean; replace?: boolean } = {}, headers: Record<string, string> = {}) {
+  installPath(source: string, answers: { acceptUncheckedFile?: boolean; replace?: boolean } = {}) {
     return this.graphqlRaw(
       "mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId sourceKind fileName } }",
       { input: { sourceKind: "LOCAL_PATH", source, ...answers } },
-      headers,
     );
   }
 
