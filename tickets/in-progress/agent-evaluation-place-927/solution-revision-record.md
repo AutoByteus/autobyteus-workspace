@@ -132,6 +132,6 @@
 
 - The user asked how the right product should look. My answer: the app gives the place, the computers and the way to ask; everything about evaluating
   stays with the agent. The cards of the design break this, so I recommended to remove them (DEC-019). His answer is open.
-- Checked: the four new pictures VIS-003 to VIS-006 and the new section of the specification; not clicked through by me. No corrections.
+- Checked: the six new pictures (VIS-003 to 006, 071, 083) and the new section of the specification; not clicked through by me. No corrections.
 - The designer found that automatic updates would replace a kept new version of a package agent. Decided: the user's own copy (DEC-018).
 - Approval: none yet.

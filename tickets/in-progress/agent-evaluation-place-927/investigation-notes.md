@@ -58,4 +58,4 @@ Everything below was read, except E-11, which was measured from records. No eval
 | --- | --- | --- | --- |
 | `product-design-request.md` | Solution Designer | Brief to the Product Team | sent |
 | `ui-ux-spec.md`, 42 pictures, clickable reference: `autobyteus-web-design`, branch `design/evaluations-927`, commit `145a426a` | Product Team | Design of the earlier requirements (SR-001 to SR-003); second round `1a87a6e5` | superseded by SR-004 |
-| `ui-ux-spec.md`, 48 pictures, clickable reference: same branch, commit `056f39b9` | Product Team | Design of the Agent Builder, UC-001 to UC-015 | checked 2026-12-23 (every picture seen); waiting for the user |
+| `ui-ux-spec.md`, 50 pictures, clickable reference: same branch, commit `056f39b9` | Product Team | Design of the Agent Builder, UC-001 to UC-015 | checked 2026-12-23 (every picture seen); waiting for the user |
