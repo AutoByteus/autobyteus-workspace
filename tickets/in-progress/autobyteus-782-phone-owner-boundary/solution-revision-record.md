@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Ryan's go, 2026-12-23 | N/A | N/A | Requirements Approved; design Ready | REQ-001 to REQ-007 | To architecture review |
 | SR-002 | Mixed | ARCH-REV-001, Fail | AR-001, AR-002, AR-003 | SR-001 | Requirements Approved; design Ready | UC-001, UC-004; AC-001, AC-005, AC-006, AC-008 | To architecture review again |
+| SR-003 | Mixed | CRR-001, Fail | CR-001 | SR-002 | Requirements Approved; design Ready | UC-009, REQ-008, AC-005, AC-011, AC-012, DEC-006, DEC-007 | To architecture review, then the next implementation round |
 
 ## SR-001: one list for phones, and a closed data folder
 
@@ -23,3 +24,13 @@
 - Suggestions taken: AC-008 takes each folder from the code that owns it; base refreshed to `dd3f17beb8` (autobyteus-923; no file of this design's mapping changed).
 - Intended behavior changed: `No`: the promise (nothing unlisted runs, no closed file is given) is the same; the criteria are exact now. Approved by the Solution Designer within Ryan's direction.
 - Classification unchanged: `Medium`, risk `High`.
+
+## SR-003: AutoByteus's own secrets outside the data folder (CR-001)
+
+- Finding: on Linux and Windows desktop nodes a phone could read the node's owner credential in `/proc`, and on Docker or WSL nodes a copy of the vault during some updates. Accepted as part of this ticket: it defeats the result Ryan approved, and the rule this ticket adds judges these paths.
+- Decision (DEC-007): both places are closed in the same rule. The other way to hand over the credential is FU-782-03 for autobyteus-441, because it protects against agents, which can read the vault anyway.
+- Cause: the requirements asked "which files in the data folder are secret", not "where does AutoByteus keep a secret". E-10 now answers the second question for the whole product.
+- Intended behavior changed: `Yes`, two more places are refused. Within Ryan's direction, approved by the Solution Designer, Ryan informed. No phone screen opens them.
+- AC-005 counts refusals on the phone's side now (CRR-001's note). DEC-006: Ryan is asked about the release before the merge.
+- CR-002 goes into the same implementation round. Structure unchanged; classification stays `Medium`, risk `High`.
+- `origin/personal` is at `d8efb41f67`; not merged here, to leave the implementation's branch as reviewed. The implementation engineer merges it at the start of the round (no file in common, per the code review).

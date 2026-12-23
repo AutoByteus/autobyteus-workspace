@@ -1,6 +1,6 @@
 # Handoff: architecture review of autobyteus-782
 
-- Package: `autobyteus-782-phone-owner-boundary`, `SR-002` (answers ARCH-REV-001: AR-001, AR-002, AR-003; see the revision record). Classification: `Architecture Design Complete`, `Medium`, risk `High` (security boundary of every node).
+- Package: `autobyteus-782-phone-owner-boundary`, `SR-003` (answers CR-001 of the code review; see the revision record). Classification: `Architecture Design Complete`, `Medium`, risk `High` (security boundary of every node).
 - Route: `/architecture_reviewer`, by the handoff rule for High risk.
 - Task: autobyteus-782 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, from `/project_task_manager`.
 - Goal: a paired phone's credential can do only what the phone page offers, and cannot open AutoByteus's own files in the data folder.
@@ -16,12 +16,18 @@
 
 **It replaces** the reviewed design `phone-credential-secrets.md` (a check in 28 methods, ARCH-REV-005) and its open AR-008.
 
-**Worth a close look**
+**What changed since ARCH-REV-002 (SR-002, Pass)**
+
+- The file rule closes two more places to a phone: the system's process information, and the server packages folder of Docker and WSL nodes (design, "The Phone File Rule", steps 2 and 3; UC-009, REQ-008, AC-011, AC-012, DEC-007).
+- FU-782-03 leaves the credential's way to the node to autobyteus-441. AC-005 counts refusals on the phone's side.
+- Everything else is as reviewed and built (IR-001, `79bd8d7bae`).
+
+**Not proven yet:** that `statfs` reports the process file system in the node's container and in WSL; it is from the Linux manual. AC-011 proves it first.
+
+**Looked at in ARCH-REV-001 and 002**
 
 1. The phone list against the phone's screens (investigation notes, "What the phone sends"; design, REST routes).
 2. The content folders that stay open inside the data folder, and that everything else there is closed.
 3. The one check at `/graphql` replacing 31 `requireOwner` calls.
 
-**Not proven yet:** file writes, the skills path, a workspace above the data folder and a Docker node were read in code, not run. They are the first failing tests of the build. No node was started and no suite was run for this design.
-
-**Expected next:** Pass goes to implementation by the reviewer's own rule; findings come back to the Solution Designer.
+**Expected next:** Pass goes to implementation by the reviewer's own rule, for one round with CR-001 and CR-002 (`code-review-report.md`), starting with a merge of `origin/personal`; findings come back to the Solution Designer.

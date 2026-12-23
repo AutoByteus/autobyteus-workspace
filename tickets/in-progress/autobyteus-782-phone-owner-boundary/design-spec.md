@@ -4,7 +4,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision: `SR-002`. Requirements: `requirements-doc.md` SR-002, direction approved by Ryan 2026-12-23 (his words are there).
+- Current solution revision: `SR-003`. Requirements: `requirements-doc.md` SR-003, direction approved by Ryan 2026-12-23 (his words are there).
 - User approval of the design: `Obtained` for the direction (one phone list in one place, closed by default, plus the data folder rule), 2026-12-23; details by the Solution Designer.
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md` (E-1 to E-9)
@@ -31,10 +31,10 @@
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-002, UC-003, UC-004, UC-008. Areas: `src/api/security`, the GraphQL entry and the five resolver files with `requireOwner`, file replies and the file explorer's API, `src/node-files`, the web's list of phone operations, docs and tests.
+- In scope: UC-002, UC-003, UC-004, UC-008, UC-009. Areas: `src/api/security`, the GraphQL entry and the five resolver files with `requireOwner`, file replies and the file explorer's API, `src/node-files`, the web's list of phone operations, docs and tests.
 - Derived consumers: N/A, no stored or shared structure changes.
 - Deliberately left alone: the services behind the operations (no second check there); `createWorkspace` (registering a folder reads nothing, and its files are judged when read); `isOwner` in `types/application.ts` (a detail in an answer, not a permission); phone screens; the project rule files `DESIGN.md`, `TESTING.md`, `RELEASE.md` (**not changed**).
-- Follow-ups: FU-782-01.
+- Follow-ups: FU-782-01, FU-782-03. How the owner credential reaches the node (desktop app, starter, development runtime) is left alone (DEC-007).
 
 ## Terminology
 
@@ -48,7 +48,7 @@
 | UC-001 | Passing through | Phone page -> gate -> route or resolver -> service | Same; the list names it | DS-001, DS-002 |
 | UC-002 | Changed | Request -> gate (`/graphql` open) -> resolver -> service | Request -> gate -> operation check -> refusal | DS-001 |
 | UC-003 | Changed | Request -> gate (open by default) -> handler | Request -> gate (not listed) -> 403 | DS-002 |
-| UC-004, UC-008 | Changed | Request -> gate -> route -> file | Request -> gate -> route -> phone file rule -> refusal | DS-003 |
+| UC-004, UC-008, UC-009 | Changed | Request -> gate -> route -> file | Request -> gate -> route -> phone file rule -> refusal | DS-003 |
 | UC-005, UC-006 | Passing through | as above | Same path; the rule answers "open" | DS-003 |
 | UC-007 | Passing through | Desktop -> gate -> route or resolver | Same; the owner passes each check first | DS-001 to DS-003 |
 
@@ -116,8 +116,9 @@ Operation check (src/api/security/graphql-operation-permissions.ts; planned)
 - Does not own: the list; the credential
 
 PhoneFileAccess (src/node-files/phone-file-access.ts; planned)
-- Decides: whether a path is closed to phones: inside the data folder and not inside a content folder
-- Holds: the names of the content folders (constants).  Creates / Starts / Publishes to: none
+- Decides: whether a path is closed to phones: AutoByteus's own, which is the data folder without its content folders,
+  the system's process information, and the server packages folder of a Docker or WSL node
+- Holds: the names of the content folders, the kernel's type of the process file system, the server packages path (constants).  Creates / Starts / Publishes to: none
 - Used by: DS-003 in sendUserFile, FileExplorerResolver, the file explorer WebSocket route
 - Does not own: who is calling; whether a path is a servable file (NodeFileReader); a workspace's boundary (workspaces)
 
@@ -175,9 +176,14 @@ No new contract between files. Process-wide lookup used: `appConfigProvider.conf
 `isClosedToPhone(path)`:
 
 1. Take the real path. `ENOENT` or `ENOTDIR`: answer `false` (nothing to read; the caller answers "not found" as today). Any other error: `true`.
-2. Walk from the path up to the root, comparing each folder's `dev` and `ino` (as bigint) with those of the default workspace and the data folder.
-3. The default workspace first: `false`. The data folder first: look at the names between it and the path. The first is a content folder, or they start with `applications/<folder>/workspace`: `false`. Otherwise, the data folder itself included: `true`.
-4. The root without a match: `false`.
+2. **Process information (SR-003):** the real path lies on the kernel's process file system (`fs.statfsSync(realPath).type === 0x9fa0`, `PROC_SUPER_MAGIC` in `statfs(2)`): `true`. The type, not the text `/proc`, so another mount of it is closed too. A link inside it that leads out, such as `/proc/self/root/…`, has a real path elsewhere and is judged by the next steps. macOS has no such file system.
+3. Walk from the path up to the root, comparing each folder's `dev` and `ino` (as bigint) with those of the default workspace, the data folder and, **when it exists (SR-003)**, the server packages folder `/home/autobyteus/server-packages`. The server packages folder first: `true`. A node without that folder skips the comparison; its absence must not end the check through the `ENOENT` answer of step 1.
+4. The default workspace first: `false`. The data folder first: look at the names between it and the path. The first is a content folder, or they start with `applications/<folder>/workspace`: `false`. Otherwise, the data folder itself included: `true`.
+5. The root without a match: `false`.
+
+The server packages path is a constant of this file: the starter's folder is the same in every image (`docker/starter/starter-paths.mjs`), and older images' starters could not tell the server. A test keeps the two equal, so the rule needs no new import. `computer-container-spec.ts:19` names the same path as a mount of another container and stays: sharing it would make `computers` and `node-update` or `node-files` import each other.
+
+The four callers do not change: they already ask for every path.
 
 Names that differ only in letter case are not on the list, so they are closed: safe, and no screen produces them. The content folders are the left column of the table in the investigation notes (E-4), written as names relative to the data folder.
 
@@ -210,7 +216,7 @@ Paths under `autobyteus-server-ts/` unless said otherwise.
 | --- | --- | --- | --- |
 | `src/api/security/phone-permissions.ts` | Add | The phone list | - |
 | `src/api/security/graphql-operation-permissions.ts` | Add | The check over GraphQL root operations | - |
-| `src/node-files/phone-file-access.ts` | Add | The phone file rule | - |
+| `src/node-files/phone-file-access.ts` | Add | The phone file rule; SR-003: process information and the server packages folder | - |
 | `src/api/security/node-route-permissions.ts` | Modify | Asks the list; `isOwnerAction`, `OWNER_APPLICATION_ACTIONS`, `isOwnerApplicationAction` and the explicit node-files row removed | the list |
 | `src/api/graphql/index.ts` | Modify | Calls the check once | - |
 | `src/api/graphql/owner-access.ts` | Modify | Keeps `isOwner`; `requireOwner` removed | the check |
@@ -237,6 +243,9 @@ All source files stay far below 500 effective lines.
 | NAS-95 | Phone, a REST route not on the list: 403 `NODE_ROUTE_NOT_PERMITTED` |
 | NAS-96 | Phone, a file of the data folder outside the content folders, by any path or link: `NODE_FILE_CLOSED_TO_PHONE` |
 | NAS-97 | Phone, a file in a content folder: the file |
+| NAS-98 (or the next free one) | Phone, the system's process information or a Docker or WSL node's server packages: `NODE_FILE_CLOSED_TO_PHONE` |
+
+NA-15's state row says "Holds" but does not hold for programs running as the node's user on Linux: write "Holds for phones; for agents autobyteus-441", without the steps.
 
 The last row of its state table keeps for autobyteus-441 only what the requirements' "What Stays Reachable" names. If another ticket takes these IDs first, use the next free ones.
 
@@ -270,12 +279,14 @@ Avoided: `requireOwner(context)` as the first line of each method. It works only
 3. The web's `sentByPhone` and the equality test.
 4. The phone file rule and its four callers.
 5. Phone screens (AC-005), Docker node (AC-007), docs.
+6. SR-003, on top of IR-001: AC-011 and AC-012 as failing tests on Linux in your own container, then steps 2 and 3 of the rule, the docs, and CR-002's six places.
 
 ## Key Tradeoffs And Risks
 
 - **A phone screen misses an entry.** Most likely risk. The equality test finds a difference between the node's list and the web's file, for example after a new phone feature. It does not find a wrong reason in the web's file (that hid `GetApplicationById`). What finds that, and any missing REST or WebSocket route, is AC-005: every phone screen used against a node whose refusal log must stay empty, opening an application for the first time included. The architecture review also followed the callers of every unlisted operation the phone page reaches; only that one was sent.
 - **Reads are closed too, not only changes.** Slightly more entries, but a new query that returns something private is closed by default.
 - **The check runs on every root field.** Two comparisons; not measurable beside a request.
+- **Another place outside the data folder may hold an AutoByteus secret one day.** The search of E-10 found these two; a new one must be added to this rule. Closing everything outside the data folder would undo autobyteus-436.
 - **An agent started from a phone can still read the vault.** Known, written down, autobyteus-441.
 
 ## Design Walk (Mandatory)
@@ -288,6 +299,8 @@ Avoided: `requireOwner(context)` as the first line of each method. It works only
 | UC-003 REST default | Pass | |
 | UC-004 workspace at, in and above the data folder; link; `..`; letter case; alias | Fixed | A text comparison missed two forms (E-5); the rule compares folder identity |
 | UC-004 refused file in a mixed `searchFiles` answer, and the stream | Fixed | Search drops closed results; the stream refuses a closed workspace |
+| UC-009 `/proc/self/environ` directly, by link, through a workspace on `/proc/self`; `/proc/self/root/<data folder>` | Fixed | SR-002 answered "open" for the first three (CR-001); step 2 closes them, the last was closed already |
+| UC-009 the data copy during an update; a node without that folder | Fixed | Step 3 |
 | UC-005 default workspace, configured elsewhere inside the data folder | Fixed | The default workspace is matched by identity, before the data folder |
 | UC-006, UC-007 | Pass | |
 | UC-008 the viewer's message | Pass | The existing message (E-8) |
