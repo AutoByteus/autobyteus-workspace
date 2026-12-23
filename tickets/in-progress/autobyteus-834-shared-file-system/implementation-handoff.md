@@ -2,7 +2,7 @@
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: independent architecture review selected (Large / High); Pass, ARCH-REV-005, design SR-007.
+- Upstream review applicability and handoff-rule result: independent architecture review selected (Large / High); Pass, ARCH-REV-006, design SR-008 (ARCH-REV-005 passed SR-007, which the build started from).
 - Requirements doc: `requirements-doc.md`
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
@@ -10,7 +10,8 @@
 - Supplemental task artifacts: the approved screens `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-file-system-834/ui-ux-spec.md` @ `0c0a91d7`; `probes/`, `evidence/`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report: `code-review-report.md` (CRR-002: Fail, Local Fix; before it CRR-001)
+- Triggering rework report: `design-review-report.md` (ARCH-REV-006: SR-008 passed) for `code-review-report.md`'s CR-008
+  (CRR-003, Design Impact); before it CRR-002 and CRR-001 (Fail, Local Fix)
 
 ## Current Implementation Summary
 
@@ -18,15 +19,15 @@ Design steps 1 to 7 are built in three repositories, with two proofs they name s
 app) and the real network program's relay in N-8 (step 1, needs the owner's sign-in). Nothing is released, published or
 renamed, and nothing was mounted or installed on this Mac or on the founder's machines.
 
-**IR-002 fixed the five findings of the first source review, and IR-003 CR-006 of the second** (tables below). **One
-finding is open: CR-008**, a design change (SR-008) that is in architecture review and not built. The source does not go
-to API/E2E before it is.
+**IR-002 fixed the five findings of the first source review, IR-003 CR-006 of the second, and IR-004 builds SR-008, which
+answers CR-008** (tables below). CR-006 and CR-008 have not been source-reviewed together yet; the source goes to API/E2E
+only after that.
 
 | Repository | Worktree | Branch | Head | Base |
 | --- | --- | --- | --- | --- |
-| AutoByteus | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system` | `codex/autobyteus-834-shared-file-system` | the commit of this handoff; last code commit `6f62379da8`, unchanged by IR-003 | `0b243f0d3e`, target `origin/personal` |
-| Extensions | `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system` | same name | `1402bbd` (code `c04ad1f`) | `16d283b`, target `main` |
-| File server (today `autobyteus-nfs`) | `/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system` | same name | `5a71d94` (code `7c37859`); `DESIGN.md` uncommitted (SR-008) | `6fe01d6`, target `main` |
+| AutoByteus | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system` | `codex/autobyteus-834-shared-file-system` | the commit of this handoff; last code commit `6f62379da8`, unchanged since IR-002 | `0b243f0d3e`, target `origin/personal` |
+| Extensions | `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system` | same name | `28cffb6` | `16d283b`, target `main` |
+| File server (today `autobyteus-nfs`) | `/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system` | same name | `d2b23db` (product code `ff25524`) | `6fe01d6`, target `main` |
 
 - AutoByteus: extension contract 5 (`ctx.ownNodes`, `ctx.shortDir`, `ctx.sharesChanged`, `fromOwnNode`, role
   `shared-file-system`), two node routes, the stream carrier process, file shares and the start of runs in them, runs
@@ -38,15 +39,34 @@ to API/E2E before it is.
 `origin/personal` is now `9705dc1c2d`, 29 commits ahead (autobyteus-49, -923, -928, version 1.5.20): no file in common
 with this branch and `git merge-tree` shows no conflict. Not merged here.
 
-- Implementation cycle: `Local Fix` (after code review)
+- Implementation cycle: design revision (SR-008) after code review
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-003`
-- Related solution revision IDs: `SR-007` (`SR-008` in architecture review, not built)
-- Related architecture-review revision IDs: `ARCH-REV-005`
+- Current implementation revision ID: `IR-004`
+- Related solution revision IDs: `SR-007`, `SR-008`
+- Related architecture-review revision IDs: `ARCH-REV-005`, `ARCH-REV-006`
 - Related code-review revision IDs: `CRR-001`, `CRR-002`, `CRR-003`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `CR-006` (IR-002: `CR-001` to `CR-005`); open: `CR-008`
+- Triggering finding IDs: `CR-008` (IR-003: `CR-006`; IR-002: `CR-001` to `CR-005`)
+
+### SR-008 (CR-008), built in IR-004
+
+A create that names no size, for a regular file that is there and not empty, is answered once with "look again", so a save
+from a computer that did not know the file empties it first.
+
+| Part | What Changed | Where |
+| --- | --- | --- |
+| Opening | `system` (`darwin` or `linux`) in the "files" open and in the program's first line; anything else refused, like a bad token | `E:server/index.mjs` (`location.system`, `accept`), `F:internal/nfs/server.go` |
+| Finding the case | Where the create itself finds the file: `Share.Create` answers `ErrHasContent` with the node | `F:internal/share/operations.go` |
+| Answer and mark | `NFS3ERR_STALE` to Linux, `NFS3ERR_EXIST` to macOS, once; the same create within 10 s gets the file; marks in memory only | `F:internal/nfs/again.go`, `changing.go` |
+| What is "the same" | The mount's token and `Node.Key()`: path (folder and name), file number (S-1) and birth time | `F:internal/share/identity.go` |
+
+The birth time goes beyond S-1's words: ext4 gives a deleted file's number to the next one at once, so the number alone
+may not tell the file made again from the old one. The design's prototype looked the file up before the create; this does
+not. `probes/look-again/prototype.patch` is not in the product.
+
+The narrow-case text is gone from both `README.md` files. The file server's `DESIGN.md` (SR-008's wording, which also
+answers CR-007) and `docs/design-cases.md` Cases 63 and 64 are the Solution Designer's; I committed both as it asked.
 
 ### Second source review (CRR-002), fixed in IR-003
 
@@ -73,21 +93,6 @@ Also fixed, found while checking CR-004: the start operations answer with `Strin
 "RunFolderUnavailableError: “projects” on …". The error's text is now the sentence alone (`run-folder-check.ts`).
 
 `composeFileShares` still takes `extensions: … | null`: the standalone application host has no extensions and says so.
-
-### Open: CR-008 (design change SR-008, not built)
-
-After my IR-003 work the reviewer withdrew its acceptance of the narrow case under "Known Risks" (CRR-003): the Solution
-Designer showed that the server can prevent the mixed file (`evidence/14-look-again-before-a-create.txt`). It is CR-008,
-`Design Impact`, answered by SR-008, which is with the architecture reviewer. **I have not built it and will not before it
-passes.** When it is built, the narrow-case text comes out of both `README.md` files and of "Known Risks"; the append
-limit stays.
-
-SR-008 also reworded the design sentence (CR-007), in `design-spec.md` and in the file server's `DESIGN.md`. Both edits
-are the Solution Designer's and uncommitted; `DESIGN.md`'s also describes SR-008, so it is committed with that change.
-
-One thing for SR-008's checks: in the narrow case, Linux 6.8 and macOS also change a file that was made **read-only**
-(its start is overwritten, the old end stays; IMP-28). `probes/fix-crr-001/saves.sh` has that case; SR-008's
-`probes/look-again/saves.sh` was copied before it and does not.
 
 ### Decisions the design did not settle
 
@@ -124,7 +129,8 @@ One thing for SR-008's checks: in the narrow case, Linux 6.8 and macOS also chan
 - Task size: `Large`
 - Architecture risk: `High`
 - Design classification section / evidence reference: design spec, "Task Size And Architectural Risk"
-- Classification confirmed or changed: `Confirmed` (again after IR-002: the fixes change no contract, record or boundary)
+- Classification confirmed or changed: `Confirmed` (again after IR-004: SR-008 adds one field to the stream's opening, which
+  only the new extension and program read, and one rule in the program)
 - Evidence and rationale: three repositories, 153 files in AutoByteus outside the ticket, a new node-to-node channel, an
   administrator step, a contract that is frozen once published, and the user's files pass through new code. No
   escalation trigger fired: N-4 and N-5 passed; N-8 passed against a stand-in relay only and N-1 is still open (both
@@ -142,7 +148,7 @@ One thing for SR-008's checks: in the narrow case, Linux 6.8 and macOS also chan
 | --- | --- | --- | --- |
 | UC-001 | One folder shared, after one administrator step | `E:ui/page.js` → `W:services/extensions/extensionPageBridge.ts` → actions `checkFolder`, `share` in `E:server/index.mjs` → `F:internal/folder` (refusals), `internal/share`, `internal/nfs` | Done. Linux path run in the VMs (IMP-16). The macOS password window was never run end to end |
 | UC-002 | The other computer lists and connects | action `connect` → step → `door` → `ctx.ownNodes.open` → `S:remote-collaboration/channel/peer-extension-client.ts`, `stream-carrier/`, `carrier-process/`, `inbound/extension-channel-receiver.ts` → mount | Done. Linux to Linux (IMP-16) |
-| UC-003 | Work in it; chosen in the chat's workspace menu | `S:file-shares/`, `api/graphql/types/file-shares.ts` → `W:stores/fileSharesStore.ts`, `components/chat/ChatSharedFolderOptions.vue`; `S:workspaces/run-folder-check.ts` | Done. git and a 200 MB file, same bytes (IMP-16). Saving over files and git's own files fixed in IR-002 (IMP-20, IMP-21), read-only files in IR-003 (IMP-28). Open: CR-008 |
+| UC-003 | Work in it; chosen in the chat's workspace menu | `S:file-shares/`, `api/graphql/types/file-shares.ts` → `W:stores/fileSharesStore.ts`, `components/chat/ChatSharedFolderOptions.vue`; `S:workspaces/run-folder-check.ts` | Done. git and a 200 MB file, same bytes (IMP-16). Saving over files and git's own files fixed in IR-002 (IMP-20, IMP-21), read-only files in IR-003 (IMP-28), files made by another computer in IR-004 (IMP-33 to IMP-35) |
 | UC-004 | Something missing: pause, errors, named, comes back; REQ-011 sentence | states in `E:server/index.mjs`; `S:file-shares/share-unavailable-text.ts`; `run-folder-check.ts` | Done. Storage node stopped: card says it, a new start is refused with "“projects” on Office can’t be reached. Check that it is on and connected, then try again." in 280 ms, a file call errors in 3.6 s, all works again (IMP-16). The first start in such a share says the same (IR-002, unit test) |
 | UC-005 | Stop, Disconnect, Turn off, Remove | actions and `stop(ctx)`; `W:components/settings/extensions/ExtensionDialogs.vue` | Done. Stop: the other computer's folder gone 1.1 to 1.4 s later (30 cycles) |
 | UC-006 | Back after restart or crash, no password | `start(ctx)`; `S:restart-resume/runs-back-after-restart.ts` | Done. Node killed and started: mounted again (IMP-16). A run waiting for its share is covered by tests, not by the VM run |
@@ -179,13 +185,12 @@ One thing for SR-008's checks: in the narrow case, Linux 6.8 and macOS also chan
   folder unlock on a real macOS are untested together.
 - **AC-022 with real agents on the page is not done.** The sentence was read from `createAgentRun` with the Claude
   runtime, not from a chat with a running agent.
-- **Open defect, CR-008** (REQ-004, AC-009 "the last wins"): a computer looked for a name and found none, another
-  computer then made the file, and the first saves over it with a shorter text. Linux with an older kernel (seen on 6.8,
-  not on 7.0) and macOS within about 3 s name no size in that call, and the file ends as a mix of both texts (IMP-20),
-  also a read-only file (IMP-28). No mount option tried changes it. SR-008 is the answer; until then both `README.md`
-  files say it.
-- **A current Linux (seen on 7.0) appends to a read-only file it has not looked at** (IMP-28, `LIMIT`): the create names
-  no size, like a permitted opening for reading. SR-008 is not expected to change this. In both `README.md` files.
+- **A current Linux (seen on 7.0) appends to a read-only file it has not looked at** (IMP-33, `LIMIT`): told to look
+  again, it sends the same create at once instead, and gets the file. Accepted in SR-008; in both `README.md` files.
+- **Within 10 s of "look again" the same create for the same file is given the file without asking.** A mount that takes
+  that very file at that name to be new a second time within the 10 s (another computer renamed it away and back) is not
+  told again, and a shorter save would keep the old end on 6.8 or macOS. The design's probe, 640 opens at once, loses and
+  mixes nothing (IMP-33 to IMP-35).
 - After Stop sharing, the other computer's row can read "can't be reached" for a moment before "No longer shared".
 - The other known limits are the design's ("Risks"), now also in the extensions `README.md`.
 
@@ -316,8 +321,12 @@ Coverage decisions (by area):
 | Tests that build the materializers and received or sent files | `skills`, `collaboration` | Needs Update | — | IR-002: CR-005, the collaborator is required |
 | File server read-only create case in `internal/nfs/server_test.go` | — | Add | AC-008 | IR-003: CR-006 |
 | `probes/fix-crr-001/{saves,git-flush}.sh` | — | Add | AC-009, DEC-834-10 | Real mounts: files the client has not looked at |
+| File server look-again cases in `internal/nfs/server_test.go`; `export_test.go` shortens the 10 s | — | Add + Needs Update | AC-008, 009 | IR-004: both systems' answers, the second create, a new and an empty file, another mount, folder and name, a file made again, the mark forgotten, a wrong `system` |
+| `shared-file-system.test.mjs`: `system` sent, required and passed on | — | Add + Needs Update | AC-008 | IR-004 |
+| `probes/look-again/saves.sh`, `review-evidence/arch-rev-006/agent-shapes.sh` | — | Run unchanged | AC-009 | The design's and the reviewer's real-mount checks |
 
-- Selected to run: IMP-08, IMP-11 to IMP-19; after IR-002 IMP-20 to IMP-27; after IR-003 IMP-28 to IMP-31.
+- Selected to run: IMP-08, IMP-11 to IMP-19; after IR-002 IMP-20 to IMP-27; after IR-003 IMP-28 to IMP-31; after IR-004
+  IMP-32 to IMP-37.
 
 ## Checks Run
 
@@ -351,6 +360,12 @@ Evidence files are in `evidence/`. Commits are AutoByteus's unless named.
 | IMP-29 | `probes/fix-crr-001/git-flush.sh` again | file server `7c37859` | Linux VM 7.0 | `F:` flushing | DEC-834-10 | Pass | `IMP-29-git-objects-flushed.log` | `flushes of files under .git/objects: 202` |
 | IMP-30 | `probes/build-step-2/n4-all.sh` and the Go tests in the VM again | file server `7c37859` | Linux VM 7.0 | `F:` | AC-008 to 011, 013 | Pass, same behaviour as IMP-25; on macOS IMP-26 stands (that client names no size, so the new branch is not reached) | `IMP-30-n4-linux.log` | `program processes: 0`; six `PASS` |
 | IMP-31 | file server `go vet`, `gofmt -l`, `go test -race`; the new test with and without the refusal | file server `5a71d94` | macOS | `F:` | AC-008 to 013 | Pass (replaces IMP-22) | `IMP-31-file-server-go.log` | `exit=0`; without the refusal `status 0, want 13` |
+| IMP-32 | file server `gofmt -l`, `go vet`, `go test -race`; `nfs.test` in the VM | file server `d2b23db` | macOS; Linux VM 7.0 | `F:` | AC-008 to 013 | Pass (replaces IMP-31) | `IMP-32-file-server-go.log` | `vet: ok`, `exit 0` twice; `TestTheMarkToLookAgainIsOfOneMountAndOneFile/exfat` passes |
+| IMP-33 | `nfs.test`, `share.test`, `cmd.test`; `probes/fix-crr-001/saves.sh`; `probes/look-again/saves.sh`; `review-evidence/arch-rev-006/agent-shapes.sh` | file server `ff25524` | VM, Linux 7.0.0-44 | `F:` create, on a real client | AC-008, 009 | Pass, with the append limit | `IMP-33-look-again-linux-70.log` | `failed: 0` three times; `mixed 0 of 40`; `LIMIT a read-only file appended to` |
+| IMP-34 | the same | file server `ff25524` | VM, Linux 6.8.0-155 | the same | AC-008, 009 | Pass (CR-008's cases; 2 of them failed here before, evidence 14) | `IMP-34-look-again-linux-68.log` | `failed: 0` three times; `errors 0`, `mixed 0 of 40` |
+| IMP-35 | the three real-mount scripts | file server `ff25524` | VM, macOS 26.6 | the same, macOS client | AC-008, 009 | Pass; the one `FAIL` is the probe's own | `IMP-35-look-again-macos.log` | `failed: 0`, `failed: 0`, then `FAIL read-only, saved over (look, 0 s)`: `chmod: f13.txt: No such file or directory`. The probe's `chmod` runs while macOS still believes the name absent, so the file was never protected (ARCH-REV-006 found the same); its `5 s` case and `saves.sh`'s read-only cases pass |
+| IMP-36 | `probes/fix-crr-001/git-flush.sh` | file server `ff25524` | VM, Linux 7.0 | `F:` create and flushing | DEC-834-10 | Pass (replaces IMP-29) | `IMP-36-git-flush.log` | `flushes of files under .git/objects: 202` of 202 |
+| IMP-37 | extensions `npm test` | extensions `28cffb6` | macOS | `E:` | AC-001 to 007, 013 | Pass (replaces IMP-13) | `IMP-37-extensions.log` | `163`, `pass 163`. A run an hour earlier on the same code failed only test 27 (FU-834-04) |
 
 - Other: `pnpm check:test-catalog` OK at `445878c180` (3721 files, 66 groups). `scripts/check_secrets.sh` PASS
   (AutoByteus, 14 commits). `gitleaks` on the extensions commits: none. On the file server commits it reports three test
@@ -358,7 +373,14 @@ Evidence files are in `evidence/`. Commits are AutoByteus's unless named.
   `0123456789abcdef0123456789abcdef`, a false positive; that repository has no allow list.
 - After IR-002: `scripts/check_secrets.sh` PASS (AutoByteus, 19 commits and this one); `gitleaks` on the new extensions
   and file server commits: none. After IR-003: the same, at the commits of this handoff.
+- After IR-004: `scripts/check_secrets.sh` PASS (AutoByteus, at the commits of this handoff); `gitleaks` on the new
+  extensions and file server commits: none.
 - Base merged this round: `No`
+- Not repeated after IR-004, and why: IMP-25, 26 and 30 (N-4: restarts, lost streams and disks are untouched; the opening
+  with `system` is what every run of IMP-33 to IMP-36 used, through `carrier-stand-in.mjs`); IMP-23, 24 and 27 (AutoByteus
+  code unchanged since `6f62379da8`; it passes the open's input through unread); IMP-14, 15 (web unchanged).
+  **The real extension part was not run joined to the real program** on these commits: its first line is asserted by its
+  tests, the program's reading of it by the Go tests and the real mounts.
 - Not repeated after IR-002, and why: IMP-13 and IMP-19 (extensions code unchanged, `README.md` only); IMP-14 and IMP-15
   (web unchanged); IMP-07 and IMP-09 (the door and carrier are unchanged); **IMP-16, the joined two-VM run**, although
   the file program and the server changed: the path on these commits is left to API/E2E.
@@ -395,6 +417,10 @@ Evidence files are in `evidence/`. Commits are AutoByteus's unless named.
 - macOS as storage and as connecting computer, then N-1 with a signed app.
 - Put load on the storage side while the connected node is busy with blocking calls (AC-018, 021): measured only for the
   channel (IMP-09) and the prototype.
+
+- SR-008 with two or three computers, each with its own cache (ARCH-REV-006's open point; my runs have storage and one
+  mount in one VM, the storage computer writing on its disk): a shorter save, an append and `git` on files another
+  connected computer has just made.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 

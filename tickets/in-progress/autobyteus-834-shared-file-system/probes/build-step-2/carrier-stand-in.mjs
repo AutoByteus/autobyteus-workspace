@@ -7,7 +7,8 @@ const [door, share, uid, gid, token] = process.argv.slice(2)
 const near = net.connect(door)
 // tcp:<host>:<port> is a share program on another test VM, behind storage-side.mjs.
 const far = share.startsWith('tcp:') ? net.connect(Number(share.split(':')[2]), share.split(':')[1]) : net.connect(share)
-far.write(JSON.stringify({ uid: Number(uid), gid: Number(gid), token }) + '\n')
+// The system is the connected computer's; the probes run the stand-in on that computer.
+far.write(JSON.stringify({ uid: Number(uid), gid: Number(gid), token, system: process.platform }) + '\n')
 near.pipe(far)
 far.pipe(near)
 for (const socket of [near, far]) {

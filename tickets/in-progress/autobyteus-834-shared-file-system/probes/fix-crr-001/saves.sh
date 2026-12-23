@@ -35,8 +35,6 @@ expect() {
   got=$(cat "$W/disk/$2")
   if [ "$got" = "$3" ]; then echo "PASS $1"; else FAILED=$((FAILED + 1)); printf 'FAIL %s\n  expected: %s\n  got:      %s\n' "$1" "$3" "$(printf '%s' "$got" | head -c 200 | tr '\n' '|')"; fi
 }
-# A case macOS cannot pass with any server: see below.
-known_on_mac() { if [ "$(uname)" = Darwin ] && [ "$(cat "$W/disk/$2")" != "$3" ]; then echo "LIMIT $1 (the macOS client names no size)"; else expect "$@"; fi; }
 # The storage computer (or another computer) writes each file: this computer has not looked at it.
 there() { printf '%s\n' "$LONG" > "$W/disk/$1"; }
 
@@ -46,7 +44,7 @@ there c; printf 'more\n' >> "$M/c"; expect "appended to (shell)" c "$(printf '%s
 there d; node -e 'require("fs").appendFileSync(process.argv[1], "more\n")' "$M/d"; expect "appended to (node)" d "$(printf '%s\nmore' "$LONG")"
 there e; node -e 'const fs=require("fs"); const fd=fs.openSync(process.argv[1], fs.constants.O_CREAT|fs.constants.O_WRONLY); fs.writeSync(fd, "X", 0); fs.closeSync(fd)' "$M/e"; expect "opened without truncating, first byte written" e "X${LONG:1}"
 there f; touch "$M/f"; expect "touched" f "$LONG"
-cat "$M/g" 2>/dev/null; there g; printf '%s\n' "$SHORT" > "$M/g"; sync; sleep 0.3; known_on_mac "saved over right after the name was looked up and not found" g "$SHORT"
+cat "$M/g" 2>/dev/null; there g; printf '%s\n' "$SHORT" > "$M/g"; expect "saved over right after the name was looked up and not found" g "$SHORT"
 cat "$M/h" 2>/dev/null; there h; printf 'more\n' >> "$M/h"; expect "appended to after the name was looked up and not found" h "$(printf '%s\nmore' "$LONG")"
 # The same cases when the name was looked up and not found just before: the client may send its create without asking.
 away() { cat "$M/$1" 2>/dev/null; there "$1"; }
@@ -54,6 +52,9 @@ away l; node -e 'require("fs").appendFileSync(process.argv[1], "more\n")' "$M/l"
 away m; node -e 'const fs=require("fs"); const fd=fs.openSync(process.argv[1], fs.constants.O_CREAT|fs.constants.O_WRONLY); fs.writeSync(fd, "X", 0); fs.closeSync(fd)' "$M/m"; expect "opened without truncating after not found" m "X${LONG:1}"
 away n; touch "$M/n"; expect "touched after not found" n "$LONG"
 away o; sleep 4; printf '%s\n' "$SHORT" > "$M/o"; expect "saved over 4 s after the name was looked up and not found" o "$SHORT"
+# Deleted and made again within the 10 s in which the first create is remembered: a new file for this computer too.
+cat "$M/u" 2>/dev/null; there u; printf '%s\n' "$SHORT" > "$M/u"; expect "saved over a file of a name looked up and not found" u "$SHORT"
+rm "$W/disk/u"; sleep 4; cat "$M/u" 2>/dev/null; there u; printf '%s\n' "$SHORT" > "$M/u"; expect "saved over that name again, its file made anew" u "$SHORT"
 printf '%s\n' "$SHORT" > "$M/i"; expect "a new file" i "$SHORT"
 there j; cat "$M/j" > /dev/null; printf '%s\n' "$SHORT" > "$M/j"; expect "saved over after it was read (control)" j "$SHORT"
 # A file its owner made read-only (CR-006): saving over it fails and the file stays, as on a local disk.

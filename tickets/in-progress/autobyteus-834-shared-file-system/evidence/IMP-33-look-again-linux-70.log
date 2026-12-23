@@ -1,0 +1,100 @@
+autobyteus-file-server ff25524, 2026-12-23 16:19, VM linux-c. Command: nfs.test, share.test, cmd.test (go test -c); saves.sh; many-saves.sh (probes/look-again/saves.sh); agent-shapes.sh (review-evidence/arch-rev-006)
+7.0.0-44-generic
+== nfs.test
+PASS
+== share.test
+PASS
+== cmd.test
+PASS
+== saves.sh
+Linux 7.0.0-44-generic
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+PASS saved over right after the name was looked up and not found
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+PASS saved over 4 s after the name was looked up and not found
+PASS saved over a file of a name looked up and not found
+PASS saved over that name again, its file made anew
+PASS a new file
+PASS saved over after it was read (control)
+PASS a read-only file not saved over (shell)
+PASS a read-only file not saved over (node)
+PASS a read-only file not saved over after it was read
+PASS a read-only file not saved over after it was looked up and not found
+LIMIT a read-only file appended to (this client names no size)
+PASS its own file saved over after its cache was dropped
+failed: 0
+exit 0
+== many-saves.sh
+Linux 7.0.0-44-generic
+PASS saved over with a shorter text (shell)
+PASS saved over with a shorter text (node)
+PASS appended to (shell)
+PASS appended to (node)
+PASS opened without truncating, first byte written
+PASS touched
+PASS saved over right after the name was looked up and not found
+PASS appended to after the name was looked up and not found
+PASS appended to after not found (node)
+PASS opened without truncating after not found
+PASS touched after not found
+PASS saved over 4 s after the name was looked up and not found
+PASS a new file
+PASS saved over after it was read (control)
+PASS its own file saved over after its cache was dropped
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0
+exit 0
+== agent-shapes.sh
+Linux 7.0.0-44-generic
+PASS shell > (look, 0 s)
+PASS shell >> (look, 0 s)
+PASS node writeFile (look, 0 s)
+PASS python w (look, 0 s)
+PASS python a (look, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 0 s)
+PASS O_RDWR|O_CREAT, read, add (look, 0 s)
+PASS O_EXCL is refused (look, 0 s)
+PASS cp over it (look, 0 s)
+PASS tee (look, 0 s)
+PASS dd notrunc (look, 0 s)
+PASS temp file and rename (look, 0 s)
+PASS read-only, saved over (look, 0 s)
+PASS shell > (look, 5 s)
+PASS shell >> (look, 5 s)
+PASS node writeFile (look, 5 s)
+PASS python w (look, 5 s)
+PASS python a (look, 5 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 5 s)
+PASS O_RDWR|O_CREAT, read, add (look, 5 s)
+PASS O_EXCL is refused (look, 5 s)
+PASS cp over it (look, 5 s)
+PASS tee (look, 5 s)
+PASS dd notrunc (look, 5 s)
+PASS temp file and rename (look, 5 s)
+PASS read-only, saved over (look, 5 s)
+PASS shell > (nolook, 0 s)
+PASS shell >> (nolook, 0 s)
+PASS node writeFile (nolook, 0 s)
+PASS python w (nolook, 0 s)
+PASS python a (nolook, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (nolook, 0 s)
+PASS O_RDWR|O_CREAT, read, add (nolook, 0 s)
+PASS O_EXCL is refused (nolook, 0 s)
+PASS cp over it (nolook, 0 s)
+PASS tee (nolook, 0 s)
+PASS dd notrunc (nolook, 0 s)
+PASS temp file and rename (nolook, 0 s)
+PASS read-only, saved over (nolook, 0 s)
+PASS a process that stays in the folder, w
+PASS a process that stays in the folder, a
+NOTE deleted, made again and saved over within 10 s: second/
+failed: 0
+exit 0

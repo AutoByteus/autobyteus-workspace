@@ -7,6 +7,7 @@
 | IR-001 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | `SR-007`, `ARCH-REV-005` | Implemented; ready for code review |
 | IR-002 | `code_reviewer`, `code-review-report.md`, CRR-001 (Fail) | CR-001 to CR-005 | `Local Fix` | `CRR-001`, `SR-007`, `ARCH-REV-005` | Fixed; ready for source review |
 | IR-003 | `code_reviewer`, `code-review-report.md`, CRR-002 (Fail) | CR-006 | `Local Fix` | `CRR-002`, `CRR-003`, `SR-007`, `ARCH-REV-005` | CR-006 fixed; CR-008 waits for SR-008 |
+| IR-004 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-006 (SR-008 passed); `code_reviewer`, CRR-003 | CR-008 | `Design Impact` (design revised: SR-008) | `SR-008`, `ARCH-REV-006`, `CRR-003` | CR-008 built; CR-006 and CR-008 ready for source review |
 
 ## Revision Entries
 
@@ -106,3 +107,36 @@
 - Next recipient or routing: source review again, together with CR-008 once SR-008 has passed.
 - Remaining limitations or risks: CR-008 is open; the append limit; the open items of IR-001 and IR-002.
 
+### IR-004 — SR-008: a create of a file the client does not know is told to look again
+
+- Triggering role, report path, and round: `architecture_reviewer`, `design-review-report.md`, ARCH-REV-006 (SR-008
+  passed, with its suggestion S-1), for `code_reviewer`'s CR-008 (`code-review-report.md`, CRR-003). The Solution Designer
+  confirmed S-1.
+- Triggering finding IDs: CR-008 (CR-007 came with SR-008's wording)
+- Classification: `Design Impact`, resolved upstream by SR-008; implemented here
+- Prior authoritative result: IR-003; CR-006 fixed, CR-008 not built.
+- Current authoritative result: CR-008 built and committed (file server `ff25524`, test `d2b23db`; extensions `28cffb6`); `Large` / `High`
+  unchanged.
+- Related solution revision IDs: `SR-008`
+- Related architecture-review revision IDs: `ARCH-REV-006`
+- Related code-review revision IDs: `CRR-003`
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Why this change is recorded: the design changed the rule for creates and the opening of a stream.
+- Approved behavior or requirement IDs affected: REQ-004, AC-008, AC-009.
+- Implementation delta:
+  - File server: the opening line has `system` (`darwin` or `linux`), anything else is refused (`internal/nfs/server.go`).
+    `Share.Create` reports a create without a size that found a file with content (`ErrHasContent`); `internal/nfs/again.go`
+    answers it once with "stale handle" (Linux) or "exists" (macOS) and remembers it for 10 s under the mount's token and
+    `Node.Key()`: file number, birth time and path. Go tests; `README.md` (field; the narrow-case limit removed).
+    `DESIGN.md` is the Solution Designer's SR-008 wording, committed here.
+  - Extensions: the connecting part sends `system`, the storage part requires it and passes it to the program; tests;
+    the narrow-case limit removed from `README.md`.
+  - Probes: `carrier-stand-in.mjs` sends `system`; `saves.sh` no longer excuses the narrow case and saves a file made
+    again under its name.
+  - `docs/design-cases.md`, Cases 63 and 64: the Solution Designer's, committed here as it asked.
+- Changed files or areas: as above.
+- Local validation and result: IMP-32 to IMP-37 in the handoff.
+- Next recipient or routing: source review of CR-006 and CR-008 together.
+- Remaining limitations or risks: a current Linux appends to a read-only file it has not looked at; the open items of
+  IR-001 and IR-002.
