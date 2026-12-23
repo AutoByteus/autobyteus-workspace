@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Draft` (used for the Product Team's design; the user approves it together with the design)
-- Current solution revision ID: SR-002
+- Status: `Draft`, ready for the user's approval together with the design; DEC-003 is his to decide
+- Current solution revision ID: SR-003
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `145a426a`), checked, corrections asked, not approved yet
+- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `1a87a6e5`), checked and consistent with this document; waiting for the user
 
 ## Problem And Desired Outcome
 
@@ -70,7 +70,7 @@
 | --- | --- | --- | --- |
 | REQ-001 | Evaluations has its own entry in the main menu and its own list, detail and start pages | UC-001, UC-002 | N/A |
 | REQ-002 | Starting needs two things from the user: the agent or team, and what he wants to know in his own words. The evaluator works out the test requests and the criteria | UC-002 | The evaluator wrote its own criteria in the reports read (E-02) |
-| REQ-003 | A ready-made evaluator is there on a new installation, with nothing to import. The user can choose one of his own agents or teams instead | UC-002, UC-003 | One agent did all 33 evaluations (E-02). Any agent as evaluator: unproven, to be tried before the design is final |
+| REQ-003 | A ready-made evaluator is there on a new installation, with nothing to import. The user can choose one of his own agents or teams instead | UC-002, UC-003 | The Agent Package Creator's run records mention all 33 evaluated tickets (E-02), so one agent can do it. Any agent as evaluator: unproven, to be tried before the design is final |
 | REQ-004 | Test runs never use the user's own data, memory or running agents | UC-002 | Done today in computers (E-04, E-06) |
 | REQ-005 | A result has a verdict in words, a short why, the test runs with their outputs, each criterion with its evidence, and what was not tested. No number as a grade | UC-006 | E-02 |
 | REQ-006 | The user sees the state at any time: running, waiting for your answer, done, stopped, could not run | UC-004, UC-005, UC-007 | N/A |
@@ -113,7 +113,7 @@ Verification intent is completed after the design, for AC-003, AC-004 and AC-007
 | ID | Question | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- |
 | DEC-001 | Where does it live? | Its own menu item, **Evaluations**, beside Projects. An evaluation is about an agent *or* a team, so it fits neither of their pages alone, and users do not find what is hidden in one. The user proposed a menu item | Solution Designer | Decided |
-| DEC-002 | Ready-made evaluator or the user's own? | Both: a ready-made one is preselected, and the user can choose his own. A beginner cannot build one; one agent, not a team, did all 33 of ours | Solution Designer | Decided |
+| DEC-002 | Ready-made evaluator or the user's own? | Both: a ready-made one is preselected, and the user can choose his own. A beginner cannot build one; the Agent Package Creator, one agent, works on ours today (E-02) | Solution Designer | Decided |
 | DEC-003 | Does this place also create agents and teams? | The user's words can mean it ("for the user to create their agent team and evaluate"). Recommendation: no. Agents, Agent Teams and the Agent Package Creator already create them; an own evaluator team is made there and chosen here | User | Needs user |
 | DEC-004 | A form with test cases and criteria, or one text box? | One text box. The evaluator is capable of the rest, and a form asks a beginner for what he does not know | Solution Designer | Decided |
 | DEC-005 | How to compare without Git? | Keep the tested copy with each evaluation (REQ-007). All but a few of our evaluations compare old with new (E-02), so this is the main long-term use | Solution Designer | Decided |
@@ -121,9 +121,12 @@ Verification intent is completed after the design, for AC-003, AC-004 and AC-007
 | DEC-007 | Which evaluations are listed? | Those started here. Evaluations that agents make on their own in chats can follow later | Solution Designer | Decided |
 | DEC-008 | Rows or Projects' cards; the verdict words; the menu's amber dot while an answer is needed; the states the designer added (unchanged or deleted agent, deleted earlier evaluation, engine being installed) | Accepted as designed: rows scan better for verdict and date, an evaluator can end without a verdict, and the dot goes as soon as the answer is given | Solution Designer | Decided |
 | DEC-009 | How long does the form say it takes? | "Can take an hour or more." The brief's 10 to 40 minutes came from two measurements and was wrong (E-11) | Solution Designer | Decided |
+| DEC-010 | Evaluate again on a result with two named versions | No Compare with: the question names both already. Accepted as designed | Solution Designer | Decided |
+| DEC-011 | Does the form warn that a restart ends an evaluation? | No. The result says it when it happened (UC-007). Whether an app update should wait or ask while an evaluation runs is settled in the architecture phase, after reading what an update does with running agents today | Solution Designer | Decided |
 
 ## Architecture Phase Input
 
 - The record of an evaluation is new stored data: contract first (DESIGN.md rule 13).
 - To verify: how an evaluator reports its result in a form the page can show; one source for the skill that a built-in
-  evaluator and the Agent Package Creator both use; stops, restarts and questions of a run that lasts an hour or more; what a restart of the app does to it.
+  evaluator and the Agent Package Creator both use; stops, restarts and questions of a run that lasts an hour or more; what a restart
+  of the app does to it, and whether an app update should wait or ask (DEC-011).

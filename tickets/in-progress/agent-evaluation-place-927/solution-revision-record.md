@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-927 | N/A | Draft | all | First coherent requirements draft, used for the Product Team's design |
 | SR-002 | Requirements | The Product Team's design, first round (`145a426a`) | Draft | Draft | UC-006, UC-007, UC-013, REQ-010 to REQ-012, AC-010 to AC-012, DEC-008, DEC-009 | Design checked; requirements extended; corrections asked |
+| SR-003 | Requirements | The Product Team's design, second round (`1a87a6e5`) | Draft | Draft, ready for the user | DEC-010, DEC-011, REQ-003, DEC-002 (wording) | Design consistent with the requirements; no further corrections |
 
 ### SR-001: first requirements draft
 
@@ -23,3 +24,12 @@
 - Asked of the Product Team: these corrections, and the list without its second filter.
 - Approval: none yet. DEC-003 is still open with the user.
 - Next action: check the corrected design, then show it to the user with the requirements.
+
+### SR-003: the design's second round
+
+- Classification: Refinement. Trigger: the Product Team's message of 2026-12-23 with commit `1a87a6e5`.
+- Checked: the changes in the specification and its texts, and every changed or new picture, in English and Chinese. All eight corrections are in.
+  Not done: clicking through the reference myself.
+- Decided: DEC-010, DEC-011. Corrected: the claim that one agent did all 33 evaluations (authorship was not checked report by report).
+- Approval: none yet. The user approves the requirements and the design together and decides DEC-003.
+- Next action: his answer; then the Product Team is told, and the architecture phase starts.
