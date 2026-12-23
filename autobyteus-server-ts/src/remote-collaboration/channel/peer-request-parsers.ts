@@ -13,6 +13,8 @@ import type {
   DeliverRemoteMessageRequest,
   DeliverRunMessageRequest,
   DelegatedRunStateRequest,
+  ExtensionMessageRequest,
+  ExtensionStreamRequest,
   OwnerCommandRequest,
   PeerRunMembersRequest,
   ReceivedFilePieceRequest,
@@ -22,6 +24,7 @@ import type {
   RunSummariesRequest,
   StartDelegatedRunRequest,
 } from "../domain/remote-requests.js";
+import { EXTENSION_MESSAGE_MAX_BYTES } from "../domain/remote-requests.js";
 import type { RemoteOwnerCommand } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import {
   SHA256_HEX_PATTERN,
@@ -248,4 +251,27 @@ export const parseObservationOpening = (value: unknown): RunObservationOpening &
   const body = field(() => objectRecord(value, "request"));
   const opening = { ...parseEnvelope(body), targetRoot: runRefOf(body.targetRoot, "targetRoot") };
   return body.agentRunId === undefined ? opening : { ...opening, agentRunId: field(() => requiredString(body.agentRunId, "agentRunId")) };
+};
+
+const EXTENSION_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const extensionIdOf = (value: unknown): string => {
+  if (typeof value !== "string" || !EXTENSION_ID.test(value)) throw new MalformedRequestError("extensionId must be an extension's id.");
+  return value;
+};
+
+/** autobyteus-834: a question to an extension; its `input` is the extension's, at most 64 KB. */
+export const parseExtensionMessageRequest = (value: unknown): ExtensionMessageRequest => {
+  const body = field(() => objectRecord(value, "request"));
+  if (body.input === undefined) throw new MalformedRequestError("input is missing.");
+  if (Buffer.byteLength(JSON.stringify(body.input)) > EXTENSION_MESSAGE_MAX_BYTES) throw new MalformedRequestError("input is at most 64 KB.");
+  return { ...parseEnvelope(body), extensionId: extensionIdOf(body.extensionId), input: body.input };
+};
+
+/** autobyteus-834: the query of an extension stream's upgrade. */
+export const parseExtensionStreamRequest = (value: unknown): ExtensionStreamRequest => {
+  const query = field(() => objectRecord(value, "request"));
+  if (typeof query.certificate !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(query.certificate)) {
+    throw new MalformedRequestError("certificate must be a certificate fingerprint.");
+  }
+  return { ...parseEnvelope(query), extensionId: extensionIdOf(query.extensionId), certificate: query.certificate };
 };

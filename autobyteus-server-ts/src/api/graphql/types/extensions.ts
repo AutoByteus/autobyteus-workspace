@@ -42,6 +42,10 @@ export class ExtensionItemGql {
   @Field(() => Boolean, { nullable: true }) enabled!: boolean | null;
   @Field(() => Boolean, { nullable: true }) ready!: boolean | null;
   @Field(() => String, { nullable: true }) message!: string | null;
+  /** `message` in other languages: `{ "<locale>": text }` (contract 5). */
+  @Field(() => GraphQLJSON, { nullable: true }) messageTranslations!: Record<string, string> | null;
+  /** What stops when it is turned off: `{ text, translations }`; `{node}` stands for the node's name (contract 5). */
+  @Field(() => GraphQLJSON, { nullable: true }) turnOffWarning!: { text: string; translations: Record<string, string> | null } | null;
   @Field(() => ExtensionUpdateFailureGql, { nullable: true }) updateFailure!: ExtensionUpdateFailureGql | null;
   @Field(() => Boolean) starting!: boolean;
   /** `available` · `needsNewerAutoByteus` · `none`. */
@@ -62,6 +66,8 @@ const toItem = (item: ExtensionItem): ExtensionItemGql => ({
   ...item,
   translations: item.translations ? JSON.parse(JSON.stringify(item.translations)) : null,
   platforms: [...item.platforms],
+  messageTranslations: item.messageTranslations ? { ...item.messageTranslations } : null,
+  turnOffWarning: item.turnOffWarning ? JSON.parse(JSON.stringify(item.turnOffWarning)) : null,
   progress: item.progress ? { ...item.progress } : null,
   updateFailure: item.updateFailure ? { ...item.updateFailure } : null,
 });

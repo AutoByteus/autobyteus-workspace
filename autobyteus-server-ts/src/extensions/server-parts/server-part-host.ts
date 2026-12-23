@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { ExtensionProgress } from "../domain/extension-item.js";
+import type { ExtensionProgress, ExtensionTextTranslations, ExtensionTurnOffWarning } from "../domain/extension-item.js";
 import type { ExtensionDescription } from "../domain/extension-description.js";
 import { errorMessage } from "../domain/extension-error.js";
 
@@ -29,10 +29,32 @@ export type HostNetworkContext = Readonly<{
   changed(): void;
 }>;
 
+/** One of the owner's other nodes, as an extension sees it (contract 5). */
+export type OwnNodeRef = Readonly<{ nodeId: string; name: string }>;
+
+/**
+ * Given only to the `shared-file-system` role (autobyteus-834, contract 5): the same extension on the owner's other
+ * nodes. The node reaches them; the part never sees an address, a key or a byte of a stream.
+ */
+export type OwnNodesContext = Readonly<{
+  list(): Promise<OwnNodeRef[]>;
+  ask(nodeId: string, input: unknown): Promise<unknown>;
+  open(nodeId: string, input: unknown, to: Readonly<{ socketPath: string; firstLine?: string }>): Promise<unknown>;
+}>;
+
+/** One stream as the part holds it (contract 5). */
+export type ServerPartConnection = Readonly<{ ended: Promise<string>; end(): void }>;
+
+/** What `fromOwnNode.open` answers: the socket the stream joins, or its refusal. */
+export type ServerPartStreamAnswer =
+  | Readonly<{ output: unknown; to: Readonly<{ socketPath: string; firstLine?: string }>; joined?(connection: ServerPartConnection): void }>
+  | Readonly<{ refused: unknown }>;
+
 type Context = Readonly<{
   dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext;
-  /** autobyteus-770 SR-007: a short folder, for the `computer-engine` role only (the part creates it). */
+  /** A short folder for sockets (the part creates it): the `computer-engine` (autobyteus-770) and `shared-file-system` roles. */
   shortDir?: string;
+  ownNodes?: OwnNodesContext;
 }>;
 type InstallContext = Context & Readonly<{ progress(progress: ExtensionProgress): void }>;
 
@@ -43,9 +65,17 @@ type ServerPartModule = {
   status(ctx: Context): Promise<{ ready: boolean; message: string }>;
   stop(ctx: Context): Promise<void>;
   actions: Record<string, (ctx: Context, input: ServerPartActionInput) => Promise<unknown>>;
+  /** The `shared-file-system` role (contract 5): calls of the same extension on an own node. */
+  fromOwnNode?: {
+    ask(ctx: Context, from: OwnNodeRef, input: unknown): Promise<unknown>;
+    open(ctx: Context, from: OwnNodeRef, input: unknown): Promise<unknown>;
+  };
 };
 
-export type ServerPartStatus = Readonly<{ ready: boolean; message: string }>;
+export type ServerPartStatus = Readonly<{
+  ready: boolean; message: string;
+  messageTranslations: ExtensionTextTranslations | null; turnOffWarning: ExtensionTurnOffWarning | null;
+}>;
 
 /** One loaded server part, with its context bound. Everything the extension throws comes back as an `Error`. */
 export type LoadedServerPart = Readonly<{
@@ -57,6 +87,10 @@ export type LoadedServerPart = Readonly<{
   /** Only the module's own `actions` keys (an inherited name such as `constructor` is not an action). */
   hasAction(name: string): boolean;
   call(name: string, input: ServerPartActionInput): Promise<unknown>;
+  /** Whether it takes calls from own nodes (the `shared-file-system` role). */
+  takesOwnNodes: boolean;
+  askFromOwnNode(from: OwnNodeRef, input: unknown): Promise<unknown>;
+  openFromOwnNode(from: OwnNodeRef, input: unknown): Promise<ServerPartStreamAnswer>;
 }>;
 
 export class ServerPartLoadError extends Error {}
@@ -70,6 +104,33 @@ const contained = async <T>(call: () => Promise<T>): Promise<T> => {
   } catch (error) {
     throw error instanceof Error ? error : new Error(String(error));
   }
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** The locales with a text; `null` when there is none. Other fields are not the reader's business (contract: tolerant). */
+const textTranslationsOf = (value: unknown): ExtensionTextTranslations | null => {
+  const entries = isRecord(value) ? Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string") : [];
+  return entries.length ? Object.fromEntries(entries) : null;
+};
+
+const turnOffWarningOf = (value: unknown): ExtensionTurnOffWarning | null =>
+  isRecord(value) && typeof value.text === "string" && value.text
+    ? { text: value.text, translations: textTranslationsOf(value.translations) } : null;
+
+const streamAnswerOf = (value: unknown): ServerPartStreamAnswer => {
+  if (isRecord(value) && "refused" in value) return { refused: value.refused };
+  const to = isRecord(value) && isRecord(value.to) ? value.to : null;
+  if (!isRecord(value) || !to || typeof to.socketPath !== "string" || !to.socketPath
+    || (to.firstLine !== undefined && (typeof to.firstLine !== "string" || /[\r\n]/.test(to.firstLine)))
+    || (value.joined !== undefined && !isFunction(value.joined))) {
+    throw new Error("fromOwnNode.open() did not answer { output, to, joined? } or { refused }");
+  }
+  const joined = value.joined as ((connection: ServerPartConnection) => void) | undefined;
+  return {
+    output: value.output, to: { socketPath: to.socketPath, ...(typeof to.firstLine === "string" ? { firstLine: to.firstLine } : {}) },
+    ...(joined ? { joined: (connection: ServerPartConnection) => { joined.call(value, connection); } } : {}),
+  };
 };
 
 const bounded = <T>(promise: Promise<T>, timeoutMs: number, what: string): Promise<T> => new Promise((resolve, reject) => {
@@ -95,6 +156,8 @@ export class ServerPartHost {
     privateNetwork?(): PrivateNetworkContext;
     /** The computer's VPNs, for a routed network provider. */
     hostNetwork?: HostNetworkContext;
+    /** The extension's own nodes, for the `shared-file-system` role. */
+    ownNodes?(id: string): OwnNodesContext;
   }>) {}
 
   /**
@@ -118,6 +181,8 @@ export class ServerPartHost {
       !isFunction(module?.stop) && "stop",
       (typeof module?.actions !== "object" || module.actions === null) && "actions",
       module?.start !== undefined && !isFunction(module.start) && "start",
+      description?.provides === "shared-file-system"
+        && !(isFunction(module?.fromOwnNode?.ask) && isFunction(module?.fromOwnNode?.open)) && "fromOwnNode",
     ].filter(Boolean);
     if (!module || missing.length) {
       throw new ServerPartLoadError(`server/index.mjs does not export what an extension needs: ${missing.join(", ") || "a default export"}`);
@@ -135,8 +200,17 @@ export class ServerPartHost {
   private bind(id: string, module: ServerPartModule, dataDir: string, description: Pick<ExtensionDescription, "provides" | "networkKind"> | null,
     shortDir: string | null): LoadedServerPart {
     const base: Record<string, unknown> = { dir: dataDir, platform: this.deps.platform, log: (line: string) => this.deps.log(id, String(line)) };
-    if (description?.provides === "computer-engine" && shortDir) base.shortDir = shortDir;
-    const { privateNetwork, hostNetwork } = this.deps;
+    const ownNodesRole = description?.provides === "shared-file-system";
+    if ((description?.provides === "computer-engine" || ownNodesRole) && shortDir) base.shortDir = shortDir;
+    const { privateNetwork, hostNetwork, ownNodes } = this.deps;
+    if (ownNodesRole && ownNodes) {
+      // Bound to this extension's id, and read at each call: the channel is composed beside the extensions.
+      base.ownNodes = Object.freeze({
+        list: () => ownNodes(id).list(),
+        ask: (nodeId: string, input: unknown) => ownNodes(id).ask(nodeId, input),
+        open: (nodeId: string, input: unknown, to: Parameters<OwnNodesContext["open"]>[2]) => ownNodes(id).open(nodeId, input, to),
+      });
+    }
     if (description?.provides === "private-network" && privateNetwork) {
       Object.defineProperty(base, "privateNetwork", { get: () => Object.freeze({ ...privateNetwork() }), enumerable: true });
     }
@@ -167,7 +241,9 @@ export class ServerPartHost {
         if (typeof status?.ready !== "boolean" || typeof status.message !== "string") {
           throw new Error("status() did not answer { ready, message }");
         }
-        return { ready: status.ready, message: status.message };
+        const { messageTranslations, turnOffWarning } = status as { messageTranslations?: unknown; turnOffWarning?: unknown };
+        return { ready: status.ready, message: status.message, messageTranslations: textTranslationsOf(messageTranslations),
+          turnOffWarning: turnOffWarningOf(turnOffWarning) };
       }),
       stop: (timeoutMs) => contained(async () => {
         const stopping = module.stop(ctx);
@@ -178,6 +254,15 @@ export class ServerPartHost {
         if (!Object.hasOwn(module.actions, name) || !isFunction(module.actions[name])) throw new Error(`${name} is not an action`);
         await ensureDir();
         return module.actions[name]!(ctx, input);
+      }),
+      takesOwnNodes: ownNodesRole,
+      askFromOwnNode: (from, input) => contained(async () => {
+        await ensureDir();
+        return module.fromOwnNode!.ask(ctx, from, input);
+      }),
+      openFromOwnNode: (from, input) => contained(async () => {
+        await ensureDir();
+        return streamAnswerOf(await module.fromOwnNode!.open(ctx, from, input));
       }),
     });
   }

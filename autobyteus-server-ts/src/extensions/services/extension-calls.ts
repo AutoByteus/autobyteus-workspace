@@ -1,6 +1,6 @@
 import { isExtensionId } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
-import type { LoadedServerPart, ServerPartActionInput } from "../server-parts/server-part-host.js";
+import type { LoadedServerPart, OwnNodeRef, ServerPartActionInput, ServerPartStreamAnswer } from "../server-parts/server-part-host.js";
 import type { ExtensionLog } from "../storage/extension-log.js";
 
 export type ExtensionCallsDependencies = Readonly<{
@@ -13,17 +13,39 @@ export type ExtensionCallsDependencies = Readonly<{
 }>;
 
 /**
- * Whether a call reaches an extension's server part (contract §6), and the call itself: the extension must be installed,
- * on and not busy, and the call one of its own. Its output is returned as the extension gave it. `ExtensionManager` owns
- * the lifecycle it asks about.
+ * Whether a call reaches an extension's server part (contract §6), and the call itself: an action of its page or of
+ * another part of the node, and a question or stream of the same extension on an own node (contract 5). The extension
+ * must be installed, on and not busy, and the call one of its own. Its output is returned as the extension gave it.
+ * `ExtensionManager` owns the lifecycle it asks about.
  */
 export class ExtensionCalls {
   constructor(private readonly deps: ExtensionCallsDependencies) {}
 
-  async action(id: string, action: string, input: ServerPartActionInput): Promise<unknown> {
+  async call(id: string, action: string, input: ServerPartActionInput): Promise<unknown> {
     const part = await this.usablePart(id);
     if (!part.hasAction(action)) throw new ExtensionError("UNKNOWN_ACTION", `${id} has no action ${action}.`);
     return this.run(id, action, () => part.call(action, input));
+  }
+
+  /** Whether a call reaches the extension now; throws the reason when not. */
+  async usable(id: string): Promise<void> {
+    await this.usablePart(id);
+  }
+
+  async askFromOwnNode(id: string, from: OwnNodeRef, input: unknown): Promise<unknown> {
+    const part = await this.partForOwnNodes(id);
+    return this.run(id, "a question from another node", () => part.askFromOwnNode(from, input));
+  }
+
+  async openFromOwnNode(id: string, from: OwnNodeRef, input: unknown): Promise<ServerPartStreamAnswer> {
+    const part = await this.partForOwnNodes(id);
+    return this.run(id, "a stream from another node", () => part.openFromOwnNode(from, input));
+  }
+
+  private async partForOwnNodes(id: string): Promise<LoadedServerPart> {
+    const part = await this.usablePart(id);
+    if (!part.takesOwnNodes) throw new ExtensionError("EXTENSION_NOT_INSTALLED", `${id} takes no calls from other nodes.`);
+    return part;
   }
 
   private async usablePart(id: string): Promise<LoadedServerPart> {

@@ -300,9 +300,13 @@ export const buildStudioServer = async (input: {
       receivedFiles: files.receivedFiles,
       closedDelegations,
       taskResources: taskSide.resources,
+      extensions: () => extensions?.calls ?? null,
     });
     // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
-    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
+    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir(),
+      (id) => remoteCollaboration.services.peerExtensions.forExtension(id));
+    // autobyteus-834: Off, Update and Remove end the extension's streams, on both nodes.
+    nodeExtensions.onStopping(({ id }) => remoteCollaboration.services.endExtensionStreams(id));
     // autobyteus-808 (A-13): the application run lookup, built once, for the computers and the application platform.
     const applicationRunLookup = new ApplicationRunLookupStore({ globalPlatformStateStore: new ApplicationGlobalPlatformStateStore(input.appConfig) });
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,

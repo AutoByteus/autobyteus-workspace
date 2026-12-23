@@ -66,8 +66,11 @@ const describeStandin = (id: string) => ({ id, name: id === "pn-standin" ? "Netw
   description: "API/E2E stand-in for a network provider's program (autobyteus-661).", version: "1.0.0", contractVersion: 1,
   offeredOn: "every-node", platforms: [thisPlatform()], provides: "private-network" });
 
-/** The catalog: both stand-ins, signed with a throwaway key, on loopback. */
-export const startCatalog = async () => {
+/** Another stand-in extension a test wants in the catalog: its description and its server part's source. */
+export type StandinExtension = Readonly<{ description: Json; serverSource: string }>;
+
+/** The catalog: both network stand-ins and the test's own, signed with a throwaway key, on loopback. */
+export const startCatalog = async (others: readonly StandinExtension[] = []) => {
   const keys = generateKeyPairSync("ed25519");
   const files = new Map<string, Buffer>();
   const server = http.createServer((request, response) => {
@@ -78,11 +81,11 @@ export const startCatalog = async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as net.AddressInfo).port}`;
   const entries = [];
-  for (const id of ["pn-standin", "pn-standin-two"]) {
-    const description = describeStandin(id);
-    const built = await buildTestPackage({ description: description as never, serverSource: STANDIN_SERVER });
-    files.set(`${id}.tar.gz`, built.bytes);
-    entries.push({ ...description, packageUrl: `${base}/${id}.tar.gz`, sha256: built.sha256 });
+  const network = ["pn-standin", "pn-standin-two"].map((id) => ({ description: describeStandin(id) as Json, serverSource: STANDIN_SERVER }));
+  for (const { description, serverSource } of [...network, ...others]) {
+    const built = await buildTestPackage({ description: description as never, serverSource });
+    files.set(`${description.id}.tar.gz`, built.bytes);
+    entries.push({ ...description, packageUrl: `${base}/${description.id}.tar.gz`, sha256: built.sha256 });
   }
   const catalog = Buffer.from(JSON.stringify({ extensions: entries }));
   files.set("extensions-catalog.json", catalog);
@@ -171,11 +174,11 @@ export type PrivateTestNetwork = Readonly<{
 }>;
 
 /** Starts both nodes joined to the test network, each with the stand-in program installed, On and ready. */
-export const startPrivateTestNetwork = async (input: Readonly<{ nodeEnv?: NodeJS.ProcessEnv; rootPrefix?: string }> = {}): Promise<PrivateTestNetwork> => {
+export const startPrivateTestNetwork = async (input: Readonly<{ nodeEnv?: NodeJS.ProcessEnv; rootPrefix?: string; extensions?: readonly StandinExtension[] }> = {}): Promise<PrivateTestNetwork> => {
   if (!fs.existsSync(appEntry)) throw new Error(`Build the server first: ${appEntry} is missing`);
   // A short root: the caller socket path must stay under the Unix socket limit (104 bytes on macOS).
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), input.rootPrefix ?? "pn2s-")));
-  const catalog = await startCatalog();
+  const catalog = await startCatalog(input.extensions);
   const env = { AUTOBYTEUS_EXTENSIONS_CATALOG_URL: catalog.url, AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalog.publicKeyPem, ...input.nodeEnv };
   const a = new Node("a", root, env);
   const b = new Node("b", root, env);

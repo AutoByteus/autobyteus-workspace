@@ -207,7 +207,7 @@ export class ExtensionManager {
 
   /** One action call, gated by `ExtensionCalls`. */
   callAction(id: string, action: string, input: ServerPartActionInput): Promise<unknown> {
-    return this.calls.action(id, action, input);
+    return this.calls.call(id, action, input);
   }
 
   /**
@@ -313,6 +313,8 @@ export class ExtensionManager {
       enabled: null,
       ready: null,
       message: null,
+      messageTranslations: null,
+      turnOffWarning: null,
       updateFailure: null,
       starting: false,
       update: null,
@@ -340,12 +342,15 @@ export class ExtensionManager {
       return this.failed(base, states, errorMessage(error));
     }
     const updateFailure = this.updateFailures.get(id) ?? null;
+    const failure = updateFailure ? `Update to ${updateFailure.version} failed: ${updateFailure.message}` : this.startFailures.get(id) ?? null;
     return {
       ...base,
       state: "installed",
       enabled: states[id]?.enabled === true,
       ready: status.ready,
-      message: updateFailure ? `Update to ${updateFailure.version} failed: ${updateFailure.message}` : this.startFailures.get(id) ?? status.message,
+      message: failure ?? status.message,
+      messageTranslations: failure ? null : status.messageTranslations,
+      turnOffWarning: status.turnOffWarning,
       updateFailure,
       starting: this.startTokens.has(id),
       update: this.updateOf(installed.description, entry),

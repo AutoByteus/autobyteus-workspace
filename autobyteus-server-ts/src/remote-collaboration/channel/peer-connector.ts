@@ -29,7 +29,8 @@ export type NetworkProviderLookup = Readonly<{
  */
 export type PeerTarget =
   | Readonly<{ kind: "direct"; url: URL; pathWithQuery: string; dispatcher: Dispatcher }>
-  | Readonly<{ kind: "relayed"; url: URL; pathWithQuery: string; dispatcher: Dispatcher }>
+  /** autobyteus-834: `relay` is the relay used, for a carrier that opens the tunnel itself. */
+  | Readonly<{ kind: "relayed"; url: URL; pathWithQuery: string; dispatcher: Dispatcher; relay: NetworkRelay }>
   | Readonly<{ kind: "unavailable"; detail: string }>;
 
 /** The `fetch` option that carries a request the way its target says. */
@@ -103,7 +104,7 @@ export class PeerConnector {
       return Object.freeze({ kind: "unavailable", detail: code === "PRIVATE_NETWORK_NOT_SET_UP" ? NOT_ON
         : `this node's network relay is not available (${error instanceof Error ? error.message : String(error)})` });
     }
-    return Object.freeze({ kind: "relayed", ...target, dispatcher: this.dispatcherFor(relay) });
+    return Object.freeze({ kind: "relayed", ...target, dispatcher: this.dispatcherFor(relay), relay });
   }
 
   /** Closes the direct and the relay's connections (the server closes). */

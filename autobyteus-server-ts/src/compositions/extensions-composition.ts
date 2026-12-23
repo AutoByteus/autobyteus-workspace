@@ -5,7 +5,7 @@ import type { SignedListSource } from "../distribution/signed-list-source.js";
 import { readExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
 import { readExtensionCatalogEntry, thisPlatform } from "../extensions/domain/extension-description.js";
 import { ExtensionPackageInstaller } from "../extensions/packages/extension-package-installer.js";
-import { ServerPartHost, type HostNetworkContext, type PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
+import { ServerPartHost, type HostNetworkContext, type OwnNodesContext, type PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
 import { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { ExtensionLog } from "../extensions/storage/extension-log.js";
 import { ExtensionStateStore } from "../extensions/storage/extension-state-store.js";
@@ -29,6 +29,8 @@ export const composeExtensions = (input: Readonly<{
   privateNetwork?(): PrivateNetworkContext;
   /** autobyteus-736: the computer's VPNs, for a routed network provider. */
   hostNetwork?: HostNetworkContext;
+  /** autobyteus-834: an extension's calls to itself on the owner's other nodes. */
+  ownNodes?(id: string): OwnNodesContext;
   /** autobyteus-736: this node runs in a container (an extension that needs the computer's network is not offered). */
   runsInContainer?: boolean;
 }>): ExtensionManager => {
@@ -41,7 +43,7 @@ export const composeExtensions = (input: Readonly<{
     }, input.fetch),
     installer: new ExtensionPackageInstaller(input.fetch),
     host: new ServerPartHost({ platform: input.platform, log: (id, line) => log.append(id, line), privateNetwork: input.privateNetwork,
-      hostNetwork: input.hostNetwork }),
+      hostNetwork: input.hostNetwork, ownNodes: input.ownNodes }),
     store,
     log,
     platform: input.platform,
@@ -52,11 +54,11 @@ export const composeExtensions = (input: Readonly<{
 
 /**
  * The running node's Extension Manager: this computer's platform, whether it is the desktop app's own node or runs in a
- * container, the published catalog, the node's end of the private network (autobyteus-516, autobyteus-661) and the
- * computer's VPNs (autobyteus-736).
+ * container, the published catalog, the node's end of the private network (autobyteus-516, autobyteus-661), the
+ * computer's VPNs (autobyteus-736) and the calls to own nodes (autobyteus-834).
  */
-export const composeNodeExtensions = (dataDir: string): ExtensionManager => composeExtensions({
-  dataDir, platform: thisPlatform(), isDesktopNode: isDesktopEmbeddedNode(), runsInContainer: runsInContainer(),
+export const composeNodeExtensions = (dataDir: string, ownNodes: (id: string) => OwnNodesContext): ExtensionManager => composeExtensions({
+  dataDir, platform: thisPlatform(), isDesktopNode: isDesktopEmbeddedNode(), runsInContainer: runsInContainer(), ownNodes,
   catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch, privateNetwork: currentPrivateNetworkContext,
   hostNetwork: Object.freeze({ vpns: () => readHostVpns(), changed: () => getNodeNetworkService().admissionFactsChanged() }),
 });

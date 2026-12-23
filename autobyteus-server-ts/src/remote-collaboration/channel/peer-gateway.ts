@@ -240,7 +240,8 @@ export class PeerGateway {
     return this.admit(body, caller, parseAgentProjectionRequest, (request, peer) => this.dependencies.runViews.agentStreamSnapshot(request, peer));
   }
 
-  private async admit<TRequest extends RemoteEnvelope, TAccepted extends object>(
+  /** The admission of one request, then its handler; the extension channel's receiver uses it too (autobyteus-834). */
+  async admit<TRequest extends RemoteEnvelope, TAccepted extends object>(
     body: unknown,
     caller: ClientIdentity | null,
     parse: (value: unknown) => TRequest,
