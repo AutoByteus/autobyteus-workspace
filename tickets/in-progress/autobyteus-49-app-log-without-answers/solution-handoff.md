@@ -27,3 +27,9 @@ The engine started from an installed desktop app was not run (investigation, Unk
 ## Next
 
 Architecture review round 2, then implementation.
+
+# Handoff, SR-004 (latest): no migration
+
+- Architecture Design Complete, Medium / Low. Route: `/implementation_engineer`. The parts above about removing old logs no longer apply (DEC-004, the user, 2026-12-23).
+- What remains is the message pipe with the `error` listeners, as reviewed in ARCH-REV-002, with AC-001, 002, 005, 006 and 007.
+- autobyteus-49 is still paused behind the change the engineer is working on; it resumes afterwards.
