@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft`; thin page (SR-016) that starts from the list of agents, not from a chat (SR-019); the design follows
-- Current solution revision ID: SR-021
+- Current solution revision ID: SR-022
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -120,7 +120,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-015 | The page works with every agent or team that has the category `agent-builder`. With one, which is the normal case, nothing is to choose. With several, the user chooses; ours is chosen at first. The user chooses the runtime and model the builder works with, once for both ways to start; the last choice is kept. Outside the page a builder is an agent like any other | UC-001 | The category is read and kept by the app today (E-22) |
 | REQ-016 | Tests run in two computers that are kept. The builder creates and finds them with its tools, by the way its skill describes; the page has no setup of its own. The user signs in once in each, when the builder asks him | UC-014 | Agents create computers today; one that is kept and has AutoByteus in it is refused: PRE-001. Asking: PRE-002 |
 | REQ-017 | During a test the screens of the old and the new computer can be watched in the Computers tab; what the agents did, the builder says and writes | UC-015 | The app shows computers live in its Computers tab (E-17) |
-| REQ-018 | The two computers are seen where every computer is seen, in the Computers tab. The user can ask the builder to prepare them before he needs a test | UC-014 | Kept computers are listed there (E-17), in the app's own window |
+| REQ-018 | The right side is one panel with tabs that can be collapsed like the app's own. On the main page: Agents, Agent Teams, and Computers once there are some. In a conversation that has computers the Computers tab is in front without a click, so the screens stand beside the question for the sign-in. The user can ask the builder to prepare the computers before he needs a test | UC-014, UC-015 | Computers tab and collapse button exist (E-17); kept computers are listed there only in the app's own window |
 | REQ-019 | The builder improves without an app release: a change in its GitHub package reaches the page with the package's update. The page knows nothing about how the builder creates or evaluates | UC-001 | Package updates exist (E-20) |
 | REQ-021 | The package can put another agent, or a team instead of an agent, in the builder's place. New pieces of work then go to it, with the same app. Earlier conversations stay readable | UC-001, UC-009 | Architecture phase |
 | REQ-020 | When the package is missing, the page adds it with one click | UC-016 | Importing a GitHub package exists (E-20) |
@@ -147,6 +147,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-016 | REQ-021 | UC-001 | A package version that names a team instead of an agent: the next piece of work goes to the team, with the same app version, and the earlier conversations still open |
 | AC-015 | REQ-020 | UC-016 | On a node without the package, one click adds it, and the first message gets an answer |
 | AC-012 | REQ-016 | UC-014 | On a node with a subscription and no key, the first test asks for the sign-in in both computers, then runs; the second test asks for nothing |
+| AC-017 | REQ-018 | UC-014 | From "Needs you" one click shows the question for the sign-in and both computers' screens, each with the sign-in page open in it; after signing in there and writing back, the test starts |
 | AC-013 | REQ-017 | UC-015 | During a comparison both screens are visible in the Computers tab |
 | AC-011 | REQ-015 | UC-001 | With one builder on the node, the opening page has no choice of a builder. With a second one it has, ours is chosen, and the first message goes to the chosen one. In Agents, New chat and @ the Agent Package Creator is found as today |
 

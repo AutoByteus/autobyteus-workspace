@@ -23,6 +23,7 @@
 | SR-019 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-001, UC-002, REQ-004, REQ-014, REQ-022, AC-003, DEC-004, DEC-022 | The page starts from the list of agents, by drag or click, not from a chat |
 | SR-020 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-004, DEC-022 | Select to evaluate, write to create, go on in the conversation |
 | SR-021 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-003, REQ-013, REQ-015 | Runtime and model are chosen for both ways; a new agent is added when it is finished |
+| SR-022 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-018, AC-012, AC-017 | One right panel with a collapse button; the computers stand beside the sign-in question |
 
 ### SR-001: first requirements draft
 
@@ -178,3 +179,8 @@
 - `fbcb2915`: the two tabs, the full description outside the list, one runtime and model choice under the title. All six pictures seen, not clicked by me. Waiting for the user.
 - The user on `fbcb2915`: the heading above the search is redundant. Sent to the Product Team, with the order to check every other text of the page by the same measure.
 - `8ecde34b`: the redundant texts are gone, on the page and in its states. The six changed pictures seen, no corrections; not clicked by me. Waiting for the user.
+
+### SR-022: one right panel
+
+- The user: the list needs the collapse button of the app's panel, and a sign-in needs the computers displayed. Sent to the Product Team.
+- For PRE-001 (924): the builder must be able to open the runtime's sign-in page in each computer, so that the user finds it on the screen.
