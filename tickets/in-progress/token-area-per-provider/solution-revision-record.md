@@ -23,6 +23,7 @@
 | SR-016 | Requirements, contract | Founder 2026-12-23: a reset after paying in more | - | SR-015 | His decision; DEC-006 open | REQ-018, 020, 023, 032; AC-022, 032; DEC-026; C-3, C-7, C-8 | Change asked of the designer |
 | SR-017 | Requirements, contract | Founder 2026-12-23: token figures first, limits in a second ticket | - | SR-016 | His decision; DEC-006 open | DEC-027; UC, REQ, AC and C-7 to C-12 listed in `spend-limits/README.md` | Smaller ticket; second ticket asked of the Project Task Manager |
 | SR-018 | Contract, one acceptance criterion | Founder 2026-12-23: check what can be calculated, remove what is redundant | L-1 to L-5, C-1 to C-8 | SR-017 | Corrected; DEC-006 open | M-1, C-1, C-5; AC-003; DEC-029 | Points sent to the designer |
+| SR-019 | Approval, contract, architecture design | Founder 2026-12-23: satisfied, go on | - | SR-018 | Approved; DEC-006 decided; design `Ready` | M-1, C-2, C-3a, C-3b, C-4, C-5, C-5a, C-6; REQ-010, 031; AC-009, 029 | `design-spec.md` |
 
 ## Revision Entries
 
@@ -149,3 +150,10 @@
 - An old local run is known to have no bill; a cache rate over runtimes that partly did not report it is not known.
 - 2026-12-23: all points built (`67d9322e`; token part alone `3cdb4167`) and passed; one word left ("Partly reported"). The founder's final look is next.
 - Corrected the same day: the cache hit of an unsplit earlier-usage row is "Unknown", not "Partly reported"; old records cannot tell which runtimes left the cache out.
+
+### SR-019 - Approval, and the technical design
+
+- The founder, 2026-12-23: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work. you have good recommendation". Recorded as yes to both questions asked: build it like the running design; the update may move the stored totals (DEC-006).
+- M-1 changed while designing: older app-data migrations run after the SQL step and still use the old columns, so dropping them would break an update from an older version. The new step only adds rows; the old figures stay as the backup. Told to the founder.
+- Contract additions found by tracing the code: run days (C-3a), the moment billing is recorded from (C-3b), `RUN_USAGE_CHANGED` (C-5a), an unreadable key name, one name per Claude model.
+- Approval impact: none. Stored figures are treated more carefully than approved; the two new texts state facts.

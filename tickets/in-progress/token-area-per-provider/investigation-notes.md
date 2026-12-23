@@ -117,3 +117,27 @@ See requirements-doc.md once written; the list as reported to the founder on 202
 - Delegated to `/product_team` with `product-design-request.md`: team run `product_team_9a038b61f3b74d618094b769e13ba6b1`, coordinator `product_ui_ux_designer_88f3f978ca5c4eaebd4f6715a400591f`. No Task ID (part of autobyteus-687).
 - On return: review for logic and consistency against the request's "What I Will Check", the contract and the requirements; send findings back until it passes; then the founder checks.
 - Facts found on 2026-12-21 (base 37759a4616): several labelled keys per provider (`secret-management/keyrings/`); `RunKeys.keyFor` is asked for every call paid by a key (`provider-client.ts` for the own runtime, `provider-relay-proxy-routes.ts` `forwardWithVaultKey` for the others) but gives out a held key without a check (`run-keys.ts`); a key problem already reaches the failed turn (`default-agent-run-event-pipeline.ts` l.36); a relay node reads no usage from calls it makes for others; media clients emit no usage; the page's per-call token and cost fields are read only by its own adding-up (`tokenUsageMeterStore.ts`, `tokenUsageUnitPriceSummary.ts`).
+
+## Architecture Investigation (2026-12-23, base origin/personal 959f3da568)
+
+Read this day: the team's `shared/design-principles.md`, `DESIGN.md`, the migration guideline, `docs/design-cases.md`, and the code named here.
+
+| Source | Finding |
+| --- | --- |
+| `token-usage-run-accumulator.ts`, `token-usage-run-fold.ts`, `token-usage-run-record-state.ts` | One transaction per call; one place decides what a call adds. A Claude turn result that matches no model has no tokens |
+| `app-data-migrations/migrations/{token-usage-run-records-v1,agent-org-flat-team-families-v1}`, guideline "Deployment order" | Both run after the SQL step and use `token_usage_run_records`: its columns cannot be dropped now. `pricing_summary_json` is the only unused column without a default |
+| `run-keys.ts`, `agent-run-termination.ts` l.187-199, `agent-run-resource-manager.ts` l.137 | A run's key is released only after its last events are saved |
+| `node-keyrings.ts`, `autobyteus-ts/src/secrets/shared-vault-client.ts` | With a connected vault, `view()` lists only that vault's keys, and none after a restart while it is not reachable: "not in the list" does not mean "removed" |
+| Prototype W10 (`token-usage-runtime-model-contract-prototype.test.ts`), real tracker, result builder and fold | A Haiku run with a compaction records two model names, `claude-haiku-4-5-20251001` and `claude-haiku-4-5` |
+| `child-rows-feed.ts`, `delegation-index.ts` l.193, 358, 371, `run-status-service.ts` l.359, web `runStatusFeed.ts` l.141-178 | A channel that tells every run above a change exists, with reconnect and hidden page handled |
+| `delegated-run-agents-reader.ts` | Finds an Org's delegated agents; its own agents need one more read. `agentsOf` reads a run's files, so it answers for a stopped run too |
+| `agy-stream-event-converter.ts` l.183-207, `antigravity-model-catalog.ts` | Provider from the name's start; nobody owns the `-low`, `-medium`, `-high` ending |
+| OpenAI prompt caching guide, https://developers.openai.com/api/docs/guides/prompt-caching (read through WebFetch) | "ordinary input" = input - cached - cache writes: writes are inside the input |
+| https://developers.openai.com/api/docs/pricing, https://aistudio.google.com/docs/pricing (redirect from ai.google.dev), https://platform.claude.com/docs/en/models/fable-5-2/overview | Prices in `design-spec.md`, Guidance. Opus 5.6 and Sonnet 5.6 are not in the catalog either |
+| Android and iOS packages | No token usage |
+
+Tests run: contract prototype 7 of 7, reproduction 3 of 3 (`env -i`, made-up data). The spend-limit part of the prototype moved to `spend-limits/limit-prototype.ts.txt`.
+
+### Supplements
+
+`data-contract.md` (canonical contract), `audit-report.md`, `product-design-request.md`, `probes/`, `mockups/` (early, illustrative), `spend-limits/` (second ticket); UI design: design repository, branch `design/token-figures-687`.

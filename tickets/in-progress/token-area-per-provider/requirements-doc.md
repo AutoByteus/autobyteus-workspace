@@ -2,16 +2,17 @@
 
 ## Document Status
 
-- Status: `Approved` for design and UI design, on the founder's instruction of 2026-12-21 (below). DEC-006 (moving stored totals, M-1) still needs his explicit word before it ships
-- Current solution revision ID: `SR-018`
+- Status: `Approved`
+- Current solution revision ID: `SR-019`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50 and 307 merged in, and F-002 and F-004 of autobyteus-880, FU-004 of autobyteus-882; 668 and 873 go to the second ticket)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
-- Date: 2026-12-22
+- Date: 2026-12-23
 - Approved by and reference: Solution Designer within the direction, user informed. The founder, 2026-12-21, after the summary of SR-004: "you should first design ... the data contract. After you design the data contract, then dedicate a task to the product team to work on the UI ... send you back so that you can review the UI, and if it's logical and consistent ... [I] do separate check".
-- Exact approved requirements baseline: SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22), SR-012 (Spending tab, his decision of 2026-12-23), SR-013 (less on the screens, same facts) and SR-014 (the Spending tab shows only the keys he has, his decision of 2026-12-23); reduced by SR-017 (the split). He did not answer DEC-006 by name, so it stays open
-- Behavior-defining supplements: `data-contract.md` (SR-003, waiting with DEC-006). Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
+- The founder's final approval, 2026-12-23, after the report that asked him (1) to build it like the running design and (2) whether the update may move the stored totals after a backup: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work. you have good recommendation"
+- Exact approved requirements baseline: SR-019. Built on SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22), SR-012 (Spending tab, his decision of 2026-12-23), SR-013 (less on the screens, same facts) and SR-014 (the Spending tab shows only the keys he has, his decision of 2026-12-23); reduced by SR-017 (the split); words and earlier usage per SR-018. SR-019 adds no behavior beyond two texts for rare cases (an unreadable key name; days before the update in Run details)
+- Behavior-defining supplements: `data-contract.md` (SR-019, approved with the above); the UI design on branch `design/token-figures-687` of the design repository. Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
 
@@ -94,7 +95,7 @@ None.
 | REQ-017 | "Latest prompt" is the size at the last model call; the label says so by its name. The "Compacted" note shows live and is not kept across a reload. | UC-009 | Should | The figure stays true after a reload without new stored data | N/A | DEC-017 |
 | REQ-029 | No key, account data or raw provider text appears in the figures, logs or stored records. | UC-001 to UC-009 | Must | Founder: "Never expose keys" | Existing readers follow it | 873 |
 | REQ-030 | A price that steps up with the prompt's size is chosen per model call. When a runtime reports only a turn total with its number of calls, the average call decides, and the calls are counted. | UC-004 | Must | A long Grok 2.x turn is priced too high today | Grok's turn report names `modelCalls` (autobyteus-882 evidence) | autobyteus-882 FU-004 |
-| REQ-031 | A row, and Token Statistics, name the key that paid. A removed key is shown as removed. | UC-001, UC-003, UC-005 | Must | The owner knows whose money it was | Prototype W6 | Founder: "accurate usage and cost per key/provider" |
+| REQ-031 | A row, and Token Statistics, name the key that paid. A removed key is shown as removed; a key whose name cannot be read now is not called removed. | UC-001, UC-003, UC-005 | Must | The owner knows whose money it was | Prototype W6 | Founder: "accurate usage and cost per key/provider" |
 
 ## Acceptance Criteria
 
@@ -108,7 +109,7 @@ None.
 | AC-006 | REQ-007 | UC-003 | Runs with each billing kind | Each row's billing label matches how the runtime was authenticated | A runtime that cannot tell shows "billing unknown" | Per-runtime unit tests from the probes |
 | AC-007 | REQ-008 | UC-004 | Usage on `gemini-3.8-flash-low`, `gemini-4-neon-medium`, `claude-fable-5-2`, `gpt-6.2-astra` | Each is priced from its catalog entry, or the row names "no public price" | — | Price resolution tests |
 | AC-008 | REQ-009 | UC-004 | A Codex update with non-zero `cacheWriteInputTokens` | Cache writes appear in the Codex row and are priced | — | Converter test from a probe frame |
-| AC-009 | REQ-010 | UC-005 | A run created yesterday makes calls today; the Statistics page with today's range | The run appears in Run details (lifetime figures, labelled); the per-runtime-model table counts only today's usage; runs created today appear with the default range | — | Server statistics tests; web test |
+| AC-009 | REQ-010 | UC-005 | A run created yesterday makes calls today; the Statistics page with today's range | The run appears in Run details (lifetime figures, labelled); a run used before and after the period but not in it does not appear; the per-runtime-model table counts only today's usage; runs created today appear with the default range | — | Server statistics tests; web test |
 | AC-010 | REQ-011 | UC-005 | Usage with 5m and 1h cache writes | Breakdown shows both | — | Component test |
 | AC-011 | REQ-012, 013 | UC-001, UC-005 | App language English and Simplified Chinese (the two the app has), also on a computer set to German | Every number on the Meter and Statistics, percentages included, uses the app language; labels name measured vs estimated | — | Web tests (en, zh-CN; German system locale) |
 | AC-012 | REQ-014 | UC-006 | After R-1 to R-5 | All token tests pass unchanged in meaning; the meter store is under 500 lines | — | Test suites |
@@ -118,7 +119,7 @@ None.
 | AC-016 | REQ-017 | UC-009 | Compaction, then a reload before the next call | Live: the note. After the reload: no note; "Latest prompt" shows the last recorded size | - | Panel tests |
 | AC-027 | REQ-029 | UC-001 to UC-009 | All of the above | No key or account data in outputs, logs or the database; the usage-limit and lifecycle suites of other runtimes pass unchanged | - | Output scan; existing suites |
 | AC-028 | REQ-030 | UC-004 | A Grok 2.x turn of 5 calls with 150,000 input tokens each | Priced at the step for 150,000, not 750,000; 5 calls counted | No call count: the turn total decides | Calculator and fold tests |
-| AC-029 | REQ-031 | UC-001, UC-005 | A run whose key changed from "Company" to "Private"; "Company" is then renamed, later removed | Two rows with their labels; the new name; then "removed key" | - | Fold, summary and web tests |
+| AC-029 | REQ-031 | UC-001, UC-005 | A run whose key changed from "Company" to "Private"; "Company" is then renamed, later removed | Two rows with their labels; the new name; then "removed key" | The vault node is not reachable: the row says that the name is not available now | Fold, summary and web tests |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -135,9 +136,9 @@ None.
 
 ## Data Continuity And Acceptable Loss
 
-- Persisted data affected: Yes: the one-time step M-1 (`data-contract.md`, DEC-006).
+- Persisted data affected: Yes: the one-time step M-1 (`data-contract.md`, DEC-006). It copies; it changes and deletes nothing.
 - Must be preserved: every run's totals and cost, value for value.
-- Acceptable: usage from before the change has no split and no key, so the amount per key counts from the day the change is installed, and says so.
+- Acceptable: usage from before the change has no split and no key, so the amount per key counts from the day the change is installed, and says so. For days before it, a run is listed on every day between its first and last use, and the page says so.
 - F-004 (REQ-015 to REQ-017) needs no stored change.
 
 ## External Contracts And Dependencies
@@ -161,7 +162,7 @@ None.
 | DEC-003 | Row order | first use; cost | First use shows when the run switched; Statistics already sorts by cost | Solution Designer | Decided |
 | DEC-004 | One cost total | always; never; per currency of priced billed rows | All prices are USD; a total over API-key priced rows is a true figure; unpriced tokens counted | Solution Designer | Decided |
 | DEC-005 | Subscription rows | "no price"; API-price figure marked not billed | The API-price figure is a fact about the list price and useful for comparison; marking it "not billed per token" and keeping it out of the billed total keeps it true | Solution Designer | Decided |
-| DEC-006 | Stored data: rows per run per runtime model become the only store of usage; existing totals move once into one "before" row per run (values unchanged), the run record's usage columns are dropped (data-contract.md M-1) | (a) M-1 as described; (b) keep record totals and add rows for new usage only (same usage stored twice) | (a): one store, one way to read every run; backup first | Founder (Task constraint on stored token data) | Needs user |
+| DEC-006 | Stored data: rows per run per runtime model become the only store of usage; existing totals move once into one "before" row per run (values unchanged), the run record's usage columns are no longer used (data-contract.md M-1) | (a) M-1 as described; (b) keep record totals and add rows for new usage only (same usage stored twice) | (a): one store, one way to read every run. SR-019: the old columns are kept unread instead of dropped, which is safer for updates from older versions and is itself the backup | Founder (Task constraint on stored token data) | Decided 2026-12-23, his words in Document Status |
 | DEC-007 | Statistics period meaning (FU-001) | runs created; usage observed | "Reflect the real fact": a period shows what was used in it; Analytics already counts that way | Solution Designer | Decided |
 | DEC-008 | Antigravity effort suffix pricing | separate entries; strip suffix | Effort changes thinking amount, not the per-token price; resolve to the base model | Solution Designer | Decided (verify against Google's price page in design) |
 | DEC-016 | Read again after a reconnect? (F-004) | wait for the next call; read | Read: an idle agent may make no call for hours | Solution Designer | Decided |
@@ -177,7 +178,7 @@ The Requirements and Acceptance Criteria tables name their use cases; every in-s
 
 ## Architecture Phase Input
 
-- The contract is complete (`data-contract.md`, SR-005). The page no longer adds up events (F-004, R-2, R-3).
+- The contract is complete (`data-contract.md`, SR-019). The page no longer adds up events (F-004, R-2, R-3).
 - Search the app's texts for claims about cost that this change makes false.
 - Rounds: (1) per-runtime-model usage, Meter, Statistics (they read the same records), F-004; (2) prices, language; (3) cleanup.
 
@@ -186,4 +187,4 @@ The Requirements and Acceptance Criteria tables name their use cases; every in-s
 - Use cases, scope, requirements and acceptance criteria complete and linked: Yes
 - Uncertain technology: none left without evidence
 - Content ready for approval: Yes
-- Approval recorded: Yes, for design and UI design. Open: DEC-006 before the change ships
+- Approval recorded: Yes

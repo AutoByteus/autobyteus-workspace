@@ -3,9 +3,6 @@
  * synthesized payloads, the real fold and the real model catalog. Not production code; it proves the contract's shape.
  */
 import { describe, expect, it } from "vitest";
-import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
-import type { ResolvedKey } from "autobyteus-ts/secrets/resolved-key.js";
-import { RunKeys } from "../../../../src/secret-management/run-keys.js";
 import { createTokenUsageUpdatedPayload, type TokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
 import { TokenPriceConfigProvider } from "../../../../src/token-usage/pricing/token-price-config-provider.js";
 import { foldTokenUsageObservation } from "../../../../src/token-usage/projections/token-usage-run-fold.js";
@@ -13,6 +10,9 @@ import { emptyTokenUsageCostTotals, emptyTokenUsageTokenTotals } from "../../../
 import { emptyTokenUsagePricingSummary, mergeTokenUsagePricingSummaries, pricingSummaryFromPayload } from "../../../../src/token-usage/projections/token-usage-pricing-summary.js";
 import { TOKEN_USAGE_COST_FIELDS, TOKEN_USAGE_TOKEN_FIELDS, type TokenUsageCostTotals, type TokenUsagePricingSummary, type TokenUsageTokenTotals } from "../../../../src/token-usage/domain/token-usage-accounting-summary.js";
 import type { TokenUsageRunRecord } from "../../../../src/token-usage/domain/token-usage-run-record.js";
+import { ClaudeCallUsageTracker } from "../../../../src/agent-execution/backends/claude/session/claude-call-usage-tracker.js";
+import { buildClaudeTokenUsageEvent } from "../../../../src/agent-execution/backends/claude/session/claude-session-token-usage.js";
+import { P3_HAIKU_AUTOCOMPACT, callFrames, resultFrame } from "../../../fixtures/claude-sdk-usage/claude-sdk-probe-frames.js";
 
 type Billing = "per_token" | "subscription" | "local" | "unknown";
 
@@ -182,62 +182,31 @@ describe("per-runtime-model contract prototype", () => {
     expect(rows.size).toBe(2);
     expect([...rows.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(record!.costTotals.estimated_api_total_cost!, 10);
   });
-});
 
-/** Spend per key and period from the daily totals (contract C-3 with `key_id`), and the limit (C-7, C-8). */
-type DailyKeySpend = { day: string; key_id: string | null; billing: Billing; cost: number | null; tokens: number };
-type SpendLimit = { key_id: string; amount_usd: number; period: "month" | "none"; counts_from: string };
-const spendOf = (days: DailyKeySpend[], limit: SpendLimit, today: string) => {
-  const from = limit.period === "month" ? `${today.slice(0, 7)}-01` : limit.counts_from;
-  const counted = days.filter((d) => d.key_id === limit.key_id && d.day >= from);
-  return { from, spent: counted.reduce((s, d) => s + (d.cost ?? 0), 0), unpriced_tokens: counted.filter((d) => d.cost === null).reduce((s, d) => s + d.tokens, 0) };
-};
-
-describe("spend limit contract prototype", () => {
-  const KEY = "aaaaaaaaaaaa";
-  const limit: SpendLimit = { key_id: KEY, amount_usd: 200, period: "month", counts_from: "2026-12-01" };
-  const days: DailyKeySpend[] = [
-    { day: "2026-11-30", key_id: KEY, billing: "per_token", cost: 500, tokens: 1 },
-    { day: "2026-12-02", key_id: KEY, billing: "per_token", cost: 100, tokens: 1 },
-    { day: "2026-12-03", key_id: KEY, billing: "per_token", cost: null, tokens: 12_000 },
-    { day: "2026-12-03", key_id: "bbbbbbbbbbbb", billing: "per_token", cost: 90, tokens: 1 },
-    { day: "2026-12-03", key_id: null, billing: "subscription", cost: 70, tokens: 1 },
-  ];
-
-  it("W7 spend: this key, this month, priced only; unpriced tokens said; month change starts again", () => {
-    expect(spendOf(days, limit, "2026-12-21")).toEqual({ from: "2026-12-01", spent: 100, unpriced_tokens: 12_000 });
-    expect(spendOf(days, limit, "2027-01-01")).toEqual({ from: "2027-01-01", spent: 0, unpriced_tokens: 0 });
-    expect(spendOf(days, { ...limit, period: "none", counts_from: "2026-11-30" }, "2027-01-01").spent).toBe(600);
-  });
-
-  it("W8 warning once: only the call that crosses 80 % warns, without a stored mark", () => {
-    const crosses = (before: number, after: number) => before < 0.8 * 200 && after >= 0.8 * 200;
-    expect([[100, 150], [150, 161], [161, 170]].map(([a, b]) => crosses(a!, b!))).toEqual([false, true, false]);
-  });
-
-  it("W9 the limit stops the next call of a run that already holds its key, and another key lets it continue", async () => {
-    let inUse = { keyring: "provider.anthropic.api-key", keyId: KEY, label: "Company", value: SecretValue.fromString("synthetic-a"), vault: null } as ResolvedKey;
-    const runKeys = new RunKeys(() => ({ keyringOf: () => "provider.anthropic.api-key", resolveKey: async () => inUse, askAnew: () => undefined }) as never);
-    let spent = 199;
-    const reached = (keyId: string) => keyId === KEY && spent >= limit.amount_usd;
-    /** What `RunKeys.keyFor` will do itself: ask the limit for a held key too, and let go of a blocked one. */
-    const keyForCall = async () => {
-      const key = await runKeys.keyFor("run-w9", {} as never);
-      if (!reached(key.keyId)) return key;
-      await runKeys.noteRefusedByProvider("run-w9", key);
-      throw new Error("SPEND_LIMIT_REACHED");
+  it("W10 Claude names one model two ways: a compacted run gets two rows today, one with the naming rule", async () => {
+    const dated = "claude-haiku-4-5-20251001";
+    const session = P3_HAIKU_AUTOCOMPACT;
+    const identities: Array<string | null> = [];
+    const prices = new TokenPriceConfigProvider();
+    let record: TokenUsageRunRecord | null = null;
+    const admit = async (params: Record<string, unknown>) => {
+      const payload = createTokenUsageUpdatedPayload({ runId: "run-w10", payload: { ...params, observed_at: new Date(Date.UTC(2026, 11, 2, 0, 0, ++seq)).toISOString() } });
+      const folded = foldTokenUsageObservation({ current: record, payload, pricingPolicy: await prices.resolvePolicy(payload) });
+      record = folded.record;
+      const added = folded.authoritativePayload;
+      if (added.reports_model_call || TOKEN_USAGE_TOKEN_FIELDS.some((f) => (added[f] ?? 0) > 0)) identities.push(added.model_identifier);
     };
-    expect((await keyForCall()).label).toBe("Company");
-    spent = 201; // the running call ended past the limit
-    await expect(keyForCall()).rejects.toThrow("SPEND_LIMIT_REACHED");
-    inUse = { ...inUse, keyId: "bbbbbbbbbbbb", label: "Private", value: SecretValue.fromString("synthetic-b") };
-    expect((await keyForCall()).label).toBe("Private");
-  });
-
-  it("W9b today a held key is given out without any question: the check must come before it", async () => {
-    let lookups = 0;
-    const runKeys = new RunKeys(() => ({ keyringOf: () => "k", resolveKey: async () => { lookups += 1; return { keyring: "k", keyId: KEY, label: "Company", value: SecretValue.fromString("s"), vault: null }; }, askAnew: () => undefined }) as never);
-    await runKeys.keyFor("r", {} as never); await runKeys.keyFor("r", {} as never);
-    expect(lookups).toBe(1);
+    for (const turn of session.turns) {
+      const emitted: Record<string, unknown>[] = [];
+      const tracker = new ClaudeCallUsageTracker({ runId: "run-w10", getSessionId: () => "s", getActiveTurnId: () => turn.resultId,
+        readContextUsage: async () => null, emitEvent: (event) => { emitted.push(event.params as Record<string, unknown>); } });
+      for (const c of turn.calls) for (const frame of callFrames(c, dated, "s")) await tracker.observe(frame);
+      for (const params of emitted) await admit(params);
+      await admit(buildClaudeTokenUsageEvent({ chunk: resultFrame(session, turn, "s"), runId: "run-w10", turnId: turn.resultId, sessionId: "s", model: session.model,
+        queryKind: "create", selectedBinding: { selectedModelValue: session.model, selectedResolvedRawModelId: session.rawModelId, resolution: "resolved" } })!.params as Record<string, unknown>);
+    }
+    expect(new Set(identities)).toEqual(new Set([dated, "claude-haiku-4-5"]));
+    const oneName = (id: string | null) => id?.replace(/\[1m\]$/, "").replace(/-\d{8}$/, "");
+    expect(new Set(identities.map(oneName))).toEqual(new Set(["claude-haiku-4-5"]));
   });
 });
