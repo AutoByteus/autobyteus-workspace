@@ -1,6 +1,8 @@
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
+import type { Readable } from "node:stream";
 import {
   APPLICATION_ENGINE_NOTIFICATION_METHOD,
+  APPLICATION_ENGINE_WORKER_FRAME_FD,
   type ApplicationWorkerNotificationParams,
 } from "./protocol.js";
 import { JsonLineFrameWriter } from "./json-line-frame-writer.js";
@@ -35,7 +37,7 @@ export class ApplicationEngineClient {
   private readonly closeListeners = new Set<(error: Error | null) => void>();
   private readonly requestHandlers = new Map<string, JsonRpcRequestHandler>();
   private process: ChildProcessWithoutNullStreams | null = null;
-  private stdoutBuffer = "";
+  private messageBuffer = "";
   private nextRequestId = 1;
   private closed = false;
   private frameWriter: JsonLineFrameWriter | null = null;
@@ -48,8 +50,12 @@ export class ApplicationEngineClient {
     this.process = process;
     this.frameWriter = new JsonLineFrameWriter(process.stdin);
     this.closed = false;
-    process.stdout.on("data", (chunk: Buffer) => {
-      this.onStdout(chunk.toString("utf-8"));
+    // Messages come on their own pipe; stdout is the application's output and the supervisor's to drain.
+    const messages = process.stdio[APPLICATION_ENGINE_WORKER_FRAME_FD] as Readable;
+    // The stream's decoder keeps a character that two chunks share in one piece.
+    messages.setEncoding("utf8");
+    messages.on("data", (chunk: string) => {
+      this.onMessageData(chunk);
     });
     process.on("error", (error) => {
       const engineError = new Error(`Application worker process error: ${String(error)}`);
@@ -171,15 +177,15 @@ export class ApplicationEngineClient {
     return this.frameWriter.write(frame);
   }
 
-  private onStdout(chunk: string): void {
-    this.stdoutBuffer += chunk;
+  private onMessageData(chunk: string): void {
+    this.messageBuffer += chunk;
     while (true) {
-      const newlineIndex = this.stdoutBuffer.indexOf("\n");
+      const newlineIndex = this.messageBuffer.indexOf("\n");
       if (newlineIndex < 0) {
         return;
       }
-      const line = this.stdoutBuffer.slice(0, newlineIndex).trim();
-      this.stdoutBuffer = this.stdoutBuffer.slice(newlineIndex + 1);
+      const line = this.messageBuffer.slice(0, newlineIndex).trim();
+      this.messageBuffer = this.messageBuffer.slice(newlineIndex + 1);
       if (!line) {
         continue;
       }

@@ -3,6 +3,7 @@ import path from "node:path";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import type { Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
+import { APPLICATION_ENGINE_WORKER_FRAME_FD } from "./protocol.js";
 
 type WorkerExitListener = (event: {
   code: number | null;
@@ -66,7 +67,8 @@ export class ApplicationWorkerSupervisor {
         ...process.env,
         ...input.env,
       },
-      stdio: ["pipe", "pipe", "pipe"],
+      // stdin, stdout, stderr and the message pipe, which the engine client reads.
+      stdio: Array.from({ length: APPLICATION_ENGINE_WORKER_FRAME_FD + 1 }, () => "pipe" as const),
     });
 
     const stdoutStream = fs.createWriteStream(input.stdoutLogPath, { flags: "a" });

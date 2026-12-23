@@ -23,6 +23,12 @@ import type {
   ApplicationAgentContinueTurnInput,
 } from "@autobyteus/application-sdk-contracts";
 
+/**
+ * The worker's own descriptor for its messages to the host, one JSON frame a line. Its stdout carries only what the
+ * application and its child processes print, and is written to the worker log; the messages are written nowhere.
+ */
+export const APPLICATION_ENGINE_WORKER_FRAME_FD = 3;
+
 export const APPLICATION_ENGINE_NOTIFICATION_METHOD = "application.notification" as const;
 export const APPLICATION_ENGINE_METHOD_LOAD_DEFINITION = "loadApplicationDefinition" as const;
 export const APPLICATION_ENGINE_METHOD_GET_STATUS = "getApplicationStatus" as const;
