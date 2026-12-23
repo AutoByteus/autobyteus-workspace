@@ -4,23 +4,23 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-004; SR-005 adds only DEC-008, an evidence decision)
+- Requirements Doc: `requirements-doc.md` (SR-006; SR-005 adds DEC-008, SR-006 makes the log clause of QR-001 and AC-006 exact, DEC-009)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
 - Design Spec: `design-spec.md`
 - Supplemental Task Artifacts: `follow-ups.md`; the Solution Designer's probes in `evidence/`
 - Design Review Report: `design-review-report.md`
-- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-004)
+- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-005)
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-002)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-003, no code change; IR-002 is the code)
 - Code Review Report: `code-review-report.md`
-- Code Review Revision Record: `code-review-revision-record.md` (CRR-002)
+- Code Review Revision Record: `code-review-revision-record.md` (CRR-004)
 - Delivery Revision Record: N/A
-- API/E2E Revision Record: created after the first result
-- Current API/E2E Revision ID: N/A
-- Current Investigation Round: 1
-- Trigger: code review pass CRR-002; branch `codex/autobyteus-782-phone-owner-boundary`, code `4c7de0e943`, HEAD `40e3d50efb` (documents only), merge base with `origin/personal` `5d5d110536`
-- Prior Investigation Reviewed: none
+- API/E2E Revision Record: `api-e2e-revision-record.md`
+- Current API/E2E Revision ID: `API-REV-001` when round 2 started
+- Current Investigation Round: 2
+- Trigger: round 2, code review `Pass` CRR-004 on SR-006, API-13 to adjust and rerun; HEAD `c59f07026c`, source unchanged (`4c7de0e943`). Round 1: code review pass CRR-002; branch `codex/autobyteus-782-phone-owner-boundary`, code `4c7de0e943`, HEAD `40e3d50efb` (documents only), merge base with `origin/personal` `5d5d110536`
+- Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -28,6 +28,7 @@
 - A phone's credential may use only the REST routes, WebSocket routes and GraphQL root fields on one list (`phone-permissions.ts`); everything else is refused `NODE_ROUTE_NOT_PERMITTED` (REQ-001, REQ-002).
 - A phone reads no file of the data folder outside its content folders, none of the system's process information, none of a Docker or WSL node's server packages: `NODE_FILE_CLOSED_TO_PHONE` (REQ-003, REQ-004, REQ-008).
 - Every phone screen works as before; the owner is unchanged (REQ-006, AC-005).
+- A refusal answers no path or content and writes no log line of its own that holds them; the node's request log writes its usual line, with the address sent and never the content (QR-001, AC-006, DEC-009).
 
 ## Supported Scenarios And Real Usage
 
@@ -138,7 +139,7 @@ Union, after reading the Test Impact Plan:
 | API-06 | UC-001; AC-005 | UC-001, as written | node desktop screen | Journey | on the phone, open the node's desktop and see its picture | no probe case; unavailable on macOS |
 | API-07 | UC-001; AC-005 | UC-001, as written | dictation | Journey | phone in the app shell (bridge scripted): record, stop, text appears; the node runs Voice Input | the probe answers these calls in the browser |
 | API-08 | UC-001; AC-005 | UC-001, as written | application conversation routes | Durable | a paired phone calls switch options, changes the model, sends a message | the probe answers these calls in the browser |
-| API-13 | UC-004; AC-006, QR-001 | UC-004, as written | Docker node's log, default logging | Durable | a phone's refused file requests leave no path and no content in the node's log | AC-006 says "no path in the reply or log"; the server tests run without the request log |
+| API-13 | UC-004; AC-006, QR-001 | UC-004, as written | Docker node's logs, default logging | Durable | closed files refused on every way in: their content is in no log line, their path in no line but the request log's own | QR-001 as of SR-006 (DEC-009); round 1 checked the earlier words |
 | API-09 | UC-001; AC-005 | UC-001, as written | phone probe live cases | Existing Test | MSP-98, MSP-106, MSP-107 with the test vault, with the refusal tap | need a real model |
 | API-10 | release build; REQ-006 | No user sequence | fresh-start build, desktop macOS arm64 | Existing Test | the desktop job's steps in the clean clone | a build input changed |
 | API-14 | release build (RELEASE.md); REQ-006 | No user sequence | demo phone build, iOS demo assets | Existing Test | `node scripts/build-mobile-web.mjs --demo` in the clean clone; its coverage check | the branch changed `demo/graphql/unreachable-operations.json` and `mobile-build-checks.mjs` |
@@ -190,3 +191,12 @@ None.
 - Repository-Resident Durable Coverage Will Be Added: Yes
 - Reroute Required Before Validation Execution: No
 - Notes: known base failures (FU-782-02, autobyteus-894) are not investigated again.
+
+## Round 2 (SR-006, DEC-009)
+
+- What changed: the words of QR-001 and AC-006 only. No source file changed since round 1 (`git diff 4c7de0e943..HEAD` outside the ticket holds only this round's and round 1's test files).
+- Rerun: API-13, adjusted in its suite; the whole gated Docker suite runs, so API-03 and API-04 run again with it. Every other round 1 result stands.
+- Where the node logs, read for this round (`logging/runtime-logger-bootstrap.ts`, `docker/supervisor-autobyteus-server.conf`): the console and `<data>/logs/server.log`; in the image the supervisor keeps output and errors in two files. Round 1's case read `docker logs` only; the adjusted case reads all of them.
+- Expected, from the code: the request log writes `http request completed` with the address for each answer of 400 or more (`http-access-log-policy.ts`); a closed file's REST refusal returns from `sendUserFile` without throwing (`user-file-reply.ts`); the workspace routes' own warnings need a thrown error (`workspaces.ts`), as for a file that is not there, which the case uses as its control.
+- Check of the check: the case against copies of the built server whose refusal writes its own line, one with the path and one with the content.
+- Reroute Required Before Validation Execution: No

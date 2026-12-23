@@ -28,3 +28,6 @@
 | 2026-12-23 11:53:39 | API-09 | Completed | Pass | MSP-98 passed; MSP-106/107 passed with a temporary helper fix (FU-782-06); no phone refusal |
 | 2026-12-23 11:53:39 | API-12 | Started | - | typecheck, test catalog, diff check, secret scan |
 | 2026-12-23 11:56:13 | API-12 | Completed | Pass | typecheck, test catalog, diff check and secret gate pass |
+| 2026-12-23 12:07:42 | API-13 | Started | - | round 2: the node-log case against QR-001 of SR-006 |
+| 2026-12-23 12:16:10 | API-13 | Completed | Pass | round 2: whole Docker suite 6/6; each faulty copy (path, content) fails its check |
+| 2026-12-23 12:16:10 | API-12 | Completed | Pass | round 2: typecheck and test catalog pass |

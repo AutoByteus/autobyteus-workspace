@@ -1,6 +1,7 @@
 // AutoByteus's own files stay closed to a paired phone on a Linux node (autobyteus-782, node access model NA-7): the
 // system's process information and the server packages folder of a Docker or WSL node (NAS-98), and a Docker node's
-// data folder but for its content folders (NAS-96, NAS-97). Two test-owned containers from the server image, bound to 127.0.0.1 on a free port, run this worktree's server package
+// data folder but for its content folders (NAS-96, NAS-97), and what such a refusal writes to the node's logs (QR-001).
+// Two test-owned containers from the server image, bound to 127.0.0.1 on a free port, run this worktree's server package
 // mounted read-only over `/opt/autobyteus/server-package` (TESTING.md, Docker server nodes):
 // - a node started as the desktop app starts its node on Linux: `node dist/app.js` with a made-up launch owner
 //   credential in its environment (AC-011);
@@ -383,21 +384,36 @@ describe.skipIf(!READY)("A paired phone on a Linux node reads none of AutoByteus
       expect(answered).toEqual([]);
     }, 600_000);
 
-    it("QR-001 a refused request leaves neither the path nor the content of the file in the node's log", async () => {
-      const file = "db/closed-logged-782.txt";
-      await inside(node, `mkdir -p ${DATA}/db && printf '${bodyOf(file)}\\n' > ${DATA}/${file}`);
+    it("QR-001 a closed file's refusal writes no log line of its own: its content is in no line, its path only in the request log's", async () => {
+      // The folder's name is in the file's path and in no other: a log line that holds it holds the path.
+      const folder = "closed-logged-782";
+      const file = `${folder}/closed-logged-782.txt`;
+      await inside(node, `mkdir -p ${DATA}/${folder} && printf '${bodyOf(file)}\\n' > ${DATA}/${file}`);
       const workspaceId = await createWorkspace(node, DATA);
-      for (const route of [nodeFile(`${DATA}/${file}`), ...workspaceRoutes(workspaceId, file)]) {
-        expect((await request(node, "phone", "GET", route)).status, route).toBe(403);
-      }
+      const routes = [nodeFile(`${DATA}/${file}`), ...workspaceRoutes(workspaceId, file)];
+      for (const route of routes) expect((await request(node, "phone", "GET", route)).status, route).toBe(403);
       expect((await graphql(node, "phone", FILE_CONTENT, { w: workspaceId, p: file })).errors?.map((error) => error.extensions?.code))
         .toEqual([CLOSED_FILE]);
+      expect(JSON.parse((await ok(node, "phone", FOLDER_CHILDREN, { w: workspaceId, f: folder })).folderChildren as string))
+        .toEqual({ error: CLOSED_MESSAGE });
+      // The search logs its query for every caller, so the query here is not the folder's name. The owner's finds the file.
+      const found = async (as: Caller) =>
+        ((await ok(node, as, SEARCH_FILES, { w: workspaceId, q: "logged-782" })).searchFiles as string[]).includes(file);
+      expect({ owner: await found("owner"), phone: await found("phone") }).toEqual({ owner: true, phone: false });
+      // The control: the route's older refusal, of a file that is not there, does write a line of its own. It is seen below.
+      const absent = "control-warned-782.txt";
+      expect((await request(node, "phone", "GET", workspaceRoutes(workspaceId, absent)[0]!)).status).toBe(404);
       // The node logs a request after it has answered it.
       await new Promise((resolve) => setTimeout(resolve, 2_000));
       const log = await execFileAsync("docker", ["logs", node.name], { maxBuffer: 64 * 1024 * 1024 });
-      const lines = `${log.stdout}${log.stderr}`.split("\n")
-        .filter((line) => line.includes("closed-logged-782") || line.includes(bodyOf(file)));
-      expect(lines.map((line) => line.slice(0, 260))).toEqual([]);
+      const lines = `${log.stdout}${log.stderr}`.split("\n");
+      const isRequestLog = (line: string) => line.includes('"msg":"http request completed"');
+      expect(lines.some((line) => !isRequestLog(line) && line.includes("File not found in workspace") && line.includes(absent))).toBe(true);
+      expect(lines.filter((line) => line.includes(bodyOf(file))).map((line) => line.slice(0, 260))).toEqual([]);
+      const withPath = lines.filter((line) => line.includes(folder));
+      expect(withPath.filter((line) => !isRequestLog(line)).map((line) => line.slice(0, 260))).toEqual([]);
+      // The request log is the node's own, unchanged (DEC-009): its usual line for each refused request, with the address sent.
+      expect(new Set(withPath.map((line) => /"url":"([^"]+)"/.exec(line)?.[1]))).toEqual(new Set(routes));
     }, 120_000);
   });
 });
