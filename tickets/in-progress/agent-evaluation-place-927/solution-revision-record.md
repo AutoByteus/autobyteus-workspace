@@ -210,3 +210,8 @@
 - The user asked again whether computers with the login relay would be simpler. After the comparison he confirmed the test copies: "directly using
   the server is much better, because any user possibly can use that." The relay is no part of 927: a person with only the downloaded app cannot
   import the Claude token it needs, and Anthropic's rule on login tokens still seems to cover it.
+
+### SR-025: the New chat page, as it is
+
+- The user, with a picture of New chat: this page, with Agent Builder as its title; without a builder it says so and offers the package.
+  Changed: REQ-001, REQ-020, UC-016, DEC-004. Sent to the Product Team.

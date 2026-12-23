@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-024); the design follows
-- Current solution revision ID: SR-024
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-025); the design follows
+- Current solution revision ID: SR-025
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -46,6 +46,9 @@
 > really good idea. … We don't have to use a second account … always use the default account. … If this approach works, I guess we can
 > use this approach, as long as the data folder can be customized." (Shortened; replaces the two computers of the earlier words above)
 
+> With a picture of New chat: "I would personally still use this kind of UI, but … it's Agent Builder. … If there's no agent or agent team
+> with the agent builder category, they just show that there's currently no agent … you have to install the agent package." (Shortened)
+
 ## Problem And Desired Outcome
 
 - Problem: many people do not know how to create an agent or a team, or that one can be evaluated. Both are possible today only
@@ -84,7 +87,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
 | UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
 | UC-014 | The first test on this node | The builder starts the two test copies itself. The user signs in nowhere and sets up nothing: the copies use the login the app uses for its agents. Afterwards they are removed with their data | No login on this computer for the runtime: UC-008 | New |
-| UC-016 | A person opens the place on a node without the package | The page says that Agent Builder needs it and adds it with one click. Then he can start | No connection to GitHub: said, with Try again | New |
+| UC-016 | A person opens the place on a node where no agent or team has the category | The page says that there is no agent for this yet and that the agent package has to be installed; one click installs it. Then he can start | No connection to GitHub: said, with Try again | New |
 | UC-015 | He wants to know what happens in a test | The builder says in the conversation what each version does and did; the outputs open from there | - | New |
 
 ### Rejected Or Unclear Scenarios
@@ -115,7 +118,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | Requirement | Use Cases | Feasibility Evidence |
 | --- | --- | --- | --- |
-| REQ-001 | The place has its own entry in the main menu and opens ready to talk | UC-001 | N/A |
+| REQ-001 | The place has its own entry in the main menu and opens ready to talk. Its middle is the New chat page: the same message field with files, workspace, approval, model and effort; the title is Agent Builder | UC-001 | N/A |
 | REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: the category `agent-builder` says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
 | REQ-004 | There is one chat field for everything. Evaluating and improving an existing agent needs no typing: put it into the field and send. The page then gives the builder one fixed order with the agent's name, or the sentence he wrote. A new agent begins with what he writes there. The conversation then opens, and he goes on writing there when he wants | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
@@ -133,7 +136,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-018 | The main page has one panel on the right with the tabs Agents and Agent Teams. It can be collapsed like the app's own | UC-001 | The collapse button exists |
 | REQ-019 | The builder improves without an app release: a change in its GitHub package reaches the page with the package's update. The page knows nothing about how the builder creates or evaluates | UC-001 | Package updates exist (E-20) |
 | REQ-021 | The package can put another agent, or a team instead of an agent, in the builder's place. New pieces of work then go to it, with the same app. Earlier conversations stay readable | UC-001, UC-009 | Architecture phase |
-| REQ-020 | When the package is missing, the page adds it with one click | UC-016 | Importing a GitHub package exists (E-20) |
+| REQ-020 | When no agent or team has the category, the page says so in place of the message field, says that the agent package has to be installed, and installs it with one click | UC-016 | Importing a GitHub package exists (E-20) |
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs an application starts are left out of Workspaces today (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | When a test is not possible, the user knows what is missing: a login or key, or a tool that does not exist in a test copy. A login other than the default one is not used | UC-008 | E-28 |
@@ -178,7 +181,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-001 | Where does it live? | Its own menu item | User proposed, Solution Designer | Decided |
 | DEC-002 | Ready-made agent or the user's own? | Only the ready-made one. "If it's agent builder, then it shouldn't be like a user is allowed to select a lot of other things". Replaces the earlier choice of an own evaluator | User, 2026-12-23 | Decided |
 | DEC-003 | Does the place also create agents and teams? | Yes. "Agent creation and evaluation should be together" | User, 2026-12-23 | Decided |
-| DEC-004 | Forms and pages, or a conversation? | A chat page with the builder, like New chat, and all agents beside it. The user tried a page with two boxes and a work list (SR-019 to SR-022) and came back to the chat | User, 2026-12-23 | Decided |
+| DEC-004 | Forms and pages, or a conversation? | The New chat page with the title Agent Builder, and all agents beside it. The user tried a page with two boxes and a work list (SR-019 to SR-022) and came back to the chat | User, 2026-12-23 | Decided |
 | DEC-005 | Several at the same time? | Yes, each its own conversation (REQ-009) | User, 2026-12-23 | Decided |
 | DEC-006 | Where do test runs happen? | Replaced by DEC-024 | User, 2026-12-23 | Replaced |
 | DEC-007 | The Agent Package Creator alone, or its Team? | The package decides, and can change it later (DEC-020). The user talks to one either way: a team answers through its coordinator | Solution Designer | Decided |
