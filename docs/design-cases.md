@@ -817,3 +817,23 @@ Principle 10 (one owner per fact); see also Case 59.
 - **What it missed:** admission accepts a local network in two ways: that stored answer, and `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. A node set up the second way was told that it refuses its own network. The architecture review agreed with the design; the code review found it by asking admission and the list the same question.
 - **The fix (SR-007):** `NetworkAdmission` answers `acceptsNetworkOf(address)`, and the list asks it.
 - **Notice it by:** when a page states what another owner decides, open that owner's decision and list every way it can say yes. Sharing one of its inputs is not sharing the decision. Ask the owner, or test both with the same case.
+
+### Case 63: The Thread That Waits Is The Thread That Would Answer (autobyteus-834, ARCH-REV-001 AR-001)
+
+Principles 2 (trace the real production path) and 19 (the design walk).
+
+- **The design said:** a connected computer mounts a shared folder; each file call goes through the operating system to a local program, and from there over an encrypted stream that the node's main thread carries. Prototypes had measured it: git, big copies and lost connections all passed.
+- **What it missed:** the node uses that folder too. It checks the workspace and starts agents in it with calls that block its main thread. Such a call waits for an answer that only the blocked thread could carry. Measured with a healthy storage computer: the whole node stood still for 62 to 125 s, at the first step of the feature's main use.
+- **Why the tests missed it:** every test did its file work in another process (git, `dd`, scripts).
+- **The fix adopted:** the stream runs in a child process of the node on both computers, and the extension contract gives a part no stream, only a connection it can end. The same calls take milliseconds, also when two computers use each other's folder at once.
+- **How to notice it:** when a process provides something the operating system then offers to everybody (a mounted folder, a proxy, a DNS server, a socket), ask whether that same process, or a thread it blocks, is also a user of it. Then test it from inside that process, with its real calls.
+
+### Case 64: Every Agent's Start Asked An Optional Extension (autobyteus-834, ARCH-REV-002 AR-009, AR-010)
+
+Principles 2 (preserved behavior) and 19 (the design walk).
+
+- **The design said:** core keeps no copy of which folders are shared; at each agent's start it asks the extension that provides them. Without an answer the start fails, because a wrong skill link in a shared folder breaks other computers.
+- **What it missed:** core cannot tell an ordinary folder from a shared one without that answer. So while the extension was updated, or when it could not be loaded, no agent with a skill could start in any folder. And after a restart the node brings its agents back before any extension has started: in a shared folder they would have started in the empty place of a mount that comes later, and never seen its files.
+- **Why the walk missed it:** each use case was walked with everything else running, never next to an update or a restart.
+- **The fix adopted:** core keeps the names and paths of the shares itself (never their state), told by the extension at every change and every start. Only a start inside a share asks the extension, and it waits for the folder or says why it cannot start.
+- **How to notice it:** when a path that everything uses gets a question to an optional part, ask what the answer "nobody there" does to the users who have nothing to do with that part. Walk it during that part's update, its failure and the node's start.

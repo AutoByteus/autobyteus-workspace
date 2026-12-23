@@ -10,7 +10,8 @@
 | SR-004 | Design, Evidence | ARCH-REV-001 (Fail, Design Impact) | AR-001 to AR-008 | Design approved (SR-003) | Revised, ready for round 2 | UC-002 to 004, 006 to 008; AC-003, 016, 017, new AC-021 | The stream runs in a child process of the node; seven further corrections |
 | SR-005 | Requirements, Design, Evidence | ARCH-REV-002 (Fail, Design Impact); the founder's request of 2026-12-23 | AR-004 (rest), AR-009 to AR-011 | Revised (SR-004) | Reviewed in round 3 | UC-003, 004, 006, 008; REQ-011; AC-012, 017, new AC-022, 023; DEC-834-20 | Core keeps which folders are shares; an agent starts in a share only when it is there, else the chat says why |
 | SR-006 | Design | ARCH-REV-003 (Fail, Design Impact) | AR-012 | Reviewed in round 3 (SR-005) | Reviewed in round 4 | `KnownShares`' file write | No import from the server's import cycle |
-| SR-007 | Design | ARCH-REV-004 (Fail, Design Impact) | AR-013 | Reviewed in round 4 (SR-006) | Revised, ready for round 5 | The place of `carrier-process.ts` | A folder of its own; no new import pair |
+| SR-007 | Design | ARCH-REV-004 (Fail, Design Impact) | AR-013 | Reviewed in round 4 (SR-006) | Passed (ARCH-REV-005) | The place of `carrier-process.ts` | A folder of its own; no new import pair |
+| SR-008 | Evidence, Design | CRR-002, CR-007 and its accepted limit on AC-009 | CR-007 | Passed (SR-007), in implementation | Passed (ARCH-REV-006), with S-1 taken | UC-003; AC-009; the opening of a stream | Rule for creates corrected; a mixed file is prevented instead of accepted |
 
 ## Revision Entries
 
@@ -131,3 +132,16 @@
 - **Evidence:** the reviewer's run of the cycle check with this move and all planned imports: exit 0, no group grows (`review-evidence/arch-rev-004/module-cycles.txt`, C and D).
 - **Intended behavior changed:** No. **Approval impact:** none. **Classification:** unchanged, Large / High.
 - **Next action:** architecture review, round 5.
+
+### SR-008 — A save never mixes two texts
+
+- **Phase and classification:** Design Impact, one rule of the file server and one field.
+- **Trigger:** the Code Reviewer's CRR-002: CR-007 (the rule "A create never empties a file that is there" contradicts REQ-004), and a case accepted there as a known limit against AC-009.
+- **Prior status:** SR-007 passed (ARCH-REV-005); in implementation. **Current status:** revised; ready for its review.
+- **CR-007:** reworded as proposed, in the design and in the file server's `DESIGN.md`.
+- **The limit is not accepted.** Reality check: agent A looks for a file (most tools do before they write), agent B on another computer makes it, A saves its own. That is several agents in one folder, the purpose of the feature; on Ubuntu 24.04's first kernel it can happen at any time later, not only within seconds. The file then holds a mix of both texts and nobody is told. The statement that the server cannot prevent it did not hold: evidence 14.
+- **Decision:** such a create is answered once so that the client looks again; the answer differs between Linux and macOS, so the opening of a stream names the system (`system`).
+- **Changed:** contract part 4 (open), part 6 (`share`), the file server rules; AC-009 names the case; note P-14. Supplements: `evidence/14-…`, `probes/look-again/`.
+- **Intended behavior changed:** No; AC-009 already said that no text is lost. **Approval impact:** none; the founder is told. **Classification:** unchanged, Large / High.
+- **Review:** ARCH-REV-006, Pass. Its suggestion S-1 is taken: the mark also names the file's number, so a file deleted and made again within 10 s is not mistaken for the first one. The reviewer tested it on all three systems (`review-evidence/arch-rev-006/`); no new review is needed.
+- **Next action:** the Implementation Engineer builds SR-008 with S-1.

@@ -1,10 +1,15 @@
 # Handoff to the architecture review — autobyteus-834
 
-**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High. **Revision:** SR-007. **For:** round 5, after ARCH-REV-004 (Fail, Design Impact).
+**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High. **Revision:** SR-008. **For:** a review of one change during the build, after ARCH-REV-005 (Pass) and CRR-002.
 
 The founder approved the design at SR-003 on 2026-12-23 (his words are in the design spec's approval basis). SR-004 changes no approved behavior; SR-005 adds one request of his own (REQ-011). A Pass follows the configured route to implementation.
 
-**Changed since round 4 (SR-007):** AR-013 only: `carrier-process.ts` is planned in `channel/carrier-process/`. In the design: the Ownership Map, two rows and the line on the cycle check in the Dependency Rules, the file mapping, the Folder Boundary Check.
+**Changed since the Pass (SR-008):** the rule for creates in the file server, and one field `system` in the opening of a stream.
+- Read: in the design, contract part 4 (the row "Open"), part 6 (`share`) and the first two "File server rules"; AC-009; note P-14; `evidence/14-look-again-before-a-create.txt`; SR-008 in the revision record; the same rule in the file server's `DESIGN.md` (worktree `/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system`, uncommitted).
+- Why: a computer that looked for a file before another made it could save a mix of both texts. CRR-002 had accepted that as a limit no server can avoid; the evidence shows that it can.
+- The build goes on. The Implementation Engineer needs this change before the package goes to API/E2E.
+
+**Changed in SR-007:** AR-013 only: `carrier-process.ts` is planned in `channel/carrier-process/`. In the design: the Ownership Map, two rows and the line on the cycle check in the Dependency Rules, the file mapping, the Folder Boundary Check.
 
 **Changed in SR-006:** AR-012 only, and the suggestions. In the design: the row of `file-shares/**` in the Dependency Rules, `KnownShares` in the Ownership Map, the end of the DS-014 narrative, the Folder Boundary Check, the known limits. In the revision record: SR-005 and SR-006 in the index. Nothing else.
 

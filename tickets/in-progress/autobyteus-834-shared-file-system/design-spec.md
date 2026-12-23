@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision ID:** SR-007 (one file's place, after ARCH-REV-004; SR-006 one correction after ARCH-REV-003; SR-005 after ARCH-REV-002; it also holds the founder's request REQ-011).
+- **Current solution revision ID:** SR-008 (the rule for creates, after CRR-002; SR-007 one file's place, after ARCH-REV-004; SR-006 one correction after ARCH-REV-003; SR-005 after ARCH-REV-002; it also holds the founder's request REQ-011).
 - **Approved requirements baseline:** `requirements-doc.md` at SR-001, with DEC-834-19 added in SR-002. Approval: see its Document Status.
 - **Behavior-defining supplement:** the Product Team's `ui-ux-spec.md` @ `0c0a91d7` (DEC-834-08). Called "the screens" here.
 - **User approval of the design:** **Approved by the founder (Ryan) on 2026-12-23**, in the Solution Designer's conversation, for the design at SR-003. SR-004 changes no behavior he approved; he is told what changed. SR-005 adds his own request of the same day (DEC-834-20). It was his answer to the summary that ended "do you approve this design?" and said that a yes leads to the review and then the build. His words: "I trust your, to be honest, as long as you propose reasonable solutions, I trust it because you did tons of investigation. … as long as you follow common sense … Provide a good user experience … I think you can propose very good solutions." Not covered by it: anything on his own machines, and any release or catalog change; each needs his separate yes.
-- **Design status:** Revised for ARCH-REV-004; ready for the fifth round.
+- **Design status:** SR-007 passed the review (ARCH-REV-005). SR-008 changes the rule for creates and adds one field to the opening of a stream; passed (ARCH-REV-006), with its suggestion S-1 taken.
 - **Investigation notes:** `investigation-notes.md` (facts `C-…`, prototype results `P-…`, unproven `N-…`).
 - **Authorities read:** `references/design-principles.md`; the project's `DESIGN.md`; the extensions repository's `DESIGN.md`; `autobyteus-server-ts/docs/modules/extensions.md`; `docs/design/node_access_model.md` (NA rules, NAS table); `docs/design-cases.md` (all on 2026-12-22).
 - **Project conflicts with the general principles:** none.
@@ -199,7 +199,7 @@ Files by reference:
 | Record / Message | Fields | Written by → read by |
 | --- | --- | --- |
 | Ask `{ kind: "share" }` → `{ share: null }` or `{ share: { name, state, disk, freeBytes, sizeBytes } }` | `state`: `starting`, `ok`, `diskAway`, `notAllowed`, `folderGone`. `disk`: the disk's name. Sizes null when unknown. `share: null` only when there is no `share.json` | Storage part → connecting part |
-| Open `{ kind: "files", name, uid, gid, token }` → `{}`; refused `{ code }`: `noShare` (no `share.json`, or another name), or the share's state when it is not `ok` | The account that uses the folder there, and the door's token | Connecting part → storage part → program |
+| Open `{ kind: "files", name, uid, gid, token, system }` → `{}`; `system`: `darwin` or `linux`, anything else is refused as a wrong input, like a bad token; refused `{ code }`: `noShare` (no `share.json`, or another name), or the share's state when it is not `ok` | The account that uses the folder there, the door's token, and which file client calls (its creates need it) | Connecting part → storage part → program |
 | `ctx.dir/share.json` (0600) | `name`, `folder`, `volume` (the disk's lasting identity), `secret` (signs file handles) | Part; part and program |
 | `ctx.dir/connections.json` | list of `{ nodeId, nodeName, name, ended }` | Part |
 
@@ -276,7 +276,7 @@ What the connecting side makes of the storage side's answer:
 | --- | --- |
 | `check <folder>` | → one JSON object: `{ exists, disk, freeBytes, sizeBytes, volume }` or `{ refused: { code, path?, example?, mount?, found? } }`, the program's rows of the table in part 5. Asks only what needs no permission from macOS |
 | `disks` | → `[{ name, path, freeBytes, sizeBytes }]` |
-| `share --socket <s> [--make]` | stdin: `share.json`'s content, then stays open. stdout, a line at every change: `{ state, disk, mount, freeBytes, sizeBytes, volume }`, `state` `ok`, `diskAway`, `notAllowed` or `folderGone`. Each connection on `<s>` starts with `{ uid, gid, token }` and a line end, then NFS records |
+| `share --socket <s> [--make]` | stdin: `share.json`'s content, then stays open. stdout, a line at every change: `{ state, disk, mount, freeBytes, sizeBytes, volume }`, `state` `ok`, `diskAway`, `notAllowed` or `folderGone`. Each connection on `<s>` starts with `{ uid, gid, token, system }` and a line end, then NFS records |
 | `door --socket <s>` | stdin: `{ token }`, then stays open. stdout: `{ port }` once. Each connection on `<s>` is a new stream; it replaces the one before. While none is there, calls are held, then fail (DS-005) |
 | `look <path>` | → `{ allowed }` (macOS: may AutoByteus open the mounted folder) |
 
@@ -839,7 +839,8 @@ Root copies the file first and checks the copy, so changing the file does not he
 - Linux: `vers=3,proto=tcp,mountproto=tcp,addr=127.0.0.1,mountaddr=127.0.0.1,port=P,mountport=P,nolock,soft,timeo=600,retrans=0,actimeo=3,lookupcache=positive,noresvport,nosuid,nodev`.
 
 **File server rules (each from a failure or a test of the prototype):**
-- A create never empties a file that is there; exclusive create is truly exclusive.
+- A create that names no size never empties a file that is there. One that names a size sets it, unless the file is read-only: then it is refused (current Linux saves over a file with this one call). An exclusive create is truly exclusive.
+- A create that names no size, for a file that is there and not empty, is answered once with "look again": `NFS3ERR_STALE` to Linux, `NFS3ERR_EXIST` to macOS. The client believed that the name was new. It now looks, finds the file, and empties it for a save or keeps it for an append. Without this, a shorter save keeps the end of the other computer's text (Linux 6.8 at any time, macOS within 3 s). The same create within 10 s gets the file: current Linux sends it again without looking. "The same" means the same opening, folder, name and file number: a file that was deleted and made again under that name is a new one, and the client is told to look again (ARCH-REV-006, S-1). The marks are kept in memory only and forgotten after 10 s (evidence 14).
 - A name-changing call that comes twice gets its first answer (by token and call number).
 - A handle is at most 64 bytes and signed. It carries the file's number, its birth time and hashes of its path. A disk whose numbers do not last (exFAT, FAT, any not on the list) gets numbers of our own, never used twice.
 - Only the account of the opening, and root, may call; files appear as that account's. Links and paths never leave the folder (`os.Root`).

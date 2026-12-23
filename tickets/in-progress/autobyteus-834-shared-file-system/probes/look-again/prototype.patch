@@ -1,0 +1,81 @@
+diff --git a/internal/nfs/again.go b/internal/nfs/again.go
+new file mode 100644
+index 0000000..3700eb0
+--- /dev/null
++++ b/internal/nfs/again.go
+@@ -0,0 +1,42 @@
++package nfs
++
++import (
++	"fmt"
++	"os"
++	"sync"
++	"syscall"
++	"time"
++)
++
++var againLock sync.Mutex
++var againAt = map[string]time.Time{}
++var traceFile *os.File
++
++func trace(args ...any) {
++	if os.Getenv("X834TRACE") == "" {
++		return
++	}
++	againLock.Lock()
++	defer againLock.Unlock()
++	if traceFile == nil {
++		traceFile, _ = os.OpenFile(os.Getenv("X834TRACE"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
++	}
++	fmt.Fprintln(traceFile, append([]any{time.Now().Format("05.000")}, args...)...)
++}
++
++func lookAgain(key string) error {
++	mode := os.Getenv("X834")
++	if mode == "" || mode == "none" {
++		return nil
++	}
++	againLock.Lock()
++	defer againLock.Unlock()
++	if at, ok := againAt[key]; ok && time.Since(at) < 10*time.Second && mode[:4] == "once" {
++		return nil
++	}
++	againAt[key] = time.Now()
++	if mode == "once-exist" || mode == "exist" {
++		return syscall.EEXIST
++	}
++	return syscall.ESTALE
++}
+diff --git a/internal/nfs/changing.go b/internal/nfs/changing.go
+index c7c4c91..dac690e 100644
+--- a/internal/nfs/changing.go
++++ b/internal/nfs/changing.go
+@@ -106,6 +106,16 @@ func (r *request) create() {
+ 	}
+ 	var node share.Node
+ 	if err == nil {
++		trace("CREATE", name, how, changes.Size != nil)
++		if how == share.Unchecked && changes.Size == nil {
++			if there, lookErr := r.server.share.Lookup(folder, name); lookErr == nil && there.Info.Mode().IsRegular() && there.Info.Size() > 0 {
++				if again := lookAgain(r.opening.Token + "/" + folder.Path + "/" + name); again != nil {
++					trace("  again", name)
++					r.made(folder, node, again)
++					return
++				}
++			}
++		}
+ 		node, err = r.server.share.Create(folder, name, int(how), changes, verifier)
+ 	}
+ 	r.made(folder, node, err)
+diff --git a/internal/nfs/reading.go b/internal/nfs/reading.go
+index fe28818..1a6758b 100644
+--- a/internal/nfs/reading.go
++++ b/internal/nfs/reading.go
+@@ -30,6 +30,7 @@ func (r *request) lookup() {
+ 	}
+ 	var found share.Node
+ 	if err == nil {
++		trace("LOOKUP", name)
+ 		found, err = r.server.share.Lookup(folder, name)
+ 	}
+ 	if !r.status(err) {

@@ -9,6 +9,7 @@
 | ARCH-REV-003 | Round 3, SR-005 | SR-005 | Fail | Fail | 9.8; 8 (Dependency Graph) | AR-012 |
 | ARCH-REV-004 | Round 4, SR-006 | SR-006 | Fail | Fail | 9.8; 8 (Dependency Graph) | AR-012, AR-013 |
 | ARCH-REV-005 | Round 5, SR-007 | SR-007 | Fail | Pass | 10; 10 | AR-013 |
+| ARCH-REV-006 | Round 6, SR-008 | SR-008 | Pass | Pass | 10; 10 | none |
 
 ## Revision Entries
 
@@ -129,3 +130,23 @@ None.
 - Score change: 9.8 → 10
 - Recommended recipient: `/implementation_engineer`, with a notice to `/solution_designer`
 - Remaining risks or uncertainty: N-4, N-5, N-8, N-9 (first build step); N-1, N-6 (before any release)
+
+### ARCH-REV-006 — A save never mixes two texts
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 6, SR-008, a design change during the build
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review.md`; it answers the Code Reviewer's CR-007 and an accepted limit in CRR-002
+- Relevant solution revision IDs: SR-008
+- Prior authoritative decision: Pass (ARCH-REV-005)
+- Current authoritative decision: Pass
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none. Suggestion S-1 (the mark also names the file), tested
+- Material classification changes: none (Large, High)
+- Score change: 10 → 10
+- Recommended recipient: `/implementation_engineer`, with a notice to `/solution_designer`
+- Remaining risks or uncertainty: two computers with their own caches (API/E2E); N-1 and the other open items of the implementation handoff
+- Evidence: `review-evidence/arch-rev-006/`
