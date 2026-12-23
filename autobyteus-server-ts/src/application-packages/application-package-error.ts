@@ -6,14 +6,15 @@ export type ApplicationPackageErrorCode =
   | "APPLICATION_ALREADY_INSTALLED"
   | "APPLICATION_NOT_INSTALLED"
   | "APPLICATION_BUSY"
+  | "APPLICATION_FILE_NOT_CHECKED"
   | "APPLICATION_PACKAGE_REFUSED";
 
 export class ApplicationPackageError extends Error {
   constructor(
     readonly code: ApplicationPackageErrorCode,
     message: string,
-    /** The application the refusal is about, when it is known (the upload's `409` names it). */
-    readonly applicationName: string | null = null,
+    /** For `APPLICATION_ALREADY_INSTALLED` from a package file: the application the file would replace. */
+    readonly application: Readonly<{ packageId: string; name: string }> | null = null,
   ) {
     super(message);
   }

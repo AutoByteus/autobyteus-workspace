@@ -1,8 +1,9 @@
 /**
- * Install from the listing and from a file through the command service (design-spec SP-2, SP-3, SP-5, LS-1): what it
+ * Install from the listing, and from one path on the node, through the command service: what it
  * stages, in which order it takes busy, what a refusal or a failed transition leaves behind, and that only it runs the
- * catalog transition. Real archives and a real installer on a temp data folder; the registry, the bundle validation and
- * the transition are doubles that record what the service asks of them.
+ * catalog transition. A package file is asked about before it is read. Real archives, files and folders and a real
+ * installer on a temp data folder; the registry, the bundle validation and the transition are doubles that record what
+ * the service asks of them.
  */
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -54,6 +55,9 @@ const buildService = (fetchUrl: typeof fetch = async () => new Response("no", { 
       ? { packageId, packageRootPath: records.get(packageId)!.rootPath, sourceKind: records.get(packageId)!.sourceKind, managedInstallPath: records.get(packageId)!.rootPath, isPlatformOwned: false, isRemovable: true }
       : null),
     listAdditionalRootPaths: vi.fn(() => roots),
+    getBuiltInRootPath: () => path.join(dataDir, "built-in"),
+    getBundledSourceRootPath: () => path.join(dataDir, "bundled"),
+    upsertLinkedLocalPackage: vi.fn(async (rootPath: string) => { roots.push(`linked:${rootPath}`); }),
   };
   const catalogTransition = {
     runPackageTransition: vi.fn(async (mutation: Mutation) => {
@@ -77,6 +81,17 @@ const buildService = (fetchUrl: typeof fetch = async () => new Response("no", { 
   return { service, installer, registry, catalogTransition, provider, notifyChanged };
 };
 
+/** A package file as someone puts it on the node's machine. */
+const fileAt = async (bytes: Buffer, name: string) => {
+  const file = path.join(await fs.mkdtemp(path.join(dataDir, "incoming-")), name);
+  await fs.writeFile(file, bytes);
+  return file;
+};
+const importPath = (service: ApplicationPackageCommandService, source: string, answers: { acceptUncheckedFile?: boolean; replace?: boolean } = {}) =>
+  service.importApplicationPackage({ sourceKind: "LOCAL_PATH", source, ...answers });
+/** The owner has agreed to the unchecked file; `replace` when they also agreed to replace. */
+const installFile = async (service: ApplicationPackageCommandService, bytes: Buffer, name: string, replace = false) =>
+  importPath(service, await fileAt(bytes, name), { acceptUncheckedFile: true, replace });
 const stagingDirs = async () => fs.readdir(path.join(dataDir, "application-packages", ".staging")).catch(() => [] as string[]);
 const versionOf = async (root: string, id: string) => fs.readFile(path.join(root, "applications", id, "version.txt"), "utf8");
 const entryOf = (bytes: Buffer, overrides: Partial<ApplicationListingEntry> = {}): ApplicationListingEntry => ({
@@ -246,35 +261,70 @@ describe("update from the listing", () => {
   });
 });
 
-describe("install from a file (order of the design's steps 1–7)", () => {
-  it("installs an application from the bytes under application-file:<id>, naming the application and the file", async () => {
+describe("install from a file on the node", () => {
+  it("asks about a package file it has not checked before reading it, and installs nothing", async () => {
+    const source = await fileAt((await packTestApplication("todo")).bytes, "todo-0.3.0.tar.gz");
+    const { service, installer, catalogTransition } = buildService();
+    const stage = vi.spyOn(installer, "stageFile");
+    const read = vi.spyOn(fs, "readFile");
+    await expect(importPath(service, source)).rejects.toMatchObject({
+      code: "APPLICATION_FILE_NOT_CHECKED",
+      message: "todo-0.3.0.tar.gz is not from the list, so AutoByteus has not checked it. Install it only if you trust who sent it.",
+      application: null,
+    });
+    // `replace` alone is not the consent.
+    await expect(importPath(service, source, { replace: true })).rejects.toMatchObject({ code: "APPLICATION_FILE_NOT_CHECKED" });
+    expect(read).not.toHaveBeenCalled();
+    expect(stage).not.toHaveBeenCalled();
+    expect(catalogTransition.runPackageTransition).not.toHaveBeenCalled();
+    expect(records.size).toBe(0);
+    read.mockRestore();
+  });
+
+  it("refuses a path that cannot be installed without asking about it", async () => {
+    const { service } = buildService();
+    await expect(importPath(service, path.join(dataDir, "nothing.tar.gz"))).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED" });
+    await expect(importPath(service, await fileAt(Buffer.from("x"), "todo.zip"))).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED" });
+  });
+
+  it("installs under application-file:<id> once the owner agreed, records the file's name and leaves the original", async () => {
     const { bytes } = await packTestApplication("todo", { name: "Todo List", version: "0.3.0" });
-    const { service, installer, provider } = buildService();
-    const result = await service.installPackageFile({ bytes, fileName: "todo-0.3.0.tar.gz", replace: false });
+    const source = await fileAt(bytes, "todo-0.3.0.tar.gz");
+    const { service, installer, provider, registry } = buildService();
+    await expect(importPath(service, `  ${source}  `, { acceptUncheckedFile: true })).resolves.toEqual([]);
     const root = installer.rootOfFile("todo");
-    expect(result).toEqual({ packageId: "application-file:todo", applicationName: "Todo List", replaced: false });
+    expect(registry.listApplicationPackages).toHaveBeenCalledTimes(1);
     expect(provider.validatePackageRoot).toHaveBeenCalledWith(`${root}.new`, "application-file:todo");
     expect(transitions).toEqual([{ kind: "import", packageId: "application-file:todo" }]);
     expect(records.get("application-file:todo")).toMatchObject({ sourceKind: "FILE", fileName: "todo-0.3.0.tar.gz", rootPath: root });
     expect(await versionOf(root, "todo")).toBe("0.3.0");
     expect(await stagingDirs()).toEqual([]);
+    expect(await fs.readFile(source)).toEqual(bytes);
   });
 
-  it("answers APPLICATION_ALREADY_INSTALLED for a second file and leaves no staging folder and no <root>.new; replace=true updates", async () => {
+  it("installs a .tgz file as well", async () => {
+    const { service } = buildService();
+    await installFile(service, (await packTestApplication("todo")).bytes, "todo.tgz");
+    expect(records.get("application-file:todo")).toMatchObject({ fileName: "todo.tgz" });
+  });
+
+  it("answers APPLICATION_ALREADY_INSTALLED for a second file, naming what it would replace, and leaves no staging folder and no <root>.new; replace updates", async () => {
     const first = (await packTestApplication("todo", { name: "Todo List", version: "0.3.0" })).bytes;
     const second = (await packTestApplication("todo", { name: "Todo List", version: "0.4.0" })).bytes;
     const { service, installer } = buildService();
-    await service.installPackageFile({ bytes: first, fileName: "todo-0.3.0.tar.gz", replace: false });
-    await expect(service.installPackageFile({ bytes: second, fileName: "todo-0.4.0.tar.gz", replace: false }))
-      .rejects.toMatchObject({ code: "APPLICATION_ALREADY_INSTALLED", applicationName: "Todo List" });
+    await installFile(service, first, "todo-0.3.0.tar.gz");
+    await expect(installFile(service, second, "todo-0.4.0.tar.gz")).rejects.toMatchObject({
+      code: "APPLICATION_ALREADY_INSTALLED",
+      message: "Todo List is already installed from a file.",
+      application: { packageId: "application-file:todo", name: "Todo List" },
+    });
     const root = installer.rootOfFile("todo");
     expect(await stagingDirs()).toEqual([]);
     expect(await fs.readdir(path.dirname(root))).toEqual(["todo"]);
     expect(await versionOf(root, "todo")).toBe("0.3.0");
     expect(service.isBusy("application-file:todo")).toBe(false);
 
-    const replaced = await service.installPackageFile({ bytes: second, fileName: "todo-0.4.0.tar.gz", replace: true });
-    expect(replaced).toEqual({ packageId: "application-file:todo", applicationName: "Todo List", replaced: true });
+    await installFile(service, second, "todo-0.4.0.tar.gz", true);
     expect(transitions.at(-1)).toEqual({ kind: "update", packageId: "application-file:todo" });
     expect(records.get("application-file:todo")).toMatchObject({ fileName: "todo-0.4.0.tar.gz", createdAt: "t0" });
     expect(await versionOf(root, "todo")).toBe("0.4.0");
@@ -287,9 +337,9 @@ describe("install from a file (order of the design's steps 1–7)", () => {
     const gate = new Promise<void>((resolve) => { release = resolve; });
     beforeCommit = () => gate;
     const { service } = buildService();
-    const first = service.installPackageFile({ bytes, fileName: "a.tar.gz", replace: false });
+    const first = installFile(service, bytes, "a.tar.gz");
     await vi.waitFor(() => expect(service.isBusy("application-file:todo")).toBe(true));
-    await expect(service.installPackageFile({ bytes, fileName: "b.tar.gz", replace: true })).rejects.toMatchObject({ code: "APPLICATION_BUSY" });
+    await expect(installFile(service, bytes, "b.tar.gz", true)).rejects.toMatchObject({ code: "APPLICATION_BUSY" });
     expect(await stagingDirs()).toHaveLength(1); // only the first install's own staging
     release();
     await first;
@@ -300,19 +350,16 @@ describe("install from a file (order of the design's steps 1–7)", () => {
     const todo = (await packTestApplication("todo")).bytes;
     const notes = (await packTestApplication("notes")).bytes;
     const { service } = buildService();
-    const results = await Promise.all([
-      service.installPackageFile({ bytes: todo, fileName: "todo.tar.gz", replace: false }),
-      service.installPackageFile({ bytes: notes, fileName: "notes.tar.gz", replace: false }),
-    ]);
-    expect(results.map((result) => result.packageId).sort()).toEqual(["application-file:notes", "application-file:todo"]);
+    await Promise.all([installFile(service, todo, "todo.tar.gz"), installFile(service, notes, "notes.tar.gz")]);
+    expect([...records.keys()].sort()).toEqual(["application-file:notes", "application-file:todo"]);
     expect(await stagingDirs()).toEqual([]);
   });
 
   it("refuses an unusable file before anything is taken: no busy, no record, no folder", async () => {
     const { service, catalogTransition } = buildService();
     const two = (await packTestPackageFile({ files: { "applications/a/application.json": "{}", "applications/b/application.json": "{}" } })).bytes;
-    await expect(service.installPackageFile({ bytes: two, fileName: "x.tar.gz", replace: false })).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED" });
-    await expect(service.installPackageFile({ bytes: (await packTestApplication("todo")).bytes, fileName: "  ", replace: false })).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED" });
+    await expect(installFile(service, two, "x.tar.gz")).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED" });
+    await expect(installFile(service, Buffer.from("not an archive"), "y.tar.gz")).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED" });
     expect(catalogTransition.runPackageTransition).not.toHaveBeenCalled();
     expect(records.size).toBe(0);
     expect(await stagingDirs()).toEqual([]);
@@ -321,16 +368,31 @@ describe("install from a file (order of the design's steps 1–7)", () => {
   it("removes <root>.new and staging when the bundle validation refuses the package", async () => {
     validate = async () => { throw new Error("backend/bundle.json is missing"); };
     const { service, installer } = buildService();
-    await expect(service.installPackageFile({ bytes: (await packTestApplication("todo")).bytes, fileName: "t.tar.gz", replace: false }))
+    await expect(installFile(service, (await packTestApplication("todo")).bytes, "t.tar.gz"))
       .rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED", message: expect.stringContaining("bundle.json is missing") });
     await expect(fs.stat(`${installer.rootOfFile("todo")}.new`)).rejects.toThrow();
     expect(await stagingDirs()).toEqual([]);
     expect(records.size).toBe(0);
   });
+});
 
-  it("keeps only the base name of the file it records", async () => {
-    const { service } = buildService();
-    await service.installPackageFile({ bytes: (await packTestApplication("todo")).bytes, fileName: "C:/Users/me/../me/todo.tar.gz", replace: false });
-    expect(records.get("application-file:todo")).toMatchObject({ fileName: "todo.tar.gz" });
+describe("install from a folder path", () => {
+  it("links the folder where it is, whatever the two answers say, and copies nothing", async () => {
+    const folder = await fs.mkdtemp(path.join(dataDir, "folder-"));
+    await fs.mkdir(path.join(folder, "applications"));
+    const { service, registry, installer } = buildService();
+    const stage = vi.spyOn(installer, "stageFile");
+    await importPath(service, folder, { replace: true });
+    expect(registry.addAdditionalRootPath).toHaveBeenCalledWith(folder);
+    expect(registry.upsertLinkedLocalPackage).toHaveBeenCalledWith(folder);
+    expect(transitions).toEqual([{ kind: "import", packageId: `application-local:${encodeURIComponent(folder)}` }]);
+    expect(stage).not.toHaveBeenCalled();
+  });
+
+  it("refuses a folder without applications/, saying it is not an application package", async () => {
+    const folder = await fs.mkdtemp(path.join(dataDir, "plain-"));
+    const { service, catalogTransition } = buildService();
+    await expect(importPath(service, folder)).rejects.toThrow("This folder is not an application package: it has no 'applications' folder.");
+    expect(catalogTransition.runPackageTransition).not.toHaveBeenCalled();
   });
 });

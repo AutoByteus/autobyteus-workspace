@@ -190,17 +190,17 @@ describe("install and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007
     // Installed and busy: Install still goes to the command service, which answers APPLICATION_ALREADY_INSTALLED / APPLICATION_BUSY under its lock.
     installed = [record("acme/todo", "1.0.0")];
     busyPackageIds.add("application-listing:acme/todo");
-    commands.installListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running.", "Todo"));
+    commands.installListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running."));
     await refused(service.install("acme/todo"), "APPLICATION_BUSY");
-    commands.updateListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running.", "Todo"));
+    commands.updateListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running."));
     await refused(service.update("acme/todo"), "APPLICATION_BUSY");
-    commands.installListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", "Todo is already installed.", "Todo"));
+    commands.installListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", "Todo is already installed."));
     await refused(service.install("acme/todo"), "APPLICATION_ALREADY_INSTALLED");
     expect(commands.installListedPackage).toHaveBeenCalledTimes(2);
     // Not installed: Update goes to the command service, which answers APPLICATION_NOT_INSTALLED under its lock.
     installed = [];
     busyPackageIds.clear();
-    commands.updateListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_NOT_INSTALLED", "Todo is not installed.", "Todo"));
+    commands.updateListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_NOT_INSTALLED", "Todo is not installed."));
     await refused(service.update("acme/todo"), "APPLICATION_NOT_INSTALLED");
     expect(commands.updateListedPackage).toHaveBeenCalledTimes(2);
   });

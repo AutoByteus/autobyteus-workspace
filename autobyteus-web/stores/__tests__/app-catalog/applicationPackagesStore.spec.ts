@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const { apolloClientMock, applicationStoreMock, agentDefinitionStoreMock, agentTeamDefinitionStoreMock, fileClientMock, windowNode } = vi.hoisted(() => ({
+const { apolloClientMock, applicationStoreMock, agentDefinitionStoreMock, agentTeamDefinitionStoreMock } = vi.hoisted(() => ({
   apolloClientMock: { query: vi.fn(), mutate: vi.fn() },
   applicationStoreMock: { invalidateApplications: vi.fn(), fetchApplications: vi.fn().mockResolvedValue([]) },
   agentDefinitionStoreMock: { invalidateAgentDefinitions: vi.fn(), reloadAllAgentDefinitions: vi.fn().mockResolvedValue(undefined) },
   agentTeamDefinitionStoreMock: { invalidateAgentTeamDefinitions: vi.fn(), reloadAllAgentTeamDefinitions: vi.fn().mockResolvedValue(undefined) },
-  fileClientMock: vi.fn(),
-  windowNode: { nodeBaseUrl: 'http://127.0.0.1:29695' },
 }))
 
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => apolloClientMock }))
@@ -20,13 +18,7 @@ vi.mock('~/graphql/applicationPackages', () => ({
 vi.mock('~/stores/applicationStore', () => ({ useApplicationStore: () => applicationStoreMock }))
 vi.mock('~/stores/agentDefinitionStore', () => ({ useAgentDefinitionStore: () => agentDefinitionStoreMock }))
 vi.mock('~/stores/agentTeamDefinitionStore', () => ({ useAgentTeamDefinitionStore: () => agentTeamDefinitionStoreMock }))
-vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowNode }))
-vi.mock('~/services/applications/applicationPackageFileClient', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('~/services/applications/applicationPackageFileClient')>()),
-  installApplicationPackageFile: fileClientMock,
-}))
 
-import { ApplicationPackageFileError } from '~/services/applications/applicationPackageFileClient'
 import { useApplicationPackagesStore, type ApplicationPackageListItem } from '../../applicationPackagesStore'
 
 const folder: ApplicationPackageListItem = {
@@ -38,8 +30,11 @@ const fromFile: ApplicationPackageListItem = {
   applicationCount: 1, isPlatformOwned: false, isRemovable: true,
 }
 const refused = { graphQLErrors: [{ extensions: { code: 'NODE_ROUTE_NOT_PERMITTED' } }], message: 'refused' }
+/** A refusal as the Apollo client raises it: the node's sentence, its code and, for a replace, the application. */
+const refusalOf = (code: string, message: string, extensions: Record<string, unknown> = {}) =>
+  Object.assign(new Error(message), { graphQLErrors: [{ message, extensions: { code, ...extensions } }] })
 
-describe('applicationPackagesStore (folder and file installs, Reload, Remove)', () => {
+describe('applicationPackagesStore (installs from a path on the node, Reload, Remove)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
@@ -68,7 +63,7 @@ describe('applicationPackagesStore (folder and file installs, Reload, Remove)', 
   it('imports a folder by its path and refreshes the application and definition catalogs', async () => {
     apolloClientMock.mutate.mockResolvedValue({ data: { importApplicationPackage: [folder] }, errors: [] })
     const store = useApplicationPackagesStore()
-    await store.importApplicationPackage({ sourceKind: 'LOCAL_PATH', source: '/work/todo' })
+    await expect(store.importApplicationPackage({ sourceKind: 'LOCAL_PATH', source: '/work/todo' })).resolves.toBeNull()
     expect(apolloClientMock.mutate).toHaveBeenCalledWith({ mutation: { name: 'import' }, variables: { input: { sourceKind: 'LOCAL_PATH', source: '/work/todo' } } })
     expect(store.applicationPackages).toEqual([folder])
     expectCatalogsRefreshed()
@@ -108,63 +103,53 @@ describe('applicationPackagesStore (folder and file installs, Reload, Remove)', 
     expect(store.notOwner).toBe(false)
   })
 
-  describe('installFile (REQ-016)', () => {
-    const file = Object.assign(new Blob(['x']), { name: 'todo-1.0.0.tar.gz' })
+  describe('a package file at a path (autobyteus-940)', () => {
+    const input = { sourceKind: 'LOCAL_PATH' as const, source: '/srv/todo-1.0.0.tar.gz' }
 
-    it('sends the file to the window\'s node, reads the packages again and refreshes the catalogs', async () => {
-      fileClientMock.mockResolvedValue({ packageId: fromFile.packageId, applicationName: 'Todo', replaced: false })
-      apolloClientMock.query.mockResolvedValue({ data: { applicationPackages: [fromFile] }, errors: [] })
+    it('sends the owner\'s answers with the path', async () => {
+      apolloClientMock.mutate.mockResolvedValue({ data: { importApplicationPackage: [fromFile] }, errors: [] })
+      const answered = { ...input, acceptUncheckedFile: true, replace: true }
       const store = useApplicationPackagesStore()
-      await expect(store.installFile(file)).resolves.toEqual({ packageId: fromFile.packageId, applicationName: 'Todo', replaced: false })
-      expect(fileClientMock).toHaveBeenCalledWith('http://127.0.0.1:29695', file, false)
+      await expect(store.importApplicationPackage(answered)).resolves.toBeNull()
+      expect(apolloClientMock.mutate).toHaveBeenCalledWith({ mutation: { name: 'import' }, variables: { input: answered } })
       expect(store.applicationPackages).toEqual([fromFile])
       expectCatalogsRefreshed()
     })
 
-    it('passes the owner\'s confirmation to replace', async () => {
-      fileClientMock.mockResolvedValue({ packageId: fromFile.packageId, applicationName: 'Todo', replaced: true })
-      apolloClientMock.query.mockResolvedValue({ data: { applicationPackages: [fromFile] }, errors: [] })
-      await useApplicationPackagesStore().installFile(file, true)
-      expect(fileClientMock).toHaveBeenCalledWith('http://127.0.0.1:29695', file, true)
-    })
-
-    it('rethrows "already installed" without calling it an error, and keeps other refusals as the error', async () => {
+    it('resolves to the node\'s question, which is not an error and changes nothing', async () => {
       const store = useApplicationPackagesStore()
-      fileClientMock.mockRejectedValueOnce(new ApplicationPackageFileError('APPLICATION_ALREADY_INSTALLED', 'Todo is already installed from a file.', 'Todo'))
-      await expect(store.installFile(file)).rejects.toMatchObject({ code: 'APPLICATION_ALREADY_INSTALLED', applicationName: 'Todo' })
+      apolloClientMock.mutate.mockRejectedValueOnce(refusalOf('APPLICATION_FILE_NOT_CHECKED', 'todo is not from the list.'))
+      await expect(store.importApplicationPackage(input)).resolves.toEqual({ kind: 'unchecked' })
+      const application = { packageId: 'application-file:todo', name: 'Todo' }
+      apolloClientMock.mutate.mockRejectedValueOnce(refusalOf('APPLICATION_ALREADY_INSTALLED', 'Todo is already installed from a file.', { application }))
+      await expect(store.importApplicationPackage(input)).resolves.toEqual({ kind: 'replace', application })
       expect(store.error).toBe('')
-      fileClientMock.mockRejectedValueOnce(new ApplicationPackageFileError('APPLICATION_PACKAGE_REFUSED', 'The download of Todo does not match.'))
-      await expect(store.installFile(file)).rejects.toMatchObject({ code: 'APPLICATION_PACKAGE_REFUSED' })
-      expect(store.error).toBe('The download of Todo does not match.')
       expect(store.loading).toBe(false)
       expect(applicationStoreMock.invalidateApplications).not.toHaveBeenCalled()
     })
 
-    it('a refusal of the node\'s request gate is notOwner: the codes and statuses it really sends', async () => {
+    it('keeps every other refusal as the error, one without an application to replace included', async () => {
       const store = useApplicationPackagesStore()
-      const gate = [
-        ['NODE_ROUTE_NOT_PERMITTED', 403], ['NODE_CREDENTIAL_REVOKED', 403], ['NODE_CREDENTIAL_REQUIRED', 401], ['NODE_CREDENTIAL_INVALID', 401],
-      ] as const
-      for (const [code, status] of gate) {
-        store.notOwner = false
-        fileClientMock.mockRejectedValueOnce(new ApplicationPackageFileError(code, 'The gate\'s sentence.', null, status))
-        await expect(store.installFile(file)).rejects.toBeInstanceOf(ApplicationPackageFileError)
-        expect(store.notOwner, code).toBe(true)
-        expect(store.error, code).toBe('')
+      for (const failure of [
+        refusalOf('APPLICATION_ALREADY_INSTALLED', 'This application is already installed.'),
+        refusalOf('APPLICATION_PACKAGE_REFUSED', 'There is no file or folder at /srv/todo-1.0.0.tar.gz on this node.'),
+        refusalOf('APPLICATION_BUSY', 'Another action on this application is running.'),
+      ]) {
+        apolloClientMock.mutate.mockRejectedValueOnce(failure)
+        await expect(store.importApplicationPackage(input)).rejects.toBe(failure)
+        expect(store.error).toBe(failure.message)
+        expect(store.notOwner).toBe(false)
       }
     })
 
-    it('a refusal of the package itself, a busy application and an unreachable node are not notOwner', async () => {
+    it('a refusal of the node\'s request gate is notOwner', async () => {
       const store = useApplicationPackagesStore()
-      for (const failure of [
-        new ApplicationPackageFileError('APPLICATION_PACKAGE_REFUSED', 'The package holds two applications.', null, 400),
-        new ApplicationPackageFileError('APPLICATION_BUSY', 'Another action on this application is running.', null, 409),
-        new ApplicationPackageFileError('NODE_UNREACHABLE', 'fetch failed'),
-      ]) {
-        fileClientMock.mockRejectedValueOnce(failure)
-        await expect(store.installFile(file)).rejects.toBe(failure)
-        expect(store.notOwner, failure.code).toBe(false)
-        expect(store.error, failure.code).toBe(failure.message)
+      for (const failure of [refused, { networkError: { statusCode: 401 }, message: 'Response not successful' }]) {
+        store.notOwner = false
+        apolloClientMock.mutate.mockRejectedValueOnce(failure)
+        await expect(store.importApplicationPackage(input)).rejects.toBe(failure)
+        expect(store.notOwner).toBe(true)
+        expect(store.error).toBe('')
       }
     })
   })

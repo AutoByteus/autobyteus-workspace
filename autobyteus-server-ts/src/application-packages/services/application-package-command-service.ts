@@ -18,15 +18,11 @@ import {
   buildLocalApplicationPackageId,
   validateApplicationPackageRoot,
 } from "../utils/application-package-root-summary.js";
+import { resolveApplicationImportPath } from "./application-import-path.js";
 import { LOCAL_PATH_SOURCE_KIND } from "./application-package-registry-entry-utils.js";
 import type { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
 import type { ApplicationPackageRegistryService } from "./application-package-registry-service.js";
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
-
-/** What an installed package file reports back: the package, the application's name, and whether it replaced an earlier file install. */
-export type InstalledPackageFile = Readonly<{ packageId: string; applicationName: string; replaced: boolean }>;
-
-const FILE_NAME_MAX_LENGTH = 255;
 
 /**
  * Every lifecycle action of an application package (folder, listing, file): the one caller of the catalog transition.
@@ -50,6 +46,10 @@ export class ApplicationPackageCommandService {
     definitionChanges?: Pick<AgentDefinitionChangeSignal, "notifyChanged"> | null;
   }) {}
 
+  /**
+   * Installs from one absolute path on this node: a folder is linked where it is; a package file is installed only when
+   * `acceptUncheckedFile` says the owner agreed, and it is not read before that.
+   */
   async importApplicationPackage(
     input: ApplicationPackageImportInput,
   ): Promise<ApplicationPackageListItem[]> {
@@ -57,10 +57,22 @@ export class ApplicationPackageCommandService {
     if (!source) {
       throw new Error("Application package import source cannot be empty.");
     }
-    if (input.sourceKind === LOCAL_PATH_SOURCE_KIND) {
-      return this.importLocalPathPackage(source);
+    if (input.sourceKind !== LOCAL_PATH_SOURCE_KIND) {
+      throw new Error(`Unsupported application package source kind: ${input.sourceKind}`);
     }
-    throw new Error(`Unsupported application package source kind: ${input.sourceKind}`);
+    const found = await resolveApplicationImportPath(source);
+    if (found.kind === "folder") {
+      return this.importFolderPackage(found.path);
+    }
+    const fileName = path.basename(found.path);
+    if (!input.acceptUncheckedFile) {
+      throw new ApplicationPackageError(
+        "APPLICATION_FILE_NOT_CHECKED",
+        `${fileName} is not from the list, so AutoByteus has not checked it. Install it only if you trust who sent it.`,
+      );
+    }
+    await this.installPackageFile({ bytes: await fsPromises.readFile(found.path), fileName, replace: input.replace === true });
+    return this.dependencies.registry.listApplicationPackages();
   }
 
   async reloadApplicationPackage(
@@ -137,7 +149,7 @@ export class ApplicationPackageCommandService {
     const packageId = buildListingApplicationPackageId(entry.id);
     await this.withBusy(packageId, async () => {
       if (await this.dependencies.registry.findPackageRecord(packageId)) {
-        throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${entry.name} is already installed.`, entry.name);
+        throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${entry.name} is already installed.`);
       }
       await this.installListed("import", entry, packageId, null);
     });
@@ -152,7 +164,7 @@ export class ApplicationPackageCommandService {
     await this.withBusy(packageId, async () => {
       const existing = await this.dependencies.registry.findPackageRecord(packageId);
       if (existing?.sourceKind !== "LISTING") {
-        throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`, entry.name);
+        throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`);
       }
       await this.installListed("update", entry, packageId, existing);
     });
@@ -160,30 +172,29 @@ export class ApplicationPackageCommandService {
 
   /**
    * Installs the application a package file holds as the package `application-file:<application id>`. A second file of
-   * an application already installed from a file replaces it, only when `replace` says so (the caller asked the owner).
+   * an application already installed from a file replaces it, only when `replace` says so (the owner was asked).
    * The order is the design's "Install from a file": stage → application id → busy → record check → pending → validate
    * → transition → release; any refusal leaves no staging folder and no `<root>.new`.
    */
-  async installPackageFile(input: Readonly<{ bytes: Buffer; fileName: string; replace: boolean }>): Promise<InstalledPackageFile> {
-    const fileName = path.basename(input.fileName.trim()).slice(0, FILE_NAME_MAX_LENGTH);
-    if (!fileName) {
-      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", "The package file has no name.");
-    }
+  private async installPackageFile(input: Readonly<{ bytes: Buffer; fileName: string; replace: boolean }>): Promise<void> {
     const { installer, registry } = this.dependencies;
     const staged = await installer.stageFile(input.bytes);
     try {
       const packageId = buildFileApplicationPackageId(staged.applicationId);
       const root = installer.rootOfFile(staged.applicationId);
-      return await this.withBusy(packageId, async () => {
+      await this.withBusy(packageId, async () => {
         const existing = await registry.findPackageRecord(packageId);
         if (existing && !input.replace) {
-          throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${staged.applicationName} is already installed from a file.`, staged.applicationName);
+          throw new ApplicationPackageError(
+            "APPLICATION_ALREADY_INSTALLED",
+            `${staged.applicationName} is already installed from a file.`,
+            { packageId, name: staged.applicationName },
+          );
         }
         await this.installStaged({
           kind: existing ? "update" : "import", packageId, root, existing, staged,
-          writeRecord: () => registry.upsertFilePackage({ applicationId: staged.applicationId, rootPath: root, fileName }),
+          writeRecord: () => registry.upsertFilePackage({ applicationId: staged.applicationId, rootPath: root, fileName: input.fileName }),
         });
-        return { packageId, applicationName: staged.applicationName, replaced: existing !== null };
       });
     } finally {
       await installer.discard(staged);
@@ -278,10 +289,10 @@ export class ApplicationPackageCommandService {
     this.dependencies.definitionChanges?.notifyChanged();
   }
 
-  private async importLocalPathPackage(
-    source: string,
+  private async importFolderPackage(
+    resolvedPath: string,
   ): Promise<ApplicationPackageListItem[]> {
-    const resolvedPath = validateApplicationPackageRoot(source);
+    validateApplicationPackageRoot(resolvedPath);
     if (resolvedPath === this.dependencies.registry.getBuiltInRootPath()) {
       throw new Error("Path is already the built-in application package root.");
     }
