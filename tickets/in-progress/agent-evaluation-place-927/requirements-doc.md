@@ -195,6 +195,9 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
   without Git. What it does for him is a change in `autobyteus-agents`, not in the app.
 - `agent-builder` as a category is the only thing page and package agree on (DEC-020). Only agents and teams of the top level count, not the
   members inside a team: the Creator Team's reviewer has the same category as the Creator today. Which one is ours, also from a local folder.
+- "Needs you" is right only when the builder asks with the request of PRE-002, for each question: sign-in, questions while creating, keep or
+  not. A question as a plain message looks finished. This is a change in the builder's package.
+- "Working" has to include what the builder waits for: while the agents work in the computers, the builder itself can be idle.
 - What a conversation does when its agent is no longer in the package (REQ-021).
 - How the own copy of a package agent is made and named (DEC-018), also when a team refers to that agent.
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
