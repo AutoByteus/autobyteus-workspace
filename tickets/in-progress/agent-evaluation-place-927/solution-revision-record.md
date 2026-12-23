@@ -8,6 +8,7 @@
 | SR-004 | Requirements | The user's direction in this conversation, 2026-12-23 | Draft, ready for the user | Draft | all | A conversation instead of forms and pages; creating, evaluating and improving in one place; several at once |
 | SR-005 | Requirements | The Product Team's third round, early version (`631118e8`) | Draft | Draft | AC-003, REQ-014 | Direction right for the Solution Designer; shown to the user |
 | SR-006 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-013 withdrawn; REQ-015, AC-011, DEC-002, DEC-007, DEC-011 | One fixed builder, nothing else to select |
+| SR-007 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-014, UC-015, REQ-009, REQ-016, REQ-017, DEC-007, DEC-012, DEC-013, PRE-001 | Two kept, signed-in computers, old and new, visible in the Agent Builder |
 
 ### SR-001: first requirements draft
 
@@ -61,3 +62,11 @@
 - The user: the Agent Builder must not offer many things to select; it creates, evaluates and optimizes, as the Agent Package Creator does.
 - Withdrawn: choosing an own agent or team in the builder's place (UC-013). Recommended to him: the builder is internal (DEC-011).
 - The Product Team was told and includes it in the version it is finishing. Approval: none yet.
+
+### SR-007: the two computers and the sign-in
+
+- The user: tests run in two computers with AutoByteus inside, one old, one new; he signs in there; the UI must show this.
+- Changed: the tests' computers are kept and signed in once, not temporary with an API key only. One pair tests one comparison at a time,
+  which replaces "two comparisons at the same moment" (DEC-013, open with the user).
+- PRE-001 grew: autobyteus-924 has to make a computer use its own sign-in. The same idea is its option E.
+- Asked of the Product Team: the sign-in, the two computers side by side, waiting. Approval: none yet.

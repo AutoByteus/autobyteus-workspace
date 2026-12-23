@@ -40,9 +40,9 @@ UC-001 to UC-013).
   words, two outputs next to each other, the menu dot, runs outside Workspaces, the key and engine messages.
 - What a chat message already says needs no card. Few words, the key fact first.
 - An existing agent changes only after the user says yes. Creating works without the Computer Engine; only tests need it.
-- At most 4 computers run at once, so two comparisons of old and new test at the same moment; a third one waits, and says so.
+- Tests run in two kept computers, old and new, each signed in once by the user (see the addition below).
 - An evaluation can take an hour or more.
-- Changing who does the work (an own agent or team, the model) stays possible but quiet.
+- The Agent Builder is one fixed agent; only its model can be changed.
 - No score. Desktop, English and Simplified Chinese.
 
 ## Proven or not
@@ -56,3 +56,21 @@ UC-001 to UC-013).
 The clickable reference, the revised specification and pictures of the states above, to me first. Start with the opening page, one
 conversation that goes from a new agent to a tested one, one that improves an existing agent, and three pieces of work at once.
 Send me these before you finish the smaller states and the Chinese texts, so the direction is checked early.
+
+## Addition of 2026-12-23: the two computers
+
+> "They will run this in two computers with our own product inside … one is the agents were run, the old one … another one is the
+> agent was run in the new one … the user has to sign in the account so that the evaluation can happen … that's where we need to
+> improve the UI." (Dictated; shortened)
+
+1. **First test.** Two computers are needed, and the user signs in to his account in each, once. Show it as few, clear steps at
+   the moment it is needed, in the conversation: which account (for example Claude), the two computers, each one's state (sign in,
+   signed in). The sign-in happens on the computer's own screen; today that is the Computers tab with View only and Control
+   (`ComputersPanel.vue`, `DesktopTile.vue`). He must not have to find that by himself. After both, the test starts by itself.
+2. **Every later test.** No sign-in. If one expired: only that one, said plainly.
+3. **During a test.** Old and new side by side: what the agent does in each, now. The computer's screen opens large with one click.
+   It is not certain that the screen shows the agent's work (it runs in the background), so do not build the view on the screen alone.
+4. **Waiting.** The two computers serve one test at a time. Another test waits and starts by itself; creating goes on meanwhile.
+5. **API key.** Who has one can use it instead of signing in; then there is nothing to sign in to.
+
+Not proven: a computer uses its own sign-in only after autobyteus-924. Mark it.

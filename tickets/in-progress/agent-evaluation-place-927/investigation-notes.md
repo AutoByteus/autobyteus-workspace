@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-006
+- Current solution revision ID: SR-007
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -37,6 +37,8 @@ Everything below was read, except E-11, which was measured from records. No eval
 | E-14 | `autobyteus-web/docs/agent_management.md` lines 188 to 194; `docs/modules/agent_packages.md` (folder watching) | A definition created or edited in a watched folder appears on the Agents page without a reload. An installed GitHub package's folder is replaced by its updates. Read, not tried. |
 | E-15 | `docs/modules/computers.md`, creation steps | At most 4 computers run on a node, temporary and kept together; a fifth is refused (`COMPUTER_LIMIT_REACHED`), not queued. |
 | E-16 | `autobyteus-server-ts/docs/modules/agent_definition.md`, Internal Agents and Built-In Agent Sync | An internal agent is hidden from the Agents page, every picker, `@`, `list_available_agents` and `delegate_task`, and its runs from the run history; opening its runs by ID still works. So hidden also means that other agents cannot hand it work. |
+| E-17 | `autobyteus-web/docs/settings.md` lines 866 to 870; `components/workspace/tools/ComputersPanel.vue`, `DesktopTile.vue`; `computers.md` line 334 | A node in the AutoByteus image opens its runtimes' sign-in in its own browser, and the user finishes it on the computer's screen in the Computers tab, after switching from View only to Control. The tab shows a conversation's computers and the user's kept ones, one below the other. A kept computer with AutoByteus can also open in its own window. Read, not tried. |
+| E-18 | autobyteus-924 `investigation-notes.md` E-07 to E-10, `requirements-doc.md` DEC-001 (SR-002) | The user's idea there is the same: two kept computers for evaluation, each signed in once (option E). Missing for it: a computer uses its own sign-in, an agent puts a package into it, a reset that keeps the sign-in. Nothing is built. |
 
 ## Unknowns
 
@@ -46,6 +48,7 @@ Everything below was read, except E-11, which was measured from records. No eval
 | U-2 | When and how autobyteus-924 lets agents in computers use a subscription | autobyteus-924 |
 | U-3 | What the user means by creating a team in this place | Answered 2026-12-23: people create agents and teams there (DEC-003) |
 | U-4 | How an improved version of an agent from an installed package is kept, since an update replaces its folder | Architecture phase |
+| U-5 | What a computer's screen shows while an agent works in it: its node runs the agent in the background, so perhaps only an empty desktop | A look at a real one before the design is final |
 
 ## Supplemental Artifact Inventory
 

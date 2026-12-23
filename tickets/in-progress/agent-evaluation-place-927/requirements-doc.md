@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` (used for the Product Team's third round; the user approves it together with the design)
-- Current solution revision ID: SR-006
+- Current solution revision ID: SR-007
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -25,6 +25,10 @@
 > teams and do evaluation at the same time. Because a lot of people don't know currently how to create a new agent or agent
 > team … agent creation and evaluation should be together … it's not like you finish creation, that's it."
 
+> "After they propose the changes, they will run this in two computers with our own product inside … one is the agents were run,
+> the old one … another one is the agent was run in the new one … the user has to sign in the account so that the evaluation can
+> happen … that's where we need to improve the UI." (Dictated; shortened)
+
 ## Problem And Desired Outcome
 
 - Problem: many people do not know how to create an agent or a team, or that one can be evaluated. Both are possible today only
@@ -38,6 +42,7 @@
 
 - **The place:** its own page in the main menu. Its name is **Agent Builder** (DEC-010).
 - **The builder:** the ready-made agent the user talks to there, shown as Agent Builder.
+- **The two computers:** the user's kept computers with AutoByteus inside for tests, one runs the old version, one the new.
 - **A piece of work:** one conversation there, about one agent or team: creating, evaluating, improving, in any order.
 
 ## Use Cases
@@ -59,6 +64,8 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-010 | He compares versions he names, such as a branch and main (E-02) | Names them in the conversation; the result uses these names | Not found: the builder asks | New |
 | UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
 | UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
+| UC-014 | The first test on this node | The two computers are set up, and he signs in to his account in each, on its screen inside the Agent Builder. The test starts by itself after that. Later tests need no sign-in. With an API key he can use that instead | Sign-in cancelled or expired: said, with the way to sign in again; creating agents still works | New |
+| UC-015 | He watches a test | Sees the old and the new side by side: what the agent does in each, and the computer's screen when he wants it | - | New |
 
 ### Rejected Or Unclear Scenarios
 
@@ -80,7 +87,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | Finding And Evidence | Blocks | Sent To / Task Key | Status |
 | --- | --- | --- | --- | --- |
-| PRE-001 | Agents inside a computer reach a model only through this node's API keys; a subscription does not work there (E-07) | Test runs (UC-002, UC-006) for a person who has only subscriptions. Creating (UC-003) is not blocked | `/project_task_manager`; autobyteus-924 (exists) | sent |
+| PRE-001 | A sign-in made inside a computer is ignored today, an agent cannot put a package into a kept computer, and nothing resets a kept computer between tests (924 E-07, E-10) | Tests on a subscription (UC-002, UC-006, UC-014). Creating (UC-003) and tests with an API key are not blocked | `/project_task_manager`; autobyteus-924 (exists) | sent; the user's words of SR-007 sent on |
 
 ## Requirements
 
@@ -94,9 +101,11 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of an installed package: U-4 |
 | REQ-007 | Test runs never use the user's own data, memory or running agents. Old and new run in separate computers | UC-002, UC-006 | Done today (E-04, E-06) |
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade | UC-005 | E-02 |
-| REQ-009 | Several pieces of work run at the same time, each with its state: working, needs your answer, done, stopped | UC-007 | At most 4 computers run on a node, so 2 comparisons of old and new test at the same moment (E-06) |
+| REQ-009 | Several pieces of work go on at the same time, each with its state: working, waits for the computers, needs your answer, done, stopped | UC-007 | One pair of computers tests one comparison at a time (DEC-013) |
 | REQ-014 | Each agent or team has one conversation in the place; choosing it again continues there | UC-002, UC-009 | N/A |
 | REQ-015 | The builder is one fixed agent. Beside the agent or team to work on, the user can choose only its model. It is met only on its own page | UC-001 | Hiding an internal agent exists (E-16) |
+| REQ-016 | Tests run in two computers that are kept, each signed in once by the user with his own account; the sign-in is offered inside the Agent Builder when it is needed | UC-014 | The sign-in opens and is finished on a computer's screen today (E-17); that a computer uses it is missing: PRE-001 |
+| REQ-017 | During a test the old and the new are shown side by side, and each computer's screen can be opened | UC-015 | The app shows computers live in its Computers tab (E-17) |
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs can be left out of Workspaces (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | Before test runs, the user knows what is missing: the Computer Engine, a key, or tools that do not exist in a computer | UC-008 | The refusals name the reason (E-06); E-04 |
@@ -112,10 +121,12 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-004 | REQ-007 | UC-002 | After an evaluation, the agent's own memory, runs and workspaces on the node are unchanged |
 | AC-005 | REQ-006 | UC-006 | Until the user keeps a new version, the agent's files are unchanged; after his yes they are the new version |
 | AC-006 | REQ-008, REQ-013 | UC-005 | From the result the user reaches every test run's output, old next to new, and sees the model |
-| AC-007 | REQ-009 | UC-007 | Two evaluations and one creation run at the same time, each with its state; a third comparison waits for a computer and then runs |
+| AC-007 | REQ-009 | UC-007 | With one test running, the user creates another agent, and a second test waits and then runs by itself; each shows its state |
 | AC-008 | REQ-010 | UC-009 | After a restart every piece of work is there and can be continued; none is in Workspaces |
 | AC-009 | REQ-011 | UC-009 | After the user changed an agent evaluated before, "test it again" compares it with what was tested then |
 | AC-010 | REQ-012 | UC-008 | Without the Computer Engine or a key, creating works, and a wanted test names what is missing and where to set it up |
+| AC-012 | REQ-016 | UC-014 | On a node with a subscription and no key, the first test asks for the sign-in in both computers, then runs; the second test asks for nothing |
+| AC-013 | REQ-017 | UC-015 | During a comparison old and new are visible beside each other, and each screen opens with one click |
 | AC-011 | REQ-015 | UC-001 | The opening page offers no other agent in the builder's place; Agents, New chat and @ do not offer the builder |
 
 Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.
@@ -138,11 +149,13 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-004 | Forms and pages, or a conversation? | A conversation. "A special place where we basically talk to this evaluator" | User, 2026-12-23 | Decided |
 | DEC-005 | Several at the same time? | Yes, each its own conversation (REQ-009) | User, 2026-12-23 | Decided |
 | DEC-006 | Where do test runs happen? | In computers, old and new in separate ones | User, 2026-12-23 | Decided |
-| DEC-007 | One agent for all, or a creator and a separate evaluator? | One. Creating, testing and improving is a loop, and a second agent means a handoff at each turn; the user and the Agent Package Creator chose this before (E-10, E-13). It then judges its own text: the outputs are shown for that reason. The user named the same three jobs again: create, evaluate, optimize | User and Solution Designer | Decided |
+| DEC-007 | One agent for all, or a creator and a separate evaluator? | The user talks to one, who creates, evaluates and optimizes; a second one in the conversation would mean a handoff at each turn (E-10, E-13). Behind it a reviewer may work, as in today's Agent Package Creator Team; the user speaks of "the agent team or whatever". Settled in the architecture phase | User and Solution Designer | Decided |
 | DEC-008 | Does the builder change an existing agent by itself? | No. It asks first (REQ-006) | Solution Designer | Decided |
 | DEC-009 | How long does an evaluation take? | It can take an hour or more (E-11) | Solution Designer | Decided |
 | DEC-010 | The name of the place | **Agent Builder**, for the menu item and the agent. The user: "great name, agent builder" | User, 2026-12-23 | Decided |
 | DEC-011 | Is the builder internal? | Yes, recommended: one door, its own page. Cost: other agents cannot hand work to it (E-16). They have the Agent Package Creator for that, which stays as it is. The user was not sure and can still decide otherwise | Solution Designer | Recommended to the user |
+| DEC-012 | Which computers? | Two kept ones, signed in once each, as the user described here and in autobyteus-924 (its option E). An API key stays possible instead of the sign-in | User, 2026-12-23 | Decided |
+| DEC-013 | How many tests at the same moment? | Two signed-in computers serve one comparison. Recommendation: one pair first; other tests wait and start by themselves, while creating and writing new versions go on in parallel. A second pair means two more sign-ins and uses all 4 computers (E-15) | User | Needs user |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
@@ -152,5 +165,8 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
   branches, pull requests, a private-information check) does not fit a person without Git: what the builder does instead.
 - How a new version of an agent from an installed package is kept (U-4).
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
+- Between two tests the kept computers must hold nothing of the earlier one except the sign-in (924 E-09, E-10).
+- A signed-in computer holds the login, and the tested agent can read it (924 R-1): what this means for agents from strangers.
+- One builder or a creator with a reviewer behind it (DEC-007); internal agent teams do not exist today (E-16).
 - Waiting for a free computer; stop; what a restart does to a piece of work; whether an app update should wait.
 - To try before the design is final: a person without Git creates, tests and improves an agent with these skills.
