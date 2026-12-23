@@ -271,9 +271,9 @@ export const startCollaborationHarness = async (label: string) => {
       return storedWindowEntries(graphql, agentRunId, { kind: kind === "team" ? "agent_team" : "agent_org", runId: rootId });
     };
     /** One scripted tool call by an agent of the root; returns the tool result it reports. */
-    const calls = async (agentRunId: string, address: string, content: string, mentions?: Mention[]): Promise<Rec> => {
+    const calls = async (agentRunId: string, address: string, content: string): Promise<Rec> => {
       const before = calledResults(await conversationOf(agentRunId)).length;
-      await sendTo(agentRunId, content, mentions);
+      await sendTo(agentRunId, content);
       let results: string[] = [];
       await until(async () => { results = calledResults(await conversationOf(agentRunId)); return results.length > before; },
         `${kind} ${address} tool result for ${content.slice(0, 110)}`, 60_000)

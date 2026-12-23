@@ -129,7 +129,7 @@ suite("AGY interrupt followed by a new message through the app WebSocket", () =>
       await until(() => messages.some((m) => m.type === "TURN_INTERRUPTED"));
       return interruptId;
     };
-    return { runId, messages, until, processes, send, ack, replyText, interruptRunningTurn };
+    return { messages, until, processes, send, ack, replyText, interruptRunningTurn };
   };
 
   const expectSameConversationAndOneLiveProcess = (run: Awaited<ReturnType<typeof openRun>>) => {

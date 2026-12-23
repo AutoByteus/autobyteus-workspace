@@ -99,7 +99,7 @@ const startFakeLmStudio = async () => {
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  return { origin, requests, close: () => { server.closeAllConnections(); return new Promise<void>((resolve) => server.close(() => resolve())); } };
+  return { origin, close: () => { server.closeAllConnections(); return new Promise<void>((resolve) => server.close(() => resolve())); } };
 };
 
 describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets", () => {
@@ -210,7 +210,7 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
     const completed = turn.some((m) => stream.turnEnded(m));
     member?.socket.close();
     socket.close();
-    return { messages, completed, acks: messages.filter((m) => m.type === "AGENT_COMMAND_ACK").map((m) => m.payload) };
+    return { completed, acks: messages.filter((m) => m.type === "AGENT_COMMAND_ACK").map((m) => m.payload) };
   };
 
   const active = (dir: string) => readRaw(path.join(dir, "raw_traces_active.jsonl"));
