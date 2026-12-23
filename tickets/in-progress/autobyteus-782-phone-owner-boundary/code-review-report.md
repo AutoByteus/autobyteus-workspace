@@ -1,30 +1,30 @@
 # Code Review Report (autobyteus-782)
 
-> **Do not push this folder before the fix is on `personal`: the repository is public.** CR-001 describes an open hole. If CR-001 is moved to another ticket, this report must stay local until that fix is on `personal` too (QR-002).
+> **Do not push this folder before the fix is on `personal`: the repository is public.** It describes a hole that released versions still have (QR-002).
 
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-002)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
 - Design Spec Reviewed As Context: `design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: none that define behavior
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Relevant Solution Revision IDs: SR-001 to SR-004; this round SR-003, SR-004
 - Design Review Report Reviewed As Context: `design-review-report.md` (Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-002
+- Relevant Architecture Review Revision IDs: ARCH-REV-004
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-002 (IR-001 in round 1)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation handoff IR-001, code at `79bd8d7bae` (HEAD `be9919653f`, documents only)
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): the delta `329d3e853a..4c7de0e943` changes the behavior of one source file, `phone-file-access.ts`, where CR-001 is, plus two comments, docs and tests. Its four callers, its interface and its imports are unchanged. The merge of `origin/personal` (`329d3e853a`) has no file changed on both sides.
+- Trigger: implementation handoff IR-002, code at `4c7de0e943` (HEAD `a0b334d20e`, documents only)
+- Prior Review Round Reviewed: 1 (CRR-001)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery fields: N/A
 
 ## Routing Classification Review
@@ -37,29 +37,30 @@
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `dd3f17beb8..79bd8d7bae` without `tickets/`: the phone list (REST, WebSocket, GraphQL), the GraphQL field check, the file rule and its callers, the removed `requireOwner` calls, tests, web checks, docs.
-- Files / areas reviewed: all 18 changed server sources, the web scripts, the changed tests and docs; and, for CR-001, how the desktop app and the starter hand the launch credential to the node.
-- Explicit exclusions: untracked `dist/` folders (build outputs); `origin/personal` at `8a5a843427`, not merged, no file in common with this change.
+- Changed implementation and behavior reviewed: this round `329d3e853a..4c7de0e943`: the file rule, its unit test and Docker test, CR-002's places, the access model. Round 1 reviewed the rest of the change (`dd3f17beb8..79bd8d7bae`); its results are carried.
+- Files / areas reviewed: `phone-file-access.ts` and its four callers; the starter's update order; the images and the WSL start script, for who creates the server packages folder; evidence IMP-09 to IMP-21; SR-003 and SR-004.
+- Explicit exclusions: untracked `dist/` folders; `origin/personal` after `5d5d110536` (release records only).
 
 ## Use Cases And Behavior Basis
 
-- Approved requirements basis understood: a phone may do only what one list says, and the data folder is closed to it except the content folders. Success (`requirements-doc.md:23`): everything not listed is refused, and "the data folder's own files cannot be read or changed with a phone's credential".
-- Design spec's use cases and production paths verified against the implementation: yes, all eight.
-- Design review report and round confirmed: ARCH-REV-002.
-- Behavior-basis status: `Contradicted` for UC-002, UC-003 and UC-004 on Linux and Windows desktop nodes (CR-001); `Confirmed` elsewhere.
-- Changed or newly discovered behavior, if any: a phone can read the node's own owner credential (CR-001).
-- Remaining material ambiguity, if any: whether files outside the data folder that hold the same secrets are inside the promise. That is CR-001's decision.
+- Approved requirements basis understood: a phone may do only what one list says, and the data folder is closed to it except the content folders. Success (`requirements-doc.md:23`): everything not listed is refused, and "the data folder's own files cannot be read or changed with a phone's credential"; since SR-003 also "no file a phone may read gives it a credential of the node" (UC-009, REQ-008).
+- Design spec's use cases and production paths verified against the implementation: yes, all nine.
+- Design review report and round confirmed: ARCH-REV-004.
+- Behavior-basis status: `Confirmed`
+- Changed or newly discovered behavior, if any: none new; UC-009 (from CR-001) is now approved.
+- Remaining material ambiguity, if any: none
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Supported Behavior Evidence |
 | --- | --- | --- | --- |
-| UC-001 | `Confirmed` | Gate -> `node-route-permissions.ts` (listed) -> `graphql-operation-permissions.ts` (listed field) -> resolver. The list equals what the web sends (`phone-permissions-match-phone-page.test.ts`) | Screens IMP-08 does not drive are API/E2E's |
-| UC-002 | `Contradicted` on Linux and Windows desktop nodes | Each Query and Mutation field is wrapped; a phone passes only for a listed one, a missing identity is refused | CR-001: the holder becomes the owner |
-| UC-003 | `Contradicted` on the same nodes | `listed ? OWNER_AND_PHONE : OWNER` at the end of `node-route-permissions.ts` | CR-001 |
-| UC-004 | `Contradicted` on the same nodes | REST `user-file-reply.ts:82`; GraphQL `file-explorer.ts:32,112`; WebSocket `file-explorer.ts:31`, all through `isClosedToPhone` | CR-001: with the owner credential every data folder file opens |
-| UC-005 | `Confirmed` | Default workspace compared first, then the content folders (`phone-file-access.ts:64-65`) | |
-| UC-006 | `Confirmed` | Outside the data folder the rule answers "open" (`:67`), as approved | This approved default is what CR-001 uses |
+| UC-001 | `Confirmed` | Gate -> `node-route-permissions.ts` (listed) -> `graphql-operation-permissions.ts` (listed field) -> resolver. The list equals what the web sends (`phone-permissions-match-phone-page.test.ts`) | No refusal reached the phone's browsers (IMP-16, IMP-19). Screens the probe does not drive are API/E2E's |
+| UC-002 | `Confirmed` | Each Query and Mutation field is wrapped; a phone passes only for a listed one, a missing identity is refused | |
+| UC-003 | `Confirmed` | `listed ? OWNER_AND_PHONE : OWNER` at the end of `node-route-permissions.ts` | |
+| UC-004 | `Confirmed` | REST `user-file-reply.ts:82`; GraphQL `file-explorer.ts:32,112`; WebSocket `file-explorer.ts:31`, all through `isClosedToPhone` | |
+| UC-005 | `Confirmed` | Default workspace compared first, then the content folders in `isAutoByteusOwn` (`phone-file-access.ts`) | |
+| UC-006 | `Confirmed` | Outside the data folder the rule answers "open", as approved | |
 | UC-007 | `Confirmed` | The owner passes each check first | |
 | UC-008 | `Confirmed` | 403 with the existing viewer message | |
+| UC-009 | `Confirmed` | The rule closes what lies on the process file system (`statfs` type), what lies in the server packages folder, and a path whose real path is missing or another file. Shown on two Linux containers: fails before (IMP-09), passes after (IMP-13) | |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
@@ -73,19 +74,20 @@
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check: Who Does This Whole Sequence, And Why; Coincidences It Needs | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | The node's start environment, with the launch owner credential, is readable through `/proc` | SC-1, NA-15 | The holder of the phone credential, to get past the list. One file read. No coincidence, no timing: the file is there as long as the node runs | See CR-001 | Reproduced, see CR-001 | `Promote` | `Requirement Gap` | CR-001 |
-| C-2 | An in-place update that brings data migrations keeps a full copy of the data folder, vault included, outside the data folder until the new version is confirmed | SC-1 | The same holder, polling with a script, and the owner starts such an update meanwhile: one coincidence | `docker/starter/data-copy.mjs:1-4` (`<server-packages>/data-copy/`, holds the vault); `update-run.mjs:137` takes it, `:156` and `:169` delete it; the new version must stay up 60 s first (`starter-paths.mjs:33-35`), and it answers phones in that time | Read from the code; not reproduced | `Promote`, as part of CR-001 | `Requirement Gap` | Same question (secrets of the node outside the data folder), so one decision; much smaller than C-1 |
-| C-3 | Docs and comments that still state the old rule | SC-3, REQ-007 | The next person who adds a route or a picture field | Follows a rule that no longer holds | CR-002 | `Promote` | `This ticket` | CR-002 |
+| C-8 | The absence of the server packages folder is remembered (judgment call 11) | SC-1, UC-009 | It would need the folder to appear while the server runs. An update takes the copy after it stopped the server and before it starts the new one (`docker/starter/update-run.mjs:128,137,141`), so the new process looks again. The image creates the folder at build (`docker/Dockerfile.monorepo:167`) | None | Read | `Reject` | | The choice is right; the reason is stronger than the one recorded |
+| C-9 | On macOS, `/dev/fd/<n>` opens a file the server itself has open, and `/.vol/<device>/<number>` opens a file by its number; both reach the data folder | SC-1, UC-004 | The same holder | Both are closed: the real path is missing or another file (the SR-004 step) | Run with the built rule on macOS with a test file: both readable by the process, both closed to a phone | `Reject` | | Works |
+| C-10 | On a node whose user may not enter `/home/autobyteus`, a phone is refused every file | UC-006 | Someone who has another account named `autobyteus` on his Linux computer | Refused, not leaked | Handoff, Known Risks | `Reject` | | Contrived; it fails closed |
+| C-11 | A file replaced between the rule's two looks at it is refused once | UC-005 | An agent saving exactly within microseconds | One refused request; the next one works | `phone-file-access.ts`, `isClosedToPhone` | `Reject` | | Timing not realistic |
 | C-4 | `isPhone` answers "no" when the GraphQL context has no identity | SC-1 | Nobody: the field check refuses a missing identity first | None | `graphql-operation-permissions.ts` | `Reject` | | Not reachable |
 | C-5 | GraphQL subscriptions are not wrapped | SC-1 | Nobody: the schema has none, and the `/graphql` WebSocket is refused and tested | None | Schema; boundary E2E | `Reject` | | Not reachable |
-| C-6 | Data folder reached through `/proc/self/root/…` or `/proc/1/cwd/…` | SC-1 | The same holder | Closed: the rule follows the real folder | Same run as C-1 | `Reject` | | Works |
+| C-6 | Data folder reached through `/proc/self/root/…` or `/proc/1/cwd/…` | SC-1 | The same holder | Closed: the rule follows the real folder | Container run of CRR-001 | `Reject` | | Works |
 | C-7 | A default workspace configured to be the data folder itself | SC-1 | No owner has a reason to do it | None | | `Reject` | | Contrived |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | `Fail` | The list, the field check and the file rule do what the design says; the result does not hold on Linux and Windows desktop nodes | CR-001 |
+| Runtime correctness | 1 | `Pass` | The rule follows the design's five steps in order. Only the first look at the given path may answer "nothing there"; every later error closes | |
 | Matches approved behavior-defining supplemental artifacts | 1 | `N/A` | None | |
 | Data contract followed | 2 | `Pass` | No stored shape; the refusal codes are the approved ones | |
 | Persisted-data decision followed | 2 | `Pass` | No migration, none added | |
@@ -100,21 +102,21 @@
 | No unjustified duplication | 4 | `Pass` | | |
 | Empty indirection | 4 | `Pass` | | |
 | Authoritative Boundary Rule | 4 | `Pass` | Callers ask `isClosedToPhone`, none looks at the data folder itself | |
-| Dependency graph | 5 | `Pass` | Imports of the changed files compared between base and branch with an import parser: 13 new file edges, 9 removed. The only new module direction is `node-files -> config` (`phone-file-access.ts` -> `app-config-provider`), the design's planned edge. `check:module-cycles --ticket` (IMP-07): its three findings have a recorded disposition, which I accept: no new reciprocal pair | |
-| Visible dependencies | 5 | `Pass — deviation recorded, reason holds` | `phone-file-access.ts` reads fixed configuration through its provider; a missing one fails closed (`:73`) | |
+| Dependency graph | 5 | `Pass` | Imports of the changed files compared between base and branch with an import parser: 13 new file edges, 9 removed. The only new module direction is `node-files -> config` (`phone-file-access.ts` -> `app-config-provider`), the design's planned edge. `check:module-cycles --ticket` (IMP-07): its three findings have a recorded disposition, which I accept: no new reciprocal pair. This round adds no import (IMP-14) | |
+| Visible dependencies | 5 | `Pass — deviation recorded, reason holds` | `phone-file-access.ts` reads fixed configuration through its provider; a missing one fails closed (unit test). `hasNoServerPackagesFolder` is a remembered fact about the computer, with its reason beside it; see C-8 | |
 | Interface clarity | 6 | `Pass` | `isClosedToPhone(absolutePath)`: one subject, one question | |
 | Separation of concerns | 7 | `Pass` | | |
 | File placement | 7 | `Pass` | | |
 | Flat vs over-split | 7 | `Pass` | | |
 | Naming | 8 | `Pass` | | |
 | Patch-on-patch | 9 | `Pass` | | |
-| Test scenarios clear and requirement-aligned | 11 | `Pass` | Unlisted operations and routes are read from the running server, not typed by hand | |
+| Test scenarios clear and requirement-aligned | 11 | `Pass` | Unlisted operations and routes are read from the running server. The Docker test starts a node as the desktop app does, first shows that the credential is really there, and fails before the fix | |
 | Fixtures and helpers | 11 | `Pass` | `registerTestOwnerAccess` has one job | |
-| No stale tests | 11 | `Pass` | One stale title, see CR-002 | |
+| No stale tests | 11 | `Pass` | | |
 | Test Plan And Placement: tests outside the picked groups | 11 | `Pass` | `None` | |
 | Test Plan And Placement: folder and name | 11 | `Pass` | | |
-| Test Plan And Placement: catalog | 11 | `Pass` | `check:test-catalog` passes (IMP-07) | |
-| API/E2E readiness | 11 | `Pass` | Ready once CR-001 is decided | |
+| Test Plan And Placement: catalog | 11 | `Pass` | `check:test-catalog` passes (IMP-14) | |
+| API/E2E readiness | 11 | `Pass` | Ready | |
 
 ## Source File Size And Structure Audit
 
@@ -125,7 +127,7 @@ Non-empty lines; no changed source is over 500 and no change is over 220 lines.
 | `api/security/phone-permissions.ts` | new | 144 | `Pass` | `Pass` | `Pass` | `Pass` | none | |
 | `api/security/graphql-operation-permissions.ts` | new | 39 | `Pass` | `Pass` | `Pass` | `Pass` | none | |
 | `api/security/node-route-permissions.ts` | 133 | 65 | `Pass` | `Pass` | `Pass` | `Pass` | none | |
-| `node-files/phone-file-access.ts` | new | 70 | `Pass` | `Pass` | `Pass` | `Pass` | none | |
+| `node-files/phone-file-access.ts` | new | 112 | `Pass` | `Pass` | `Pass` | `Pass` | none | |
 | `api/rest/user-file-reply.ts` | 87 | 97 | `Pass` | `Pass` | `Pass` | `Pass` | none | |
 | `api/graphql/types/file-explorer.ts` | 193 | 212 | `Pass` | `Pass` | `Pass` | `Pass` | none | |
 | `api/websocket/file-explorer.ts` | 103 | 119 | `Pass` | `Pass` | `Pass` | `Pass` | none | |
@@ -138,23 +140,25 @@ Non-empty lines; no changed source is over 500 and no change is over 220 lines.
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | `Pass` | |
 | No legacy old-behavior retention in changed scope | `Pass` | |
-| Dead code removed in the touched files and modules | `Pass` | Comments and docs: CR-002 |
+| Dead code removed in the touched files and modules | `Pass` | |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-None in code. The stale sentences are listed in CR-002.
+None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`
-- Why: REQ-007; CR-002, and whatever CR-001's decision changes in NA-7 and NA-15.
-- Files or areas likely affected: CR-002's list; `autobyteus-server-ts/docs/design/node_access_model.md` (NA-15 at lines 158 and 286).
+- Docs impact: `Yes`, done in the change
+- Why: REQ-007. The access model (NA-7, NA-15, NAS-98), the remote access docs and the glossary state the rule; CR-002's six places are corrected.
+- Files or areas likely affected: none left
 
 ## Additional Material Premise Validation
 
 ### Upstream Design-Review Material-Premise Decisions
 
 Unchanged; none reclassified.
+
+`MP-1` stays confirmed; REQ-008 and the design's step 2 now cover it.
 
 ### `MP-1` — The Linux kernel shows a process's start environment as a file, also after the process deletes the variable
 
@@ -166,16 +170,16 @@ Unchanged; none reclassified.
 - Initiating basis kind: `Contract`
 - Independent product-supported initiating trigger or applicable governing contract: the promise this ticket makes against the holder of a phone's credential
 - Support evidence: the requirements name that holder as the actor of UC-002 to UC-004
-- Forward path: CR-001
+- Forward path: a listed file route or `fileContent` on `/proc/<pid>/environ`
 - Lifecycle preconditions and material consequence at the claimed point: the node was started by the desktop app on Linux, or on Windows (its node runs in WSL); the holder becomes the owner
 - Reachability: `Reachable`
-- Review consequence / proportionate response: CR-001
+- Review consequence / proportionate response: closed in the file rule (DEC-007)
 
 ## Review Scorecard (Mandatory)
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-001 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
@@ -184,94 +188,54 @@ Unchanged; none reclassified.
 | 7 | `Separation Of Concerns And File Placement` | 10 | |
 | 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
-| 10 | `Cleanup Completeness` | 9.5 | CR-002 |
+| 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall: 9.7. The bar (9.2 in every category) is missed in category 1.
+Overall: 10.0. Categories 2 to 9 are carried from CRR-001, rechecked where the delta touches them; 1, 10 and 11 are scored again.
 
 ## Findings
 
-### CR-001 — On a Linux or Windows desktop node, a phone can read the node's own owner credential
-
-- Severity: `High`; category 1. Candidates C-1 and C-2.
-- Protects: UC-002, UC-003, UC-004; NA-7, NAS-86 and NA-15.
-- Classification and owner: `Requirement Gap`, Solution Designer.
-
-**The problem.** The desktop app hands the node an owner credential in the node's environment (`autobyteus-web/electron/server/baseServerManager.ts:313`; Linux passes that environment at `linuxServerManager.ts:35-38`; on Windows it goes by stdin to the WSL starter, which puts it in the server's environment, `autobyteus-server-ts/docker/starter/server-supervisor.mjs:62`). The node takes it and deletes the variable (`src/node-access/launch-credential-intake.ts:10-11`). Deleting it changes only the process's own view: Linux keeps showing the environment the process started with in `/proc/self/environ`. That file is outside the data folder, so `isClosedToPhone` answers "open" (`src/node-files/phone-file-access.ts:67`), and two listed ways serve it:
-
-1. `GET /rest/node-files/content?path=/proc/self/environ`
-2. `createWorkspace` on `/proc/self`, then `fileContent` of `environ`
-
-With that credential the holder is the owner: saved keys, settings, every file.
-
-**What was shown.** In a throwaway container without network (`docker run --rm --network none`), with the branch's built server code and a made-up credential: the variable was gone from `process.env`; `isClosedToPhone("/proc/self/environ")` was `false`; the workspace `fileContent` returned the credential; the REST file reply answered `200` with the credential in its body. In the same run, reaching the data folder through `/proc/self/root/…` and `/proc/1/cwd/…` was correctly closed.
-
-**What was not shown.** A complete running node with a paired phone, and a real Linux or Windows desktop. The way the credential gets there is read from the code.
-
-**Where it does not apply.** macOS has no `/proc`. A Docker node started without the desktop app gets no launch credential.
-
-**Age.** The hole is older than this change. It is raised here, not as a follow-up, because this change adds the rule that judges this very path and answers "open", and because it undoes the ticket's own Success line on those nodes. Every acceptance criterion can pass while it is open.
-
-**Why it needs a decision.** The requirements put files outside the data folder out of scope (`requirements-doc.md:64`, `:168`), and neither the requirements nor "What Stays Reachable" names this. So a fix in the file rule would go against the approved text.
-
-**Outcome needed.** No read a phone may do gives it a credential of the node. Two ways I see, not mutually exclusive; the choice is the Solution Designer's:
-
-- close the operating system's process information (`/proc`) to phones in the file rule: small, and inside this ticket's code;
-- hand the launch credential over in another way than the environment. This also makes NA-15 true for agents: a program the node starts, running as the same user, can read its parent's `/proc/<pid>/environ` today (from how Linux works; not tested).
-
-If you decide it is not for this ticket, it needs an urgent follow-up, and "What Stays Reachable" must say it.
-
-**The same question, smaller (C-2).** An in-place update of a Docker or WSL node that brings data migrations keeps a full copy of the data folder, vault included, in `<server-packages>/data-copy/` until the new version is confirmed, at least a minute in which phones are answered. That folder is outside the data folder too. Read from the code, not reproduced. Please decide it together with the above.
-
-### CR-002 — Some docs and comments still state the old rule
-
-- Severity: `Low`; category 10. Candidate C-3.
-- Protects: REQ-007.
-- Classification and owner: `Local Fix`, implementation; do it in the round CR-001 starts.
-
-| Place | Says | Holds now |
-| --- | --- | --- |
-| `autobyteus-server-ts/docs/modules/person_profile.md:34-35` | "the GraphQL default of node access: the owner and a paired phone may read and set them" | The default is owner only, and a phone may not set the picture |
-| `autobyteus-server-ts/src/api/rest/definition-avatars.ts:31` | "Access is the default rule: owner and phone" | The route is on the phone list; the default is owner only |
-| `autobyteus-web/docs/remote_access.md:304` | Backend operation-level denial is "tracked for Phase Two" | This change does it |
-| `autobyteus-web/docs/remote_access.md:306` | "phone route list (… Route Policy)", and says only WebSockets are enforced | The phone list covers REST, WebSocket and GraphQL; use its name and section |
-| `autobyteus-server-ts/docs/modules/node_desktop.md:32-33` | "is a phone WebSocket route" | "is on the phone list" |
-| `autobyteus-server-ts/tests/unit/api/rest/extensions/voice-input-routes.test.ts:117` | "by the default (NA-7)" | By the list |
+None. CR-001 and CR-002 are resolved; see `code-review-revision-record.md`, CRR-002.
 
 ## Follow-ups
 
-- Follow-ups this review added: None (FU-782-01 and FU-782-02 are already recorded)
+- Follow-ups this review added: None. FU-782-03 to FU-782-05 are recorded by others; I agree they are outside this ticket and not urgent
 
 ## Judgment Calls Reviewed
 
-All accepted: the route and field existence check in the E2E (it needs the running server); the GraphQL refusal log line; the unlogged closed-file answer (QR-001); the E2E tests written by implementation; `registerTestOwnerAccess`; the moved probe route.
+All accepted: the route and field existence check in the E2E (it needs the running server); the GraphQL refusal log line; the unlogged closed-file answer (QR-001); the E2E tests written by implementation; `registerTestOwnerAccess`; the moved probe route. Of this round: a size-0 process file sends nothing over REST, to the owner too; the search check on `/proc/self/attr`; the spies in the unit test; the path constant kept equal by a test; the remembered absence (C-8).
+
+**Correction to CRR-001.** It said the REST file reply had the credential in its body. That came from calling the reply code outside a running node. On a running node the three REST routes send 0 bytes (IMP-17); `fileContent` was the leak. The rule refuses all of them now.
 
 ## Checks Run By This Review
 
-- `tests/architecture` and `node-route-permissions.test.ts` on the branch: 96 passed, 5 skipped. One suite, `server-package-contents.test.ts`, fails to start; known from autobyteus-910 (FU-910-12) and not from this change.
-- `scripts/check_secrets.sh dd3f17beb8..HEAD`: `PASS`.
-- The CR-001 run above. Its container and scratch files are removed.
+- The built rule against other names of a data folder file on macOS (`/dev/fd`, `/.vol`, `/System/Volumes/Data`, other letter case), with a test file: all closed; a file outside opens; 0.03 ms per call.
+- The merge: no file changed on both sides. No remote branch holds this work.
+- `scripts/check_secrets.sh 5d5d110536..HEAD`: `PASS`.
+- Recorded results read, not rerun: IMP-09 to IMP-21. IMP-11's one failed file is autobyteus-894's.
 
 ## Classification
 
-`Requirement Gap` (CR-001). CR-002 is a `Local Fix` for the same next round.
+N/A: `Pass`.
 
 ## Recommended Recipient
 
-- `/solution_designer`
+- `/api_e2e_engineer`; then a note to `/implementation_engineer`
 
 ## Residual Risks
 
-- IMP-08 is weaker evidence for the phone screens than the handoff says. A closed file is not logged, so "0 lines" of `NODE_FILE_CLOSED_TO_PHONE` cannot show that none was wrongly closed. "403 in the access log: 0" stands beside 207 `PHONE_ACCESS_DISABLED` refusals, which also answer 403, so that log does not show 403s. API/E2E should count refusals on the phone's side.
-- Not run yet, and API/E2E's: AC-006 on Linux, AC-007 on a Docker node, the node desktop screen, a fresh-start build, the live-model probe cases.
+- Not shown on WSL: that `/proc` is closed there. WSL 2 runs a Linux kernel, so the same answer is expected; one read of `/proc/self/environ` through `fileContent` as a phone on a WSL node settles it.
+- Not run yet, and API/E2E's: AC-006 on Linux, AC-007 on a Docker node, the node desktop screen, a fresh-start build, the live-model probe cases. The probe also does not reach a node for dictation and two application calls.
+- Any new place outside the data folder where AutoByteus keeps a secret must be added to the rule.
+- Released versions have the hole until the release: DEC-006 is to be asked before the merge.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Fail` (UC-002 to UC-004 contradicted on Linux and Windows desktop nodes)
-- Material-Premise Gate: `Pass` (MP-1 reachable)
-- Score: overall 9.7/10; category 1: 7 (CR-001); category 10: 9.5 (CR-002)
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`
+- Score: overall 10.0/10; no category below 10
 - Failure Origin: N/A
-- Recommended Recipient: `/solution_designer`
-- Notes: the structure is sound and needs no rework for CR-001 beyond what the decision asks.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: no open finding.
