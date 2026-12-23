@@ -92,3 +92,4 @@
 - Revision 3 (`aa007e36`) reviewed on every screen in English and Chinese, desktop and phone width, 2026-12-23. R-1 to R-7 and T-1 to T-7 are fixed.
 - One finding goes back: U-1, the spend chart draws $0.00 on days whose spend was not recorded. Small points: V-1 to V-4.
 - C-10: the owner's limit and spend are always answered live, asked for by the design's rule 29a. C-6: a day before `counts_from` has no spend figure. No stored field added.
+- 2026-12-23, design revision 4 (`7b341c25`): U-1 and V-1 to V-4 are fixed. W-1 goes back: after "Open Key Vault", "Back to Workspace" still shows an empty page in the running design (AC-033), on the main way from a reached limit to Continue. C-6 now says that `total_usd` is the period's `billed_cost`, unrounded.
