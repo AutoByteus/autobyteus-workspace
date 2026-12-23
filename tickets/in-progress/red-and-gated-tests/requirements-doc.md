@@ -94,7 +94,7 @@
 | DEC-001 | Are the 25 further failures behind the Antigravity gate part of this Task? | They were found by running every file behind that gate on base. All have a cause this Task already repairs. Leaving them would leave the gate red. Taken in; the Project Task Manager was told | Decided |
 | DEC-002 | FU-012: how far? | Prisma's version check is one variable, so it goes. The listings and the runtimes' own calls need a decision per started server and touch suites that test those listings. The Task says not to force it: own Task (FU-001) | Decided |
 | DEC-003 | FU-013: widen the guard to other network clients? | No suite goes out that way today (autobyteus-151, API-02). A guard at another layer would be machinery without a case. Left, with the reason | Decided |
-| DEC-004 | E17: skip these two cases for root, or make the removal fail artificially? | The Task forbids a skip and allows an environment limit with evidence. An artificial failure would replace the real one on every computer. They stay red as root and are named in evidence/SD-04 | Decided |
+| DEC-004 | E17: skip these two cases for root, or make the removal fail artificially? | The Task forbids a skip and allows an environment limit with evidence. An artificial failure would replace the real one on every computer. They stay red as root and are named in evidence/SD-04. The limit is only root's: the Architecture Reviewer ran the file on this computer as `nobody`, 4 of 4 passed (design-review-report.md, Suggestion 2, with the command) | Decided |
 | DEC-005 | E19: change the starter so that it shows why a server ended? | It hides the output on purpose, so that no key reaches a log; what may be shown is its own decision. FU-003 | Decided |
 
 ## Traceability

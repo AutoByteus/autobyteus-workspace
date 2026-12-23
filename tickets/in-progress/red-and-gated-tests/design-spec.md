@@ -2,13 +2,13 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001 (UC-001–007, REQ-001–009, AC-001–008). Evidence: investigation-notes.md E1–E19. Design: SR-002, 2026-12-23, Solution Designer.
-- The exact change was built and checked in this worktree, then reverted. It is `evidence/SD-01-trial.diff`; this spec explains it and wins where they differ. Implementation applies it.
+- Requirements: requirements-doc.md, **Approved** SR-001 (UC-001–007, REQ-001–009, AC-001–008). Evidence: investigation-notes.md E1–E19. Design: SR-003 (SR-002 revised after ARCH-REV-001), 2026-12-23, Solution Designer.
+- The exact change was built and checked in this worktree, then reverted. It is `evidence/SD-01-trial.diff` and then `evidence/AR-01-probe-fix.diff` (the reviewer's repair, taken over whole); this spec explains them and wins where they differ. Implementation applies both, in that order.
 - Authorities read: design-principles.md, DESIGN.md, TESTING.md. No conflict found.
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Medium.** 40 files, +318/−216, all test code except corrections in two module documents. Many small repairs in separate suites, no new file.
+- **task_size: Medium.** 44 files, +340/−241, all test code except corrections in two module documents. Many small repairs in separate suites, no new file.
 - **architectural_risk: Low.** No production file. One shared rule for started servers reaches about 130 test files, so the checks cover every one of them that runs without a live gate.
 - **Route:** the direct rule fits. The user requires the Architecture Reviewer first, then code review.
 - **Escalation:** a repaired test that shows a product fault comes back as Unclear with its evidence.
@@ -47,7 +47,7 @@ The stand-in backend answers `processAccount: () => null`, "this process has no 
 - `server-package-contents`: `maxBuffer` of 16 MiB.
 - `node-vocabulary-stored-names-startup` reads its databases with `node:sqlite`, as about 30 other test files do, instead of the `sqlite3` program (E15).
 - `busy-run-stop-now-fixture.mjs` waits up to 2 s for the killed processes to leave the process table before it looks for survivors. Its first step already waits like this. A process that was not killed runs for minutes, so it still fails the test (E18).
-- Not repaired: the two root-only cases of E17 (DEC-004).
+- Not repaired: the two root-only cases of E17. They pass on this computer when an ordinary user runs them (DEC-004).
 
 ### 4. What every started test server gets (REQ-005, REQ-006)
 
@@ -65,12 +65,14 @@ Its two users are the two starters all suites go through: `startBuiltTestServer`
 - FU-006: both files use `isLoopbackHost`.
 - FU-011: `initializeLiveServerVault` returns nothing, its type is not exported, its comment names `openOwnVault`.
 - FU-012, the rest: follow-ups.md FU-001. FU-013: explained in requirements-doc.md DEC-003.
+- Unused names that were in edited files before (AR-001): `CATALOG_TIME` in `episodic-catalog`, `readJson` in `read-file-large-built-server`, `database` with its import in `lost-session-renewal-built-server` and `runtime-switch-members-extended`, and the parameter `address` of `conversationOf` in `collaboration-root-harness.ts`. Its callers in five suites drop the argument; four of them are changed only for this.
+- EX-01 in `runtime-switch-members-extended`: `attempt()` also opens the member's own stream, so "no turn completed" can fail again (E3).
 - Two module documents say the standalone host has no credential proxy; they now say what the code does (E2f).
 
 ## Change Scope (Mandatory)
 
-- In scope: the 40 files of the diff. Deliberately left: `src/`, rule files, live suites' own code, the 46 stand-ins of §1.
-- Follow-ups: FU-001, FU-002, FU-003.
+- In scope: the 44 files of the two diffs. Deliberately left: `src/`, rule files, live suites' own code, the 46 stand-ins of §1, the 13 suites that write a member stream's address themselves and pass (FU-004).
+- Follow-ups: FU-001–FU-004.
 
 ## Use Cases And Production Paths (Mandatory)
 
@@ -79,7 +81,7 @@ Its two users are the two starters all suites go through: `startBuiltTestServer`
 ## Task Design Health Assessment (Mandatory)
 
 - **Posture:** cleanup of tests. **Root cause:** Local Implementation Defect per test. For E7 and E8, a rule repeated or missing per suite; one owner now.
-- **Triggers:** Repeated coordination (the starters' environment): one owner. Empty indirection: `memberStreamPath` holds a format that eight suites need and that a change of the protocol would change at once.
+- **Triggers:** Repeated coordination (the starters' environment): one owner. Empty indirection: `memberStreamPath` holds a format that the eight repaired suites need. It is not yet the only place: 13 other server test files write the address themselves, so a change of the protocol still reaches them one by one (FU-004).
 - **Data contract, persisted data:** Not Affected.
 - **Rejected: give all 46 stand-in backends `processAccount`.** It would add code to tests that never call it.
 - **Rejected: one shared stand-in backend.** The suites' stand-ins differ in what they script; a merge would be a refactor of its own for no failure.
@@ -102,7 +104,7 @@ Its two users are the two starters all suites go through: `startBuiltTestServer`
 
 ## Legacy Removal / Backward-Compatibility (Mandatory)
 
-- Removed: `projected()`, `contentDeltas`, `rowsIn`, two query copies, two local-host lists, one suite's preload lines, an unused return value and an unused export. No compatibility path.
+- Removed: the unused names of §5, `projected()`, `contentDeltas`, `rowsIn`, two query copies, two local-host lists, one suite's preload lines, an unused return value and an unused export. No compatibility path.
 
 ## DESIGN.md Rule 12 Obligations
 
@@ -128,8 +130,8 @@ Its two users are the two starters all suites go through: `startBuiltTestServer`
 
 ## Guidance For Implementation
 
-- `git apply tickets/in-progress/red-and-gated-tests/evidence/SD-01-trial.diff`.
+- `git apply` first `evidence/SD-01-trial.diff`, then `evidence/AR-01-probe-fix.diff` (both in `tickets/in-progress/red-and-gated-tests/`).
 - The worktree is installed and built, with `node-pty`, the application packages of `test:integration:prepare` and `.nuxt`. Use `PATH=/tmp/pnpmbin:$PATH`. Never commit `dist/`, never `git stash -u`.
 - **Every e2e run under `env -i`** (TESTING.md) with an empty HOME, `--maxWorkers=2`, one run at a time in this worktree: the global setup resets a database that two runs would share.
-- Reuse evidence/SD-04 when the applied diff is SD-01 (shared/reusing-test-results.md). The run behind the Antigravity gate takes about 95 minutes.
+- Reuse evidence/SD-04 when the applied change is SD-01 plus AR-01 (shared/reusing-test-results.md). The run behind the Antigravity gate takes about 95 minutes.
 - No release, publish, version or tag. Do not touch `codex/user-file-stale-etag` or any running node.

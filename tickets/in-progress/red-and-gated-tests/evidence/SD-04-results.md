@@ -1,4 +1,4 @@
-# SD-04 · Results with the change (SD-01)
+# SD-04 · Results with the change (SD-01; runs 12–14 with AR-01 too)
 
 This image host, as root, Node 22, `env -i`, empty HOME, `--maxWorkers=2`, the server built from the same commit. Base `d8efb41f67` unless the row says otherwise. Later commits on `personal` up to `5d5d110536` are release records and a version number.
 
@@ -15,13 +15,16 @@ This image host, as root, Node 22, `env -i`, empty HOME, `--maxWorkers=2`, the s
 | 9 | `token-meter-tps-transport` (`ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-tps-cli.mjs`, Chromium) | 1 passed, with the final probe |
 | 10 | The probe's default mode: `node autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs --output-dir <new>` | pass. On base it fails (E16) |
 | 11 | Typechecks: server production 0, tests 773 (baseline 773); web production 0, tests 85 (baseline 85). Test catalog, licensing, artifact hygiene | PASS |
+| 12 | SD-01 plus AR-01 on `9705dc1c2d`: the nine suites that AR-01 changes or whose harness it changes, with their gates | 46 passed, 0 failed, 0 skipped |
+| 13 | The same: server typecheck | PASS, production 0, tests 773 (baseline 773) |
+| 14 | The same: `tsc -p tsconfig.tests.json --noUnusedLocals --noUnusedParameters`, names in the 44 edited files | none |
 
 **The four files of run 8.** Each was run again without this change.
 
 | File | Without the change | What it is | Now |
 | --- | --- | --- | --- |
 | `node-vocabulary-stored-names-startup` | fails the same | It calls the `sqlite3` program, which this container lacks (E15) | repaired, 3 passed |
-| `remove-built-in-project-task-manager-startup` E-002, E-004 | fails the same | It needs a folder that cannot be removed. Root removes a read-only folder (E17) | environment limit, stated |
+| `remove-built-in-project-task-manager-startup` E-002, E-004 | fails the same | It needs a folder that cannot be removed. Root removes a read-only folder (E17). As `nobody` on this computer: 4 of 4 pass (design-review-report.md) | limit of root, stated |
 | `busy-run-stop-now`, the server case | passed | Intermittent. The listing taken right after the check shows both processes gone; the check itself ran in the moment before their new parent had collected them. Its own starter, not touched by this change before (E18) | repaired, 5 of 5 passed |
 | `removed-remote-provider-saved-selection-graphql` | passed | One server start ended early (`TEST_SERVER_START_FAILED`). 8 of 8 repeats with the change pass. The starter hides the server's output, so the cause of that one is not established (E19) | follow-up FU-003 |
 
