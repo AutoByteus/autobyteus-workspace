@@ -1,0 +1,40 @@
+==== excerpt of /tmp/940-logs/IMP-13-fresh-sdk.log
+# check: IMP-13
+# command: release-application-sdk.yml job verify, from a fresh clone
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR, empty HOME
+# date: 2026-12-23 23:36 CET, load 28.41 30.45 30.44
+== STEP publish-step-tests
+== exit 0
+== STEP install
+== exit 0
+== STEP build-packages
+== exit 0
+== STEP test-packages
+# tests 17
+# pass 17
+# fail 0
+# tests 78
+# pass 78
+# fail 0
+ ✓ tests/launch-profile.test.ts (4 tests) 5ms
+ ✓ tests/application-agent-target-address.test.ts (6 tests) 4ms
+ ✓ tests/create-test-handler-context.test.ts (4 tests) 3ms
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Duration  282ms (transform 437ms, setup 0ms, import 491ms, tests 11ms, environment 0ms)
+# tests 126
+# pass 126
+# fail 0
+# tests 13
+# pass 13
+# fail 0
+== exit 0
+== STEP sdk-verify
+Application SDK versions are consistent.
+== exit 0
+== STEP sdk-verify-packed
+== exit 0
+== STEP publish-dry-run
+== exit 0
+exit 0

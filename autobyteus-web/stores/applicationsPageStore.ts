@@ -176,7 +176,7 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
 
     /**
      * After an install from a file or a folder: the new install's cards get their mark, and so does the replaced one
-     * (`replacedPackageId`, from the node's install answer: a file install's display name is its folder, not the app).
+     * (`replacedPackageId`, from the node's Replace question: a file install's display name is its folder, not the app).
      */
     async markNewInstalls(before: Set<string>, mark: CardMark, replacedPackageId: string | null = null): Promise<void> {
       await useApplicationStore().fetchApplications(true)

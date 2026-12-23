@@ -286,11 +286,24 @@ export class Studio {
     return { status: response.status, body: text ? JSON.parse(text) : null };
   }
 
-  async uploadFile(bytes: Buffer | Uint8Array, fileName: string, replace = false, headers: Record<string, string> = {}): Promise<{ status: number; body: any }> {
-    const response = await fetch(`${this.server.serverUrl}/rest/application-package-files?fileName=${encodeURIComponent(fileName)}&replace=${replace}`, {
-      method: "POST", headers: { "content-type": "application/octet-stream", ...headers }, body: new Uint8Array(bytes), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-    return { status: response.status, body: await response.json() as any };
+  /** Writes a package file where a person saved it on the node, and returns its absolute path. */
+  saveFile(bytes: Buffer | Uint8Array, fileName: string): string {
+    const file = path.join(tempFolder("file"), fileName);
+    fs.writeFileSync(file, bytes);
+    return file;
+  }
+
+  /** Installs the file or folder at `source`, an absolute path on the node, as the dialog does; `answers` reply to the node's questions. */
+  installPath(source: string, answers: { acceptUncheckedFile?: boolean; replace?: boolean } = {}) {
+    return this.graphqlRaw(
+      "mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId sourceKind fileName } }",
+      { input: { sourceKind: "LOCAL_PATH", source, ...answers } },
+    );
+  }
+
+  /** Saves a package file on the node and installs it by its path, with "install a file AutoByteus has not checked" already answered. */
+  installFile(bytes: Buffer | Uint8Array, fileName: string, answers: { replace?: boolean } = {}) {
+    return this.installPath(this.saveFile(bytes, fileName), { acceptUncheckedFile: true, ...answers });
   }
 
   /** A paired phone's credential, obtained the way a person gets one: phone access on, a pairing code, an exchange. */

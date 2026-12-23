@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import ApplicationInstallDialog from '~/components/applications/ApplicationInstallDialog.vue'
 import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
 import IntegrationImportDialog from '~/components/integrations/IntegrationImportDialog.vue'
 import SkillSourcesModal from '~/components/skills/SkillSourcesModal.vue'
@@ -14,8 +13,6 @@ import { EMBEDDED_ENTRY_ID } from '~/types/node'
 const showFolderDialog = vi.fn<Window['electronAPI']['showFolderDialog']>()
 const stubs = { NuxtLink: RouterLinkStub }
 const pickers = [
-  { name: 'application install', render: () => mount(ApplicationInstallDialog, { global: { stubs } }),
-    input: '#application-folder-path', browse: '[data-testid="application-folder-browse"]' },
   { name: 'application workspace', render: () => mount(ApplicationWorkspaceRootSelector, { props: { modelValue: '' }, global: { stubs } }),
     input: '[data-testid="application-folder-custom-path"]', browse: 'button' },
   { name: 'integration import', render: () => mount(IntegrationImportDialog, { global: { stubs } }),

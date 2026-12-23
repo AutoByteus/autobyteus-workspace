@@ -1,0 +1,19 @@
+==== excerpt of /tmp/940-logs/IMP-11-repo-checks.log
+# check: IMP-11
+# command: (cd <repository root>; COREPACK_HOME=<corepack cache> bash -c pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py && git diff --check 959f3da568..HEAD && echo "diff-check ok")
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:34 CET, load 28.33 32.48 31.06
+check:test-catalog: 3718 test files in 65 groups, 717 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10249
+Repository artifact hygiene check passed.
+Tracked files scanned: 129589
+tickets/in-progress/autobyteus-940-application-install-path/evidence/contract-prototype.patch:18: trailing whitespace.
+tickets/in-progress/autobyteus-940-application-install-path/evidence/contract-prototype.patch:28: trailing whitespace.
+tickets/in-progress/autobyteus-940-application-install-path/evidence/contract-prototype.patch:37: trailing whitespace.
+tickets/in-progress/autobyteus-940-application-install-path/evidence/contract-prototype.patch:62: trailing whitespace.
+tickets/in-progress/autobyteus-940-application-install-path/evidence/contract-prototype.patch:79: trailing whitespace.
+tickets/in-progress/autobyteus-940-application-install-path/evidence/contract-prototype.patch:83: trailing whitespace.
+tickets/in-progress/autobyteus-940-application-install-path/evidence/contract-prototype.patch:177: trailing whitespace.
+exit 2

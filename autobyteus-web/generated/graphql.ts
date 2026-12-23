@@ -1472,6 +1472,8 @@ export type ImportAgentPackageInput = {
 };
 
 export type ImportApplicationPackageInput = {
+  acceptUncheckedFile?: InputMaybe<Scalars['Boolean']['input']>;
+  replace?: InputMaybe<Scalars['Boolean']['input']>;
   source: Scalars['String']['input'];
   sourceKind: ApplicationPackageImportSourceKind;
 };

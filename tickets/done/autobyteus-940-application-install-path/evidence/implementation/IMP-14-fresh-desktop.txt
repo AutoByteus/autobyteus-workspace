@@ -1,0 +1,39 @@
+==== excerpt of /tmp/940-logs/IMP-14-fresh-desktop.log
+# check: IMP-14
+# command: release-desktop.yml job Build macOS ARM64 (unsigned), from a fresh clone
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR, empty HOME
+# date: 2026-12-23 23:41 CET, load 32.91 32.31 31.42
+== STEP hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 129589
+Licensing is consistent.
+Tracked files scanned: 10249
+== exit 0
+== STEP install
+autobyteus-ts postinstall: [node-pty-fix] repaired: <fresh>/clone/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+== exit 0
+== STEP build-electron
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+../autobyteus-ts postinstall: [node-pty-fix] ok: <fresh>/clone/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+Built-in agents bootstrap smoke check passed.
+Normalizing node-pty spawn-helper execute bits...
+✓ Normalized execute bits on 3 node-pty spawn-helper file(s)
+  Normalized execute bits on 3 node-pty spawn-helper file(s)
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.1.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.1.zip
+== exit 0
+== STEP verify-prisma
+prisma engines present
+== exit 0
+== STEP verify-terminal
+[terminal-runtime] ok target helper: <fresh>/clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: <fresh>/clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok target helper: <fresh>/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-a
+[terminal-runtime] ok selected helper: <fresh>/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/sp
+[terminal-runtime] ok target helper: <fresh>/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-a
+[terminal-runtime] ok selected helper: <fresh>/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/sp
+[terminal-runtime] ok: node-pty spawn probe
+== exit 0
+exit 0

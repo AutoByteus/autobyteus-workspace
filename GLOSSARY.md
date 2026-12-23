@@ -508,7 +508,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Listing entry:** one application in the application listing and its one released application package file.
 - **Listing ID:** a listing entry's identity, `<publisher id>/<application id>` (for example `autobyteus/lead-radar`).
 - **Application package file:** a released `.tar.gz` holding one `applications/<id>/` folder (and, at its root, plain
-  files such as a README): what a listing entry points at and what "Install from a file" takes. The devkit's `release`
+  files such as a README): what a listing entry points at and what a file install is made from. The devkit's `release`
   command writes it (`dist/<id>-<version>.tar.gz`) and prints its listing entry; it publishes nothing.
 - **Application declarations** (application devkit, autobyteus-810): the generated file
   `.autobyteus/types/application-declarations.d.ts` in an application project. It copies `application.json`'s

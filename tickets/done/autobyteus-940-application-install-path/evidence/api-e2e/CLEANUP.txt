@@ -1,0 +1,19 @@
+cleanup | 2026-12-24 00:23:15
+== stop isolated instance
+ok True stop iso-63458-ca88
+== container node down
+ab940-node
+ab940-node-data
+ab940-node-root-home
+ab940-node-server-packages
+== containers and volumes left in the test engine
+(end)
+== isolated instances left
+iso-64144-94c6 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus
+== test VM: SIGTERM stopped it; its folders were left, removed by hand after checking no process or open file used them (00:24:07)
+ls: /private/tmp/ab940.kjiGrj/engine: No such file or directory
+ls: /private/tmp/s940.5eXz: No such file or directory
+processes naming them:
+(end)
+== temporary work folder (fixtures, devkit project, engine wrapper) removed 00:29:01
+ls: /private/tmp/ab940.kjiGrj: No such file or directory

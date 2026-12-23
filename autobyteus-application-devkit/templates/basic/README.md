@@ -56,4 +56,4 @@ pnpm release    # writes dist/<app-id>-<version>.tar.gz to share, and prints its
 
 `pnpm release` uses `version` from `package.json` (`x.y.z`). It publishes nothing: upload the file where anyone can download it (for example a release of your repository), put that address in the printed entry's `packageUrl` and your name in `<publisher>`, then send the file to people or submit the entry to a listing.
 
-Do not import this source repository root into AutoByteus. Install `dist/importable-package` after packing: Applications page → Install from file or folder → From a folder.
+Do not import this source repository root into AutoByteus. Install `dist/importable-package` after packing: Applications page → Install from file or folder, with the folder's absolute path.

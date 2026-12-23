@@ -1,0 +1,54 @@
+log scan | 2026-12-24 00:22:58 | commit 9327c18eec | error-level lines (pino level 50/60, or ERROR) after all journeys
+== container node: error lines since its start
+   1 ** (light-locker:381): ERROR **: 23:22:34.934: session_id is not set, is /proc mounted with hidepid>0?
+   1 ** (light-locker:382): ERROR **: 23:22:18.079: session_id is not set, is /proc mounted with hidepid>0?
+   1 ** (light-locker:384): ERROR **: 23:13:24.206: session_id is not set, is /proc mounted with hidepid>0?
+   1 [196:196:1223/232233.060715:ERROR:ui/gfx/x/connection.cc:64] X connection error received.
+   1 [196:232:1223/232233.060896:ERROR:ui/gfx/x/connection.cc:64] X connection error received.
+   1 [46:126:1223/232217.573920:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [46:126:1223/232217.644130:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [46:126:1223/232217.644320:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [46:126:1223/232217.644376:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [46:126:1223/232217.847828:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [46:126:1223/232217.847863:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [46:46:1223/232217.856786:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+   1 [47:119:1223/232234.503195:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [47:119:1223/232234.504724:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [47:119:1223/232234.504740:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [47:119:1223/232234.504751:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [47:119:1223/232234.611071:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [47:119:1223/232234.611318:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [47:47:1223/232234.628056:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+   1 [62:142:1223/231323.173999:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [62:142:1223/231323.248906:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [62:142:1223/231323.248990:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [62:142:1223/231323.249041:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [62:142:1223/231323.424067:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+   1 [62:142:1223/231323.424391:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+== isolated desktop instance logs
+(81 app-data migration log files were scanned too and are not listed)
+<dataRoot>/server-data/logs/server.log
+<dataRoot>/server-data/applications/rolecheck/logs/worker.stdout.log
+<dataRoot>/server-data/applications/rolecheck/logs/worker.stderr.log
+<dataRoot>/server-data/applications/rolefolder/logs/worker.stdout.log
+<dataRoot>/server-data/applications/rolefolder/logs/worker.stderr.log
+<dataRoot>/logs/app.log
+<dataRoot>/electron/session-data/Local Storage/leveldb/000003.log
+[2026-12-23T23:19:50.520Z] [ERROR] [electron.embedded-server.stderr] Node access: local control socket not opened. The node's local control socket path is 131 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c
+[2026-12-23T23:19:50.526Z] [ERROR] [electron.embedded-server.stderr] Private network: caller socket not opened. The private network's caller socket path is 128 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7
+[2026-12-23T23:19:50.610Z] [ERROR] [electron.embedded-server.stderr] Overwriting existing tool definition for name: 'search_web'
+[2026-12-23T23:22:45.129Z] [ERROR] [electron.embedded-server.stderr] Node request refused NODE_CREDENTIAL_REQUIRED /graphql from 127.0.0.1
+== container node: import refusals seen
+10
+== container node: server log lines at pino level 50/60, and server lines naming an error for rolecheck or application packages
+       0
+   1 {"level":30,"time":1798068021303,"pid":124,"hostname":"66ab12fe0d06","reqId":"req-1a","err":{"type":"GraphQLError","message":"There is no file or folder at /private/tmp/ab940.kjiGrj/My Downloads/rolecheck-0.1.0.tar.gz on this node.","stack"
+   1 {"level":30,"time":1798068021425,"pid":124,"hostname":"66ab12fe0d06","reqId":"req-1b","err":{"type":"GraphQLError","message":"rolecheck-0.1.0.tar.gz is not from the list, so AutoByteus has not checked it. Install it only if you trust who se
+   1 {"level":30,"time":1798068126574,"pid":124,"hostname":"66ab12fe0d06","reqId":"req-72","err":{"type":"GraphQLError","message":"Enter an absolute path on this node, for example /home/me/app.tar.gz.","stack":"GraphQLError: Enter an absolute pa
+   1 {"level":30,"time":1798068126596,"pid":124,"hostname":"66ab12fe0d06","reqId":"req-73","err":{"type":"GraphQLError","message":"rolecheck-0.1.0.zip is not a .tar.gz file. Enter the path of a .tar.gz application file or of an application folde
+   1 {"level":30,"time":1798068126637,"pid":124,"hostname":"66ab12fe0d06","reqId":"req-74","err":{"type":"GraphQLError","message":"This folder is not an application package: it has no 'applications' folder.","stack":"GraphQLError: This folder is
+   1 {"level":30,"time":1798068126683,"pid":124,"hostname":"66ab12fe0d06","reqId":"req-75","err":{"type":"GraphQLError","message":"huge.tar.gz is larger than 100 MiB.","stack":"GraphQLError: huge.tar.gz is larger than 100 MiB.\n    at reportingR
+   1 {"level":30,"time":1798068126811,"pid":124,"hostname":"66ab12fe0d06","reqId":"req-76","err":{"type":"GraphQLError","message":"broken.tar.gz is not from the list, so AutoByteus has not checked it. Install it only if you trust who sent it.","
+   1 {"level":30,"time":1798068126842,"pid":124,"hostname":"66ab12fe0d06","reqId":"req-77","err":{"type":"GraphQLError","message":"The package could not be unpacked: TAR_BAD_ARCHIVE: Unrecognized archive format","stack":"GraphQLError: The packag
+   1 {"level":30,"time":1798068157723,"pid":122,"hostname":"66ab12fe0d06","reqId":"req-r","err":{"type":"GraphQLError","message":"rolecheck-0.2.0.tar.gz is not from the list, so AutoByteus has not checked it. Install it only if you trust who sen
+   1 {"level":30,"time":1798068157786,"pid":122,"hostname":"66ab12fe0d06","reqId":"req-s","err":{"type":"GraphQLError","message":"Role Check is already installed from a file.","stack":"GraphQLError: Role Check is already installed from a file.\n

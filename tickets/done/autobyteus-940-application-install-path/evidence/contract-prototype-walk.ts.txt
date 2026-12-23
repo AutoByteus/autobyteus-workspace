@@ -1,0 +1,23 @@
+import fs from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { APP_ID, BASE_FIELDS, disposeHarness, packFixture, Publisher, Studio, tempFolder, V11_FIELDS } from "../helpers/listing-harness.js";
+const M = "mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId sourceKind fileName sourceSummary } }";
+let publisher: Publisher; let studio: Studio;
+beforeAll(async () => { publisher = new Publisher(); await publisher.start(); studio = await Studio.start({ label: "p940", publisher }); }, 300_000);
+afterAll(async () => { await studio?.stop().catch(() => undefined); await publisher.stop(); await disposeHarness(); }, 60_000);
+it("walks the contract", async () => {
+  const dir = tempFolder("p940");
+  const a = path.join(dir, "probe-1.0.0.tar.gz"); fs.writeFileSync(a, await packFixture(BASE_FIELDS));
+  const b = path.join(dir, "probe-1.1.0.tar.gz"); fs.writeFileSync(b, await packFixture(V11_FIELDS));
+  const bad = path.join(dir, "bad.tar.gz"); fs.writeFileSync(bad, "not an archive");
+  const call = async (label: string, input: object) => { const r = await studio.graphql(M, { input: { sourceKind: "LOCAL_PATH", ...input } }); console.log("940", label, JSON.stringify(r.errors ? r.errors.map((e: any) => ({ message: e.message, extensions: e.extensions })) : r.data)); return r; };
+  await call("old shape, file", { source: a });
+  await call("accept", { source: a, acceptUncheckedFile: true });
+  await call("second version", { source: b, acceptUncheckedFile: true });
+  await call("replace", { source: b, acceptUncheckedFile: true, replace: true });
+  await call("broken archive", { source: bad, acceptUncheckedFile: true });
+  await call("missing", { source: path.join(dir, "nope.tar.gz") });
+  await call("relative", { source: "nope.tar.gz" });
+  expect(await studio.applicationId()).toBeTruthy();
+}, 120_000);
