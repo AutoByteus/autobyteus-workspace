@@ -207,3 +207,6 @@
   AC-017); autobyteus-924 is no longer a prerequisite. Changed: UC-014, UC-015, REQ-007, REQ-009, REQ-012, REQ-016 to REQ-018, REQ-023,
   AC-007, AC-010, AC-012, AC-013, DEC-013, DEC-014.
 - Open: the user's word on the page (the chat, his agents and teams beside it). Then the Product Team gets the change.
+- The user asked again whether computers with the login relay would be simpler. After the comparison he confirmed the test copies: "directly using
+  the server is much better, because any user possibly can use that." The relay is no part of 927: a person with only the downloaded app cannot
+  import the Claude token it needs, and Anthropic's rule on login tokens still seems to cover it.
