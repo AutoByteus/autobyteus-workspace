@@ -627,3 +627,87 @@ production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 fi
 ## repeated on origin/personal c1ff364228 (40 commits later; none in the two folders; SD-01 applies unchanged)
 flags 1717 before, 1694 after, the same 9 TEST-ONLY left in the two folders; the same scan hits; the same 7 exports of 69;
 no unused name in the 27 files; 76/220/254, 0 new pairs, review: no finding; typecheck PASS at 0 / 773 in 265.
+
+## SR-003: SD-01 with AR-01, the feed option and the cap check, on origin/personal 989c02b4ef (final)
+28 files, +176/-218; source 20 files, +33/-94; tests 8 files, +143/-124.
+flags 1717 -> 1695: the same as before SR-003, plus TEST-ONLY ParentFolderWatchFactory.
+scans, compared with those above: gone are the reloader's OPT hits settleQuietMs, settleCapMs and isRootPresent, and the watcher's ALWAYS hit createParentFolderWatch.
+  New: OPT watcher createParentFolderWatch OMIT; OPT composeAgentPackageDefinitionFeed createWatcher OMIT (an integration test sets it). Nothing else but line numbers.
+exports of 71 checked: 8 used only by tests, ParentFolderWatchFactory the new one. Unused names in the 28 files: none.
+check.mjs --ticket: 0 new pairs, exit 0, review: no finding. typecheck: PASS, production 0, tests 773 in 265. server build: ok.
+
+emitted JavaScript (SR-003): 4 of 20 source files identical. The two files that differ from the listing above:
+=== autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+@@ -1,8 +1,8 @@
+ import fs from "node:fs/promises";
+ import { AGENT_PACKAGE_DEFINITION_KINDS, AGENT_PACKAGE_DEFINITION_LISTS, } from "../domain/agent-package-definition-types.js";
+ import { errorText, kindFoldersUnreadableError } from "../domain/definition-files.js";
+-export const DEFAULT_SETTLE_QUIET_MS = 1000;
+-export const DEFAULT_SETTLE_CAP_MS = 3000;
++const SETTLE_QUIET_MS = 1000;
++const SETTLE_CAP_MS = 3000;
+ const LIST_OF_KIND = {
+     agent: "agents",
+     agent_team: "agent_teams",
+@@ -26,12 +26,9 @@
+     return AGENT_PACKAGE_DEFINITION_LISTS.filter((list) => output.has(list));
+ };
+ const folderKey = (kind, folderId) => `${kind}\u0000${folderId}`;
+-const defaultIsRootPresent = async (rootPath) => fs.stat(rootPath).then((stats) => stats.isDirectory()).catch(() => false);
++const isRootPresent = async (rootPath) => fs.stat(rootPath).then((stats) => stats.isDirectory()).catch(() => false);
+ export class AgentPackageDefinitionReloader {
+     options;
+-    quietMs;
+-    capMs;
+-    isRootPresent;
+     logger;
+     loaded = false;
+     loadPromise = null;
+@@ -49,9 +46,6 @@
+     closed = false;
+     constructor(options) {
+         this.options = options;
+-        this.quietMs = options.settleQuietMs ?? DEFAULT_SETTLE_QUIET_MS;
+-        this.capMs = Math.max(options.settleCapMs ?? DEFAULT_SETTLE_CAP_MS, this.quietMs);
+-        this.isRootPresent = options.isRootPresent ?? defaultIsRootPresent;
+         this.logger = options.logger ?? console;
+     }
+     setPublisher(publisher) {
+@@ -147,7 +141,7 @@
+         this.firstPendingAt ??= now;
+         if (this.timer)
+             clearTimeout(this.timer);
+-        const delay = Math.max(0, Math.min(this.quietMs, this.firstPendingAt + this.capMs - now));
++        const delay = Math.max(0, Math.min(SETTLE_QUIET_MS, this.firstPendingAt + SETTLE_CAP_MS - now));
+         this.timer = setTimeout(() => {
+             this.timer = null;
+             if (this.closed)
+@@ -167,7 +161,7 @@
+             const folders = new Map(this.trailingFolders);
+             this.trailingFolders.clear();
+             void this.enqueue(() => this.reloadBatch(folders, new Set(), new Set()));
+-        }, this.quietMs);
++        }, SETTLE_QUIET_MS);
+         this.trailingTimer.unref?.();
+     }
+     hasPending() {
+@@ -198,7 +192,7 @@
+             unavailable: new Map(),
+         };
+         for (const root of registered) {
+-            if (!await this.isRootPresent(root.rootPath)) {
++            if (!await isRootPresent(root.rootPath)) {
+                 context.unavailable.set(root.rootPath, null);
+                 continue;
+             }
+
+=== autobyteus-server-ts/src/compositions/agent-package-definition-feed-composition.ts
+@@ -7,7 +7,6 @@
+     const watcher = new AgentPackageFolderWatcher({
+         sink: reloader,
+         createWatcher: input.createWatcher,
+-        createParentFolderWatch: input.createParentFolderWatch,
+     });
+     AgentPackageFolderWatcher.bindProcessInstance(watcher);
+     const announce = (changedLists) => {
+

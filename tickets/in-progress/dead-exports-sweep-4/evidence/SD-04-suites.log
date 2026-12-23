@@ -50,3 +50,6 @@ SD-04 · the 45 suites of SD-03 on the trial, server rebuilt, env -i, empty HOME
 The 4 skipped are cases that chmod a folder, skipped as root. As uid 65534 (setpriv), the three watcher/writes suites that hold 3 of them: 3 files, 45 passed, 0 skipped.
 
 Repeated on origin/personal c1ff364228 with the trial, server rebuilt: Test Files 45 passed (45); Tests 437 passed | 4 skipped (441).
+
+SR-003 (final) on origin/personal 989c02b4ef, server rebuilt: Test Files 45 passed (45); Tests 437 passed | 4 skipped (441).
+The reloader suite alone, 10 repeats: 17 passed each time.

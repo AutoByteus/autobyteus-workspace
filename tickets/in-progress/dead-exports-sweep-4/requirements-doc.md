@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: **Approved** (SR-001, 2026-12-23) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-152's saved text. No decision needs the user.
-- Task **autobyteus-152** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `c1ff364228`; first measured on `805db5c193`.
+- Status: **Approved** (SR-001, revised by SR-003, 2026-12-23) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-152's saved text. No decision needs the user.
+- Task **autobyteus-152** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `989c02b4ef`; earlier measured on `805db5c193` and `c1ff364228`.
 - Evidence: investigation-notes.md E1–E14. S = `autobyteus-server-ts`.
 
 ## Problem And Desired Outcome
@@ -31,9 +31,9 @@
 - Drop `export` from 22 of the 23 UNUSED names; delete the 23rd, `isAgentOrgOwnedAgentDefinitionId`, which nothing calls (E3).
 - Follow-ups of Round 34: `OrgMdParseError.filePath` (FU-003), `DefinitionFolderReader.kind` (FU-004), `AgentOrgDefinitionService.reloadAgentPackageDefinitions` (FU-005) (E4).
 - Members nothing reads: `kind`, `folder` and `isFolderRoot` of a store entry; `orgDir` of an org-owned definition source (E5).
-- Options nothing sets: `settleQuietMs` and `settleCapMs` of `createAgentPackageDefinitions` (E6).
+- Options nothing sets: `settleQuietMs` and `settleCapMs` of `createAgentPackageDefinitions` (E6); `createParentFolderWatch` of `composeAgentPackageDefinitionFeed`, which only passes it to the watcher (E15).
 - The branch of `parseOrgMd` for a missing path (E7).
-- What only tests use: `AgentPackageDefinitionStore.getDefinition`; `AgentPackageFolderWatcher.whenReady` with the `ready` promise kept for it; the watcher's `catchUpDelayMs` option (E8).
+- What only tests use: `AgentPackageDefinitionStore.getDefinition`; `AgentPackageFolderWatcher.whenReady` with the `ready` promise kept for it; the watcher's `catchUpDelayMs` option (E8); the reloader's `settleQuietMs`, `settleCapMs` and `isRootPresent` options (E15).
 - The 8 test files that name one of these (DEC-003).
 
 ### Out Of Scope
@@ -42,7 +42,7 @@
 - The 9 TEST-ONLY exports (DEC-002).
 - `isAgentFolderName` and `isDefinitionFolderName`, two copies of one rule (FU-002).
 - The staging folder a refused create leaves behind (FU-003).
-- Flags in other folders (FU-001). `…ForTests` hooks (autobyteus-135). Rule files. `app-data-migrations/frozen/`.
+- Flags in other folders (FU-001). The test-only settle options of `skill-update-notices` (FU-004). `…ForTests` hooks (autobyteus-135). Rule files. `app-data-migrations/frozen/`.
 - The known failures of autobyteus-827: B (NAS-80) and C (seven app-data-migration order tests).
 
 ### Non-Goals
@@ -75,16 +75,16 @@
 
 | ID | Requirement · use case | Condition → expected outcome | Verification intent |
 | --- | --- | --- | --- |
-| AC-001 | REQ-001 · UC-001 | Flag tool on the two folders: no UNUSED-EXPORT, and the 9 TEST-ONLY names of E2. | `rank-dead.py` |
-|  |  | `git grep -nw` in `S/src` and `S/tests` finds none of: `isAgentOrgOwnedAgentDefinitionId`, `isFolderRoot`, `catchUpDelayMs`; `whenReady` in the watcher and its two test files; `getDefinition(` on the store; `reloadAgentPackageDefinitions` in `S/src/agent-org-definition`. | Grep |
+| AC-001 | REQ-001 · UC-001 | Flag tool on the two folders: no UNUSED-EXPORT, and the 9 TEST-ONLY names of E2 with `ParentFolderWatchFactory` (DEC-002). | `rank-dead.py` |
+|  |  | `git grep -nw` in `S/src` and `S/tests` finds none of: `isAgentOrgOwnedAgentDefinitionId`, `isFolderRoot`, `catchUpDelayMs`; `settleQuietMs`, `settleCapMs` or `isRootPresent:` in the two folders and their tests; `whenReady` in the watcher and its two test files; `getDefinition(` on the store; `reloadAgentPackageDefinitions` in `S/src/agent-org-definition`. | Grep |
 |  |  | The five source scans on the committed change give only the hits E9 rules on. | Scans |
-|  |  | `--noUnusedLocals --noUnusedParameters` (build and tests configs) reports nothing in the 27 files. | `tsc` |
-| AC-002 | REQ-002 · UC-002–UC-004 | Emitted JavaScript per touched source file: 4 of 19 identical; the others differ only by the dropped `export` keywords and the removals of In Scope. | Emitted-JS comparison (SD-02) |
+|  |  | `--noUnusedLocals --noUnusedParameters` (build and tests configs) reports nothing in the 28 files. | `tsc` |
+| AC-002 | REQ-002 · UC-002–UC-004 | Emitted JavaScript per touched source file: 4 of 20 identical; the others differ only by the dropped `export` keywords and the removals of In Scope. | Emitted-JS comparison (SD-02) |
 |  |  | The three `org.md` errors and the config error keep name, code and message; reading a broken Org folder returns the same result. | Before-and-after probe (SD-06), run once and not kept |
 | AC-003 | REQ-002, REQ-004 · All | `pnpm -C autobyteus-server-ts typecheck` passes at production 0, tests 773 in 265, `typecheck-baseline.json` unchanged. | Typecheck gate |
 |  |  | `check.mjs --ticket`: 76/220/254, 0 new pairs, no finding. | Cycle check |
 |  |  | After rebuilding the server, the 45 suites of SD-03 pass; only cases that `chmod` a folder are skipped, and only when run as root. | Suites, under `env -i` |
-| AC-004 | REQ-003 · UC-003 | The faults M1, M2 and M3 of SD-05 fail the same unit cases as with the base's tests. With the catch-up switched off (M4), the integration suite still passes, so it still covers real file events. | Mutants, run once and not kept |
+| AC-004 | REQ-003 · UC-002, UC-003 | The faults M1, M2 and M3 of SD-05 fail the same unit cases as with the base's tests. With the catch-up switched off (M4), the integration suite still passes, so it still covers real file events. The faults R1 to R6 put into the reloader each fail a case, the missing cap included. | Mutants, run once and not kept |
 
 ## Data Continuity And Acceptable Loss
 
@@ -99,15 +99,16 @@
 | ID | Reasoning and decision | Owner · status |
 | --- | --- | --- |
 | DEC-001 | Part 4 of the sweep, as the Task text sets it (E1). | User (standing Task 98 rule) · Applies |
-| DEC-002 | Judged one by one, all 9 TEST-ONLY exports stay. Production runs 8 of them in their own file; the export only lets a test name a value, type or function that production really uses, so rule 11 does not ask for their removal. The 9th is a `…ForTests` hook, which autobyteus-135 owns. Rounds 31, 32 and 33 ruled the same. | Solution Designer · Decided |
+| DEC-002 | Judged one by one, all 9 TEST-ONLY exports stay. Production runs 8 of them in their own file; the export only lets a test name a value, type or function that production really uses, so rule 11 does not ask for their removal. The 9th is a `…ForTests` hook, which autobyteus-135 owns. Rounds 31, 32 and 33 ruled the same. `ParentFolderWatchFactory` becomes a 10th by this change, for the same reason: production types its own watch with it. | Solution Designer · Decided |
 | DEC-003 | Rule 11 does apply to a method or option only tests call. `getDefinition`, `whenReady` and `catchUpDelayMs` go, and their tests move to what production offers: `getEntry` (what the three definition services read), `syncPackageFolders` (which already runs after all queued work), and the real chokidar watches. | Solution Designer · Decided |
 | DEC-004 | `code` stays on both Org parse errors. The member scan calls it unread, but `api/graphql/types/agent-org-definition.ts:121` reads it from any error with `"code" in error`. Removing it would change what the client gets. | Solution Designer · Decided |
-| DEC-005 | Options that replace the clock, the file watching or the console stay where a test needs a fake that the default cannot give: `createWatcher`, `createParentFolderWatch`, `logger`, and the reloader's `isRootPresent`, `settleQuietMs` and `settleCapMs` (its tests use 60 s so that nothing settles by itself). Production runs each default. `catchUpDelayMs` is not needed: those tests already move a fake clock. | Solution Designer · Decided |
+| DEC-005 | Three options that only tests set stay, because they stand for something a test cannot make happen reliably: the operating system's file events (`createWatcher`, `createParentFolderWatch` of the watcher) and the console (`logger`). Production runs each default. Options for a time or for a folder on disk do not stay: a fake clock moves the time (`catchUpDelayMs`, `settleQuietMs`, `settleCapMs`), and a real temporary folder can be removed (`isRootPresent`). Corrected by SR-003 after AR-001: the first version kept the last three. | Solution Designer · Decided |
 | DEC-006 | No fresh-start proof (DESIGN.md rule 12): no build input changes. | Solution Designer · Decided |
 | DEC-007 | Architecture review, then code review; finalization without asking; no release or tag. The secret scan runs before any push. | User, Project Task Manager · Applies |
 
 ## Traceability
 
 - UC-001 → REQ-001, REQ-004 → AC-001, AC-003
-- UC-002, UC-004 → REQ-002 → AC-002, AC-003
+- UC-002 → REQ-002, REQ-003 → AC-002, AC-003, AC-004
+- UC-004 → REQ-002 → AC-002, AC-003
 - UC-003 → REQ-002, REQ-003 → AC-002, AC-003, AC-004
