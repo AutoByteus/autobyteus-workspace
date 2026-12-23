@@ -17,6 +17,7 @@
 | SR-013 | Requirements | The builder creates the computers itself, in the design (`41c1a7f7`) | Draft | Draft, ready for the user | DEC-015 | Names with a hyphen; design consistent, no corrections |
 | SR-014 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-016, REQ-002, REQ-010, REQ-015, REQ-019, REQ-020, AC-001, AC-011, AC-014, AC-015, DEC-007, DEC-010, DEC-011, DEC-017 | The builder is the Agent Package Creator from its GitHub package, not an internal agent |
 | SR-015 | Requirements | The user's question what the right product is; the state without the package (`056f39b9`) | Draft | Draft | DEC-018, DEC-019, REQ-006 | Own copy for package agents; removing the evaluation cards recommended to the user |
+| SR-016 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-002, REQ-008, REQ-009, REQ-014, REQ-017 to REQ-019, REQ-021, AC-006, AC-013, AC-016, DEC-007, DEC-019, DEC-020 | Thin page; the package names the builder |
 
 ### SR-001: first requirements draft
 
@@ -135,3 +136,10 @@
 - Checked: the six new pictures (VIS-003 to 006, 071, 083) and the new section of the specification; not clicked through by me. No corrections.
 - The designer found that automatic updates would replace a kept new version of a package agent. Decided: the user's own copy (DEC-018).
 - Approval: none yet.
+
+### SR-016: the package names the builder
+
+- The user agreed to the simple page ("Exactly") and asked what happens when the agent becomes a team one day.
+- Answer: the package says which agent or team it is (DEC-020), so the choice between the Creator and its Team is no longer made in the app (DEC-007).
+- Consequence of the thin page, decided by me: a piece of work is an ordinary conversation; no card for a created agent, no answer buttons, no own place for the computers.
+- Next action: the Product Team simplifies the screens; then the user's approval.
