@@ -1,21 +1,21 @@
 # Handoff To Architecture Review: Token Usage Per Runtime And Model (autobyteus-687)
 
-- Result: requirements `Approved`, design `Ready`, solution revision SR-021
+- Result: requirements `Approved`, design `Ready`, solution revision SR-022
 - Classification: task size `Large`, architectural risk `High` (new stored source of truth for usage, a startup migration over every user's records, a changed live event contract between server and web), so architecture review is selected
 - Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider`
 - Worktree and branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider`, `codex/token-area-per-provider` (local, not pushed); base and finalization target `origin/personal`
 - UI design: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/token-area-687/` (branch `personal`, commit `6d1adf32`)
 
-## Round 2: What Changed Since ARCH-REV-001
+## Round 3: What Changed Since ARCH-REV-002
 
-All seven findings are accepted. `solution-revision-record.md`, entry SR-021, has one line for each. Please look above all at:
+AR-006, AR-008 and AR-009 are accepted, and both suggestions are taken. `solution-revision-record.md`, entry SR-022, has one line for each.
 
-- **AR-001**: `RunUsageFeed` asks a new `ActiveCollaborationRootDirectory.rootOwning` (by `ownsAgentRun`), so a member that left but still works is included. An agent no live root owns gets the notice for its own run.
-- **AR-002**: the answer is now `{ total, agents[] }` with every own agent, former ones included; the page shows its view's members. `allUnitRunsOf` is new, `unitRunsOf` is unchanged for the Team tab.
-- **AR-005**: the app-data migration uses `coverage_start`. `server-runtime.ts` creates that record (l.158) before the app-data migrations run (l.187), so it always exists there.
-- **Key names**: your suggestion is taken, with a small new read in `shared-vault-client.ts` (`heldList`).
+- **AR-008**: C-5b "Which agents" and `ownAgentRunIds` in the design spec's interface table now have one rule for Team and Org.
+- **AR-006**: DS-005 in "Bounded Local / Internal Spines".
+- **AR-009**: `NodeKeyrings.keyNames()` in the ownership map and the interface table.
+- **Wiring**: the reader gets `AgentOrgRunManager.unitRunsOf` as a function from `collaboration-composition.ts`; that import is new there and was not in your import check (nothing in `agent-org-execution` imports `compositions`, so it closes no cycle). `OrgContainerDirectory` is no longer changed.
 
-These corrections were checked by reading code, not by running it.
+The corrections were checked by reading code, not by running it.
 
 ## What It Does
 

@@ -26,6 +26,7 @@
 | SR-019 | Approval, contract, architecture design | Founder 2026-12-23: satisfied, go on | - | SR-018 | Approved; DEC-006 decided; design `Ready` | M-1, C-2, C-3a, C-3b, C-4, C-5, C-5a, C-6; REQ-010, 031; AC-009, 029 | `design-spec.md` |
 | SR-020 | Contract, architecture design | Final UI package (`6d1adf32`), checked by the Solution Designer 2026-12-23 | - | SR-019 | Approval stands; design `Ready` | C-5a, C-5b, C-6; REQ-005; AC-005 | One agent query; Team and Org answers with members |
 | SR-021 | Contract, architecture design | ARCH-REV-001, round 1, `Fail` (Design Impact) | AR-001 to AR-007, all accepted | SR-020 | Approval stands; design `Ready` for round 2 | C-3b, C-5, C-5a, C-5b, C-6, M-1; AC-009, AC-014 | See entry |
+| SR-022 | Contract, architecture design | ARCH-REV-002, round 2, `Fail` (Design Impact) | AR-006, AR-008, AR-009, all accepted | SR-021 | Approval stands; design `Ready` for round 3 | C-5b, M-1 | See entry |
 
 ## Revision Entries
 
@@ -182,3 +183,16 @@
 | Suggestion on the cache-write text in Token Statistics | Not taken: the approved screens do not have it |
 
 - Approval impact: none. No screen, no stored record and no approved rule changes.
+
+### SR-022 - After architecture review round 2
+
+| Finding | Correction |
+| --- | --- |
+| AR-008 | One rule for a Team and for each unit of an Org: the agents of its file, former ones included, together with those whose records name it as root Team. Listed when the agent, or anything it delegated, used tokens |
+| AR-006 | The first step of DS-005 needs a relayed node and a relayed route |
+| AR-009 | Only the first attempt since the start is waited for, successful or not |
+| Suggestion: `AgentOrgRunManager.unitRunsOf` | Taken: it already gives current and former units. The planned `allUnitRunsOf` is gone |
+| Suggestion: host without a coverage record | Taken: the update touches nothing there; shape 14 |
+
+- Checked for AR-008: what `agentsOf` keeps in memory is dropped when members change (`runPartsChanged`), so a new member is not missed.
+- Approval impact: none.

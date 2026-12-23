@@ -1,6 +1,6 @@
 # Data Contract: Usage And Cost (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-021. Spend limits (C-7 to C-12) belong to the second ticket: `spend-limits/data-contract.md`
+- Package `token-area-per-provider`, solution revision SR-022. Spend limits (C-7 to C-12) belong to the second ticket: `spend-limits/data-contract.md`
 - Checked against `origin/personal` 959f3da568 (2026-12-23)
 - Status: complete, validated and approved. The founder, 2026-12-23: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work." This answers both questions he was asked: the screens, and moving stored totals after a backup (DEC-006). SR-019 makes the move safer than what he approved: nothing stored is changed or deleted (M-1)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -111,7 +111,7 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 | `getAgentRunTokenUsageSummary(runId)` | One agent and every run it delegated, at any depth |
 | `getTeamRunTokenUsage(teamRunId)`, `getAgentOrgRunTokenUsage(orgRunId)` (new) | `{ total, agents[] }`: the summary of all, and of each of its own agents with what it delegated |
 
-**Which agents.** `agents[]` holds every agent that the Team, or a unit of the Org, has or had and that used tokens: current, leaving and former. `total` is the sum over exactly these agents. A delegated run has one delegator, so it counts for exactly one of them. The page has a row for the members its view shows (current ones, and one still leaving); a former member has no row and stays in the total. The latest prompt, context and model are always the agent's own, never a delegated run's. The live event carries the agent's own summary only. Runs on another node stay there and are not counted.
+**Which agents.** One rule for a Team and for each unit of an Org: its own agents are those of its file (current, leaving and former), together with those whose records name it as root Team. `agents[]` holds each of them that used tokens itself or delegated a run that did. `total` is the sum over exactly these agents. A delegated run has one delegator, so it counts for exactly one of them. The page has a row for the members its view shows (current ones, and one still leaving); a former member has no row and stays in the total. The latest prompt, context and model are always the agent's own, never a delegated run's. The live event carries the agent's own summary only. Runs on another node stay there and are not counted.
 
 ### C-6 Token Statistics
 
@@ -137,7 +137,7 @@ The page may group the table by runtime, provider, key or model. It then adds up
 **M-1, at the first start of the new version.** It only adds; no stored figure is changed or deleted.
 
 1. SQL migration: create C-1 and C-3a, add the columns of C-3 and C-3b, set `billing` to `local` on daily rows whose price status says so, set `billing_recorded_from` to now where the coverage record exists.
-2. App-data migration, before agents can run: every run record with usage and no rows gets one earlier-usage row, with token, cost, cache and price values copied unchanged and no key, and its run days. Runtime, provider and model are filled when the record's identity summary has exactly one value for each; otherwise they stay empty: the usage cannot be split afterwards. Billing is `local` when the price status is `local_no_api_bill`, else `unknown`. Where it wrote such a row and `billing_recorded_from` is still empty (a version without a coverage record), it sets it to `coverage_start`: the server creates that record at the same start, just before this step.
+2. App-data migration, before agents can run: every run record with usage and no rows gets one earlier-usage row, with token, cost, cache and price values copied unchanged and no key, and its run days. Runtime, provider and model are filled when the record's identity summary has exactly one value for each; otherwise they stay empty: the usage cannot be split afterwards. Billing is `local` when the price status is `local_no_api_bill`, else `unknown`. Where it wrote such a row and `billing_recorded_from` is still empty (a version without a coverage record), it sets it to `coverage_start`: the server creates that record at the same start, just before this step. Without a coverage record (the standalone application host has none) it sets nothing.
 
 Why not drop the old columns, as approved: an update from an older version runs the SQL step first and older app-data migrations after it, and those still use these columns. Dropping them would break such an update. Kept, they are also the backup, and an older build still shows the old figures.
 
@@ -174,9 +174,11 @@ The notice: `{ "type": "RUN_USAGE_CHANGED", "payload": { "kind": "agent_team", "
 | UC-001 | Claude, dated name on calls, a compaction, then the turn result | Two rows before the naming rule of C-4; one with it |
 | UC-002 | W3 several runs added up; a delegated run's call told to its Team, the host above it and the Org | One row per runtime model; the order of the notice needs no figures in it |
 | UC-002 | A Team where one member delegated a Team that delegated again | All of it counts for that member, once, and once in the total |
+| UC-002 | A member with no usage yet (Grok 2.x reports at the end of a turn) whose delegated agent already used tokens | The member is listed with that usage, and the total has it |
 | UC-002 | A Team and an Org in which nobody ever delegated; a member removed while it works; a unit removed from the Org | The notice comes in all of them; the removed agent's usage stays in the total and has no row once it has left |
 | UC-001, old data | W4 an old run after M-1; W5 a run across the update | Totals unchanged |
 | UC-003 | Renamed, removed key; vault node not reachable; a node that changed from its own keys to another node's vault | Name; "removed"; "unreadable", which `label: null` alone could not say; found among the node's own keys |
+| UC-003 | A relayed node: Claude by login token, OpenAI by key, Ollama | `subscription`; `per_token`; `local`: Ollama is not relayed there |
 | UC-005 | A run used on day 1 and day 60; period day 20 to 30 | Not listed, from C-3a; the daily rows have no run and could not answer |
 | UC-005 | A Team of two, one member idle in the period | Listed whole, equal to the sum of its own agents over their whole life |
 | UC-005, old data | Update from a version that had no coverage record | `billing_recorded_from` is the start of that first run of the new version, not empty |

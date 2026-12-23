@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-021`
+- Current solution revision ID: `SR-022`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50 and 307 merged in, and F-002 and F-004 of autobyteus-880, FU-004 of autobyteus-882; 668 and 873 go to the second ticket)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -12,7 +12,7 @@
 - Approved by and reference: Solution Designer within the direction, user informed. The founder, 2026-12-21, after the summary of SR-004: "you should first design ... the data contract. After you design the data contract, then dedicate a task to the product team to work on the UI ... send you back so that you can review the UI, and if it's logical and consistent ... [I] do separate check".
 - The founder's final approval, 2026-12-23, after the report that asked him (1) to build it like the running design and (2) whether the update may move the stored totals after a backup: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work. you have good recommendation"
 - Exact approved requirements baseline: SR-019. Built on SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22), SR-012 (Spending tab, his decision of 2026-12-23), SR-013 (less on the screens, same facts) and SR-014 (the Spending tab shows only the keys he has, his decision of 2026-12-23); reduced by SR-017 (the split); words and earlier usage per SR-018. SR-019 adds no behavior beyond two texts for rare cases (an unreadable key name; days before the update in Run details). SR-020 writes into REQ-005 and AC-005 what the approved screens already say of a member's figures; SR-021 the same for AC-009 (a Team is listed whole, as in the approved reference)
-- Behavior-defining supplements: `data-contract.md` (SR-021, approved with the above); the UI design, `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32`. Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
+- Behavior-defining supplements: `data-contract.md` (SR-022, approved with the above); the UI design, `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32`. Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
 
