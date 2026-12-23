@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; the user changed who prepares the computers (SR-011), the design follows
-- Current solution revision ID: SR-013
+- Status: `Draft`; the user decided that the builder is the Agent Package Creator from its package (SR-014)
+- Current solution revision ID: SR-014
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -11,7 +11,7 @@
 - Date: 2026-12-23
 - Approved by and reference: not yet
 - Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `41c1a7f7`, 44 pictures),
-  checked against SR-010; its preparation steps change with SR-011. Its brief: [product-design-request.md](product-design-request.md)
+  checked against SR-013; the state "package missing" (UC-016) is still to be drawn. Its brief: [product-design-request.md](product-design-request.md)
 
 ## The User's Direction (2026-12-23, this conversation)
 
@@ -31,6 +31,10 @@
 > the agent. … Maybe it's better the agent created the computer by itself, because it knows that it created the computer, so it can
 > ask the user to sign in. There's another [ticket] about request user action." (Dictated; shortened)
 
+> "Agent evaluation is done by the Agent Package Creator, and it is one agent like any other agents. … If we put it as an internal
+> one, it's very hard to continuously update, because people who use our GitHub repository get automatic updates. … The agent builder
+> itself is basically still done by the Agent Package Creator or the Agent Package Creator Team." (Dictated; shortened)
+
 ## Problem And Desired Outcome
 
 - Problem: many people do not know how to create an agent or a team, or that one can be evaluated. Both are possible today only
@@ -43,7 +47,7 @@
 ## Words
 
 - **The place:** its own page in the main menu. Its name is **Agent Builder** (DEC-010).
-- **The builder:** the ready-made agent the user talks to there, shown as Agent Builder.
+- **The builder:** who the user talks to there: the Agent Package Creator Team from the `autobyteus-agents` package (DEC-007, DEC-011).
 - **The two computers:** the user's kept computers with AutoByteus inside for tests, one runs the old version, one the new.
 - **A piece of work:** one conversation there, about one agent or team: creating, evaluating, improving, in any order.
 
@@ -67,6 +71,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
 | UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
 | UC-014 | The first test on this node | The builder creates the two computers itself, with its own tools, and says so. It asks the user to sign in to his account in each, on their screens, and to write back. Then it checks the sign-in and starts the test, or says which one is missing. Later it finds the same two computers again, and they need no sign-in. With an API key he can use that instead | The Computer Engine is missing: the builder asks him to install it. Sign-in cancelled or expired: it asks again; creating agents still works | New |
+| UC-016 | A person opens the place on a node without the package | The page says that Agent Builder needs it and adds it with one click. Then he can start | No connection to GitHub: said, with Try again | New |
 | UC-015 | He watches a test | Sees the old and the new side by side: what the agent does in each, and the computer's screen when he wants it | - | New |
 
 ### Rejected Or Unclear Scenarios
@@ -80,9 +85,9 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 ## Scope Guardrail
 
 - **Out of scope:** Agent Orgs; the phone; importing old reports; showing here what other chats created or evaluated;
-  publishing to GitHub from here; sign-in inside computers (autobyteus-924).
+  publishing to GitHub from here; a second builder inside the app; sign-in inside computers (autobyteus-924).
 - **Non-goals:** proof that a verdict is right. It is an agent's judgement, shown with the outputs.
-- **Preserved:** UC-012; Agents and Agent Teams with their own New buttons and forms; the Agent Package Creator and its skills.
+- **Preserved:** UC-012; Agents and Agent Teams with their own New buttons and forms; the Agent Package Creator in a normal chat and as a receiver of other agents' work.
 - **Project rule files:** DESIGN.md, TESTING.md and RELEASE.md are not changed.
 
 ### Prerequisites
@@ -97,7 +102,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | ID | Requirement | Use Cases | Feasibility Evidence |
 | --- | --- | --- | --- |
 | REQ-001 | The place has its own entry in the main menu and opens ready to talk | UC-001 | N/A |
-| REQ-002 | One ready-made agent there creates, evaluates and improves agents and teams. It is there on a new installation, with nothing to import | UC-002, UC-003, UC-006 | One agent does all three today (E-13); a built-in agent can carry its skills (E-05) |
+| REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams: the Agent Package Creator Team. The app has no copy of it | UC-002, UC-003, UC-006 | It does all three today (E-13) |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
 | REQ-004 | The start needs a click or one sentence. Everything else the builder works out or asks | UC-001 to UC-003 | E-02 |
 | REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
@@ -106,11 +111,13 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade | UC-005 | E-02 |
 | REQ-009 | Several pieces of work go on at the same time, each with its state: working, waits for the computers, needs your answer, done, stopped | UC-007 | One pair of computers tests one comparison at a time (DEC-013) |
 | REQ-014 | Each agent or team has one conversation in the place; choosing it again continues there | UC-002, UC-009 | N/A |
-| REQ-015 | The builder is one fixed agent. Beside the agent or team to work on, the user can choose only its model. It is met only on its own page | UC-001 | Hiding an internal agent exists (E-16) |
+| REQ-015 | The builder on the page is fixed. Beside the agent or team to work on, the user can choose only its model. Outside the page it stays an agent like any other | UC-001 | N/A |
 | REQ-016 | Tests run in two computers that are kept. The builder creates and finds them with its tools, by the way its skill describes; the page has no setup of its own. The user signs in once in each, when the builder asks him | UC-014 | Agents create computers today; one that is kept and has AutoByteus in it is refused: PRE-001. Asking: PRE-002 |
 | REQ-017 | During a test the old and the new are shown side by side, and each computer's screen can be opened | UC-015 | The app shows computers live in its Computers tab (E-17) |
 | REQ-018 | The page shows the two computers, once they exist, with their state and screen. The user can ask the builder to prepare them before he needs a test | UC-014 | N/A |
-| REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs can be left out of Workspaces (E-12) |
+| REQ-019 | The builder improves without an app release: a change in its GitHub package reaches the page with the package's update. The page depends on as little of the builder's behavior as possible, so an updated package keeps working with the installed app | UC-001 | Package updates exist (E-20); what the page must know of the builder is an architecture question |
+| REQ-020 | When the package is missing, the page adds it with one click | UC-016 | Importing a GitHub package exists (E-20) |
+| REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs an application starts are left out of Workspaces today (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | Before test runs, the user knows what is missing: the Computer Engine, a key, or tools that do not exist in a computer | UC-008 | The refusals name the reason (E-06); E-04 |
 | REQ-013 | Test runs use the model the agent normally runs on, the same for old and new, and the result names it | UC-005 | N/A |
@@ -119,7 +126,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | REQ | UC | Observable Expected Outcome |
 | --- | --- | --- | --- |
-| AC-001 | REQ-001, REQ-002 | UC-001 | On a new installation the place is in the menu, and the first message can be sent at once |
+| AC-001 | REQ-001, REQ-002 | UC-001 | The place is in the menu, and on a node with the package the first message can be sent at once |
 | AC-002 | REQ-003, REQ-005 | UC-003 | From "I want an agent that …", a new agent stands under Agents and answers in a chat, without the user editing a file or form |
 | AC-003 | REQ-004 | UC-002 | One click on an existing agent opens its conversation, where "find out how good it is" or a sentence about what should be better starts the work. Nothing is tested before that answer |
 | AC-004 | REQ-007 | UC-002 | After an evaluation, the agent's own memory, runs and workspaces on the node are unchanged |
@@ -129,9 +136,11 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-008 | REQ-010 | UC-009 | After a restart every piece of work is there and can be continued; none is in Workspaces |
 | AC-009 | REQ-011 | UC-009 | After the user changed an agent evaluated before, "test it again" compares it with what was tested then |
 | AC-010 | REQ-012 | UC-008 | Without the Computer Engine or a key, creating works, and a wanted test names what is missing and where to set it up |
+| AC-014 | REQ-019 | UC-001 | After a changed text of the builder is merged in its repository and the package is updated, the next piece of work uses it, with the same app version |
+| AC-015 | REQ-020 | UC-016 | On a node without the package, one click adds it, and the first message gets an answer |
 | AC-012 | REQ-016 | UC-014 | On a node with a subscription and no key, the first test asks for the sign-in in both computers, then runs; the second test asks for nothing |
 | AC-013 | REQ-017 | UC-015 | During a comparison old and new are visible beside each other, and each screen opens with one click |
-| AC-011 | REQ-015 | UC-001 | The opening page offers no other agent in the builder's place; Agents, New chat and @ do not offer the builder |
+| AC-011 | REQ-015 | UC-001 | The opening page offers no other agent in the builder's place; in Agents, New chat and @ the Agent Package Creator is found as today |
 
 Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.
 
@@ -153,28 +162,30 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-004 | Forms and pages, or a conversation? | A conversation. "A special place where we basically talk to this evaluator" | User, 2026-12-23 | Decided |
 | DEC-005 | Several at the same time? | Yes, each its own conversation (REQ-009) | User, 2026-12-23 | Decided |
 | DEC-006 | Where do test runs happen? | In computers, old and new in separate ones | User, 2026-12-23 | Decided |
-| DEC-007 | One agent for all, or a creator and a separate evaluator? | The user talks to one, who creates, evaluates and optimizes; a second one in the conversation would mean a handoff at each turn (E-10, E-13). Behind it a reviewer may work, as in today's Agent Package Creator Team; the user speaks of "the agent team or whatever". Settled in the architecture phase | User and Solution Designer | Decided |
+| DEC-007 | The Agent Package Creator alone, or its Team? | The Team: the user talks only to the Creator, and a reviewer checks its changes behind it. The user named both | Solution Designer | Recommended to the user |
 | DEC-008 | Does the builder change an existing agent by itself? | No. It asks first (REQ-006) | Solution Designer | Decided |
 | DEC-009 | How long does an evaluation take? | It can take an hour or more (E-11) | Solution Designer | Decided |
-| DEC-010 | The name of the place | **Agent Builder**, for the menu item and the agent. The user: "great name, agent builder" | User, 2026-12-23 | Decided |
-| DEC-011 | Is the builder internal? | Yes, recommended: one door, its own page. Cost: other agents cannot hand work to it (E-16). They have the Agent Package Creator for that, which stays as it is. The user was not sure and can still decide otherwise | Solution Designer | Recommended to the user |
+| DEC-010 | The name of the place | **Agent Builder**, for the menu item and the page. The user: "great name, agent builder" | User, 2026-12-23 | Decided |
+| DEC-011 | Is the builder internal, built into the app? | No. It is the Agent Package Creator from the GitHub package, like any other agent. Built in, each improvement would need an app release; it had 57 commits in 60 days (E-20). Replaces my recommendation of an internal agent | User, 2026-12-23 | Decided |
 | DEC-012 | Which computers? | Two kept ones, signed in once each, as the user described here and in autobyteus-924 (its option E). An API key stays possible instead of the sign-in | User, 2026-12-23 | Decided |
 | DEC-013 | How many tests at the same moment? | Two signed-in computers serve one comparison. Recommendation: one pair first; other tests wait and start by themselves, while creating and writing new versions go on in parallel. A second pair means two more sign-ins and uses all 4 computers (E-15) | User | Needs user |
 | DEC-014 | Who prepares the two computers, and when? | The builder, with its own tools and skill, when a test is first wanted or when the user asks. Then it knows what it made, can ask for the sign-in and check it. The page's own setup steps are dropped; one click less | User, 2026-12-23 | Decided |
 | DEC-015 | What are the two computers called in the Computers tab and in Settings? | "Agent Builder - old version" and "Agent Builder - new version": the user sees whose they are. The product allows letters, digits, spaces, `'` and `-` in such a name, no colon | Solution Designer | Decided |
 | DEC-016 | Does 927 need more from the request than 54's draft gives (a button to a place, several actions, ending by itself)? | No. The description names what to do, the computers' screens are one click away on the page, and the user writes back when he is done. My three wishes to 54 are withdrawn: one form for all agents, decided once by the user | Solution Designer | Decided |
+| DEC-017 | Automatic updates of the builder's package? | Today they are off by default; the user is only told that an update exists (E-20). Recommendation: adding the package from this page also turns them on, and the page says so | Solution Designer | Recommended to the user |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
 ## Architecture Phase Input
 
-- One source for the skills the builder and the Agent Package Creator share. The Creator's own way of working (repositories,
-  branches, pull requests, a private-information check) does not fit a person without Git: what the builder does instead.
+- The Agent Package Creator's way of working (repositories, branches, pull requests, a private-information check) does not fit a person
+  without Git. What it does for him is a change in `autobyteus-agents`, not in the app.
+- What the page must know from the builder for its cards (agent created, evaluation, verdict), as a small, stable contract (REQ-019).
 - How a new version of an agent from an installed package is kept (U-4).
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
 - Between two tests the kept computers must hold nothing of the earlier one except the sign-in (924 E-09, E-10).
 - A signed-in computer holds the login, and the tested agent can read it (924 R-1): what this means for agents from strangers.
-- One builder or a creator with a reviewer behind it (DEC-007); internal agent teams do not exist today (E-16).
+- How the page finds the builder: a user can have the package from GitHub, as a local folder, or twice.
 - Two pieces of work want the same two computers: who takes them and how the other one waits, now that agents hold them.
 - Waiting for a free computer; stop; what a restart does to a piece of work; whether an app update should wait.
 - To try before the design is final: a person without Git creates, tests and improves an agent with these skills.

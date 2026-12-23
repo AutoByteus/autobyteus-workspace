@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-013
+- Current solution revision ID: SR-014
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -40,6 +40,7 @@ Everything below was read, except E-11, which was measured from records. No eval
 | E-17 | `autobyteus-web/docs/settings.md` lines 866 to 870; `components/workspace/tools/ComputersPanel.vue`, `DesktopTile.vue`; `computers.md` line 334 | A node in the AutoByteus image opens its runtimes' sign-in in its own browser, and the user finishes it on the computer's screen in the Computers tab, after switching from View only to Control. The tab shows a conversation's computers and the user's kept ones, one below the other. A kept computer with AutoByteus can also open in its own window. Read, not tried. |
 | E-18 | autobyteus-924 `investigation-notes.md` E-07 to E-10, `requirements-doc.md` DEC-001 (SR-002) | The user's idea there is the same: two kept computers for evaluation, each signed in once (option E). Missing for it: a computer uses its own sign-in, an agent puts a package into it, a reset that keeps the sign-in. Nothing is built. |
 | E-19 | The Project Task Manager's journal, 2026-12-23 12:06; `computer-tool-contract.ts` (`create_computer`: `autobyteus`, `name`) | autobyteus-54 (`request_user_action`): an agent asks the user for something and AutoByteus shows that it waits for him. Started on the Linux node, no code. Its draft requirements (SR-003, read 2026-12-23): action name, description, files; the agent ends its turn; the user's next message answers; survives a restart. `create_computer` makes a temporary computer with AutoByteus, or a kept one without it, not both. |
+| E-20 | `autobyteus-server-ts/docs/modules/update_notifications.md` (settings table), `src/update-notifications/domain/settings.ts`, `src/built-in-agents/built-in-agent-registry.ts`; `git log` of `autobyteus-agents`, 2026-12-23 | The node checks GitHub packages every 30 minutes and tells the user about an update. Installing it automatically is one switch for all packages, off by default. A built-in agent is part of the app and changes only with an app release. No part of the app names the `autobyteus-agents` package, so a new installation does not have it. The Agent Package Creator and its Team had 57 commits in the last 60 days. |
 
 ## Unknowns
 

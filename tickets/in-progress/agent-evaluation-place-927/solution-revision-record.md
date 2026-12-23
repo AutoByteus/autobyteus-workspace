@@ -15,6 +15,7 @@
 | SR-011 | Requirements | The user's words on the complete design, 2026-12-23 | Draft, ready for the user | Draft | UC-014, REQ-016, REQ-018, DEC-014, PRE-001, PRE-002 | The builder creates the two computers itself and asks for the sign-in |
 | SR-012 | Requirements | autobyteus-54's draft requirements (its SR-003) | Draft | Draft | UC-014, DEC-016, PRE-002 | 927 uses 54's request as it is |
 | SR-013 | Requirements | The builder creates the computers itself, in the design (`41c1a7f7`) | Draft | Draft, ready for the user | DEC-015 | Names with a hyphen; design consistent, no corrections |
+| SR-014 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-016, REQ-002, REQ-010, REQ-015, REQ-019, REQ-020, AC-001, AC-011, AC-014, AC-015, DEC-007, DEC-010, DEC-011, DEC-017 | The builder is the Agent Package Creator from its GitHub package, not an internal agent |
 
 ### SR-001: first requirements draft
 
@@ -117,3 +118,11 @@
   the Computer Engine is installed in Settings; the builder says the download size and does not ask first; the screens are small and can be maximized.
 - For the build: the app lists kept computers in the Computers tab only in its own window, not in a browser.
 - Approval: none yet. The user is asked to approve the requirements and the design together, with DEC-011 and DEC-013 as recommended.
+
+### SR-014: the builder comes from its package
+
+- Classification: Requirement change by the user, when asked for the approval. He rejected my recommendation of an internal agent (DEC-011): it could
+  improve only with app releases. Confirmed in E-20.
+- The design stays, except one new state: the package is missing (UC-016). The Product Team is asked for it.
+- Smaller for the app: no copy of the builder and its skills, no internal agent team. New: the page must keep working with later versions of the package (REQ-019).
+- Approval: none yet. Recommended to the user: DEC-007, DEC-013, DEC-017.
