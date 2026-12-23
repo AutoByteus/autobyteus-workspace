@@ -23,9 +23,16 @@ import { thisPlatform } from "../../../src/extensions/domain/extension-descripti
  * (B sees A's machine as added by a teammate); t = an online machine with no AutoByteus (100.64.0.9; its tunnel fails);
  * x = a machine that is not A (relayX presents itself as machine-x to B). Prerequisite: `pnpm -C autobyteus-server-ts
  * build`; macOS or Linux (Unix caller socket).
+ *
+ * To run the nodes from a packaged desktop app instead of this checkout's build (autobyteus-834 N-8), set both
+ * `AUTOBYTEUS_E2E_NODE_BINARY` (the app's executable, run as Node) and `AUTOBYTEUS_E2E_SERVER_ROOT` (its bundled
+ * `resources/server` folder).
  */
 
-export const serverRoot = path.resolve(import.meta.dirname, "../../..");
+const packagedBinary = process.env.AUTOBYTEUS_E2E_NODE_BINARY || null;
+export const nodeBinary = packagedBinary ?? process.execPath;
+export const serverRoot = packagedBinary && process.env.AUTOBYTEUS_E2E_SERVER_ROOT
+  ? process.env.AUTOBYTEUS_E2E_SERVER_ROOT : path.resolve(import.meta.dirname, "../../..");
 export const appEntry = path.join(serverRoot, "dist", "app.js");
 export const ACCOUNT = "owner@example.com";
 export const TEAMMATE = "bob@example.com";
@@ -114,8 +121,9 @@ export class Node {
     const envFile = path.join(this.dataDir, ".env");
     if (!fs.existsSync(envFile)) fs.writeFileSync(envFile, `AUTOBYTEUS_SERVER_HOST=${this.baseUrl}\nAPP_ENV=test\nLOG_LEVEL=WARN\nHTTP_ACCESS_LOG_MODE=off\n`);
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: this.home, TMPDIR: process.env.TMPDIR, APP_ENV: "test", LOG_LEVEL: "WARN",
-      HTTP_ACCESS_LOG_MODE: "off", AUTOBYTEUS_SERVER_HOST: this.baseUrl, PN_STANDIN_FILE: this.standinFile, ...this.env };
-    const child = spawn(process.execPath, [appEntry, "--host", "127.0.0.1", "--port", String(this.port), "--data-dir", this.dataDir],
+      HTTP_ACCESS_LOG_MODE: "off", AUTOBYTEUS_SERVER_HOST: this.baseUrl, PN_STANDIN_FILE: this.standinFile, ...this.env,
+      ...(packagedBinary ? { ELECTRON_RUN_AS_NODE: "1" } : {}) };
+    const child = spawn(nodeBinary, [appEntry, "--host", "127.0.0.1", "--port", String(this.port), "--data-dir", this.dataDir],
       { cwd: serverRoot, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     const collect = (chunk: Buffer) => { this.logs.push(...chunk.toString("utf8").split(/\r?\n/).filter(Boolean)); while (this.logs.length > 400) this.logs.shift(); };
     child.stdout?.on("data", collect);

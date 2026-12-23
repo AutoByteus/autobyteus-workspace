@@ -34,6 +34,8 @@ export type AcceptedStream = Readonly<{
 
 /** A carrier that does not say it is ready within this time counts as failed. */
 const READY_TIMEOUT_MS = 10_000;
+/** How long a closing node waits for the carrier to be gone. */
+const EXIT_WAIT_MS = 2_000;
 
 /** The carrier's compiled file, beside this one; run from the sources (tests), the built one of this package. */
 const carrierEntrypoint = (): string => {
@@ -111,13 +113,21 @@ export class StreamCarrier {
     }
   }
 
-  /** The node ends: every stream ends with the carrier, and none is started again. */
-  close(): void {
+  /**
+   * The node ends: every stream ends with the carrier, and none is started again. Resolves once the process is gone, so
+   * that the shutdown's process sweep does not find it exited but not yet collected.
+   */
+  close(): Promise<void> {
     this.closed = true;
-    const carrier = this.carrier;
+    const child = this.carrier?.child;
     this.carrier = null;
     this.finishAll("this node stops");
-    if (carrier?.child.connected) carrier.child.disconnect();
+    if (!child || child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, EXIT_WAIT_MS);
+      child.once("exit", () => { clearTimeout(timer); resolve(); });
+      if (child.connected) child.disconnect();
+    });
   }
 
   private add(owner: StreamOwner): Stream {

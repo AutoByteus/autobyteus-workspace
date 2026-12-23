@@ -157,7 +157,7 @@ export const buildStudioServer = async (input: {
   let applicationRuntime: ApplicationPlatformRuntime | null = null;
   let releaseDelegatedAgentServices: (() => void) | null = null;
   let releaseApplicationHost: (() => void) | null = null;
-  let releaseRemoteCollaboration: (() => void) | null = null;
+  let releaseRemoteCollaboration: (() => Promise<void>) | null = null;
   let collaboration: Collaboration | null = null;
   let nodeAccess: NodeAccess | null = null;
   let releaseModelRouting: (() => void) | null = null;
@@ -175,7 +175,7 @@ export const buildStudioServer = async (input: {
     await episodicCatalog?.stop();
     if (episodicCatalog) releaseProcessEpisodicCatalog(episodicCatalog);
     await nodeAccess?.close();
-    releaseRemoteCollaboration?.();
+    await releaseRemoteCollaboration?.();
     releaseDelegatedAgentServices?.();
     collaboration?.release();
     releaseModelRouting?.();
@@ -312,7 +312,7 @@ export const buildStudioServer = async (input: {
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
       relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions, runLookup: applicationRunLookup,
       applicationName: async (applicationId) => (await packages.bundleService.getApplicationById(applicationId))?.name ?? null });
-    releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
+    releaseRemoteCollaboration = async () => { computers.release(); await remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
     const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(),

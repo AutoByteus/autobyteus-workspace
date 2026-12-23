@@ -4,7 +4,7 @@ import net from "node:net";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  IP, PEER, PRIVATE, extension, startPrivateTestNetwork, sleep, until,
+  IP, PEER, PRIVATE, extension, nodeBinary, startPrivateTestNetwork, sleep, until,
   type Json, type Node, type PrivateTestNetwork,
 } from "../helpers/private-network-test-network.js";
 import { thisPlatform } from "../../../src/extensions/domain/extension-description.js";
@@ -32,7 +32,8 @@ import { pairNodes } from "../helpers/pair-nodes.js";
  * - EC-09 paired again by plain address (no relay): a stream goes directly, the node stops in time with it open, and
  *   neither node logged a carrier, channel or shutdown failure over all the cases.
  *
- * Prerequisites: `pnpm -C autobyteus-server-ts build`. macOS or Linux. Run:
+ * Prerequisites: `pnpm -C autobyteus-server-ts build`. macOS or Linux. A packaged desktop app can stand in for the
+ * build (N-8; see the harness). Run:
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts --no-watch
  */
@@ -121,10 +122,10 @@ const ready = (node: Node) => until(`${node.name}: the share stand-in on and rea
   return item?.state === "installed" && item.enabled && item.ready && item;
 }, 60_000);
 
-/** The carrier is the node's only child process that runs the carrier's file. */
+/** The carrier is the node's only child process that runs the carrier's file, with the node's own binary. */
 const carrierPid = (node: Node): number => {
   const line = execFileSync("ps", ["-A", "-o", "pid=,ppid=,command="], { encoding: "utf8" }).split("\n")
-    .find((row) => row.includes("carrier-process.js") && row.trim().split(/\s+/)[1] === String(node.child!.pid));
+    .find((row) => row.includes("carrier-process.js") && row.includes(nodeBinary) && row.trim().split(/\s+/)[1] === String(node.child!.pid));
   if (!line) throw new Error(`${node.name} has no carrier process`);
   return Number(line.trim().split(/\s+/)[0]);
 };

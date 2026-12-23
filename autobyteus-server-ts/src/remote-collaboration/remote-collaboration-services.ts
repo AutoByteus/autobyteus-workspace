@@ -60,7 +60,7 @@ export type RemoteCollaborationServices = Readonly<{
   extensionChannel: ExtensionChannelReceiver;
   /** autobyteus-834: ends every stream of an extension, on both nodes (it is turned off, updated or removed). */
   endExtensionStreams(extensionId: string): void;
-  /** Closes the connections to peers this node holds open (through the network relay, and the carrier's); the server closes. */
+  /** The server closes: the connections to peers this node holds open are closed. Resolves once the carrier is gone. */
   closeConnections(): Promise<void>;
 }>;
 
@@ -153,8 +153,9 @@ export const composeRemoteCollaboration = (input: Readonly<{
   return Object.freeze({ ...services, gateway, discovery, pairing, peerRequestVerifier, peerRelays, reachability, peerExtensions, extensionChannel,
     endExtensionStreams: (extensionId: string) => carrier.endStreams({ extensionId }),
     closeConnections: async () => {
-      carrier.close();
-      await connector.close();
+      // Not awaited: it waits for requests in progress.
+      void connector.close();
+      await carrier.close();
     } });
 };
 
