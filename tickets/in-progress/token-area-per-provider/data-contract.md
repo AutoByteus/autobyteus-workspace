@@ -1,6 +1,6 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-009
+- Package `token-area-per-provider`, solution revision SR-011
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -118,7 +118,7 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 | Record | Content |
 | --- | --- |
 | By runtime and model row | The figures, with `billing`, `key`, `price_status`, `missing_price_reasons[]` and `unit_prices` |
-| **Spend of the period** (new) | `total_usd`; `counts_from` when the period starts before the update; and `keys[]`, highest first: `{ key, keyring, provider, spent_usd, unpriced_tokens }`. `keyring` is the key's place in the Key Vault, for the link. Usage billed per token without a labelled key is one entry per provider with `key: null`. Subscription, local and unknown-billing usage is not part of it |
+| **Spend of the period** (new) | `total_usd`; `counts_from` when the period starts before the update; and `keys[]`, highest first: `{ key, keyring, provider, spent_usd, unpriced_tokens }`. `keyring` is the key's place in the Key Vault, for the link. Usage billed per token without a labelled key is one entry per provider with `key: null`. Subscription, local and unknown-billing usage is not part of it. A day or week wholly before `counts_from` has no spend figure: "not recorded", never $0 |
 | Run details row | Runs with usage in the period; each has its `runtime_models[]`, marked as the run's whole life |
 
 `total_usd` is the period's `billed_cost`. Tokens without a price that belong to the spend are the sum over `keys[]`; the others are the rest of `unpriced_tokens`. Without filters, a key's amount this month equals its spend in the Key Vault (C-8). A period that ends before the update has no `total_usd`: "Not recorded".
@@ -152,6 +152,8 @@ A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`),
 | `blocked` | Model, AutoByteus provider | A list, absent when nothing blocks, with one entry for each limit that blocks: `{ source: your_limit \| provider, by, until }`. `until` is empty when not known |
 
 A model can run again when every entry is gone: at the latest `until`, or at an unknown time when any `until` is empty. The server works this out once, for routing and for the tool's text. `until` of a provider's entry is also filled from Anthropic's spend limit answer.
+
+**A change shows at once.** The failed-turn card reads here whether the key in use is still at its limit. The server answers `spend` and `blocked` with source `your_limit` from the current limit, spend and key in use, never from the kept provider reading, and the page reads again after any change of a limit, of the key in use or of the keys. Only the provider's own limits may come from the kept reading.
 
 "Not reported" and "unknown: reason" stay as they are.
 

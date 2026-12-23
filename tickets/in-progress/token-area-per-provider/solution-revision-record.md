@@ -86,3 +86,9 @@
 - AC-033: today "Back to Workspace" after "Open Key Vault" opens no conversation (seen in the reference, which uses the app's code; not yet run in the app). It lies on the way to Continue, so it belongs to this ticket.
 - AC-021: `noFallbackText` (`usage-limit-listener.ts`) says "usage limit" also for the owner's limit; and a notice after the card may take its buttons (`TurnFailureSegment.vue` offers Continue on the last message only).
 - 2026-12-23: pass withdrawn after a second review, screen by screen, that the founder asked for: R-1 to R-7 and T-1 to T-7 sent to the Product Team (a double-click on Change limit removed the limit; the main button at the owner's limit was the one that fails; and others). Revision 3 follows.
+
+### SR-011 - From the review of design revision 3
+
+- Revision 3 (`aa007e36`) reviewed on every screen in English and Chinese, desktop and phone width, 2026-12-23. R-1 to R-7 and T-1 to T-7 are fixed.
+- One finding goes back: U-1, the spend chart draws $0.00 on days whose spend was not recorded. Small points: V-1 to V-4.
+- C-10: the owner's limit and spend are always answered live, asked for by the design's rule 29a. C-6: a day before `counts_from` has no spend figure. No stored field added.
