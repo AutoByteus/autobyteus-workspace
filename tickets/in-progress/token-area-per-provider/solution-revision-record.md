@@ -148,3 +148,4 @@
 - Old records keep the distinct runtime, provider and model of a run (`token-usage-run-record-state.ts`, `identitySummary`). With one value each, the row can name them. Before, every old run would have read "Not split by runtime and model".
 - An old local run is known to have no bill; a cache rate over runtimes that partly did not report it is not known.
 - 2026-12-23: all points built (`67d9322e`; token part alone `3cdb4167`) and passed; one word left ("Partly reported"). The founder's final look is next.
+- Corrected the same day: the cache hit of an unsplit earlier-usage row is "Unknown", not "Partly reported"; old records cannot tell which runtimes left the cache out.
