@@ -131,7 +131,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-014 | Each piece of work is a conversation like any other. They are listed under Agent Builder with their state, so that he finds the one that needs him from every page | UC-002, UC-004, UC-009 | The state is what the app knows of every conversation |
 | REQ-022 | The page lists all agents and teams he can evaluate or improve, on two tabs, Agents and Agent Teams (the user, 2026-12-23), with search; own ones and those of packages, the builder too. Drag and click do the same | UC-001 | The Agents and Agent Teams pages list them today |
 | REQ-015 | The page works with every agent or team that has the category `agent-builder`. With one, which is the normal case, nothing is to choose. With several, the user chooses; ours is chosen at first. The user chooses the runtime and model the builder works with, once for both ways to start; the last choice is kept. Outside the page a builder is an agent like any other | UC-001 | The category is read and kept by the app today (E-22) |
-| REQ-016 | The builder can start a test copy, put a version of an agent or team into it, give that agent work, read what it did and wrote, and remove the copy, all with tools of the app and without asking the user. A copy that nobody uses any more does not stay, also after a restart of the app | UC-014 | Each step tried by hand (E-28); the tools do not exist |
+| REQ-016 | The builder can start a test copy, put a version of an agent or team into it, talk to it there as a user would, read what it did and wrote, and remove the copy, without asking the user. It works as the evaluator does today: it starts the server and calls its API (the user, 2026-12-23; E-30). A copy that nobody uses any more does not stay, also after a restart of the app | UC-014 | Each step tried by hand with the downloaded app (E-28); done in every evaluation today with our repository (E-30) |
 | REQ-017 | What the tested agents did, the builder says and writes. The page has no view of a test copy | UC-015 | E-21; DEC-019 |
 | REQ-018 | The main page has one panel on the right with the tabs Agents and Agent Teams. It can be collapsed like the app's own | UC-001 | The collapse button exists |
 | REQ-019 | The builder improves without an app release: a change in its GitHub package reaches the page with the package's update. The page knows nothing about how the builder creates or evaluates | UC-001 | Package updates exist (E-20) |
@@ -218,9 +218,10 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 - What a conversation does when its agent is no longer in the package (REQ-021).
 - How the own copy of a package agent is made and named (DEC-018), also when a team refers to that agent.
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
-- The tools of REQ-016: first idea, two tools (start a test copy with package folders; remove it) and the copy as a paired node, so that
-  `delegate_task` and `send_message_to` work with it as they do with a computer (E-29). Who owns a test copy, its data folder and port, how it is stopped and cleaned up, also after a crash; how the builder
-  reaches the agent in it without holding a credential of the node in a file.
+- REQ-016: the evaluator starts the server of the installed app and calls its API, as today (E-30); no `delegate_task` into the copy. Open: whether
+  its skill's scripts do the start and the removal alone, run by the app's own program instead of `node` and `python3`, or whether the app
+  offers one tool each for these two steps. For a tool: where the server is and how it starts stays the app's business, and it can clean up
+  after a crash. Against: more in the app, which changes only with a release.
 - API keys: they are in the Key Vault of the user's app, and a copy has none. How it uses one without the key being copied.
 - Claude Code writes the session files of a test into the user's own `~/.claude` (E-28): remove them, or say why they stay.
 - To try: a long task and a team in a copy, Codex, an API key, Windows, two tests at once (E-28 is one short message).
