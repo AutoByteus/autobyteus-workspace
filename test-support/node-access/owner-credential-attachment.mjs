@@ -16,6 +16,7 @@ import http from 'node:http';
  */
 
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+export const isLoopbackHost = (hostname) => LOOPBACK_HOSTS.has(hostname.toLowerCase());
 const credentialsByPort = new Map();
 /** The credential for loopback ports without their own (suites that start built servers on ports they learn later). */
 let loopbackCredential = null;
@@ -36,7 +37,7 @@ const carriesHeaderCredential = (names) => names.some((name) => {
 });
 
 const credentialForUrl = (url) => {
-  if (!LOOPBACK_HOSTS.has(url.hostname.toLowerCase())) return null;
+  if (!isLoopbackHost(url.hostname)) return null;
   if (carriesUrlCredential(`${url.pathname}${url.search}`)) return null;
   const port = url.port || (url.protocol === 'https:' || url.protocol === 'wss:' ? '443' : '80');
   return credentialsByPort.get(port) ?? loopbackCredential;
@@ -72,7 +73,7 @@ export const installOwnerCredentialAttachment = () => {
     const hostname = String(options?.hostname ?? options?.host ?? target?.hostname ?? '').replace(/:\d+$/, '');
     const port = String(options?.port ?? target?.port ?? '80');
     const requestPath = options?.path ?? (target ? `${target.pathname}${target.search}` : '');
-    const credential = LOOPBACK_HOSTS.has(hostname.toLowerCase()) && !carriesUrlCredential(requestPath)
+    const credential = isLoopbackHost(hostname) && !carriesUrlCredential(requestPath)
       ? credentialsByPort.get(port) ?? loopbackCredential
       : null;
     if (credential) {

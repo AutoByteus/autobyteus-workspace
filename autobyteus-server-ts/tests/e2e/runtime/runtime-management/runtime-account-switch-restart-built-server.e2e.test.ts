@@ -27,6 +27,7 @@ const runtimes = [
   { cli: "grok", kind: "grok_build", model: "grok-4.7", turns: "turns.jsonl" },
   ...process.platform === "darwin" ? [{ cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" }] : [],
 ];
+const userInstallNode = pathToFileURL(path.resolve(import.meta.dirname, "../../../setup/user-install-node.mjs"));
 const vendorSources = pathToFileURL(path.resolve(import.meta.dirname, "../../../../../autobyteus-web/tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs"));
 const vendorAnswers = path.join(fake.root, "vendor-sources.json");
 const newestVersion = "99.0.0";
@@ -41,7 +42,7 @@ const start = async () => {
     CODEX_APP_SERVER_COMMAND: process.env.CODEX_APP_SERVER_COMMAND, CLAUDE_CODE_EXECUTABLE_PATH: process.env.CLAUDE_CODE_EXECUTABLE_PATH,
     ANTIGRAVITY_CLI_COMMAND: process.env.ANTIGRAVITY_CLI_COMMAND, GROK_BUILD_COMMAND: process.env.GROK_BUILD_COMMAND,
     DEEPSEEK_HARNESS_COMMAND: fake.root + "/missing/dsh",
-    NODE_OPTIONS: "--import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
+    NODE_OPTIONS: "--import " + userInstallNode.href + " --import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
     CHECKPOINT_DISABLE: "1", AUTOBYTEUS_EXTENSIONS_CATALOG_URL: "http://127.0.0.1:1/catalog.json",
   } });
   const credential = server.ownerCredential;

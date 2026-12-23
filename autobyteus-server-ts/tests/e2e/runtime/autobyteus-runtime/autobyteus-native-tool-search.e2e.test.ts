@@ -37,11 +37,9 @@ import path from "node:path";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { addKey } from "../../helpers/key-vault.js";
 import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
-import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
@@ -82,7 +80,6 @@ const lastMessageText = (body: Json): string => JSON.stringify(((body.messages ?
 
 describe("AutoByteus native tool search through the real server, tools not auto-executed (autobyteus-515)", () => {
   const originalFetch = globalThis.fetch;
-  const previousTestVaultSetting = capturedTestVaultSetting();
   const bodies: Json[] = [];
   const script: Reply[] = [];
   const unscripted: string[] = [];
@@ -178,7 +175,6 @@ describe("AutoByteus native tool search through the real server, tools not auto-
     dataDir = await mkdtemp(path.join(os.tmpdir(), "native-tool-search-e2e-appdata-"));
     await writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n", "utf-8");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: "" });
     closeFixture = await openFixtureKeyrings();
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
@@ -220,7 +216,6 @@ describe("AutoByteus native tool search through the real server, tools not auto-
     await app?.close();
     app = null;
     await closeFixture?.();
-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
     globalThis.fetch = originalFetch;
     for (const dir of [workspaceRootPath, dataDir]) if (dir) await rm(dir, { recursive: true, force: true });
   }, 120_000);

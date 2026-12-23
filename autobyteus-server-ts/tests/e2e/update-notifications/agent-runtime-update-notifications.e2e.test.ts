@@ -24,15 +24,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notifications/services/update-check-scheduler.js";
-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
-import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
+import { openOwnVault } from "../helpers/test-keyrings.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type AgentRuntimeRow } from "../helpers/agent-runtimes-e2e-harness.js";
-
-// The desktop's embedded node has user installs (never an AutoByteus image), whatever the host:
-// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
-vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
-  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
 
 const fake = await vi.hoisted(async () => {
   process.env.AUTOBYTEUS_DESKTOP_EMBEDDED_NODE = "1";
@@ -69,7 +63,7 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
   let sources: ReturnType<typeof installVendorSourceStub>;
   let client: ReturnType<typeof createGraphqlClient>;
   let agentDefinitionId = "";
-  let restoreDatabase: (() => Promise<void>) | undefined;
+  let closeVault: (() => Promise<void>) | undefined;
   const evidence: Record<string, unknown> = {};
 
   const gql = async (query: string, variables?: Record<string, unknown>) => {
@@ -115,13 +109,8 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
     states.set("codex-models", MODEL);
     fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
-    if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
-    // The node's own vault, empty, opened as server startup opens it: each runtime row reads its key through it
-    // (autobyteus-779). The vault opens this data folder's own migrated database (autobyteus-623).
-    const location = appConfigProvider.config.getOperationalDatabaseLocation();
-    restoreDatabase = await useMigratedTestDatabase(location);
-    await resetSecretVaultRuntimeForTests();
-    await getSecretVaultRuntime().initialize({ kind: "application", location });
+    // Each runtime row reads its key through the node's own vault, empty here (autobyteus-779).
+    closeVault = await openOwnVault();
     sources = installVendorSourceStub(); // Codex 0.163.0 (installed 0.150.0), Claude 2.1.304 (installed 2.1.200), Antigravity 1.4.3 (installed)
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], shouldAdvanceTime: true });
     // The scheduler's first tick (60 s + a random part) and the pass's spreading delays are chosen while the server
@@ -142,8 +131,7 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
   afterAll(async () => {
     await fastify?.close();
     vi.useRealTimers();
-    await resetSecretVaultRuntimeForTests();
-    await restoreDatabase?.();
+    await closeVault?.();
     sources?.restore();
     await new Promise((resolve) => setTimeout(resolve, 500));
     const dir = process.env.UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR;

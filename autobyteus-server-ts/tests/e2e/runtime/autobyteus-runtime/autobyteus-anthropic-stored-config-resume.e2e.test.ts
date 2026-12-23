@@ -33,14 +33,12 @@ import path from "node:path";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { cannedStream } from "../../helpers/anthropic-stream.js";
 import { addKey, startSharingFixture, vaultRequest } from "../../helpers/key-vault.js";
 import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
-import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
@@ -63,7 +61,6 @@ const MODELS: Array<{ model: string; llmConfig: Json; expectedThinking: Json; ex
 
 describe("AutoByteus Anthropic run resumes with a stored config key no schema declares (AC-011)", () => {
   const originalFetch = globalThis.fetch;
-  const previousTestVaultSetting = capturedTestVaultSetting();
   const anthropicBodies: Json[] = [];
   const markers = { shared: "synthetic-remote-" + randomUUID(), A: "synthetic-native-anthropic", B: "synthetic-second-" + randomUUID() };
   const presented: string[] = [];
@@ -186,7 +183,6 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
     dataDir = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-e2e-appdata-"));
     await writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n", "utf-8");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    if (!LIVE) captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: "" });
     if (LIVE) await initializeLiveServerVault();
     else closeFixture = await openFixtureKeyrings();
     const started = await startStudioE2eRuntimeServer();
@@ -215,7 +211,6 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
     app = null;
     if (LIVE) await closeLiveServerVault();
     else await closeFixture?.();
-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
     globalThis.fetch = originalFetch;
     if (workspaceRootPath) await rm(workspaceRootPath, { recursive: true, force: true });
     if (dataDir) await rm(dataDir, { recursive: true, force: true });

@@ -41,11 +41,6 @@ import { headReadRepository, headReadResponse } from "../helpers/github-head-rea
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch
 // UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR keeps a JSON receipt of the GitHub requests and feed frames.
 
-// A node with user installs (not an AutoByteus image), whatever the host:
-// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
-vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
-  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
-
 type Frame = { type: string };
 type Feed = { socket: WebSocket; frames: Frame[] };
 type Notification = { kind: string; sourceId: string; name: string; repositoryUrl: string | null; defaultBranch: string | null;

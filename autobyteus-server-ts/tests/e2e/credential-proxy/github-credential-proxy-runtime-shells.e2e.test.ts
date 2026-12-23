@@ -51,10 +51,9 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, type TestContext } from "vitest";
 import { readLiveTestSecret } from "../../../../test-support/test-vault/live-test-secret.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
-import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
+import { openOwnVault } from "../helpers/test-keyrings.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { createFakeGrokCommand, grokAcpFixturePath, overrideEnv } from "../helpers/grok-fake-cli.js";
@@ -121,7 +120,7 @@ const mask = (text: string) => text.replace(/rp_[A-Za-z0-9_-]+/g, "rp_<pass>");
 
 suite("Runtime shells use GitHub through the credential proxy (live GitHub)", () => {
   let dataDir = "";
-  let restoreSharedDatabase: (() => Promise<void>) | undefined;
+  let closeVault: (() => Promise<void>) | undefined;
   let probeRoot = "";
   let integrationSource = "";
   let app: FastifyInstance | null = null;
@@ -318,16 +317,10 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
     process.env["AGY_SHELL_PROBE_DIR"] = probeRoot;
     process.env["AGY_FAKE_CASE"] = "linked_skills";
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    appConfigProvider.config.initialize();
-    // The server's database is its data folder's own (autobyteus-623), where the vault opens: a migrated copy, with
-    // Prisma bound to it before the server starts.
-    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
+    closeVault = await openOwnVault(); // Where the connect stores the token.
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
-    // As at server startup: the run database's own vault, where the connect stores the token.
-    await resetSecretVaultRuntimeForTests();
-    await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
   }, 240_000);
 
   afterAll(async () => {
@@ -337,8 +330,7 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
       if (secret) await gql("mutation { disconnectIntegration(id: \"github\") { state } }").catch(() => undefined);
       await app.close();
     }
-    await resetSecretVaultRuntimeForTests();
-    await restoreSharedDatabase?.();
+    await closeVault?.();
     for (const [key, value] of [["LMSTUDIO_HOSTS", previous.lmStudioHosts], ["AGY_SHELL_PROBE_SCRIPT", previous.probeScript],
       ["AGY_SHELL_PROBE_DIR", previous.probeDir], ["AGY_FAKE_CASE", previous.agyCase]] as const) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;

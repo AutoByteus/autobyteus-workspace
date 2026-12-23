@@ -6,6 +6,7 @@ import type { graphql as graphqlFn, GraphQLSchema } from 'graphql';
 import { SecretValue } from 'autobyteus-ts';
 import { initializePrisma, shutdownPrisma } from 'repository_prisma';
 import { LLMProvider } from 'autobyteus-ts/llm/providers.js';
+import { providerSecretId } from 'autobyteus-ts/secrets/vault/provider-secret-id.js';
 import { buildGraphqlSchema } from '../../../src/api/graphql/schema.js';
 import { appConfigProvider } from '../../../src/config/app-config-provider.js';
 import { getModelMetadataProvisioningService } from '../../../src/llm-management/services/model-metadata-provisioning-service.js';
@@ -107,22 +108,12 @@ describe('local Gemini model metadata GraphQL E2E', () => {
     config.initialize();
     await resetSecretVaultRuntimeForTests();
     await getSecretVaultRuntime().initialize({ kind: "application", location: config.getOperationalDatabaseLocation() });
-    const management = getSecretVaultRuntime().requireService();
-    await management.saveForConsumer({
-      consumer: {
-        kind: 'llm',
-        providerId: LLMProvider.GEMINI,
-        credentialSlot: 'geminiAiStudioApiKey',
-      },
-      value: SecretValue.fromString('synthetic-assembled-ai-studio-key'),
+    const { ownKeyrings } = getSecretVaultRuntime().requireOwners();
+    await ownKeyrings.add(providerSecretId(LLMProvider.GEMINI, 'geminiAiStudioApiKey'), {
+      label: 'Default', value: SecretValue.fromString('synthetic-assembled-ai-studio-key'),
     });
-    await management.saveForConsumer({
-      consumer: {
-        kind: 'llm',
-        providerId: LLMProvider.GEMINI,
-        credentialSlot: 'geminiVertexExpressApiKey',
-      },
-      value: SecretValue.fromString('synthetic-assembled-vertex-express-key'),
+    await ownKeyrings.add(providerSecretId(LLMProvider.GEMINI, 'geminiVertexExpressApiKey'), {
+      label: 'Default', value: SecretValue.fromString('synthetic-assembled-vertex-express-key'),
     });
     schema = await buildGraphqlSchema();
     const require = createRequire(import.meta.url);
