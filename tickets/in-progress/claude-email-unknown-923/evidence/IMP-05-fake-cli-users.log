@@ -1,0 +1,52 @@
+==== excerpt of /tmp/923-logs/IMP-05-fake-cli-users.log
+# check: IMP-05
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/e2e/applications/app-config tests/e2e/runtime/app-config tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts tests/e2e/update-notifications tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts --no-watch --maxWorkers=2)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:32 CET, load 20.65 20.72 17.00
+ ↓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (20 tests | 20 skipped)
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests) 36433ms
+ ✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts (5 tests) 16523ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts (12 tests) 16821ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests) 57715ms
+     ✓ LS-02 a member's Thinking on the inherited model runs on that model; the team Model change as the web saves it runs everyone on the new model without it (AC-013, walks (a)/(b))  2901ms
+ ✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts (6 tests) 11232ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts (3 tests) 12641ms
+ ✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 7441ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts (4 tests) 6276ms
+ ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (2 tests) 3885ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 8175ms
+ Test Files  10 passed | 1 skipped (11)
+      Tests  59 passed | 20 skipped (79)
+   Duration  200.19s (transform 7.54s, setup 531ms, import 21.23s, tests 177.14s, environment 1ms)
+exit 0
+
+==== excerpt of /tmp/923-logs/IMP-05-delegated-copy-gated.log
+# check: IMP-05
+# command: (cd autobyteus-server-ts; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch --maxWorkers=2)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:36 CET, load 17.49 20.99 18.26
+     × DCM-729: interrupt only with permission, report interrupted even on release refusal (false) 8440ms
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (true)  8628ms
+ FAIL  tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts > A delegated copy's model changed by the user: stop, choose, resume (real HTTP/WS/scoped MCP, task lifecycle, catalog; scripted AGY) > DCM-729:
+AssertionError: expected [ 'initialize', 'initialize', …(4) ] to include 'session/cancel'
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Duration  124.71s (transform 6.90s, setup 163ms, import 9.00s, tests 115.08s, environment 0ms)
+exit 1
+
+==== excerpt of /tmp/923-logs/IMP-05-delegated-copy-gated-rerun.log
+# check: IMP-05
+# command: (cd autobyteus-server-ts; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch --maxWorkers=2)
+# commit: 66c46daeee
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 05:39 CET, load 17.18 20.38 18.53
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (20 tests) 118353ms
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (false)  10373ms
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (true)  8618ms
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Duration  129.07s (transform 7.45s, setup 169ms, import 10.03s, tests 118.35s, environment 0ms)
+exit 0
+
