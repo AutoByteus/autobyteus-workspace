@@ -182,7 +182,7 @@ Environment for all: Linux 7.0, Node 22.23.2. Evidence in [evidence/](evidence/)
 | IMP-03 | Build, then the server unit and integration tests of the three groups (142 files, `env -i`) | `abfd399c50` | Engine, application backends, architecture checks | AC-001, 002, 005, 006, 007 | Pass, but for the known base failure | [IMP-03](evidence/IMP-03-server-unit-integration.log) | `879 passed (880)`; the one failure names only `NAS-86` (FU-002) |
 | IMP-04 | The six `app-config` e2e suites (`env -i`) | `abfd399c50` | Built server, real workers, their logs | AC-005 | Pass | [IMP-04](evidence/IMP-04-app-config-e2e.log) | `Tests  33 passed (33)` |
 | IMP-05 | Script, web, conversation-order and core-library tests of the picked groups; native input history | `b3ab3ab142` (nothing they load changed after it) | `others`, two `app-config` web specs | — | Pass; native input history does not load, on the base too (autobyteus-823 FU-001) | [IMP-05](evidence/IMP-05-others-script-web-harness.log) | 116, 29, 85 and 4 passed |
-| IMP-06 | {{GATES}} |
+| IMP-06 | Web typecheck, licensing, artifact hygiene, test catalog, `check:module-cycles --ticket` | `abfd399c50` (web typecheck), `b4012edea8` (the rest) | Whole tree | — | Pass; no module-cycle finding (target `8a5a843427`, base `0b243f0d3e`) | [IMP-06](evidence/IMP-06-gates.log) | `[typecheck] PASS`; `no new reciprocal folder pair` |
 | IMP-07 | A probe of what a worker's child processes hold | none (Node behaviour) | Fourth pipe and child processes | UC-002 | Pass | [IMP-07](evidence/IMP-07-descriptor-inheritance.log) | `fds: 0 1 2`; close after 42 ms with a 4000 ms background child |
 
 - Base merged this round: `No`
