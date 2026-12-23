@@ -632,7 +632,11 @@ or because Gradle's cache already holds a dependency the runner must download.
 - **Docker server nodes.** Never test against the user's node containers or their volumes
   (`/root` holds each node's CLI sign-ins). Start a test-owned container from the same image,
   bound to `127.0.0.1` on a free port and with fresh test-owned volumes, never the user's, so
-  its runtime CLIs start signed out. The image runs its server from its built-in server package
+  its runtime CLIs start signed out. When no Docker daemon is running, do not start the user's
+  Docker Desktop to get one: that also starts the containers set to restart, the user's nodes
+  included. Use a daemon of your own in its own VM,
+  `autobyteus-server-ts/tests/e2e/computers/helpers/test-engine-host.mjs --remove` (usage in its
+  header). The image runs its server from its built-in server package
   at `/opt/autobyteus/server-package`, which its starter runs while the node's
   `<node>-server-packages` volume holds no newer package (fresh volumes never do). To run this
   worktree's server in it, build this worktree's server package for the image's platform
