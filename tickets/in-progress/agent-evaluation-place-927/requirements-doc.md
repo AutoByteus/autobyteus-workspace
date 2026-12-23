@@ -3,15 +3,15 @@
 ## Document Status
 
 - Status: `Draft`; the user decided that the builder is the Agent Package Creator from its package (SR-014)
-- Current solution revision ID: SR-014
+- Current solution revision ID: SR-015
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `41c1a7f7`, 44 pictures),
-  checked against SR-013; the state "package missing" (UC-016) is still to be drawn. Its brief: [product-design-request.md](product-design-request.md)
+- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `056f39b9`, 48 pictures),
+  checked against SR-014; its evaluation cards depend on DEC-019. Its brief: [product-design-request.md](product-design-request.md)
 
 ## The User's Direction (2026-12-23, this conversation)
 
@@ -106,7 +106,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
 | REQ-004 | The start needs a click or one sentence. Everything else the builder works out or asks | UC-001 to UC-003 | E-02 |
 | REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
-| REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of an installed package: U-4 |
+| REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of a GitHub package: his own copy (DEC-018) |
 | REQ-007 | Test runs never use the user's own data, memory or running agents. Old and new run in separate computers | UC-002, UC-006 | Done today (E-04, E-06) |
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade | UC-005 | E-02 |
 | REQ-009 | Several pieces of work go on at the same time, each with its state: working, waits for the computers, needs your answer, done, stopped | UC-007 | One pair of computers tests one comparison at a time (DEC-013) |
@@ -173,6 +173,8 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-015 | What are the two computers called in the Computers tab and in Settings? | "Agent Builder - old version" and "Agent Builder - new version": the user sees whose they are. The product allows letters, digits, spaces, `'` and `-` in such a name, no colon | Solution Designer | Decided |
 | DEC-016 | Does 927 need more from the request than 54's draft gives (a button to a place, several actions, ending by itself)? | No. The description names what to do, the computers' screens are one click away on the page, and the user writes back when he is done. My three wishes to 54 are withdrawn: one form for all agents, decided once by the user | Solution Designer | Decided |
 | DEC-017 | Automatic updates of the builder's package? | Today they are off by default; the user is only told that an update exists (E-20). Recommendation: adding the package from this page also turns them on, and the page says so | Solution Designer | Recommended to the user |
+| DEC-018 | Where is the new version of an agent from a GitHub package kept? | As the user's own copy; the package's agent stays as it is. A package update replaces the folder, and with automatic updates it would replace his version without asking (E-08, E-20). In a package linked from a local folder, the files there are changed, as today | Solution Designer | Decided |
+| DEC-019 | Does the page have special cards for an evaluation (progress, verdict, old beside new)? | Recommendation: no. With them the app has to know how the builder evaluates, and a change of its method needs an app release, against REQ-019. The builder says the result in the conversation and writes a page or file for old beside new, which the app can already show. Cost: less polish. REQ-008, REQ-017, AC-006 and AC-013 then become the builder's work, not the page's | User | Needs user |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
@@ -181,7 +183,7 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 - The Agent Package Creator's way of working (repositories, branches, pull requests, a private-information check) does not fit a person
   without Git. What it does for him is a change in `autobyteus-agents`, not in the app.
 - What the page must know from the builder for its cards (agent created, evaluation, verdict), as a small, stable contract (REQ-019).
-- How a new version of an agent from an installed package is kept (U-4).
+- How the own copy of a package agent is made and named (DEC-018), also when a team refers to that agent.
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
 - Between two tests the kept computers must hold nothing of the earlier one except the sign-in (924 E-09, E-10).
 - A signed-in computer holds the login, and the tested agent can read it (924 R-1): what this means for agents from strangers.

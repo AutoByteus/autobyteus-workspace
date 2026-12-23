@@ -16,6 +16,7 @@
 | SR-012 | Requirements | autobyteus-54's draft requirements (its SR-003) | Draft | Draft | UC-014, DEC-016, PRE-002 | 927 uses 54's request as it is |
 | SR-013 | Requirements | The builder creates the computers itself, in the design (`41c1a7f7`) | Draft | Draft, ready for the user | DEC-015 | Names with a hyphen; design consistent, no corrections |
 | SR-014 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-016, REQ-002, REQ-010, REQ-015, REQ-019, REQ-020, AC-001, AC-011, AC-014, AC-015, DEC-007, DEC-010, DEC-011, DEC-017 | The builder is the Agent Package Creator from its GitHub package, not an internal agent |
+| SR-015 | Requirements | The user's question what the right product is; the state without the package (`056f39b9`) | Draft | Draft | DEC-018, DEC-019, REQ-006 | Own copy for package agents; removing the evaluation cards recommended to the user |
 
 ### SR-001: first requirements draft
 
@@ -126,3 +127,11 @@
 - The design stays, except one new state: the package is missing (UC-016). The Product Team is asked for it.
 - Smaller for the app: no copy of the builder and its skills, no internal agent team. New: the page must keep working with later versions of the package (REQ-019).
 - Approval: none yet. Recommended to the user: DEC-007, DEC-013, DEC-017.
+
+### SR-015: a thin page
+
+- The user asked how the right product should look. My answer: the app gives the place, the computers and the way to ask; everything about evaluating
+  stays with the agent. The cards of the design break this, so I recommended to remove them (DEC-019). His answer is open.
+- Checked: the four new pictures VIS-003 to VIS-006 and the new section of the specification; not clicked through by me. No corrections.
+- The designer found that automatic updates would replace a kept new version of a package agent. Decided: the user's own copy (DEC-018).
+- Approval: none yet.

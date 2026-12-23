@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-014
+- Current solution revision ID: SR-015
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -49,7 +49,7 @@ Everything below was read, except E-11, which was measured from records. No eval
 | U-1 | Whether an own agent or team chosen as evaluator returns a usable result | No longer needed: the choice is withdrawn (DEC-002) |
 | U-2 | When and how autobyteus-924 lets agents in computers use a subscription | autobyteus-924 |
 | U-3 | What the user means by creating a team in this place | Answered 2026-12-23: people create agents and teams there (DEC-003) |
-| U-4 | How an improved version of an agent from an installed package is kept, since an update replaces its folder | Architecture phase |
+| U-4 | How an improved version of an agent from an installed package is kept, since an update replaces its folder | Answered: as the user's own copy (DEC-018) |
 | U-5 | What a computer's screen shows while an agent works in it: its node runs the agent in the background, so perhaps only an empty desktop | A look at a real one before the design is final |
 
 ## Supplemental Artifact Inventory
@@ -58,4 +58,4 @@ Everything below was read, except E-11, which was measured from records. No eval
 | --- | --- | --- | --- |
 | `product-design-request.md` | Solution Designer | Brief to the Product Team | sent |
 | `ui-ux-spec.md`, 42 pictures, clickable reference: `autobyteus-web-design`, branch `design/evaluations-927`, commit `145a426a` | Product Team | Design of the earlier requirements (SR-001 to SR-003); second round `1a87a6e5` | superseded by SR-004 |
-| `ui-ux-spec.md`, 44 pictures, clickable reference: same branch, commit `41c1a7f7` | Product Team | Design of the Agent Builder, UC-001 to UC-015 | checked 2026-12-23 (every picture seen); waiting for the user |
+| `ui-ux-spec.md`, 48 pictures, clickable reference: same branch, commit `056f39b9` | Product Team | Design of the Agent Builder, UC-001 to UC-015 | checked 2026-12-23 (every picture seen); waiting for the user |
