@@ -10,17 +10,21 @@ packages. Branch `codex/autobyteus-782-phone-owner-boundary`, code at `4c7de0e94
 
 All paths are in `tickets/in-progress/autobyteus-782-phone-owner-boundary/`.
 
-- Upstream review applicability and handoff-rule result: architecture review selected (Medium / High); ARCH-REV-004 Pass.
-- Requirements doc: `requirements-doc.md` (SR-004)
+- Upstream review applicability and handoff-rule result: architecture review selected (Medium / High); ARCH-REV-004 Pass for the design, ARCH-REV-005 Pass for SR-006.
+- Requirements doc: `requirements-doc.md` (SR-006)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
 - Design spec: `design-spec.md`
 - Supplemental task artifacts: `evidence/` (the Solution Designer's probes), `follow-ups.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report: `code-review-report.md`, `code-review-revision-record.md` (CRR-001)
+- Triggering rework report: `code-review-report.md`, `code-review-revision-record.md` (CRR-001; CRR-003 for IR-003)
 
 ## Current Implementation Summary
+
+IR-003 changes no code. SR-006 says the node's existing request log is not part of QR-001's promise (CR-003); a refused
+file request writes no log line of its own, so `4c7de0e943` meets the new text. What is below is IR-002 and still
+stands. The open work is API/E2E's case API-13.
 
 - `api/security/phone-permissions.ts` is the one list: registered REST routes as `METHOD pattern` (HEAD counts as GET),
   WebSocket routes, 44 queries and 16 mutations.
@@ -41,12 +45,12 @@ All paths are in `tickets/in-progress/autobyteus-782-phone-owner-boundary/`.
 
 - Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002`
-- Related solution revision IDs: `SR-003`, `SR-004`
-- Related architecture-review revision IDs: `ARCH-REV-004`
-- Related code-review revision IDs: `CRR-001`
-- Related API/E2E / delivery revision IDs: `N/A`
-- Triggering finding IDs: `CR-001`, `CR-002`
+- Current implementation revision ID: `IR-003`
+- Related solution revision IDs: `SR-003`, `SR-004`, `SR-006`
+- Related architecture-review revision IDs: `ARCH-REV-004`, `ARCH-REV-005`
+- Related code-review revision IDs: `CRR-001`, `CRR-002`, `CRR-003`
+- Related API/E2E / delivery revision IDs: `API-REV-001`
+- Triggering finding IDs: `CR-001`, `CR-002`; IR-003: `CR-003`
 
 ## Routing Classification (Mandatory)
 
