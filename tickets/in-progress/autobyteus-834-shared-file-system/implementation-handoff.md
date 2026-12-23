@@ -190,7 +190,9 @@ with this branch and `git merge-tree` shows no conflict. Not merged here.
 - **Do not poll a VM with `tart exec` several times a second:** Apple's virtualization process then traps and the guest
   stops ("Internal Virtualization error", three times here, once on a VM that mounted nothing). Drive loops with a
   script inside the VM.
-- A started node of an earlier run does not survive a VM restart; `linux-d` and `linux-c` are stopped now.
+- `linux-c` and `linux-d` are stopped. Both keep the installed two-node setup under `~/j` (throwaway test credentials)
+  for reuse; the builds there predate `dfbd5f6a19`. `linux-d` is my clone of `linux-c`: delete it once validation is
+  done. Scripts and steps: `probes/build-join/`.
 
 ## Test Impact Plan
 
@@ -277,7 +279,7 @@ Evidence files are in `evidence/`. Commits are AutoByteus's unless named.
 | IMP-13 | extensions `npm test`; the Computer Engine file alone | extensions `c04ad1f` | macOS | `E:` | AC-001 to 007, 013 | Pass (one known flake) | `IMP-13-extensions.log` | 161 of 162 (`not ok 27`, FU-834-04), 86 of 86 alone; Shared File System 22 of 22 |
 | IMP-14 | web typecheck, `components/settings components/chat services/extensions stores/__tests__/extensions demo`, three guards | `dfbd5f6a19` | macOS | `W:` | AC-014, 015, 019 | Pass | `IMP-14-web.log` | `production errors: 0`; 89 files, 742 tests; guards exit 0 |
 | IMP-15 | rendered check in headless Chrome, stand-in part, real page | tree of `a3488a403e` before two literal edits | macOS | page bridge, card, dialogs, menu | AC-014, 015, 019 | Pass | `IMP-15-render.log`, `IMP-15-*.png` | R1, R3 to R12, R15 Pass; see the log's note on R2 |
-| IMP-16 | built server, packed extension and built program on two Linux VMs | `56c2cb48ea`, `445878c180`; extensions `be5bbe4`; program `fa59c1b` | two Ubuntu arm64 VMs | the whole Linux path | UC-001 to 006; AC-006, 008, 012, 013, 022 (sentence) | Pass after the `ws` fix | `IMP-16-joined-run.log` | `RunFolderUnavailableError: “projects” on Office can’t be reached`; `cycles with the folder gone: 30` |
+| IMP-16 | built server, packed extension and built program on two Linux VMs (`probes/build-join/`) | `56c2cb48ea`, `445878c180`; extensions `be5bbe4`; program `fa59c1b` | two Ubuntu arm64 VMs | the whole Linux path | UC-001 to 006; AC-006, 008, 012, 013, 022 (sentence) | Pass after the `ws` fix | `IMP-16-joined-run.log` | `RunFolderUnavailableError: “projects” on Office can’t be reached`; `cycles with the folder gone: 30` |
 | IMP-17 | `pnpm check:module-cycles --ticket` | `dfbd5f6a19` | macOS | server, web imports | design health | Pass | `IMP-17-module-cycles.txt` | `new reciprocal folder pairs: 0` |
 | IMP-18 | file server `go test`, `go vet`, `gofmt -l`, `go test -race` | file server `fa59c1b` | macOS | `F:` | AC-008 to 013 | Pass | `IMP-18-file-server-go.log` | `ok` for six packages, `exit=0` |
 | IMP-19 | power cut one second after Share, before and after the fix | extensions `be5bbe4` → `c04ad1f` | Linux VM, ext4 | the part's records | AC-012 | Pass after the fix | `IMP-19-power-cut.log` | before `share.json 0 bytes`; after `share.json 162 bytes`, `"state":"ok"` |
