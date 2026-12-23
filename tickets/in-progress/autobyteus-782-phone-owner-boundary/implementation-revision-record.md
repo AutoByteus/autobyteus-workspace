@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-002 Pass | `N/A` | `Initial Baseline` | `SR-002`, `ARCH-REV-002` | Implemented at `79bd8d7bae` |
+| IR-002 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-004 Pass, after `code-review-report.md` CRR-001 Fail | CR-001, CR-002 | `Requirement Gap` (CR-001, revised upstream), `Local Fix` (CR-002) | `SR-003`, `SR-004`, `ARCH-REV-004`, `CRR-001` | Implemented at `4c7de0e943` |
 
 ## Revision Entries
 
@@ -30,3 +31,33 @@
 - Next recipient or routing: Code Reviewer (architectural risk `High`)
 - Remaining limitations or risks: AC-007 (Docker node), AC-006 on Linux, the fresh-start build and the node desktop screen
   are not run; phone probe case MSP-114 fails on the base too (FU-782-02)
+
+### IR-002 — AutoByteus's own secrets outside the data folder
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, CRR-001 (Fail); the revised design
+  passed Architecture Review, `design-review-report.md`, ARCH-REV-004
+- Triggering finding IDs: CR-001 (High), CR-002 (Low)
+- Classification: `Requirement Gap` for CR-001 (solution revisions SR-003, SR-004); `Local Fix` for CR-002
+- Prior authoritative result: IR-001 at `79bd8d7bae`; code review `Fail`
+- Current authoritative result: implementation complete at `4c7de0e943`; see `implementation-handoff.md`
+- Related solution revision IDs: `SR-003`, `SR-004`
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E / delivery revision IDs: `N/A`
+- Why this revision is recorded: a phone could still read the node's owner credential from the process information
+- Approved behavior or requirement IDs affected: REQ-008, UC-009, AC-005, AC-011, AC-012
+- Implementation delta: the file rule judges the file that opens; the process file system and the server packages folder
+  are closed; only a missing given path is left to "not found". The four callers are unchanged. CR-002's six statements
+  corrected. NAS-98 and the NA-7 and NA-15 rows documented
+- Changed files or areas: `autobyteus-server-ts/src/node-files/phone-file-access.ts`; two comments under `src/api/rest`;
+  `tests/unit/node-access/phone-file-access.test.ts` and `tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts`
+  (new); server, web and project docs
+- Commits: `329d3e853a` (merge of `origin/personal`), `458a5fa1f3` (failing test), `af59b349c4` (the rule),
+  `397e94a79a` (docs), `4c7de0e943` (a missing server packages folder is looked for once, not for every file; the unit
+  test moved to its catalog group)
+- Local validation and result: IMP-09 to IMP-21 in `implementation-handoff.md`. Found while validating: the first form of
+  this round's rule blocked the node 15 to 20 ms per file on macOS; fixed within the round
+- Next recipient or routing: Code Reviewer (architectural risk `High`)
+- Remaining limitations or risks: WSL not run; AC-006's Linux half and AC-007 not run; a search of a `/proc/self`
+  workspace never answers, for anyone (FU-782-04); the phone's Files screen can miss a folder when the node is slow
+  (FU-782-05)

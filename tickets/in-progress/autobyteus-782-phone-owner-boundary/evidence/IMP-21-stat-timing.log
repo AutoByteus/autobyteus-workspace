@@ -1,0 +1,11 @@
+# check: IMP-21
+# command: (cd <repository root>; node /tmp/782-edit/stat-timing.mjs)
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 11:30 CET, load 30.56 31.91 38.25
+# the script (evidence/IMP-21-stat-timing.mjs.txt) times each call of the phone file rule, 20 times
+stat /home/autobyteus/server-packages        median 15.385 ms   max 73.576 ms   total 445.0 ms / 20
+stat /tmp                                    median 0.005 ms   max 0.052 ms   total 0.2 ms / 20
+stat /nonexistent-782/x                      median 0.004 ms   max 0.033 ms   total 0.1 ms / 20
+statfs /tmp                                  median 0.003 ms   max 0.020 ms   total 0.1 ms / 20
+realpath.native /tmp                         median 0.006 ms   max 0.028 ms   total 0.2 ms / 20
+exit 0

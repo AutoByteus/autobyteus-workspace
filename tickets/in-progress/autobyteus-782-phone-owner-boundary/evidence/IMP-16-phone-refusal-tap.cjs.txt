@@ -1,0 +1,51 @@
+// AC-005 (autobyteus-782): records every refusal a phone browser of the probe receives. Preload with `node --require`;
+// it wraps playwright-core's chromium.launch and listens on every mobile context. Paths only, no queries or bodies.
+const fs = require('node:fs');
+const { createRequire } = require('node:module');
+const { chromium } = createRequire(`${process.cwd()}/package.json`)('playwright-core');
+const out = process.env.PHONE_REFUSALS_OUT;
+const counts = { phoneContexts: 0, responses: 0, graphqlReplies: 0, fileRouteReplies200: 0, fileContentReplies: 0, status403: 0, refusalsByCode: 0 };
+const CODES = ['NODE_FILE_CLOSED_TO_PHONE', 'NODE_ROUTE_NOT_PERMITTED', 'This file belongs to AutoByteus itself'];
+const note = (line) => fs.appendFileSync(out, `${JSON.stringify(line)}\n`);
+const summary = () => note({ summary: counts });
+const tap = (context) => {
+  counts.phoneContexts += 1;
+  context.on('response', async (response) => {
+    const url = new URL(response.url());
+    const route = url.pathname.replace(/\/pp\.[^/]+/g, '/pp.<pass>');
+    counts.responses += 1;
+    const graphql = url.pathname.endsWith('/graphql');
+    if (/\/rest\/.*\/(content|static|files|context-files|file-change-content|assets|drafts|definition-avatars|node-files)(\/|$)/.test(url.pathname) && response.status() === 200) counts.fileRouteReplies200 += 1;
+    if (!graphql && response.status() !== 403) return;
+    // Optional detail (PHONE_FILES_OUT): what the phone asked of the file tree and what came back; test data only.
+    if (graphql && process.env.PHONE_FILES_OUT) {
+      const sent = response.request().postData() ?? '';
+      if (/folderChildren|FolderChildren|searchFiles|SearchFiles|fileContent|FileContent|workspaces/i.test(sent)) {
+        let request = {};
+        try { request = JSON.parse(sent); } catch { request = {}; }
+        const answer = await response.text().catch((error) => `unreadable: ${error.message}`);
+        fs.appendFileSync(process.env.PHONE_FILES_OUT, `${JSON.stringify({ at: new Date().toISOString(), op: request.operationName, variables: request.variables, status: response.status(), answer: answer.slice(0, 500) })}\n`);
+      }
+    }
+    if (graphql) counts.graphqlReplies += 1;
+    if (graphql && /fileContent/i.test(response.request().postData() ?? '')) counts.fileContentReplies += 1;
+    if (response.status() === 403) counts.status403 += 1;
+    const text = await response.text().catch(() => '');
+    const found = CODES.filter((code) => text.includes(code));
+    if (found.length) counts.refusalsByCode += 1;
+    const codes = [...new Set([...text.matchAll(/"code"\s*:\s*"([A-Z_]+)"/g)].map((match) => match[1]))];
+    if (found.length || response.status() === 403) note({ at: new Date().toISOString(), status: response.status(), route, found, codes });
+  });
+};
+const launch = chromium.launch.bind(chromium);
+chromium.launch = async (...args) => {
+  const browser = await launch(...args);
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options = {}) => {
+    const context = await newContext(options);
+    if (options.isMobile) tap(context);
+    return context;
+  };
+  return browser;
+};
+process.on('exit', summary);
