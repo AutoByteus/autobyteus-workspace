@@ -21,6 +21,7 @@
 | SR-017 | Requirements | The user's idea, 2026-12-23 | Draft | Draft | REQ-002, DEC-020 | The mark is on the agent or team, not a file of the package |
 | SR-018 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-002, REQ-015, AC-011, DEC-020, DEC-021 | Found by the category `agent-builder`; a choice when there are several |
 | SR-019 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-001, UC-002, REQ-004, REQ-014, REQ-022, AC-003, DEC-004, DEC-022 | The page starts from the list of agents, by drag or click, not from a chat |
+| SR-020 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-004, DEC-022 | Select to evaluate, write to create, go on in the conversation |
 
 ### SR-001: first requirements draft
 
@@ -161,3 +162,7 @@
 - The user: he does not see how many agents he can optimize, and an evaluation that runs to the end needs no chat.
 - The thin page stays: the app sends one fixed order and shows a state; the builder does the rest in a conversation behind the piece of work.
 - The Product Team is asked to draw it. He then sees it and decides (DEC-022).
+
+### SR-020: two ways in, one conversation behind both
+
+- The user confirmed it: he selects what he wants to evaluate, he writes what he wants to create, and the chat stays for further input.

@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft`; thin page (SR-016) that starts from the list of agents, not from a chat (SR-019); the design follows
-- Current solution revision ID: SR-019
+- Current solution revision ID: SR-020
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -109,7 +109,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-001 | The place has its own entry in the main menu and opens ready to talk | UC-001 | N/A |
 | REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: the category `agent-builder` says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
-| REQ-004 | Evaluating and improving an existing agent needs no typing: choose it, press Start. The page then gives the builder one fixed order with the agent's name and his sentence, if he wrote one. A new agent needs one sentence | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
+| REQ-004 | Evaluating and improving an existing agent needs no typing: choose it, press Start. The page then gives the builder one fixed order with the agent's name and his sentence, if he wrote one. A new agent begins with what the user writes on the same page; its conversation then opens, and he goes on writing there | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
 | REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
 | REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of a GitHub package: his own copy (DEC-018) |
 | REQ-007 | Test runs never use the user's own data, memory or running agents. Old and new run in separate computers | UC-002, UC-006 | Done today (E-04, E-06) |
@@ -185,7 +185,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-019 | Does the page have special cards for an evaluation (progress, verdict, old beside new)? | No. With them the app has to know how the builder evaluates, and a change of its method needs an app release. For the same reason no card for a created agent, no answer buttons of its own, no own place for the computers. Cost: less polish. The user's answer to the recommendation: "Exactly" | User, 2026-12-23 | Decided |
 | DEC-020 | How does the page find the builder, when the agent may become a team later? | By its category, `agent-builder`, in the top block of `agent.md` or `team.md`. No new field, and the app keeps the category when it saves. Moving it from an agent to a team needs one edit on GitHub. Replaces my proposals of an entry in the package and of a field `job` | User, 2026-12-23 | Decided |
 | DEC-021 | What if several have this category? | The user chooses ("as many as there are … user can select"); he expects that ours is normally the only one. Narrows DEC-002: still no choice while there is one | User, 2026-12-23 | Decided |
-| DEC-022 | Is a chat still needed? | Not to start and not while it works. Behind each piece of work it stays, because the builder gives its result there, asks for the sign-in and the last decision, and a new agent needs his words. So the page also stays thin (REQ-019): it knows an agent, an order and a state, nothing about evaluating | Solution Designer, from the user's direction | Recommended to the user |
+| DEC-022 | Is a chat still needed? | Not to start and not while it works. Behind each piece of work it stays, because the builder gives its result there, asks for the sign-in and the last decision, and a new agent needs his words. So the page also stays thin (REQ-019): it knows an agent, an order and a state, nothing about evaluating. The user: "the chatting interface is still good, because then how can I continuously give input", for example when creating | User, 2026-12-23 | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
