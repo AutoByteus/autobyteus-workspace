@@ -12,3 +12,7 @@ check:test-catalog: 3719 test files in 65 groups, 718 folder lines; OK
 
 git diff --check
 clean (exit 0)
+
+scripts/check_secrets.sh   (on commit 588630a138)
+secret gate: scanning 31 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
