@@ -60,7 +60,14 @@ export class KnownShares {
     await fs.mkdir(path.dirname(this.file), { recursive: true });
     const temporary = `${this.file}.${randomUUID()}.tmp`;
     try {
-      await fs.writeFile(temporary, content, { mode: 0o600 });
+      // On the disk before it takes the old list's place: a power cut must not leave an empty list.
+      const handle = await fs.open(temporary, "w", 0o600);
+      try {
+        await handle.writeFile(content);
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
       await fs.rename(temporary, this.file);
     } finally {
       await fs.rm(temporary, { force: true });
