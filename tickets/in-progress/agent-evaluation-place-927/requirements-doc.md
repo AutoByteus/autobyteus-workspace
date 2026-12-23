@@ -62,7 +62,7 @@
 
 - **The place:** its own page in the main menu. Its name is **Agent Builder** (DEC-010).
 - **The builder:** who the user talks to there: the agent or team with the category `agent-builder` (DEC-011, DEC-020), normally ours from the `autobyteus-agents` package. Today that is the
-  Agent Package Creator, alone or with its team.
+  Agent Package Creator Team (the user, 2026-12-23).
 - **Test copy:** a second, temporary start of the app's own server on the user's computer, without a window, with its own empty data
   folder. One runs the old version, one the new. It uses the runtimes and the login that are already there, and is removed after the test.
 - **A piece of work:** one conversation there, about one agent or team: creating, evaluating, improving, in any order.
@@ -184,7 +184,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-004 | Forms and pages, or a conversation? | The New chat page with the title Agent Builder, and all agents beside it. The user tried a page with two boxes and a work list (SR-019 to SR-022) and came back to the chat | User, 2026-12-23 | Decided |
 | DEC-005 | Several at the same time? | Yes, each its own conversation (REQ-009) | User, 2026-12-23 | Decided |
 | DEC-006 | Where do test runs happen? | Replaced by DEC-024 | User, 2026-12-23 | Replaced |
-| DEC-007 | The Agent Package Creator alone, or its Team? | The package decides, and can change it later (DEC-020). The user talks to one either way: a team answers through its coordinator | Solution Designer | Decided |
+| DEC-007 | The Agent Package Creator alone, or its Team? | The package decides, and can change it later (DEC-020). Now its Team: the user had its category set to `agent-builder` on `main` of `autobyteus-agents` (`6d5eb18`). He talks to its coordinator | User, 2026-12-23 | Decided |
 | DEC-008 | Does the builder change an existing agent by itself? | No. It asks first (REQ-006) | Solution Designer | Decided |
 | DEC-009 | How long does an evaluation take? | It can take an hour or more (E-11) | Solution Designer | Decided |
 | DEC-010 | The name of the place | **Agent Builder**, for the menu item and the page. The user: "great name, agent builder" | User, 2026-12-23 | Decided |
