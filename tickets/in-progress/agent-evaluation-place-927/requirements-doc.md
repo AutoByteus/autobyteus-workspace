@@ -10,7 +10,7 @@
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: none approved. The third round's early version (`631118e8`, Agent Builder) follows this document and is
+- Behavior-defining supplements: none approved. The third round's early version (`bac40885`, Agent Builder) follows this document and is
   shown to the user. The second round (`1a87a6e5`) designed the earlier requirements
   (SR-003: a form, a list with verdicts, result pages) and is superseded. The brief:
   [product-design-request.md](product-design-request.md)
@@ -36,8 +36,8 @@
 
 ## Words
 
-- **The place:** its own page in the main menu. Its name is part of the design (DEC-010).
-- **The builder:** the ready-made agent the user talks to there. Its shown name is part of the design.
+- **The place:** its own page in the main menu. Its name is **Agent Builder** (DEC-010).
+- **The builder:** the ready-made agent the user talks to there, shown as Agent Builder.
 - **A piece of work:** one conversation there, about one agent or team: creating, evaluating, improving, in any order.
 
 ## Use Cases
@@ -141,7 +141,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-007 | One agent for all, or a creator and a separate evaluator? | One. Creating, testing and improving is a loop, and a second agent means a handoff at each turn; the user and the Agent Package Creator chose this before (E-10, E-13). It then judges its own text: the outputs are shown for that reason, and UC-013 lets another agent judge | Solution Designer | Decided |
 | DEC-008 | Does the builder change an existing agent by itself? | No. It asks first (REQ-006) | Solution Designer | Decided |
 | DEC-009 | How long does an evaluation take? | It can take an hour or more (E-11) | Solution Designer | Decided |
-| DEC-010 | The name of the place | "Evaluations" no longer says what it is. The Product Team proposes, the user decides with the design | User | Open, with the design |
+| DEC-010 | The name of the place | **Agent Builder**, for the menu item and the agent. The user: "great name, agent builder" | User, 2026-12-23 | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 

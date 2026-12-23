@@ -51,4 +51,6 @@
 - Checked: the specification, all 17 pictures, and the first journey clicked through in the reference.
 - Accepted from the designer: one click opens an agent's conversation (AC-003); one conversation for each agent or team (REQ-014).
 - Asked: evaluating must be visible on the opening page.
-- Open with the user: the direction and the names (DEC-010). Approval: none yet.
+- Done by the designer in `bac40885`: evaluating is named on the opening page and is an equal answer after the click. Checked.
+- The user chose the name Agent Builder (DEC-010). The remaining states and Chinese texts are being designed.
+- Approval: none yet; he approves the finished design with these requirements.
