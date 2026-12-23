@@ -1,0 +1,43 @@
+# IMP-12 | type-aware scan for unread members, unread returned keys, never-passed parameters and unused exports
+# command: node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.tests.json <repo> <the 44 changed files> [81077cc7d5]
+# commit: 1d1162f245, and 81077cc7d5 as the before state | date: 2026-12-23T12:34:45Z
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, Corepack offline
+
+== before the review fix (81077cc7d5): the four CR-001 items
+key      autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts:41 containers
+member   autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts:113 runningRuns
+param    autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts:104 until(ms) calls: 8
+param    autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts:122 replyText(from) calls: 3
+== before: the four more of the same kind
+key      autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts:132 runId
+key      autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts:102 requests
+key      autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts:213 messages
+param    autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts:274 calls(mentions) calls: 71
+== head (1d1162f245)
+changed TS files: 35; files read for uses: 248; leads: 241
+     18 export-local
+     10 key
+    109 key-all
+     50 member
+      1 no-call
+     53 supplied
+== head: every 'key' and 'param' lead
+key      autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts:86 autoExecuteTools
+key      autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts:86 llmConfig
+key      autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts:86 workspaceRootPath
+key      autobyteus-server-ts/tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts:89 recorded
+key      autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts:53 start
+key      autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts:55 containerExists
+key      autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts:56 imagePresent
+key      autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts:62 removeVolume
+key      autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts:63 listHostVolumes
+key      autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts:66 disconnect
+
+What remains, traced by hand:
+  key (10): a config object sent whole to GraphQL; `recorded`, compared by toEqual; six methods of the fake Docker that the product engine calls.
+  key-all (109): no key of the object is read by name: configs, scripted provider replies, environment objects and fakes of product interfaces, consumed whole or through a product type.
+  member, supplied: types that describe what arrives (wire messages, parsed JSON) or what is written to an evidence file; `socket` and `toolCalls` are set.
+  export-local (18): used inside their own file (code review C-5). No export is unused.
+  no-call (1): `gql(variables)`, passed by one call through the Session type.
+  param (0 on head).
+  Not covered: the six changed .mjs files (compiler unused-name check only, none).
