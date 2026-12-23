@@ -1,5 +1,77 @@
 # Code Review Report — autobyteus-153 `red-and-gated-tests`
 
+## CRR-002: Implementation Review of IR-002 (latest authoritative result)
+
+### Review Round Meta
+
+- **Review entry point:** `Implementation Review`, round 2. Prior result: CRR-001, Fail (CR-001, CR-002).
+- **Review scope:** `Targeted Delta Review` of `81077cc7d5..0d37f9639f` outside `tickets/`: 7 test files. Head `6b639f55cc` adds only ticket documents. The base is still `origin/personal` `9705dc1c2d`.
+- **Why targeted:** the delta removes unused items, rewrites one comment and repairs one more test file, which I reviewed as new code. No shared behavior or spine changes. The one shared helper it touches loses a parameter that no call passed.
+- **Classification:** Medium / Low, confirmed. 45 files, test code and two module documents, nothing under `src/`.
+
+### Prior Findings
+
+| Finding | Status | Verification in the current code |
+| --- | --- | --- |
+| CR-001 | Resolved | All four items are gone and the 20 s value is unchanged. The implementer's new scan found four more of the same kind that I had missed: `calls(mentions)`, and the returned `runId`, `requests` and `messages`. They are removed too, each with no reader. The compiler still reports no unused name |
+| CR-002 | Resolved | The header now says what is measured and that the lists carry no delegated runs. The 5 s it names is the web's `RUN_HISTORY_REFRESH_INTERVAL_MS` |
+
+My statement in CRR-001 that no further leftovers were expected was wrong.
+
+### New Code: `search-memory-owners` (`0d37f9639f`)
+
+- **In scope.** REQ-009 covers a failure that this Task's acceptance runs find when its cause is small and clear. AC-002 did not hold under `TMPDIR=/tmp`, the default of the commands in TESTING.md.
+- **The cause is right.** `agent-memory-layout.ts:36` shortens a folder name only when the ID is over 255 bytes. The application agent's ID holds its package path in hex, so its length followed the temporary folder's path.
+- **The repair is at the cause.** The test owns its package path, so it makes that path long enough. The added folder is 42 characters with its separator, which adds 84 bytes to the ID: about 304 under `/tmp`, well over the limit.
+- **Nothing is weakened.** OW-01 still requires the shortened name. OW-02 now takes the application's folder from the builder's return value instead of rebuilding the path, which removes a second copy of the builder's layout.
+- **My runs at the head:** 3/3 with `TMPDIR=/tmp`, and 3/3 with a path of about 68 characters, as long as macOS gives.
+
+### Candidate Finding And Mechanism Gate
+
+| ID | Observation | Reality Check | Disposition | Reason |
+| --- | --- | --- | --- | --- |
+| C-7 | A test depends on the length of `TMPDIR` | A developer or agent runs the documented command, which falls back to `/tmp`. No coincidence needed | Reject as a finding; repaired | The premise is real, so the repair is justified |
+| C-8 | Another suite behind the Antigravity gate could depend on it too | Same actor and command | Reject as a finding; note for API/E2E | No evidence of a second case. The implementer searched for other assertions on a shortened name and found none, and my 13-file sample in CRR-001 ran with `TMPDIR=/tmp` and passed |
+| C-9 | The fake LM Studio's `requests` list is now read only for its length | N/A, structural | Reject | It numbers the replies, so it is used |
+
+### Checks
+
+- **Structural checks for the delta: Pass.** One owner for the package layout (category 4). No import change (category 5; no new folder pair, IMP-09). Names and comments are clear (category 8). Dead code: Pass (category 10).
+- **Test plan (category 11): Pass.** `search-memory-owners`, the 45th file, is in the updated plan under `memory`. No test was added, moved or renamed, and the catalog check passes (IMP-09).
+- **Recorded results used:** typecheck at baseline (IMP-09); the named suites, 237 passed (IMP-10); all 17 callers of the shared `calls` and both edited suites, 153 passed, 2 skipped, and the one failure that `0d37f9639f` repairs (IMP-11); architecture and helper tests, only NAS-86 fails (IMP-14).
+
+### Review Scorecard
+
+| # | Category | Score | Open findings |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | – |
+| 2 | Data Contract And Data-Model Tightness | 10, carried from CRR-001 | – |
+| 3 | Data-Flow Spine Clarity And Preservation | 10, carried from CRR-001 | – |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 | – |
+| 5 | Dependency Graph And Direction | 10 | – |
+| 6 | API / Interface / Query / Command Clarity | 10 | – |
+| 7 | Separation Of Concerns And File Placement | 10, carried from CRR-001 | – |
+| 8 | Naming Quality And Local Readability | 10 | – |
+| 9 | No Backward-Compatibility / No Legacy Retention | 10, carried from CRR-001 | – |
+| 10 | Cleanup Completeness | 10 | – (CR-001, CR-002 resolved) |
+| 11 | Tests And API/E2E Readiness | 10 | – |
+
+### Findings, Follow-ups And Residual Risks
+
+- **Findings:** None. **Follow-ups added:** None; FU-001 to FU-005 stand.
+- **Not run:** the whole Antigravity set with `TMPDIR=/tmp`, and live suites. API/E2E decides on the first; it needs no provider and takes about 100 minutes.
+- NAS-86 and `test:native-input-history` (autobyteus-827) stand from before.
+
+### Latest Authoritative Result
+
+- **Review decision:** `Pass` (CRR-002), **10/10**, no open finding.
+- **Supported Product Scenario Gate:** Pass. **Material-Premise Gate:** Pass.
+- **Recipient:** `/api_e2e_engineer` (primary); `/implementation_engineer` (informational).
+
+---
+
+# CRR-001: Implementation Review of IR-001 (superseded by CRR-002; evidence carried forward)
+
 ## Review Round Meta
 
 - **Review entry point:** `Implementation Review`, round 1, `CRR-001`. Prior result: N/A.
@@ -140,7 +212,7 @@ Overall 9.8/10. Category 10 is below the 9.2 bar.
 - C14-01 finds two web queries by name. If one is renamed it fails with a clear message.
 - NAS-86 and `test:native-input-history` (autobyteus-827) stand from before.
 
-## Latest Authoritative Result
+## Result Of CRR-001
 
 - **Review decision:** `Fail` (CRR-001)
 - **Entry point:** Implementation Review
