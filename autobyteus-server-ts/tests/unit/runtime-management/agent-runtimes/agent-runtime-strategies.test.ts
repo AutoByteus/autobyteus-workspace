@@ -35,7 +35,10 @@ if (args === '--version') {
   if (mode === 'broken') process.exitCode = 3;
   else out(process.env.FAKE_RUNTIME_VERSION_TEXT + '\\n');
 } else if (args === 'auth status --json') {
-  if (mode === 'json-in') out(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai', email: 'claude@example.test', orgName: 'Lab' }));
+  // Claude 2.1.354 with an inherited API key answers for the key, not the sign-in: no email or organization.
+  if (process.env.ANTHROPIC_API_KEY) out(JSON.stringify({ loggedIn: true, authMethod: 'api_key' }));
+  else if (process.env.CLAUDE_CODE_OAUTH_TOKEN) out(JSON.stringify({ loggedIn: true, authMethod: 'oauth_token' }));
+  else if (mode === 'json-in') out(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai', email: 'claude@example.test', orgName: 'Lab' }));
   // Real Claude 2.1.302 signed out: the JSON on stdout and exit 1 (CR-001).
   else if (mode === 'json-out') { out(JSON.stringify({ loggedIn: false, authMethod: 'none' })); process.exitCode = 1; }
   else if (mode === 'json-no-field') out(JSON.stringify({ authMethod: 'none' }));
@@ -178,6 +181,20 @@ describe("Claude sign-in (claude auth status --json)", () => {
     ["fail", { state: "unknown", detail: "auth status broke" }],
   ])("%s", async (mode, expected) => {
     useFake("CLAUDE_CODE_EXECUTABLE_PATH", mode, "2.1.302 (Claude Code)");
+    const claude = createClaudeAgentRuntimeStrategy();
+    await expect(claude.readSignIn(fakeCli, "/w", { account: defaultAccount })).resolves.toEqual(expected);
+  });
+
+  // Claude agents start without inherited API keys, so the check does too (autobyteus-923).
+  it.each([
+    ["an inherited API key and a sign-in: the sign-in, with its email", "json-in", "ANTHROPIC_API_KEY",
+      { state: "signedIn", identity: { email: "claude@example.test", organization: "Lab" } }],
+    ["an inherited API key and no sign-in: signed out", "json-out", "ANTHROPIC_API_KEY", { state: "signedOut", detail: "" }],
+    ["a login token, which agents keep: signed in without an email", "json-out", "CLAUDE_CODE_OAUTH_TOKEN", { state: "signedIn" }],
+  ])("%s", async (_case, mode, variable, expected) => {
+    useFake("CLAUDE_CODE_EXECUTABLE_PATH", mode, "2.1.302 (Claude Code)");
+    vi.stubEnv("CLAUDE_CODE_OAUTH_TOKEN", undefined);
+    vi.stubEnv(variable, "synthetic-not-a-credential");
     const claude = createClaudeAgentRuntimeStrategy();
     await expect(claude.readSignIn(fakeCli, "/w", { account: defaultAccount })).resolves.toEqual(expected);
   });

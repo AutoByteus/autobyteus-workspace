@@ -411,6 +411,11 @@ const main = async () => {
     }
     if (joined === "auth status --json") {
       if (state("claude-auth", "") === "hang") return hang("auth");
+      // Claude 2.1.354 with an inherited API key answers for the key, not the sign-in: no email or organization.
+      if (process.env.ANTHROPIC_API_KEY) {
+        out(`${JSON.stringify({ loggedIn: true, authMethod: "api_key", apiProvider: "firstParty" }, null, 2)}\n`);
+        return;
+      }
       if (state(accountFile, "signedOut") === "signedIn") {
         out(`${JSON.stringify({ loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty", email: email(), orgName: state(accountFile + "-org", "North"), orgId: secret("FAKE-SECRET-claude-org"), subscriptionType: "max" }, null, 2)}\n`);
         return;

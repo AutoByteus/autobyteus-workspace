@@ -125,9 +125,9 @@ export const runtimeAccountsClient = (fake: ReturnType<typeof prepareFakeRuntime
   return { client, row, recheck, actionsFor, attach, login, socketUrl, newFolder, newDefinition, open, agentWindow, chatOf, singleAgent };
 };
 
-/** The page's client on a node in this process. */
-export const startRuntimeAccountsNode = async (fake: ReturnType<typeof prepareFakeRuntimes>, kinds: readonly string[]) => {
-  fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\nENABLE_UPDATE_CHECKS=false\n");
+/** The page's client on a node in this process. `settings`: further lines of the node's settings file. */
+export const startRuntimeAccountsNode = async (fake: ReturnType<typeof prepareFakeRuntimes>, kinds: readonly string[], settings: readonly string[] = []) => {
+  fs.writeFileSync(path.join(fake.dataDir, ".env"), ["AUTOBYTEUS_SERVER_HOST=http://localhost:8000", "APP_ENV=test", "ENABLE_UPDATE_CHECKS=false", ...settings, ""].join("\n"));
   fakeRuntimeState(fake.stateDir).set("interactive", "yes");
   appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
   const closeKeys = await openFixtureKeyrings();
