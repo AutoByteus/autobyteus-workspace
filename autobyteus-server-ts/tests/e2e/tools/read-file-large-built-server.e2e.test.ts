@@ -110,7 +110,6 @@ class TestNode {
     await fs.writeFile(path.join(root, ".env"), `AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\nLMSTUDIO_HOSTS=${env.LMSTUDIO_HOSTS ?? ""}\n`);
     return new TestNode(root, env);
   }
-  get runningRuns(): string { return path.join(this.root, "restart-resume", "running-runs.json"); }
   get workspace(): string { return path.join(this.root, "workspace"); }
 
   async start(): Promise<Session> {

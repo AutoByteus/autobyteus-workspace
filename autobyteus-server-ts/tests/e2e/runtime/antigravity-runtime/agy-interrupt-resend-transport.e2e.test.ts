@@ -101,8 +101,8 @@ suite("AGY interrupt followed by a new message through the app WebSocket", () =>
       } catch { /* Ignore only malformed diagnostic transport rows. */ }
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
-    const until = async (predicate: () => boolean, ms = 20_000) => {
-      const deadline = Date.now() + ms;
+    const until = async (predicate: () => boolean) => {
+      const deadline = Date.now() + 20_000;
       while (Date.now() < deadline && !predicate()) await wait(25);
       expect(predicate(), JSON.stringify(messages)).toBe(true);
     };
@@ -119,7 +119,7 @@ suite("AGY interrupt followed by a new message through the app WebSocket", () =>
     };
     const ack = (commandId: string) => messages.find((m) => m.type === "AGENT_COMMAND_ACK"
       && (m.payload["command_id"] === commandId || m.payload["message_id"] === commandId));
-    const replyText = (from = 0) => contentTextOf(messages.slice(from));
+    const replyText = () => contentTextOf(messages);
     /** Starts a turn that keeps running, then presses Stop and waits until the interrupt takes effect. */
     const interruptRunningTurn = async () => {
       send("HOLD the long task");

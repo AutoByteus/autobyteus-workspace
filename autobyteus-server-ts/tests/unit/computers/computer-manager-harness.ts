@@ -38,7 +38,6 @@ export const scriptedDocker = (state: Readonly<{
   const containers = new Set<string>();
   const images = new Set<string>([PLAIN_IMAGE, NODE_IMAGE]);
   return {
-    containers,
     images,
     startContainer: vi.fn(async (spec: ComputerContainerSpec) => {
       state.calls.push(`run ${spec.computerId}`);

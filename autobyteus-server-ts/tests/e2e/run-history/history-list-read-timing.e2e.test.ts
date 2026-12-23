@@ -5,11 +5,11 @@ import { startCollaborationHarness, type CollaborationHarness, type Rec } from "
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
-// autobyteus-461 C14-01 (code review round 14): every history list read reads each listed Team's and Org's rows, and each
-// delegated child's own file, through RunViewChildren.read() (listed-team-rows.ts, collaboration-root-history.ts); the web
-// re-reads the list every 5 s while quiet. This measures the two list reads the web polls (ListWorkspaceRunHistory and
-// ListCollaborationRootHistory, the web's own query texts) with no delegated runs and with many delegated runs under listed
-// Teams and Orgs, through the real Studio HTTP/GraphQL server and real delegations (scoped MCP `delegate_task`, scripted AGY).
+// autobyteus-461 C14-01 (code review round 14): the web re-reads the history lists every 5 s. This measures the two list
+// reads it polls (ListWorkspaceRunHistory and ListCollaborationRootHistory, the web's own query texts) with no delegated
+// runs and with many delegated runs under listed Teams and Orgs, through the real Studio HTTP/GraphQL server and real
+// delegations (scoped MCP `delegate_task`, scripted AGY). The lists no longer carry delegated runs (a root's tree does,
+// autobyteus-461 SR-084), so the two times show what those runs still cost a list read. No time limit is asserted.
 // A measurement, so it is gated: RUN_AGY_FAILURE_E2E=1 RUN_HISTORY_LIST_TIMING=1 (scripted AGY CLI as the other suites).
 // HISTORY_LIST_TIMING_OUT=<file> writes the measurement as JSON.
 const { home, priorHome } = await vi.hoisted(async () => {
