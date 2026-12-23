@@ -1,0 +1,1460 @@
+diff --git a/autobyteus-server-ts/docs/modules/credential_proxy.md b/autobyteus-server-ts/docs/modules/credential_proxy.md
+index 92ffd5fb63..e778b7f95e 100644
+--- a/autobyteus-server-ts/docs/modules/credential_proxy.md
++++ b/autobyteus-server-ts/docs/modules/credential_proxy.md
+@@ -393,8 +393,9 @@ events.
+ clears it when it closes it. The process singletons read it: the model catalog,
+ runtime availability and sign-in, the native provider settings, the Claude client
+ and the Codex app-servers (`processNodeRelayAccess`), and Grok discovery. On a
+-relayed node a singleton that finds no slot refuses loudly; the standalone host
+-never sets it.
++relayed node a singleton that finds no slot refuses loudly. The standalone host sets
++it the same way, except on a relayed node: it has no peers, so its runtimes are
++refused there.
+ 
+ ## Activity Log
+ 
+diff --git a/autobyteus-server-ts/docs/modules/deepseek_harness_runtime.md b/autobyteus-server-ts/docs/modules/deepseek_harness_runtime.md
+index 0663458726..9849028349 100644
+--- a/autobyteus-server-ts/docs/modules/deepseek_harness_runtime.md
++++ b/autobyteus-server-ts/docs/modules/deepseek_harness_runtime.md
+@@ -16,10 +16,11 @@ relay sends the call to the relay node, which adds its own key (autobyteus-581).
+ each call to the run's session: that is where dsh's token usage, compaction boundaries and turn liveness come from,
+ because dsh reports none of them over ACP.
+ 
+-dsh runs only where the process runs the credential proxy (the studio). The standalone application host has none:
+-there dsh shows as unavailable with the reason "DeepSeek Harness needs the AutoByteus credential proxy, which this
+-host does not run.", and a launch is refused before dsh starts (`PROVIDER_RELAY_UNAVAILABLE`). dsh never falls back
+-to a key it finds itself.
++dsh runs only where the process runs the credential proxy: the studio does, and the standalone application host does
++unless its node is relayed. In a process without it dsh shows as unavailable with the reason "DeepSeek Harness needs
++the AutoByteus credential proxy, which this host does not run.", and a launch is refused before dsh starts
++(`PROVIDER_RELAY_UNAVAILABLE`). dsh never falls back to a key it finds itself: without a DeepSeek key in the vault a
++launch is refused before dsh starts.
+ 
+ dsh is a developer preview. AutoByteus has no version gate for it: a change that breaks the integration is handled as
+ a bug.
+@@ -160,8 +161,8 @@ version from the npm registry into its store and runs it with its private Node).
+   removed, forced compaction (completed and refused), keep-alive streaming and a stall under a shortened idle timeout,
+   and the memory of concurrent dsh processes.
+ - `tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts` (`RUN_DEEPSEEK_HARNESS_STANDALONE_E2E=1`, after
+-  `pnpm -C autobyteus-server-ts build`): the standalone application host shows dsh unavailable and refuses a dsh launch
+-  before dsh starts.
++  `pnpm -C autobyteus-server-ts build`): the standalone application host shows dsh available and, without a DeepSeek key,
++  refuses a dsh launch before dsh starts.
+ 
+ Each file's header gives its full command. The dsh suites need a working dsh command (`DEEPSEEK_HARNESS_COMMAND` or `dsh`
+ on `PATH`, Node.js 24.9 or later), except the standalone-host suite, which uses a stand-in.
+diff --git a/autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts b/autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts
+index db0ec2a5cd..a5656065c0 100644
+--- a/autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts
++++ b/autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts
+@@ -22,6 +22,8 @@ const listPackedFiles = (): string[] => {
+   const result = spawnSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
+     cwd: SERVER,
+     encoding: "utf8",
++    // The list of a built package is over `spawnSync`'s default 1 MiB.
++    maxBuffer: 16 * 1024 * 1024,
+     shell: process.platform === "win32",
+   });
+   expect(result.status, result.stderr).toBe(0);
+diff --git a/autobyteus-server-ts/tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts
+index 61f7a55028..d18d21002a 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts
+@@ -41,7 +41,7 @@ suite('controlled agent drives Org publication through real public boundaries',
+     const keyOfCopy = (copy: any) => copy.teamRunId ? `team:${copy.teamRunId}` : `agent:${copy.agentRunId}`;
+     const send = async (content: string, extra = {}) => {
+       const commandId = randomUUID();
+-      const before = stream.projected().filter(f => f.type === 'TURN_COMPLETED').length;
++      const before = stream.agentFrames.filter(f => f.type === 'TURN_COMPLETED').length;
+       stream.socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: {
+         root_subject_kind: 'agent_org', root_run_id: run.rootId, target_agent_run_id: run.runId,
+         command_id: commandId, message_id: randomUUID(), dedupe_key: randomUUID(), content,
+@@ -50,7 +50,7 @@ suite('controlled agent drives Org publication through real public boundaries',
+       await until(() => stream.frames.some(f => f.type === 'AGENT_COMMAND_ACK' && f.payload.command_id === commandId), 'correlated command ACK');
+       const ack = stream.frames.find(f => f.type === 'AGENT_COMMAND_ACK' && f.payload.command_id === commandId)!;
+       expect(ack.payload.state, JSON.stringify(ack)).toBe('accepted');
+-      await until(() => stream.projected().filter(f => f.type === 'TURN_COMPLETED').length > before, 'emulated actor turn completed');
++      await until(() => stream.agentFrames.filter(f => f.type === 'TURN_COMPLETED').length > before, 'emulated actor turn completed');
+       return ack;
+     };
+     const call = (name: string, args: object) => send('CALL_TOOL:' + JSON.stringify({ name, arguments: args }));
+diff --git a/autobyteus-server-ts/tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts
+index c4a8c24e1e..81d096265b 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts
+@@ -5,10 +5,12 @@ import WebSocket from "ws";
+ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import { startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
+ import { until } from "../helpers/agy-runtime-error-fixture.js";
++import { memberStreamPath } from "../helpers/agent-stream-frames.js";
+ 
+ // A user's Stop (INTERRUPT_GENERATION) is harmless to repeat (autobyteus-533 REQ-001, REQ-002, AC-001…AC-004): through
+ // the real server and the scripted AGY CLI (HOLD_TURN keeps a turn running until it is stopped), on a standalone agent
+-// run (/ws/agent/:id) and a Team member (/ws/agent-team/:id), every Stop is answered `accepted`:
++// run (/ws/agent/:id) and a Team member (/ws/agent-team/:id takes the Stop, the member's own stream shows its turn), every
++// Stop is answered `accepted`:
+ //   - a Stop to an idle run (no turn);
+ //   - two Stops sent together (they join; the turn ends once);
+ //   - a second Stop after the first ended the turn. AGY takes its run offline after a Stop, so for the standalone run
+@@ -31,9 +33,11 @@ const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
+ const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
+ const suite = enabled ? describe : describe.skip;
+ type TFrame = { type: string; payload: Rec };
+-type StopStream = { socket: WebSocket; frames: TFrame[] };
++/** `frames`: the agent's own stream. `commandFrames`: the stream the Stop is sent on, which answers it. */
++type StopStream = { socket: WebSocket; commandFrames: TFrame[]; frames: TFrame[] };
+ type StopRoute = { send(content: string): void; interruptPayload(): Rec; isRunning(frame: TFrame): boolean };
+ const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
++const status = (frame: TFrame) => frame.type === "AGENT_STATUS" ? String(frame.payload.status ?? frame.payload.new_status) : "";
+ const isTurnEnd = (frame: TFrame) => /^TURN_(INTERRUPTED|COMPLETED)$/.test(frame.type);
+ 
+ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)", () => {
+@@ -58,14 +62,14 @@ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)",
+     }
+   }, 180_000);
+ 
+-  const open = async (route: string, id: string, ready: (frames: TFrame[]) => boolean): Promise<StopStream> => {
+-    const socket = new WebSocket(`ws://${new URL(h.url).host}/ws/${route}/${id}`);
++  const open = async (route: string, ready: (frames: TFrame[]) => boolean): Promise<StopStream> => {
++    const socket = new WebSocket(`ws://${new URL(h.url).host}${route}`);
+     sockets.push(socket);
+     const frames: TFrame[] = [];
+     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw)) as TFrame));
+     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+     await until(() => ready(frames), `${route} ready`, 60_000);
+-    return { socket, frames };
++    return { socket, commandFrames: frames, frames };
+   };
+ 
+   /** Sends Stop at each offset (ms after the first), after holding a turn when `hold`; returns each ack and the turn ends. */
+@@ -85,7 +89,7 @@ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)",
+       s.socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload }));
+       sent.push(payload.command_id as string);
+     }
+-    const ackOf = (id: string) => s.frames.find((f) => f.type === "AGENT_COMMAND_ACK" && f.payload.command_id === id);
++    const ackOf = (id: string) => s.commandFrames.find((f) => f.type === "AGENT_COMMAND_ACK" && f.payload.command_id === id);
+     await until(() => sent.every(ackOf), "acks", 30_000);
+     await settle(300);
+     return {
+@@ -109,8 +113,7 @@ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)",
+     const created = (await h.graphql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
+       { input: { agentDefinitionId: ids.manager, ...h.config() } })).createAgentRun;
+     expect(created.success, created.message).toBe(true);
+-    const s = await open("agent", created.runId as string, (frames) => frames.some((f) => f.type === "CONNECTED"));
+-    const status = (f: TFrame) => f.type === "AGENT_STATUS" ? String(f.payload.status ?? f.payload.new_status) : "";
++    const s = await open(`/ws/agent/${created.runId as string}`, (frames) => frames.some((f) => f.type === "CONNECTED"));
+     await expectQuietStops(s, {
+       send: (content) => { const id = randomUUID(); s.socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { content, message_id: id, dedupe_key: id } })); },
+       interruptPayload: () => ({ command_id: randomUUID() }),
+@@ -121,13 +124,14 @@ suite("autobyteus-533: a Stop with nothing to stop is accepted (scripted AGY)",
+   it("Team member", async () => {
+     const root = await h.startRoot("team", ids);
+     const member = root.managerRunId;
+-    const s = await open("agent-team", root.rootId, (frames) => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));
+-    const memberStatus = (f: TFrame) => JSON.stringify(f.payload).includes(member) && /STATUS/.test(f.type)
+-      ? String(f.payload.status ?? (f.payload.payload as Rec | undefined)?.status ?? f.payload.new_status ?? "") : "";
++    const team = await open(`/ws/agent-team/${root.rootId}`, (frames) => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));
++    const own = await open(memberStreamPath(member, "agent_team", root.rootId), (frames) => frames.some((f) => f.type === "CONNECTED"));
++    // The Team's stream answers the commands; the member's own stream shows its status and its turns.
++    const s: StopStream = { socket: team.socket, commandFrames: team.frames, frames: own.frames };
+     await expectQuietStops(s, {
+       send: (content) => { void root.sendTo(member, content); },
+       interruptPayload: () => ({ command_id: randomUUID(), agent_run_id: member }),
+-      isRunning: (f) => memberStatus(f) === "running",
++      isRunning: (f) => status(f) === "running",
+     });
+   }, 600_000);
+ });
+diff --git a/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts b/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts
+index cc6e200f45..3f516fc29b 100644
+--- a/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts
+@@ -1,9 +1,10 @@
+ import { createHash } from "node:crypto";
+-import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
++import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+ import fs from "node:fs";
+ import net from "node:net";
+ import os from "node:os";
+ import path from "node:path";
++import { DatabaseSync } from "node:sqlite";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+ import { pairNodes } from "../helpers/pair-nodes.js";
+@@ -24,7 +25,7 @@ import { pairNodes } from "../helpers/pair-nodes.js";
+  * two migrations of the turned-back files are pending; a faithful ledger would also mark every later migration as never run
+  * over data already in their shape (TESTING.md; autobyteus-546 A10).
+  *
+- * Prerequisites: `pnpm -C autobyteus-server-ts build`; `sqlite3` on PATH.
++ * Prerequisites: `pnpm -C autobyteus-server-ts build`.
+  * Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
+  *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts --no-watch
+  *
+@@ -135,10 +136,15 @@ const databaseOf = (node: Node) => {
+   if (found.length !== 1) throw new Error(`${node.name}: expected one database, found ${JSON.stringify(found)}`);
+   return found[0];
+ };
+-const sqlite = (node: Node, sql: string) => execFileSync("sqlite3", [databaseOf(node), sql], { encoding: "utf-8" }).trim();
+-const forgetMigrations = (node: Node, ids: string[]) =>
+-  sqlite(node, `DELETE FROM app_data_migration_records WHERE migration_id IN (${ids.map((id) => `'${id}'`).join(",")});`);
+-const migrationStatus = (node: Node, id: string) => sqlite(node, `SELECT status FROM app_data_migration_records WHERE migration_id='${id}';`);
++const inDatabase = <T>(node: Node, use: (database: DatabaseSync) => T): T => {
++  const database = new DatabaseSync(databaseOf(node));
++  try { return use(database); } finally { database.close(); }
++};
++const forgetMigrations = (node: Node, ids: string[]) => inDatabase(node, (database) => {
++  for (const id of ids) database.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
++});
++const migrationStatus = (node: Node, id: string) => inDatabase(node, (database) =>
++  database.prepare("SELECT status FROM app_data_migration_records WHERE migration_id = ?").get(id)?.status);
+ 
+ const paths = (node: Node) => ({
+   identity: path.join(node.dataDir, "remote-access", "node-identity.json"),
+diff --git a/autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts b/autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts
+index 33813b6c17..57ff19ffec 100644
+--- a/autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts
+@@ -97,6 +97,12 @@ const until = async <T>(check: () => T | Promise<T>, label: string, ms = 120_000
+ const textOf = (content: unknown): string => typeof content === "string" ? content
+   : Array.isArray(content) ? content.map((part) => typeof part === "string" ? part : String((part as Rec)?.text ?? "")).join("") : "";
+ 
++/** The platform gives every run this tool (autobyteus-496), so a word search finds it beside the agent's own tool. */
++const PLATFORM_TOOL = "search_memory";
++/** The tools a `search_tools` answer lists, best match first. */
++const foundTools = (answer: string): string[] =>
++  answer.split("\n").filter((line) => line.startsWith("{")).map((line) => (JSON.parse(line) as Rec).name as string);
++
+ /** The scripted OpenAI-compatible endpoint: LM Studio's model list, and streamed chat completions from `SCRIPTS`. */
+ const startScriptedModel = async () => {
+   const exchanges: Exchange[] = [];
+@@ -258,8 +264,7 @@ let host; try { host = await startStandaloneApplicationHost(${JSON.stringify({ p
+ 
+     // (c) the sibling agent's tool is not found: its exact name only word-matches this agent's own tool (the ranking is unchanged),
+     //     and a query by the sibling's argument name finds nothing and lists this agent's tool among the searchable ones.
+-    expect(results[2]).toMatch(/^Found 1 tool\./);
+-    expect(results[2]).toContain('"name":"lookup_record"');
++    expect(foundTools(results[2]!)).toEqual(["lookup_record", PLATFORM_TOOL]);
+     expect(results[2]).not.toContain("lookup_ticket");
+     expect(results[3]).toMatch(/^No searchable tool matches "ticketNumber"\. Searchable tools: /);
+     const searchable = results[3]!.split("Searchable tools: ")[1]!.replace(/\.$/, "").split(", ");
+@@ -283,8 +288,7 @@ let host; try { host = await startStandaloneApplicationHost(${JSON.stringify({ p
+   it("NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs", () => {
+     const results = toolResultsOf("desk");
+     expect(results).toHaveLength(2);
+-    expect(results[0]).toMatch(/^Found 1 tool\./);
+-    expect(results[0]).toContain('"name":"lookup_ticket"');
++    expect(foundTools(results[0]!)).toEqual(["lookup_ticket", PLATFORM_TOOL]);
+     expect(results[0]).toContain('"ticketNumber"');
+     expect(results[0]).not.toContain("lookup_record");
+     expect(results[1]).toContain("NAT ticket 9 found");
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/agent-stream-frames.ts b/autobyteus-server-ts/tests/e2e/helpers/agent-stream-frames.ts
+index c5c4966f01..22b2e3aff6 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/agent-stream-frames.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/agent-stream-frames.ts
+@@ -11,6 +11,13 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history
+ type Rec = Record<string, any>;
+ export type AgentStreamFrame = { type: string; payload: Rec };
+ 
++/**
++ * The path of a Team's or an Org's member's own stream. Only this stream carries the member's turns, segments, tools, file
++ * changes and errors; the root's stream answers the commands and shows the member's status and usage (autobyteus-688 C-6).
++ */
++export const memberStreamPath = (agentRunId: string, rootKind: "agent_team" | "agent_org", rootRunId: string): string =>
++  `/ws/agent/${encodeURIComponent(agentRunId)}?root_kind=${rootKind}&root_run_id=${encodeURIComponent(rootRunId)}`;
++
+ /** The frames a client applies for one received message: a `SEGMENT_CONTENT_BATCH` is its items, each a `SEGMENT_CONTENT`. */
+ export const agentStreamFramesOf = (message: { type?: unknown; payload?: unknown }): AgentStreamFrame[] => {
+   if (typeof message.type !== "string") return [];
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/agy-runtime-error-fixture.ts b/autobyteus-server-ts/tests/e2e/helpers/agy-runtime-error-fixture.ts
+index 0763c8d52b..352ad19d4c 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/agy-runtime-error-fixture.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/agy-runtime-error-fixture.ts
+@@ -11,6 +11,7 @@ import { startStudioE2eRuntimeServer } from "./studio-runtime-test-server.js";
+ import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
+ import { flattenE2eConfiguredAgentExecutions } from "./team-run-metadata-helpers.js";
+ import { ownRunOfAgent, projectionByOwnRun } from "./own-run-reads.js";
++import { memberStreamPath } from "./agent-stream-frames.js";
+ 
+ export type Scope = "agent" | "team" | "org";
+ export type Wire = { type: string; payload: Record<string, any> };
+@@ -96,19 +97,23 @@ export class AgyRuntimeErrorFixture {
+     this.runs.push(run);
+     return run;
+   }
+-  async connect(run: Run) {
+-    if (!this.runs.includes(run)) this.runs.push(run);
+-    const route = run.scope === "agent" ? "agent" : run.scope === "team" ? "agent-team" : "agent-org";
+-    const socket = new WebSocket(`ws://${this.url.host}/ws/${route}/${run.rootId}`);
++  private async open(route: string, ready: string) {
++    const socket = new WebSocket(`ws://${this.url.host}${route}`);
+     this.sockets.push(socket);
+     const frames: Wire[] = [];
+     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
+     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+-    await until(() => frames.some((f) => f.type === (run.scope === "agent" ? "CONNECTED" : run.scope === "team"
+-      ? "TEAM_RUN_LIFECYCLE" : "ROOT_LIFECYCLE")), "stream ready");
+-    const projected = () => run.scope === "org" ? frames.filter((f) => f.type === "ROOT_EXECUTION_EVENT"
+-      && f.payload.event?.kind === "agent_presentation").map((f) => ({ ...f.payload.event.message,
+-        agentRunId: f.payload.event.agent_run_id, memberAddress: f.payload.event.member_address })) : frames;
++    await until(() => frames.some((f) => f.type === ready), `${route} ready`);
++    return { socket, frames };
++  }
++  /** `frames`: the root's stream, which takes the commands. `agentFrames`: the agent's own stream, which carries its turns. */
++  async connect(run: Run) {
++    if (!this.runs.includes(run)) this.runs.push(run);
++    const { socket, frames } = await (run.scope === "agent" ? this.open(`/ws/agent/${run.rootId}`, "CONNECTED")
++      : run.scope === "team" ? this.open(`/ws/agent-team/${run.rootId}`, "TEAM_RUN_LIFECYCLE")
++        : this.open(`/ws/agent-org/${run.rootId}`, "ROOT_LIFECYCLE"));
++    const agentFrames = run.scope === "agent" ? frames
++      : (await this.open(memberStreamPath(run.runId, run.scope === "team" ? "agent_team" : "agent_org", run.rootId), "CONNECTED")).frames;
+     const send = (content: string) => {
+       if (run.scope === "org") socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: {
+         root_subject_kind: "agent_org", root_run_id: run.rootId, target_agent_run_id: run.runId,
+@@ -116,7 +121,7 @@ export class AgyRuntimeErrorFixture {
+         context_file_paths: [], image_urls: [] } }));
+       else sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content });
+     };
+-    return { socket, frames, projected, send };
++    return { socket, frames, agentFrames, send };
+   }
+   async projection(run: Run): Promise<Record<string, any>> {
+     // An agent of a run the root delegated to is read through its own run (autobyteus-461 CR-461-014: a team or org view's
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/built-server-launch-credential.ts b/autobyteus-server-ts/tests/e2e/helpers/built-server-launch-credential.ts
+index 766c1d09c9..34fd30dd7a 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/built-server-launch-credential.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/built-server-launch-credential.ts
+@@ -1,13 +1,16 @@
+ import { attachOwnerCredentialToLoopback } from "../../../../test-support/node-access/owner-credential-attachment.mjs";
++import { builtTestServerProcessEnvironment } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+ import { testLaunchCredential } from "../../setup/test-launch-credential.js";
+ 
+ /**
+- * The environment entry a built server (`dist/app.js`) that a suite spawns needs to serve the suite (node access model
+- * NA-1, NA-5): the suite's launch owner credential, as the desktop app starts its own node. The credential is attached
+- * to this process's requests to every loopback port, so the suite's requests to its servers carry it.
++ * The environment entries a built server (`dist/app.js`) that a suite spawns needs to serve the suite: what every built
++ * test server gets (`builtTestServerProcessEnvironment`), and (node access model NA-1, NA-5) the suite's launch owner
++ * credential, as the desktop app starts its own node. The credential is attached to this process's requests to every
++ * loopback port, so the suite's requests to its servers carry it. Spread it last; a suite with its own `NODE_OPTIONS`
++ * passes them, and they are kept.
+  */
+-export const builtServerLaunchEnvironment = (): Readonly<{ AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: string }> => {
++export const builtServerLaunchEnvironment = (nodeOptions?: string) => {
+   const credential = testLaunchCredential();
+   attachOwnerCredentialToLoopback(credential);
+-  return Object.freeze({ AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: credential });
++  return Object.freeze({ ...builtTestServerProcessEnvironment(nodeOptions), AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: credential });
+ };
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/built-studio-roots.ts b/autobyteus-server-ts/tests/e2e/helpers/built-studio-roots.ts
+index dc4005f13d..07cddde63b 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/built-studio-roots.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/built-studio-roots.ts
+@@ -49,7 +49,7 @@ export const startBuiltStudio = async (root: string, testEnv: Record<string, str
+   const serverDir = path.resolve(__dirname, "../../..");
+   await fs.access(path.join(serverDir, "dist", "app.js"));
+   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
+-  Object.assign(env, { HOME: path.join(root, "home"), ...testEnv, ...builtServerLaunchEnvironment() });
++  Object.assign(env, { HOME: path.join(root, "home"), ...testEnv, ...builtServerLaunchEnvironment(testEnv.NODE_OPTIONS) });
+   const child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
+     { cwd: serverDir, env, stdio: ["ignore", "pipe", "pipe"] });
+   children.push(child);
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts b/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts
+index d42810e4b4..56e76b2b9a 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts
+@@ -141,8 +141,8 @@ export const startCollaborationHarness = async (label: string) => {
+     } finally { await client.close(); }
+   };
+ 
+-  /** The last raw-trace lines of a run (diagnostics for a timed-out step). */
+-  const tracesOf = async (agentRunId: string, lines = 6): Promise<string> => {
++  /** A run's active raw trace, or null when the run has no memory folder. */
++  const activeTraceOf = async (agentRunId: string): Promise<string | null> => {
+     const walk = async (dir: string): Promise<string | null> => {
+       for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+         const full = path.join(dir, entry.name);
+@@ -154,10 +154,20 @@ export const startCollaborationHarness = async (label: string) => {
+       return null;
+     };
+     const dir = await walk(path.join(dataDir, "memory"));
+-    if (!dir) return "(no memory folder)";
+-    const text = await fs.readFile(path.join(dir, "raw_traces_active.jsonl"), "utf8").catch(() => "");
+-    return text.trim().split("\n").slice(-lines).map((line) => line.slice(0, 600)).join("\n");
++    return dir ? fs.readFile(path.join(dir, "raw_traces_active.jsonl"), "utf8").catch(() => "") : null;
+   };
++  /** The last raw-trace lines of a run (diagnostics for a timed-out step). */
++  const tracesOf = async (agentRunId: string, lines = 6): Promise<string> => {
++    const text = await activeTraceOf(agentRunId);
++    return text === null ? "(no memory folder)" : text.trim().split("\n").slice(-lines).map((line) => line.slice(0, 600)).join("\n");
++  };
++  /**
++   * The texts an agent was given to read, in order: a task, a user's message, another agent's message with its header. The
++   * conversation a view shows has another agent's message without the header (autobyteus-688 DEC-013).
++   */
++  const inputTextsOf = async (agentRunId: string): Promise<string[]> =>
++    ((await activeTraceOf(agentRunId)) ?? "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Rec)
++      .filter((record) => record.trace_type === "user" || record.trace_type === "system_task_notification").map((record) => String(record.content));
+ 
+   /**
+    * A root of one kind: its members by address, a way to send a scripted tool call to any agent of it, and its live tree.
+@@ -313,5 +323,5 @@ export const startCollaborationHarness = async (label: string) => {
+     if (priorCase === undefined) delete process.env["AGY_FAKE_CASE"]; else process.env["AGY_FAKE_CASE"] = priorCase;
+     expect(errors, "owned cleanup").toEqual([]);
+   };
+-  return { graphql, config, agentDefinition, teamDefinition, orgDefinition, startRoot, reopenRoot, terminate, stopServer, promptOf, mcpCall, close, dataDir, workspace, url };
++  return { graphql, config, agentDefinition, teamDefinition, orgDefinition, startRoot, reopenRoot, terminate, stopServer, promptOf, inputTextsOf, mcpCall, close, dataDir, workspace, url };
+ };
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/native-runtime-live-harness.ts b/autobyteus-server-ts/tests/e2e/helpers/native-runtime-live-harness.ts
+index 209d6bc387..d6b63dd12f 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/native-runtime-live-harness.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/native-runtime-live-harness.ts
+@@ -26,6 +26,7 @@ import WebSocket from "ws";
+ import { expect } from "vitest";
+ import { COMPACTION_SUMMARY_INSTRUCTION, COMPACTION_SUMMARY_PROMPT } from "autobyteus-ts/memory/compaction/compaction-summary-prompt.js";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
++import { isLoopbackHost } from "../../../../test-support/node-access/owner-credential-attachment.mjs";
+ import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
+ import { startStudioE2eRuntimeServer } from "./studio-runtime-test-server.js";
+ import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
+@@ -80,7 +81,6 @@ const LIMIT_FIELD_NAMES: Array<keyof LimitFields> = ["max_tokens", "max_completi
+ 
+ export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+ export const isRecord = (value: unknown): value is Json => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+-const isLocalHost = (host: string) => host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+ 
+ /** Output-limit fields wherever the provider SDKs put them (top level, Gemini `generationConfig`, Ollama `options`). */
+ export const readLimitFields = (body: Json): LimitFields => {
+@@ -282,7 +282,7 @@ export class NativeRuntimeLiveHarness {
+       let parsedUrl: URL | null = null;
+       try { parsedUrl = new URL(url); } catch { /* not absolute */ }
+       const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+-      if (!parsedUrl || isLocalHost(parsedUrl.hostname) || method !== "POST" || typeof init?.body !== "string") {
++      if (!parsedUrl || isLoopbackHost(parsedUrl.hostname) || method !== "POST" || typeof init?.body !== "string") {
+         return originalFetch(input, init);
+       }
+       let body: Json;
+diff --git a/autobyteus-server-ts/tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts b/autobyteus-server-ts/tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts
+index 3ee33db217..88aa72c35e 100644
+--- a/autobyteus-server-ts/tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts
+@@ -9,7 +9,7 @@ import WebSocket from "ws";
+ import { afterAll, describe, expect, it } from "vitest";
+ import type { Rec } from "../helpers/collaboration-root-harness.js";
+ import { killBuiltStudios, startBuiltStudio, until, type BuiltStudio } from "../helpers/built-studio-roots.js";
+-import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
++import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../helpers/agent-stream-frames.js";
+ import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
+ 
+ // autobyteus-500 G-5 (REQ-016, AC-012; SR-015 R1, SR-016, CR-500-003, CR-500-004): AutoByteus models whose provider is loaded
+@@ -92,19 +92,24 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
+     res.end(`${JSON.stringify(done)}\n`);
+   });
+ 
+-  /** The user's message to a run (its own stream) or a team member (the team's stream), until it is answered or refused. */
++  /** The user's message to a run (its own stream) or a team member (sent on the team's stream), until it is answered or refused. */
+   const message = async (s: BuiltStudio, route: string, agentRunId: string, model: string, label: string) => {
+-    const socket = new WebSocket(`${s.url.replace(/^http/, "ws")}/ws/${route}`);
+-    s.sockets.push(socket);
+-    const frames: Array<{ type: string; payload: Rec }> = [];
+-    socket.on("message", (raw: unknown) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)) as Rec)); } catch { /* not a frame */ } });
+-    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+-    await waitConnected(frames);
++    const open = async (path: string) => {
++      const socket = new WebSocket(`${s.url.replace(/^http/, "ws")}${path}`);
++      s.sockets.push(socket);
++      const frames: Array<{ type: string; payload: Rec }> = [];
++      socket.on("message", (raw: unknown) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)) as Rec)); } catch { /* not a frame */ } });
++      await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
++      await waitConnected(frames);
++      return { socket, frames };
++    };
++    const { socket, frames } = await open(`/ws/${route}`);
++    // A team member's turn is on the member's own stream; the team's stream takes the message and names the member it answers for.
++    const member = route.startsWith("agent-team/") ? await open(memberStreamPath(agentRunId, "agent_team", route.slice("agent-team/".length))) : null;
+     const chatsBefore = chats.filter((chat) => chat.model === model).length;
+     socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), agent_run_id: agentRunId,
+       content: `Hello. Marker ${label}.`, context_file_paths: [], image_urls: [] } }));
+-    // A run's own stream is all its own; on a team's stream, a member's frames name it.
+-    const mine = () => route.startsWith("agent/") ? frames : frames.filter((f) => JSON.stringify(f).includes(agentRunId));
++    const mine = () => member ? [...frames.filter((f) => JSON.stringify(f).includes(agentRunId)), ...member.frames] : frames;
+     const refusal = () => mine().find((f) => f.type === "ERROR" || (f.type === "AGENT_COMMAND_ACK" && f.payload.accepted === false)
+       || (f.type === "AGENT_STATUS" && f.payload.status === "error"));
+     const answered = () => chats.filter((chat) => chat.model === model).length > chatsBefore
+@@ -113,6 +118,7 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
+       .catch((error) => { throw new Error(`${error}; chats ${chats.length}; frames: ${JSON.stringify(mine().map((f) => [f.type, JSON.stringify(f.payload).slice(0, 200)]))}`); });
+     await new Promise((resolve) => setTimeout(resolve, 1_500));
+     socket.close();
++    member?.socket.close();
+     const errorText = JSON.stringify(mine().filter((f) => f.type === "ERROR" || f.type === "AGENT_COMMAND_ACK" || f.type === "AGENT_STATUS")
+       .map((f) => f.payload));
+     return { answered: answered(), errorText, chats: chats.filter((chat) => chat.model === model).length - chatsBefore };
+diff --git a/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts b/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
+index a04f36475a..17226f7781 100644
+--- a/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
+@@ -527,24 +527,27 @@ suite("Episodic catalogs on a real server (real runs of every kind, GraphQL dele
+     await settled();
+     expect(parseCatalog(await readCatalog(ids.D)).byRun.get(runs.A)!.text).toBe(await expectedEntry(runs.A, null));
+ 
+-    // Unwritable: every folder under episodic/ read-only; a new run of D starts (its entry must be written).
++    // Unwritable: a file stands where episodic/ belongs (a folder without write permission does not stop root); a new run of
++    // D starts (its entry must be written).
+     roots.A4 = await h.startRoot("agent", { manager: ids.D });
+     runs.A4 = roots.A4.rootId;
+-    const folders = [episodicDir, ...(await fs.readdir(episodicDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => path.join(episodicDir, e.name))];
+     const stale = await readCatalog(ids.D);
+-    for (const folder of folders) await fs.chmod(folder, 0o555);
++    const aside = `${episodicDir}-aside`;
++    await fs.rename(episodicDir, aside);
++    await fs.writeFile(episodicDir, "");
+     const warnFrom = warnings.length;
+     let turnResult: Awaited<ReturnType<typeof turn>> | null = null;
+     let secondTurn: Awaited<ReturnType<typeof turn>> | null = null;
+     try {
+       turnResult = await turn(roots.A4, runs.A4);
+       await until(() => warnings.slice(warnFrom).some((line) => line.includes("EPISODIC_CATALOG_WRITE_FAILED")), "write failure logged", 75_000);
+-      expect(await readCatalog(ids.D)).toBe(stale);
+       // The run goes on: another turn completes and its journal is written.
+       secondTurn = await turn(roots.A4, runs.A4);
+     } finally {
+-      for (const folder of folders) await fs.chmod(folder, 0o755);
++      await fs.rm(episodicDir);
++      await fs.rename(aside, episodicDir);
+     }
++    expect(await readCatalog(ids.D)).toBe(stale);
+     const failures = warnings.slice(warnFrom).filter((line) => line.includes("EPISODIC_CATALOG"));
+     expect(failures.length).toBeGreaterThan(0);
+     // Writable again: the agent's next change brings the catalog up to date (the new run's entry appears).
+diff --git a/autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts b/autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
+index 1b6cf888c7..1e8e30a283 100644
+--- a/autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
+@@ -263,7 +263,7 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
+     expect(crossTask.isError, JSON.stringify(crossTask)).toBe(false);
+     expect(JSON.parse(crossTask.text), crossTask.text).toMatchObject({ accepted: true, target_agent_run_id: secondId });
+     let received: string | undefined;
+-    await until(async () => Boolean(received = stringsOf(await root.conversationOf(secondId, "")).find((value) => value.includes("CROSS-TASK-HELLO"))),
++    await until(async () => Boolean(received = (await h.inputTextsOf(secondId)).find((value) => value.includes("CROSS-TASK-HELLO"))),
+       "the task agent of the other Task receives the message");
+     expect(received).toContain(`sender run id "${firstId}"`);
+     root.close();
+@@ -354,10 +354,10 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
+     await h.terminate("agent", root.rootId);
+   }, 300_000);
+ 
+-  /** The first received text in an agent's conversation that contains `marker` (a task message or a header with its body). */
+-  const receivedWith = async (root: RootDriver, agentRunId: string, address: string, marker: string) => {
++  /** The first text an agent was given to read that contains `marker` (a task message or a header with its body). */
++  const receivedWith = async (agentRunId: string, address: string, marker: string) => {
+     let found = "";
+-    await until(async () => { found = stringsOf(await root.conversationOf(agentRunId, address)).find((t) => t.includes(marker)) ?? ""; return found !== ""; },
++    await until(async () => { found = (await h.inputTextsOf(agentRunId)).find((t) => t.includes(marker)) ?? ""; return found !== ""; },
+       `${address} receives ${marker.slice(0, 40)}`, 60_000);
+     return found;
+   };
+@@ -371,16 +371,16 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
+     const host = agentRoot.managerRunId, agentAddress = `/${segment(names.manager)}`;
+     const a = (await agentRoot.calls(host, "/", callTool("delegate_task", { recipient_address: `/${segment(names.outsider)}`, description: "Task marker H1-A." }))).target_agent_run_id as string;
+     await agentRoot.waitForTaskAgent(a);
+-    const taskA = await receivedWith(agentRoot, a, `/${segment(names.outsider)}`, "H1-A");
++    const taskA = await receivedWith(a, `/${segment(names.outsider)}`, "H1-A");
+     expect(taskA).toContain(`You have a new task from ${withAddress(agentAddress, host)}.`);
+     expect(taskA).toContain("recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both)");
+     await agentRoot.calls(a, `/${segment(names.outsider)}`, callTool("send_message_to", { target_agent_run_id: host, content: "Report marker H1-R." }));
+-    const report = await receivedWith(agentRoot, host, "/", "H1-R");
++    const report = await receivedWith(host, "/", "H1-R");
+     expect(report).toContain(`You received a message from ${runIdOnly(a)}.`);
+     expect(report).not.toContain("sender address");
+     const b = (await agentRoot.calls(a, `/${segment(names.outsider)}`, callTool("delegate_task", { recipient_address: `/${segment(names.stranger)}`, description: "Task marker H1-B." }))).target_agent_run_id as string;
+     await agentRoot.waitForTaskAgent(b);
+-    const taskB = await receivedWith(agentRoot, b, `/${segment(names.stranger)}`, "H1-B");
++    const taskB = await receivedWith(b, `/${segment(names.stranger)}`, "H1-B");
+     // B works on sub-work of the host's Task; A is a run of the same Task, not a standing agent of the assigning run
+     // (contract §2.3 step 2, §5.4.3 E-4): A's address does not reach A from B, so B is given A's run ID only (§2.5).
+     const byAddress = await h.mcpCall(b, "send_message_to", { recipient_address: `/${segment(names.outsider)}`, content: "Reach marker H1-BA." });
+@@ -392,10 +392,10 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
+     const coord = squad.target_team_coordinator_agent_run_id as string;
+     const teamCopy = await agentRoot.waitForTaskAgent(squad.target_team_run_id as string);
+     const coordAddress = teamCopy.members.find((m) => m.agentRunId === coord)!.address;
+-    const taskT = await receivedWith(agentRoot, coord, coordAddress, "H1-T");
++    const taskT = await receivedWith(coord, coordAddress, "H1-T");
+     expect(taskT).toContain(`You have a new task from ${withAddress(agentAddress, host)}.`);
+     await agentRoot.calls(coord, coordAddress, callTool("send_message_to", { target_agent_run_id: host, content: "Team report marker H1-TR." }));
+-    const teamReport = await receivedWith(agentRoot, host, "/", "H1-TR");
++    const teamReport = await receivedWith(host, "/", "H1-TR");
+     expect(teamReport).toContain(`You received a message from ${runIdOnly(coord)}.`);
+     expect(teamReport).not.toContain("sender address");
+     agentRoot.close();
+@@ -404,7 +404,7 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
+     // Team root: a teammate's message carries the sender's address.
+     const teamRoot = await h.startRoot("team", ids);
+     await teamRoot.calls(teamRoot.managerRunId, "/manager", callTool("send_message_to", { recipient_address: "/mate", content: "Teammate marker H1-M." }));
+-    const mateMsg = await receivedWith(teamRoot, teamRoot.members["/mate"]!, "/mate", "H1-M");
++    const mateMsg = await receivedWith(teamRoot.members["/mate"]!, "/mate", "H1-M");
+     expect(mateMsg).toContain(`You received a message from ${withAddress("/manager", teamRoot.managerRunId)}.`);
+     teamRoot.close();
+     await h.terminate("team", teamRoot.rootId);
+@@ -415,7 +415,7 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
+     const orgCoord = orgSquad.target_team_coordinator_agent_run_id as string;
+     const orgCopy = await orgRoot.waitForTaskAgent(orgSquad.target_team_run_id as string);
+     const orgCoordAddress = orgCopy.members.find((m) => m.agentRunId === orgCoord)!.address;
+-    const taskO = await receivedWith(orgRoot, orgCoord, orgCoordAddress, "H1-O");
++    const taskO = await receivedWith(orgCoord, orgCoordAddress, "H1-O");
+     expect(taskO).toContain(`You have a new task from ${withAddress("/manager", orgRoot.managerRunId)}.`);
+     orgRoot.close();
+     await h.terminate("org", orgRoot.rootId);
+diff --git a/autobyteus-server-ts/tests/e2e/run-history/history-list-read-timing.e2e.test.ts b/autobyteus-server-ts/tests/e2e/run-history/history-list-read-timing.e2e.test.ts
+index 66aa68b59a..7834239f16 100644
+--- a/autobyteus-server-ts/tests/e2e/run-history/history-list-read-timing.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/run-history/history-list-read-timing.e2e.test.ts
+@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
+ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import { startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
+ import { until } from "../helpers/agy-runtime-error-fixture.js";
++import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
+ 
+ // autobyteus-461 C14-01 (code review round 14): every history list read reads each listed Team's and Org's rows, and each
+ // delegated child's own file, through RunViewChildren.read() (listed-team-rows.ts, collaboration-root-history.ts); the web
+@@ -31,15 +32,15 @@ const AGENTS_PER_ROOT = Number(process.env.HISTORY_LIST_TIMING_AGENTS ?? 10);
+ const TEAMS_PER_ROOT = Number(process.env.HISTORY_LIST_TIMING_TEAMS ?? 2);
+ const READS = 15;
+ 
+-// The web's own list queries (autobyteus-web graphql/queries/runHistoryQueries.ts, collaborationRootHistoryQueries.ts).
+-const LIST_WORKSPACE_RUN_HISTORY = `query ListWorkspaceRunHistory($limitPerAgent: Int = 6) { listWorkspaceRunHistory(limitPerAgent: $limitPerAgent) {
+-  workspaceRootPath workspaceName
+-  agentDefinitions { agentDefinitionId agentName runs { runId summary createdAt lastActivityAt archivedAt terminatedAt status isActive shouldConnectStream statusSource hasCollaboration } }
+-  teamDefinitions { teamDefinitionId teamDefinitionName runs { teamRunId teamDefinitionId teamDefinitionName coordinatorAddress workspaceRootPath summary createdAt lastActivityAt archivedAt terminatedAt isActive rootTeam
+-    members { memberAddress displayName agentRunId status runtimeKind workspaceRootPath } } } } }`;
+-const LIST_COLLABORATION_ROOT_HISTORY = `query ListCollaborationRootHistory { listCollaborationRootHistory { __typename
+-  ... on AgentOrgRootHistoryObject { root_subject_kind root_run_id created_at last_activity_at archived_at is_active summary org closed_task_executions }
+-  ... on AgentTeamRootHistoryObject { root_subject_kind root_run_id } } }`;
++/** One of the web's own query texts, read from its source, so the measurement follows what the web asks. */
++const webQuery = (file: string, name: string): string => {
++  const source = fs.readFileSync(new URL(`../../../../autobyteus-web/graphql/queries/${file}`, import.meta.url), "utf8");
++  const text = new RegExp(`export const ${name} = gql\`([^\`]+)\``).exec(source)?.[1];
++  if (!text) throw new Error(`${name} not found in ${file}`);
++  return text;
++};
++const LIST_WORKSPACE_RUN_HISTORY = webQuery("runHistoryQueries.ts", "ListWorkspaceRunHistory");
++const LIST_COLLABORATION_ROOT_HISTORY = webQuery("collaborationRootHistoryQueries.ts", "ListCollaborationRootHistory");
+ 
+ const stats = (ms: number[]) => {
+   const sorted = [...ms].sort((a, b) => a - b);
+@@ -86,17 +87,10 @@ suite("C14-01: the history list reads' time with many delegated runs under liste
+     };
+     return { listWorkspaceRunHistory: await run(LIST_WORKSPACE_RUN_HISTORY), listCollaborationRootHistory: await run(LIST_COLLABORATION_ROOT_HISTORY) };
+   };
+-  const rowsIn = (value: unknown): number => {
+-    let count = 0;
+-    const visit = (v: unknown) => {
+-      if (Array.isArray(v)) { v.forEach(visit); return; }
+-      if (!v || typeof v !== "object") return;
+-      const r = v as Rec;
+-      if ((r.startedAt ?? r.started_at) && (r.agentRunId ?? r.agent_run_id ?? r.teamRunId ?? r.team_run_id)) count += 1;
+-      Object.values(r).forEach(visit);
+-    };
+-    visit(value);
+-    return count;
++  /** The delegated runs a root's tree lists, at every depth (the list reads carry none: autobyteus-461 SR-084). */
++  const delegatedCount = async (root: Awaited<ReturnType<CollaborationHarness["startRoot"]>>): Promise<number> => {
++    const count = (runs: Rec[]): number => runs.reduce((sum, run) => sum + 1 + count(run.taskExecutions as Rec[]), 0);
++    return count((await delegatedRunsTree(h.graphql, root.kind, root.rootId)).taskExecutions);
+   };
+ 
+   it("times the two list reads before and after many delegations under listed Teams and Orgs", async () => {
+@@ -121,16 +115,15 @@ suite("C14-01: the history list reads' time with many delegated runs under liste
+       }
+     }
+     measurement.delegated = delegated;
+-    // The listed rows show every delegated run before the second measurement.
++    // Every delegated run is in its root's tree before the second measurement.
+     await until(async () => {
+-      const team = rowsIn(await h.graphql(LIST_WORKSPACE_RUN_HISTORY));
+-      const org = rowsIn(await h.graphql(LIST_COLLABORATION_ROOT_HISTORY));
+-      measurement.rowsListed = { team, org };
+-      return team + org >= delegated;
++      const counts = await Promise.all(roots.map(delegatedCount));
++      measurement.delegatedListed = counts.reduce((sum, count) => sum + count, 0);
++      return measurement.delegatedListed >= delegated;
+     }, "every delegated run listed under its Team or Org", 180_000);
+     await timeReads();
+     measurement.after = await timeReads();
+     console.log(`C14-01 measurement: ${JSON.stringify(measurement)}`);
+-    expect(measurement.rowsListed).toBeTruthy();
++    expect(measurement.delegatedListed).toBe(delegated);
+   }, 1_800_000);
+ });
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
+index 6dc305d92f..7c5e2abaa6 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
+@@ -12,6 +12,7 @@ import {
+   startBuiltTestServer,
+   testRuntimeRoot,
+ } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
++import { memberStreamPath } from "../../helpers/agent-stream-frames.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ 
+ // A lost runtime session on the BUILT server (autobyteus-599, API surface; AC-001, AC-003, AC-005, AC-006, AC-008 for the studio): a standalone run and
+@@ -99,32 +100,40 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone
+   const launchOf = (workspaceRootPath: string) => ({ runtimeKind: AGY, llmModelIdentifier: AGY_MODEL, llmConfig: null, autoExecuteTools: true, workspaceRootPath });
+   const treeOf = async (file: string): Promise<Json> => JSON.parse(await fs.readFile(file, "utf8")) as Json;
+ 
+-  type Stream = Readonly<{ path: string; turnEnded(message: Wire, agentRunId: string): boolean }>;
++  /** The stream that takes a message, and for a Team member the member's own stream, which carries its turn. */
++  type Stream = Readonly<{ path: string; memberPath?: (agentRunId: string) => string }>;
++  const turnEnded = (message: Wire) => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED";
+   const failed = (message: Wire) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted");
+-  const agentStream = (runId: string): Stream => ({ path: `/ws/agent/${runId}`,
+-    turnEnded: (message) => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED" });
++  const agentStream = (runId: string): Stream => ({ path: `/ws/agent/${runId}` });
+   const teamStream = (teamRunId: string): Stream => ({ path: `/ws/agent-team/${teamRunId}`,
+-    turnEnded: (message, agentRunId) => message.payload.agent_run_id === agentRunId && (message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED") });
++    memberPath: (agentRunId) => memberStreamPath(agentRunId, "agent_team", teamRunId) });
+   /** One message; resolves with the wire messages, whether the turn ended, and the failures. */
+   const send = async (stream: Stream, agentRunId: string, content: string, label: string) => {
+     const messages: Wire[] = [];
+     let closed = false;
+-    const socket = new WebSocket(`ws://127.0.0.1:${new URL(server.serverUrl).port}${stream.path}`);
+-    sockets.push(socket);
+-    socket.on("message", (raw: unknown) => {
+-      try {
+-        const parsed = JSON.parse(String(raw)) as { type?: string; payload?: Json };
+-        if (typeof parsed.type === "string") messages.push({ type: parsed.type, payload: parsed.payload && typeof parsed.payload === "object" ? parsed.payload : {} });
+-      } catch { /* diagnostic rows only */ }
+-    });
+-    socket.on("close", () => { closed = true; });
+-    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+-    await until(() => messages.some((m) => m.type === "CONNECTED" || m.type === "ERROR") || closed, `${label}: CONNECTED`, 120_000);
++    const open = async (route: string) => {
++      const from = messages.length;
++      const socket = new WebSocket(`ws://127.0.0.1:${new URL(server.serverUrl).port}${route}`);
++      sockets.push(socket);
++      socket.on("message", (raw: unknown) => {
++        try {
++          const parsed = JSON.parse(String(raw)) as { type?: string; payload?: Json };
++          if (typeof parsed.type === "string") messages.push({ type: parsed.type, payload: parsed.payload && typeof parsed.payload === "object" ? parsed.payload : {} });
++        } catch { /* diagnostic rows only */ }
++      });
++      socket.on("close", () => { closed = true; });
++      await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
++      await until(() => messages.slice(from).some((m) => m.type === "CONNECTED" || m.type === "ERROR") || closed, `${label}: CONNECTED`, 120_000);
++      return socket;
++    };
++    const member = stream.memberPath ? await open(stream.memberPath(agentRunId)) : null;
++    const socket = await open(stream.path);
+     sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content });
+-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || failed(m)) || closed, `${label}: outcome`, 120_000);
++    await until(() => messages.some((m) => turnEnded(m) || failed(m)) || closed, `${label}: outcome`, 120_000);
+     await wait(300);
+     socket.close();
+-    return { messages, completed: messages.some((m) => stream.turnEnded(m, agentRunId)), failures: messages.filter(failed).map((m) => m.payload) };
++    member?.close();
++    return { messages, completed: messages.some(turnEnded), failures: messages.filter(failed).map((m) => m.payload) };
+   };
+   const talk = async (stream: Stream, agentRunId: string, content: string, label: string, evidence?: Readonly<{ file: string; agy: string }>) => {
+     const outcome = await send(stream, agentRunId, content, label);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-failure-transport.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-failure-transport.e2e.test.ts
+index de76327593..5cfe3163a8 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-failure-transport.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-failure-transport.e2e.test.ts
+@@ -63,14 +63,14 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", ()
+         const auditBefore = (await fixture.audit()).length;
+         const stream = await fixture.connect(run);
+         stream.send("Report runtime case: " + kind);
+-        await until(() => stream.projected().some((m) => m.type === "ERROR"), "attributed terminal error");
+-        const first = stream.projected();
++        await until(() => stream.agentFrames.some((m) => m.type === "ERROR"), "attributed terminal error");
++        const first = [...stream.agentFrames];
+         const error = first.find((m) => m.type === "ERROR")!;
+         expect(error.payload).toMatchObject({ code: "AGY_TURN_ERROR", message: expected, error_scope: "turn", error_effect: "terminal" });
+         expect(error.payload.turn_id).toEqual(expect.any(String));
+         expect(error.payload).not.toHaveProperty("provider_status", 429);
+-        if (scope === "team") expect(error.payload).toMatchObject({ agent_run_id: run.runId });
+-        if (scope === "org") expect(error).toMatchObject({ agentRunId: run.runId, memberAddress: run.address });
++        // A member's error is attributed by its stream: the member's own stream carries it, the root's does not.
++        if (scope !== "agent") expect(stream.frames.some((m) => m.type === "ERROR")).toBe(false);
+         expect(first.filter((m) => m.type === "ERROR")).toHaveLength(1);
+         expect(first.some((m) => m.type === "TURN_COMPLETED")).toBe(false);
+         expect(first.filter((m) => m.type === "TOOL_EXECUTION_SUCCEEDED")).toHaveLength(1);
+@@ -79,7 +79,7 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", ()
+         expect(JSON.stringify(before)).toContain("COMPLETED_WORK_PRESERVED");
+         const completedTool = before.activities.find((a: any) => a.toolName === "run_command");
+         expect(completedTool).toMatchObject({ status: "success" });
+-        expect(JSON.stringify([stream.frames, before])).not.toMatch(/PRIVATE_AGY_SECRET|PRIVATE_RESPONSE_MARKER|\[object Object\]/);
++        expect(JSON.stringify([stream.frames, first, before])).not.toMatch(/PRIVATE_AGY_SECRET|PRIVATE_RESPONSE_MARKER|\[object Object\]/);
+         const diagnostic = await fixture.diagnostic(run);
+         expect(diagnostic.text).toContain("PRIVATE_RESPONSE_MARKER"); expect(diagnostic.mode).toBe(0o600);
+         const firstAudit = (await fixture.audit()).slice(auditBefore);
+@@ -87,8 +87,8 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", ()
+         const providerIdentity = firstAudit[0].conversation_id;
+         const firstLength = first.length;
+         stream.send("Continue the same work.");
+-        await until(() => stream.projected().slice(firstLength).some((m) => m.type === "TURN_COMPLETED"), "next user turn completes");
+-        const next = stream.projected().slice(firstLength);
++        await until(() => stream.agentFrames.slice(firstLength).some((m) => m.type === "TURN_COMPLETED"), "next user turn completes");
++        const next = stream.agentFrames.slice(firstLength);
+         expect(next.filter((m) => m.type === "TURN_COMPLETED")).toHaveLength(1);
+         expect(next.some((m) => m.type === "ERROR" || m.type.startsWith("TOOL_EXECUTION"))).toBe(false);
+         expect(next.find((m) => m.type === "TURN_COMPLETED")!.payload.turn_id).not.toBe(error.payload.turn_id);
+@@ -102,7 +102,7 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", ()
+         const saved = await fixture.projection(run);
+         expect(saved.activities.find((a: any) => a.invocationId === completedTool.invocationId)).toEqual(completedTool);
+         expect(JSON.stringify(saved)).toContain("PARTIAL_WORK_PRESERVED");
+-        await fixture.save(`API-${scopeId[scope]}-${kind}.json`, { run, expected, frames: stream.frames, before, after, saved,
++        await fixture.save(`API-${scopeId[scope]}-${kind}.json`, { run, expected, frames: stream.frames, agentFrames: stream.agentFrames, before, after, saved,
+           audit, privateDiagnostic: { retained: true, mode: diagnostic.mode } });
+       }), 60_000);
+   }
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts
+index f90492c50d..af8f1eafb1 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts
+@@ -12,13 +12,7 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+ import { buildE2eClientCommandIds } from "../../helpers/websocket-command-helpers.js";
+ import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
+-import { agentStreamFramesOf, waitConnected } from "../../helpers/agent-stream-frames.js";
+-
+-/** Reply text from SEGMENT_CONTENT frames and SEGMENT_CONTENT_BATCH items (Team sockets batch content since autobyteus-139). */
+-const contentDeltas = (frames: ReadonlyArray<{ type: string; payload: Record<string, unknown> }>, agentRunId?: string): string =>
+-  frames.flatMap((f) => f.type === "SEGMENT_CONTENT" ? [f.payload]
+-    : f.type === "SEGMENT_CONTENT_BATCH" ? ((f.payload["items"] ?? []) as Array<Record<string, unknown>>) : [])
+-    .filter((item) => !agentRunId || item["agent_run_id"] === agentRunId).map((item) => String(item["delta"] ?? "")).join("");
++import { agentStreamFramesOf, contentTextOf, memberStreamPath, waitConnected } from "../../helpers/agent-stream-frames.js";
+ 
+ // A standalone Antigravity run interrupted mid-turn, then sent a new message, through the real server and
+ // WebSocket (fake AGY transport: tests/fixtures/agy-failure-cli.mjs, case interrupt_resend). AGY's interrupt
+@@ -125,7 +119,7 @@ suite("AGY interrupt followed by a new message through the app WebSocket", () =>
+     };
+     const ack = (commandId: string) => messages.find((m) => m.type === "AGENT_COMMAND_ACK"
+       && (m.payload["command_id"] === commandId || m.payload["message_id"] === commandId));
+-    const replyText = (from = 0) => contentDeltas(messages.slice(from));
++    const replyText = (from = 0) => contentTextOf(messages.slice(from));
+     /** Starts a turn that keeps running, then presses Stop and waits until the interrupt takes effect. */
+     const interruptRunningTurn = async () => {
+       send("HOLD the long task");
+@@ -209,33 +203,38 @@ suite("AGY interrupt followed by a new message through the app WebSocket", () =>
+         .getTeamRunResumeConfig.executionTree;
+       const alpha = flattenE2eConfiguredAgentExecutions(tree).find((member) => member.memberName === "alpha")!.agentRunId;
+ 
+-      const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${teamRunId}`);
+-      sockets.push(socket);
+-      const frames: Wire[] = [];
+-      socket.on("message", (raw: unknown) => {
+-        try {
+-          const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
+-          if (typeof parsed.type === "string") frames.push({ type: parsed.type,
+-            payload: parsed.payload && typeof parsed.payload === "object" && !Array.isArray(parsed.payload)
+-              ? parsed.payload as Record<string, unknown> : {} });
+-        } catch { /* Ignore only malformed diagnostic transport rows. */ }
+-      });
+-      await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+-      // The protocol: commands wait for the session, which CONNECTED announces.
+-      await waitConnected(frames);
++      const open = async (route: string) => {
++        const socket = new WebSocket(`ws://${url.hostname}:${url.port}${route}`);
++        sockets.push(socket);
++        const frames: Wire[] = [];
++        socket.on("message", (raw: unknown) => {
++          try {
++            const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
++            if (typeof parsed.type === "string") frames.push({ type: parsed.type,
++              payload: parsed.payload && typeof parsed.payload === "object" && !Array.isArray(parsed.payload)
++                ? parsed.payload as Record<string, unknown> : {} });
++          } catch { /* Ignore only malformed diagnostic transport rows. */ }
++        });
++        await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
++        // The protocol: commands wait for the session, which CONNECTED announces.
++        await waitConnected(frames);
++        return { socket, frames };
++      };
++      const { socket, frames } = await open(`/ws/agent-team/${teamRunId}`);
++      const { frames: alphaFrames } = await open(memberStreamPath(alpha, "agent_team", teamRunId));
+       const until = async (predicate: () => boolean, ms = 20_000) => {
+         const deadline = Date.now() + ms;
+         while (Date.now() < deadline && !predicate()) await wait(25);
+-        expect(predicate(), JSON.stringify(frames)).toBe(true);
++        expect(predicate(), JSON.stringify([frames, alphaFrames])).toBe(true);
+       };
+-      const ofAlpha = (type: string) => frames.filter((f) => f.type === type && f.payload["agent_run_id"] === alpha);
++      const ofAlpha = (type: string) => alphaFrames.filter((f) => f.type === type);
+       const send = (content: string) => {
+         const ids = buildE2eClientCommandIds();
+         socket.send(JSON.stringify({ type: "SEND_MESSAGE",
+           payload: { ...ids, context_file_paths: [], image_urls: [], agent_run_id: alpha, content } }));
+         return ids.message_id;
+       };
+-      const replyText = () => contentDeltas(frames, alpha);
++      const replyText = () => contentTextOf(alphaFrames);
+       const processes = (): ProcessEvent[] => {
+         try {
+           return readFileSync(processLog, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as ProcessEvent);
+@@ -253,7 +252,7 @@ suite("AGY interrupt followed by a new message through the app WebSocket", () =>
+       await until(() => replyText().includes("REPLY:work after interrupt"));
+       await wait(200);
+ 
+-      const text = JSON.stringify(frames);
++      const text = JSON.stringify([frames, alphaFrames]);
+       expect(text).not.toContain("retired cleanup");
+       expect(text).not.toContain("AGENT_RUN_PREVIOUS_RUNTIME_RELEASE_PENDING");
+       expect(frames.some((f) => f.type === "AGENT_COMMAND_ACK" && (f.payload["state"] === "rejected"
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-native-image-multi-artifact-preview.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-native-image-multi-artifact-preview.e2e.test.ts
+index 30d3d5ec61..618fb71eb4 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-native-image-multi-artifact-preview.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-native-image-multi-artifact-preview.e2e.test.ts
+@@ -10,7 +10,7 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
+-import { agentStreamFramesOf, waitConnected } from "../../helpers/agent-stream-frames.js";
++import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../../helpers/agent-stream-frames.js";
+ import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
+ 
+ // Several AGY native images in one turn of an active run: every image must stay listable and previewable
+@@ -293,9 +293,10 @@ suite("AGY multi-image turn: every generated image stays previewable (fake AGY t
+ 
+     const images = new Map<number, string>();
+     const team = await openSocket(`/ws/agent-team/${teamRunId}`);
++    const creatorStream = await openSocket(memberStreamPath(memberRunId!, "agent_team", teamRunId));
+     // A Team member's artifacts are read through its team run (getTeamMemberFileChanges and the team-run route).
+     const creator: ArtifactOwner = { teamRunId, runId: memberRunId! };
+-    await runWatchedImageTurn({ owner: creator, messages: team.messages, script,
++    await runWatchedImageTurn({ owner: creator, messages: creatorStream.messages, script,
+       images, completedTurns: 1,
+       send: () => sendE2eSendMessageCommand(team.socket, { agent_run_id: memberRunId, content: "Generate three images." }) });
+     await expectListed(creator, images);
+@@ -306,6 +307,7 @@ suite("AGY multi-image turn: every generated image stays previewable (fake AGY t
+       { teamRunId })).terminateAgentTeamRun;
+     expect(terminated.success).toBe(true);
+     team.socket.close();
++    creatorStream.socket.close();
+     await expectListed(creator, images);
+     await expectPreviews(creator, images);
+   }, 120_000);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts
+index 1310876854..9e0eb83929 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts
+@@ -267,7 +267,8 @@ const path_ = (list: Status[]) => list.map((entry) => `${entry.status}:${entry.c
+     expect(statuses(frames, workerId).every((entry) => entry.count === 0)).toBe(true);
+     expect(snapshot.type === "RUN_STATUS_SNAPSHOT" && snapshot.payload.runs[0]).toMatchObject({ kind: "agent_team", status: "idle", backgroundTasksRunning: 1 });
+     expect(snapshot.type === "RUN_STATUS_SNAPSHOT" && snapshot.payload.runs[0]?.agents).toEqual(expect.arrayContaining([
+-      { agentRunId: coordinatorId, status: "idle", backgroundTasksRunning: 1 }, { agentRunId: workerId, status: "idle", backgroundTasksRunning: 0 }]));
++      { agentRunId: coordinatorId, status: "idle", backgroundTasksRunning: 1, lastTurnFailed: false },
++      { agentRunId: workerId, status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false }]));
+     expect(runStates.at(-1)).toBe("idle:0");
+   }, 300_000);
+ 
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts
+index 1bbf7dceff..f037cd5601 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts
+@@ -1,5 +1,6 @@
+-/** DeepSeek Harness in the standalone application host (DEC-020): a real host from the current `dist/` runs no credential
+- * proxy, so dsh is unavailable with that reason and an application's dsh launch is refused before dsh starts.
++/** DeepSeek Harness in the standalone application host: a real host from the current `dist/` runs the credential proxy
++ * (autobyteus-779), so dsh is available there; without a DeepSeek key an application's dsh launch is refused, naming the key,
++ * before dsh starts.
+  * Prerequisite: a current server build (`pnpm -C autobyteus-server-ts build`). No dsh, no key: the fixture's `dsh`
+  * stand-in answers `--version` and records any other start.
+  * From root: RUN_DEEPSEEK_HARNESS_STANDALONE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts --no-watch
+@@ -13,7 +14,7 @@ import { describe, expect, it } from "vitest";
+ const enabled = process.env.RUN_DEEPSEEK_HARNESS_STANDALONE_E2E === "1" && process.platform !== "win32";
+ 
+ describe.skipIf(!enabled)("DeepSeek Harness in the standalone application host", () => {
+-  it("shows dsh unavailable for want of the credential proxy and refuses an application's dsh launch before dsh starts (DEC-020)", async () => {
++  it("shows dsh available and, with no DeepSeek key, refuses an application's dsh launch before dsh starts", async () => {
+     let stdout = "";
+     try {
+       const result = await promisify(execFile)(process.execPath, [resolve("tests/e2e/runtime/fixtures/deepseek-harness-standalone-host-fixture.mjs")], {
+@@ -31,11 +32,10 @@ describe.skipIf(!enabled)("DeepSeek Harness in the standalone application host",
+     };
+     console.log(JSON.stringify(receipt));
+     expect(receipt.result, receipt.error).toBe("Pass");
+-    expect(receipt.availability.enabled).toBe(false);
+-    expect(receipt.availability.reason).toMatch(/credential proxy/i);
++    expect(receipt.availability).toMatchObject({ enabled: true, reason: null });
+     expect(receipt.launch.started).toBe(false);
+-    // The DEC-020 refusal itself, not any other failure before spawn.
+-    expect(receipt.launch.error).toMatch(/^PROVIDER_RELAY_UNAVAILABLE: DeepSeek Harness needs the AutoByteus credential proxy/);
++    // The missing key's own refusal, not any other failure before spawn.
++    expect(receipt.launch.error).toBe("The DeepSeek key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault.");
+     expect(receipt.dshStarts, "dsh was never started for a run").toEqual([]);
+     expect(receipt.dshDataFiles, "no dsh home or run files were written").toEqual([]);
+     expect(receipt.rootRemoved).toBe(true);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/fixtures/deepseek-harness-standalone-host-fixture.mjs b/autobyteus-server-ts/tests/e2e/runtime/fixtures/deepseek-harness-standalone-host-fixture.mjs
+index 491cb94872..c252b6b2e7 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/fixtures/deepseek-harness-standalone-host-fixture.mjs
++++ b/autobyteus-server-ts/tests/e2e/runtime/fixtures/deepseek-harness-standalone-host-fixture.mjs
+@@ -1,7 +1,7 @@
+ /** Private full-host fixture for deepseek-harness-standalone-host.e2e.test.ts. Run from the server package.
+  * A real standalone application host (current `dist/`) serving one application whose backend starts an agent on
+- * DeepSeek Harness. The host runs no credential proxy (DEC-020), so dsh must be unavailable with that reason and the
+- * launch refused before dsh starts. `dsh` is a recording stand-in: it answers `--version` and logs any other start.
++ * DeepSeek Harness. The host runs the credential proxy, so dsh must be available; its vault has no DeepSeek key, so the
++ * launch must be refused before dsh starts. `dsh` is a recording stand-in: it answers `--version` and logs any other start.
+  * Prints one JSON receipt line last.
+  */
+ import fs from 'node:fs/promises';
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
+index 969e8b047a..3c136204de 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
+@@ -27,7 +27,6 @@ const runtimes = [
+   { cli: "grok", kind: "grok_build", model: "grok-4.7", turns: "turns.jsonl" },
+   ...process.platform === "darwin" ? [{ cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" }] : [],
+ ];
+-const userInstallNode = pathToFileURL(path.resolve(import.meta.dirname, "../../../setup/user-install-node.mjs"));
+ const vendorSources = pathToFileURL(path.resolve(import.meta.dirname, "../../../../../autobyteus-web/tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs"));
+ const vendorAnswers = path.join(fake.root, "vendor-sources.json");
+ const newestVersion = "99.0.0";
+@@ -42,8 +41,8 @@ const start = async () => {
+     CODEX_APP_SERVER_COMMAND: process.env.CODEX_APP_SERVER_COMMAND, CLAUDE_CODE_EXECUTABLE_PATH: process.env.CLAUDE_CODE_EXECUTABLE_PATH,
+     ANTIGRAVITY_CLI_COMMAND: process.env.ANTIGRAVITY_CLI_COMMAND, GROK_BUILD_COMMAND: process.env.GROK_BUILD_COMMAND,
+     DEEPSEEK_HARNESS_COMMAND: fake.root + "/missing/dsh",
+-    NODE_OPTIONS: "--import " + userInstallNode.href + " --import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
+-    CHECKPOINT_DISABLE: "1", AUTOBYTEUS_EXTENSIONS_CATALOG_URL: "http://127.0.0.1:1/catalog.json",
++    NODE_OPTIONS: "--import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
++    AUTOBYTEUS_EXTENSIONS_CATALOG_URL: "http://127.0.0.1:1/catalog.json",
+   } });
+   const credential = server.ownerCredential;
+   const url = new URL(server.serverUrl);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts
+index ccd0058125..1de256eb27 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts
+@@ -13,6 +13,7 @@ import {
+   startBuiltTestServer,
+   testRuntimeRoot,
+ } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
++import { memberStreamPath } from "../../helpers/agent-stream-frames.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+ import { readOrgRunTree } from "../../helpers/org-run-tree.js";
+ import { delegatedRunsTree, readRunTree } from "../../helpers/run-tree-delegated.js";
+@@ -142,7 +143,7 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
+   const orgAgents = (tree: Json): Json[] => tree.rootOrg.members.flatMap((member: Json) => "agentRunId" in member ? [member] : member.members);
+   const orgAgent = (tree: Json, address: string): Json => orgAgents(tree).find((member) => member.address === address)!;
+ 
+-  type Stream = Readonly<{ path: string; memberPath?: (id: string) => string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire, agentRunId: string): boolean; failed(message: Wire): boolean }>;
++  type Stream = Readonly<{ path: string; memberPath?: (id: string) => string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire): boolean; failed(message: Wire): boolean }>;
+   const agentStream = (runId: string): Stream => ({
+     path: `/ws/agent/${runId}`,
+     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
+@@ -150,13 +151,14 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
+     failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
+   });
+   const teamStream = (teamRunId: string): Stream => ({
++    memberPath: (id) => memberStreamPath(id, "agent_team", teamRunId),
+     path: `/ws/agent-team/${teamRunId}`,
+     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
+-    turnEnded: (message, agentRunId) => message.payload.agent_run_id === agentRunId && (message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED"),
++    turnEnded: message => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED",
+     failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
+   });
+   const orgStream = (orgRunId: string): Stream => ({
+-    memberPath: id => "/ws/agent/" + id + "?root_kind=agent_org&root_run_id=" + orgRunId,
++    memberPath: (id) => memberStreamPath(id, "agent_org", orgRunId),
+     path: `/ws/agent-org/${orgRunId}`,
+     send: (socket, agentRunId, content) => {
+       const id = `e2e-${randomUUID()}`;
+@@ -184,13 +186,13 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
+   };
+   const talk = async (stream: Stream, agentRunId: string, content: string, label: string) => {
+     const { socket, messages } = await openSocket(stream, label);
+-    // Org commands go to the root, but only the member's stream carries the turn (688 C-6).
++    // A member's commands go to its root, but only the member's stream carries the turn (688 C-6).
+     const member = stream.memberPath ? await openSocket({ ...stream, path: stream.memberPath(agentRunId) }, label) : null;
+     const turn = member?.messages ?? messages;
+     const errors = () => (member ? [...messages, ...turn] : messages).filter(stream.failed);
+     try {
+       stream.send(socket, agentRunId, content);
+-      await until(() => turn.some(m => stream.turnEnded(m, agentRunId)) || errors().length > 0, label + ": turn end", 120_000);
++      await until(() => turn.some(m => stream.turnEnded(m)) || errors().length > 0, label + ": turn end", 120_000);
+       expect(errors().map(m => m.payload), label + ": errors").toEqual([]);
+       await wait(300);
+     } finally {
+@@ -203,9 +205,9 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
+   const attempt = async (stream: Stream, agentRunId: string, content: string) => {
+     const { socket, messages, isClosed } = await openSocket(stream, "attempt");
+     if (messages.some((m) => m.type === "CONNECTED") && !messages.some((m) => m.type === "ERROR")) stream.send(socket, agentRunId, content);
+-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)) || isClosed(), "attempt: outcome", 60_000);
++    await until(() => messages.some((m) => stream.turnEnded(m) || stream.failed(m)) || isClosed(), "attempt: outcome", 60_000);
+     await wait(500);
+-    const completed = messages.some((m) => stream.turnEnded(m, agentRunId));
++    const completed = messages.some((m) => stream.turnEnded(m));
+     socket.close();
+     return { messages, completed, acks: messages.filter((m) => m.type === "AGENT_COMMAND_ACK").map((m) => m.payload) };
+   };
+@@ -379,7 +381,7 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
+     // The host is restored by its first message; it wakes the copy, whose switch fails after the native candidate wrote its instruction.
+     await obstruct(copyDir());
+     const hostStream = agentStream(host.runId);
+-    const hostAttempt = async (content: string) => { const { socket, messages } = await openSocket(hostStream, "host"); hostStream.send(socket, host.runId, content); await until(() => messages.some((m) => hostStream.turnEnded(m, host.runId) || hostStream.failed(m)), "host turn end", 120_000); await wait(500); socket.close(); };
++    const hostAttempt = async (content: string) => { const { socket, messages } = await openSocket(hostStream, "host"); hostStream.send(socket, host.runId, content); await until(() => messages.some((m) => hostStream.turnEnded(m) || hostStream.failed(m)), "host turn end", 120_000); await wait(500); socket.close(); };
+     const wake = `CALL_TOOL:${JSON.stringify({ name: "send_message_to", arguments: { target_agent_run_id: copyRunId, content: "NATIVE-COPY-TURN: carry on." } })}`;
+     await hostAttempt(wake);
+     await wait(4000);
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts
+index ae844f08b3..a185739a3e 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts
+@@ -19,12 +19,15 @@ import type { FastifyInstance } from 'fastify';
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+ import { rootPrismaClient } from 'repository_prisma';
+ import { appConfigProvider } from '../../../../src/config/app-config-provider.js';
++import { reserveLoopbackPort } from '../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
++import { testLaunchCredential } from '../../../setup/test-launch-credential.js';
+ import { startStudioE2eRuntimeServer } from '../../helpers/studio-runtime-test-server.js';
+ const suite = process.env.RUN_TOKEN_TPS_E2E === '1' ? describe : describe.skip;
+ suite('per-call TPS across real server and browser', () => {
+   let dataDir = '', runId = '', definitionId = '';
+   let app: FastifyInstance | undefined;
+   let url: URL;
++  let frontendPort = 0;
+   const outputDir = process.env.TEST_TPS_OUTPUT_DIR || path.resolve('tests/.tmp/tps-' + Date.now());
+ 
+   const graphql = async (query: string, variables: Record<string, unknown> = {}) => {
+@@ -40,7 +43,10 @@ suite('per-call TPS across real server and browser', () => {
+     dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'token-tps-transport-'));
+     await fs.mkdir(path.join(dataDir, 'workspace'));
+     await fs.writeFile(path.join(dataDir, 'workspace', 'tool.txt'), 'TPS_OWNED_TOOL_CONTENT');
+-    await fs.writeFile(path.join(dataDir, '.env'), 'AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n');
++    // The page's origin must be known when the server starts, so the probe is given its port.
++    frontendPort = await reserveLoopbackPort();
++    await fs.writeFile(path.join(dataDir, '.env'), 'AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n'
++      + `AUTOBYTEUS_ALLOWED_ORIGINS=http://127.0.0.1:${frontendPort}\n`);
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+     const started = await startStudioE2eRuntimeServer();
+     app = started.fastify; url = started.mainUrl;
+@@ -70,8 +76,9 @@ suite('per-call TPS across real server and browser', () => {
+     const root = path.resolve('..');
+     const { code, output } = await new Promise<{ code: number | null; output: string }>((resolve, reject) => {
+       const child = spawn(process.execPath, [path.join(root, 'autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs'),
+-        '--output-dir', outputDir, '--backend-url', url.origin, '--run-id', runId,
+-        '--file', path.join(dataDir, 'workspace', 'tool.txt')], { cwd: root, env: process.env });
++        '--output-dir', outputDir, '--backend-url', url.origin, '--frontend-port', String(frontendPort), '--run-id', runId,
++        '--file', path.join(dataDir, 'workspace', 'tool.txt')],
++        { cwd: root, env: { ...process.env, AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL: testLaunchCredential() } });
+       let output = '';
+       child.stdout.on('data', data => { output += String(data); });
+       child.stderr.on('data', data => { output += String(data); });
+diff --git a/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs b/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs
+index 3f9e2c37fe..0f598ea36f 100644
+--- a/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs
++++ b/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs
+@@ -130,6 +130,8 @@ try {
+   const before = brief(descendants(first.pid));
+   started = Date.now(); first.child.kill('SIGTERM');
+   await wait(() => first.exit, 'server exit after SIGTERM', 25_000).catch(() => {});
++  // A killed process stays in the process table until its new parent collects it, a moment after the server's exit.
++  await wait(() => !before.some(row => alive(row.pid)), 'the server\'s processes gone', 2_000).catch(() => {});
+   const after = before.map(row => ({ ...row, alive: alive(row.pid) }));
+   record.shutdown = { runId: b.runId, serverPid: first.pid, exit: first.exit, elapsedMs: first.exit ? first.exit.at - started : null, before, survivors: after.filter(r => r.alive), markedLeft: brief(marked()),
+     sweepLines: first.log.split('\n').filter(l => /process-tree sweep|exceeded 10s|Backend shutdown incomplete/.test(l)) };
+diff --git a/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts
+index 7af39ffb6c..67c42bbbbb 100644
+--- a/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts
+@@ -30,6 +30,8 @@ const ENABLED = process.env.RUN_READ_FILE_E2E === "1" && process.platform !== "w
+ const SERVER_DIR = path.resolve(__dirname, "../../..");
+ const EVIDENCE_DIR = process.env.READ_FILE_E2E_EVIDENCE_DIR?.trim() || null;
+ const MODEL_KEY = "read-file-fixture";
++/** Holds the whole log: a 2 MiB part alone is about 540,000 tokens, and a step over the model's budget ends the turn. */
++const CONTEXT_TOKENS = 4_194_304;
+ const NODE = process.execPath;
+ 
+ type Json = Record<string, any>;
+@@ -70,7 +72,7 @@ class ScriptedModel {
+   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+     if (req.method === "GET") {
+       res.setHeader("content-type", "application/json");
+-      res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: 65536, loaded_instances: [{ config: { context_length: 65536 } }] }] }));
++      res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: CONTEXT_TOKENS, loaded_instances: [{ config: { context_length: CONTEXT_TOKENS } }] }] }));
+       return;
+     }
+     let raw = "";
+diff --git a/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs b/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+index 7577d872e9..615553e4ac 100755
+--- a/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
++++ b/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+@@ -18,6 +18,9 @@ if (arg === "--version") {
+   // script a used-up limit group (autobyteus-32 U4b); without it the command fails, as an unreadable usage does.
+   if (process.env.AGY_FAKE_USAGE_FILE && existsSync(process.env.AGY_FAKE_USAGE_FILE)) process.stdout.write(readFileSync(process.env.AGY_FAKE_USAGE_FILE, "utf8"));
+   else { process.stderr.write("Error: usage unavailable\n"); process.exitCode = 1; }
++} else if (arg === "login") {
++  // `agy login --status`, which names the signed-in account: a query, not a run. This CLI knows no account.
++  process.stderr.write("Error: no account information\n"); process.exitCode = 1;
+ } else if (arg === "models") {
+   // AGY_FAKE_EXTRA_MODELS (comma-separated ids) lists more models while it is set, so a test can retire a model
+   // after a run was configured with it (as a provider retiring a model does).
+diff --git a/autobyteus-server-ts/tests/fixtures/provider-call-recorder.mjs b/autobyteus-server-ts/tests/fixtures/provider-call-recorder.mjs
+index a322cbda77..2973ef982f 100644
+--- a/autobyteus-server-ts/tests/fixtures/provider-call-recorder.mjs
++++ b/autobyteus-server-ts/tests/fixtures/provider-call-recorder.mjs
+@@ -10,12 +10,12 @@
+  * Times are `Date.now()` of the server process (the same clock as the test on one host).
+  */
+ import { appendFileSync } from "node:fs";
++import { isLoopbackHost } from "../../../test-support/node-access/owner-credential-attachment.mjs";
+ 
+ const file = process.env.PROVIDER_CALL_RECORDER_FILE;
+ const originalFetch = globalThis.fetch;
+ let counter = 0;
+ const write = (line) => { try { appendFileSync(file, `${JSON.stringify(line)}\n`); } catch { /* recording must never break a call */ } };
+-const isLocal = (host) => host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+ const maxOf = (text, field) => {
+   let max = null;
+   for (const match of text.matchAll(new RegExp(`"${field}"\\s*:\\s*(\\d+)`, "g"))) max = Math.max(max ?? 0, Number(match[1]));
+@@ -28,7 +28,7 @@ if (file && typeof originalFetch === "function") {
+     let parsed = null;
+     try { parsed = new URL(url); } catch { /* not absolute */ }
+     const method = String(init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+-    if (!parsed || isLocal(parsed.hostname) || method !== "POST" || typeof init?.body !== "string") return originalFetch(input, init);
++    if (!parsed || isLoopbackHost(parsed.hostname) || method !== "POST" || typeof init?.body !== "string") return originalFetch(input, init);
+     let body;
+     try { body = JSON.parse(init.body); } catch { return originalFetch(input, init); }
+     const index = counter++;
+diff --git a/autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts b/autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts
+index e71b922c55..98eac26271 100644
+--- a/autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts
+@@ -73,6 +73,7 @@ const createAgentBackend = (input: {
+     runtimeKind: RuntimeKind.AUTOBYTEUS,
+     getContext: () => context,
+     isActive: () => active,
++    processAccount: () => null,
+     inputCapabilities: { activeTurnAppend: "unsupported" },
+     compactionRecovery: { kind: "unsupported" }, backgroundTaskInspection: { kind: "unsupported" } as const,
+     getPlatformAgentRunId: () => null,
+diff --git a/autobyteus-server-ts/tests/setup/prisma-global-setup.ts b/autobyteus-server-ts/tests/setup/prisma-global-setup.ts
+index ab3eea00cc..0fc41bc023 100644
+--- a/autobyteus-server-ts/tests/setup/prisma-global-setup.ts
++++ b/autobyteus-server-ts/tests/setup/prisma-global-setup.ts
+@@ -15,6 +15,8 @@ export default async (): Promise<void> => {
+     env: {
+       ...process.env,
+       DATABASE_URL: databaseUrl,
++      // The tests reach only this computer: Prisma does not ask its version service.
++      CHECKPOINT_DISABLE: "1",
+     },
+   });
+ };
+diff --git a/autobyteus-server-ts/tests/unit/computers/computer-agent-kept.test.ts b/autobyteus-server-ts/tests/unit/computers/computer-agent-kept.test.ts
+index 3fa7842fcc..4628b257c6 100644
+--- a/autobyteus-server-ts/tests/unit/computers/computer-agent-kept.test.ts
++++ b/autobyteus-server-ts/tests/unit/computers/computer-agent-kept.test.ts
+@@ -10,7 +10,7 @@ import path from "node:path";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import type { ComputerRecordSteps } from "../../../src/computers/computer-record-steps.js";
+ import {
+-  APP_RUN, CALLER, OTHER, deferred, harness as harnessIn, named, plain, refusalOf, type Harness,
++  APP_RUN, CALLER, OTHER, deferred, harness as harnessIn, named, plain, refusalOf, withoutComputersFolder, type Harness,
+ } from "./computer-manager-harness.js";
+ 
+ let root = "";
+@@ -185,13 +185,7 @@ describe("a named creation that does not finish (AC-006)", () => {
+     expect(await stopped.records.read()).toEqual([]);
+     expect(madeFolders(stopped)).toEqual([]);
+ 
+-    const computers = path.join(h.dataDir, "computers");
+-    fs.chmodSync(computers, 0o500);
+-    try {
+-      await expect(h.manager.create(CALLER, named(NAME))).rejects.toThrow(/EACCES/);
+-    } finally {
+-      fs.chmodSync(computers, 0o700);
+-    }
++    await withoutComputersFolder(h, () => expect(h.manager.create(CALLER, named(NAME))).rejects.toThrow(/EEXIST/));
+     expect(await h.records.read()).toHaveLength(1);
+     expect(madeFolders(h)).toHaveLength(1);
+     // The name and the place are free again.
+diff --git a/autobyteus-server-ts/tests/unit/computers/computer-kept.test.ts b/autobyteus-server-ts/tests/unit/computers/computer-kept.test.ts
+index 592852c836..1d376a7802 100644
+--- a/autobyteus-server-ts/tests/unit/computers/computer-kept.test.ts
++++ b/autobyteus-server-ts/tests/unit/computers/computer-kept.test.ts
+@@ -15,7 +15,7 @@ import { readAccessCode } from "../../../src/node-access/domain/access-code.js";
+ import { RemoteCollaborationSettingsError } from "../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
+ import {
+   APP_RUN, CALLER, HOST, MINUTE, NODE_IMAGE, PLAIN_IMAGE, deferred, harness as harnessIn, listen, plain, refusalOf,
+-  type Harness,
++  withoutComputersFolder, type Harness,
+ } from "./computer-manager-harness.js";
+ 
+ let root = "";
+@@ -107,16 +107,10 @@ describe("New computer and its first start (DS-007, DS-008)", () => {
+ 
+   it("folders that cannot be made: the error, no computer and nothing on disk (autobyteus-910)", async () => {
+     const h = harness();
+-    const computers = path.join(h.dataDir, "computers");
+-    fs.mkdirSync(computers, { recursive: true });
+-    fs.chmodSync(computers, 0o500);
+-    try {
+-      await expect(h.manager.createKept({ name: "Books", kind: "autobyteus", folders: [] })).rejects.toThrow(/EACCES/);
+-    } finally {
+-      fs.chmodSync(computers, 0o700);
+-    }
++    await withoutComputersFolder(h, () =>
++      expect(h.manager.createKept({ name: "Books", kind: "autobyteus", folders: [] })).rejects.toThrow(/EEXIST/));
+     expect(await h.records.read()).toEqual([]);
+-    expect(fs.readdirSync(computers)).toEqual([]);
++    expect(fs.readdirSync(path.join(h.dataDir, "computers"))).toEqual([]);
+     expect(h.calls).toEqual([]);
+     expect((await made(h, "Books"))).toMatch(/^cmp_/);
+   });
+diff --git a/autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts b/autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts
+index 7672b3c832..d1b8461b7f 100644
+--- a/autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts
++++ b/autobyteus-server-ts/tests/unit/computers/computer-manager-harness.ts
+@@ -200,5 +200,23 @@ export const refusalOf = async (promise: Promise<unknown>) => {
+   return error as ComputerRefusal;
+ };
+ 
++/**
++ * Runs `step` while no folder can be made for a new computer: a file is where the `computers` folder belongs. A folder
++ * without write permission would not do: root, as in a container, still writes to it.
++ */
++export const withoutComputersFolder = async (h: Harness, step: () => Promise<unknown>) => {
++  const computers = path.join(h.dataDir, "computers");
++  const aside = `${computers}-aside`;
++  fs.mkdirSync(computers, { recursive: true });
++  fs.renameSync(computers, aside);
++  fs.writeFileSync(computers, "");
++  try {
++    await step();
++  } finally {
++    fs.rmSync(computers);
++    fs.renameSync(aside, computers);
++  }
++};
++
+ /** Waits for what the engine's queue holds (a stop enqueued by a step that ended the last running computer). */
+ export const drained = (h: Harness) => h.engine.whenRunning(async () => undefined);
+diff --git a/autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs b/autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs
+index 2f8d1cc977..88d50aa31a 100644
+--- a/autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs
++++ b/autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs
+@@ -1,8 +1,10 @@
+ // Durable TPS browser regression (output-tps-precision AC-001,005–008). Owns temporary route, Nuxt and Chromium.
+ // Prerequisites: pnpm install, web dependency builds, nuxt prepare; Chromium or --browser-executable.
+ // Run: pnpm -C autobyteus-web test:e2e:token-meter-tps --output-dir <fresh-absolute-directory>
+-// Default: deterministic reports (not runtime proof). --backend-url/--run-id/--file: real server
+-// supplied by token-meter-tps-transport.e2e.test.ts, production AgentStreamingService/WS intake.
++// Default: deterministic reports (not runtime proof). --backend-url/--frontend-port/--run-id/--file: real server
++// supplied by token-meter-tps-transport.e2e.test.ts, production AgentStreamingService/WS intake. The page reaches that
++// server through this Nuxt dev proxy, which adds the owner credential of AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL; the
++// server must allow the origin of --frontend-port (TESTING.md § Browser probes).
+ // Cases: "—"/120 generation/tiny call kept/90 end-to-end/model vs totals/offline/keyboard help/en/zh narrow/
+ // selection/reload "—"; live: scripted AGY end-to-end + generation + tiny calls on the real per-call event.
+ // Browser errors fail; receipts retain hashes, wire frames, checks and cleanup. No paid inference.
+@@ -38,13 +40,16 @@ const port = async () => {
+ let browser, child, installed = false;
+ try {
+   await fs.copyFile(path.join(scriptDir, '../fixtures/token-meter-tps.page.vue'), route, 1); installed = true;
+-  const uiPort = await port(), backendPort = backend ? Number(new URL(backend).port) : await port(); result.ports = { uiPort, backendPort };
++  const uiPort = backend ? Number(option('frontend-port')) : await port(), backendPort = backend ? Number(new URL(backend).port) : await port(); result.ports = { uiPort, backendPort };
++  const frontendUrl = `http://127.0.0.1:${uiPort}`;
++  const proxied = backend ? { AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL: process.env.AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL,
++    AUTOBYTEUS_DEVELOPMENT_FRONTEND_URL: frontendUrl } : {};
+   const log = createWriteStream(path.join(out, 'nuxt.log'));
+   child = spawn(path.join(web, 'node_modules/.bin/nuxi'), ['dev', '--host', '127.0.0.1', '--port', String(uiPort)], {
+-    cwd: web, detached: true, env: { PATH: process.env.PATH, HOME: process.env.HOME, NUXT_TELEMETRY_DISABLED: '1', BACKEND_NODE_BASE_URL: `http://127.0.0.1:${backendPort}` }, stdio: ['ignore', 'pipe', 'pipe'],
++    cwd: web, detached: true, env: { PATH: process.env.PATH, HOME: process.env.HOME, NUXT_TELEMETRY_DISABLED: '1', BACKEND_NODE_BASE_URL: `http://127.0.0.1:${backendPort}`, ...proxied }, stdio: ['ignore', 'pipe', 'pipe'],
+   });
+   child.stdout.pipe(log); child.stderr.pipe(log); result.nuxtPid = child.pid;
+-  const url = `http://127.0.0.1:${uiPort}/probe-token-meter-tps` + (backend ? '?' + new URLSearchParams({ backend, runId: option('run-id'), file: option('file') }) : '');
++  const url = `${frontendUrl}/probe-token-meter-tps` + (backend ? '?' + new URLSearchParams({ backend: frontendUrl, runId: option('run-id'), file: option('file') }) : '');
+   const deadline = Date.now() + 120000;
+   while (true) {
+     if (child.exitCode !== null || Date.now() > deadline) throw new Error('Nuxt readiness failed');
+@@ -75,6 +80,9 @@ try {
+       return r.fulfill({ status: data === null ? 500 : 200, contentType: 'application/json', body: JSON.stringify({ data }) });
+     });
+     await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, ws => ws.send(JSON.stringify({ type: 'connected' })));
++    // Two more requests every window makes since autobyteus-210 and the voice input extension.
++    await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
++    await page.route('**/rest/voice-input', r => r.fulfill({ json: { available: false } }));
+   }
+   await page.goto(url); await page.locator('[data-test="throughput-card"]').waitFor();
+   await pause(4000); // settle cold Vite optimization/reload
+diff --git a/test-support/live-e2e/test-runtime-bootstrap.d.mts b/test-support/live-e2e/test-runtime-bootstrap.d.mts
+index 000ad8d224..d25f0eda83 100644
+--- a/test-support/live-e2e/test-runtime-bootstrap.d.mts
++++ b/test-support/live-e2e/test-runtime-bootstrap.d.mts
+@@ -38,6 +38,8 @@ export function createSanitizedTestEnvironment(
+   extra?: Record<string, string | undefined>,
+ ): NodeJS.ProcessEnv;
+ export function reserveLoopbackPort(): Promise<number>;
++/** What every built server a test starts gets: an ordinary computer's node, and no Prisma version check. */
++export function builtTestServerProcessEnvironment(nodeOptions?: string): Readonly<{ NODE_OPTIONS: string; CHECKPOINT_DISABLE: string }>;
+ /** The account's home from the OS account record (not `HOME`); `HOME`'s folder when the OS has no record. */
+ export function resolveAccountHome(): string;
+ /** Throws `TEST_SERVER_LIVE_DATA_REFUSED` when a path is inside `<account home>/.autobyteus`. */
+diff --git a/test-support/live-e2e/test-runtime-bootstrap.mjs b/test-support/live-e2e/test-runtime-bootstrap.mjs
+index 70579859d9..b0cb40e98e 100644
+--- a/test-support/live-e2e/test-runtime-bootstrap.mjs
++++ b/test-support/live-e2e/test-runtime-bootstrap.mjs
+@@ -14,6 +14,17 @@ export const trackedTestEnvironmentPath = path.join(serverRoot, '.env.test');
+ export const testRuntimeRoot = path.join(serverRoot, 'tests', '.tmp');
+ export const persistentTestRuntimeRoot = path.join(testRuntimeRoot, 'live-e2e-runtime');
+ export const builtServerEntry = path.join(serverRoot, 'dist', 'app.js');
++const userInstallNode = pathToFileURL(path.join(serverRoot, 'tests', 'setup', 'user-install-node.mjs')).href;
++
++/**
++ * What every built server a test starts gets, so it behaves the same on every computer: it is an ordinary computer's
++ * node also when the tests run on an AutoByteus image (`user-install-node.mjs`), and Prisma does not ask its version
++ * service. `nodeOptions` are the suite's own, kept after the preload.
++ */
++export const builtTestServerProcessEnvironment = (nodeOptions) => Object.freeze({
++  NODE_OPTIONS: [`--import ${userInstallNode}`, nodeOptions].filter(Boolean).join(' '),
++  CHECKPOINT_DISABLE: '1',
++});
+ 
+ const fixedKeys = Object.freeze([
+   'APP_ENV',
+@@ -326,6 +337,7 @@ export const startBuiltTestServer = async (options = {}) => {
+       cwd: serverRoot,
+       env: createSanitizedTestEnvironment({
+         ...options.environment,
++        ...builtTestServerProcessEnvironment(options.environment?.NODE_OPTIONS),
+         [testVaultSettingName]: options.testVaultSetting,
+         AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: ownerCredential,
+       }),
+diff --git a/test-support/test-vault/live-server-vault.ts b/test-support/test-vault/live-server-vault.ts
+index d74b079532..b59e58ca7c 100644
+--- a/test-support/test-vault/live-server-vault.ts
++++ b/test-support/test-vault/live-server-vault.ts
+@@ -17,11 +17,12 @@ import { capturedTestVaultSetting } from './test-vault-selection.js';
+ 
+ /*
+  * The vault of an in-process server live suite. Only gated live suites (and
+- * the real-provider E2E harness) call this; deterministic tests initialize the
+- * runtime with the application source themselves.
++ * the real-provider E2E harness) call this; a deterministic E2E suite opens its
++ * node's own vault with `openOwnVault`
++ * (`autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts`).
+  */
+ 
+-export type LiveServerVaultTarget = Readonly<{
++type LiveServerVaultTarget = Readonly<{
+   databaseLocation: ApplicationDatabaseLocation;
+   appDataDir: string;
+ }>;
+@@ -48,7 +49,7 @@ const testRunVaultTarget = (): LiveServerVaultTarget => {
+  */
+ export const initializeLiveServerVault = async (
+   target: LiveServerVaultTarget = testRunVaultTarget(),
+-): Promise<SecretVaultSource> => {
++): Promise<void> => {
+   // As at server startup: the server's vault is the only key source in this process.
+   disableEnvironmentProviderApiKeySource();
+   await resetSecretVaultRuntimeForTests();
+@@ -59,7 +60,6 @@ export const initializeLiveServerVault = async (
+   });
+   await getSecretVaultRuntime().initialize(source);
+   selectedSource = source;
+-  return source;
+ };
+ 
+ export const closeLiveServerVault = async (): Promise<void> => {
