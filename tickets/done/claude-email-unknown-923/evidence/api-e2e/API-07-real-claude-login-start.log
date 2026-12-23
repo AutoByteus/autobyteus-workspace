@@ -1,0 +1,11 @@
+# Case: API-07
+# Command: python3 -I login.py <sandbox profile> <claude> ...   (claude auth login in a pseudo-terminal for 12 s, twice; the sign-in is never completed)
+# Commit: not repository code (installed Claude 2.1.354 (Claude Code))
+# Environment: macOS 25.5.0 arm64; empty CLAUDE_CONFIG_DIR each; sandbox-exec denies open, osascript, lsopen and outbound network except localhost
+# Date: 2026-12-23
+
+without-key            still waiting after 12 s: yes; printed a sign-in link: yes; tried to open a browser: yes; mentions an API key: no
+    its words, links removed: Opening browser to sign in… / If the browser didn't open, visit: / <link> / Paste code here if prompted >
+with-made-up-key       still waiting after 12 s: yes; printed a sign-in link: yes; tried to open a browser: yes; mentions an API key: no
+    its words, links removed: Opening browser to sign in… / If the browser didn't open, visit: / <link> / Paste code here if prompted >
+exit 0

@@ -1,0 +1,15 @@
+# Case: API-06
+# Command: (cd autobyteus-server-ts; env -i PATH HOME=<temp> TMPDIR pnpm exec vitest run tests/architecture/others tests/integration/others tests/unit/e2e-helpers tests/unit/secret-management/others tests/unit/setup tests/unit/test-setup --no-watch --maxWorkers=2)
+# Commit: 2960ad6cf8
+# Environment: macOS 25.5.0 arm64, Node v22.23.1
+# Date: 2026-12-23
+
+ ❯ tests/architecture/others/node-access-boundaries.test.ts (4 tests | 1 failed) 903ms
+     × names every scenario of the contract's table (NAS-01…) in at least one test 572ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
++   "NAS-86",
+ Test Files  1 failed | 35 passed (36)
+      Tests  1 failed | 181 passed (182)
+   Duration  45.58s (transform 7.75s, setup 1.64s, import 15.67s, tests 24.39s, environment 2ms)
+exit 1

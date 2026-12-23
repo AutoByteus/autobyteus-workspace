@@ -1,0 +1,12 @@
+# Case: API-02
+# Command: env -i PATH HOME node measure.mjs <claude> <empty config folder> <cwd> <home> <user>   (claude auth status --json per line)
+# Commit: not repository code (installed Claude 2.1.354 (Claude Code))
+# Environment: macOS 25.5.0 arm64; empty CLAUDE_CONFIG_DIR; network blocked by a dead proxy; updater off
+# Date: 2026-12-23
+
+nothing in the environment         exit 1, loggedIn false, authMethod none, email no, orgName no
+made-up ANTHROPIC_API_KEY          exit 0, loggedIn true, authMethod api_key, email no, orgName no
+made-up CLAUDE_CODE_API_KEY        exit 1, loggedIn false, authMethod none, email no, orgName no
+made-up login token                exit 0, loggedIn true, authMethod oauth_token, email no, orgName no
+made-up login token and API key    exit 0, loggedIn true, authMethod api_key, email no, orgName no
+measure exit: 0
