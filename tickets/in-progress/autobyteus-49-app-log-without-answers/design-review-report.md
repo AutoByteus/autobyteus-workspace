@@ -1,15 +1,15 @@
 # Design Review Report: autobyteus-49
 
-Result: **Fail (Design Impact)**, ARCH-REV-001. The separate message pipe is the right design. Two points need a revision before implementation (AR-001, AR-002), and one check is recorded as still open although it is now settled (AR-003).
+Result: **Pass**, ARCH-REV-002. The design is ready for implementation. The three findings of ARCH-REV-001 are resolved; there are no new ones.
 
 Paths are under `autobyteus-server-ts/` unless noted.
 
 ## Review Round Meta
 
 - Upstream: [requirements-doc.md](requirements-doc.md), [investigation-notes.md](investigation-notes.md), [design-spec.md](design-spec.md), [solution-revision-record.md](solution-revision-record.md). Supplements: none.
-- Relevant solution revisions: SR-001, SR-002. Review record: [architecture-review-revision-record.md](architecture-review-revision-record.md), ARCH-REV-001.
-- Round: 1. Trigger: architecture package at commit e9a1c08a46. Prior round: none. Latest authoritative round: 1.
-- Evidence basis: source at e9a1c08a46 (base 0b243f0d3e); a module graph built with the TypeScript parser; probe R1 below, run on the real worker source.
+- Relevant solution revisions: SR-001, SR-002, SR-003. Review record: [architecture-review-revision-record.md](architecture-review-revision-record.md), ARCH-REV-002.
+- Round: 2. Trigger: design revision SR-003 at commit 1929de61c0. Prior round: 1 (Fail). Latest authoritative round: 2.
+- Evidence basis: source at base 0b243f0d3e, unchanged on the branch (documents only); the module graph of ARCH-REV-001; probe R2 below, run on the real worker source.
 
 ## Routing Classification Review
 
@@ -18,20 +18,22 @@ Paths are under `autobyteus-server-ts/` unless noted.
 ## Use Cases And Behavior Basis
 
 - Overall basis status: Confirmed. Scope guardrail: Confirmed. Findings traceable to an approved ID: Yes. Remaining ambiguity: none.
-- Missing use cases: none. AutoByteus ending without stopping the worker is an existing path of UC-001/UC-002 that the design walk covers only for the message writer (AR-002).
+- Missing use cases: none. UC-002 now names the case that AutoByteus ends without stopping the application.
 - Statements about existing code, opened:
   - E1 (supervisor `start`), E2 (one `writeFrame`), E3 (client decodes per chunk): correct.
   - E4 (nothing reads the logs): correct for production source.
-  - E6 (both hosts migrate before any application starts; a failure is only logged): correct, `src/server-runtime.ts:184-203`, `src/standalone-application-host/start-standalone-application-host.ts:144-153`. The precedent differs in one way that matters: AR-001.
+  - E6 (both hosts migrate before any application starts; a failure is only logged): correct, `src/server-runtime.ts:184-203`, `src/standalone-application-host/start-standalone-application-host.ts:144-153`.
   - E7 (one path, short and long folder names): correct, `src/application-storage/utils/application-storage-paths.ts`.
-  - "A closed pipe fails the writer as a closed stdout does today": true for the writer, incomplete for stdout (AR-002).
-  - "Retry finds only what is left": false (AR-001).
+  - P3 (what ends the worker when AutoByteus is killed): correct, repeated in R2.
+  - P4 (every version's messages start with `{"jsonrpc":"2.0"`): correct. `jsonrpc` is the first member of every message in all nine commits of `application-worker-entry.ts` and all seven of `application-worker-host-bridge-client.ts`.
+  - P5 (earlier migrations): correct, as checked in round 1.
+- Requirements clarified in SR-003 (UC-002, UC-003, REQ-002, REQ-003, AC-004; AC-007 new): same intent, approved by the Solution Designer within the Task's direction.
 
 | UC | Status | Alignment | Trigger and evidence | Spines and outcome | Review status | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | 001 | Changed | Pass | Pass | Pass (DS-001) | Confirmed | None |
-| 002 | Passing | Pass | Pass | Fail on the closed-pipe path | Needs Correction | AR-002 |
-| 003 | New | Pass | Pass | Fail on the retry | Needs Correction | AR-001 |
+| 002 | Passing | Pass | Pass | Pass, also when AutoByteus is killed | Confirmed | None |
+| 003 | New | Pass | Pass | Pass, also on a retry | Confirmed | None |
 | 004 | Passing | Pass | Pass | Pass | Confirmed | None |
 | 005 | Changed | Pass | Pass | Pass | Confirmed | None |
 
@@ -50,20 +52,18 @@ None.
 
 | Message | Fields | Identity and lifecycle | Flows walked | Checked against real dependencies | Layers follow it | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| Worker message pipe (3), shapes unchanged | Pass | Pass | Pass | Pass (P1, P2, R1) | Pass | Pass |
+| Worker message pipe (3), shapes unchanged | Pass | Pass | Pass | Pass (P1, P2, R2) | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
 
 | Subject | Decision | Evidence sufficient | Choice proportionate | Migration safety | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| Old `worker.stdout.log` files | Discard, by registered migration | Pass | Pass | Fail: the retry | Fail (AR-001) |
+| Old `worker.stdout.log` files | Discard, by registered migration | Pass | Pass | Pass | Pass |
 
-What the request asked to check:
-
-- **Complete:** Pass. The log is written only at `applications/<folder>/logs/worker.stdout.log`, and no backup or copy of it is made by current code or by a migration. Listing directories also reaches folders without a record and folders of applications no longer installed.
-- **Narrow:** Pass on the first run (one file name, regular files only). Fail on a retry (AR-001).
-- **Never blocks a start:** Pass. The runner turns an exception into `FAILED` and continues, and the migration holds back no capability.
-- **No earlier migration writes the file:** Confirmed; details in AR-003.
+- **Complete:** the log is written only at `applications/<folder>/logs/worker.stdout.log`, and nothing copies it. Listing directories also reaches folders without a record. A log without any message stays; it holds no answers.
+- **Narrow:** one file name, regular files only, and only when the file holds a message. A retry keeps the logs written since the update.
+- **Never blocks a start:** the runner turns an exception into `FAILED` and continues; the migration holds back no capability.
+- **Dispositions, retry, predecessors, cost:** all stated. The read stops at the first message; a log without one is read once to its end.
 
 ## Spine Inventory Verdict
 
@@ -93,10 +93,13 @@ What the request asked to check:
 | Descriptor number | constant in `runtime/protocol.ts` | Pass |
 | Log paths | storage layout; the migration's frozen literal is required by the guideline (section 4) | Pass |
 | Redaction rules | `WorkerOutputRedactor` | Pass |
+| Errors of the two output streams | `WorkerOutputRedactor`, which already owns their `write` | Pass |
+| Errors of the message stream | `JsonLineFrameWriter` | Pass |
+| What an old log looks like | the migration (frozen literal) | Pass |
 
 ## Dependency Graph Verdict
 
-- Graph of the current code at e9a1c08a46 (TypeScript parser, type-only imports included): 84 modules, 63 pairs that import each other. In this area: `application-agent-tools <-> application-engine` and `application-engine <-> application-orchestration`. The change only keeps them (FU-001).
+- Carried from ARCH-REV-001; the source did not change. Graph of the current code at e9a1c08a46 (TypeScript parser, type-only imports included): 84 modules, 63 pairs that import each other. In this area: `application-agent-tools <-> application-engine` and `application-engine <-> application-orchestration`. The change only keeps them (FU-001).
 - The planned graph is explicit: Pass. New edges: `runtime/application-worker-supervisor.ts -> runtime/protocol.ts` inside the module, the migration to `domain/`, the registry to the migration.
 - Claims about imports ("no new edge between modules", "imports only `domain/`"): Pass.
 
@@ -133,7 +136,7 @@ Empty indirection check: N/A, no interface is added.
 | Item | Named | Replacement clear | Verdict |
 | --- | --- | --- | --- |
 | `writeLine`, `rawStdoutWrite` | Pass | Pass | Pass |
-| The message writer on stdout | Pass | Fail: its error listener on stdout has no replacement | Fail (AR-002) |
+| The message writer's error listener on stdout | Pass | Pass: the redactor's | Pass |
 | Fallback to stdout, compatibility path | None planned | N/A | Pass |
 
 ## Change / Refactor Safety And Example Adequacy Verdicts
@@ -142,7 +145,7 @@ Empty indirection check: N/A, no interface is added.
 
 ## Design Walk Verdict
 
-- Repeated for UC-001 to UC-005. Two walks do not reach the approved outcome: the retry of UC-003 (AR-001) and stdout after AutoByteus has ended (AR-002). Both are scored in the category that caused them.
+- Pass. Repeated for UC-001 to UC-005, with the failed removal and its retry, and with AutoByteus killed while an application runs. Each reaches its approved outcome, and each rule has an owner.
 
 ## Material Premise Validation
 
@@ -150,14 +153,14 @@ Empty indirection check: N/A, no interface is added.
 
 - Requirement: REQ-003, AC-004 (UC-003). Basis: `Contract`; AC-004 names the case.
 - Path: `unlink` fails for one application -> the migration returns `FAILED` -> applications start and write new output to `worker.stdout.log` -> next start: `runPending` skips only records that succeeded (`src/app-data-migrations/app-data-migration-runner.ts`) -> `execute` lists every folder again.
-- Reachability: Reachable. Consequence: AR-001.
+- Reachability: Reachable. Consequence: AR-001, resolved in SR-003.
 
 ### MP-002: AutoByteus ends without stopping its workers
 
 - Requirement: preserved behavior "every application package runs unchanged"; UC-002. Basis: `System`: AutoByteus crashes or is killed while an application runs. One coincidence.
 - Support: the worker has a path for exactly this. `rl.on("close")` in `application-worker-entry.ts` runs the application's `onStop`, then exits.
 - Path: AutoByteus ends -> stdin closes -> `onStop` -> the application prints -> EPIPE on stdout.
-- Reachability: Reachable. Consequence: AR-002.
+- Reachability: Reachable. Consequence: AR-002, resolved in SR-003.
 
 ### MP-003: the migration itself is cut off, and a start within 15 minutes skips it as `RUNNING`
 
@@ -169,56 +172,30 @@ None.
 
 ## Review Decision
 
-**Fail**
+**Pass**
 
 ## Findings
 
-### AR-001: a retry deletes the new logs of every application
+None open. The resolution of AR-001, AR-002 and AR-003 is in [architecture-review-revision-record.md](architecture-review-revision-record.md), ARCH-REV-002.
 
-- Type: Design Impact. Severity: High. Category 2. Scope: Within Approved Scope. Changes approved behavior: No.
-- Protects: REQ-002, REQ-003 ("once"), AC-003 ("new output stays"), AC-004.
-- Problem: the design says a "retry finds only what is left". That holds for the two migrations it follows, because nothing writes their files any more. Here the new code writes the same path. When one old log cannot be removed, the next start also deletes the clean new logs of all other applications. While that one file stays unremovable, this repeats at every start, so no developer log survives a restart.
-- Evidence: MP-001; the design's checklist items (5) and (7); `remove-old-model-routing-logs-migration.ts` as the precedent.
-- Required update: let the migration tell an old log from a new one, so that a retry leaves new logs alone, and add to AC-004's test that another application's new output survives the retry. One way: remove a file only when it contains a message (`{"jsonrpc":"2.0"`), as frozen knowledge of the old shape. Every old log of a worker that answered holds one, and a new log holds none unless the application prints that text itself. The checklist's cost answer changes, because content is then read. If you prefer to accept the loss, that is a change to REQ-003 and AC-004, to be decided there and told to the user.
-- Proportionate: one check in one new file; no journal or backup.
-- Recipient: Solution Designer.
+**R2, 2026-12-23** (real worker source at 0b243f0d3e; Node 22.23.2, Linux; a test application whose `onStop` prints three times with a step after each; the host killed with SIGKILL):
 
-### AR-002: after AutoByteus ends, an application's own output now crashes its worker
+| `onStop` prints with | Today | Pipe only | Pipe and the redactor's two listeners |
+| --- | --- | --- | --- |
+| `console.log` | finishes, exit 0 | cut off after step 1, exit 1 | finishes, exit 0 |
+| `process.stdout.write` | finishes, exit 0 | cut off before step 1, exit 1 | finishes, exit 0 |
+| `console.error` | cut off after step 1, exit 1 | the same | finishes, exit 0 |
+| `process.stderr.write` | cut off before step 1, exit 1 | the same | finishes, exit 0 |
+| An uncaught error while AutoByteus runs | exit 1 | exit 1 | exit 1 |
 
-- Type: Design Impact. Severity: High. Category 10. Scope: Within Approved Scope. Changes approved behavior: No.
-- Protects: the preserved behavior "every application package runs unchanged"; UC-002.
-- Problem: today `JsonLineFrameWriter` puts the only `error` listener on `process.stdout` (`src/application-engine/runtime/json-line-frame-writer.ts`, constructor). When the writer moves to the new pipe, stdout has none. A print to the closed stdout then becomes an uncaught exception, the crash handler exits with code 1, and the application's `onStop` is cut off.
-- Evidence: MP-002 and probe R1.
-
-  **R1, 2026-12-23** (real worker source at e9a1c08a46, unchanged and with the design's change; Node 22.23.2, Linux; a test application whose `onStop` prints three times with a step after each; the host killed with SIGKILL):
-
-  | `onStop` prints with | Today | With the design | Design plus an `error` listener on stdout |
-  | --- | --- | --- | --- |
-  | `console.log` | all steps finish, exit 0 | `EPIPE` at the second print, exit 1 | not run |
-  | `process.stdout.write` | all steps finish, exit 0 | `EPIPE` at the first print, exit 1 | all steps finish, exit 0 |
-
-- Required update: name the owner that keeps an `error` listener on stdout after the writer has left it (`WorkerOutputRedactor` already owns that stream's `write`), correct the UC-001 sentence in the Design Walk, and add a test: host ends, `onStop` prints more than once and still finishes.
-- Proportionate: one listener and one test.
-- Recipient: Solution Designer.
-
-### AR-003: the predecessor check is still written as open
-
-- Type: Design Impact, documentation only. Severity: Low. Category 2. Scope: Within Approved Scope. Changes approved behavior: No.
-- Protects: REQ-003; guideline section 4, "Registry order and late predecessors".
-- Problem: the design says "All others: none (check when implementing)". The guideline wants every earlier migration classified in the design.
-- Evidence, checked over all 48 migration folders and `frozen/`: only two migrations touch `applications/`.
-  - `20261204_application_short_folders` renames folders and creates `workspace/`; it never writes a log. Either order works, as the design says.
-  - `20260803_custom_provider_readable_identity` opens only `db/platform.sqlite` in each folder. The design does not name it.
-  - All others work under `memory/`, `projects/`, `extensions/`, `agents/` and other named places outside `applications/`. Those that walk definition folders write only `agent-config.json` and `team-config.json`.
-- Required update: record this result in place of the open check. No follow-up migration is needed.
-- Recipient: Solution Designer.
+In the four `onStop` runs, standard output held a message with today's source and none with the pipe.
 
 ## Review Scorecard
 
 | # | Category | Score | Open findings |
 | --- | --- | --- | --- |
 | 1 | Use Cases And Behavior Basis | 10 | |
-| 2 | Data Contract And Persisted Data | 7 | AR-001, AR-003 |
+| 2 | Data Contract And Persisted Data | 10 | |
 | 3 | Data-Flow Spines | 10 | |
 | 4 | Boundary Encapsulation | 10 | |
 | 5 | Ownership Overlap And Reuse | 10 | |
@@ -226,26 +203,28 @@ None.
 | 7 | Interface Boundaries | 10 | |
 | 8 | Shared Structures | 10 | |
 | 9 | Owner-To-File Mapping | 10 | |
-| 10 | Removal And Legacy | 7 | AR-002 |
+| 10 | Removal And Legacy | 10 | |
 | 11 | Design Walk | 10 | |
 
-Overall 9.5 (average, for the summary only). The bar is 9.5 in every category; categories 2 and 10 miss it.
+Overall 10. Categories 1, 2, 5, 10 and 11 were scored again in this round; the others are carried from ARCH-REV-001.
 
 ## Classification
 
-Design Impact.
+N/A (Pass).
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`; then `/solution_designer` for information.
 
 ## Residual Risks
 
-- The engine from an installed desktop app was not run, by the prototype or by this review. Validation should run it once.
-- After a rollback to an older build and a second update, logs written in between keep their answers, because the migration has already succeeded. The project's rules ask for no rollback support; the release notes should mention it.
+- The migration has no prototype. AC-003 and AC-004 cover it, including a message split across two read chunks.
+- The engine from an installed desktop app was not run. Validation should run it once if one is available.
+- After a rollback to an older build and a second update, logs written in between keep their answers. The design records this for the release notes.
+- An application that itself prints `{"jsonrpc":"2.0"` loses its new log if the migration has to retry. This needs a failed removal as well, so it needs no change.
 
 ## Latest Authoritative Result
 
-- Review Decision: Fail (Design Impact)
+- Review Decision: Pass
 - Material-Premise Gate: Pass
-- Score: overall 9.5; category 2: 7 (AR-001, AR-003); category 10: 7 (AR-002)
+- Score: overall 10; no category below 10
