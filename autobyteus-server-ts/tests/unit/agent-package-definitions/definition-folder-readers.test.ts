@@ -17,19 +17,20 @@ const write = async (filePath: string, content: string) => {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, content, "utf8");
 };
-const agentMd = (name: string, instructions = "Do things.") =>
-  `---\nname: ${name}\ndescription: ${name} agent\n---\n\n${instructions}\n`;
-const writeAgent = async (dir: string, name: string, instructions?: string) => {
-  await write(path.join(dir, "agent.md"), agentMd(name, instructions));
+const agentMd = (name: string) => `---\nname: ${name}\ndescription: ${name} agent\n---\n\nDo things.\n`;
+const writeAgent = async (dir: string, name: string) => {
+  await write(path.join(dir, "agent.md"), agentMd(name));
   await write(path.join(dir, "agent-config.json"), JSON.stringify({ toolNames: [] }));
 };
 const teamMd = (name: string) => `---\nname: ${name}\ndescription: ${name} team\n---\n\nCoordinate.\n`;
-const teamConfig = (members: Array<{ memberName: string; ref: string; refScope: string }>) => JSON.stringify({
-  coordinatorMemberName: members[0]!.memberName, members, handoffs: [], avatarUrl: null, defaultLaunchConfig: null,
+/** A Team with one local agent, `lead`, as its coordinator. */
+const TEAM_CONFIG = JSON.stringify({
+  coordinatorMemberName: "lead", members: [{ memberName: "lead", ref: "lead", refScope: "team_local" }],
+  handoffs: [], avatarUrl: null, defaultLaunchConfig: null,
 });
-const writeTeam = async (dir: string, name: string, members = [{ memberName: "lead", ref: "lead", refScope: "team_local" }]) => {
+const writeTeam = async (dir: string, name: string) => {
   await write(path.join(dir, "team.md"), teamMd(name));
-  await write(path.join(dir, "team-config.json"), teamConfig(members));
+  await write(path.join(dir, "team-config.json"), TEAM_CONFIG);
 };
 const orgMd = (name: string) => `---\nname: ${name}\ndescription: ${name} org\n---\n\nRun the org.\n`;
 const orgConfig = (members: Array<{ memberName: string; ref: string; refType: string; refScope: string }>) => JSON.stringify({

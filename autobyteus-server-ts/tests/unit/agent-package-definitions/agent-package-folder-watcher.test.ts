@@ -76,7 +76,6 @@ class FakeParentWatch {
   constructor(
     readonly directory: string,
     readonly onChange: (entryName: string | null) => void,
-    readonly onError: (error: unknown) => void,
   ) {}
   close = vi.fn(() => { this.closed = true; });
 }
@@ -103,8 +102,8 @@ const fakeOs = () => {
     watches.push(watch);
     return watch;
   };
-  const createParentFolderWatch: ParentFolderWatchFactory = (directory, onChange, onError) => {
-    const watch = new FakeParentWatch(directory, onChange, onError);
+  const createParentFolderWatch: ParentFolderWatchFactory = (directory, onChange) => {
+    const watch = new FakeParentWatch(directory, onChange);
     parents.push(watch);
     return watch;
   };
@@ -145,10 +144,10 @@ const monitorWithFakeOs = (
 const RUNS_AS_ROOT = process.getuid?.() === 0;
 
 /** Waits for the monitor's own asynchronous work (folder stats, its serial queue); no OS event is waited for. */
-const waitFor = async (predicate: () => boolean, timeoutMs = 2_000): Promise<void> => {
+const waitFor = async (predicate: () => boolean): Promise<void> => {
   const started = Date.now();
   while (!predicate()) {
-    if (Date.now() - started > timeoutMs) throw new Error("Timed out waiting for the monitor.");
+    if (Date.now() - started > 2_000) throw new Error("Timed out waiting for the monitor.");
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
 };
@@ -365,7 +364,8 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
    * setImmediate (not faked) under a Date.now() bound (Date is not faked), and fails with the label when the bound
    * passes. The bound stays under the test timeout. It never moves the fake clock.
    */
-  const until = async (done: () => boolean, label: string, boundMs = 4_000): Promise<void> => {
+  const until = async (done: () => boolean, label: string): Promise<void> => {
+    const boundMs = 4_000;
     const deadline = Date.now() + boundMs;
     while (!done()) {
       if (Date.now() > deadline) throw new Error(`Timed out after ${boundMs} ms waiting for: ${label}.`);

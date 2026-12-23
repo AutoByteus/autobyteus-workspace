@@ -61,14 +61,14 @@ const teamFiles = async (dir: string, name: string, members: Array<{ memberName:
  * Waits for a change on disk to reach the services. The latency is the OS file event's, so the limit is the shared
  * one, not the product's 5 s goal (DEC-002 of autobyteus-517: on a busy Mac the event alone can take longer).
  */
-const waitFor = async <T>(read: () => Promise<T>, accept: (value: T) => boolean, timeoutMs = OS_FILE_EVENT_WAIT_MS): Promise<{ value: T }> => {
+const waitFor = async <T>(read: () => Promise<T>, accept: (value: T) => boolean): Promise<{ value: T }> => {
   const started = Date.now();
   for (;;) {
     const value = await read();
     if (accept(value)) return { value };
     // At the limit, the shared probe labels the failure ENVIRONMENT or INCONCLUSIVE (TESTING.md "File watching on a busy
     // Mac"; autobyteus-546 A4): a timeout here is the OS's file-event latency, not a product verdict.
-    if (Date.now() - started > timeoutMs) throw await labelFileEventTimeout(`Condition not met within ${timeoutMs} ms; last value: ${JSON.stringify(value)}`);
+    if (Date.now() - started > OS_FILE_EVENT_WAIT_MS) throw await labelFileEventTimeout(`Condition not met within ${OS_FILE_EVENT_WAIT_MS} ms; last value: ${JSON.stringify(value)}`);
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 };
