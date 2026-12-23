@@ -460,8 +460,8 @@ mark of a card this window just changed.
   - A verified list can offer **Update {version}**. For damaged files, **Reinstall** is offered only for the same
     runnable listed version. Both replace in place, keeping app data, settings and vault entries. If no action is
     possible, the info icon explains why (list unavailable, no longer listed or no new version); there is no button.
-  - **Reinstall** for a file opens the file dialog; choose the compatible file and confirm Replace. For a folder,
-    repair or update its contents first; Reinstall reloads that folder.
+  - **Reinstall** for a file opens the install dialog at its path field; enter the path of the compatible file and
+    confirm Replace. For a folder, repair or update its contents first; Reinstall reloads that folder.
 - **Available** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
   installed, with version, publisher and description in the app's language (`types/applicationListing.ts`,
   `applicationListingTextOf`), and Install when compatible. An older listing says "Made for an older AutoByteus"
@@ -470,12 +470,14 @@ mark of a card this window just changed.
   not decide compatibility; the node checks `requires`. The list is fetched when the page opens. A
   list that cannot be reached or does not verify shows a line with **Try again**; the section also says when the list is
   empty or everything in it is installed. An install moves the card to Installed with "✓ Installed" and a filled Open.
-- **Install from file or folder** (`ApplicationInstallDialog.vue`, the toolbar button of an owner window): *From a file*
-  (a `.tar.gz` chosen on the computer; a warning that AutoByteus has not checked it, then Install; a second file of the
-  same application asks to **Replace**) and *From a folder* (a path on the node, or Browse… in the desktop app; the
-  folder is used where it is and never changed). The file goes to the node whatever node the window uses:
-  `services/applications/applicationPackageFileClient.ts` posts it to `POST /rest/application-package-files`. On
-  success the dialog closes and the new card is marked; the node's reason keeps it open.
+- **Install from file or folder** (`ApplicationInstallDialog.vue`, the toolbar button of an owner window): one field
+  takes an absolute path on the window's node, which the label names: a built application folder (used where it is and
+  never changed) or an application's `.tar.gz` file. The node reads the path itself, so for a node on another machine or
+  in a container the folder or file has to be there; the dialog has no file button and no Browse…. Before it installs a
+  file the node asks, and the question takes the field's place: AutoByteus has not checked the file (Install or Cancel)
+  and, when the application is already installed from a file, **Replace**. `applicationPackagesStore` returns a question
+  as the result of the import, not as an error. On success the dialog closes and the new card is marked; the node's
+  reason for a refusal shows under the field, which keeps the path.
 - **Remove** always asks (`ApplicationRemoveDialog.vue`): the secrets saved for the application are removed, its data is
   kept; a folder install says its folder is not changed, and a folder of several applications names them.
 - **Owner only.** When the window's node still needs connecting, the page reads only the installed applications and shows
@@ -488,8 +490,8 @@ mark of a card this window just changed.
 
 `tests/e2e/app-catalog/application-listing-probe.mjs` (`pnpm test:e2e:application-listing`) walks the page in a real browser against a
 built server and a signed loopback list: start with a retired `ENABLE_APPLICATIONS` line, Install, Update, Remove, a file
-(warning, Replace, refusal), a folder (Reload), Settings without an Applications section, a phone credential, a window that
-needs connecting, zh-CN, and a restart.
+by its path (warning, Cancel, Replace, refusal), a folder by its path (Reload), Settings without an Applications section,
+a phone credential, a window that needs connecting, zh-CN (page and install dialog), and a restart.
 
 ## Applications On The Phone (autobyteus-781)
 
