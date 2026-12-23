@@ -176,3 +176,4 @@
   address, no page errors. The specification and the older pictures still show the earlier design. Next: the user looks at it.
 - The user's first feedback: two tabs, Agents and Agent Teams, instead of one long list (REQ-022). Sent to the Product Team.
 - `fbcb2915`: the two tabs, the full description outside the list, one runtime and model choice under the title. All six pictures seen, not clicked by me. Waiting for the user.
+- The user on `fbcb2915`: the heading above the search is redundant. Sent to the Product Team, with the order to check every other text of the page by the same measure.
