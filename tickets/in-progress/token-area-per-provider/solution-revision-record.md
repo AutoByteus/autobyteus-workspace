@@ -110,3 +110,4 @@
 - Design revision 6 with keys grouped by provider (`6d043660`) reviewed on 2026-12-23, simplicity first: walked and viewed in both languages, desktop and phone width. Two small points went back: Y-1 (nothing says that agents stop at the limit), Y-2 (a gap in Chinese numbers).
 - The designer's five questions accepted: REQ-002 (calls in the opened row), REQ-017 and AC-016 ("Latest prompt" without an extra label), REQ-024 and AC-023 (no "not reported" line for API providers), REQ-019 (counting day only inside the shown period), contract C-6 and C-8.
 - REQ-032, UC-019, AC-032, AC-033 follow the Spending tab. C-6 loses its list of keys and its second total; C-8 gets the month's answer. No stored field changed.
+- 2026-12-23: Y-1 and Y-2 fixed (`fe49279a`), checked in the running design. Revision 6 passed the Solution Designer's review; the founder's own look is next, and the technical design starts after his confirmation.
