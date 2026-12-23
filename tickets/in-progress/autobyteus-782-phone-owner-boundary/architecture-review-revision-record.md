@@ -9,6 +9,7 @@
 | ARCH-REV-001 | Round 1: Architecture Design Complete (Medium / High) | SR-001 | N/A | Fail (Design Impact) | 9.4; category 1 = 7 | AR-001 to AR-003 new |
 | ARCH-REV-002 | Round 2: SR-002, answers ARCH-REV-001 | SR-002 | Fail | Pass | 10; none below 10 | AR-001 to AR-003 resolved |
 | ARCH-REV-003 | Round 3: SR-003, answers CR-001 of CRR-001 | SR-003 | Pass | Fail (Design Impact) | 9.8; category 11 = 8 | AR-004 new |
+| ARCH-REV-004 | Round 4: SR-004, answers ARCH-REV-003 | SR-004 | Fail | Pass | 10; none below 10 | AR-004 resolved |
 
 ## Revision Entries
 
@@ -77,3 +78,25 @@ None.
 - Score change: 10 to 9.8. Category 11: 10 to 8.
 - Recommended recipient: `/solution_designer`.
 - Remaining risks or uncertainty: `/proc` behavior is from the Linux manual, not run by this review; AC-011 proves it.
+
+### ARCH-REV-004 — The file that is judged is the file that opens
+
+- Canonical design review report: `tickets/in-progress/autobyteus-782-phone-owner-boundary/design-review-report.md`
+- Review round and trigger: round 4. SR-004 @ `7dca63d9e2`.
+- Triggering role, report path, and finding IDs: `/solution_designer`; `design-review-report.md` of ARCH-REV-003; AR-004.
+- Relevant solution revision IDs: SR-003, SR-004
+- Prior authoritative decision: Fail (ARCH-REV-003)
+- Current authoritative decision: Pass
+- What changed: step 1 of the file rule compares the opened file with the judged one. AC-011 has the deleted, open file.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-004 | Open | Resolved | SR-004 | design, "The Phone File Rule", steps 1 and 3, and the design walk; AC-011; a script on macOS: 12,355 ordinary files pass the comparison |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none (Medium / High).
+- Score change: 9.8 to 10. Category 11: 8 to 10.
+- Recommended recipient: `/implementation_engineer`.
+- Remaining risks or uncertainty: `/proc` behavior is from the Linux manual, not run by this review; AC-011 proves it first.
