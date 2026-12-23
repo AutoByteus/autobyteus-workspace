@@ -1,0 +1,24 @@
+Check: IMP-05. The script, web, harness and core-library tests of the always-run group (and app-config's two web specs).
+Commit: b3ab3ab142. abfd399c50 only removes unused engine members, which none of these load.
+Environment: Linux 7.0, Node 22.23.2. Date: 2026-12-23.
+Look for: 116/116 scripts, 29/29 web, 85/85 conversation order, 4/4 core; native-input-history does not load (base).
+
+--- node --test <8 files of scripts/module-cycles and scripts/test-catalog>
+# tests 116
+# pass 116
+# fail 0
+--- pnpm -C autobyteus-web test:nuxt <8 files of the picked groups> --run --maxWorkers=2 (after nuxt prepare)
+ Test Files  8 passed (8)
+      Tests  29 passed (29)
+--- pnpm test:conversation-order (under env -i)
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+--- pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+--- pnpm test:native-input-history (fails at load on the base; filed as autobyteus-823 FU-001, not filed again)
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+ Test Files  1 failed (1)
+      Tests  no tests
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+Base check: git ls-tree bf4e0c250f autobyteus-web/services/agentCollaboration/ lists no agentRunCollaborationChildHydration.ts
