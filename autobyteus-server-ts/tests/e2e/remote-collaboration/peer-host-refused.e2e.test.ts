@@ -21,10 +21,12 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { configureNodeIdentityCapability, resetNodeIdentityServiceForTests } from "../../../src/remote-access/services/node-identity-service.js";
+import { outsideRequests } from "../../helpers/outside-request-guard.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 
 const REFUSED_NAME = "lvh.me";
 const resolvesToLoopback = await dns.lookup(REFUSED_NAME).then(({ address }) => address === "127.0.0.1" || address === "::1", () => false);
+outsideRequests.allow(REFUSED_NAME); // Resolves to this computer.
 
 describe.skipIf(!resolvesToLoopback)(`A peer address at a host name its node refuses (${REFUSED_NAME} must resolve to loopback)`, () => {
   let dataDir: string;

@@ -1,0 +1,5 @@
+# IMP-01 applied tree equals SD-05 | code commit 3a4c4fe40c | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | 2026-12-23 UTC
+# env -i with a scratch HOME/TMPDIR. Excerpt; full logs: /tmp/i151-n7cU on this container (not committed)
+# command: diff <(git diff --no-renames 40f98784c6 3a4c4fe40c -- . ':!tickets' | grep -v '^index ') <(grep -v '^index ' tickets/in-progress/e2e-test-setup-hygiene/evidence/SD-05-revised.diff)
+IDENTICAL (index lines aside)
+ 28 files changed, 256 insertions(+), 191 deletions(-)

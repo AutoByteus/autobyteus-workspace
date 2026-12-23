@@ -1,0 +1,83 @@
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts b/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts
+index bf83951110..566f7919d0 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts
+@@ -1,8 +1,8 @@
++import { disableEnvironmentProviderApiKeySource } from "../../../../autobyteus-ts/src/secrets/provider-api-key-resolver.js";
+ import { KEYRING_IDS } from "../../../src/secret-management/catalog/provider-credential-catalog.js";
+ import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+ import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
+-import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
+ 
+ /** Only for in-process fixtures that initialize the application DB but skip startup's label-saved-keys migration. */
+ export const initializeTestKeyrings = () =>
+@@ -21,6 +21,7 @@ export const openOwnVault = async (): Promise<() => Promise<void>> => {
+     try { await resetSecretVaultRuntimeForTests(); } finally { await restore(); }
+   };
+   try {
++    disableEnvironmentProviderApiKeySource();
+     await resetSecretVaultRuntimeForTests();
+     await getSecretVaultRuntime().initialize({ kind: "application", location });
+     return close;
+@@ -30,22 +31,14 @@ export const openOwnVault = async (): Promise<() => Promise<void>> => {
+   }
+ };
+ 
+-/** A synthetic writer must not seed the database shared by the rest of the test process. */
+-export async function openFixtureKeyrings() {
+-  const config = appConfigProvider.config;
+-  if (!config.isInitialized()) config.initialize();
+-  const databaseLocation = config.getOperationalDatabaseLocation();
+-  const restore = await useMigratedTestDatabase(databaseLocation);
+-  const close = async () => {
+-    try { await closeLiveServerVault(); } finally { await restore(); }
+-  };
++/** The node's own vault with its keyring index, for a suite that saves synthetic keys. */
++export const openFixtureKeyrings = async (): Promise<() => Promise<void>> => {
++  const close = await openOwnVault();
+   try {
+-    const source = await initializeLiveServerVault({ databaseLocation, appDataDir: config.getAppDataDir() });
+-    if (source.testTarget) throw new Error("This fixture must use only its own synthetic keys");
+     await initializeTestKeyrings();
+     return close;
+   } catch (error) {
+     await close();
+     throw error;
+   }
+-}
++};
+diff --git a/autobyteus-server-ts/tests/helpers/outside-request-guard.ts b/autobyteus-server-ts/tests/helpers/outside-request-guard.ts
+index 85c5ae01c8..3251566b50 100644
+--- a/autobyteus-server-ts/tests/helpers/outside-request-guard.ts
++++ b/autobyteus-server-ts/tests/helpers/outside-request-guard.ts
+@@ -1,7 +1,28 @@
+ import { isLoopbackHost } from "../../../test-support/node-access/owner-credential-attachment.mjs";
+ 
+ /** Gates of E2E suites whose model or provider is scripted on this computer. */
+-const SCRIPTED_GATES = new Set(["RUN_AGY_FAILURE_E2E", "RUN_CLAUDE_RESTORE_LOOPBACK"]);
++const SCRIPTED_GATES = new Set([
++  "RUN_AGY_FAILURE_E2E",
++  "RUN_BACKGROUND_TASK_STATUS_E2E",
++  "RUN_BUSY_STOP_NOW_E2E",
++  "RUN_CLAUDE_RESTORE_LOOPBACK",
++  "RUN_CONTEXT_FILE_PROCESS_E2E",
++  "RUN_DEEPSEEK_HARNESS_STANDALONE_E2E",
++  "RUN_HISTORY_LIST_TIMING",
++  "RUN_LARGE_RUN_ACTIVATION_TIMING",
++  "RUN_NATIVE_APP_TOOL_SEARCH_E2E",
++  "RUN_NATIVE_BACKGROUND_TASK_E2E",
++  "RUN_NATIVE_STANDALONE_SHUTDOWN_E2E",
++  "RUN_PEER_BACKGROUND_STATUS_E2E",
++  "RUN_PLATFORM_NOTICE_IDENTITY_E2E",
++  "RUN_READ_FILE_E2E",
++  "RUN_RESTART_REMINDER_E2E",
++  "RUN_RUNNING_RUNS_E2E",
++  "RUN_STORED_ROUTER_E2E",
++  "RUN_TURN_FAILURE_CONTINUE_E2E",
++  "RUN_USAGE_LIMIT_PEER_E2E",
++  "RUN_USAGE_LIMIT_SWITCH_E2E",
++]);
+ /** Gates that do not start with `RUN_`. */
+ const OTHER_LIVE_GATES = new Set(["SEARCH_MEMORY_LIVE_E2E"]);
+ 

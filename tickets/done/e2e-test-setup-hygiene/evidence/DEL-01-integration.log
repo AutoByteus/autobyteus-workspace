@@ -1,0 +1,68 @@
+# DEL-01 · autobyteus-151 delivery · gates on the ticket head e2b8b0fb30 · 2026-12-23T03:43Z · Linux aarch64, Node v22.23.5
+# origin/personal 5167648835 is the branch's merge base: nothing to integrate, no rerun plan.
+# env -i with a scratch HOME/TMPDIR and a private network (loopback only). Commands are the ## lines.
+## git rev-parse HEAD origin/personal
+e2b8b0fb3038a416baaedd4252f4159c21e99d0e
+51676488359593e7da6ea5b83f17f15abdcaf698
+# exit=0
+## pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 51676488359593e7da6ea5b83f17f15abdcaf698
+base:      51676488359593e7da6ea5b83f17f15abdcaf698
+candidate: e2b8b0fb3038a416baaedd4252f4159c21e99d0e (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4965 source files in 17 scopes (base), 4965 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 35; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2471; depth 1 85/688/62; depth 2 314/2033/108; depth 3 409/2600/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 480; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1704; depth 1 21/72/11; depth 2 170/996/70; depth 3 217/1266/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit=0
+## pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3712 test files in 65 groups, 718 folder lines; OK
+# exit=0
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10239
+# exit=0
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129328
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit=0
+## bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 10 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit=0

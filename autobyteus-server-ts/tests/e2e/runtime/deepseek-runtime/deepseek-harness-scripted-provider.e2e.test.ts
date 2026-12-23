@@ -25,7 +25,7 @@ import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
  * remove it, and the endpoint decides usage, pacing and failures deterministically.
  *
  * Gate: RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 and a working dsh command (`DEEPSEEK_HARNESS_COMMAND` or `dsh`, Node.js
- * 24.9+). Do not set AUTOBYTEUS_TEST_VAULT (the test vault is read-only; the suite skips with that reason).
+ * 24.9+).
  *
  * Command (clean environment, TESTING.md):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 \

@@ -1,0 +1,82 @@
+case: API-01
+command: ./node_modules/.bin/vitest run tests/e2e --no-watch --maxWorkers=2 --reporter=verbose --reporter=json
+cwd: autobyteus-server-ts; wrapper: private user+net+mount namespaces (dummy default route, DNS sink, packet capture), env -i, empty HOME, PATH kept, no RUN_* gate
+commit: 3a4c4fe40c (worktree HEAD 488f850270, documents only on top)
+host: AutoByteus image host (/opt/autobyteus/system-level present), Linux, run as root, no sqlite3
+date: 2026-12-23T02:43Z to 03:33:51Z
+what this file is: every name lookup, TCP SYN and UDP packet that tried to leave this computer during the API-01 run, by sending process
+observer check before the run: global fetch, http.get, a socket to an IP literal and lvh.me were each recorded with the sending process
+kinds: dns = name lookup (answered NXDOMAIN, lvh.me = 127.0.0.1); tcp/udp = packet to an outside IP address (none occurred)
+
+--- by destination and process (count, kind, destination, process)
+rows 1953 errors 0
+   20 dns  api.anthropic.com                             other: /home/autobyteus/data/agent-runtimes/claude/2.1.355/node_modules/@anthropic-ai/claude-code/bin/claude.exe auth status --json 
+    4 dns  api.anthropic.com                             owner gone
+  458 dns  checkpoint.prisma.io                          Prisma CLI checkpoint child
+  790 dns  github.com                                    built server (dist/app.js)
+   38 dns  github.com                                    owner gone
+    4 dns  github.com                                    other: /usr/bin/node --input-type=module -e 
+const [runtimeRoot, port, expectedLmStudioHash] = process.argv.slice(1);
+const { createHash } = await import('no
+   30 dns  host.docker.internal                          built server (dist/app.js)
+    2 dns  huggingface.co                                built server (dist/app.js)
+    4 dns  lvh.me                                        VITEST WORKER (test process)
+  584 dns  play.googleapis.com                           other: /usr/local/bin/agy models 
+   18 dns  registry.npmjs.org                            other: npm view @deepseek-ai/dsh version               
+
+--- lookups whose process had already exited, and who starts the runtime programs
+owner gone: 42
+4 ('api.anthropic.com', 'near /home/autobyteus/data/agent-runtimes/claude/2.1.355/node_modules/@anth', 'e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts')
+1 ('github.com', 'near built server', '')
+1 ('github.com', 'near built server', 'e2e/agent-org-runs/scoped-org-history-graphql.e2e.test.ts')
+3 ('github.com', 'near built server', 'e2e/agent-team-runs/teams/team-run-config-graphql.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts')
+2 ('github.com', 'near built server', 'e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts')
+4 ('github.com', 'near built server', 'e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/applications/app-catalog/application-listing.e2e.test.ts')
+2 ('github.com', 'near built server', 'e2e/applications/app-config/application-configuration.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/applications/app-pages/application-run-control.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/applications/app-pages/application-runs-outside-collaboration.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/context-files/context-file-size-limits-built-server.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts | e2e/startup/data-folder-state-locations.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/mcp/mcp-gateway-addresses.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/person-profile/person-avatar-built-server.e2e.test.ts')
+3 ('github.com', 'near built server', 'e2e/projects/migrations/projects-startup-migration.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts')
+2 ('github.com', 'near built server', 'e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts')
+2 ('github.com', 'near built server', 'e2e/secret-management/migrations/custom-provider-readable-id-startup-migration.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/secret-management/node-access/environment-key-source.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts')
+1 ('github.com', 'near built server', 'e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts')
+--- node -e probe
+github.com parent: /usr/bin/node --experimental-import-meta-resolve --require /home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/node_modules/.pnpm/vitest@4.1.12_@
+/usr/bin/node --input-type=module -e 
+const [runtimeRoot, port, expectedLmStudioHash] = process.argv.slice(1);
+const { createHash } = await import('node:crypto');
+const hash = (value) => createHash('sha256').update(value).digest('hex');
+const { appConfigProvid
+['e2e/secret-management/node-access/environment-key-source.e2e.test.ts']
+=== programs and their parents
+agy models | parent: /usr/bin/node /home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteu | 568 lookups from 142 processes | files running at the time: 7
+      e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts
+      e2e/applications/app-catalog/application-listing.e2e.test.ts
+      e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts
+      e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts
+      e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts
+      e2e/applications/app-pages/application-page-isolation.e2e.test.ts
+claude auth status | parent: /usr/bin/node /home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteu | 12 lookups from 4 processes | files running at the time: 1
+      e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts
+npm view dsh | parent: /usr/bin/node --experimental-import-meta-resolve --require /home/autobyteus/workspace/.cod | 14 lookups from 3 processes | files running at the time: 2
+      e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts
+      e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+npm view dsh | parent: /opt/browser-tools/bin/python /usr/local/bin/supervisord -n -c /etc/supervisor/supervisord | 4 lookups from 1 processes | files running at the time: 0
+claude auth status | parent: /usr/bin/node /tmp/a151t/standalone-switch-Gexa6L/host.mjs  | 8 lookups from 2 processes | files running at the time: 1
+      e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts
+agy models | parent: /usr/bin/node --experimental-import-meta-resolve --require /home/autobyteus/workspace/.cod | 16 lookups from 4 processes | files running at the time: 1
+      e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts

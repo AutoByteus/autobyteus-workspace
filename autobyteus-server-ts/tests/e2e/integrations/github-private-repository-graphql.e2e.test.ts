@@ -25,7 +25,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
 import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
+import { openOwnVault } from "../helpers/test-keyrings.js";
 import { AgentDefinitionService } from "../../../src/agent-definition/services/agent-definition-service.js";
 import { AgentTeamDefinitionService } from "../../../src/agent-team-definition/services/agent-team-definition-service.js";
 import { AgentOrgDefinitionService } from "../../../src/agent-org-definition/services/agent-org-definition-service.js";
@@ -35,7 +35,6 @@ import { DefinitionAdmissionService } from "../../../src/collaboration-definitio
 import { AgentPackageService } from "../../../src/agent-packages/services/agent-package-service.js";
 import { AgentPackageRegistryStore } from "../../../src/agent-packages/stores/agent-package-registry-store.js";
 import { AgentPackageRootSettingsStore } from "../../../src/agent-packages/stores/agent-package-root-settings-store.js";
-import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
 import { GitHubRateLimitGate, setGitHubRateLimitGateForTests } from "../../../src/integrations/github/github-rate-limit-gate.js";
 import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
 import { archiveReadRevision, headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
@@ -59,7 +58,7 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
   let graphql: typeof graphqlFn;
   let closeStudioServices: (() => void) | null = null;
   let suiteRoot: string;
-  let restoreSharedDatabase: (() => Promise<void>) | undefined;
+  let closeVault: (() => Promise<void>) | undefined;
   let archiveBytes: Buffer;
   const requests: GitHubCall[] = [];
   const responses: string[] = [];
@@ -99,9 +98,8 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
     fs.writeFileSync(path.join(suiteRoot, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.resetForTests();
     appConfigProvider.initialize({ appDataDir: suiteRoot });
-    appConfigProvider.config.initialize();
-    // The vault opens this suite's data folder's own database (autobyteus-623): a migrated copy, Prisma bound to it.
-    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
+    // Where connectGitHub stores the token.
+    closeVault = await openOwnVault();
     resetProcessAgentPackageDefinitionsForTests();
     setGitHubRateLimitGateForTests(new GitHubRateLimitGate(() => path.join(suiteRoot, "github", "rate-limit.json")));
     const agents = AgentDefinitionService.getInstance();
@@ -113,9 +111,6 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
         registry: new DefinitionSourceRegistry({ listImplementationOwnedTeamSources: async () => [] }), agents, teams, orgs,
       }),
     }).close;
-    // As at server startup: this node's own vault, where connectGitHub stores the token.
-    await resetSecretVaultRuntimeForTests();
-    await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
 
     // The package service as production composes it, over stores in this suite's data dir.
     AgentPackageService.resetInstance();
@@ -161,8 +156,7 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
     closeStudioServices?.();
     AgentPackageService.resetInstance();
     setGitHubRateLimitGateForTests(null);
-    await resetSecretVaultRuntimeForTests();
-    await restoreSharedDatabase?.();
+    await closeVault?.();
     appConfigProvider.resetForTests();
     await fsp.rm(suiteRoot, { recursive: true, force: true });
   });

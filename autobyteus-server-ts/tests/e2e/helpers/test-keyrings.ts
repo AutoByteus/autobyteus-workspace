@@ -1,29 +1,43 @@
+import { disableEnvironmentProviderApiKeySource } from "autobyteus-ts/secrets/provider-api-key-resolver.js";
 import { KEYRING_IDS } from "../../../src/secret-management/catalog/provider-credential-catalog.js";
-import { getSecretVaultRuntime } from "../../../src/secret-management/secret-vault-runtime.js";
+import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
-import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
 
-/** Only for in-process fixtures that initialize the application DB but skip startup's label-saved-keys migration. */
-export const initializeTestKeyrings = () =>
-  getSecretVaultRuntime().requireOwners().ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
-
-/** A synthetic writer must not seed the database shared by the rest of the test process. */
-export async function openFixtureKeyrings() {
+/**
+ * Opens the vault of this node's own data folder, as server startup does (autobyteus-623), and answers its close: a
+ * migrated copy of the test database, with Prisma bound to it. Call it before the server starts.
+ */
+export const openOwnVault = async (): Promise<() => Promise<void>> => {
   const config = appConfigProvider.config;
   if (!config.isInitialized()) config.initialize();
-  const databaseLocation = config.getOperationalDatabaseLocation();
-  const restore = await useMigratedTestDatabase(databaseLocation);
+  const location = config.getOperationalDatabaseLocation();
+  const restore = await useMigratedTestDatabase(location);
   const close = async () => {
-    try { await closeLiveServerVault(); } finally { await restore(); }
+    try { await resetSecretVaultRuntimeForTests(); } finally { await restore(); }
   };
   try {
-    const source = await initializeLiveServerVault({ databaseLocation, appDataDir: config.getAppDataDir() });
-    if (source.testTarget) throw new Error("This fixture must use only its own synthetic keys");
-    await initializeTestKeyrings();
+    disableEnvironmentProviderApiKeySource();
+    await resetSecretVaultRuntimeForTests();
+    await getSecretVaultRuntime().initialize({ kind: "application", location });
     return close;
   } catch (error) {
     await close();
     throw error;
   }
-}
+};
+
+/**
+ * The node's own vault with its keyring index, which the startup migration label-saved-keys makes on a real server: for
+ * a suite that saves synthetic keys.
+ */
+export const openFixtureKeyrings = async (): Promise<() => Promise<void>> => {
+  const close = await openOwnVault();
+  try {
+    await getSecretVaultRuntime().requireOwners().ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    return close;
+  } catch (error) {
+    await close();
+    throw error;
+  }
+};

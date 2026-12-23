@@ -1,0 +1,467 @@
+case: API-01
+command: ./node_modules/.bin/vitest run tests/e2e --no-watch --maxWorkers=2 --reporter=verbose --reporter=json
+cwd: autobyteus-server-ts; wrapper: private user+net+mount namespaces (dummy default route, DNS sink, packet capture), env -i, empty HOME, PATH kept, no RUN_* gate
+commit: 3a4c4fe40c (worktree HEAD 488f850270, documents only on top)
+host: AutoByteus image host (/opt/autobyteus/system-level present), Linux, run as root, no sqlite3
+date: 2026-12-23T02:43Z to 03:33:51Z
+
+--- totals (vitest)
+ Test Files  2 failed | 167 passed | 212 skipped (381)
+      Tests  2 failed | 778 passed | 1142 skipped (1922)
+   Start at  02:43:03
+   Duration  3047.65s (transform 30.80s, setup 19.14s, import 713.92s, tests 2263.81s, environment 24ms)
+
+lines containing a guard refusal message: 0
+
+--- failures (vitest)
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data
+Error: spawnSync sqlite3 ENOENT
+ ❯ sqlite tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:138:45
+    136|   return found[0];
+    137| };
+    138| const sqlite = (node: Node, sql: string) => execFileSync("sqlite3", [d…
+       |                                             ^
+    139| const forgetMigrations = (node: Node, ids: string[]) =>
+    140|   sqlite(node, `DELETE FROM app_data_migration_records WHERE migration…
+ ❯ forgetMigrations tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:140:3
+ ❯ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:229:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'spawnSync sqlite3', path: 'sqlite3', spawnargs: [ '/tmp/a151t/nv-stored-names-T812NO/alpha/db/test.db', 'DELETE FROM app_data_migration_records WHERE migration_id IN (\'20261024_node_identity_file_name\',\'20261024_memory_sync_source_id_names\');' ], error: { stack: 'Error: spawnSync sqlite3 ENOENT\n    at Object.spawnSync (node:internal/child_process:1120:20)\n    at spawnSync (node:child_process:902:24)\n    at execFileSync (node:child_process:945:15)\n    at sqlite (/home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:138:45)\n    at forgetMigrations (/home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:140:3)\n    at /home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:229:7\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)', message: 'spawnSync sqlite3 ENOENT', errno: -2, code: 'ENOENT', syscall: 'spawnSync sqlite3', path: 'sqlite3', spawnargs: [ '/tmp/a151t/nv-stored-names-T812NO/alpha/db/test.db', 'DELETE FROM app_data_migration_records WHERE migration_id IN (\'20261024_node_identity_file_name\',\'20261024_memory_sync_source_id_names\');' ], error: [Circular], status: null, signal: null, output: null, pid: +0, stdout: undefined, stderr: undefined, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>', stacks: [ { method: 'sqlite', file: '/home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts', line: 138, column: 45 }, { method: 'forgetMigrations', file: '/home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts', line: 140, column: 3 }, { method: '', file: '/home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene/autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts', line: 229, column: 7 } ] }, status: null, signal: null, output: null, pid: +0, stdout: undefined, stderr: undefined }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+AssertionError: expected { …(9) } to match object { status: 'FAILED', attempts: 1, …(3) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "attempts": 1,
+    "canRetry": false,
+-   "errorMessage": "The retired built-in Project Task Manager folder could not be removed; the cleanup retries on the next start.",
+-   "recoveryAction": "RESTART_TO_RETRY",
+-   "status": "FAILED",
++   "errorMessage": null,
++   "recoveryAction": "NONE",
++   "status": "SUCCEEDED",
+  }
+
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:286:38
+    284|     // 1. Removal fails: the app starts and serves; the failure is rec…
+    285|     const failed = await studio();
+    286|     expect(await failed.migration()).toMatchObject({ status: "FAILED",…
+       |                                      ^
+    287|     expect(await fs.readFile((await failed.migration()).logPath, "utf8…
+    288|     const manual = (await failed.gql(`mutation($id:String!){runAppData…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:374:66
+    372|
+    373|     const blocked = await standalone("blocked.mjs");
+    374|     expect(await exists(path.join(installedCopy(), "agent.md"))).toBe(…
+       |                                                                  ^
+    375|     expect(blocked.projectTaskManagers).toEqual([RETIRED_ID, REPOSITOR…
+    376|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+--- every file: passed/failed/skipped cases
+passed    2  0   0 tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts
+passed    5  0   0 tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts
+skipped   0  0   2 tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts
+passed    4  0   0 tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts
+passed    7  0   0 tests/e2e/agent-definitions/agent-definitions/agent-definitions-graphql.e2e.test.ts
+passed    3  0   7 tests/e2e/agent-definitions/agent-definitions/agent-semantic-memory.e2e.test.ts
+passed    2  0   0 tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts
+passed    2  0   0 tests/e2e/agent-definitions/agent-definitions/general-agent-identity.e2e.test.ts
+skipped   0  0   5 tests/e2e/agent-definitions/agent-definitions/internal-agents.e2e.test.ts
+passed    1  0   0 tests/e2e/agent-definitions/agent-definitions/json-file-persistence-contract.e2e.test.ts
+passed    8  0   2 tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts
+passed    6  0   0 tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
+passed    8  0   0 tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
+skipped   0  0   1 tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts
+skipped   0  0  14 tests/e2e/agent-org-runs/org-container-package.e2e.test.ts
+skipped   0  0   6 tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts
+passed    1  0   0 tests/e2e/agent-org-runs/scoped-org-history-graphql.e2e.test.ts
+passed    1  0   0 tests/e2e/agent-org-runs/stopped-org-workspace-graphql.e2e.test.ts
+skipped   0  0   2 tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts
+passed    6  0   0 tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+skipped   0  0   8 tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts
+passed    3  0   0 tests/e2e/agent-team-runs/collaboration/task-delegation-api-surface.e2e.test.ts
+passed    7  0   0 tests/e2e/agent-team-runs/teams/team-run-config-graphql.e2e.test.ts
+skipped   0  0  12 tests/e2e/agent-team-runs/teams/team-run-follows-definition.e2e.test.ts
+passed    1  0   0 tests/e2e/agent/agent-command-correlated-status.e2e.test.ts
+skipped   0  0   1 tests/e2e/agent/run-stream-early-command.e2e.test.ts
+passed    2  0   0 tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts
+skipped   0  0   1 tests/e2e/app-data-migrations/agent-org-units-conversion-cost.e2e.test.ts
+passed    2  0   0 tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts
+skipped   0  0   2 tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts
+passed    1  0   0 tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts
+skipped   0  0   2 tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts
+skipped   0  0   3 tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts
+skipped   0  0   1 tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts
+FAILED    0  0   3 tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts
+passed    1  0   0 tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts
+passed    2  0   0 tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts
+FAILED    2  2   0 tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts
+passed    2  0   1 tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts
+passed    2  0   1 tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts
+passed    1  0   0 tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts
+passed    2  0   1 tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts
+passed    4  0   0 tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts
+passed   10  0   0 tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts
+passed    9  0   0 tests/e2e/applications/app-catalog/application-listing.e2e.test.ts
+passed   14  0   0 tests/e2e/applications/app-config/application-configuration.e2e.test.ts
+passed    6  0   0 tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts
+passed    2  0   0 tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts
+skipped   0  0   1 tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts
+skipped   0  0   1 tests/e2e/applications/app-pages/application-agent-conversation-codex-failure.e2e.test.ts
+passed    9  0   0 tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts
+passed    8  0   0 tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts
+passed    4  0   0 tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts
+passed    2  0   0 tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts
+passed    5  0   0 tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts
+passed    8  0   0 tests/e2e/applications/app-pages/application-page-isolation.e2e.test.ts
+passed    1  0   0 tests/e2e/applications/app-pages/application-removed-never-started-restart.e2e.test.ts
+passed    6  0   0 tests/e2e/applications/app-pages/application-run-control.e2e.test.ts
+passed    4  0   0 tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts
+passed    1  0   0 tests/e2e/applications/app-pages/application-run-request.e2e.test.ts
+passed    4  0   0 tests/e2e/applications/app-pages/application-runs-outside-collaboration.e2e.test.ts
+passed    1  0   0 tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts
+skipped   0  0   4 tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts
+skipped   0  0  11 tests/e2e/applications/computers/application-computers-live.e2e.test.ts
+skipped   0  0   7 tests/e2e/computers/computer-desktop-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+skipped   0  0  14 tests/e2e/computers/computer-engine-live.e2e.test.ts
+skipped   0  0   7 tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts
+skipped   0  0  19 tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+skipped   0  0   9 tests/e2e/computers/computer-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/computers/plain-computer-live.e2e.test.ts
+skipped   0  0   3 tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts
+skipped   0  0   1 tests/e2e/computers/sandboxes-migration-live.e2e.test.ts
+passed    8  0   3 tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts
+skipped   0  0   5 tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts
+skipped   0  0   2 tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts
+skipped   0  0  13 tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts
+passed    5  0   0 tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts
+passed    7  0   0 tests/e2e/extensions/extension-signed-catalog.e2e.test.ts
+passed    3  0   0 tests/e2e/file-explorer/file-explorer-graphql.e2e.test.ts
+passed    2  0   0 tests/e2e/file-explorer/file-explorer-path-boundary.e2e.test.ts
+passed    3  0   0 tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts
+passed    2  0   0 tests/e2e/file-explorer/file-operations-graphql.e2e.test.ts
+passed    6  0   0 tests/e2e/file-explorer/search-content-http.e2e.test.ts
+passed    6  0   0 tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts
+skipped   0  0   2 tests/e2e/integrations/github-private-repository-built-server.e2e.test.ts
+skipped   0  0   1 tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts
+passed    1  0   0 tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+skipped   0  0   1 tests/e2e/integrations/github-private-repository-live.e2e.test.ts
+passed    3  0   0 tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts
+passed    1  0   0 tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts
+passed    3  0   0 tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts
+skipped   0  0   1 tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts
+passed    1  0   0 tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts
+passed    1  0   1 tests/e2e/mcp/mcp-gateway-addresses.e2e.test.ts
+passed    4  0   0 tests/e2e/mcp/mcp-gateway-token.e2e.test.ts
+skipped   0  0   1 tests/e2e/mcp/mcp-github-remote-live.e2e.test.ts
+passed   13  0   0 tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts
+passed    7  0   0 tests/e2e/media/server-owned-media-tools.e2e.test.ts
+passed    1  0   0 tests/e2e/memory-sync/memory-sync-api.e2e.test.ts
+passed    1  0   0 tests/e2e/memory-sync/memory-sync-held-back-graphql.e2e.test.ts
+passed    4  0   0 tests/e2e/memory-sync/memory-sync-large-files.e2e.test.ts
+passed    1  0   0 tests/e2e/memory-sync/memory-sync-multiprocess.e2e.test.ts
+passed    1  0   0 tests/e2e/memory-sync/raw-trace-manifest-runtime-names-sync.e2e.test.ts
+skipped   0  0   3 tests/e2e/memory/memory/codex-live-memory-persistence.e2e.test.ts
+skipped   0  0   7 tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
+passed    1  0   0 tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts
+passed    8  0   0 tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts
+passed    3  0   0 tests/e2e/memory/memory/memory-explorer-graphql.e2e.test.ts
+passed    2  0   0 tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts
+passed    6  0   0 tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts
+passed    5  0   0 tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts
+skipped   0  0   1 tests/e2e/model-routing/blocked-router-live.e2e.test.ts
+skipped   0  0  11 tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+skipped   0  0   2 tests/e2e/model-routing/stored-router-launch.e2e.test.ts
+passed   27  0   0 tests/e2e/node-access/node-access-model.e2e.test.ts
+passed   10  0   0 tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts
+passed    6  0   0 tests/e2e/node-files/node-files.e2e.test.ts
+passed    2  0   0 tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts
+passed    7  0   0 tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+skipped   0  0   7 tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts
+passed    8  0   2 tests/e2e/private-network/private-network-two-server.e2e.test.ts
+skipped   0  0   1 tests/e2e/projects/agent-runs/hand-started-run-refusal.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/collaboration/collaboration-model-contract.e2e.test.ts
+skipped   0  0  14 tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
+skipped   0  0   6 tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts
+skipped   0  0   2 tests/e2e/projects/collaboration/delegated-run-outlives-delegator-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/projects/collaboration/delegation-runtime-choice.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/collaboration/delegator-view-follows-child.e2e.test.ts
+passed    6  0   0 tests/e2e/projects/llm-providers/embedding-settings.e2e.test.ts
+passed    6  0   0 tests/e2e/projects/migrations/projects-startup-migration.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts
+skipped   0  0   1 tests/e2e/projects/projects/background-step-stop-own-view.e2e.test.ts
+skipped   0  0   1 tests/e2e/projects/projects/closed-run-attachments.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/projects/closed-task-input-fence.e2e.test.ts
+skipped   0  0   1 tests/e2e/projects/projects/delegated-copy-member-contact-host.e2e.test.ts
+skipped   0  0  20 tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts
+skipped   0  0   2 tests/e2e/projects/projects/delegated-copy-project-folder-live.e2e.test.ts
+skipped   0  0   8 tests/e2e/projects/projects/delegated-copy-project-folder.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts
+skipped   0  0   6 tests/e2e/projects/projects/get-project-task-worker-scope.e2e.test.ts
+skipped   0  0   1 tests/e2e/projects/projects/message-references-every-view.e2e.test.ts
+skipped   0  0   8 tests/e2e/projects/projects/project-change-feed.e2e.test.ts
+passed    1  0   0 tests/e2e/projects/projects/project-mutation-node-locality.e2e.test.ts
+skipped   0  0   9 tests/e2e/projects/projects/project-run-history.e2e.test.ts
+passed   19  0   0 tests/e2e/projects/projects/project-task-boundaries.e2e.test.ts
+skipped   0  0   4 tests/e2e/projects/projects/project-task-comments-live.e2e.test.ts
+skipped   0  0   1 tests/e2e/projects/projects/project-task-context-files-delegation.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/projects/project-task-parts-live.e2e.test.ts
+passed    2  0   0 tests/e2e/projects/projects/project-task-search-model-unavailable.e2e.test.ts
+passed    4  0   0 tests/e2e/projects/projects/project-task-search.e2e.test.ts
+passed   13  0   0 tests/e2e/projects/projects/projects-graphql.e2e.test.ts
+skipped   0  0   4 tests/e2e/projects/projects/task-agent-several-tasks.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/projects/task-closure-root-visibility.e2e.test.ts
+skipped   0  0   1 tests/e2e/projects/projects/task-copy-idle-lifetime.e2e.test.ts
+skipped   0  0  10 tests/e2e/projects/projects/task-existing-copy-assignment.e2e.test.ts
+skipped   0  0   7 tests/e2e/projects/projects/task-reactivation-root-visibility.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/projects/teammate-delivery-task-closure-race.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/restart-resume/delegation-forest-restore.e2e.test.ts
+skipped   0  0   8 tests/e2e/projects/restart-resume/unclean-shutdown-delegated-team-restore.e2e.test.ts
+skipped   0  0   2 tests/e2e/projects/streaming/own-stream-turns-read-once.e2e.test.ts
+skipped   0  0   3 tests/e2e/projects/teams/delegated-team-lazy-member-activation.e2e.test.ts
+skipped   0  0   1 tests/e2e/projects/teams/team-tab-subtree-messages.e2e.test.ts
+skipped   0  0   2 tests/e2e/projects/user-files/owner-scoped-member-file-changes.e2e.test.ts
+passed    1  0   0 tests/e2e/prompts/prompts-graphql.e2e.test.ts
+passed    5  0   0 tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts
+passed   11  0   0 tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts
+skipped   0  0   2 tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+passed    5  0   0 tests/e2e/remote-collaboration/pairing-requests-real-servers.e2e.test.ts
+skipped   0  0   1 tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts
+passed    1  0   0 tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts
+skipped   0  0   2 tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts
+skipped   0  0  70 tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+skipped   0  0   7 tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts
+skipped   0  0  12 tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts
+skipped   0  0   4 tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts
+skipped   0  0   1 tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts
+skipped   0  0   8 tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts
+skipped   0  0  29 tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts
+skipped   0  0  38 tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts
+skipped   0  0   2 tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts
+skipped   0  0   1 tests/e2e/run-history/history-list-read-timing.e2e.test.ts
+skipped   0  0   1 tests/e2e/run-history/large-run-activation-timing.e2e.test.ts
+skipped   0  0   3 tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts
+passed   10  0   0 tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts
+passed    2  0   0 tests/e2e/run-history/removed-remote-provider-saved-selection-graphql.e2e.test.ts
+passed    1  0   0 tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts
+passed    6  0   0 tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts
+skipped   0  0   2 tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts
+passed    5  0   0 tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts
+skipped   0  0  21 tests/e2e/runtime/agent-runs/agent-runtime-graphql.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/agent-runs/all-runtime-send-message-matrix.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/agent-runs/lost-session-renewal-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/agent-runs/platform-notice-identity.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/agent-runs/stopped-run-edit-root-built-server.e2e.test.ts
+skipped   0  0  12 tests/e2e/runtime/agent-tools/long-command-time-limits-live.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/antigravity-runtime/agy-background-task-live.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/antigravity-runtime/agy-background-task-transport.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/antigravity-runtime/agy-background-task-updates-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/antigravity-runtime/agy-capsule-tool-registry.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/antigravity-runtime/agy-compaction-gate-off-transport.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/antigravity-runtime/agy-compaction-rotation-live.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/antigravity-runtime/agy-compaction-rotation-transport.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/antigravity-runtime/agy-context-files-transport.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/antigravity-runtime/agy-delegated-background-task.e2e.test.ts
+skipped   0  0  25 tests/e2e/runtime/antigravity-runtime/agy-failure-transport.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts
+skipped   0  0  10 tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/antigravity-runtime/agy-mcp-tool-call-transport.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/antigravity-runtime/agy-native-image-app-chat.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/antigravity-runtime/agy-native-image-codex-skill.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/antigravity-runtime/agy-native-image-multi-artifact-preview.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/antigravity-runtime/agy-native-image-step-output.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/antigravity-runtime/agy-native-tool-arguments-transport.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/antigravity-runtime/agy-native-tool-result-content-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/antigravity-runtime/agy-native-tool-result-content-scripted-agy.e2e.test.ts
+passed    3  0   0 tests/e2e/runtime/antigravity-runtime/agy-runtime-availability-graphql.e2e.test.ts
+skipped   0  0   7 tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/antigravity-runtime/agy-skill-definition-changes-transport.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-roots.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/antigravity-runtime/agy-team-inter-agent-roundtrip.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/antigravity-runtime/agy-token-usage-transport.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/antigravity-runtime/agy-unoffered-model-user-view.e2e.test.ts
+passed    3  0   0 tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts
+passed    4  0   0 tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts
+passed    4  0   0 tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts
+passed    6  0   0 tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts
+skipped   0  0   7 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts
+passed    7  0   0 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+passed    6  0   0 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts
+passed    1  0   3 tests/e2e/runtime/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts
+skipped   0  0  11 tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-live.e2e.test.ts
+skipped   0  0  15 tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts
+passed    1  0   0 tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts
+passed    1  0   2 tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/autobyteus-runtime/autobyteus-team-runtime-graphql.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/background-tasks/autobyteus-background-task-live.e2e.test.ts
+skipped   0  0   9 tests/e2e/runtime/background-tasks/autobyteus-background-task-transport.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/claude-runtime/claude-agent-auth-marker-reply.e2e.test.ts
+skipped   0  0  12 tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts
+skipped   0  0   7 tests/e2e/runtime/claude-runtime/claude-agent-compaction-rotation.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/claude-runtime/claude-agent-effort-only-live.e2e.test.ts
+skipped   0  0  16 tests/e2e/runtime/claude-runtime/claude-agent-streaming-session-lifecycle.e2e.test.ts
+passed    8  0   1 tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/claude-runtime/claude-delegated-background-task.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/claude-runtime/claude-keyed-session-restore.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/claude-runtime/claude-monitor-tool.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/claude-runtime/claude-prompt-cache-ttl-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/claude-runtime/claude-self-started-turn-lifecycle.e2e.test.ts
+skipped   0  0   9 tests/e2e/runtime/claude-runtime/claude-self-turn-input.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/claude-runtime/claude-team-inter-agent-roundtrip.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/claude-runtime/claude-team-member-background-task.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/codex-runtime/codex-agent-tools-empty-list.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/codex-runtime/codex-app-server-lost-process-live.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/codex-runtime/codex-compaction-token-reading.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/codex-runtime/codex-interrupted-compaction.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/codex-runtime/codex-keyed-session-restore.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/codex-runtime/codex-native-multi-agent-disabled.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/codex-runtime/codex-not-signed-in.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/codex-runtime/codex-runtime-exit-resend.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/codex-runtime/codex-single-agent-history-title.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/codex-runtime/codex-standalone-send-message-global-routing.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/codex-runtime/codex-team-inter-agent-roundtrip.e2e.test.ts
+skipped   0  0  36 tests/e2e/runtime/collaboration/agent-initiated-collaborators.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/collaboration/mixed-task-delegation-approval-and-team.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/collaboration/mixed-task-delegation.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/compaction/autobyteus-compaction-cache-reuse-live.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/compaction/autobyteus-compaction-token-reading-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/context-files/context-file-startup-recovery.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/deepseek-runtime/deepseek-harness-collaboration-live.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/deepseek-runtime/deepseek-harness-live.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/grok-runtime/grok-build-compaction-live.e2e.test.ts
+passed    3  0   0 tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts
+skipped   0  0   7 tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts
+skipped   0  0  53 tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+passed   11  0   0 tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/mcp-and-tool-lists/live-tool-list-updates.e2e.test.ts
+skipped   0  0   8 tests/e2e/runtime/mcp-and-tool-lists/mcp-http-auth-agent-tool-call.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts
+passed    1  0   0 tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure.e2e.test.ts
+skipped   0  0   0 tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/memory/search-memory-member-runs.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/orgs/org-container-live.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts
+passed   15  0   0 tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts
+passed    4  0   0 tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts
+passed    3  0   0 tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts
+passed   14  0   0 tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+passed    7  0   0 tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
+skipped   0  0  12 tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts
+passed    4  0   0 tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts
+passed   15  0   0 tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts
+passed    4  0   1 tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts
+passed    3  0   0 tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts
+passed    1  0   0 tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
+passed    7  0   0 tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts
+passed    4  0   0 tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/runtime-switch/agy-switch-back-built-server.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/runtime-switch/agy-switch-back-live.e2e.test.ts
+skipped   0  0   6 tests/e2e/runtime/runtime-switch/native-model-handover-built-server.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/runtime-switch/runtime-switch-live.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts
+skipped   0  0   5 tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/runtime-switch/runtime-switch-members-live.e2e.test.ts
+skipped   0  0  10 tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts
+passed    4  0   0 tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+skipped   0  0   3 tests/e2e/runtime/skills/live-skill-definition-changes.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/skills/skill-update-notice-live.e2e.test.ts
+skipped   0  0   0 tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/teams/mixed-team-runtime-graphql.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts
+passed    1  0   0 tests/e2e/runtime/teams/team-run-current-graphql-documents.e2e.test.ts
+skipped   0  0   2 tests/e2e/runtime/teams/team-run-follows-definition-live.e2e.test.ts
+passed    2  0   0 tests/e2e/runtime/teams/team-task-event-current-contract.e2e.test.ts
+skipped   0  0   9 tests/e2e/runtime/token-usage/token-meter-tps-live.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/token-usage/token-usage-runtime-graphql.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/work-journal/work-journal-agy-read-file-spill-scripted-agy.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/work-journal/work-journal-agy-schema-reads-scripted-agy.e2e.test.ts
+skipped   0  0   4 tests/e2e/runtime/work-journal/work-journal-live-runtimes.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/work-journal/work-journal-neutral-vocabulary-scripted-agy.e2e.test.ts
+skipped   0  0   1 tests/e2e/runtime/work-journal/work-journal-restore-transport.e2e.test.ts
+skipped   0  0   0 tests/e2e/secret-management/compaction/real-e2e-compaction-quality.e2e.test.ts
+passed    4  0   1 tests/e2e/secret-management/migrations/custom-provider-readable-id-startup-migration.e2e.test.ts
+passed    1  0   0 tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts
+passed    3  0   0 tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts
+passed    6  0   0 tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts
+skipped   0  0   0 tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts
+passed    1  0   0 tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts
+passed    1  0   0 tests/e2e/secret-management/node-access/secret-vault-independent-process-initialization.e2e.test.ts
+passed    1  0   0 tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts
+passed    1  0   0 tests/e2e/secret-management/node-access/shared-node-outage.e2e.test.ts
+passed    2  0   0 tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts
+passed   13  0   0 tests/e2e/server-settings/server-settings-graphql.e2e.test.ts
+skipped   0  0   2 tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts
+passed    2  0   0 tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts
+skipped   0  0   1 tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts
+passed   29  0   0 tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts
+passed    9  0   0 tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
+passed    5  0   0 tests/e2e/skills/skills-graphql.e2e.test.ts
+passed    1  0   0 tests/e2e/startup/data-folder-state-locations.e2e.test.ts
+passed    4  0   0 tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts
+passed    2  0   0 tests/e2e/token-usage/agy-token-usage-upgrade-continuation.e2e.test.ts
+passed    4  0   0 tests/e2e/token-usage/astra-fable-token-usage-accounting-graphql.e2e.test.ts
+passed    3  0   0 tests/e2e/token-usage/claude-sdk-selected-model-graphql.e2e.test.ts
+passed    5  0   0 tests/e2e/token-usage/gemini-native-pricing-graphql.e2e.test.ts
+passed    6  0   0 tests/e2e/token-usage/gpt56-token-usage-accounting-graphql.e2e.test.ts
+passed    5  0   0 tests/e2e/token-usage/token-usage-analytics-graphql.e2e.test.ts
+passed    2  0   0 tests/e2e/token-usage/token-usage-custom-provider-model-value-backfill-startup.e2e.test.ts
+passed    4  0   0 tests/e2e/token-usage/token-usage-ledger-graphql.e2e.test.ts
+passed    3  0   0 tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts
+passed    2  0   0 tests/e2e/token-usage/token-usage-model-list.e2e.test.ts
+passed    3  0   0 tests/e2e/token-usage/token-usage-provider-name-snapshot-backfill-startup.e2e.test.ts
+passed    1  0   0 tests/e2e/token-usage/token-usage-record-restart-graphql.e2e.test.ts
+passed    2  0   0 tests/e2e/token-usage/token-usage-unit-prices-graphql.e2e.test.ts
+passed    2  0   0 tests/e2e/tool-management/mcp-bulk-import.e2e.test.ts
+passed    2  0   0 tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts
+passed    4  0   0 tests/e2e/tool-management/mcp-http-error-status.e2e.test.ts
+passed    2  0   0 tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts
+passed    4  0   0 tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
+passed    1  0   0 tests/e2e/tool-management/tool-catalog-cleanup.e2e.test.ts
+skipped   0  0   1 tests/e2e/tools/read-file-large-built-server.e2e.test.ts
+passed    3  0   0 tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+passed   12  0   0 tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+passed    6  0   0 tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts
+passed    6  0   0 tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts
+passed    1  0   0 tests/e2e/workspaces/workspaces/search-files-through-gate.e2e.test.ts
+passed    1  0   0 tests/e2e/workspaces/workspaces/workspace-path-refusal-run-launch.e2e.test.ts
+passed   13  0   0 tests/e2e/workspaces/workspaces/workspaces-graphql.e2e.test.ts

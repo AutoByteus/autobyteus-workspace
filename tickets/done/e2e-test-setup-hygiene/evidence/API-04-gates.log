@@ -1,0 +1,26 @@
+case: API-04
+commit: 4603658704 (the evidence commit; secrets range 5167648835..HEAD)
+env: repository root, no namespaces
+date: 2026-12-23
+
+$ bash scripts/check_secrets.sh 5167648835..HEAD
+secret gate: scanning 9 commit(s) in 5167648835..HEAD
+secret gate: PASS (no secrets found)
+exit=0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129327
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dis
+exit=0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10239
+exit=0
+$ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/e2e-test-setup-hygiene
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3712 test files in 65 groups, 718 folder lines; OK
+exit=0

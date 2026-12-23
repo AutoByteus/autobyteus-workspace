@@ -34,11 +34,9 @@ import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
-import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { addKey } from "../../helpers/key-vault.js";
 import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
-import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
@@ -72,7 +70,6 @@ const cannedStream = (model: string, block: Json): string => {
 
 describe("AutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)", () => {
   const originalFetch = globalThis.fetch;
-  const previousTestVaultSetting = capturedTestVaultSetting();
   const anthropicBodies: Json[] = [];
   /** When set, the next Anthropic request that offers this tool is answered with one call to it. */
   let scriptedToolCall: { toolNamePart: string; input: Json } | null = null;
@@ -160,6 +157,8 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
   beforeAll(async () => {
     globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
       const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+      // The usage check of the saved key: Anthropic is offline for it.
+      if (url.href === "https://api.anthropic.com/v1/messages/count_tokens") throw new TypeError("fetch failed (controlled offline)");
       if (url.hostname !== "api.anthropic.com" || url.pathname !== "/v1/messages") return originalFetch(input, init);
       const raw = init?.body ?? (input instanceof Request ? await input.clone().text() : null);
       const body = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw as ArrayBuffer)) as Json;
@@ -182,7 +181,6 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     dataDir = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-edit-e2e-appdata-"));
     await writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n", "utf-8");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: "" });
     closeFixture = await openFixtureKeyrings();
     vi.stubEnv("CODEX_APP_SERVER_COMMAND", path.resolve(__dirname, "../../../fixtures/codex-usage-limit-app-server.mjs"));
     vi.stubEnv("CODEX_FAKE_LOG", path.join(dataDir, "choice-turns"));
@@ -206,7 +204,6 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     await app?.close();
     app = null;
     await closeFixture?.();
-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
     globalThis.fetch = originalFetch;
     vi.unstubAllEnvs();
     for (const dir of [workspaceRootPath, otherWorkspacePath, dataDir]) if (dir) await rm(dir, { recursive: true, force: true });
