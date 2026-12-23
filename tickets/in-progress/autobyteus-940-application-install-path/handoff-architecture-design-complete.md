@@ -17,6 +17,8 @@
 
 - The contract ran on a real built node with a throwaway patch, now reverted: `evidence/contract-prototype-output.txt`.
 - Not run: the dialog itself, and a node in a Linux container (AC-005, for validation).
+- For AC-005: Docker's daemon was not running on this Mac on 2026-12-23. If no safe container is available at validation, API/E2E asks for an evidence decision instead of using one of Ryan's nodes.
+- Applied route: `/architecture_reviewer` (architectural_risk=High).
 
 ## Decisions Already Made
 
