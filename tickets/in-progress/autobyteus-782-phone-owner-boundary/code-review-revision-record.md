@@ -9,6 +9,7 @@
 | CRR-001 | `code-review-report.md` | Implementation review, IR-001 | N/A | `Fail` | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation review, IR-002 | `Fail` | `Pass` | CR-001, CR-002 |
 | CRR-003 | `code-review-report.md` | Failure-origin review, API-REV-001 | `Pass` | `Fail` | CR-003 |
+| CRR-004 | `code-review-report.md` | Implementation review, IR-003 | `Fail` | `Pass` | CR-003 |
 
 ## Revision Entries
 
@@ -93,3 +94,30 @@
 - Material score or classification changes: none; the scorecard is not repeated
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: none beyond the decision. Review gap: rounds 1 and 2 did not compare QR-001 with the request log.
+
+### CRR-004 — The code meets the corrected log requirement unchanged
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 4
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`; CR-003
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-003 (no code change)
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-003)
+- Current authoritative result: `Pass`, 10.0/10 (carried from CRR-002)
+- What changed in the review result and why: QR-001 and AC-006 now leave the node's request log out. A closed file's refusal writes no line of its own on any way in.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open, `Requirement Gap` | Resolved | SR-006, ARCH-REV-005, IR-003 | `requirements-doc.md` QR-001, AC-006, DEC-009; the refusal's callers read in the code; no source in `4c7de0e943..771ffe9481` |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: API-13 has not run against the new text. Correction to CRR-003: two copies of the server's output lie outside the data folder and can be read by a phone (AR-005, DEC-009).

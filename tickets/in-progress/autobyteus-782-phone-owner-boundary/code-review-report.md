@@ -4,27 +4,28 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 3). The source review of round 2 below stands unless this round says otherwise
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004)
+- Review Entry Point: `Implementation Review` (round 4), after the failure-origin review of round 3. The source review of round 2 below stands: no source changed since
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-006)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
 - Design Spec Reviewed As Context: `design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: none that define behavior
-- Relevant Solution Revision IDs: SR-001 to SR-004; this round SR-003, SR-004
+- Relevant Solution Revision IDs: SR-001 to SR-006; this round SR-006
 - Design Review Report Reviewed As Context: `design-review-report.md` (Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-004
+- Relevant Architecture Review Revision IDs: ARCH-REV-004, ARCH-REV-005
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-002 (IR-001 in round 1)
+- Relevant Implementation Revision IDs: IR-003 (no code change); IR-002 is the reviewed code
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: 3
-- Review Scope: `N/A` (failure-origin round); round 2 was a `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: `Targeted Delta Review`: the new text of QR-001, AC-006 and DEC-009 against the unchanged code
+- Review Scope Evidence of round 4: `git diff 4c7de0e943..HEAD` outside the ticket folder holds only API/E2E's two test files
 - Review Scope Evidence of round 2: the delta `329d3e853a..4c7de0e943` changes the behavior of one source file, `phone-file-access.ts`, where CR-001 is, plus two comments, docs and tests. Its four callers, its interface and its imports are unchanged. The merge of `origin/personal` (`329d3e853a`) has no file changed on both sides.
-- Trigger: API/E2E round 1, `Fail`, at `5b3f944398`. Round 2: implementation handoff IR-002, code at `4c7de0e943` (HEAD `a0b334d20e`, documents only)
-- Prior Review Round Reviewed: 2 (CRR-002, `Pass`)
-- Latest Authoritative Round: 3
+- Trigger: implementation handoff IR-003, HEAD `771ffe9481`. Round 3: API/E2E round 1, `Fail`, at `5b3f944398`. Round 2: implementation handoff IR-002, code at `4c7de0e943` (HEAD `a0b334d20e`, documents only)
+- Prior Review Round Reviewed: 3 (CRR-003, `Fail`)
+- Latest Authoritative Round: 4
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
 - API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
@@ -34,6 +35,21 @@
 - Exact Failing Commands / Execution Mode: the gated Docker suite `tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts`, case "QR-001 a refused request leaves neither the path nor the content …"; 5 passed, 1 failed
 - Failure Evidence Paths: `evidence/API-03-docker-suite.log`
 - Reality check of each failing case: the holder of a phone's credential asks for a closed file. Normal use of UC-004, no coincidence; the test held, delayed and scripted nothing. The run is valid.
+
+## The Code Against SR-006 (Round 4)
+
+QR-001 now says: a refusal does not answer the path or the content, and writes no log line of its own that holds them; the node's existing request log is unchanged (DEC-009).
+
+| Way | A closed file's refusal | Own log line |
+| --- | --- | --- |
+| The three REST file routes | `sendUserFile` answers 403 with a fixed sentence; it throws nothing, so the routes' own warnings (`src/api/rest/workspaces.ts:57-75`) are not reached | none |
+| `fileContent` | A `GraphQLError` with the fixed sentence, passed on before the only log call (`src/api/graphql/types/file-explorer.ts:83-91`) | none |
+| `searchFiles` | Left out of the result | none |
+| `folderChildren`, live view | The fixed sentence; close code 4004 | none |
+
+The code meets the text as it is. A path that leaves its workspace with `..`, or that names no file, gets the workspace route's older refusal, with its own warning that holds the path. That is another refusal than a closed file's and is not changed here.
+
+**Correction to round 3.** I wrote that the log lies in the data folder, closed to phones. Two copies of the server's output lie outside it: the desktop app's `~/.autobyteus/logs/app.log` and a Docker node's `/var/log/supervisor/autobyteus_server.log` (AR-005). A phone can read those. They hold addresses, not content, and the architecture review found no log call that writes a credential. DEC-009 weighs this and it is named under "What Stays Reachable", so the decision stands on true reasons.
 
 ## Failure Origin (Round 3)
 
@@ -64,7 +80,7 @@ In 436 the same kind of line (a refused file request with its path) was seen and
 
 - Task size: `Medium`
 - Architectural risk: `High`
-- Selected route: `API/E2E Failure-Origin Review` (round 3)
+- Selected route: `Implementation Review`
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: confirmed; a security boundary of every node.
 
@@ -228,16 +244,7 @@ Overall: 10.0. Categories 2 to 9 are carried from CRR-001, rechecked where the d
 
 ## Findings
 
-CR-001 and CR-002 are resolved; see `code-review-revision-record.md`, CRR-002.
-
-### CR-003 — The requirement forbids a log line that the node's request log has always written
-
-- Severity: not scored; a failure-origin round has no scorecard. It blocks AC-006 and AC-007.
-- Protects: AC-006, QR-001 (UC-004). Evidence and reasons: Failure Origin above.
-- Classification and owner: `Requirement Gap`, Solution Designer.
-- Action needed, one of:
-  1. **Recommended:** say what QR-001 and AC-006 cover: the reply and what the refusal itself writes, beyond the existing request log, as in autobyteus-436. The code stays; API/E2E adjusts case API-13 to that text (the content is still never logged, and no line but the request log's holds the path).
-  2. Confirm that the request log must leave the path out for a closed file. Then the design names how the log learns it, and implementation changes it.
+None. CR-001 and CR-002 were resolved in CRR-002. CR-003 is resolved by SR-006, see `code-review-revision-record.md`, CRR-004.
 
 ## Follow-ups
 
@@ -258,26 +265,26 @@ All accepted: the route and field existence check in the E2E (it needs the runni
 
 ## Classification
 
-`Requirement Gap` (CR-003).
+N/A: `Pass`.
 
 ## Recommended Recipient
 
-- `/solution_designer`
+- `/api_e2e_engineer`; then a note to `/implementation_engineer`
 
 ## Residual Risks
 
 - Not shown on a running WSL node; accepted by DEC-008.
-- API/E2E ran what round 2 left open, all passed except API-13; see its report for the platforms not checked.
+- API/E2E ran what round 2 left open, all passed except API-13, which is to be adjusted to SR-006 and run again; see its report for the platforms not checked.
 - Any new place outside the data folder where AutoByteus keeps a secret must be added to the rule.
 - Released versions have the hole until the release: DEC-006 is to be asked before the merge.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (failure-origin result; one open `Requirement Gap`)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (UC-004 as written)
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: not repeated in this round; round 2 was 10.0/10
-- Failure Origin: requirement wording against the existing request log; not an implementation defect, not a test defect
-- Recommended Recipient: `/solution_designer`
-- Notes: with option 1 no source changes, and only API-13 has to be adjusted and run again.
+- Score: overall 10.0/10, carried from CRR-002 (no source changed); category 1 checked again against SR-006
+- Failure Origin: API-13, requirement wording (round 3), settled by SR-006
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: no open finding. The two test files API/E2E changed get their own review after it passes.
