@@ -35,7 +35,7 @@
 
 ## Words
 
-- **The place:** its own page in the main menu. Its name is part of the design (DEC-015).
+- **The place:** its own page in the main menu. Its name is part of the design (DEC-010).
 - **The builder:** the ready-made agent the user talks to there. Its shown name is part of the design.
 - **A piece of work:** one conversation there, about one agent or team: creating, evaluating, improving, in any order.
 
