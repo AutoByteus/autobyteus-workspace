@@ -1,10 +1,125 @@
 # Implementation Handoff · autobyteus-153 · red-and-gated-tests
 
-In progress. The Test Impact Plan is written before the code change.
+Branch `codex/red-and-gated-tests`, base origin/personal `9705dc1c2d` (unchanged at handoff). Code commits `7c20afa84e` and `0b6b57aca8`. Test code and two module documents only. S = `autobyteus-server-ts`, T = `tickets/in-progress/red-and-gated-tests`.
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Architecture review was selected by the standing user rule and passed (`ARCH-REV-002`, 10/10, no open finding). The same rule requires code review before merge, so this goes to `/code_reviewer` although Medium/Low alone would go direct.
+- Requirements doc: `T/requirements-doc.md` (SR-001, Approved)
+- Investigation notes: `T/investigation-notes.md`
+- Solution revision record: `T/solution-revision-record.md`
+- Design spec: `T/design-spec.md` (SR-003)
+- Supplemental task artifacts: `T/solution-handoff.md`, `T/follow-ups.md` (FU-001–FU-004), `T/evidence/SD-01-trial.diff`, `SD-02-base.md`, `SD-03-outside-lookups.md`, `SD-04-results.md`, `AR-01-probe-fix.diff`
+- Design review report: `T/design-review-report.md`
+- Architecture review revision record: `T/architecture-review-revision-record.md`
+- Triggering rework report: N/A. After the architecture handoff the Solution Designer sent a message (not a file) listing five leftovers to remove; all five are listed under Removals below.
+
+## Current Implementation Summary
+
+- `7c20afa84e`: `SD-01-trial.diff`, then `AR-01-probe-fix.diff`, applied unchanged (IMP-01: 44 files, +340/−241).
+- `0b6b57aca8`: leftover removals in 8 of those files (+31/−33). No assertion, limit value or production file changes.
+- Total against base: 44 files, +369/−272, no file under `src/`.
+
+- Implementation cycle: `Initial`
+- Implementation revision record: `T/implementation-revision-record.md`
+- Current implementation revision ID: `IR-001`
+- Related solution revision IDs: SR-001–SR-003
+- Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
+- Related code-review / API/E2E / delivery revision IDs: N/A
+- Triggering finding IDs: N/A
+
+## Routing Classification (Mandatory)
+
+- Task size: `Medium`
+- Architecture risk: `Low`
+- Design classification section / evidence reference: `T/design-spec.md`, "Task Size And Architectural Risk"
+- Classification confirmed or changed: `Confirmed`
+- Evidence and rationale: 44 files, all test code except two module documents; no production file, contract, stored data, security or deployment surface.
+- Selected route: `Code Review` (standing user rule)
+- Lightweight implementation self-review completed for the direct route: `Not Applicable`
+- New design impact or escalation trigger: `None`
+
+## Reviewed Behavior Implementation Trace
+
+| UC ID | Approved Change / Preserved Outcome | Implemented Path / Key Files | Result / Notes |
+| --- | --- | --- | --- |
+| UC-001 | `pnpm test:integration` passes | `team-agent-tools-mcp-lifecycle.integration`: the stand-in answers `processAccount: () => null` | IMP-06 |
+| UC-002 | Tests behind scripted gates pass | `memberStreamPath` in `S/tests/e2e/helpers/agent-stream-frames.ts`; `AgyRuntimeErrorFixture.connect()` returns `agentFrames`; the other repairs of design §2 | SD-04 runs 4, 7; IMP-05 |
+| UC-003 | Root-only and missing-program failures pass | `withoutComputersFolder`, EC-04 file in place, `maxBuffer`, `node:sqlite` | IMP-08, IMP-05, SD-04 run 8. The two E17 cases stay red as root and pass as `nobody` (design review, DEC-004) |
+| UC-004 | A started server is an ordinary computer's node | `builtTestServerProcessEnvironment` in `test-support/live-e2e/test-runtime-bootstrap.mjs`, used by `startBuiltTestServer` and `builtServerLaunchEnvironment` | SD-04 runs 4, 8; IMP-05 |
+| UC-005 | Prisma's version service is not asked | `CHECKPOINT_DISABLE=1` in the same place and in `prisma-global-setup.ts` | SD-03 |
+| UC-006 | Live suites unchanged | Same starters; their own code changes only by `isLoopbackHost` | Typecheck only (IMP-02); not run |
+| UC-007 | TPS probe and shutdown suite pass | `token-meter-tps-probe.mjs`, `busy-run-stop-now-fixture.mjs` | SD-04 runs 8–10 |
+
+- Changes stayed within the requirements doc's Scope Guardrail: `Yes`
+
+## Key Files Or Areas
+
+- `test-support/live-e2e/test-runtime-bootstrap.mjs` (+ `.d.mts`), `test-support/test-vault/live-server-vault.ts`
+- `S/tests/e2e/helpers/`: `built-server-launch-credential.ts`, `agent-stream-frames.ts`, `agy-runtime-error-fixture.ts`, `collaboration-root-harness.ts`, `built-studio-roots.ts`, `native-runtime-live-harness.ts`
+- `S/tests/fixtures/`, `S/tests/setup/prisma-global-setup.ts`, `S/tests/unit/computers/`
+- `S/docs/modules/credential_proxy.md`, `deepseek_harness_runtime.md`
+
+## Removals (evidence: IMP-07)
+
+The Solution Designer's five. None had a reader:
+
+1. `episodic-catalog`: `expectedEntry`'s parameter `recordedStart`.
+2. `controlled-org-publication-http`: `send`'s parameter `extra` and its spread.
+3. `collaboration-root-harness.ts`: the field `thrown` of `mcpCall`'s result.
+4. `read-file-large-built-server`: `ModelRequest.at` and `.lastUser`. `textOf` stays.
+5. `agy-runtime-error-fixture.ts`: `Run.address`, and the two writes of it in `controlled-org-publication-http`. The evidence JSON that suite saves holds `run` without it now.
+
+Found by me, same kind, in edited files:
+
+6. `read-file-large-built-server`: `Session.output`, never called. The local `output` stays.
+7. `on-demand-stored-models-startup`: `Chat.at`.
+8. `episodic-catalog`: the `text` that `catalogUntil` returned, and the local that only fed it.
+9. Four wait limits that no call passes, each value unchanged and now written where it is used: `waitConnected` (30 s), `tracesOf` (6 lines), `settled` (120 s), the inner `until` of `agy-interrupt-resend-transport` (20 s). This is my reading of Core Principle 17 ("options with only one value still in use"); the designer did not list these four.
+
+## Important Assumptions
+
+- SD-04's recorded runs were made with the built server of the same source; I relied on their table, not their logs.
+
+## Known Risks
+
+- **The 107-file Antigravity run was not repeated after the removals**, although three changed helpers are shared by many of those files. Grounds: the typecheck error list is the same with and without them (IMP-07), no untyped read of a dropped field, no matcher takes a whole `Run`, and the default values are unchanged. SD-04 run 7 is taken to stand.
+- Live suites were not run. On an image host they now start ordinary nodes (design, Risks).
+- C14-01 finds two web queries by constant name (design, Risks).
+
+## Task Design Health Assessment Implementation Check
+
+- Reviewed change posture: cleanup of tests.
+- Reviewed root-cause classification: Local Implementation Defect per test.
+- Reviewed refactor decision: `No Refactor Needed` beyond one owner each for the started server's environment and the member stream address.
+- Implementation matched the reviewed assessment: `Yes`
+- If challenged, routed as `Design Impact`: `N/A`
+- Evidence / notes: the applied change is the reviewed one (IMP-01).
+
+## Legacy / Compatibility Removal Check
+
+- Backward-compatibility mechanisms introduced: `None`
+- Legacy old-behavior retained in scope: `No`
+- Dead code in the touched files and modules removed: `Yes` (Removals; design §5). Checked by the compiler for unused names (none in the 44 files), a type-aware scan for unread members and never-passed parameters, and `git grep`. What the scan also listed and I kept is read by destructuring, a whole-object matcher or an evidence file.
+- Dead code found elsewhere, added to `follow-ups.md`: None
+- Shared structures remain tight: `Yes`
+- Canonical shared design guidance reapplied: `Yes`
+- Deviations from a design principle: `None`
+- Source-file size guardrails: `Yes` (no source implementation file changed)
+
+## Persisted Data Transition Check
+
+- Approved decision: `Not Affected` (design, Task Design Health Assessment). Implementation follows it: `Yes`.
+
+## Environment Or Dependency Notes
+
+- AutoByteus image host, as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2. Every run under `env -i` with a scratch HOME, one server test run at a time.
+- Built-server suites used the server `dist/` built on 2026-12-23; no file under `S/src` is newer.
+- Untracked `dist/` folders are not committed.
 
 ## Test Impact Plan
 
-Written on `d0348be661`, before applying `evidence/SD-01-trial.diff` and `evidence/AR-01-probe-fix.diff`. S = `autobyteus-server-ts`.
+Written on `d0348be661` before the change; rows marked (removals) were added with `0b6b57aca8`.
 
 Picked groups: every group with a changed test, and the groups the catalog names for this kind of change.
 
@@ -15,7 +130,7 @@ Picked groups: every group with a changed test, and the groups the catalog names
 | `background-tasks`, `autobyteus-runtime`, `run-history`, `deepseek-runtime`, `agent-tools`, `collaboration`, `token-usage` | Out-of-date expectations behind their gates, and the TPS probe | — |
 | `memory`, `restart-resume`, `runtime-management` | EC-04, one harness caller, the suite that drops its own preload | — |
 | Every group with tests built on the changed helpers: `tests/e2e/helpers/`, `test-support/live-e2e`, `test-support/test-vault`, the scripted `agy` fixture | Shared test infrastructure. It reaches far (156 files name the scripted `agy`, 84 the built-server bootstrap) | 7 |
-| `others` | Every ticket; it also holds `test-support/` | — |
+| `others` | Every ticket; it also holds `test-support/` and `tests/unit/e2e-helpers/` | — |
 
 Unaffected areas:
 
@@ -33,6 +148,8 @@ Search, over all tracked tests, gated files included:
 | `projected(`, `contentDeltas`, `rowsIn` | `git grep -lE` | Users are in the diff; the migration test's `projected(` is its own function |
 | `LiveServerVaultTarget`, the value of `initializeLiveServerVault` | `git grep` | No user outside the module |
 | `conversationOf` (loses its `address` argument) | `git grep -lE 'conversationOf\('` | 32 files; callers that pass it are in the two diffs, and the typecheck gate shows any other |
+| (removals) `Run.address`, `thrown` | `tsc` with and without; `grep` for untyped reads and whole-`Run` matchers over the 72 fixture users | No reader |
+| (removals) `waitConnected` without its limit | `git grep` for calls and bare references | No call passes a limit, no bare callback; `team-stream-clients-wait-for-connected` reads suite sources for the call |
 
 Coverage decisions:
 
@@ -45,6 +162,57 @@ Coverage decisions:
 | `computer-kept`, `computer-agent-kept`, `episodic-catalog`, `server-package-contents`, `node-vocabulary-stored-names-startup` | computers, memory, build-release, migrations | Needs Update | UC-003, AC-004, AC-008 | Failures of this computer only |
 | `runtime-account-switch-restart-built-server` | runtime-management | Needs Update | UC-004, AC-005 | The starter gives the preload now |
 | `hand-started-run-refusal`, `daily-assistant-collaborator`, `delegation-runtime-choice`, `delegation-forest-restore` | agent-runs, collaboration, restart-resume | Needs Update | REQ-008 | Argument dropped from a helper (AR-001); nothing else |
+| `team-stream-clients-wait-for-connected` (removals) | others | Still Valid | UC-002 | Reads the suites' sources for `waitConnected(` |
 | Other users of the changed helpers | as above | Still Valid | UC-006, AC-005 | They keep their code; run behind their gates where no live provider is needed |
 
-- Selected to run: see Checks Run. The recorded runs of the designer (SD-04) are reused when the applied change is exactly the two diffs.
+- Selected to run: IMP-01 to IMP-08, with the recorded runs reused below.
+
+## Checks Run
+
+Evidence files are in `T/evidence/`; full logs stayed in `/tmp/i153-BcK1/`.
+
+| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-01 | Base plus the two diffs in a temporary index, compared with the commit | `7c20afa84e` | as above | the whole change | AC-007 | Pass | `IMP-01-applied-change.txt` | `files that differ from 7c20afa84e outside tickets/: 0` |
+| IMP-02 | Server and web `typecheck` | server `0b6b57aca8`, web `7c20afa84e` (no web file changed since) | as above | all TypeScript | AC-007 | Pass | `IMP-02-typechecks.log` | `test-file errors: 773 in 265 files (baseline 773 in 265 files)`, production 0; web 85 in 35, production 0 |
+| IMP-03 | Licensing, artifact hygiene, test catalog, secret gate, module cycles, web guards | `0b6b57aca8`; web guards `7c20afa84e` | as above | the diff | — | Pass | `IMP-03-gates.log` | `secret gate: PASS`, `no new reciprocal folder pair` |
+| IMP-04 | Group `others`: server, web, conversation order, native input history, scripts, `autobyteus-ts` | `7c20afa84e`; the web timeout rerun alone on `0b6b57aca8` | as above | whole-code-base checks | — | Fail (2 known, not from this change) | `IMP-04-others-group.log` | See below |
+| IMP-05 | Nine suites that exercise the removals, scripted gates and `RUN_READ_FILE_E2E=1` | `0b6b57aca8` | as above | the 8 files of the removals | UC-002, UC-004, AC-002 | Pass | `IMP-05-suites-after-removals.log` | `57 passed \| 1 skipped` (the browser case) |
+| IMP-06 | `pnpm -C autobyteus-server-ts test:integration --maxWorkers=2` | `0b6b57aca8` | as above | server integration | UC-001, AC-001 | Pass | `IMP-06-integration.log` | `621 passed \| 73 skipped`, 0 failed; `processAccount is not a function` 0 times |
+| IMP-07 | `tsc --noUnusedLocals` with and without the removals; searches | `0b6b57aca8` against `7c20afa84e` | as above | the removals | REQ-007 | Pass | `IMP-07-removals.txt` | `before: 773; after: 773; lines that differ: 0` |
+| IMP-08 | Server `tests/architecture`, `unit/e2e-helpers`, `unit/setup`, `unit/computers` and the server folders of `others`, rerun because several of these read other tests' sources | `0b6b57aca8` | as above, server built | those folders and the sources they read | UC-003, AC-004 | Fail (NAS-86 only) | `IMP-08-scan-and-helper-tests.log` | `378 passed (379)`; the one failure is NAS-86 |
+
+The failures that stand:
+
+- `node-access-boundaries`, NAS-86 (IMP-04, IMP-08): fails on `personal`, already recorded (autobyteus-910 FU-910-06, autobyteus-49 FU-002).
+- `test:native-input-history` does not load: it imports a module that base `9705dc1c2d` does not have (neither the test nor web source is changed here). Already tracked as autobyteus-827.
+- The third failure, `demoImportBoundary` `Test timed out in 5000ms`, was load from my own parallel check runs: alone it passes in 0.8 s.
+
+Reused, not rerun (recorded in `SD-04-results.md` and the design review's Design Walk):
+
+| Recorded Run | Covers | Why it stands |
+| --- | --- | --- |
+| SD-04 runs 4–6, 8 | Gated suites and every suite that starts a built server without a live gate (AC-005, AC-008) | The removals change no runtime behavior (IMP-07); changed suites rerun in IMP-05 |
+| SD-04 run 7 | 107 files behind `RUN_AGY_FAILURE_E2E` (AC-002) | Same; see Known Risks |
+| SD-04 runs 9, 10 | Token meter suite and probe (AC-003) | Untouched by the removals |
+| SD-04 runs 12–14 | The AR-01 suites | Same as runs 4–8 |
+| SD-03 | Outside lookups (AC-006) | The starters are unchanged since |
+| Design review, Design Walk | Root-only cases as `nobody` | `computer-kept` and `computer-agent-kept` are untouched; `episodic-catalog` had removals and was rerun as root (IMP-05), not as `nobody` |
+
+SD-04 run 1 (full integration, on `0b243f0d3e`) is not reused: autobyteus-49 changed `src/` after it. IMP-06 replaces it.
+
+- Base merged this round: `No`
+- Not run, and why: live suites (provider keys, not this ticket's change); the Antigravity run, the built-server set and the token meter after the removals (reused, above).
+
+## Frontend Rendered-Result Check
+
+`Not Applicable`: no rendered frontend changes. The one web file is a test probe.
+
+## Downstream Coverage Hints / Suggested Scenarios
+
+- A live built-server suite with its gate and the vault on an image host (UC-006). Reason: people run these, and every started server now gets the preload; no recorded run has done it.
+- A scripted-gate suite on an ordinary computer (for example a developer's Mac). Reason: the team runs tests there, and every recorded run was on an image host.
+
+## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+Executable validation after code review is owned by `api_e2e_engineer`.
