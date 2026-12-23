@@ -21,6 +21,7 @@
 | SR-014 | Requirements, contract | Founder 2026-12-23: no row for removed and other keys | - | SR-013 | His decision; DEC-006 and DEC-011 open | REQ-032, DEC-025, C-8 | Change asked of the designer |
 | SR-015 | Requirements, contract | Founder 2026-12-23: a limit is a total, not monthly | - | SR-014 | His decision, DEC-011 closed; DEC-006 open | REQ-018, 020, 023, 032; AC-017, 019, 022, 032; C-7 to C-11 | Change asked of the designer |
 | SR-016 | Requirements, contract | Founder 2026-12-23: a reset after paying in more | - | SR-015 | His decision; DEC-006 open | REQ-018, 020, 023, 032; AC-022, 032; DEC-026; C-3, C-7, C-8 | Change asked of the designer |
+| SR-017 | Requirements, contract | Founder 2026-12-23: token figures first, limits in a second ticket | - | SR-016 | His decision; DEC-006 open | DEC-027; UC, REQ, AC and C-7 to C-12 listed in `spend-limits/README.md` | Smaller ticket; second ticket asked of the Project Task Manager |
 
 ## Revision Entries
 
@@ -133,3 +134,8 @@
 - The reset stores the amount spent so far, not a day: the daily rows cannot be cut within a day. No usage record changes.
 - The total over the keys leaves the Spending tab: keys may count from different days.
 - 2026-12-23: the total limit (`22b9a4d8`) and the reset (`873a8e1b`) passed the Solution Designer's review in the running design. Two text points (Z-1, Z-2) go in with the founder's next feedback. He has confirmed the Spending tab before these two changes; the Token tab and Token Statistics are still to be seen by him.
+
+### SR-017 - Two tickets
+
+- This ticket: rows per runtime model with tokens, cost and the key that paid; prices; every call counted once; Token Statistics (it reads the stored totals that M-1 moves, so it cannot wait).
+- Second ticket: limits, Spending tab, reset, stopping agents, provider refusals, failed turns reported as completed. Full documents as of SR-016 are kept in `spend-limits/`.
