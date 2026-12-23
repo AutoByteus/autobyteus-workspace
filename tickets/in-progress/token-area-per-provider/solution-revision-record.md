@@ -15,6 +15,9 @@
 | SR-008 | Requirements, contract | Founder 2026-12-22: cost per key must be visible | - | SR-007 | UC-019 added | REQ-032, AC-032, C-6, DEC-021 to 023 | Sent to the Product Team |
 | SR-009 | Contract, one acceptance criterion | UI design revision 1 (product-ticket token-area-687), G-1 to G-8 | - | SR-008 | None | AC-028 (one wording) | C-5, C-6, C-10, C-11 |
 | SR-010 | Requirements (two edge cases) | UI design revision 2 (e6b873a6), reviewed and passed 2026-12-22 | - | SR-009 | UI pass withdrawn 2026-12-23; revision 3 asked | AC-021, AC-033 | - |
+| SR-011 | Contract | UI design revisions 3 to 5, reviewed 2026-12-23 | U-1, V-1 to V-4, W-1, X-1, X-2 | SR-010 | Corrected; approval unchanged | C-6, C-10 | Pass of revision 5 withdrawn with SR-012 |
+| SR-012 | Requirements | Founder 2026-12-23: the UI is too complicated; a Spending tab | - | SR-011 | His decision; DEC-011 open | REQ-018, DEC-011, DEC-024 | UI design revision 6 |
+| SR-013 | Requirements, contract | UI design revision 6 with grouping (6d043660), reviewed 2026-12-23 | Y-1, Y-2 | SR-012 | Corrected; DEC-006 and DEC-011 open | REQ-002, 017 to 019, 024, 032; UC-019; AC-016, 023, 032, 033; C-6, C-8 | Two points back to the designer |
 
 ## Revision Entries
 
@@ -101,3 +104,9 @@
 - The pass of revision 5 is withdrawn. The review had checked whether each statement is right, not whether it is needed.
 - REQ-018, DEC-024: spend and limits on the Spending tab; the API keys tab goes back to what it was. DEC-011: monthly only is proposed, his answer is open; the contract's `period` field stays until then.
 - The designer gets the direction for this tab and is asked to simplify the other screens the same way.
+
+### SR-013 - Less on the screens, same facts
+
+- Design revision 6 with keys grouped by provider (`6d043660`) reviewed on 2026-12-23, simplicity first: walked and viewed in both languages, desktop and phone width. Two small points went back: Y-1 (nothing says that agents stop at the limit), Y-2 (a gap in Chinese numbers).
+- The designer's five questions accepted: REQ-002 (calls in the opened row), REQ-017 and AC-016 ("Latest prompt" without an extra label), REQ-024 and AC-023 (no "not reported" line for API providers), REQ-019 (counting day only inside the shown period), contract C-6 and C-8.
+- REQ-032, UC-019, AC-032, AC-033 follow the Spending tab. C-6 loses its list of keys and its second total; C-8 gets the month's answer. No stored field changed.

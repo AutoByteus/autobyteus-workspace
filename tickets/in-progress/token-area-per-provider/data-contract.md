@@ -1,6 +1,6 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-011
+- Package `token-area-per-provider`, solution revision SR-013
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -118,21 +118,35 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 | Record | Content |
 | --- | --- |
 | By runtime and model row | The figures, with `billing`, `key`, `price_status`, `missing_price_reasons[]` and `unit_prices` |
-| **Spend of the period** (new) | `total_usd`; `counts_from` when the period starts before the update; and `keys[]`, highest first: `{ key, keyring, provider, spent_usd, unpriced_tokens }`. `keyring` is the key's place in the Key Vault, for the link. Usage billed per token without a labelled key is one entry per provider with `key: null`. Subscription, local and unknown-billing usage is not part of it. A day or week wholly before `counts_from` has no spend figure: "not recorded", never $0. `total_usd` is the period's `billed_cost`; amounts are sent unrounded and only the page rounds, so the same money reads the same everywhere |
+| `counts_from` (new) | The day spend counts from, when the period starts before the update; else empty. A day or week wholly before it has no spend figure: "not recorded", never $0 |
 | Run details row | Runs with usage in the period; each has its `runtime_models[]`, marked as the run's whole life |
 
-`total_usd` is the period's `billed_cost`. Tokens without a price that belong to the spend are the sum over `keys[]`; the others are the rest of `unpriced_tokens`. Without filters, a key's amount this month equals its spend in the Key Vault (C-8). A period that ends before the update has no `total_usd`: "Not recorded".
+What was spent in the period is `billed_cost`; there is no second total. Spend per key is the table grouped by key: each row has its `key`. A period that ends before the update has no `billed_cost`: "Not recorded".
 
-### C-8 A key's spend, for the screens (`KeySpend`)
+### C-8 Spend and limits, for the screens
+
+**The Spending tab** reads one answer for the current month (UTC):
+
+| Field | Meaning |
+| --- | --- |
+| `total_usd` | The month's `billed_cost`, without filters: the same figure as in Token Statistics |
+| `counts_from` | The first of the month, or the day of the update when it is later |
+| `unpriced_tokens` | Tokens billed per token without a price, not counted |
+| `keys[]` | A `KeySpend` for every labelled key of a cloud model provider, used or not, with its `provider` and `label`. The page groups and orders them |
+| `other_spent_usd` | Spent on removed keys and without a labelled key; empty when none. With `keys[]` it makes up `total_usd` |
+
+Amounts are sent unrounded and only the page rounds, so the same money reads the same everywhere.
+
+**One key's spend (`KeySpend`)**
 
 | Field | Meaning | Read By |
 | --- | --- | --- |
-| `key_id` | The key | Key Vault page, Runtimes |
+| `key_id` | The key | Spending tab, Runtimes |
 | `spent_usd` | Its spend in the period; without a limit: this month | Same |
-| `counts_from` | The day it counts from. Never earlier than the day this change was installed (stored coverage start) | "Since 1 December" |
-| `unpriced_tokens` | Tokens on this key without a price, not counted | "12,000 tokens have no price" |
 | `limit` | `null`, or `{ amount_usd, period, resets_at }` (`resets_at` empty for `none`) | Limit line |
 | `state` | `no_limit`, `below`, `near` (from 80 %), `reached` | Colour and text |
+
+With `period: none` the spend counts from the limit's own `counts_from` (C-7). Whether `period` stays is open (DEC-011: monthly only is proposed); the design offers the monthly limit only.
 
 Settings writes: set a limit (`key_id`, `amount_usd`, `period`), remove it (`key_id`). Refused: `AMOUNT_INVALID`, `KEY_NOT_FOUND`.
 
@@ -234,7 +248,7 @@ A run on AutoByteus's own runtime with the Anthropic key "Company", then Codex o
 A key near its limit, and the same key after the limit:
 
 ```json
-{ "key_id": "3f9c0a1b2c4d", "spent_usd": 163.2, "counts_from": "2026-12-01", "unpriced_tokens": 12000,
+{ "key_id": "3f9c0a1b2c4d", "spent_usd": 163.2,
   "limit": { "amount_usd": 200, "period": "month", "resets_at": "2027-01-01T00:00:00Z" }, "state": "near" }
 { "problem": "SPEND_LIMIT_REACHED", "keyring": "provider.anthropic.api-key", "label": "Company", "vault": null,
   "limit": { "amount_usd": 200, "spent_usd": 201.4, "resets_at": "2027-01-01T00:00:00Z" } }
@@ -262,7 +276,9 @@ Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 ## 7. Own Review
 
-Added on 2026-12-22 after the review of the UI design: the figures of a period, a day and a table row are one set (C-6), an Org run has a server sum, a switch notice says whose limit it was, and a key in Token Statistics has its place in the Key Vault. All come from columns that C-1 and C-3 already have; no stored field was added. Dropped: a mark that a price step was assumed, because Grok always reports its calls.
+Added on 2026-12-22 after the review of the UI design: the figures of a period, a day and a table row are one set (C-6), an Org run has a server sum, and a switch notice says whose limit it was. All come from columns that C-1 and C-3 already have; no stored field was added. Dropped: a mark that a price step was assumed, because Grok always reports its calls.
+
+Simplified on 2026-12-23 with the Spending tab: Token Statistics no longer has a second total and its own list of keys, because its table can be grouped by key; the month's answer for the Spending tab has the total, every key and the rest. The tokens without a price and the counting day are given once, not per key. No stored field changed.
 
 Added on 2026-12-22 after the founder's words "I don't have any transparency how much I spend": spend was visible per key and per run, but nowhere in total.
 
