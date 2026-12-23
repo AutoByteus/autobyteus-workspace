@@ -2,18 +2,16 @@
 
 ## Document Status
 
-- Status: `Draft` (used for the Product Team's third round; the user approves it together with the design)
-- Current solution revision ID: SR-009
+- Status: `Draft`, complete and ready for the user's approval together with the design
+- Current solution revision ID: SR-010
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: none approved. The third round's early version (`9c65fa4d`, Agent Builder, with the two computers) follows this document and is
-  shown to the user. The second round (`1a87a6e5`) designed the earlier requirements
-  (SR-003: a form, a list with verdicts, result pages) and is superseded. The brief:
-  [product-design-request.md](product-design-request.md)
+- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `e6d874cf`, 45 pictures),
+  checked and consistent with this document; waiting for the user. Its brief: [product-design-request.md](product-design-request.md)
 
 ## The User's Direction (2026-12-23, this conversation)
 
@@ -158,6 +156,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-012 | Which computers? | Two kept ones, signed in once each, as the user described here and in autobyteus-924 (its option E). An API key stays possible instead of the sign-in | User, 2026-12-23 | Decided |
 | DEC-013 | How many tests at the same moment? | Two signed-in computers serve one comparison. Recommendation: one pair first; other tests wait and start by themselves, while creating and writing new versions go on in parallel. A second pair means two more sign-ins and uses all 4 computers (E-15) | User | Needs user |
 | DEC-014 | Who prepares the two computers, and when? | The page creates them on one click, guided by the builder, when a test is wanted for the first time. The setup also has a fixed, quiet place on the page, where he can prepare it earlier and sees both computers' state: "it's more like a studio … user needs to be able to prepare the setups". Creating agents needs none of it. The user: "on the page they should already do that"; he asked for this suggestion | Solution Designer, on the user's words | Recommended to the user |
+| DEC-015 | What are the two computers called in the Computers tab and in Settings? | "Agent Builder: old version" and "Agent Builder: new version", as the designer proposed: the user sees whose they are | Solution Designer | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 

@@ -11,6 +11,7 @@
 | SR-007 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-014, UC-015, REQ-009, REQ-016, REQ-017, DEC-007, DEC-012, DEC-013, PRE-001 | Two kept, signed-in computers, old and new, visible in the Agent Builder |
 | SR-008 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-014, DEC-014 | The builder guides the preparation; the page creates both computers |
 | SR-009 | Requirements | The two computers in the design (`9c65fa4d`) | Draft | Draft | UC-006 | Design of the first evaluation right; shown to the user |
+| SR-010 | Requirements | The complete design (`e6d874cf`) | Draft | Draft, ready for the user | DEC-015 | Design complete and consistent; no corrections |
 
 ### SR-001: first requirements draft
 
@@ -85,3 +86,9 @@
 - Accepted from the designer: keeping a new version without a comparison (UC-006); both sign-ins at the first setup; engine and computers as two steps.
 - Still to come from the designer: the remaining states, Chinese texts, full specification. Approval: none yet; DEC-011, DEC-013 and DEC-014 were
   recommended to the user, and he has not objected.
+
+### SR-010: the complete design
+
+- Checked: the full specification and all 45 pictures. The first evaluation was clicked through in `9c65fa4d`; the states added since were not clicked through by me.
+- Decided: DEC-015. No corrections asked.
+- Approval: none yet. The user is asked to approve the requirements and the design together, with DEC-011, DEC-013 and DEC-014 as recommended.

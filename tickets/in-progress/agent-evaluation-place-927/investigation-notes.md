@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-009
+- Current solution revision ID: SR-010
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -56,3 +56,4 @@ Everything below was read, except E-11, which was measured from records. No eval
 | --- | --- | --- | --- |
 | `product-design-request.md` | Solution Designer | Brief to the Product Team | sent |
 | `ui-ux-spec.md`, 42 pictures, clickable reference: `autobyteus-web-design`, branch `design/evaluations-927`, commit `145a426a` | Product Team | Design of the earlier requirements (SR-001 to SR-003); second round `1a87a6e5` | superseded by SR-004 |
+| `ui-ux-spec.md`, 45 pictures, clickable reference: same branch, commit `e6d874cf` | Product Team | Design of the Agent Builder, UC-001 to UC-015 | checked 2026-12-23 (every picture seen); waiting for the user |
