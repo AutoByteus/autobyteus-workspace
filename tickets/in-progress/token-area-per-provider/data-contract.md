@@ -36,7 +36,7 @@ One row per run and runtime model.
 | `model_call_count` | Model calls | Fold | Row |
 | Tokens: `accounting_input_tokens`, `standard_input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `cache_creation_5m_input_tokens`, `cache_creation_1h_input_tokens`, `accounting_output_tokens`, `reasoning_output_tokens` | Input, its parts, output, and the thinking part of output | Fold | Row, its details, the cards |
 | Costs: `estimated_api_{input, standard_input, cache_read_input, cache_creation_input, cache_creation_5m_input, cache_creation_1h_input, output, reasoning_output, total}_cost` | Cost per part; empty when it has no price | Fold | Row, its details, the cards |
-| `cache_state` | Whether the runtime reports cache reads. An earlier-usage row of several runtimes, only some of which reported them, counts as not reported: a rate over a part of unknown size would be wrong | Fold | "Cache hit" or "not reported" |
+| `cache_state` | Whether the runtime reports cache reads. An earlier-usage row of several runtimes, only some of which reported them, is partly reported and has no rate: a rate over a part of unknown size would be wrong | Fold | "Cache hit", "not reported" or "partly reported" |
 | `pricing_summary_json` | Currency, price status, what has no price, unit prices | Fold | Row price status, unit prices |
 
 ### C-2 `token_usage_run_records` (changed)
