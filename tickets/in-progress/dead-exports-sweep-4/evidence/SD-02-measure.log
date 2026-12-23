@@ -1,0 +1,629 @@
+SD-02 · Round 35 re-measure, 2026-12-23 UTC. Base origin/personal 805db5c193; trial = base + SD-01-trial.diff (committed locally, then dropped).
+
+## size
+ 27 files changed, 132 insertions(+), 174 deletions(-)
+source:  19 files changed, 29 insertions(+), 78 deletions(-)
+
+## flag tool (rank-dead.py) in the two folders on the base (whole src: 1717)
+UNUSED-EXPORT src/agent-package-definitions/monitor/agent-package-layout.ts PackageLayoutPath
+UNUSED-EXPORT src/agent-package-definitions/monitor/agent-package-layout.ts locateInPackageLayout
+UNUSED-EXPORT src/agent-package-definitions/monitor/agent-package-folder-watcher.ts PackageFolderWatchState
+TEST-ONLY src/agent-package-definitions/monitor/agent-package-folder-watcher.ts PackageFolderChangeSink
+TEST-ONLY src/agent-package-definitions/monitor/agent-package-folder-watcher.ts PACKAGE_CATCH_UP_DELAY_MS
+TEST-ONLY src/agent-package-definitions/monitor/agent-package-folder-watcher.ts PackageFolderWatch
+TEST-ONLY src/agent-package-definitions/changes/agent-package-definition-change-messages.ts AgentPackageDefinitionChangeMessageSchema
+UNUSED-EXPORT src/agent-package-definitions/changes/agent-package-definition-change-hub.ts AgentPackageDefinitionChangeConnection
+UNUSED-EXPORT src/agent-package-definitions/providers/agent-folder-reader.ts isAgentFolderName
+UNUSED-EXPORT src/agent-package-definitions/providers/definition-folder-presence.ts PresentDefinitionFolder
+UNUSED-EXPORT src/agent-package-definitions/providers/agent-team-folder-reader.ts TEAM_DEFINITION_FILES
+TEST-ONLY src/agent-package-definitions/domain/definition-avatar-file.ts DEFINITION_AVATAR_MAX_BYTES
+UNUSED-EXPORT src/agent-package-definitions/domain/definition-avatar-file.ts DefinitionAvatarRead
+UNUSED-EXPORT src/agent-package-definitions/domain/definition-avatar-address.ts DEFINITION_AVATAR_ROUTE_PREFIX
+TEST-ONLY src/agent-package-definitions/domain/definition-avatar-address.ts definitionAvatarAddress
+TEST-ONLY src/agent-package-definitions/domain/definition-avatar-address.ts isDefinitionAvatarAddress
+UNUSED-EXPORT src/agent-package-definitions/domain/agent-package-definition-types.ts DefinitionLoadIssueCode
+UNUSED-EXPORT src/agent-package-definitions/services/agent-package-definition-store.ts AgentPackageDefinitionEntry
+UNUSED-EXPORT src/agent-package-definitions/services/agent-package-definition-reloader.ts DEFAULT_SETTLE_QUIET_MS
+UNUSED-EXPORT src/agent-package-definitions/services/agent-package-definition-reloader.ts DEFAULT_SETTLE_CAP_MS
+UNUSED-EXPORT src/agent-package-definitions/services/agent-package-definition-reloader.ts PackageRegistrationListener
+UNUSED-EXPORT src/agent-package-definitions/services/agent-package-definition-reloader.ts AgentPackageDefinitionReloaderOptions
+TEST-ONLY src/agent-package-definitions/services/agent-package-definitions.ts resetProcessAgentPackageDefinitionsForTests
+UNUSED-EXPORT src/agent-org-definition/providers/agent-org-definition-node-reader.ts orgRevisionFor
+UNUSED-EXPORT src/agent-org-definition/providers/agent-org-definition-config.ts AgentOrgDefinitionConfigMember
+UNUSED-EXPORT src/agent-org-definition/providers/agent-org-definition-config.ts AgentOrgDefinitionConfigFile
+UNUSED-EXPORT src/agent-org-definition/providers/agent-org-definition-config.ts AgentOrgDefinitionConfigParseError
+TEST-ONLY src/agent-org-definition/providers/agent-org-owned-definition-source-index.ts listAgentOrgOwnedDefinitionSources
+UNUSED-EXPORT src/agent-org-definition/utils/org-md-parser.ts OrgMdFields
+UNUSED-EXPORT src/agent-org-definition/utils/org-md-parser.ts OrgMdParseError
+UNUSED-EXPORT src/agent-org-definition/utils/agent-org-owned-definition-id.ts isAgentOrgOwnedAgentDefinitionId
+UNUSED-EXPORT src/agent-org-definition/services/agent-org-definition-service.ts AgentOrgAdmissionEntry
+
+## flag tool on the trial (whole src: 1694)
+TEST-ONLY src/agent-package-definitions/monitor/agent-package-folder-watcher.ts PackageFolderChangeSink
+TEST-ONLY src/agent-package-definitions/monitor/agent-package-folder-watcher.ts PACKAGE_CATCH_UP_DELAY_MS
+TEST-ONLY src/agent-package-definitions/monitor/agent-package-folder-watcher.ts PackageFolderWatch
+TEST-ONLY src/agent-package-definitions/changes/agent-package-definition-change-messages.ts AgentPackageDefinitionChangeMessageSchema
+TEST-ONLY src/agent-package-definitions/domain/definition-avatar-file.ts DEFINITION_AVATAR_MAX_BYTES
+TEST-ONLY src/agent-package-definitions/domain/definition-avatar-address.ts definitionAvatarAddress
+TEST-ONLY src/agent-package-definitions/domain/definition-avatar-address.ts isDefinitionAvatarAddress
+TEST-ONLY src/agent-package-definitions/services/agent-package-definitions.ts resetProcessAgentPackageDefinitionsForTests
+TEST-ONLY src/agent-org-definition/providers/agent-org-owned-definition-source-index.ts listAgentOrgOwnedDefinitionSources
+
+## exact references (TypeScript language service, src + tests) of the members the scans flagged, on the base
+
+### src/agent-org-definition/providers/agent-org-definition-config.ts:27:code: src 0, tests 0
+
+### src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts:8:kind: src 11, tests 0
+  src/agent-definition/providers/team-local-agent-discovery.ts:86 teamSourcePaths.kind === "application_owned"
+  src/agent-definition/providers/team-local-agent-discovery.ts:90 teamSourcePaths.kind === "application_owned"
+  src/agent-definition/providers/team-local-agent-discovery.ts:94 teamSourcePaths.kind === "application_owned"
+  src/agent-definition/providers/team-local-agent-discovery.ts:98 teamSourcePaths.kind === "application_owned"
+  src/agent-team-definition/providers/agent-team-definition-node-reader.ts:42 ownershipScope: source.kind === "application_owned" ? "application_owned" : source.kind === "agent_org_owned" ? "agent_org_owned"
+  src/agent-team-definition/providers/agent-team-definition-node-reader.ts:43 ownerOrgId: source.kind === "agent_org_owned" ? source.orgDefinitionId : null,
+  src/agent-team-definition/providers/agent-team-definition-node-reader.ts:44 ownerOrgName: source.kind === "agent_org_owned" ? source.orgDefinitionName : null,
+  src/agent-team-definition/providers/agent-team-definition-node-reader.ts:45 ownerApplicationId: source.kind === "application_owned" ? source.applicationId : null,
+  src/agent-team-definition/providers/agent-team-definition-node-reader.ts:46 ownerApplicationName: source.kind === "application_owned" ? source.applicationName : null,
+  src/agent-team-definition/providers/agent-team-definition-node-reader.ts:47 ownerPackageId: source.kind === "application_owned" ? source.packageId : null,
+  src/agent-team-definition/providers/agent-team-definition-node-reader.ts:48 ownerLocalApplicationId: source.kind === "application_owned" ? source.localApplicationId : null,
+
+### src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts:9:subject: src 3, tests 0
+  src/skills/services/skill-discovery.ts:89 || (left.subject === right.subject ? 0 : left.subject === "agent" ? -1 : 1)
+  src/skills/services/skill-discovery.ts:91 return sources.flatMap((source) => source.subject === "agent"
+  src/agent-team-definition/providers/team-definition-source-paths.ts:149 W ? { ...source, subject: "agent_team", teamDir: source.definitionDir }
+
+### src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts:11:localDefinitionId: src 1, tests 4
+  src/skills/services/skill-discovery.ts:90 || left.localDefinitionId.localeCompare(right.localDefinitionId));
+  tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:30 expect(sources.map((source) => source.localDefinitionId)).toEqual(["b", "a"]);
+  tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:65 expect(sources.map((source) => source.localDefinitionId)).toEqual(["b"]);
+  tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:94 expect(listAgentOrgOwnedDefinitionSourcesSync({ subject: "agent", orgRoots }).map((source) => `${source.rootPath === rootA ? "A" :
+  tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:96 expect(listAgentOrgOwnedDefinitionSourcesSync({ subject: "agent_team", orgRoots }).map((source) => source.localDefinitionId))
+
+### src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts:14:orgDir: src 0, tests 0
+
+### src/agent-org-definition/services/agent-org-definition-service.ts:27:definitionId: src 0, tests 0
+
+### src/agent-org-definition/services/agent-org-definition-service.ts:30:definitionPath: src 0, tests 0
+
+### src/agent-org-definition/services/agent-org-definition-service.ts:31:packageRoot: src 0, tests 0
+
+### src/agent-org-definition/services/agent-org-definition-service.ts:32:sourceClass: src 0, tests 0
+
+### src/agent-org-definition/services/agent-org-definition-service.ts:92:usingLastGood: src 0, tests 0
+
+### src/agent-org-definition/services/agent-org-definition-service.ts:113:reloadAgentPackageDefinitions: src 0, tests 0
+
+### src/agent-org-definition/utils/org-md-parser.ts:3:code: src 0, tests 0
+
+### src/agent-org-definition/utils/org-md-parser.ts:4:filePath: src 0, tests 0
+
+### src/agent-org-definition/utils/agent-org-owned-definition-id.ts:18:isAgentOrgOwnedAgentDefinitionId: src 0, tests 0
+
+### src/agent-org-definition/utils/agent-org-owned-definition-id.ts:22:isAgentOrgOwnedTeamDefinitionId: src 2, tests 3
+  src/agent-team-definition/providers/team-definition-source-paths.ts:17 W import { isAgentOrgOwnedTeamDefinitionId } from "../../agent-org-definition/utils/agent-org-owned-definition-id.js";
+  src/agent-team-definition/providers/team-definition-source-paths.ts:141 if (isAgentOrgOwnedTeamDefinitionId(teamId)) {
+  tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts:12 W import { buildAgentOrgOwnedDefinitionId, isAgentOrgOwnedTeamDefinitionId } from '../../../src/agent-org-definition/utils/agent-org
+  tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts:173 expect(isAgentOrgOwnedTeamDefinitionId(id)).toBe(true);
+  tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts:176 expect(isAgentOrgOwnedTeamDefinitionId(id)).toBe(false);
+
+### src/agent-package-definitions/domain/agent-package-definition-types.ts:107:kind: src 3, tests 3
+  src/agent-package-definitions/providers/agent-folder-reader.ts:20 W readonly kind = "agent" as const;
+  src/agent-package-definitions/providers/agent-team-folder-reader.ts:77 W readonly kind = "agent_team" as const;
+  src/agent-package-definitions/providers/agent-org-folder-reader.ts:35 W readonly kind = "agent_org" as const;
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:28 W constructor(readonly kind: K) {}
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:37 return { status: "read", location, nested: new Map(), root: { kind: this.kind, result: { status: "invalid", code: "DEFINITION_CONT
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:42 kind: this.kind,
+
+### src/agent-package-definitions/providers/agent-folder-reader.ts:20:kind: src 3, tests 3
+  src/agent-package-definitions/domain/agent-package-definition-types.ts:107 readonly kind: K;
+  src/agent-package-definitions/providers/agent-team-folder-reader.ts:77 W readonly kind = "agent_team" as const;
+  src/agent-package-definitions/providers/agent-org-folder-reader.ts:35 W readonly kind = "agent_org" as const;
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:28 W constructor(readonly kind: K) {}
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:37 return { status: "read", location, nested: new Map(), root: { kind: this.kind, result: { status: "invalid", code: "DEFINITION_CONT
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:42 kind: this.kind,
+
+### src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:10:state: src 0, tests 14
+  tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:325 await waitFor(async () => feed!.watcher.getPackageFolderWatchStatus(packageRoot)?.state, (state) => state === "FOLDER_MISSING");
+  tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:334 await waitFor(async () => feed!.watcher.getPackageFolderWatchStatus(packageRoot)?.state, (state) => state === "WATCHING");
+  tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:364 expect(feed!.watcher.getPackageFolderWatchStatus(packageRoot)?.state).toBe("WATCHING");
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:223 await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "FOLDER_MISSING");
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:230 await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "WATCHING");
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:255 await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "WATCHING");
+  … tests in: tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts, tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+
+### src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:10:message: src 0, tests 0
+
+### src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:163:whenReady: src 0, tests 13
+  tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:126 await feed.watcher.whenReady();
+  tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:298 await feed!.watcher.whenReady();
+  tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:336 await feed!.watcher.whenReady();
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:179 await monitor!.whenReady();
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:195 await monitor!.whenReady();
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:218 await monitor!.whenReady();
+  … tests in: tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts, tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+
+### src/agent-package-definitions/services/agent-package-definition-reloader.ts:123:markFolderChanged: src 0, tests 16
+  tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts:111 const detected = () => definitions.packageDefinitions.reloader.markFolderChanged("agent_org", "org");
+  tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts:220 getProcessAgentPackageDefinitions().reloader.markFolderChanged("agent", created.id as string);
+  tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts:276 getProcessAgentPackageDefinitions().reloader.markFolderChanged("agent", created.id as string);
+  tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts:104 f.packageDefinitions.reloader.markFolderChanged('agent_org', 'alpha');
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:98 reloader.markFolderChanged("agent", "new");
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:113 reloader.markFolderChanged("agent", "a");
+  … tests in: tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts, tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts, tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts, tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts, tests/unit/agent-package-definitions/definition-folder-readers.test.ts, tests/unit/collaboration-definition-admission/definition-admission-service.test.ts, tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts
+
+### src/agent-package-definitions/services/agent-package-definition-store.ts:35:kind: src 0, tests 0
+
+### src/agent-package-definitions/services/agent-package-definition-store.ts:40:folder: src 0, tests 0
+
+### src/agent-package-definitions/services/agent-package-definition-store.ts:41:isFolderRoot: src 0, tests 0
+
+### src/agent-package-definitions/services/agent-package-definition-store.ts:168:getDefinition: src 0, tests 56
+  tests/unit/agent-definition/agent-definition-service-processors.test.ts:114 expect(definitions.store.getDefinition("agent", "test-id")?.inputProcessorNames).toEqual(["MANDATORY_A", "legacy_optional"]);
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:89 expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:100 expect(store.getDefinition("agent", "new")).not.toBeNull();
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:118 expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:121 expect(store.getDefinition("agent", "a")?.instructions).toBe("v2");
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:176 expect(store.getDefinition("agent_team", "t")).not.toBeNull();
+  … tests in: tests/unit/agent-definition/agent-definition-service-processors.test.ts, tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts, tests/unit/agent-package-definitions/agent-package-definition-store.test.ts, tests/unit/agent-package-definitions/definition-avatar-readers.test.ts, tests/unit/agent-package-definitions/definition-folder-readers.test.ts
+
+### src/agent-package-definitions/services/agent-package-definition-store.ts:155:folderOf: src 5, tests 3
+  src/agent-definition/services/agent-definition-service.ts:375 const folder = store.folderOf("agent", definitionId);
+  src/agent-definition/services/agent-definition-service.ts:465 const folder = this.packageDefinitions.store.folderOf("agent", definitionId)
+  src/agent-team-definition/services/agent-team-definition-service.ts:285 const folder = store.folderOf("agent_team", definitionId);
+  src/agent-team-definition/services/agent-team-definition-service.ts:376 const folder = store.folderOf("agent_team", definitionId);
+  src/agent-team-definition/services/agent-team-definition-service.ts:403 const folder = this.packageDefinitions.store.folderOf("agent_team", definitionId)
+  tests/unit/agent-package-definitions/agent-package-definition-store.test.ts:117 expect(store.folderOf("agent", "team-local-agent:t:a")).toEqual({ kind: "agent_team", folderId: "t" });
+  tests/unit/agent-package-definitions/agent-package-definition-store.test.ts:133 expect(store.folderOf("agent", "team-local-agent:t:a")).toBeNull();
+  tests/unit/agent-package-definitions/definition-folder-readers.test.ts:147 expect(packageDefinitions.store.folderOf("agent", localId)).toEqual({ kind: "agent_org", folderId: "studio" });
+
+### src/agent-package-definitions/services/agent-package-definition-store.ts:132:remove: src 2, tests 1
+  src/agent-package-definitions/services/agent-package-definition-store.ts:79 if (read.status === "absent") return this.remove(kind, folderId);
+  src/agent-package-definitions/services/agent-package-definition-store.ts:82 if (!rootResult.stored) return this.remove(kind, folderId);
+  tests/unit/agent-team-definition/agent-team-definition-service.test.ts:52 else definitions.store.remove("agent_team", "team-1");
+
+### src/agent-package-definitions/services/agent-package-definition-reloader.ts:26:isRootPresent: src 1, tests 1
+  src/agent-package-definitions/services/agent-package-definition-reloader.ts:106 this.isRootPresent = options.isRootPresent ?? defaultIsRootPresent;
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:63 W isRootPresent: async () => options.rootPresent?.() ?? true,
+
+### src/agent-package-definitions/services/agent-package-definition-reloader.ts:27:logger: src 1, tests 1
+  src/agent-package-definitions/services/agent-package-definition-reloader.ts:107 this.logger = options.logger ?? console;
+  tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:64 W logger: { warn: () => undefined },
+
+### src/agent-package-definitions/services/agent-package-definitions.ts:17:settleQuietMs: src 1, tests 0
+  src/agent-package-definitions/services/agent-package-definitions.ts:29 settleQuietMs: input.settleQuietMs,
+
+### src/agent-package-definitions/services/agent-package-definitions.ts:18:settleCapMs: src 1, tests 0
+  src/agent-package-definitions/services/agent-package-definitions.ts:30 settleCapMs: input.settleCapMs,
+
+### src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:112:logger: src 1, tests 3
+  src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:118 this.logger = options.logger ?? console;
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:360 W logger: { warn: () => undefined },
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:481 W logger: { warn: () => undefined },
+  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:573 W monitor = new AgentPackageFolderWatcher({ sink: recorded.sink, createWatcher, createParentFolderWatch, logger: { warn } });
+
+### src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:114:catchUpDelayMs: src 1, tests 0
+  src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:119 this.catchUpDelayMs = options.catchUpDelayMs ?? PACKAGE_CATCH_UP_DELAY_MS;
+
+## scans on the base, all 26 files (literal scan: without CTX lines)
+== dead-members
+src/agent-org-definition/providers/agent-org-definition-config.ts:27 code | name-level readers in src: 406 | writes:
+src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts:13 orgDir | name-level readers in src: 4 | writes:
+src/agent-org-definition/providers/agent-org-owned-definition-source-index.ts:109 subject | name-level readers in src: 42 | writes: src/agent-team-definition/providers/team-definition-source-paths.ts:144 src/agent-team-definition/providers/file-agent-team-definition-provider.ts:186 src/agent-team-definition/providers/file-agent-team-definition-provider.ts:203 src/agent-definition/providers/file-agent-definition-provider.ts:230 src/agent-definition/providers/file-agent-definition-provider.ts:366 src/agent-definition/providers/file-agent-definition-provider.ts:407
+src/agent-org-definition/providers/agent-org-owned-definition-source-index.ts:110 orgRoots | name-level readers in src: 3 | writes: src/agent-team-definition/providers/team-definition-source-paths.ts:145 src/agent-team-definition/providers/file-agent-team-definition-provider.ts:186 src/agent-team-definition/providers/file-agent-team-definition-provider.ts:203 src/agent-definition/providers/file-agent-definition-provider.ts:230 src/agent-definition/providers/file-agent-definition-provider.ts:366 src/agent-definition/providers/file-agent-definition-provider.ts:407
+src/agent-org-definition/services/agent-org-definition-service.ts:26 definitionId | name-level readers in src: 52 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:29 definitionPath | name-level readers in src: 10 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:30 packageRoot | name-level readers in src: 12 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:31 sourceClass | name-level readers in src: 11 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:92 usingLastGood | name-level readers in src: 1 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:113 reloadAgentPackageDefinitions | name-level readers in src: 4 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:157 code | name-level readers in src: 406 | writes: src/agent-org-definition/services/agent-org-definition-service.ts:158
+src/agent-org-definition/utils/org-md-parser.ts:3 code | name-level readers in src: 406 | writes:
+src/agent-org-definition/utils/org-md-parser.ts:4 filePath | name-level readers in src: 50 | writes:
+src/agent-package-definitions/domain/agent-package-definition-types.ts:44 agent_team | name-level readers in src: 228 | writes:
+src/agent-package-definitions/domain/agent-package-definition-types.ts:45 agent_org | name-level readers in src: 120 | writes:
+src/agent-package-definitions/domain/agent-package-definition-types.ts:107 kind | name-level readers in src: 519 | writes: src/agent-package-definitions/providers/agent-folder-reader.ts:20 src/agent-package-definitions/providers/agent-team-folder-reader.ts:77 src/agent-package-definitions/providers/agent-org-folder-reader.ts:35
+src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:10 state | name-level readers in src: 122 | writes:
+src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:10 message | name-level readers in src: 550 | writes:
+src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:44 close | name-level readers in src: 193 | writes: src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:53
+src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:163 whenReady | name-level readers in src: 1 | writes:
+src/agent-package-definitions/providers/agent-folder-reader.ts:20 kind | name-level readers in src: 519 | writes: src/agent-package-definitions/domain/agent-package-definition-types.ts:107 src/agent-package-definitions/providers/agent-team-folder-reader.ts:77 src/agent-package-definitions/providers/agent-org-folder-reader.ts:35
+src/agent-package-definitions/providers/agent-org-folder-reader.ts:35 kind | name-level readers in src: 519 | writes: src/agent-package-definitions/domain/agent-package-definition-types.ts:107 src/agent-package-definitions/providers/agent-folder-reader.ts:20 src/agent-package-definitions/providers/agent-team-folder-reader.ts:77
+src/agent-package-definitions/providers/agent-team-folder-reader.ts:77 kind | name-level readers in src: 519 | writes: src/agent-package-definitions/domain/agent-package-definition-types.ts:107 src/agent-package-definitions/providers/agent-folder-reader.ts:20 src/agent-package-definitions/providers/agent-org-folder-reader.ts:35
+src/agent-package-definitions/services/agent-package-definition-reloader.ts:121 markFolderChanged | name-level readers in src: 1 | writes:
+src/agent-package-definitions/services/agent-package-definition-reloader.ts:127 markPackageFolderChanged | name-level readers in src: 1 | writes:
+src/agent-package-definitions/services/agent-package-definition-reloader.ts:134 reconcilePackageFolder | name-level readers in src: 1 | writes:
+src/agent-package-definitions/services/agent-package-definition-store.ts:34 kind | name-level readers in src: 519 | writes:
+src/agent-package-definitions/services/agent-package-definition-store.ts:39 folder | name-level readers in src: 17 | writes:
+src/agent-package-definitions/services/agent-package-definition-store.ts:40 isFolderRoot | name-level readers in src: 0 | writes:
+src/agent-package-definitions/services/agent-package-definition-store.ts:166 getDefinition | name-level readers in src: 1 | writes:
+== unread-literals
+files 2471 touched 26
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:147 members CallExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:153 handoffs CallExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:154 avatarUrl CallExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:155 defaultLaunchConfig CallExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:157 llmModelIdentifier ConditionalExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:158 runtimeKind ConditionalExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:159 llmConfig ConditionalExpression
+LIT src/agent-org-definition/providers/file-agent-org-definition-provider.ts:60 "org.md" ReturnStatement
+LIT src/agent-org-definition/providers/file-agent-org-definition-provider.ts:64 "org-config.json" ReturnStatement
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:74 members AsExpression
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:100 subject VariableDeclaration
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:100 teamDir VariableDeclaration
+LIT src/agent-package-definitions/services/agent-package-definition-store.ts:99 stored ConditionalExpression
+LIT src/agent-package-definitions/services/agent-package-definition-store.ts:99 changed ConditionalExpression
+== one-value-args
+files 2471 touched 26 called signatures 209
+OPT src/agent-org-definition/providers/agent-org-definition-node-reader.ts:14 orgRevisionFor files.org.md OMIT calls 1
+OPT src/agent-org-definition/providers/agent-org-definition-node-reader.ts:14 orgRevisionFor files.org-config.json OMIT calls 1
+OPT src/agent-package-definitions/services/agent-package-definition-reloader.ts:103 AgentPackageDefinitionReloader options.isRootPresent OMIT calls 1
+OPT src/agent-package-definitions/services/agent-package-definition-reloader.ts:103 AgentPackageDefinitionReloader options.logger OMIT calls 1
+OPT src/agent-package-definitions/services/agent-package-definitions.ts:15 createAgentPackageDefinitions input.settleQuietMs OMIT calls 2
+OPT src/agent-package-definitions/services/agent-package-definitions.ts:15 createAgentPackageDefinitions input.settleCapMs OMIT calls 2
+ARG src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:30 on event "ready" calls 2
+ARG src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:29 on event "error" calls 2
+ARG src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:28 on event "all" calls 1
+OPT src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:108 AgentPackageFolderWatcher options.logger OMIT calls 1
+OPT src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:108 AgentPackageFolderWatcher options.catchUpDelayMs OMIT calls 1
+OPT src/agent-package-definitions/changes/agent-package-definition-change-hub.ts:28 broadcast message.type "agent_package_definitions_changed" calls 1
+== impossible-conditions
+strict true uncheckedIndexed true
+NULLISH src/agent-package-definitions/domain/definition-avatar-file.ts:63 fsConstants.O_NOFOLLOW ?? 0
+NULLCMP src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:51 entryName === undefined
+OPTCHAIN src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:313 timer.unref?.()
+OPTCHAIN src/agent-package-definitions/services/agent-package-definition-reloader.ts:230 this.timer.unref?.()
+OPTCHAIN src/agent-package-definitions/services/agent-package-definition-reloader.ts:241 this.trailingTimer.unref?.()
+
+## scans on the trial, 19 touched source files
+=== dead-members
+src/agent-org-definition/providers/agent-org-definition-config.ts:27 code | name-level readers in src: 406 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:26 definitionId | name-level readers in src: 52 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:29 definitionPath | name-level readers in src: 10 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:30 packageRoot | name-level readers in src: 12 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:31 sourceClass | name-level readers in src: 11 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:92 usingLastGood | name-level readers in src: 1 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:152 code | name-level readers in src: 406 | writes: src/agent-org-definition/services/agent-org-definition-service.ts:153
+src/agent-org-definition/utils/org-md-parser.ts:3 code | name-level readers in src: 406 | writes:
+src/agent-package-definitions/domain/agent-package-definition-types.ts:44 agent_team | name-level readers in src: 228 | writes:
+src/agent-package-definitions/domain/agent-package-definition-types.ts:45 agent_org | name-level readers in src: 120 | writes:
+src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:10 state | name-level readers in src: 122 | writes:
+src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:10 message | name-level readers in src: 550 | writes:
+src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:44 close | name-level readers in src: 193 | writes: src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:53
+src/agent-package-definitions/services/agent-package-definition-reloader.ts:121 markFolderChanged | name-level readers in src: 1 | writes:
+src/agent-package-definitions/services/agent-package-definition-reloader.ts:127 markPackageFolderChanged | name-level readers in src: 1 | writes:
+src/agent-package-definitions/services/agent-package-definition-reloader.ts:134 reconcilePackageFolder | name-level readers in src: 1 | writes:
+=== unread-literals
+files 2471 touched 19
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:147 members CallExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:153 handoffs CallExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:154 avatarUrl CallExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:155 defaultLaunchConfig CallExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:157 llmModelIdentifier ConditionalExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:158 runtimeKind ConditionalExpression
+LIT src/agent-org-definition/providers/agent-org-definition-config.ts:159 llmConfig ConditionalExpression
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:72 members AsExpression
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:98 subject VariableDeclaration
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:98 teamDir VariableDeclaration
+LIT src/agent-package-definitions/services/agent-package-definition-store.ts:96 stored ConditionalExpression
+LIT src/agent-package-definitions/services/agent-package-definition-store.ts:96 changed ConditionalExpression
+=== one-value-args
+files 2471 touched 19 called signatures 171
+OPT src/agent-org-definition/providers/agent-org-definition-node-reader.ts:14 orgRevisionFor files.org.md OMIT calls 1
+OPT src/agent-org-definition/providers/agent-org-definition-node-reader.ts:14 orgRevisionFor files.org-config.json OMIT calls 1
+OPT src/agent-package-definitions/services/agent-package-definition-reloader.ts:103 AgentPackageDefinitionReloader options.settleQuietMs OMIT calls 1
+OPT src/agent-package-definitions/services/agent-package-definition-reloader.ts:103 AgentPackageDefinitionReloader options.settleCapMs OMIT calls 1
+OPT src/agent-package-definitions/services/agent-package-definition-reloader.ts:103 AgentPackageDefinitionReloader options.isRootPresent OMIT calls 1
+OPT src/agent-package-definitions/services/agent-package-definition-reloader.ts:103 AgentPackageDefinitionReloader options.logger OMIT calls 1
+ALWAYS src/agent-org-definition/utils/org-md-parser.ts:20 serializeOrgMd value.category optional, every call supplies it; calls 1
+ALWAYS src/agent-package-definitions/changes/agent-package-definition-change-hub.ts:9 close code optional, every call supplies it; calls 2
+ALWAYS src/agent-package-definitions/monitor/agent-package-layout.ts:105 isWatchedPackagePath isDirectory optional, every call supplies it; calls 2
+ARG src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:30 on event "ready" calls 1
+ARG src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:28 on event "all" calls 1
+ARG src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:29 on event "error" calls 1
+ALWAYS src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:106 AgentPackageFolderWatcher options.createWatcher optional, every call supplies it; calls 1
+ALWAYS src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:106 AgentPackageFolderWatcher options.createParentFolderWatch optional, every call supplies it; calls 1
+OPT src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:106 AgentPackageFolderWatcher options.logger OMIT calls 1
+OPT src/agent-package-definitions/changes/agent-package-definition-change-hub.ts:28 broadcast message.type "agent_package_definitions_changed" calls 1
+=== impossible-conditions
+strict true uncheckedIndexed true
+NULLISH src/agent-package-definitions/domain/definition-avatar-file.ts:63 fsConstants.O_NOFOLLOW ?? 0
+NULLCMP src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:51 entryName === undefined
+OPTCHAIN src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:298 timer.unref?.()
+OPTCHAIN src/agent-package-definitions/services/agent-package-definition-reloader.ts:230 this.timer.unref?.()
+OPTCHAIN src/agent-package-definitions/services/agent-package-definition-reloader.ts:241 this.trailingTimer.unref?.()
+
+## export scan on the trial
+definitionAvatarAddress, isDefinitionAvatarAddress, DEFINITION_AVATAR_MAX_BYTES, PackageFolderChangeSink, PACKAGE_CATCH_UP_DELAY_MS, PackageFolderWatch, resetProcessAgentPackageDefinitionsForTests; exports checked: 69
+
+## tsc --noUnusedLocals --noUnusedParameters (build and tests configs), touched files only
+none
+
+## check.mjs --ticket on the trial
+totals 76 / 220 / 254; new reciprocal folder pairs: 0; result: no new reciprocal folder pair (exit 0); review: no finding
+
+## pnpm typecheck: base and trial the same
+production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files); PASS
+
+## emitted JavaScript per touched source file (transpileModule, ESNext, ES2022, comments removed)
+=== autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-config.ts
+@@ -1,5 +1,5 @@
+ import { cloneCollaborationHandoffs, normalizeCollaborationHandoffs, } from "../../agent-collaboration/domain/collaboration-handoff.js";
+-export class AgentOrgDefinitionConfigParseError extends Error {
++class AgentOrgDefinitionConfigParseError extends Error {
+     code = "DEFINITION_CONTRACT_INVALID";
+     constructor(message) {
+         super(message);
+
+=== autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-node-reader.ts
+@@ -6,7 +6,7 @@
+ import { errorMessage, fingerprintOf, pathExists, readOptionalText } from "../../agent-package-definitions/domain/definition-files.js";
+ import { readPackageAvatar } from "../../agent-package-definitions/domain/definition-avatar-file.js";
+ const ORG_FILES = ["org.md", "org-config.json"];
+-export const orgRevisionFor = (files) => {
++const orgRevisionFor = (files) => {
+     const hash = createHash("sha256");
+     for (const name of [...ORG_FILES].sort())
+         hash.update(name).update("\0").update(files[name]).update("\0");
+
+=== autobyteus-server-ts/src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts
+@@ -25,7 +25,6 @@
+             localDefinitionId,
+             orgDefinitionId: input.orgDirName,
+             orgDefinitionName: input.orgDefinitionName,
+-            orgDir,
+             definitionDir,
+             mdPath: path.join(definitionDir, input.subject === "agent" ? "agent.md" : "team.md"),
+             configPath: path.join(definitionDir, input.subject === "agent" ? "agent-config.json" : "team-config.json"),
+
+=== autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
+@@ -81,9 +81,6 @@
+         await this.packageDefinitions.reloader.applyPendingChanges();
+         return this.packageDefinitions.store.getFolderLoadIssues("agent_org", id);
+     }
+-    async reloadAgentPackageDefinitions() {
+-        await this.packageDefinitions.reloader.reloadAllPackages();
+-    }
+     async validate(definition, fallbackId) {
+         const resolved = await new AgentOrgDefinitionResolver().resolve({
+             definition, definitionId: definition.id ?? fallbackId,
+
+=== autobyteus-server-ts/src/agent-org-definition/utils/agent-org-owned-definition-id.ts
+@@ -8,5 +8,4 @@
+     const prefix = kind === "agent" ? "agent-org-owned-agent" : "agent-org-owned-team";
+     return `${prefix}:${required(orgDefinitionId, "orgDefinitionId")}:${required(localDefinitionId, "localDefinitionId")}`;
+ };
+-export const isAgentOrgOwnedAgentDefinitionId = (id) => /^agent-org-owned-agent:[^:/\\]+:[^:/\\]+$/.test(id);
+ export const isAgentOrgOwnedTeamDefinitionId = (id) => /^agent-org-owned-team:[^:/\\]+:[^:/\\]+$/.test(id);
+
+=== autobyteus-server-ts/src/agent-org-definition/utils/org-md-parser.ts
+@@ -1,18 +1,13 @@
+-export class OrgMdParseError extends Error {
+-    filePath;
++class OrgMdParseError extends Error {
+     code = "DEFINITION_CONTRACT_INVALID";
+-    constructor(message, filePath) {
+-        super(message);
+-        this.filePath = filePath;
+-        this.name = "OrgMdParseError";
+-    }
++    constructor(message) { super(message); this.name = "OrgMdParseError"; }
+ }
+ export const parseOrgMd = (content, filePath) => {
+     if (!content.startsWith("---\n"))
+-        throw new OrgMdParseError(`org.md must start with '---'${filePath ? ` (${filePath})` : ""}.`, filePath);
++        throw new OrgMdParseError(`org.md must start with '---' (${filePath}).`);
+     const close = content.indexOf("\n---\n", 4);
+     if (close < 0)
+-        throw new OrgMdParseError(`org.md is missing its closing frontmatter delimiter.`, filePath);
++        throw new OrgMdParseError(`org.md is missing its closing frontmatter delimiter.`);
+     const fields = {};
+     for (const line of content.slice(4, close).split("\n")) {
+         const colon = line.indexOf(":");
+@@ -20,7 +15,7 @@
+             fields[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
+     }
+     if (!fields.name)
+-        throw new OrgMdParseError("org.md frontmatter requires name.", filePath);
++        throw new OrgMdParseError("org.md frontmatter requires name.");
+     let instructions = content.slice(close + 5);
+     if (instructions.startsWith("\n"))
+         instructions = instructions.slice(1);
+
+=== autobyteus-server-ts/src/agent-package-definitions/changes/agent-package-definition-change-hub.ts
+(identical)
+=== autobyteus-server-ts/src/agent-package-definitions/domain/agent-package-definition-types.ts
+(identical)
+=== autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-address.ts
+@@ -1,4 +1,4 @@
+-export const DEFINITION_AVATAR_ROUTE_PREFIX = "/rest/definition-avatars/";
++const DEFINITION_AVATAR_ROUTE_PREFIX = "/rest/definition-avatars/";
+ export const definitionAvatarAddress = (kind, definitionId, avatar) => `${DEFINITION_AVATAR_ROUTE_PREFIX}${kind}/${encodeURIComponent(definitionId)}?v=${avatar.version}`;
+ export const isDefinitionAvatarAddress = (value) => {
+     const text = value?.trim();
+
+=== autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-file.ts
+(identical)
+=== autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts
+@@ -31,7 +31,6 @@
+     createWatcher;
+     createParentFolderWatch;
+     logger;
+-    catchUpDelayMs;
+     chain = Promise.resolve();
+     closed = false;
+     constructor(options) {
+@@ -39,7 +38,6 @@
+         this.createWatcher = options.createWatcher ?? defaultWatcherFactory;
+         this.createParentFolderWatch = options.createParentFolderWatch ?? defaultParentFolderWatchFactory;
+         this.logger = options.logger ?? console;
+-        this.catchUpDelayMs = options.catchUpDelayMs ?? PACKAGE_CATCH_UP_DELAY_MS;
+     }
+     syncPackageFolders(roots) {
+         return this.serial(async () => {
+@@ -55,7 +53,7 @@
+                 if (!entry) {
+                     const created = {
+                         root, state: "WATCHING", message: null, watcher: null, presenceWatch: null, identity: null,
+-                        ready: Promise.resolve(), generation: 0, catchUpTimer: null, coverageRepairedFor: null,
++                        generation: 0, catchUpTimer: null, coverageRepairedFor: null,
+                     };
+                     this.entries.set(root.rootPath, created);
+                     await this.arm(created);
+@@ -81,10 +79,6 @@
+         const entry = this.entries.get(path.resolve(rootPath)) ?? this.entries.get(rootPath);
+         return entry ? Object.freeze({ state: entry.state, message: entry.message }) : null;
+     }
+-    async whenReady() {
+-        await this.chain;
+-        await Promise.all([...this.entries.values()].map((entry) => entry.ready));
+-    }
+     close() {
+         this.closed = true;
+         return this.serial(async () => {
+@@ -159,10 +153,6 @@
+         entry.watcher = watcher;
+         entry.state = "WATCHING";
+         entry.message = null;
+-        entry.ready = new Promise((resolve) => {
+-            watcher.on("ready", () => resolve());
+-            watcher.on("error", () => resolve());
+-        });
+         watcher.on("ready", () => {
+             if (generation === entry.generation && !this.closed)
+                 this.scheduleCatchUp(entry);
+@@ -224,7 +214,7 @@
+             entry.catchUpTimer = null;
+             if (this.isStillArmed(entry, generation))
+                 void this.serial(() => this.runCatchUp(entry, generation));
+-        }, this.catchUpDelayMs);
++        }, PACKAGE_CATCH_UP_DELAY_MS);
+         timer.unref?.();
+         entry.catchUpTimer = timer;
+     }
+@@ -288,14 +278,12 @@
+         this.clearCatchUp(entry);
+         entry.state = "UNAVAILABLE";
+         entry.message = `${errorText(error)}. Use Reload after changing this package.`;
+-        entry.ready = Promise.resolve();
+     }
+     becomeMissing(entry) {
+         this.closeWatcher(entry);
+         entry.state = "FOLDER_MISSING";
+         entry.message = MISSING_MESSAGE;
+         entry.identity = null;
+-        entry.ready = Promise.resolve();
+         this.watchAncestor(entry);
+     }
+     watchAncestor(entry) {
+
+=== autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-layout.ts
+@@ -56,7 +56,7 @@
+     }
+     return null;
+ };
+-export const locateInPackageLayout = (root, targetPath) => {
++const locateInPackageLayout = (root, targetPath) => {
+     const resolved = path.resolve(targetPath);
+     for (const kindFolder of Object.keys(root.kindDirs)) {
+         const kindDir = path.resolve(root.kindDirs[kindFolder]);
+
+=== autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts
+@@ -1,9 +1,8 @@
+ import path from "node:path";
+ import { readAgentDefinitionNode } from "../../agent-definition/providers/agent-definition-node-reader.js";
+ import { listChildDirNames } from "../domain/definition-files.js";
+-export const isAgentFolderName = (name) => name.length > 0 && !name.startsWith("_");
++const isAgentFolderName = (name) => name.length > 0 && !name.startsWith("_");
+ export class AgentFolderReader {
+-    kind = "agent";
+     async listFolderIds(roots) {
+         const ids = new Set();
+         for (const root of roots) {
+
+=== autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts
+@@ -9,7 +9,6 @@
+ import { duplicatedFolderResult, findPresentDefinitionFolders, isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
+ const ORG_DEFINITION_FILES = ["org.md", "org-config.json"];
+ export class AgentOrgFolderReader {
+-    kind = "agent_org";
+     listFolderIds(roots) {
+         return listDefinitionFolderNames(roots, "agent-orgs");
+     }
+
+=== autobyteus-server-ts/src/agent-package-definitions/providers/agent-team-folder-reader.ts
+@@ -7,7 +7,7 @@
+ import { createDefinitionSourceDescriptor } from "../../collaboration-definition-admission/domain/definition-source-descriptor.js";
+ import { listChildDirNames, readOptionalText } from "../domain/definition-files.js";
+ import { duplicatedFolderResult, findPresentDefinitionFolders, isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
+-export const TEAM_DEFINITION_FILES = ["team.md", "team-config.json"];
++const TEAM_DEFINITION_FILES = ["team.md", "team-config.json"];
+ export const teamOwnerName = async (input) => {
+     if (input.current)
+         return input.current.name;
+@@ -48,7 +48,6 @@
+     return output;
+ };
+ export class AgentTeamFolderReader {
+-    kind = "agent_team";
+     listFolderIds(roots) {
+         return listDefinitionFolderNames(roots, "agent-teams");
+     }
+
+=== autobyteus-server-ts/src/agent-package-definitions/providers/definition-folder-presence.ts
+(identical)
+=== autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+@@ -1,8 +1,8 @@
+ import fs from "node:fs/promises";
+ import { AGENT_PACKAGE_DEFINITION_KINDS, AGENT_PACKAGE_DEFINITION_LISTS, } from "../domain/agent-package-definition-types.js";
+ import { errorText, kindFoldersUnreadableError } from "../domain/definition-files.js";
+-export const DEFAULT_SETTLE_QUIET_MS = 1000;
+-export const DEFAULT_SETTLE_CAP_MS = 3000;
++const DEFAULT_SETTLE_QUIET_MS = 1000;
++const DEFAULT_SETTLE_CAP_MS = 3000;
+ const LIST_OF_KIND = {
+     agent: "agents",
+     agent_team: "agent_teams",
+
+=== autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-store.ts
+@@ -105,9 +105,6 @@
+         const stored = folder.root.kind === kind && folder.root.id === id ? folder.root : folder.nested.get(id);
+         return stored ? this.toEntry(folder, stored) : null;
+     }
+-    getDefinition(kind, id) {
+-        return this.getEntry(kind, id)?.definition ?? null;
+-    }
+     listFolderRoots(kind) {
+         return [...this.folders[kind].values()].map((folder) => this.toEntry(folder, folder.root));
+     }
+@@ -183,13 +180,10 @@
+     }
+     toEntry(folder, stored) {
+         return Object.freeze({
+-            kind: stored.kind,
+             id: stored.id,
+             definition: stored.definition ? cloneValue(stored.definition) : null,
+             issue: stored.issue,
+             location: folder.location,
+-            folder: Object.freeze({ kind: folder.kind, folderId: folder.folderId }),
+-            isFolderRoot: stored === folder.root,
+         });
+     }
+     index(folder) {
+
+=== autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definitions.ts
+@@ -15,8 +15,6 @@
+             agent_org: new AgentOrgFolderReader(),
+         },
+         listPackageRoots: () => listRegisteredPackageRoots(input.appConfig),
+-        settleQuietMs: input.settleQuietMs,
+-        settleCapMs: input.settleCapMs,
+     });
+     return Object.freeze({ store, reloader });
+ };
+
+
+## final trial diff (the wait of the integration test now fails when no real watch is open; only that test changed after the measurements)
+27 files changed, 135 insertions(+), 174 deletions(-); typecheck PASS at 0 / 773 in 265; that suite: 14 passed, 1 skipped as root.
+
+## repeated on origin/personal c1ff364228 (40 commits later; none in the two folders; SD-01 applies unchanged)
+flags 1717 before, 1694 after, the same 9 TEST-ONLY left in the two folders; the same scan hits; the same 7 exports of 69;
+no unused name in the 27 files; 76/220/254, 0 new pairs, review: no finding; typecheck PASS at 0 / 773 in 265.

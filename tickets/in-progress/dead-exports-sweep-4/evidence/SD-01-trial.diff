@@ -1,0 +1,1175 @@
+diff --git a/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-config.ts b/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-config.ts
+index fdd8a82909..c9a630b873 100644
+--- a/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-config.ts
++++ b/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-config.ts
+@@ -9,21 +9,21 @@ import type {
+   AgentOrgMemberRefScope,
+ } from "../domain/agent-org-definition.js";
+ 
+-export type AgentOrgDefinitionConfigMember = Readonly<{
++type AgentOrgDefinitionConfigMember = Readonly<{
+   memberName: string;
+   ref: string;
+   refType: "agent" | "agent_team";
+   refScope: AgentOrgMemberRefScope;
+ }>;
+ 
+-export type AgentOrgDefinitionConfigFile = Readonly<{
++type AgentOrgDefinitionConfigFile = Readonly<{
+   members: readonly AgentOrgDefinitionConfigMember[];
+   handoffs: readonly CollaborationHandoff[];
+   avatarUrl: string | null;
+   defaultLaunchConfig: DefaultLaunchConfig | null;
+ }>;
+ 
+-export class AgentOrgDefinitionConfigParseError extends Error {
++class AgentOrgDefinitionConfigParseError extends Error {
+   readonly code = "DEFINITION_CONTRACT_INVALID";
+ 
+   constructor(message: string) {
+diff --git a/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-node-reader.ts b/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-node-reader.ts
+index 070cb89096..7873d51a73 100644
+--- a/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-node-reader.ts
++++ b/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-node-reader.ts
+@@ -11,7 +11,7 @@ import { readPackageAvatar } from "../../agent-package-definitions/domain/defini
+ const ORG_FILES = ["org.md", "org-config.json"] as const;
+ 
+ /** The AgentOrg revision used for optimistic concurrency: a hash of its two definition files. */
+-export const orgRevisionFor = (files: Readonly<Record<(typeof ORG_FILES)[number], string>>): string => {
++const orgRevisionFor = (files: Readonly<Record<(typeof ORG_FILES)[number], string>>): string => {
+   const hash = createHash("sha256");
+   for (const name of [...ORG_FILES].sort()) hash.update(name).update("\0").update(files[name]).update("\0");
+   return hash.digest("hex");
+diff --git a/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts b/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts
+index 472d31b4df..8b73806151 100644
+--- a/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts
++++ b/autobyteus-server-ts/src/agent-org-definition/providers/agent-org-owned-definition-correlation.ts
+@@ -11,7 +11,6 @@ export type AgentOrgOwnedDefinitionSourcePaths = Readonly<{
+   localDefinitionId: string;
+   orgDefinitionId: string;
+   orgDefinitionName: string;
+-  orgDir: string;
+   definitionDir: string;
+   mdPath: string;
+   configPath: string;
+@@ -75,7 +74,6 @@ export const correlateAgentOrgOwnedMembers = (input: {
+       localDefinitionId,
+       orgDefinitionId: input.orgDirName,
+       orgDefinitionName: input.orgDefinitionName,
+-      orgDir,
+       definitionDir,
+       mdPath: path.join(definitionDir, input.subject === "agent" ? "agent.md" : "team.md"),
+       configPath: path.join(definitionDir, input.subject === "agent" ? "agent-config.json" : "team-config.json"),
+diff --git a/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts b/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
+index d8b5b8fdbb..e918ca5118 100644
+--- a/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
+@@ -23,7 +23,7 @@ import type { PersonalSetting } from "../../personal-settings/domain/personal-se
+ type AgentOrgDefinitionFileStore = Pick<FileAgentOrgDefinitionProvider, "create" | "update" | "rendersDifferently" | "delete">;
+ 
+ /** One AgentOrg admission entry from the agent package definitions; `definition` is the last good version, if any. */
+-export type AgentOrgAdmissionEntry = Readonly<{
++type AgentOrgAdmissionEntry = Readonly<{
+   definitionId: string;
+   definition: AgentOrgDefinition | null;
+   issue: DefinitionLoadIssue | null;
+@@ -109,11 +109,6 @@ export class AgentOrgDefinitionService {
+     return this.packageDefinitions.store.getFolderLoadIssues("agent_org", id);
+   }
+ 
+-  /** Full reload of every registered agent package (manual Reload). */
+-  async reloadAgentPackageDefinitions(): Promise<void> {
+-    await this.packageDefinitions.reloader.reloadAllPackages();
+-  }
+-
+   private async validate(definition: AgentOrgDefinition, fallbackId?: string): Promise<void> {
+     const resolved = await new AgentOrgDefinitionResolver().resolve({
+       definition, definitionId: definition.id ?? fallbackId,
+diff --git a/autobyteus-server-ts/src/agent-org-definition/utils/agent-org-owned-definition-id.ts b/autobyteus-server-ts/src/agent-org-definition/utils/agent-org-owned-definition-id.ts
+index d1e32e1867..5c46be23c5 100644
+--- a/autobyteus-server-ts/src/agent-org-definition/utils/agent-org-owned-definition-id.ts
++++ b/autobyteus-server-ts/src/agent-org-definition/utils/agent-org-owned-definition-id.ts
+@@ -14,10 +14,6 @@ export const buildAgentOrgOwnedDefinitionId = (
+   return `${prefix}:${required(orgDefinitionId, "orgDefinitionId")}:${required(localDefinitionId, "localDefinitionId")}`;
+ };
+ 
+-/** Family classification only. Ownership and physical paths still require the exact source index. */
+-export const isAgentOrgOwnedAgentDefinitionId = (id: string): boolean =>
+-  /^agent-org-owned-agent:[^:/\\]+:[^:/\\]+$/.test(id);
+-
+ /** Team family classification only; source discovery remains index-owned. */
+ export const isAgentOrgOwnedTeamDefinitionId = (id: string): boolean =>
+   /^agent-org-owned-team:[^:/\\]+:[^:/\\]+$/.test(id);
+diff --git a/autobyteus-server-ts/src/agent-org-definition/utils/org-md-parser.ts b/autobyteus-server-ts/src/agent-org-definition/utils/org-md-parser.ts
+index 2bc1ec5f9a..4532b5d084 100644
+--- a/autobyteus-server-ts/src/agent-org-definition/utils/org-md-parser.ts
++++ b/autobyteus-server-ts/src/agent-org-definition/utils/org-md-parser.ts
+@@ -1,18 +1,18 @@
+-export type OrgMdFields = { name: string; description: string; category?: string; instructions: string };
+-export class OrgMdParseError extends Error {
++type OrgMdFields = { name: string; description: string; category?: string; instructions: string };
++class OrgMdParseError extends Error {
+   readonly code = "DEFINITION_CONTRACT_INVALID";
+-  constructor(message: string, readonly filePath?: string) { super(message); this.name = "OrgMdParseError"; }
++  constructor(message: string) { super(message); this.name = "OrgMdParseError"; }
+ }
+-export const parseOrgMd = (content: string, filePath?: string): OrgMdFields => {
+-  if (!content.startsWith("---\n")) throw new OrgMdParseError(`org.md must start with '---'${filePath ? ` (${filePath})` : ""}.`, filePath);
++export const parseOrgMd = (content: string, filePath: string): OrgMdFields => {
++  if (!content.startsWith("---\n")) throw new OrgMdParseError(`org.md must start with '---' (${filePath}).`);
+   const close = content.indexOf("\n---\n", 4);
+-  if (close < 0) throw new OrgMdParseError(`org.md is missing its closing frontmatter delimiter.`, filePath);
++  if (close < 0) throw new OrgMdParseError(`org.md is missing its closing frontmatter delimiter.`);
+   const fields: Record<string, string> = {};
+   for (const line of content.slice(4, close).split("\n")) {
+     const colon = line.indexOf(":");
+     if (colon > 0) fields[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
+   }
+-  if (!fields.name) throw new OrgMdParseError("org.md frontmatter requires name.", filePath);
++  if (!fields.name) throw new OrgMdParseError("org.md frontmatter requires name.");
+   let instructions = content.slice(close + 5);
+   if (instructions.startsWith("\n")) instructions = instructions.slice(1);
+   return { name: fields.name, description: fields.description ?? "", category: fields.category || undefined, instructions };
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/changes/agent-package-definition-change-hub.ts b/autobyteus-server-ts/src/agent-package-definitions/changes/agent-package-definition-change-hub.ts
+index c70194648d..b62f392e61 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/changes/agent-package-definition-change-hub.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/changes/agent-package-definition-change-hub.ts
+@@ -4,7 +4,7 @@ import {
+   type AgentPackageDefinitionChangeMessage,
+ } from "./agent-package-definition-change-messages.js";
+ 
+-export type AgentPackageDefinitionChangeConnection = {
++type AgentPackageDefinitionChangeConnection = {
+   send: (data: string) => void;
+   close: (code?: number) => void;
+ };
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/domain/agent-package-definition-types.ts b/autobyteus-server-ts/src/agent-package-definitions/domain/agent-package-definition-types.ts
+index 13a5da5cb1..e1666fb2eb 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/domain/agent-package-definition-types.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/domain/agent-package-definition-types.ts
+@@ -11,7 +11,7 @@ export type AgentPackageDefinitionKind = (typeof AGENT_PACKAGE_DEFINITION_KINDS)
+ export const AGENT_PACKAGE_DEFINITION_LISTS = ["agents", "agent_teams", "agent_orgs", "agent_packages"] as const;
+ export type AgentPackageDefinitionList = (typeof AGENT_PACKAGE_DEFINITION_LISTS)[number];
+ 
+-export type DefinitionLoadIssueCode =
++type DefinitionLoadIssueCode =
+   | "DEFINITION_CONTRACT_INVALID"
+   | "DEFINITION_FAMILY_MISMATCH"
+   | "DEFINITION_SOURCE_UNAVAILABLE"
+@@ -104,7 +104,6 @@ export type DefinitionFolderReadContext<K extends AgentPackageDefinitionKind> =
+ 
+ /** Lists and reads the definition folders of one kind (agent folders, team folders or org folders). */
+ export interface DefinitionFolderReader<K extends AgentPackageDefinitionKind> {
+-  readonly kind: K;
+   /** Definition folder IDs present under the given package folders, in precedence order. */
+   listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]>;
+   readFolder(folderId: string, context: DefinitionFolderReadContext<K>): Promise<DefinitionFolderReadResult>;
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-address.ts b/autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-address.ts
+index 9ac3028c9d..6d505e2d56 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-address.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-address.ts
+@@ -12,7 +12,7 @@ import type { PackageAvatar } from "./definition-avatar-file.js";
+  */
+ 
+ /** The route that serves a definition's package picture; a kind is one of `AgentPackageDefinitionKind`. */
+-export const DEFINITION_AVATAR_ROUTE_PREFIX = "/rest/definition-avatars/";
++const DEFINITION_AVATAR_ROUTE_PREFIX = "/rest/definition-avatars/";
+ 
+ /** `/rest/definition-avatars/<kind>/<id>?v=<version>`: node-relative, resolved by each client against its node. */
+ export const definitionAvatarAddress = (kind: AgentPackageDefinitionKind, definitionId: string, avatar: PackageAvatar): string =>
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-file.ts b/autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-file.ts
+index 491151f89d..8bf6121f7d 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-file.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-file.ts
+@@ -28,7 +28,7 @@ export type PackageAvatar = Readonly<{
+   hash: string;
+ }>;
+ 
+-export type DefinitionAvatarRead =
++type DefinitionAvatarRead =
+   | Readonly<{ status: "none" }>
+   | Readonly<{ status: "valid"; avatar: PackageAvatar }>
+   | Readonly<{ status: "invalid"; reason: string }>;
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts b/autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts
+index a52d6d5d87..519a5e1531 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts
+@@ -6,7 +6,7 @@ import type { AgentPackageDefinitionKind, RegisteredPackageRoot } from "../domai
+ import { errorText, kindFoldersUnreadableError } from "../domain/definition-files.js";
+ import { findDefinitionFolderForPath, isWatchedPackagePath, listWatchedLayoutDirectories } from "./agent-package-layout.js";
+ 
+-export type PackageFolderWatchState = "WATCHING" | "FOLDER_MISSING" | "UNAVAILABLE";
++type PackageFolderWatchState = "WATCHING" | "FOLDER_MISSING" | "UNAVAILABLE";
+ export type PackageFolderWatchStatus = Readonly<{ state: PackageFolderWatchState; message: string | null }>;
+ 
+ /** The part of the reloader the watcher reports to. It never reads definitions itself. */
+@@ -63,7 +63,6 @@ type PackageFolderEntry = {
+   /** While armed: the package folder's parent (detects rename away or replacement). While missing: the nearest existing ancestor. */
+   presenceWatch: { close(): void } | null;
+   identity: string | null;
+-  ready: Promise<void>;
+   generation: number;
+   /** Pending catch-up request; restarted by every arming and every added or removed folder. */
+   catchUpTimer: NodeJS.Timeout | null;
+@@ -101,7 +100,6 @@ export class AgentPackageFolderWatcher {
+   private readonly createWatcher: PackageFolderWatchFactory;
+   private readonly createParentFolderWatch: ParentFolderWatchFactory;
+   private readonly logger: Pick<Console, "warn">;
+-  private readonly catchUpDelayMs: number;
+   private chain: Promise<void> = Promise.resolve();
+   private closed = false;
+ 
+@@ -110,13 +108,10 @@ export class AgentPackageFolderWatcher {
+     createWatcher?: PackageFolderWatchFactory;
+     createParentFolderWatch?: ParentFolderWatchFactory;
+     logger?: Pick<Console, "warn">;
+-    /** Catch-up quiet period; tests shorten it. */
+-    catchUpDelayMs?: number;
+   }>) {
+     this.createWatcher = options.createWatcher ?? defaultWatcherFactory;
+     this.createParentFolderWatch = options.createParentFolderWatch ?? defaultParentFolderWatchFactory;
+     this.logger = options.logger ?? console;
+-    this.catchUpDelayMs = options.catchUpDelayMs ?? PACKAGE_CATCH_UP_DELAY_MS;
+   }
+ 
+   /** Starts watching new package folders, stops removed ones, re-arms failed or replaced ones. Never waits for watcher readiness. */
+@@ -134,7 +129,7 @@ export class AgentPackageFolderWatcher {
+         if (!entry) {
+           const created: PackageFolderEntry = {
+             root, state: "WATCHING", message: null, watcher: null, presenceWatch: null, identity: null,
+-            ready: Promise.resolve(), generation: 0, catchUpTimer: null, coverageRepairedFor: null,
++            generation: 0, catchUpTimer: null, coverageRepairedFor: null,
+           };
+           this.entries.set(root.rootPath, created);
+           await this.arm(created);
+@@ -159,12 +154,6 @@ export class AgentPackageFolderWatcher {
+     return entry ? Object.freeze({ state: entry.state, message: entry.message }) : null;
+   }
+ 
+-  /** Resolves when every current package folder watch has finished its initial scan (tests and probes). */
+-  async whenReady(): Promise<void> {
+-    await this.chain;
+-    await Promise.all([...this.entries.values()].map((entry) => entry.ready));
+-  }
+-
+   close(): Promise<void> {
+     this.closed = true;
+     return this.serial(async () => {
+@@ -246,10 +235,6 @@ export class AgentPackageFolderWatcher {
+     entry.watcher = watcher;
+     entry.state = "WATCHING";
+     entry.message = null;
+-    entry.ready = new Promise<void>((resolve) => {
+-      watcher.on("ready", () => resolve());
+-      watcher.on("error", () => resolve());
+-    });
+     // "ready" does not mean the OS watches are live: ask for a catch-up re-read once the watch has settled.
+     watcher.on("ready", () => {
+       if (generation === entry.generation && !this.closed) this.scheduleCatchUp(entry);
+@@ -309,7 +294,7 @@ export class AgentPackageFolderWatcher {
+     const timer = setTimeout(() => {
+       entry.catchUpTimer = null;
+       if (this.isStillArmed(entry, generation)) void this.serial(() => this.runCatchUp(entry, generation));
+-    }, this.catchUpDelayMs);
++    }, PACKAGE_CATCH_UP_DELAY_MS);
+     timer.unref?.();
+     entry.catchUpTimer = timer;
+   }
+@@ -388,7 +373,6 @@ export class AgentPackageFolderWatcher {
+     this.clearCatchUp(entry);
+     entry.state = "UNAVAILABLE";
+     entry.message = `${errorText(error)}. Use Reload after changing this package.`;
+-    entry.ready = Promise.resolve();
+   }
+ 
+   private becomeMissing(entry: PackageFolderEntry): void {
+@@ -396,7 +380,6 @@ export class AgentPackageFolderWatcher {
+     entry.state = "FOLDER_MISSING";
+     entry.message = MISSING_MESSAGE;
+     entry.identity = null;
+-    entry.ready = Promise.resolve();
+     this.watchAncestor(entry);
+   }
+ 
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-layout.ts b/autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-layout.ts
+index 2b0ff7b6d5..5d83e7715c 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-layout.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-layout.ts
+@@ -31,7 +31,7 @@ const KIND_OF_FOLDER: Readonly<Record<KindFolderName, AgentPackageDefinitionKind
+   "agent-orgs": "agent_org",
+ };
+ 
+-export type PackageLayoutPath = Readonly<{
++type PackageLayoutPath = Readonly<{
+   kindFolder: KindFolderName;
+   /** Path segments below the kind folder; empty for the kind folder itself. */
+   segments: readonly string[];
+@@ -80,7 +80,7 @@ const positionOf = (layoutPath: PackageLayoutPath): Position => {
+ };
+ 
+ /** Locates a path inside one of a package folder's three kind folders, or null when it lies outside them. */
+-export const locateInPackageLayout = (
++const locateInPackageLayout = (
+   root: RegisteredPackageRoot,
+   targetPath: string,
+ ): PackageLayoutPath | null => {
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts
+index cc12e85f2d..7d05c8d8e5 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts
+@@ -9,7 +9,7 @@ import type {
+ import { listChildDirNames } from "../domain/definition-files.js";
+ 
+ /** True when an agent folder name can be a definition folder (templates start with `_`). */
+-export const isAgentFolderName = (name: string): boolean => name.length > 0 && !name.startsWith("_");
++const isAgentFolderName = (name: string): boolean => name.length > 0 && !name.startsWith("_");
+ 
+ /**
+  * Shared agent folders: the first registered agent package where the ID is present wins
+@@ -17,8 +17,6 @@ export const isAgentFolderName = (name: string): boolean => name.length > 0 && !
+  * the agent service reads them on demand.
+  */
+ export class AgentFolderReader implements DefinitionFolderReader<"agent"> {
+-  readonly kind = "agent" as const;
+-
+   async listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]> {
+     const ids = new Set<string>();
+     for (const root of roots) {
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts
+index d15db33d5d..c3ab1134ca 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts
+@@ -32,8 +32,6 @@ type OrgConfig = ReturnType<typeof readAgentOrgDefinitionConfig>;
+  * registered agent package is an issue-only duplicate.
+  */
+ export class AgentOrgFolderReader implements DefinitionFolderReader<"agent_org"> {
+-  readonly kind = "agent_org" as const;
+-
+   listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]> {
+     return listDefinitionFolderNames(roots, "agent-orgs");
+   }
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-team-folder-reader.ts b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-team-folder-reader.ts
+index 33ef583c78..1fe2bc20fc 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-team-folder-reader.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-team-folder-reader.ts
+@@ -15,7 +15,7 @@ import type {
+ import { listChildDirNames, readOptionalText } from "../domain/definition-files.js";
+ import { duplicatedFolderResult, findPresentDefinitionFolders, isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
+ 
+-export const TEAM_DEFINITION_FILES = ["team.md", "team-config.json"] as const;
++const TEAM_DEFINITION_FILES = ["team.md", "team-config.json"] as const;
+ 
+ /**
+  * The Team name its local agents carry: the current name when the Team reads, else the name in a
+@@ -74,8 +74,6 @@ export const readTeamLocalAgents = async (input: {
+  * package definitions; the Team service reads them on demand.
+  */
+ export class AgentTeamFolderReader implements DefinitionFolderReader<"agent_team"> {
+-  readonly kind = "agent_team" as const;
+-
+   listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]> {
+     return listDefinitionFolderNames(roots, "agent-teams");
+   }
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/providers/definition-folder-presence.ts b/autobyteus-server-ts/src/agent-package-definitions/providers/definition-folder-presence.ts
+index e8e2b973e8..360b8b4399 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/providers/definition-folder-presence.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/providers/definition-folder-presence.ts
+@@ -7,7 +7,7 @@ import type {
+ } from "../domain/agent-package-definition-types.js";
+ import { listChildDirNames, pathExists } from "../domain/definition-files.js";
+ 
+-export type PresentDefinitionFolder = Readonly<{ root: RegisteredPackageRoot; folderDir: string }>;
++type PresentDefinitionFolder = Readonly<{ root: RegisteredPackageRoot; folderDir: string }>;
+ 
+ /** True when a folder name can be a definition folder (templates start with `_`). */
+ export const isDefinitionFolderName = (name: string): boolean => name.length > 0 && !name.startsWith("_");
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts b/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+index a22d2c5fd2..14ab82f1f7 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+@@ -10,13 +10,13 @@ import {
+ import { errorText, kindFoldersUnreadableError } from "../domain/definition-files.js";
+ import type { AgentPackageDefinitionStore } from "./agent-package-definition-store.js";
+ 
+-export const DEFAULT_SETTLE_QUIET_MS = 1000;
+-export const DEFAULT_SETTLE_CAP_MS = 3000;
++const DEFAULT_SETTLE_QUIET_MS = 1000;
++const DEFAULT_SETTLE_CAP_MS = 3000;
+ 
+ export type AgentPackageDefinitionChangePublisher = (changedLists: readonly AgentPackageDefinitionList[]) => void;
+-export type PackageRegistrationListener = (roots: readonly RegisteredPackageRoot[]) => Promise<void> | void;
++type PackageRegistrationListener = (roots: readonly RegisteredPackageRoot[]) => Promise<void> | void;
+ 
+-export type AgentPackageDefinitionReloaderOptions = Readonly<{
++type AgentPackageDefinitionReloaderOptions = Readonly<{
+   store: AgentPackageDefinitionStore;
+   readers: DefinitionFolderReaders;
+   /** Every registered agent package folder in precedence order, present or not. */
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-store.ts b/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-store.ts
+index cd4ccbb887..f12f197992 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-store.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-store.ts
+@@ -31,14 +31,11 @@ type StoredDefinitionFolder = {
+ };
+ 
+ /** A read-only view of one stored definition; `definition` is a copy owned by the caller. */
+-export type AgentPackageDefinitionEntry<K extends AgentPackageDefinitionKind> = Readonly<{
+-  kind: K;
++type AgentPackageDefinitionEntry<K extends AgentPackageDefinitionKind> = Readonly<{
+   id: string;
+   definition: DefinitionByKind[K] | null;
+   issue: DefinitionLoadIssue | null;
+   location: DefinitionFolderLocation;
+-  folder: DefinitionFolderRef;
+-  isFolderRoot: boolean;
+ }>;
+ 
+ /** Deep copy that keeps class prototypes, so callers can never mutate a stored definition. */
+@@ -165,10 +162,6 @@ export class AgentPackageDefinitionStore {
+     return stored ? this.toEntry(folder, stored) as AgentPackageDefinitionEntry<K> : null;
+   }
+ 
+-  getDefinition<K extends AgentPackageDefinitionKind>(kind: K, id: string): DefinitionByKind[K] | null {
+-    return this.getEntry(kind, id)?.definition ?? null;
+-  }
+-
+   /** The own definition of every definition folder of a kind, in reload order. */
+   listFolderRoots<K extends AgentPackageDefinitionKind>(kind: K): AgentPackageDefinitionEntry<K>[] {
+     return [...this.folders[kind].values()].map((folder) => this.toEntry(folder, folder.root) as AgentPackageDefinitionEntry<K>);
+@@ -261,13 +254,10 @@ export class AgentPackageDefinitionStore {
+ 
+   private toEntry(folder: StoredDefinitionFolder, stored: StoredDefinition): AgentPackageDefinitionEntry<AgentPackageDefinitionKind> {
+     return Object.freeze({
+-      kind: stored.kind,
+       id: stored.id,
+       definition: stored.definition ? cloneValue(stored.definition) : null,
+       issue: stored.issue,
+       location: folder.location,
+-      folder: Object.freeze({ kind: folder.kind, folderId: folder.folderId }),
+-      isFolderRoot: stored === folder.root,
+     });
+   }
+ 
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definitions.ts b/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definitions.ts
+index 74b64714a1..6edd248095 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definitions.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definitions.ts
+@@ -14,8 +14,6 @@ export type AgentPackageDefinitions = Readonly<{
+ 
+ export const createAgentPackageDefinitions = (input: {
+   appConfig: PackageRootConfig;
+-  settleQuietMs?: number;
+-  settleCapMs?: number;
+ }): AgentPackageDefinitions => {
+   const store = new AgentPackageDefinitionStore();
+   const reloader = new AgentPackageDefinitionReloader({
+@@ -26,8 +24,6 @@ export const createAgentPackageDefinitions = (input: {
+       agent_org: new AgentOrgFolderReader(),
+     },
+     listPackageRoots: () => listRegisteredPackageRoots(input.appConfig),
+-    settleQuietMs: input.settleQuietMs,
+-    settleCapMs: input.settleCapMs,
+   });
+   return Object.freeze({ store, reloader });
+ };
+diff --git a/autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts b/autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
+index bba3ad1026..7129f290ac 100644
+--- a/autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
+@@ -2,7 +2,8 @@ import fs from "node:fs/promises";
+ import { existsSync } from "node:fs";
+ import os from "node:os";
+ import path from "node:path";
+-import { afterEach, beforeEach, describe, expect, it } from "vitest";
++import chokidar from "chokidar";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import type { AppConfig } from "../../../src/config/app-config.js";
+ import type { ApplicationBundleService } from "../../../src/application-bundles/services/application-bundle-service.js";
+ import { createHostDefinitionServices, type HostDefinitionServices } from "../../../src/compositions/host-definition-services.js";
+@@ -36,6 +37,8 @@ let host: HostDefinitionServices | null = null;
+ let feed: AgentPackageDefinitionFeed | null = null;
+ let frames: Frame[];
+ let definitionSignals: number;
++/** The real chokidar watches the server opened in this test, each with its `ready`. */
++let packageWatches: Array<{ watch: ReturnType<typeof chokidar.watch>; ready: Promise<void> }>;
+ 
+ const write = async (filePath: string, content: string) => {
+   await fs.mkdir(path.dirname(filePath), { recursive: true });
+@@ -69,6 +72,16 @@ const waitFor = async <T>(read: () => Promise<T>, accept: (value: T) => boolean,
+     await new Promise((resolve) => setTimeout(resolve, 50));
+   }
+ };
++/**
++ * Resolves when every open package folder watch has finished its initial scan, so that the next change on disk reaches
++ * the server as an OS event. The server itself never waits for it: its catch-up re-read covers changes made before it.
++ */
++const watchesReady = async (): Promise<void> => {
++  const open = packageWatches.filter(({ watch }) => !watch.closed);
++  // Without a real watch this would wait for nothing, and the catch-up would hide it.
++  expect(open).not.toHaveLength(0);
++  await Promise.all(open.map(({ ready }) => ready));
++};
+ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+ /**
+  * Root reads a folder whatever its mode, so a case that makes a folder unreadable with chmod cannot fail its read when the
+@@ -123,7 +136,7 @@ const start = async (options: { createWatcher?: PackageFolderWatchFactory } = {}
+   host.agentDefinitionChanges.subscribe(() => { definitionSignals += 1; });
+   feed.hub.connect({ send: (data) => frames.push(JSON.parse(data) as Frame), close: () => undefined });
+   await host.definitionAdmissionService.scan();
+-  await feed.watcher.whenReady();
++  if (!options.createWatcher) await watchesReady();
+   frames.length = 0;
+   definitionSignals = 0;
+ };
+@@ -135,6 +148,13 @@ beforeEach(async () => {
+   registered = [packageRoot];
+   frames = [];
+   definitionSignals = 0;
++  packageWatches = [];
++  const openWatch = chokidar.watch;
++  vi.spyOn(chokidar, "watch").mockImplementation((...args) => {
++    const watch = openWatch(...args);
++    packageWatches.push({ watch, ready: new Promise((resolve) => { watch.once("ready", () => resolve()); }) });
++    return watch;
++  });
+   await fs.mkdir(path.join(dataDir, "agents"), { recursive: true });
+   await fs.mkdir(path.join(packageRoot, "agents"), { recursive: true });
+   await fs.mkdir(path.join(packageRoot, "agent-teams"), { recursive: true });
+@@ -147,6 +167,7 @@ afterEach(async () => {
+   host?.close();
+   feed = null;
+   host = null;
++  vi.restoreAllMocks();
+   await fs.rm(base, { recursive: true, force: true });
+ }, IN_PROCESS_SERVER_HOOK_TIMEOUT_MS);
+ 
+@@ -295,7 +316,7 @@ describe("package auto-refresh: the next delegation sees current definitions", {
+     await services().agentDefinitionService.reloadAgentPackageDefinitions();
+     expect(feed!.watcher.getPackageFolderWatchStatus(second)).toEqual({ state: "WATCHING", message: null });
+     expect(await listAvailable()).toContain("agent:Secret");
+-    await feed!.watcher.whenReady();
++    await watchesReady();
+ 
+     await writeAgent(path.join(second, "agents", "another"), "Another");
+     await waitFor(listAvailable, (names) => names.includes("agent:Another"));
+@@ -333,7 +354,7 @@ describe("package auto-refresh: the next delegation sees current definitions", {
+     await fs.rename(moved, packageRoot);
+     await waitFor(async () => feed!.watcher.getPackageFolderWatchStatus(packageRoot)?.state, (state) => state === "WATCHING");
+     await waitFor(() => services().agentDefinitionService.getLoadIssue("planner"), (issue) => issue === null);
+-    await feed!.watcher.whenReady();
++    await watchesReady();
+     await writeAgent(path.join(packageRoot, "agents", "planner"), "Planner", "Back again.");
+     await waitFor(() => services().agentDefinitionService.getAgentDefinitionById("planner"), (definition) => definition?.instructions === "Back again.\n");
+   });
+diff --git a/autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts b/autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts
+index e5ea1ae910..a2353e71c3 100644
+--- a/autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts
+@@ -111,7 +111,7 @@ describe("AgentDefinitionService processor filtering", () => {
+     expect(updated.inputProcessorNames).toEqual(["new_optional"]);
+     expect(updated.lifecycleProcessorNames).toEqual(["new_lifecycle"]);
+     // The stored definition is never mutated in place, and the owning unit is reconciled.
+-    expect(definitions.store.getDefinition("agent", "test-id")?.inputProcessorNames).toEqual(["MANDATORY_A", "legacy_optional"]);
++    expect(definitions.store.getEntry("agent", "test-id")?.definition?.inputProcessorNames).toEqual(["MANDATORY_A", "legacy_optional"]);
+     expect(definitions.reloader.reloadFoldersNow).toHaveBeenCalledWith("agent", ["test-id"]);
+   });
+ 
+diff --git a/autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts b/autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts
+index adfd183710..6fcaf7ac9c 100644
+--- a/autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts
+@@ -30,7 +30,7 @@ describe("correlateAgentOrgOwnedMembers (AR-014)", () => {
+     expect(sources.map((source) => source.localDefinitionId)).toEqual(["b", "a"]);
+     expect(sources[0]).toEqual({
+       kind: "agent_org_owned", subject: "agent", definitionId: agentId("org", "b"), localDefinitionId: "b",
+-      orgDefinitionId: "org", orgDefinitionName: "Org", orgDir: path.join("/root/agent-orgs", "org"),
++      orgDefinitionId: "org", orgDefinitionName: "Org",
+       definitionDir: path.join("/root/agent-orgs", "org", "agents", "b"),
+       mdPath: path.join("/root/agent-orgs", "org", "agents", "b", "agent.md"),
+       configPath: path.join("/root/agent-orgs", "org", "agents", "b", "agent-config.json"),
+diff --git a/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts b/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts
+index a7fe63fe79..4d6dda2e23 100644
+--- a/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts
+@@ -25,7 +25,7 @@ class FakeReader<K extends AgentPackageDefinitionKind> implements DefinitionFold
+   readonly folders = new Map<string, FakeFolder>();
+   reads = 0;
+   failOn: string | null = null;
+-  constructor(readonly kind: K) {}
++  constructor(private readonly kind: K) {}
+   async listFolderIds(): Promise<readonly string[]> { return [...this.folders.keys()]; }
+   async readFolder(folderId: string): Promise<DefinitionFolderReadResult> {
+     this.reads += 1;
+@@ -86,7 +86,7 @@ describe("AgentPackageDefinitionReloader", () => {
+     readers.agent.folders.set("a", { instructions: "v1" });
+     await Promise.all([reloader.applyPendingChanges(), reloader.applyPendingChanges(), reloader.applyPendingChanges()]);
+     expect(readers.agent.reads).toBe(1);
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+     expect(published).toEqual([]);
+     reloader.close();
+   });
+@@ -97,7 +97,7 @@ describe("AgentPackageDefinitionReloader", () => {
+     readers.agent.folders.set("new", { instructions: "v1" });
+     reloader.markFolderChanged("agent", "new");
+     await reloader.applyPendingChanges();
+-    expect(store.getDefinition("agent", "new")).not.toBeNull();
++    expect(store.getEntry("agent", "new")?.definition).toBeTruthy();
+     expect(published).toEqual([["agents", "agent_teams", "agent_orgs"]]);
+     reloader.close();
+   });
+@@ -115,10 +115,10 @@ describe("AgentPackageDefinitionReloader", () => {
+     expect(store.getEntry("agent", "a")?.issue).not.toBeNull();
+     readers.agent.folders.set("a", { instructions: "v2" });
+     await reloader.applyPendingChanges();
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+     await vi.advanceTimersByTimeAsync(1000);
+     await reloader.applyPendingChanges();
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v2");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v2");
+     expect(store.getEntry("agent", "a")?.issue).toBeNull();
+     reloader.close();
+   });
+@@ -173,7 +173,7 @@ describe("AgentPackageDefinitionReloader", () => {
+     readers.agent_team.folders.set("t", "invalid");
+     reloader.markFolderChanged("agent_team", "t");
+     await reloader.applyPendingChanges();
+-    expect(store.getDefinition("agent_team", "t")).not.toBeNull();
++    expect(store.getEntry("agent_team", "t")?.definition).toBeTruthy();
+     expect(store.getEntry("agent_team", "t")?.issue?.reason).toBe("bad");
+     expect(published).toEqual([["agents", "agent_teams", "agent_orgs"]]);
+     reloader.close();
+@@ -190,8 +190,8 @@ describe("AgentPackageDefinitionReloader", () => {
+     reloader.markFolderChanged("agent", "a");
+     reloader.markFolderChanged("agent", "b");
+     await reloader.applyPendingChanges();
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+-    expect(store.getDefinition("agent", "b")?.instructions).toBe("v2");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "b")?.definition?.instructions).toBe("v2");
+     reloader.close();
+   });
+ 
+@@ -200,7 +200,7 @@ describe("AgentPackageDefinitionReloader", () => {
+     await reloader.applyPendingChanges();
+     readers.agent_org.folders.set("o", { instructions: "v1" });
+     await reloader.reloadFoldersNow("agent_org", ["o"]);
+-    expect(store.getDefinition("agent_org", "o")).not.toBeNull();
++    expect(store.getEntry("agent_org", "o")?.definition).toBeTruthy();
+     expect(published).toEqual([["agent_orgs"]]);
+     reloader.close();
+   });
+@@ -214,8 +214,8 @@ describe("AgentPackageDefinitionReloader", () => {
+     const listener = vi.fn();
+     reloader.setRegistrationListener(listener);
+     await Promise.all([reloader.reloadAllPackages(), reloader.reloadAllPackages()]);
+-    expect(store.getDefinition("agent", "a")).toBeNull();
+-    expect(store.getDefinition("agent", "b")).not.toBeNull();
++    expect(store.getEntry("agent", "a")).toBeNull();
++    expect(store.getEntry("agent", "b")?.definition).toBeTruthy();
+     expect(listener).toHaveBeenCalledTimes(1);
+     expect(listener).toHaveBeenCalledWith([ROOT]);
+     expect(published).toEqual([["agents", "agent_teams", "agent_orgs", "agent_packages"]]);
+@@ -229,14 +229,14 @@ describe("AgentPackageDefinitionReloader", () => {
+       await reloader.applyPendingChanges();
+       // The OS dropped this folder's events: the store never heard of it.
+       readers.agent_team.folders.set("squad", { instructions: "v1" });
+-      expect(store.getDefinition("agent_team", "squad")).toBeNull();
++      expect(store.getEntry("agent_team", "squad")).toBeNull();
+ 
+       reloader.reconcilePackageFolder(ROOT.rootPath);
+       await vi.advanceTimersByTimeAsync(999);
+-      expect(store.getDefinition("agent_team", "squad")).toBeNull();
++      expect(store.getEntry("agent_team", "squad")).toBeNull();
+       await vi.advanceTimersByTimeAsync(1);
+       await reloader.applyPendingChanges();
+-      expect(store.getDefinition("agent_team", "squad")).not.toBeNull();
++      expect(store.getEntry("agent_team", "squad")?.definition).toBeTruthy();
+       expect(published).toEqual([["agents", "agent_teams", "agent_orgs"]]);
+       reloader.close();
+     });
+@@ -268,7 +268,7 @@ describe("AgentPackageDefinitionReloader", () => {
+       readers.agent.folders.set("late", { instructions: "v1" });
+       reloader.reconcilePackageFolder(ROOT.rootPath);
+       await reloader.applyPendingChanges();
+-      expect(store.getDefinition("agent", "late")).not.toBeNull();
++      expect(store.getEntry("agent", "late")?.definition).toBeTruthy();
+       reloader.close();
+     });
+ 
+@@ -282,7 +282,7 @@ describe("AgentPackageDefinitionReloader", () => {
+       reloader.reconcilePackageFolder(ROOT.rootPath);
+       await vi.advanceTimersByTimeAsync(1000);
+       await reloader.applyPendingChanges();
+-      expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
++      expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+       expect(published.flat()).not.toContain("agent_packages");
+       reloader.close();
+     });
+@@ -295,7 +295,7 @@ describe("AgentPackageDefinitionReloader", () => {
+       reloader.close();
+       reloader.reconcilePackageFolder(ROOT.rootPath);
+       await vi.advanceTimersByTimeAsync(5000);
+-      expect(store.getDefinition("agent", "a")).toBeNull();
++      expect(store.getEntry("agent", "a")).toBeNull();
+     });
+   });
+ 
+@@ -307,7 +307,7 @@ describe("AgentPackageDefinitionReloader", () => {
+     present = false;
+     reloader.markPackageFolderChanged(ROOT.rootPath);
+     await reloader.applyPendingChanges();
+-    expect(store.getDefinition("agent", "a")).not.toBeNull();
++    expect(store.getEntry("agent", "a")?.definition).toBeTruthy();
+     expect(store.getEntry("agent", "a")?.issue?.code).toBe("DEFINITION_SOURCE_UNAVAILABLE");
+     expect(published.at(-1)).toEqual(["agents", "agent_teams", "agent_orgs", "agent_packages"]);
+     present = true;
+diff --git a/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-store.test.ts b/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-store.test.ts
+index 2dc05f85a7..4b27eb3c92 100644
+--- a/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-store.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-store.test.ts
+@@ -34,7 +34,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
+     const store = new AgentPackageDefinitionStore();
+     expect(store.apply("agent", "a", read(valid("a")))).toBe(true);
+     expect(store.apply("agent", "a", read(valid("a")))).toBe(false);
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+   });
+ 
+   it("keeps the last good definition with an issue, then clears it when the file is fixed", () => {
+@@ -42,7 +42,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
+     store.apply("agent", "a", read(valid("a")));
+ 
+     expect(store.apply("agent", "a", read(invalid()))).toBe(true);
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+     expect(store.getEntry("agent", "a")?.issue).toMatchObject({
+       code: "DEFINITION_CONTRACT_INVALID", reason: "bad json", packageRoot: "/pkg",
+       definitionPath: "/pkg/agents/a/agent-config.json",
+@@ -50,14 +50,14 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
+     expect(store.apply("agent", "a", read(invalid()))).toBe(false);
+ 
+     expect(store.apply("agent", "a", read(valid("a", "v2")))).toBe(true);
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v2");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v2");
+     expect(store.getEntry("agent", "a")?.issue).toBeNull();
+   });
+ 
+   it("holds a first-seen invalid definition as issue-only (unavailable)", () => {
+     const store = new AgentPackageDefinitionStore();
+     expect(store.apply("agent", "a", read(invalid()))).toBe(true);
+-    expect(store.getDefinition("agent", "a")).toBeNull();
++    expect(store.getEntry("agent", "a")?.definition).toBeNull();
+     expect(store.listLoadIssueEntries("agent")).toHaveLength(1);
+     expect(store.listFolderRoots("agent")[0]?.definition).toBeNull();
+   });
+@@ -66,7 +66,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
+     const store = new AgentPackageDefinitionStore();
+     store.apply("agent", "a", read(valid("a")));
+     expect(store.apply("agent", "a", { status: "absent" })).toBe(true);
+-    expect(store.getDefinition("agent", "a")).toBeNull();
++    expect(store.getEntry("agent", "a")).toBeNull();
+     expect(store.folderIds("agent")).toEqual([]);
+     expect(store.apply("agent", "a", { status: "absent" })).toBe(false);
+   });
+@@ -81,7 +81,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
+       status: "read", location, nested: new Map(),
+       root: { kind: "agent_team", result: { status: "invalid", code: "DEFINITION_IDENTITY_DUPLICATED", reason: "dup", definitionPath: "/p" } },
+     });
+-    expect(store.getDefinition("agent_team", "t")).toBeNull();
++    expect(store.getEntry("agent_team", "t")?.definition).toBeNull();
+     expect(store.getEntry("agent_team", "t")?.issue?.code).toBe("DEFINITION_IDENTITY_DUPLICATED");
+   });
+ 
+@@ -90,7 +90,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
+     store.apply("agent", "a", read(valid("a")));
+     expect(store.markSourceUnavailable("agent", "a", null)).toBe(true);
+     expect(store.markSourceUnavailable("agent", "a", null)).toBe(false);
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+     expect(store.getEntry("agent", "a")?.issue?.code).toBe("DEFINITION_SOURCE_UNAVAILABLE");
+     expect(store.apply("agent", "a", read(valid("a")))).toBe(true);
+     expect(store.getEntry("agent", "a")?.issue).toBeNull();
+@@ -100,7 +100,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
+     const store = new AgentPackageDefinitionStore();
+     store.apply("agent", "a", read(valid("a")));
+     expect(store.markSourceUnavailable("agent", "a", "EACCES: permission denied")).toBe(true);
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+     expect(store.getEntry("agent", "a")?.issue).toMatchObject({
+       code: "DEFINITION_SOURCE_UNAVAILABLE",
+       reason: expect.stringContaining("could not be read (EACCES: permission denied)"),
+@@ -118,31 +118,31 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
+ 
+     // A broken nested agent keeps its last good copy; the Team is unaffected.
+     expect(store.apply("agent_team", "t", read(team("T"), new Map([["team-local-agent:t:a", invalid()]])))).toBe(true);
+-    expect(store.getDefinition("agent", "team-local-agent:t:a")?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "team-local-agent:t:a")?.definition?.instructions).toBe("v1");
+     expect(store.getEntry("agent", "team-local-agent:t:a")?.issue?.code).toBe("DEFINITION_CONTRACT_INVALID");
+     expect(store.getEntry("agent_team", "t")?.issue).toBeNull();
+     expect(store.listNestedDefinitions("agent_team", "agent").map((entry) => entry.id)).toEqual(["team-local-agent:t:a"]);
+ 
+     // An unknown nested structure keeps the previous nested definitions unchanged.
+     store.apply("agent_team", "t", read(team("T"), null));
+-    expect(store.getDefinition("agent", "team-local-agent:t:a")).not.toBeNull();
++    expect(store.getEntry("agent", "team-local-agent:t:a")?.definition).toBeTruthy();
+ 
+     // A removed nested folder removes only that node.
+     expect(store.apply("agent_team", "t", read(team("T"), new Map()))).toBe(true);
+-    expect(store.getDefinition("agent", "team-local-agent:t:a")).toBeNull();
++    expect(store.getEntry("agent", "team-local-agent:t:a")).toBeNull();
+     expect(store.folderOf("agent", "team-local-agent:t:a")).toBeNull();
+-    expect(store.getDefinition("agent_team", "t")).not.toBeNull();
++    expect(store.getEntry("agent_team", "t")?.definition).toBeTruthy();
+   });
+ 
+   it("returns copies that callers cannot use to mutate the stored definition", () => {
+     const store = new AgentPackageDefinitionStore();
+     store.apply("agent", "a", read(valid("a")));
+-    const copy = store.getDefinition("agent", "a")!;
++    const copy = store.getEntry("agent", "a")!.definition!;
+     expect(copy).toBeInstanceOf(AgentDefinition);
+     copy.instructions = "mutated";
+     copy.toolNames.push("x");
+-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+-    expect(store.getDefinition("agent", "a")?.toolNames).toEqual(["t"]);
++    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
++    expect(store.getEntry("agent", "a")?.definition?.toolNames).toEqual(["t"]);
+   });
+ 
+   it("lists a folder's issues root first, then nested definitions in reader (path) order, even when a node is added later", () => {
+diff --git a/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts b/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+index bbe5faeaf7..f4a332d38c 100644
+--- a/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+@@ -85,11 +85,8 @@ const statsOf = (filePath: string): Stats | undefined => {
+   try { return statSync(filePath); } catch { return undefined; }
+ };
+ 
+-/**
+- * The fakes of both event sources and the test's way to report what the OS would. `readyOnCreate` makes each new
+- * package folder watch report `ready` after its (empty) initial scan, as chokidar does.
+- */
+-const fakeOs = (options: { readyOnCreate?: boolean } = {}) => {
++/** The fakes of both event sources and the test's way to report what the OS would. */
++const fakeOs = () => {
+   const watches: FakeWatch[] = [];
+   const parents: FakeParentWatch[] = [];
+   /** chokidar reports a path under a watched path unless its `ignored` excludes the path or a folder on the way to it. */
+@@ -104,7 +101,6 @@ const fakeOs = (options: { readyOnCreate?: boolean } = {}) => {
+   const createWatcher: PackageFolderWatchFactory = (paths, watchOptions) => {
+     const watch = new FakeWatch(paths.map((watchedPath) => path.resolve(watchedPath)), watchOptions.ignored);
+     watches.push(watch);
+-    if (options.readyOnCreate) setImmediate(() => { if (!watch.closed) watch.emit("ready"); });
+     return watch;
+   };
+   const createParentFolderWatch: ParentFolderWatchFactory = (directory, onChange, onError) => {
+@@ -131,9 +127,9 @@ const fakeOs = (options: { readyOnCreate?: boolean } = {}) => {
+ /** A monitor whose OS event sources are the test's fakes. */
+ const monitorWithFakeOs = (
+   sink: PackageFolderChangeSink,
+-  options: { readyOnCreate?: boolean; createWatcher?: (fakes: ReturnType<typeof fakeOs>) => PackageFolderWatchFactory } = {},
++  options: { createWatcher?: (fakes: ReturnType<typeof fakeOs>) => PackageFolderWatchFactory } = {},
+ ) => {
+-  const fakes = fakeOs({ readyOnCreate: options.readyOnCreate ?? true });
++  const fakes = fakeOs();
+   monitor = new AgentPackageFolderWatcher({
+     sink,
+     createWatcher: options.createWatcher?.(fakes) ?? fakes.createWatcher,
+@@ -157,6 +153,14 @@ const waitFor = async (predicate: () => boolean, timeoutMs = 2_000): Promise<voi
+   }
+ };
+ 
++/**
++ * The sentinel before checking that something did NOT happen: the monitor runs its work one operation at a time, so a
++ * sync settles after everything queued before it, such as a catch-up that a timer started. For a root that is WATCHING
++ * or FOLDER_MISSING, a sync of the same, unchanged root only re-checks the folder. Without a root, the sync releases
++ * whatever is still watched once the queued work is done.
++ */
++const queuedWorkDone = (rootPath?: string): Promise<void> => monitor!.syncPackageFolders(rootPath ? [rootAt(rootPath)] : []);
++
+ beforeEach(async () => {
+   base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "apar-monitor-")));
+ });
+@@ -176,7 +180,6 @@ describe("AgentPackageFolderWatcher", () => {
+     const recorded = recordingSink();
+     const fakes = monitorWithFakeOs(recorded.sink);
+     await monitor!.syncPackageFolders([rootAt(rootPath)]);
+-    await monitor!.whenReady();
+     expect(monitor!.getPackageFolderWatchStatus(rootPath)).toEqual({ state: "WATCHING", message: null });
+ 
+     const skillFile = path.join(rootPath, "agents", "a", "skills", "s", "SKILL.md");
+@@ -191,8 +194,8 @@ describe("AgentPackageFolderWatcher", () => {
+     fakes.reportFile("addDir", docsFolder);
+     await fs.writeFile(docsFile, "x");
+     fakes.reportFile("add", docsFile);
+-    // A reported file event is handled as it is reported; the monitor's queued work and every watch's ready are done.
+-    await monitor!.whenReady();
++    // A reported file event is handled as it is reported; what it queued is done after the sentinel.
++    await queuedWorkDone(rootPath);
+     expect(recorded.folders).toEqual([]);
+ 
+     const agentFile = path.join(rootPath, "agents", "a", "agent.md");
+@@ -215,7 +218,6 @@ describe("AgentPackageFolderWatcher", () => {
+     const recorded = recordingSink();
+     const fakes = monitorWithFakeOs(recorded.sink);
+     await monitor!.syncPackageFolders([rootAt(rootPath)]);
+-    await monitor!.whenReady();
+ 
+     await fs.rename(rootPath, movedPath);
+     fakes.reportEntry(base, "pkg");
+@@ -229,7 +231,6 @@ describe("AgentPackageFolderWatcher", () => {
+     fakes.reportEntry(base, "pkg");
+     await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "WATCHING");
+     expect(recorded.roots).toContain(rootPath);
+-    await monitor!.whenReady();
+ 
+     const agentFile = path.join(rootPath, "agents", "a", "agent.md");
+     await fs.writeFile(agentFile, "x");
+@@ -243,7 +244,6 @@ describe("AgentPackageFolderWatcher", () => {
+     const recorded = recordingSink();
+     const fakes = monitorWithFakeOs(recorded.sink);
+     await monitor!.syncPackageFolders([rootAt(rootPath)]);
+-    await monitor!.whenReady();
+ 
+     const staged = path.join(base, "staged");
+     await fs.mkdir(path.join(staged, "agents", "b"), { recursive: true });
+@@ -253,7 +253,6 @@ describe("AgentPackageFolderWatcher", () => {
+     // watch's events for the swap are not reported: this case proves the sync's identity check on its own.)
+     await monitor!.syncPackageFolders([rootAt(rootPath)]);
+     await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "WATCHING");
+-    await monitor!.whenReady();
+     // The re-arm itself also asks the sync for a full reconcile of the root, which covers writes made while the
+     // new OS watches start.
+     expect(recorded.roots).toContain(rootPath);
+@@ -321,7 +320,7 @@ describe("AgentPackageFolderWatcher", () => {
+     const rootPath = path.join(base, "pkg");
+     await fs.mkdir(rootPath, { recursive: true });
+     const recorded = recordingSink();
+-    const fakes = monitorWithFakeOs(recorded.sink, { readyOnCreate: false });
++    const fakes = monitorWithFakeOs(recorded.sink);
+     await monitor!.syncPackageFolders([rootAt(rootPath)]);
+     fakes.watches[0]!.emit("error", Object.assign(new Error("too many open files"), { code: "EMFILE" }));
+     await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "UNAVAILABLE");
+@@ -334,7 +333,6 @@ describe("AgentPackageFolderWatcher", () => {
+     const recorded = recordingSink();
+     const fakes = monitorWithFakeOs(recorded.sink);
+     await monitor!.syncPackageFolders([rootAt(rootPath)]);
+-    await monitor!.whenReady();
+     await monitor!.syncPackageFolders([]);
+     expect(monitor!.getPackageFolderWatchStatus(rootPath)).toBeNull();
+     expect(fakes.watches[0]!.close).toHaveBeenCalledOnce();
+@@ -343,13 +341,13 @@ describe("AgentPackageFolderWatcher", () => {
+     const agentFile = path.join(rootPath, "agents", "a", "agent.md");
+     await fs.writeFile(agentFile, "x");
+     fakes.reportFile("add", agentFile);
+-    await monitor!.whenReady();
++    await queuedWorkDone();
+     expect(recorded.folders).toEqual([]);
+   });
+ });
+ 
+ describe("AgentPackageFolderWatcher catch-up request", () => {
+-  const armWith = async (rootPath: string, options: { catchUpDelayMs?: number } = {}) => {
++  const armWith = async (rootPath: string) => {
+     const recorded = recordingSink();
+     // The test drives each watch by hand: the OS gives no event for what it dropped, so none is emitted.
+     const { watches, createWatcher, createParentFolderWatch } = fakeOs();
+@@ -358,7 +356,6 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
+       createWatcher,
+       createParentFolderWatch,
+       logger: { warn: () => undefined },
+-      ...options,
+     });
+     await monitor.syncPackageFolders([rootAt(rootPath)]);
+     return { recorded, watches };
+@@ -375,13 +372,6 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
+       await new Promise((resolve) => setImmediate(resolve));
+     }
+   };
+-  /**
+-   * The sentinel before checking that something did NOT happen, for a root that is WATCHING or FOLDER_MISSING: the
+-   * monitor runs its work one operation at a time, and a sync of the same, unchanged root (it only re-checks the
+-   * folder) settles after everything queued before it, such as a catch-up that a timer started.
+-   */
+-  const queuedWorkDone = (rootPath: string): Promise<void> => monitor!.syncPackageFolders([rootAt(rootPath)]);
+-
+   beforeEach(() => {
+     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+   });
+@@ -423,10 +413,10 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
+   it("asks once per quiet period after added or removed folders, however many there are", async () => {
+     const rootPath = path.join(base, "pkg");
+     await fs.mkdir(path.join(rootPath, "agents"), { recursive: true });
+-    const { recorded, watches } = await armWith(rootPath, { catchUpDelayMs: 100 });
++    const { recorded, watches } = await armWith(rootPath);
+     const watch = watches[0]!;
+     watch.emit("ready");
+-    await advance(100);
++    await advance(PACKAGE_CATCH_UP_DELAY_MS);
+     await until(() => recorded.reconciles.length === 1, "the first catch-up's reconcile");
+ 
+     for (let index = 0; index < 25; index += 1) {
+@@ -434,7 +424,7 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
+       await advance(40);
+     }
+     watch.emit("all", "unlinkDir", path.join(rootPath, "agents", "a0"));
+-    await advance(99);
++    await advance(PACKAGE_CATCH_UP_DELAY_MS - 1);
+     await queuedWorkDone(rootPath);
+     expect(recorded.reconciles).toHaveLength(1);
+     await advance(1);
+@@ -465,8 +455,7 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
+     watches[0]!.emit("ready");
+     await monitor!.close();
+     await advance(5_000);
+-    // No root is left: whenReady settles after the monitor's queued work.
+-    await monitor!.whenReady();
++    await queuedWorkDone();
+     expect(recorded.reconciles).toEqual([]);
+   });
+ 
+@@ -532,8 +521,8 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
+     watches[0]!.emit("error", Object.assign(new Error("too many open files"), { code: "EMFILE" }));
+     await until(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "UNAVAILABLE", "UNAVAILABLE");
+     await advance(5_000);
+-    // An UNAVAILABLE root is ready: whenReady settles after the monitor's queued work (a sync would re-arm it).
+-    await monitor!.whenReady();
++    // A sync of the UNAVAILABLE root would re-arm it.
++    await queuedWorkDone();
+     expect(recorded.reconciles).toEqual([]);
+   });
+ 
+diff --git a/autobyteus-server-ts/tests/unit/agent-package-definitions/definition-avatar-readers.test.ts b/autobyteus-server-ts/tests/unit/agent-package-definitions/definition-avatar-readers.test.ts
+index f2cd85922b..ec42a42184 100644
+--- a/autobyteus-server-ts/tests/unit/agent-package-definitions/definition-avatar-readers.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-package-definitions/definition-avatar-readers.test.ts
+@@ -65,13 +65,13 @@ afterEach(async () => {
+ // autobyteus-669 S-1 (REQ-001, REQ-002, AC-001, AC-002): an agent, team or org package carries its picture in its folder.
+ describe("definition readers and the package picture", () => {
+   it("reads the picture of an agent, a team and an org from their own folders", () => {
+-    expect(packageDefinitions.store.getDefinition("agent", "writer")?.packageAvatar).toMatchObject({
++    expect(packageDefinitions.store.getEntry("agent", "writer")?.definition?.packageAvatar).toMatchObject({
+       folder: path.join(packageRoot, "agents", "writer"), fileName: "avatar.png", mimeType: "image/png",
+     });
+-    expect(packageDefinitions.store.getDefinition("agent_team", "crew")?.packageAvatar).toMatchObject({
++    expect(packageDefinitions.store.getEntry("agent_team", "crew")?.definition?.packageAvatar).toMatchObject({
+       folder: path.join(packageRoot, "agent-teams", "crew"), fileName: "avatar.png",
+     });
+-    expect(packageDefinitions.store.getDefinition("agent_org", "studio")?.packageAvatar).toMatchObject({
++    expect(packageDefinitions.store.getEntry("agent_org", "studio")?.definition?.packageAvatar).toMatchObject({
+       folder: path.join(packageRoot, "agent-orgs", "studio"), fileName: "avatar.png",
+     });
+   });
+@@ -81,11 +81,11 @@ describe("definition readers and the package picture", () => {
+     ["agent_team", "crew", path.join("agent-teams", "crew")],
+     ["agent_org", "studio", path.join("agent-orgs", "studio")],
+   ] as const)("a replaced %s picture reloads the definition, like a changed definition file, with a new version", async (kind, id, folder) => {
+-    const before = packageDefinitions.store.getDefinition(kind, id)!.packageAvatar!.version;
++    const before = packageDefinitions.store.getEntry(kind, id)!.definition!.packageAvatar!.version;
+     announced = [];
+     await write(path.join(packageRoot, folder, "avatar.png"), PNG_2);
+     await packageDefinitions.reloader.reloadFoldersNow(kind, [id]);
+-    expect(packageDefinitions.store.getDefinition(kind, id)!.packageAvatar!.version).not.toBe(before);
++    expect(packageDefinitions.store.getEntry(kind, id)!.definition!.packageAvatar!.version).not.toBe(before);
+     expect(announced.flat()).toContain(kind === "agent" ? "agents" : kind === "agent_team" ? "agent_teams" : "agent_orgs");
+   });
+ 
+@@ -100,7 +100,7 @@ describe("definition readers and the package picture", () => {
+     await write(path.join(packageRoot, "agents", "writer", "avatar.webp"), "not a picture");
+     await packageDefinitions.reloader.reloadFoldersNow("agent", ["writer"]);
+     await packageDefinitions.reloader.reloadFoldersNow("agent", ["writer"]);
+-    const writer = packageDefinitions.store.getDefinition("agent", "writer");
++    const writer = packageDefinitions.store.getEntry("agent", "writer")?.definition;
+     expect(writer?.name).toBe("Writer");
+     expect(writer?.packageAvatar).toBeNull();
+     expect(packageDefinitions.store.getEntry("agent", "writer")?.issue ?? null).toBeNull();
+@@ -110,6 +110,6 @@ describe("definition readers and the package picture", () => {
+   it("a definition without a picture has none", async () => {
+     await writeAgent(path.join(packageRoot, "agents", "plain"), "Plain");
+     await packageDefinitions.reloader.reloadFoldersNow("agent", ["plain"]);
+-    expect(packageDefinitions.store.getDefinition("agent", "plain")?.packageAvatar).toBeNull();
++    expect(packageDefinitions.store.getEntry("agent", "plain")?.definition?.packageAvatar).toBeNull();
+   });
+ });
+diff --git a/autobyteus-server-ts/tests/unit/agent-package-definitions/definition-folder-readers.test.ts b/autobyteus-server-ts/tests/unit/agent-package-definitions/definition-folder-readers.test.ts
+index 141943240d..6ae4297c06 100644
+--- a/autobyteus-server-ts/tests/unit/agent-package-definitions/definition-folder-readers.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-package-definitions/definition-folder-readers.test.ts
+@@ -66,8 +66,8 @@ describe("definition source readers", () => {
+     await write(path.join(packageA, "agents", "broken", "agent-config.json"), "{ not json");
+     await packageDefinitions.reloader.applyPendingChanges();
+ 
+-    expect(packageDefinitions.store.getDefinition("agent", "good")?.name).toBe("Good");
+-    expect(packageDefinitions.store.getDefinition("agent", "broken")).toBeNull();
++    expect(packageDefinitions.store.getEntry("agent", "good")?.definition?.name).toBe("Good");
++    expect(packageDefinitions.store.getEntry("agent", "broken")?.definition).toBeNull();
+     expect(packageDefinitions.store.getEntry("agent", "broken")?.issue).toMatchObject({
+       code: "DEFINITION_CONTRACT_INVALID",
+       definitionPath: path.join(packageA, "agents", "broken", "agent-config.json"),
+@@ -89,8 +89,8 @@ describe("definition source readers", () => {
+     await writeAgent(path.join(packageA, "agents", "shared"), "From A");
+     await writeAgent(path.join(packageA, "agents", "only-a"), "Only A");
+     await packageDefinitions.reloader.applyPendingChanges();
+-    expect(packageDefinitions.store.getDefinition("agent", "shared")?.name).toBe("From data");
+-    expect(packageDefinitions.store.getDefinition("agent", "only-a")?.name).toBe("Only A");
++    expect(packageDefinitions.store.getEntry("agent", "shared")?.definition?.name).toBe("From data");
++    expect(packageDefinitions.store.getEntry("agent", "only-a")?.definition?.name).toBe("Only A");
+   });
+ 
+   it("reads a Team folder with its team-local agents, and marks a Team in two packages as duplicated", async () => {
+@@ -101,11 +101,11 @@ describe("definition source readers", () => {
+     await packageDefinitions.reloader.applyPendingChanges();
+ 
+     const localId = buildTeamLocalAgentDefinitionId("crew", "lead");
+-    expect(packageDefinitions.store.getDefinition("agent_team", "crew")?.name).toBe("Crew");
+-    expect(packageDefinitions.store.getDefinition("agent", localId)).toMatchObject({
++    expect(packageDefinitions.store.getEntry("agent_team", "crew")?.definition?.name).toBe("Crew");
++    expect(packageDefinitions.store.getEntry("agent", localId)?.definition).toMatchObject({
+       ownershipScope: "team_local", ownerTeamId: "crew", ownerTeamName: "Crew",
+     });
+-    expect(packageDefinitions.store.getDefinition("agent_team", "twin")).toBeNull();
++    expect(packageDefinitions.store.getEntry("agent_team", "twin")?.definition).toBeNull();
+     expect(packageDefinitions.store.getEntry("agent_team", "twin")?.issue?.code).toBe("DEFINITION_IDENTITY_DUPLICATED");
+   });
+ 
+@@ -113,7 +113,7 @@ describe("definition source readers", () => {
+     registered = [packageA, packageA];
+     await writeTeam(path.join(packageA, "agent-teams", "crew"), "Crew");
+     await packageDefinitions.reloader.applyPendingChanges();
+-    expect(packageDefinitions.store.getDefinition("agent_team", "crew")?.name).toBe("Crew");
++    expect(packageDefinitions.store.getEntry("agent_team", "crew")?.definition?.name).toBe("Crew");
+   });
+ 
+   it("classifies a Team folder that holds an Org config as a family mismatch", async () => {
+@@ -139,11 +139,11 @@ describe("definition source readers", () => {
+     await packageDefinitions.reloader.applyPendingChanges();
+ 
+     const localId = buildTeamLocalAgentDefinitionId(ownedTeamId, "lead");
+-    expect(packageDefinitions.store.getDefinition("agent_org", "studio")?.name).toBe("Studio");
+-    expect(packageDefinitions.store.getDefinition("agent", ownedAgentId)).toMatchObject({ ownershipScope: "agent_org_owned", ownerOrgId: "studio" });
+-    expect(packageDefinitions.store.getDefinition("agent_team", ownedTeamId)).toMatchObject({ ownershipScope: "agent_org_owned", ownerOrgName: "Studio" });
+-    expect(packageDefinitions.store.getDefinition("agent", localId)?.ownerTeamName).toBe("Squad");
+-    expect(packageDefinitions.store.getDefinition("agent", buildAgentOrgOwnedDefinitionId("agent", "studio", "unreferenced"))).toBeNull();
++    expect(packageDefinitions.store.getEntry("agent_org", "studio")?.definition?.name).toBe("Studio");
++    expect(packageDefinitions.store.getEntry("agent", ownedAgentId)?.definition).toMatchObject({ ownershipScope: "agent_org_owned", ownerOrgId: "studio" });
++    expect(packageDefinitions.store.getEntry("agent_team", ownedTeamId)?.definition).toMatchObject({ ownershipScope: "agent_org_owned", ownerOrgName: "Studio" });
++    expect(packageDefinitions.store.getEntry("agent", localId)?.definition?.ownerTeamName).toBe("Squad");
++    expect(packageDefinitions.store.getEntry("agent", buildAgentOrgOwnedDefinitionId("agent", "studio", "unreferenced"))).toBeNull();
+     expect(packageDefinitions.store.folderOf("agent", localId)).toEqual({ kind: "agent_org", folderId: "studio" });
+ 
+     // A broken org-config.json keeps the Org and its owned nodes (correlated through the last good members).
+@@ -152,9 +152,9 @@ describe("definition source readers", () => {
+     packageDefinitions.reloader.markFolderChanged("agent_org", "studio");
+     await packageDefinitions.reloader.applyPendingChanges();
+     expect(packageDefinitions.store.getEntry("agent_org", "studio")?.issue?.code).toBe("DEFINITION_CONTRACT_INVALID");
+-    expect(packageDefinitions.store.getDefinition("agent_org", "studio")?.name).toBe("Studio");
+-    expect(packageDefinitions.store.getDefinition("agent", ownedAgentId)?.name).toBe("Writer v2");
+-    expect(packageDefinitions.store.getDefinition("agent_team", ownedTeamId)).not.toBeNull();
++    expect(packageDefinitions.store.getEntry("agent_org", "studio")?.definition?.name).toBe("Studio");
++    expect(packageDefinitions.store.getEntry("agent", ownedAgentId)?.definition?.name).toBe("Writer v2");
++    expect(packageDefinitions.store.getEntry("agent_team", ownedTeamId)?.definition).toBeTruthy();
+   });
+ 
+   it("skips `_`-prefixed template folders", async () => {

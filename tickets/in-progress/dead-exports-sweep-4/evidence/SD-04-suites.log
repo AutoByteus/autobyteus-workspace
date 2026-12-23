@@ -1,0 +1,52 @@
+SD-04 · the 45 suites of SD-03 on the trial, server rebuilt, env -i, empty HOME, --maxWorkers=2, RUN_AGY_FAILURE_E2E=1 with tests/fixtures/agy-failure-cli.mjs
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts (10 tests) 14485ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts (8 tests) 385ms
+ ✓ tests/unit/agent-org-execution/membership/org-follows-definition.test.ts (18 tests) 302ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts (8 tests | 1 skipped) 4876ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts (22 tests | 1 skipped) 107ms
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts (6 tests) 839ms
+ ✓ tests/unit/skills/services/skill-service.test.ts (41 tests) 103ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts (15 tests | 1 skipped) 9555ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts (14 tests) 428ms
+ ✓ tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts (9 tests) 53ms
+ ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 2609ms
+ ✓ tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts (1 test) 275ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts (17 tests) 489ms
+ ✓ tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts (4 tests) 3197ms
+ ✓ tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts (2 tests) 93ms
+ ✓ tests/unit/skills/services/skill-catalog-agent-orgs.test.ts (7 tests) 47ms
+ ✓ tests/unit/memory-search/memory-owners.test.ts (5 tests) 162ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests) 36ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts (8 tests) 81ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts (7 tests) 67ms
+ ✓ tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts (4 tests) 261ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts (8 tests | 1 skipped) 113ms
+ ✓ tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts (2 tests) 83ms
+ ✓ tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts (2 tests) 73ms
+ ✓ tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts (3 tests) 189ms
+ ✓ tests/unit/collaboration-definition-admission/definition-authoring.test.ts (24 tests) 55ms
+ ✓ tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts (1 test) 111ms
+ ✓ tests/unit/agent-package-definitions/application-package-list-isolation.test.ts (3 tests) 51ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts (7 tests) 122ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts (17 tests) 28ms
+ ✓ tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts (1 test) 73ms
+ ✓ tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts (5 tests) 60ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts (17 tests) 26ms
+ ✓ tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts (1 test) 63ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/general-agent-identity.e2e.test.ts (2 tests) 214ms
+ ✓ tests/unit/agent-definition/agent-definition-service-processors.test.ts (3 tests) 8ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts (10 tests) 7ms
+ ✓ tests/unit/api/rest/agent-definitions/definition-avatars.test.ts (9 tests) 199ms
+ ✓ tests/unit/agent-definition/team-local-agent-discovery.test.ts (2 tests) 18ms
+ ✓ tests/unit/collaboration-definition-admission/org-avatar-delete.test.ts (3 tests) 92ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts (41 tests) 7ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts (18 tests) 5ms
+ ✓ tests/unit/api/graphql/types/agent-definitions/definition-problems.test.ts (3 tests) 46ms
+ ✓ tests/unit/collaboration-definition-admission/optional-avatar-config.test.ts (46 tests) 12ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts (2 tests) 499ms
+ Test Files  45 passed (45)
+      Tests  437 passed | 4 skipped (441)
+
+The 4 skipped are cases that chmod a folder, skipped as root. As uid 65534 (setpriv), the three watcher/writes suites that hold 3 of them: 3 files, 45 passed, 0 skipped.
+
+Repeated on origin/personal c1ff364228 with the trial, server rebuilt: Test Files 45 passed (45); Tests 437 passed | 4 skipped (441).
