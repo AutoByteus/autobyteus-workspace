@@ -6,7 +6,7 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-011
+- Current solution revision ID: SR-012
 - Authorities read (2026-12-23): `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`
 - Investigation status: complete for the requirements draft; architecture not started
 
@@ -39,7 +39,7 @@ Everything below was read, except E-11, which was measured from records. No eval
 | E-16 | `autobyteus-server-ts/docs/modules/agent_definition.md`, Internal Agents and Built-In Agent Sync | An internal agent is hidden from the Agents page, every picker, `@`, `list_available_agents` and `delegate_task`, and its runs from the run history; opening its runs by ID still works. So hidden also means that other agents cannot hand it work. |
 | E-17 | `autobyteus-web/docs/settings.md` lines 866 to 870; `components/workspace/tools/ComputersPanel.vue`, `DesktopTile.vue`; `computers.md` line 334 | A node in the AutoByteus image opens its runtimes' sign-in in its own browser, and the user finishes it on the computer's screen in the Computers tab, after switching from View only to Control. The tab shows a conversation's computers and the user's kept ones, one below the other. A kept computer with AutoByteus can also open in its own window. Read, not tried. |
 | E-18 | autobyteus-924 `investigation-notes.md` E-07 to E-10, `requirements-doc.md` DEC-001 (SR-002) | The user's idea there is the same: two kept computers for evaluation, each signed in once (option E). Missing for it: a computer uses its own sign-in, an agent puts a package into it, a reset that keeps the sign-in. Nothing is built. |
-| E-19 | The Project Task Manager's journal, 2026-12-23 12:06; `computer-tool-contract.ts` (`create_computer`: `autobyteus`, `name`) | autobyteus-54 (`request_user_action`): an agent asks the user for something and AutoByteus shows that it waits for him. Started on the Linux node, no code. Its text was not read: GitHub was not reachable. `create_computer` makes a temporary computer with AutoByteus, or a kept one without it, not both. |
+| E-19 | The Project Task Manager's journal, 2026-12-23 12:06; `computer-tool-contract.ts` (`create_computer`: `autobyteus`, `name`) | autobyteus-54 (`request_user_action`): an agent asks the user for something and AutoByteus shows that it waits for him. Started on the Linux node, no code. Its draft requirements (SR-003, read 2026-12-23): action name, description, files; the agent ends its turn; the user's next message answers; survives a restart. `create_computer` makes a temporary computer with AutoByteus, or a kept one without it, not both. |
 
 ## Unknowns
 

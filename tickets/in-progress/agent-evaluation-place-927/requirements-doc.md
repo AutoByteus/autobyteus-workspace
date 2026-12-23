@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft`; the user changed who prepares the computers (SR-011), the design follows
-- Current solution revision ID: SR-011
+- Current solution revision ID: SR-012
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -66,7 +66,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | UC-010 | He compares versions he names, such as a branch and main (E-02) | Names them in the conversation; the result uses these names | Not found: the builder asks | New |
 | UC-011 | He stops or deletes a piece of work | Stop ends the test runs. Delete removes the conversation and its kept files, after a confirmation; the agent itself stays | Working: stop first | New |
 | UC-012 | An agent is asked in a normal chat to create or evaluate | Same as current | Same as current | Passing through |
-| UC-014 | The first test on this node | The builder creates the two computers itself, with its own tools, and says so. It asks the user to sign in to his account in each; one click opens that computer's screen. It checks the sign-in and starts the test. Later it finds the same two computers again, and they need no sign-in. With an API key he can use that instead | The Computer Engine is missing: the builder asks him to install it. Sign-in cancelled or expired: it asks again; creating agents still works | New |
+| UC-014 | The first test on this node | The builder creates the two computers itself, with its own tools, and says so. It asks the user to sign in to his account in each, on their screens, and to write back. Then it checks the sign-in and starts the test, or says which one is missing. Later it finds the same two computers again, and they need no sign-in. With an API key he can use that instead | The Computer Engine is missing: the builder asks him to install it. Sign-in cancelled or expired: it asks again; creating agents still works | New |
 | UC-015 | He watches a test | Sees the old and the new side by side: what the agent does in each, and the computer's screen when he wants it | - | New |
 
 ### Rejected Or Unclear Scenarios
@@ -90,7 +90,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | ID | Finding And Evidence | Blocks | Sent To / Task Key | Status |
 | --- | --- | --- | --- | --- |
 | PRE-001 | A sign-in made inside a computer is ignored today; an agent can create a kept computer only without AutoByteus; it cannot put a package into a kept one; nothing resets a kept one between tests (924 E-07, E-09, E-10) | Tests on a subscription (UC-002, UC-006, UC-014). Creating (UC-003) and tests with an API key are not blocked | `/project_task_manager`; autobyteus-924 (exists) | sent; saved on 924 as a comment. Its team is stopped and gets it when the user lets it restart |
-| PRE-002 | An agent has no tool to ask the user for an action and wait for it; autobyteus-54 (`request_user_action`, on the Linux node) has begun, no code yet (E-19) | The sign-in request of UC-014 in its final form. Without it the builder asks in plain text, as agents do today | `/project_task_manager`; autobyteus-54 on the node ryan-ai-linux (here that key is another, cancelled Task) | sent; passed on, answer about a design awaited |
+| PRE-002 | An agent has no tool to ask the user for an action and wait for it; autobyteus-54 (`request_user_action`, on the Linux node) has begun, no code yet (E-19) | The sign-in request of UC-014 in its final form. Without it the builder asks in plain text, as agents do today | `/project_task_manager`; autobyteus-54 on the node ryan-ai-linux (here that key is another, cancelled Task) | sent. 54 owns the form of the request, its Product Team draws it; 927 uses it as it is and shows a placeholder until then |
 
 ## Requirements
 
@@ -162,6 +162,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-013 | How many tests at the same moment? | Two signed-in computers serve one comparison. Recommendation: one pair first; other tests wait and start by themselves, while creating and writing new versions go on in parallel. A second pair means two more sign-ins and uses all 4 computers (E-15) | User | Needs user |
 | DEC-014 | Who prepares the two computers, and when? | The builder, with its own tools and skill, when a test is first wanted or when the user asks. Then it knows what it made, can ask for the sign-in and check it. The page's own setup steps are dropped; one click less | User, 2026-12-23 | Decided |
 | DEC-015 | What are the two computers called in the Computers tab and in Settings? | "Agent Builder: old version" and "Agent Builder: new version", as the designer proposed: the user sees whose they are | Solution Designer | Decided |
+| DEC-016 | Does 927 need more from the request than 54's draft gives (a button to a place, several actions, ending by itself)? | No. The description names what to do, the computers' screens are one click away on the page, and the user writes back when he is done. My three wishes to 54 are withdrawn: one form for all agents, decided once by the user | Solution Designer | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
