@@ -1,6 +1,6 @@
 import http from "node:http";
 import net from "node:net";
-import { networkRelayAuthorization } from "../../src/remote-collaboration/channel/peer-connector.js";
+import { networkRelayAuthorization } from "../../src/remote-collaboration/channel/relay-tunnel.js";
 
 /**
  * A stand-in for a network provider's local relay, such as the AutoByteus Tailscale program's (autobyteus-661 design DS-6/DS-7): an HTTP CONNECT proxy

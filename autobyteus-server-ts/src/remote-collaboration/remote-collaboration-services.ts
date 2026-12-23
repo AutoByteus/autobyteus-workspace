@@ -17,7 +17,8 @@ import {
   type RunningAgentsHandler,
 } from "./channel/peer-gateway.js";
 import { NodeKeyPeerVerifier } from "./channel/node-key-peer-verifier.js";
-import { PeerConnector, type NetworkProviderLookup, type NetworkRelay } from "./channel/peer-connector.js";
+import { PeerConnector, type NetworkProviderLookup } from "./channel/peer-connector.js";
+import type { NetworkRelay } from "./channel/relay-tunnel.js";
 import { PeerPairingClient } from "./channel/peer-pairing-client.js";
 import { PeerRequestSigner } from "./channel/peer-request-signer.js";
 import { PeerNodeDiscovery } from "./discovery/peer-node-discovery.js";
