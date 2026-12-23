@@ -34,6 +34,9 @@ Paths are under `autobyteus-server-ts/` unless they start elsewhere.
 | E15 | E2E gates are `RUN_<name>=1`, with one exception, `SEARCH_MEMORY_LIVE_E2E=<runtime>`. | `git grep -hoE "RUN_[A-Z0-9_]+" -- tests/e2e`; `search-memory-default-tool-live.e2e.test.ts:76` |
 | E16 | An install with `--ignore-scripts` leaves `node-pty` unbuilt and the sign-in tests time out ("Timed out waiting for interactive prompt"). `pnpm -C autobyteus-ts rebuild node-pty --pending=false` builds it; done in this worktree. | this worktree |
 
+| E17 | (SR-003, AR-001) Of the `RUN_*` gates under `tests/e2e`, 31 belong to suites whose models and providers are all scripted here. One more, `RUN_CODEX_PROVIDER_RESTORE`, is scripted or live by its value. The first design listed two. | evidence/SD-04, evidence/AR-02 |
+| E18 | (SR-003, AR-002) `openFixtureKeyrings` threw whenever a shared vault was selected, so it only ever opened the node's own vault. Three suites cleared the selection first, only to avoid that refusal: `-edit-launch`, `-resume` and `autobyteus-native-tool-search`. The header of `deepseek-harness-scripted-provider` says it skips when a vault is selected; no code does. A real server also turns off the key source of its environment before it opens the vault. | `tests/e2e/helpers/test-keyrings.ts` on base; `src/server-runtime.ts:54` |
+
 ## Cause
 
 The stand-ins are right to pass the test's own requests on, but "everything else" includes the internet, and nothing below them says no. On an image host the tests take the host's marker as the node's own fact, so the server does what an image node does. Both are properties of the test process, not of one suite, so each per-suite repair (autobyteus-149's pins) leaves the next suite open. The two failing suites keep setup for interfaces that have changed.

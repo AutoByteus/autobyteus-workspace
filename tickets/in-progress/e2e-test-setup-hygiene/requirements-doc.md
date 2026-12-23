@@ -4,7 +4,7 @@
 
 - Status: **Approved** (SR-001, 2026-12-22) by the Solution Designer, within the direction of Task autobyteus-151. The user was told the plan in plain words and approved it (investigation-notes.md, "Clarifications"). The Project Task Manager added the two failing suites (REQ-006, REQ-007).
 - Task **autobyteus-151** of umbrella Task autobyteus-98. Base origin/personal `85b4d80282`.
-- Evidence: investigation-notes.md E1–E16.
+- Evidence: investigation-notes.md E1–E18. SR-003 (ARCH-REV-001) adds detail to AC-003 and AC-005; no requirement changes.
 
 ## Problem And Desired Outcome
 
@@ -63,8 +63,8 @@
 | --- | --- | --- |
 | AC-001 | REQ-001, REQ-002 | `tests/unit/setup/outside-request-guard.test.ts` passes. With the Grok answer removed from `installVendorSourceStub` (not committed), `agent-runtimes-graphql` fails and its file error names `https://x.ai/cli/unified/latest`. |
 | AC-002 | REQ-001–004 | All e2e files, without gates, on this image host: no file reports a refused request, and no file fails that passes on base. |
-| AC-003 | REQ-003 | `isLiveRun` cases in the unit test. `claude-keyed-session-restore` passes with `RUN_CLAUDE_RESTORE_LOOPBACK=1`; the scripted AGY suites give the base result with `RUN_AGY_FAILURE_E2E=1` (only the three recorded suites fail, E9). |
+| AC-003 | REQ-003 | `isLiveRun` cases in the unit test. Every `RUN_*` gate under `tests/e2e` is classified, and every scripted one is listed (evidence/SD-04). `claude-keyed-session-restore` passes with `RUN_CLAUDE_RESTORE_LOOPBACK=1`; the scripted AGY suites give the base result with `RUN_AGY_FAILURE_E2E=1` (only the three recorded suites fail, E9). |
 | AC-004 | REQ-004 | On this image host `agent-runtimes-graphql` 15/15, `agent-runtimes-running-agents` 4/4, `runtime-account-switch-restart-built-server` 1/1. `git grep user-install-node-facts` finds nothing outside `tickets/`. |
-| AC-005 | REQ-005 | `git grep -l "SecretVaultRuntime().initialize" -- autobyteus-server-ts/tests/e2e` no longer lists the seven suites; each passes (the gated ones with their scripted gate). |
+| AC-005 | REQ-005 | `git grep -l "SecretVaultRuntime().initialize" -- autobyteus-server-ts/tests/e2e` lists the helper once and none of the seven suites; `openFixtureKeyrings` opens the vault through `openOwnVault`; each suite passes (the gated ones with their scripted gate). |
 | AC-006 | REQ-006, REQ-007 | Both suites pass: 2/2 and 3/3. |
 | AC-007 | REQ-008 | `git diff` shows no `src/` file and no changed `expect`. `pnpm typecheck` passes at the baseline. `pnpm test:unit` fails only what base fails here (E13). |
