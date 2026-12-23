@@ -14,3 +14,4 @@
 | 2026-12-23T03:38:50Z | API-03 | Completed | Pass | same 2 failures and counts with base setup: sqlite3 ENOENT; E-002, E-004 |
 | 2026-12-23T03:38:50Z | API-05 | Started |  | github-credential-proxy-runtime-shells with scripted gates and no test vault: does the changed setup run |
 | 2026-12-23T03:40:06Z | API-05 | Completed | Pass | setup and teardown run; 7 enabled cases skip at the token read, 6 gated off; live behaviour not tested |
+| 2026-12-23T03:41:18Z | API-04 | Completed | Pass | four gates exit 0 on 4603658704 |
