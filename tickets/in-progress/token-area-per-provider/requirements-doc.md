@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved` for design and UI design, on the founder's instruction of 2026-12-21 (below). DEC-006 (moving stored totals, M-1) still needs his explicit word before it ships
-- Current solution revision ID: `SR-013`
+- Current solution revision ID: `SR-014`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50, 307, 668 and 873 merged in, and F-004 of autobyteus-880)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction, user informed. The founder, 2026-12-21, after the summary of SR-004: "you should first design ... the data contract. After you design the data contract, then dedicate a task to the product team to work on the UI ... send you back so that you can review the UI, and if it's logical and consistent ... [I] do separate check".
-- Exact approved requirements baseline: SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22), SR-012 (Spending tab, his decision of 2026-12-23) and SR-013 (less on the screens, same facts). He did not answer DEC-006 by name, so it stays open
+- Exact approved requirements baseline: SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22), SR-012 (Spending tab, his decision of 2026-12-23), SR-013 (less on the screens, same facts) and SR-014 (the Spending tab shows only the keys he has, his decision of 2026-12-23). He did not answer DEC-006 by name, so it stays open
 - Behavior-defining supplements: `data-contract.md` (SR-003, waiting with DEC-006; extended for UC-010 to UC-014 after approval). Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
@@ -121,7 +121,7 @@ None.
 | REQ-029 | No key, account data or raw provider text appears in the list, the tool, the cards, logs or stored records. | UC-010 to UC-015 | Must | Founder: "Never expose keys" | Existing readers follow it | 873 |
 | REQ-030 | A price that steps up with the prompt's size is chosen per model call. When a runtime reports only a turn total with its number of calls, the average call decides, and the calls are counted. | UC-004 | Must | A long Grok 2.x turn is priced too high today | Grok's turn report names `modelCalls` (autobyteus-882 evidence) | autobyteus-882 FU-004 |
 | REQ-031 | A row, and Token Statistics, name the key that paid. A removed key is shown as removed. | UC-001, UC-003, UC-005 | Must | The owner knows whose money it was | Prototype W6 | Founder: "accurate usage and cost per key/provider" |
-| REQ-032 | The Spending tab shows this month's total and what each key spent, and what was spent on removed and other keys. Token Statistics shows the total spent in any chosen period, and per key when grouped by key. The figures agree. | UC-019 | Must | One place that answers "how much do I spend" | From the same daily rows as a key's spend | Founder, 2026-12-22 |
+| REQ-032 | The Spending tab shows what each key in the Key Vault spent this month, and their total; removed keys are not on it. Token Statistics shows everything spent in any chosen period, removed keys and usage without a labelled key included, and per key when grouped by key. A key's figure is the same in both. | UC-019 | Must | One place that answers "how much do I spend" | From the same daily rows as a key's spend | Founder, 2026-12-22 |
 
 ## Acceptance Criteria
 
@@ -224,6 +224,7 @@ None.
 | DEC-022 | How the agent stops | tell the agent to stop; stop it | The system stops it by refusing the next call. A message would need one more paid call, and an agent could ignore it. The person gets the reason | Solution Designer | Decided |
 | DEC-023 | Two keys of one account | one limit each; one for both | One each: AutoByteus knows keys and their labels, not which account they belong to | Solution Designer | Decided |
 | DEC-024 | Where spend and limits stand | beside each key; a tab of its own | A **Spending** tab in the Key Vault, one line per key: spent and limit | Founder | His decision, 2026-12-23: "Why don't you use a separate tab?", "the separate tab can show how much money was being used", "Spending is good one" |
+| DEC-025 | Money spent on removed and other keys, on the Spending tab | a row of its own; leave it out | Leave it out: the tab shows the keys he has, and their total. Token Statistics still counts it | Founder | His decision, 2026-12-23: "we basically just show what we have" |
 
 ## Traceability
 

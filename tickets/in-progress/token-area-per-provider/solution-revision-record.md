@@ -18,6 +18,7 @@
 | SR-011 | Contract | UI design revisions 3 to 5, reviewed 2026-12-23 | U-1, V-1 to V-4, W-1, X-1, X-2 | SR-010 | Corrected; approval unchanged | C-6, C-10 | Pass of revision 5 withdrawn with SR-012 |
 | SR-012 | Requirements | Founder 2026-12-23: the UI is too complicated; a Spending tab | - | SR-011 | His decision; DEC-011 open | REQ-018, DEC-011, DEC-024 | UI design revision 6 |
 | SR-013 | Requirements, contract | UI design revision 6 with grouping (6d043660), reviewed 2026-12-23 | Y-1, Y-2 | SR-012 | Corrected; DEC-006 and DEC-011 open | REQ-002, 017 to 019, 024, 032; UC-019; AC-016, 023, 032, 033; C-6, C-8 | Two points back to the designer |
+| SR-014 | Requirements, contract | Founder 2026-12-23: no row for removed and other keys | - | SR-013 | His decision; DEC-006 and DEC-011 open | REQ-032, DEC-025, C-8 | Change asked of the designer |
 
 ## Revision Entries
 
@@ -111,3 +112,8 @@
 - The designer's five questions accepted: REQ-002 (calls in the opened row), REQ-017 and AC-016 ("Latest prompt" without an extra label), REQ-024 and AC-023 (no "not reported" line for API providers), REQ-019 (counting day only inside the shown period), contract C-6 and C-8.
 - REQ-032, UC-019, AC-032, AC-033 follow the Spending tab. C-6 loses its list of keys and its second total; C-8 gets the month's answer. No stored field changed.
 - 2026-12-23: Y-1 and Y-2 fixed (`fe49279a`), checked in the running design. Revision 6 passed the Solution Designer's review; the founder's own look is next, and the technical design starts after his confirmation.
+
+### SR-014 - Only the keys he has
+
+- The founder, looking at design revision 6: "Removed and other keys why do we show this? ... we basically just show what we have?" The row goes, and the tab's total is the sum of its keys.
+- Token Statistics keeps counting all usage, so the two totals can differ. No stored field changed.

@@ -1,6 +1,6 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-013
+- Package `token-area-per-provider`, solution revision SR-014
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -129,13 +129,12 @@ What was spent in the period is `billed_cost`; there is no second total. Spend p
 
 | Field | Meaning |
 | --- | --- |
-| `total_usd` | The month's `billed_cost`, without filters: the same figure as in Token Statistics |
+| `total_usd` | The sum of `keys[]`. Token Statistics' `billed_cost` covers all usage, so it is higher when removed keys, or usage without a labelled key, cost money this month |
 | `counts_from` | The first of the month, or the day of the update when it is later |
-| `unpriced_tokens` | Tokens billed per token without a price, not counted |
+| `unpriced_tokens` | Tokens on these keys without a price, not counted |
 | `keys[]` | A `KeySpend` for every labelled key of a cloud model provider, used or not, with its `provider` and `label`. The page groups and orders them |
-| `other_spent_usd` | Spent on removed keys and without a labelled key; empty when none. With `keys[]` it makes up `total_usd` |
 
-Amounts are sent unrounded and only the page rounds, so the same money reads the same everywhere.
+Amounts are sent unrounded and only the page rounds, so a key's money reads the same everywhere.
 
 **One key's spend (`KeySpend`)**
 
@@ -278,7 +277,7 @@ Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 Added on 2026-12-22 after the review of the UI design: the figures of a period, a day and a table row are one set (C-6), an Org run has a server sum, and a switch notice says whose limit it was. All come from columns that C-1 and C-3 already have; no stored field was added. Dropped: a mark that a price step was assumed, because Grok always reports its calls.
 
-Simplified on 2026-12-23 with the Spending tab: Token Statistics no longer has a second total and its own list of keys, because its table can be grouped by key; the month's answer for the Spending tab has the total, every key and the rest. The tokens without a price and the counting day are given once, not per key. No stored field changed.
+Simplified on 2026-12-23 with the Spending tab: Token Statistics no longer has a second total and its own list of keys, because its table can be grouped by key; the month's answer for the Spending tab has the total and every key. The tokens without a price and the counting day are given once, not per key. No stored field changed.
 
 Added on 2026-12-22 after the founder's words "I don't have any transparency how much I spend": spend was visible per key and per run, but nowhere in total.
 
