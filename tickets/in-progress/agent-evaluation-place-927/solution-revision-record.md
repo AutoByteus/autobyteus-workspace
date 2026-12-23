@@ -76,3 +76,4 @@
 
 - The user: the evaluator guides the user to two computers and the sign-in, as prerequisites of an evaluation; he asked for a suggestion.
 - Suggested: DEC-014. The Product Team was told. DEC-013 is still open with him. Approval: none yet.
+- Added after his next words ("more like a studio"): the setup has a fixed place on the page (REQ-018). The Product Team was told.
