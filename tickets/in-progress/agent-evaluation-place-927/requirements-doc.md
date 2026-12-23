@@ -113,6 +113,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-005 | An agent or team created here is the user's own and appears under Agents or Agent Teams without a restart | UC-003 | A definition written into a watched folder appears by itself (E-14) |
 | REQ-006 | An existing agent changes only after the user says yes to the new version | UC-006 | Own agents: files in his folder. Agents of a GitHub package: his own copy (DEC-018) |
 | REQ-007 | Test runs never use the user's own data, memory or running agents. Old and new run in separate computers | UC-002, UC-006 | Done today (E-04, E-06) |
+| REQ-023 | Creating, evaluating and improving need only the downloaded app, the Computer Engine and a sign-in or key: no source code of AutoByteus, no Git repository, no test vault, no tools the person has to install | UC-002, UC-003, UC-006 | Not so today (E-24): the evaluator starts test apps from our source code. A change in `autobyteus-agents` |
 | REQ-008 | A result has a verdict in words, a short why, the outputs of the test runs, and what was not tested; no number as a grade. The builder gives it in the conversation and in files it writes; the page has no special display for it | UC-005 | E-02; the app shows Markdown and HTML files an agent wrote (E-21) |
 | REQ-009 | Several pieces of work go on at the same time, each with the state every conversation has: working, needs your answer, or neither. That one waits for the computers, the builder says in the conversation | UC-007 | One pair of computers tests one comparison at a time (DEC-013) |
 | REQ-014 | Each piece of work is shown on the page with its agent or team, its state and its time. It opens the builder's conversation, where the result is and where he can write, but need not | UC-002, UC-004, UC-009 | The state is what the app knows of every conversation |
@@ -145,6 +146,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-010 | REQ-012 | UC-008 | Without the Computer Engine or a key, creating works, and a wanted test names what is missing and where to set it up |
 | AC-014 | REQ-019 | UC-001 | After a changed text of the builder is merged in its repository and the package is updated, the next piece of work uses it, with the same app version |
 | AC-016 | REQ-021 | UC-001 | A package version that names a team instead of an agent: the next piece of work goes to the team, with the same app version, and the earlier conversations still open |
+| AC-018 | REQ-023 | UC-002, UC-003 | On a computer that has only the downloaded app and no developer tools, a person creates an agent, gets it evaluated and keeps an improved version |
 | AC-015 | REQ-020 | UC-016 | On a node without the package, one click adds it, and the first message gets an answer |
 | AC-012 | REQ-016 | UC-014 | On a node with a subscription and no key, the first test asks for the sign-in in both computers, then runs; the second test asks for nothing |
 | AC-017 | REQ-018 | UC-014 | From "Needs you" one click shows the question for the sign-in and both computers' screens, each with the sign-in page open in it; after signing in there and writing back, the test starts |
@@ -208,4 +210,5 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 - Which copy counts: a user can have the package from GitHub, as a local folder, or twice.
 - Two pieces of work want the same two computers: who takes them and how the other one waits, now that agents hold them.
 - Waiting for a free computer; stop; what a restart does to a piece of work; whether an app update should wait.
+- The evaluator always uses computers here, never an app instance from the source code (REQ-023); its helper scripts need `node` and `python3`.
 - To try before the design is final: a person without Git creates, tests and improves an agent with these skills.

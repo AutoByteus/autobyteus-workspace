@@ -185,3 +185,5 @@
 - The user: the list needs the collapse button of the app's panel, and a sign-in needs the computers displayed. Sent to the Product Team.
 - For PRE-001 (924): the builder must be able to open the runtime's sign-in page in each computer, so that the user finds it on the screen.
 - Checked: `2278b8c7`, the pictures 1, 3 and 8 to 11. The panel is right. The screens in it are too small for a sign-in; DEC-023 is asked.
+- The user asked whether a person with only the downloaded app can evaluate at all. No, not with today's skill (E-24). My earlier statement that the
+  evaluator uses computers today was wrong for its usual way. New: REQ-023, AC-018, U-6.
