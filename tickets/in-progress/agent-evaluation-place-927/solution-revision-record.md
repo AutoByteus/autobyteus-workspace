@@ -24,6 +24,7 @@
 | SR-020 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-004, DEC-022 | Select to evaluate, write to create, go on in the conversation |
 | SR-021 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-003, REQ-013, REQ-015 | Runtime and model are chosen for both ways; a new agent is added when it is finished |
 | SR-022 | Requirements | The user's words, 2026-12-23 | Draft | Draft | REQ-018, AC-012, AC-017 | One right panel with a collapse button; the computers stand beside the sign-in question |
+| SR-023 | Requirements | The user's words, 2026-12-23 | Draft | Draft | UC-001, UC-002, REQ-004, REQ-014, AC-003, DEC-004, DEC-022 | Back to one chat, with the list of agents beside it |
 
 ### SR-001: first requirements draft
 
@@ -187,3 +188,9 @@
 - Checked: `2278b8c7`, the pictures 1, 3 and 8 to 11. The panel is right. The screens in it are too small for a sign-in; DEC-023 is asked.
 - The user asked whether a person with only the downloaded app can evaluate at all. No, not with today's skill (E-24). My earlier statement that the
   evaluator uses computers today was wrong for its usual way. New: REQ-023, AC-018, U-6.
+
+### SR-023: one chat, the agents beside it
+
+- The user came back to the chat page after trying the page with two boxes. From that page stay: the list with its tabs, dragging, the collapse button, the Computers tab.
+- He agreed that computers are the way for end users, and wants to use them himself too (REQ-023).
+- He asked how to sign in, when the computer has only a server: E-25.
