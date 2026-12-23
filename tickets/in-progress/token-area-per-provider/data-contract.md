@@ -1,6 +1,6 @@
 # Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-014
+- Package `token-area-per-provider`, solution revision SR-015
 - Checked against `origin/personal` c13b29eb61 (2026-12-22, v1.5.20-beta.8), after the Key Vault rework (autobyteus-779), the runtime accounts (autobyteus-498) and autobyteus-888, which made Claude, Codex, Grok and Antigravity always use their own sign-in
 - Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -10,7 +10,7 @@
 - **Runtime model:** one agent runtime and one model that served model calls, with how they were paid. The Token Meter shows one row for each.
 - **Billing:** `per_token` (each token costs money: a key, or a pay-per-use account without one, such as Gemini through a Google Cloud project), `subscription` (a sign-in such as Claude Max or ChatGPT Plus, not billed per token), `local` (a local model, no bill), `unknown` (the runtime cannot tell).
 - **Spend:** the estimated cost, from AutoByteus's price lists, of the model calls this node made with one key. It is not the provider's invoice.
-- **Spend limit:** the most the owner wants this node to spend on one key, each month or in total. It is not a *usage limit*, which a provider or a plan sets.
+- **Spend limit:** the most the owner wants this node to spend on one key in total, for example $490 of the $500 he paid in. It never starts again by itself; he raises it after paying in more. It is not a *usage limit*, which a provider or a plan sets.
 - **Key** (existing word, autobyteus-779): one labelled key of a provider in the Key Vault.
 
 ## What Changed Against SR-003
@@ -51,7 +51,7 @@ Keeps identity, first and latest observation, model calls, latest model and runt
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
-| `billing`, `key_id` | As in C-1; empty for days before this change | The daily projection, in the same transaction | Statistics; **the spend of a key**: the sum of its days since the period began |
+| `billing`, `key_id` | As in C-1; empty for days before this change | The daily projection, in the same transaction | Statistics; **the spend of a key**: the sum of all its days |
 
 A key's spend is not stored a second time: these daily rows are its source.
 
@@ -61,8 +61,6 @@ A key's spend is not stored a second time: these daily rows are its source.
 | --- | --- | --- | --- |
 | `key_id` (primary key) | The key it limits | Settings | The limit check, Settings, Runtimes |
 | `amount_usd` | The most to spend; above 0 | Settings | Same |
-| `period` | `month` (starts again on the 1st, 00:00 UTC) or `none` | Settings | Same |
-| `counts_from` | For `none`: the UTC day spending counts from; empty for `month` | Settings, when the limit is set | The spend sum |
 
 Created, changed and removed by the owner; removed together with its key. The key's name is not copied here: it is read from the Key Vault, so a renamed key shows its new name. A key from another node's vault can have a limit too, for what *this* node spends on it.
 
@@ -125,12 +123,12 @@ What was spent in the period is `billed_cost`; there is no second total. Spend p
 
 ### C-8 Spend and limits, for the screens
 
-**The Spending tab** reads one answer for the current month (UTC):
+**The Spending tab** reads one answer:
 
 | Field | Meaning |
 | --- | --- |
-| `total_usd` | The sum of `keys[]`. Token Statistics' `billed_cost` covers all usage, so it is higher when removed keys, or usage without a labelled key, cost money this month |
-| `counts_from` | The first of the month, or the day of the update when it is later |
+| `total_usd` | The sum of `keys[]`. Token Statistics covers a period and all usage, also of removed keys and without a labelled key, so its total can differ |
+| `counts_from` | The day of the update: spend is counted from then on (stored coverage start) |
 | `unpriced_tokens` | Tokens on these keys without a price, not counted |
 | `keys[]` | A `KeySpend` for every labelled key of a cloud model provider, used or not, with its `provider` and `label`. The page groups and orders them |
 
@@ -141,21 +139,19 @@ Amounts are sent unrounded and only the page rounds, so a key's money reads the 
 | Field | Meaning | Read By |
 | --- | --- | --- |
 | `key_id` | The key | Spending tab, Runtimes |
-| `spent_usd` | Its spend in the period; without a limit: this month | Same |
-| `limit` | `null`, or `{ amount_usd, period, resets_at }` (`resets_at` empty for `none`) | Limit line |
+| `spent_usd` | All its spend since `counts_from`, with or without a limit | Same |
+| `limit` | `null`, or `{ amount_usd }` | Limit line |
 | `state` | `no_limit`, `below`, `near` (from 80 %), `reached` | Colour and text |
 
-With `period: none` the spend counts from the limit's own `counts_from` (C-7). Whether `period` stays is open (DEC-011: monthly only is proposed); the design offers the monthly limit only.
-
-Settings writes: set a limit (`key_id`, `amount_usd`, `period`), remove it (`key_id`). Refused: `AMOUNT_INVALID`, `KEY_NOT_FOUND`.
+Settings writes: set a limit (`key_id`, `amount_usd`), remove it (`key_id`). Refused: `AMOUNT_INVALID`, `KEY_NOT_FOUND`.
 
 ### C-9 Why a run has no usable key (existing `KeyProblem`, two new reasons)
 
-`problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd, resets_at }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, a refused start, and the DeepSeek Harness row in Settings, Agent Runtimes, whose `key` names the key or why it can't be used. Applications get the provider's name only, as today.
+`problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, a refused start, and the DeepSeek Harness row in Settings, Agent Runtimes, whose `key` names the key or why it can't be used. Applications get the provider's name only, as today.
 
 A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`), so Model Routing offers or makes the switch as for any other limit.
 
-**Near the limit:** a notice in each running conversation that uses the key: `{ provider, label, amount_usd, spent_usd, resets_at }`. Sent by the one call that crosses 80 %, so nothing needs to remember it.
+**Near the limit:** a notice in each running conversation that uses the key: `{ provider, label, amount_usd, spent_usd }`. Sent by the one call that crosses 80 %, so nothing needs to remember it.
 
 ### C-10 Runtimes and `list_available_agent_runtimes`
 
@@ -170,7 +166,7 @@ A model can run again when every entry is gone: at the latest `until`, or at an 
 
 "Not reported" and "unknown: reason" stay as they are.
 
-**When a limit made Model Routing act**, the text names whose limit it was, so two existing messages carry it as data: the notice of an automatic switch and the problem of a run that could not go on get `limit: { source: your_limit | provider, provider, resets_at }`.
+**When a limit made Model Routing act**, the text names whose limit it was, so two existing messages carry it as data: the notice of an automatic switch and the problem of a run that could not go on get `limit: { source: your_limit | provider, provider, resets_at }`; `resets_at` only for a provider's limit.
 
 ### C-11 A provider's own refusal on AutoByteus's runtime
 
@@ -187,7 +183,7 @@ The run also lets go of the key, as it does today when a provider rejects one. W
 
 | The Turn Failed On | Date |
 | --- | --- |
-| The owner's limit (`SPEND_LIMIT_REACHED`) | `limit.resets_at` of that turn, never a live one |
+| The owner's limit (`SPEND_LIMIT_REACHED`) | None: it does not start again by itself |
 | The provider's limit, on AutoByteus's own runtime or DeepSeek Harness | Read live from the C-10 entry with `source: provider`; none when there is no such entry |
 | Another runtime's limit | Read live, as today |
 
@@ -248,9 +244,9 @@ A key near its limit, and the same key after the limit:
 
 ```json
 { "key_id": "3f9c0a1b2c4d", "spent_usd": 163.2,
-  "limit": { "amount_usd": 200, "period": "month", "resets_at": "2027-01-01T00:00:00Z" }, "state": "near" }
+  "limit": { "amount_usd": 200 }, "state": "near" }
 { "problem": "SPEND_LIMIT_REACHED", "keyring": "provider.anthropic.api-key", "label": "Company", "vault": null,
-  "limit": { "amount_usd": 200, "spent_usd": 201.4, "resets_at": "2027-01-01T00:00:00Z" } }
+  "limit": { "amount_usd": 200, "spent_usd": 201.4 } }
 ```
 
 ## 6. Validation
@@ -261,7 +257,7 @@ A key near its limit, and the same key after the limit:
 | UC-002 | W3 several runs added up | One row per runtime model |
 | UC-001, old data | W4 an old run after M-1; W5 a run across the update | Totals unchanged |
 | UC-007 | A page that keeps the highest `revision`: both orders, repeats, late copies | No state can count twice; the web test comes with the build |
-| UC-010, UC-013, UC-014 | W7 spend per key and month | Other keys, subscriptions and last month are left out; unpriced tokens are named; a new month starts at 0 |
+| UC-010, UC-013, UC-014 | W7 spend per key | Other keys and subscriptions are left out; unpriced tokens are named. W7 was run with a monthly sum; the total is the same sum without a start day (to rerun in the build) |
 | UC-011 | W8 crossing 80 % | One warning, nothing stored |
 | UC-012 | W9 the limit stops a run that already holds its key; another key lets it go on. W9b shows that today a held key is given out without a question, so the check must come before it | As required |
 | UC-012, a relayed node | The real Claude Agent SDK 0.3.x against a local fake provider: the first call answered, the second refused | It makes no further call, and shows the refusal's text |
@@ -277,7 +273,9 @@ Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 Added on 2026-12-22 after the review of the UI design: the figures of a period, a day and a table row are one set (C-6), an Org run has a server sum, and a switch notice says whose limit it was. All come from columns that C-1 and C-3 already have; no stored field was added. Dropped: a mark that a price step was assumed, because Grok always reports its calls.
 
-Simplified on 2026-12-23 with the Spending tab: Token Statistics no longer has a second total and its own list of keys, because its table can be grouped by key; the month's answer for the Spending tab has the total and every key. The tokens without a price and the counting day are given once, not per key. No stored field changed.
+Simplified again on 2026-12-23 after the founder's words that a limit is money he has paid in, not a monthly amount: `period`, `counts_from` of a limit and its reset date are gone.
+
+Simplified on 2026-12-23 with the Spending tab: Token Statistics no longer has a second total and its own list of keys, because its table can be grouped by key; the answer for the Spending tab has the total and every key. The tokens without a price and the counting day are given once, not per key. No stored field changed.
 
 Added on 2026-12-22 after the founder's words "I don't have any transparency how much I spend": spend was visible per key and per run, but nowhere in total.
 
