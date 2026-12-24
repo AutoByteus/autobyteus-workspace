@@ -403,22 +403,16 @@ is available.
 
 The direct OpenAI API and Codex app-server are separate token-usage source
 contracts. The direct Responses/compatible path above can normalize a reported
-`cache_write_tokens` quantity. By contrast, the Codex app-server protocol
-verified on 2026-07-10 exposes total, input, cached-input, output, and reasoning
-token counts, but no cache-write count. Codex `cachedInputTokens` is a cache-read
+`cache_write_tokens` quantity. The Codex app-server reports total, input,
+cached-input, output and reasoning token counts and, in newer versions,
+`cacheWriteInputTokens`, a part of the input. The server's Codex runtime adapter
+maps it to cache creation at the general cache-write price (autobyteus-687; see the
+server's `docs/modules/token_usage.md`). Codex `cachedInputTokens` is a cache-read
 quantity only; the uncached remainder must not be relabeled as cache creation.
 
-For current Codex events, `cache_creation_input_tokens` therefore stays
-unknown/null. A trusted GPT-5.6 cache-write unit price alone must not create a
-write token count, cost, or frontend row. Source-field conclusions must use the
-upstream `tokenUsage` object and retained `raw_usage_json`; enriched
-`raw_event_json` may contain AutoByteus-added canonical reconciliation metadata
-with a null write value and is not proof that Codex emitted such a field.
-
-Re-generate the supported Codex protocol before adding a future write mapping.
-If an official field appears, review its `total`/`last` cumulative semantics at
-the Codex runtime adapter boundary instead of adding speculative aliases or
-reusing the direct OpenAI normalizer.
+A Codex version that does not report writes leaves `cache_creation_input_tokens`
+unknown/null. A cache-write unit price alone must not create a write token count,
+cost, or frontend row. Do not reuse the direct OpenAI normalizer for Codex.
 
 ### DeepSeek V4
 

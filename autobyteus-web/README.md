@@ -57,7 +57,12 @@ For runtime details and contributor workflow, see:
 
 ## Token Meter
 
-The workspace **Token** tab includes a **TPS** card for the selected exact
+The workspace **Token** tab shows what the selected agent, with every run it
+delegated, used and cost: one row for each runtime and model, and who paid. For a
+Team or an Org it adds a table of the members and the total. See
+[Token tab](docs/token_meter.md).
+
+It also includes a **TPS** card for the selected exact
 agent: the output speed of that run's latest model call, with the model that
 call reported. The server times each call itself, so even a turn with a single
 call gets a reading; tool time and approval waits are never counted. A reading

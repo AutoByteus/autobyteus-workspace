@@ -90,14 +90,14 @@ Standard `10/1/12.5/50` input/cache-read/cache-write/output prices and
 `20/2/25/75` full-request prices above 272k input tokens, verified 2026-09-22.
 
 This direct API usage contract must not be projected onto Codex app-server
-events. The Codex protocol verified on 2026-07-10 exposes total, input,
-cached-input, output, and reasoning counts but no cache-write count.
-`cachedInputTokens` maps to cache read only; cache creation stays unknown/null,
-and a catalog write rate without a reported quantity produces no write cost or
-Token Meter write row. Never infer the uncached remainder as a write. A future
-Codex write field must first be confirmed in generated supported bindings and
-mapped in the server Codex runtime adapter with its `total`/`last` semantics,
-not added to `OpenAIResponsesLLM` or its usage normalizer.
+events. Codex reports total, input, cached-input, output and reasoning counts and,
+in newer versions, `cacheWriteInputTokens` (a part of the input), which the server's
+Codex runtime adapter maps to cache creation (autobyteus-687). `cachedInputTokens`
+maps to cache read only. A Codex version that reports no writes leaves cache
+creation unknown/null, and a catalog write rate without a reported quantity
+produces no write cost or Token Meter write row. Never infer the uncached remainder
+as a write, and do not map Codex fields in `OpenAIResponsesLLM` or its usage
+normalizer.
 
 Official OpenAI does **not** use the generic OpenAI-compatible runtime path.
 

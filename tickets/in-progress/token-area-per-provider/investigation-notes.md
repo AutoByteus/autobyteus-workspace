@@ -18,7 +18,7 @@
 
 ## Initial Request And Clarifications
 
-- Original request (Task autobyteus-687, founder's words read by the PM, 2026-12-01): "if you're switching between providers, then you just list the tokens that each provider took … for this provider, how much money and so on." Screenshot `evidence/founder-1.png`: every cost cell reads "Mixed currencies/providers".
+- Original request (Task autobyteus-687, founder's words read by the PM, 2026-12-01): "if you're switching between providers, then you just list the tokens that each provider took … for this provider, how much money and so on." His screenshot (not kept here: it showed his own workspaces, and this repository is public): every cost cell reads "Mixed currencies/providers".
 - Dispatch comment (2026-12-01): one Task for all token work; the goal is transparency; audit the whole token area, report every problem with evidence and put the list to the founder before the fixes are sized; problems found go into this Task.
 - Merged items: autobyteus-56 (Codex cache writes, pricing gaps), 57 (stale standalone roll-up), 307 (FU-005 end date, FU-002 cache-write split, FU-001 period meaning), 89 (one number locale), 50 (refactors R-1–R-4, last round).
 - Constraints: synthesized test data only; test servers under `env -i` with an allowlist; stored-data change needs a backup and the founder's approval; no release without his word.
