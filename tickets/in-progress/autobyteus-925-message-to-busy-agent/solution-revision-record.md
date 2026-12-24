@@ -168,3 +168,21 @@
 - Applied handoff-rule outcome: none; approval hold. `/api_e2e_engineer` continues with every other check and reports the message box as Not Proven
 - Remaining gaps: DEC-009, ASM-001, RSK-001, RSK-002
 - Next action: Ryan's answer
+
+### SR-008 — The recorded start time, not a new line in the desktop panel
+
+- Phase and classification: `Requirement Gap` (wording)
+- Trigger: message of `/api_e2e_engineer`, 2026-12-24; `evidence/api-e2e/J-CL/J-CL-02-answer-while-command-runs.md`, `J-CL-02-panel-running.png`
+- Triggering finding IDs: AC-011
+- Reality check: real as a contradiction in the text; no fault in the product
+- Prior authoritative status: requirements Approved (SR-003), with DEC-009 open (SR-007); design Ready (SR-006)
+- Current authoritative status: the same, with the corrected wording
+- Cause: REQ-009 promised a start time in "the panel" and also "the existing views"; the desktop panel shows it only for Codex (`BackgroundTaskPanel.vue`, `snapshotView`), the phone's page for every runtime (`MobileBackgroundTasks.vue`)
+- What changed: UC-014, REQ-009, AC-011 and DEC-010
+- Intended behavior changed: `No` for the design, which only ever made the recorded time correct
+- Approval: Solution Designer within the direction (DEC-010); Ryan informed
+- Affected design/review basis: none
+- Checks run: none; code read
+- Applied handoff-rule outcome: none; the answer went to `/api_e2e_engineer`, which asked
+- Remaining gaps: DEC-009, ASM-001, RSK-001, RSK-002
+- Next action: Ryan's answer to DEC-009
