@@ -1,6 +1,6 @@
 Check: IMP-17
 Command: echo "## test catalog"; pnpm check:test-catalog; a=$?; echo "## licensing"; python3 scripts/check_licensing.py; b=$?; echo "## artifact hygiene"; python3 scripts/check_repository_artifact_hygiene.py; c=$?; echo "## module cycles (ticket)"; pnpm check:module-cycles --ticket; d=$?; echo "exits: catalog=$a licensing=$b hygiene=$c cycles=$d"; [ $((a+b+c+d)) -eq 0 ]
-Commit: d6b036befd (changed tracked files outside the ticket folder: 0)
+Commit: 1e327c46f6 (changed tracked files outside the ticket folder: 0)
 Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
 Date: 2026-12-24
 ----
@@ -15,7 +15,7 @@ Licensing is consistent.
 Tracked files scanned: 10265
 ## artifact hygiene
 Repository artifact hygiene check passed.
-Tracked files scanned: 129773
+Tracked files scanned: 129788
 Path-length threshold: 200
 Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
 ## module cycles (ticket)
@@ -27,7 +27,7 @@ module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees onl
 scope:     ticket (evidence before integration only)
 target:    origin/personal = 13324d3376634aa9487868153d7639b81426b738
 base:      3060fe3960571960ca11cdd7a35c0d3f3a362fa5
-candidate: d6b036befdfb40b19e025bfe3d8996e39b906816 (HEAD)
+candidate: 1e327c46f677cf6a7b3f87ee58ae7058ee7a4cb3 (HEAD)
 tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
 inputs:    4967 source files in 17 scopes (base), 4975 in 17 (candidate); the working tree and the index are not read
 
@@ -68,4 +68,4 @@ review: cyclic groups new, enlarged, merged, or with a new internal edge (member
 result: no new reciprocal folder pair (exit 0)
 review: 1 finding(s) above need a recorded disposition; they do not change the exit status
 exits: catalog=0 licensing=0 hygiene=0 cycles=0
----- exit 0 after 12 s
+---- exit 0 after 10 s
