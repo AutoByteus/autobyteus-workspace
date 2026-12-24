@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-0 flex-1 overflow-auto">
     <div class="flex flex-col gap-4 pb-6 pt-5 md:pb-8" :class="pageSides">
-      <TokenUsageAnalyticsControls v-model:metric="metric" />
+      <TokenUsageAnalyticsControls />
       <div class="sr-only" aria-live="polite">{{ liveStatus }}</div>
 
       <div v-if="store.loading" class="space-y-4" aria-busy="true" :aria-label="t('settings.components.settings.TokenUsageAnalytics.loading')">
@@ -19,23 +19,15 @@
       </div>
 
       <template v-else-if="store.result">
-        <template v-if="store.result.coverage.status === 'UNAVAILABLE'">
-          <TokenUsageAnalyticsCoverage :result="store.result" />
-          <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">
-            {{ t('settings.components.settings.TokenUsageAnalytics.unavailableEmpty') }}
-          </div>
-        </template>
-        <template v-else-if="store.result.selectedCostQuality.kind === 'NO_USAGE'">
-          <TokenUsageAnalyticsCoverage :result="store.result" />
-          <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-            <p class="font-semibold text-slate-900">{{ t('settings.components.settings.TokenUsageAnalytics.noTrackedUsage') }}</p>
-            <p class="mt-1 text-sm text-slate-500">{{ t('settings.components.settings.TokenUsageAnalytics.widenOrClear') }}</p>
-          </div>
-        </template>
+        <div v-if="store.result.coverage.status === 'UNAVAILABLE' || !store.result.figures.runtimeModels.length" class="rounded-2xl border border-slate-200 bg-white p-8 text-center" data-testid="analytics-empty">
+          <p class="font-semibold text-slate-900">{{ t('settings.components.settings.TokenUsageAnalytics.noTrackedUsage') }}</p>
+          <p v-if="store.result.coverage.status !== 'FULL'" class="mt-1 text-sm text-slate-500">{{ coverageText(store.result) }}</p>
+          <p v-else class="mt-1 text-sm text-slate-500">{{ t('settings.components.settings.TokenUsageAnalytics.widenOrClear') }}</p>
+        </div>
         <template v-else>
-          <TokenUsageAnalyticsSummaryCards :result="store.result" :metric="metric" />
-          <TokenUsageTrendChart :result="store.result" :metric="metric" />
-          <TokenUsageBreakdown v-model:grouping="grouping" :result="store.result" :metric="metric" />
+          <TokenUsageAnalyticsSummaryCards :result="store.result" />
+          <TokenUsageTrendChart v-model:metric="metric" :result="store.result" />
+          <TokenUsageBreakdown v-model:grouping="grouping" :result="store.result" />
         </template>
       </template>
     </div>
@@ -48,19 +40,20 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useTokenUsageAnalyticsStore } from '~/stores/tokenUsageAnalytics';
 import type { TokenUsageAnalyticsGrouping, TokenUsageAnalyticsMetric } from '~/types/tokenUsageAnalytics';
 import TokenUsageAnalyticsControls from './TokenUsageAnalyticsControls.vue';
-import TokenUsageAnalyticsCoverage from './TokenUsageAnalyticsCoverage.vue';
 import TokenUsageAnalyticsSummaryCards from './TokenUsageAnalyticsSummaryCards.vue';
 import TokenUsageBreakdown from './TokenUsageBreakdown.vue';
 import TokenUsageTrendChart from './TokenUsageTrendChart.vue';
+import { useCoverageText } from './coverageText';
 import { pageSides, secondaryButton } from '~/components/settings/styles/settingsStyles';
 
 const { t } = useLocalization();
 const store = useTokenUsageAnalyticsStore();
+const coverageText = useCoverageText();
 const metric = ref<TokenUsageAnalyticsMetric>('TOKENS');
 const grouping = ref<TokenUsageAnalyticsGrouping>('RUNTIME_MODEL');
 const displayError = computed(() => store.error?.includes('TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED')
   ? t('settings.components.settings.TokenUsageStatistics.historyMigrationRequired')
-  : store.error);
+  : t('usage.unavailable'));
 const liveStatus = computed(() => store.loading
   ? t('settings.components.settings.TokenUsageAnalytics.loading')
   : store.error

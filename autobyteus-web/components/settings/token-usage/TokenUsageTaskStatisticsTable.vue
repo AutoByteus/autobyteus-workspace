@@ -1,17 +1,18 @@
 <template>
-  <div class="overflow-x-auto">
-    <table class="min-w-[1220px] w-full text-sm [&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0">
-      <thead :class="tableHead">
+  <div class="md:overflow-x-auto">
+    <!-- Below 768 px a run is a block: its name, its runtimes and models, then its figures side by side. -->
+    <table class="w-full max-md:block md:min-w-[56rem] text-sm [&>*>tr>*:first-child]:pl-0 [&>*>tr>*:last-child]:pr-0">
+      <thead class="max-md:hidden" :class="tableHead">
         <tr>
           <th class="px-3 py-3" :aria-sort="sortAriaSort('task')">
             <button
               :class="sortHeaderButtonClass('task')"
               type="button"
-              :aria-label="sortButtonLabel('task', $t('settings.components.settings.TokenUsageStatistics.taskRun'))"
-              :title="sortButtonLabel('task', $t('settings.components.settings.TokenUsageStatistics.taskRun'))"
+              :aria-label="sortButtonLabel('task', t('settings.components.settings.TokenUsageStatistics.taskRun'))"
+              :title="sortButtonLabel('task', t('settings.components.settings.TokenUsageStatistics.taskRun'))"
               @click="toggleSort('task')"
             >
-              <span>{{ $t('settings.components.settings.TokenUsageStatistics.taskRun') }}</span>
+              <span>{{ t('settings.components.settings.TokenUsageStatistics.taskRun') }}</span>
               <span
                 class="inline-flex h-3 w-2 flex-col justify-center gap-0.5"
                 aria-hidden="true"
@@ -26,11 +27,11 @@
             <button
               :class="sortHeaderButtonClass('runtime')"
               type="button"
-              :aria-label="sortButtonLabel('runtime', $t('settings.components.settings.TokenUsageStatistics.runtime'))"
-              :title="sortButtonLabel('runtime', $t('settings.components.settings.TokenUsageStatistics.runtime'))"
+              :aria-label="sortButtonLabel('runtime', t('usage.runtimesAndModels'))"
+              :title="sortButtonLabel('runtime', t('usage.runtimesAndModels'))"
               @click="toggleSort('runtime')"
             >
-              <span>{{ $t('settings.components.settings.TokenUsageStatistics.runtime') }}</span>
+              <span>{{ t('usage.runtimesAndModels') }}</span>
               <span
                 class="inline-flex h-3 w-2 flex-col justify-center gap-0.5"
                 aria-hidden="true"
@@ -41,16 +42,15 @@
               </span>
             </button>
           </th>
-          <th class="px-3 py-3">{{ $t('settings.components.settings.TokenUsageStatistics.models') }}</th>
           <th class="px-3 py-3 text-right" :aria-sort="sortAriaSort('input')">
             <button
               :class="sortHeaderButtonClass('input', true)"
               type="button"
-              :aria-label="sortButtonLabel('input', $t('settings.components.settings.TokenUsageStatistics.input'))"
-              :title="sortButtonLabel('input', $t('settings.components.settings.TokenUsageStatistics.input'))"
+              :aria-label="sortButtonLabel('input', t('settings.components.settings.TokenUsageStatistics.input'))"
+              :title="sortButtonLabel('input', t('settings.components.settings.TokenUsageStatistics.input'))"
               @click="toggleSort('input')"
             >
-              <span>{{ $t('settings.components.settings.TokenUsageStatistics.input') }}</span>
+              <span>{{ t('settings.components.settings.TokenUsageStatistics.input') }}</span>
               <span
                 class="inline-flex h-3 w-2 flex-col justify-center gap-0.5"
                 aria-hidden="true"
@@ -65,11 +65,11 @@
             <button
               :class="sortHeaderButtonClass('output', true)"
               type="button"
-              :aria-label="sortButtonLabel('output', $t('settings.components.settings.TokenUsageStatistics.output'))"
-              :title="sortButtonLabel('output', $t('settings.components.settings.TokenUsageStatistics.output'))"
+              :aria-label="sortButtonLabel('output', t('settings.components.settings.TokenUsageStatistics.output'))"
+              :title="sortButtonLabel('output', t('settings.components.settings.TokenUsageStatistics.output'))"
               @click="toggleSort('output')"
             >
-              <span>{{ $t('settings.components.settings.TokenUsageStatistics.output') }}</span>
+              <span>{{ t('settings.components.settings.TokenUsageStatistics.output') }}</span>
               <span
                 class="inline-flex h-3 w-2 flex-col justify-center gap-0.5"
                 aria-hidden="true"
@@ -80,17 +80,15 @@
               </span>
             </button>
           </th>
-          <th class="px-3 py-3 text-right">{{ $t('settings.components.settings.TokenUsageStatistics.inputCost') }}</th>
-          <th class="px-3 py-3 text-right">{{ $t('settings.components.settings.TokenUsageStatistics.outputCost') }}</th>
           <th class="px-3 py-3 text-right" :aria-sort="sortAriaSort('totalCost')">
             <button
               :class="sortHeaderButtonClass('totalCost', true)"
               type="button"
-              :aria-label="sortButtonLabel('totalCost', $t('settings.components.settings.TokenUsageStatistics.total_cost'))"
-              :title="sortButtonLabel('totalCost', $t('settings.components.settings.TokenUsageStatistics.total_cost'))"
+              :aria-label="sortButtonLabel('totalCost', t('usage.column.cost'))"
+              :title="sortButtonLabel('totalCost', t('usage.column.cost'))"
               @click="toggleSort('totalCost')"
             >
-              <span>{{ $t('settings.components.settings.TokenUsageStatistics.total_cost') }}</span>
+              <span>{{ t('usage.column.cost') }}</span>
               <span
                 class="inline-flex h-3 w-2 flex-col justify-center gap-0.5"
                 aria-hidden="true"
@@ -105,11 +103,11 @@
             <button
               :class="sortHeaderButtonClass('createdAt')"
               type="button"
-              :aria-label="sortButtonLabel('createdAt', $t('settings.components.settings.TokenUsageStatistics.createdTime'))"
-              :title="sortButtonLabel('createdAt', $t('settings.components.settings.TokenUsageStatistics.createdTime'))"
+              :aria-label="sortButtonLabel('createdAt', t('settings.components.settings.TokenUsageStatistics.createdTime'))"
+              :title="sortButtonLabel('createdAt', t('settings.components.settings.TokenUsageStatistics.createdTime'))"
               @click="toggleSort('createdAt')"
             >
-              <span>{{ $t('settings.components.settings.TokenUsageStatistics.createdTime') }}</span>
+              <span>{{ t('settings.components.settings.TokenUsageStatistics.createdTime') }}</span>
               <span
                 class="inline-flex h-3 w-2 flex-col justify-center gap-0.5"
                 aria-hidden="true"
@@ -122,74 +120,60 @@
           </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 bg-white">
+      <tbody class="divide-y divide-slate-100 bg-white max-md:block">
         <template v-for="entry in visibleRows" :key="entry.row.rowId">
-          <tr :class="entry.depth > 0 ? 'align-top bg-slate-50/60 hover:bg-slate-100/60' : 'align-top hover:bg-slate-50'">
-            <td class="px-3 py-3 min-w-[20rem]" :style="{ paddingLeft: `${0.75 + entry.depth * 1.25}rem` }">
+          <tr class="max-md:grid max-md:grid-cols-3 max-md:gap-y-2 max-md:py-3" :class="entry.depth > 0 ? 'align-top bg-slate-50/60 hover:bg-slate-100/60' : 'align-top hover:bg-slate-50'">
+            <td class="px-3 py-3 max-md:col-span-3 max-md:!pl-0 max-md:py-0 md:min-w-[14rem]" :style="{ paddingLeft: `${0.75 + entry.depth * 1.25}rem` }">
               <div class="flex items-start gap-2">
                 <button
                   v-if="entry.row.children.length"
-                  class="mt-0.5 rounded text-slate-500 hover:text-slate-900"
+                  class="mt-0.5 h-4 w-4 flex-shrink-0 rounded text-slate-400 hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   type="button"
-                  :aria-label="expandedRows.has(entry.row.rowId) ? $t('settings.components.settings.TokenUsageStatistics.collapseTeam') : $t('settings.components.settings.TokenUsageStatistics.expandTeam')"
+                  :aria-expanded="expandedRows.has(entry.row.rowId)"
+                  :aria-label="expandedRows.has(entry.row.rowId) ? t('settings.components.settings.TokenUsageStatistics.collapseTeam') : t('settings.components.settings.TokenUsageStatistics.expandTeam')"
                   @click="toggleExpanded(entry.row.rowId)"
                 >
-                  {{ expandedRows.has(entry.row.rowId) ? '▾' : '▸' }}
+                  <Icon icon="heroicons:chevron-right-20-solid" class="h-4 w-4 transition-transform" :class="{ 'rotate-90': expandedRows.has(entry.row.rowId) }" aria-hidden="true" />
                 </button>
-                <span v-else class="w-3" />
-                <div>
+                <span v-else-if="hasTree" class="w-4 flex-shrink-0" />
+                <div :title="rowMetadata(entry.row)">
                   <div class="font-medium text-slate-900">{{ entry.depth > 0 ? '↳ ' : '' }}{{ entry.row.displayName }}</div>
                   <div v-if="entry.row.summary" class="text-xs text-slate-600">“{{ entry.row.summary }}”</div>
-                  <div class="text-xs text-slate-500">{{ rowMetadata(entry.row) }}</div>
                 </div>
               </div>
             </td>
-            <td class="px-3 py-3">{{ formatter.formatDistinctValues(entry.row.runtimeKinds, 'runtime') }}</td>
-            <td class="px-3 py-3">{{ formatter.formatDistinctValues(entry.row.modelDisplayNames, 'model') }}</td>
-            <td class="px-3 py-3 text-right tabular-nums">
-              <div>{{ formatter.formatInteger(entry.row.aggregate.grossInputTokens) }}</div>
-              <div class="text-xs text-slate-500">{{ formatter.cacheSubline(entry.row.aggregate) }}</div>
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums">
-              <div>{{ formatter.formatInteger(entry.row.aggregate.outputTokens) }}</div>
-              <div v-if="formatter.thinkingSubline(entry.row.aggregate)" class="text-xs text-slate-500">{{ formatter.thinkingSubline(entry.row.aggregate) }}</div>
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums">
-              {{ formatter.formatCostCell(entry.row.aggregate.estimatedApiInputCost, entry.row.aggregate.currency, entry.row.aggregate.apiCostStatus) }}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums">
-              {{ formatter.formatCostCell(entry.row.aggregate.estimatedApiOutputCost, entry.row.aggregate.currency, entry.row.aggregate.apiCostStatus) }}
-            </td>
-            <td class="px-3 py-3 text-right font-semibold tabular-nums">
+            <td class="px-3 py-3 max-md:col-span-3 max-md:py-0 xl:min-w-[19.5rem]" :class="hasTree ? 'max-md:pl-6' : 'max-md:pl-0'">
               <button
-                class="group ml-auto inline-flex items-center gap-1 rounded font-semibold text-slate-900 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+                class="group flex items-start gap-1.5 rounded text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                 type="button"
                 :aria-controls="detailRowId(entry.row)"
                 :aria-expanded="detailRows.has(entry.row.rowId)"
-                :aria-label="costDetailsLabel(entry.row)"
-                :title="costDetailsLabel(entry.row)"
+                :data-testid="`run-details-${entry.row.runId}`"
                 @click="toggleDetails(entry.row.rowId)"
               >
-                <span class="group-hover:underline">
-                  {{ formattedTotalCost(entry.row) }}
-                </span>
-                <span
-                  :class="costDetailArrowClass(entry.row.rowId)"
-                  aria-hidden="true"
-                  data-cost-detail-indicator
-                />
+                <Icon icon="heroicons:chevron-right-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0 text-slate-400 transition-transform group-hover:text-blue-600" :class="{ 'rotate-90': detailRows.has(entry.row.rowId) }" aria-hidden="true" />
+                <span class="min-w-0"><span v-for="name in new Set(entry.row.figures.runtimeModels.map(runtimeModel))" :key="name" class="block break-words text-slate-900 group-hover:underline">{{ name }}</span></span>
               </button>
             </td>
-            <td class="px-3 py-3 whitespace-nowrap">
-              <div>{{ formatter.formatCreatedAt(entry.row.createdAt) }}</div>
+            <td class="px-3 py-3 text-right tabular-nums max-md:py-0 max-md:text-left" :class="hasTree ? 'max-md:pl-6' : 'max-md:pl-0'">
+              <div class="text-xs text-slate-500 md:hidden">{{ t('usage.input') }}</div>
+              <div :title="format.number(entry.row.figures.inputTokens)">{{ format.short(entry.row.figures.inputTokens) }}</div>
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums max-md:py-0">
+              <div class="text-xs text-slate-500 md:hidden">{{ t('usage.output') }}</div>
+              <div :title="format.number(entry.row.figures.outputTokens)">{{ format.short(entry.row.figures.outputTokens) }}</div>
+            </td>
+            <td class="px-3 py-3 text-right max-md:py-0"><div class="text-xs text-slate-500 md:hidden">{{ t('usage.column.cost') }}</div><UsageMoneyFigures class="md:whitespace-nowrap" :money="entry.row.figures" :local="onlyLocal(entry.row.figures)" /></td>
+            <td class="px-3 py-3 whitespace-nowrap max-md:col-span-3 max-md:py-0 max-md:text-xs max-md:text-slate-500" :class="hasTree ? 'max-md:pl-6' : 'max-md:pl-0'">
+              <div><span class="mr-1 md:hidden">{{ t('settings.components.settings.TokenUsageStatistics.createdTime') }}</span>{{ formatter.formatCreatedAt(entry.row.createdAt) }}</div>
               <div v-if="createdTimeSourceLabel(entry.row.createdTimeSource)" class="text-xs text-amber-600">
                 {{ createdTimeSourceLabel(entry.row.createdTimeSource) }}
               </div>
             </td>
           </tr>
-          <tr v-if="detailRows.has(entry.row.rowId)" :id="detailRowId(entry.row)" class="bg-blue-50/30">
-            <td colspan="9" class="px-3 py-3" :style="{ paddingLeft: `${1 + entry.depth * 1.25}rem` }">
-              <TokenUsageCostBreakdown :aggregate="entry.row.aggregate" />
+          <tr v-if="detailRows.has(entry.row.rowId)" :id="detailRowId(entry.row)" class="bg-slate-50/60 max-md:block">
+            <td colspan="6" class="py-3 max-md:block">
+              <RunRuntimeModels class="px-3" :runtime-models="entry.row.figures.runtimeModels" />
             </td>
           </tr>
         </template>
@@ -200,9 +184,14 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
+import { Icon } from '@iconify/vue';
+import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import { useLocalization } from '~/composables/useLocalization';
 import type { TokenUsageSortDirection, TokenUsageTaskSortKey, TokenUsageTaskStatisticsRow } from '~/types/tokenUsageRunStatistics';
-import TokenUsageCostBreakdown from './TokenUsageCostBreakdown.vue';
+import RunRuntimeModels from '~/components/usage/RunRuntimeModels.vue';
+import UsageMoneyFigures from '~/components/usage/UsageMoneyFigures.vue';
+import { onlyLocal, useUsageFormat } from '~/components/usage/usageFormatting';
+import type { RuntimeModelUsage } from '~/types/usageFigures';
 import { createTokenUsageStatisticsFormatter, shortId } from './tokenUsageStatisticsUi';
 import { tableHead } from '~/components/settings/styles/settingsStyles';
 
@@ -213,8 +202,10 @@ type VisibleTaskRow = {
   depth: number;
 };
 
-const { t: $t, resolvedLocale } = useLocalization();
-const formatter = createTokenUsageStatisticsFormatter($t, () => resolvedLocale.value);
+const { t, resolvedLocale } = useLocalization();
+const formatter = createTokenUsageStatisticsFormatter(() => resolvedLocale.value);
+const format = useUsageFormat();
+const runtimeModel = (usage: RuntimeModelUsage) => (usage.runtimeKind ? `${agentRuntimeName(usage.runtimeKind)} · ${format.modelName(usage)}` : format.modelName(usage));
 const sortKey = ref<TokenUsageTaskSortKey>('createdAt');
 const sortDirection = ref<TokenUsageSortDirection>('desc');
 const expandedRows = reactive(new Set<string>());
@@ -222,10 +213,10 @@ const detailRows = reactive(new Set<string>());
 
 const valueForSort = (row: TokenUsageTaskStatisticsRow): string | number => {
   if (sortKey.value === 'createdAt') return new Date(row.createdAt).getTime();
-  if (sortKey.value === 'totalCost') return row.aggregate.estimatedApiTotalCost ?? -1;
-  if (sortKey.value === 'input') return row.aggregate.grossInputTokens;
-  if (sortKey.value === 'output') return row.aggregate.outputTokens;
-  if (sortKey.value === 'runtime') return row.runtimeKinds.join(', ');
+  if (sortKey.value === 'totalCost') return row.figures.billedCost ?? -1;
+  if (sortKey.value === 'input') return row.figures.inputTokens;
+  if (sortKey.value === 'output') return row.figures.outputTokens;
+  if (sortKey.value === 'runtime') return row.figures.runtimeModels.map(runtimeModel).join(', ');
   return `${row.displayName} ${row.summary ?? ''}`;
 };
 
@@ -252,6 +243,8 @@ const appendVisibleRows = (
   }
 };
 
+/** The place of the open button, only when a row has one: a list of runs alone starts at the edge. */
+const hasTree = computed(() => props.rows.some((row) => row.children.length));
 const visibleRows = computed(() => {
   const rows: VisibleTaskRow[] = [];
   appendVisibleRows(rows, sortedRows.value, 0);
@@ -290,7 +283,7 @@ const sortButtonLabel = (key: TokenUsageTaskSortKey, columnLabel: string): strin
   const directionKey = nextSortDirection(key) === 'asc'
     ? 'settings.components.settings.TokenUsageStatistics.sortByColumnAscending'
     : 'settings.components.settings.TokenUsageStatistics.sortByColumnDescending';
-  return $t(directionKey, { column: columnLabel });
+  return t(directionKey, { column: columnLabel });
 };
 
 const sortTriangleClass = (key: TokenUsageTaskSortKey, direction: TokenUsageSortDirection): string => {
@@ -312,49 +305,20 @@ const toggleDetails = (rowId: string): void => {
 
 const detailRowId = (row: TokenUsageTaskStatisticsRow): string => `token-usage-cost-details-${row.rowId.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
-const costDetailArrowClass = (rowId: string): string => {
-  const base = 'text-slate-400 group-hover:text-blue-600';
-  if (detailRows.has(rowId)) {
-    return `${base} h-0 w-0 border-x-[4px] border-t-[5px] border-x-transparent border-t-current`;
-  }
-  return `${base} h-0 w-0 border-y-[4px] border-l-[5px] border-y-transparent border-l-current`;
-};
-
-const formattedTotalCost = (row: TokenUsageTaskStatisticsRow): string => (
-  formatter.formatCostCell(
-    row.aggregate.estimatedApiTotalCost,
-    row.aggregate.currency,
-    row.aggregate.apiCostStatus,
-  )
-);
-
-const costDetailsLabel = (row: TokenUsageTaskStatisticsRow): string => {
-  const key = detailRows.has(row.rowId)
-    ? 'settings.components.settings.TokenUsageStatistics.hideCostDetailsForRow'
-    : 'settings.components.settings.TokenUsageStatistics.showCostDetailsForRow';
-  return $t(key, { row: row.displayName, cost: formattedTotalCost(row) });
-};
-
 const createdTimeSourceLabel = (source: TokenUsageTaskStatisticsRow['createdTimeSource']): string => {
   if (source === 'FIRST_USAGE_OBSERVED') {
-    return $t('settings.components.settings.TokenUsageStatistics.firstUsageObserved');
+    return t('settings.components.settings.TokenUsageStatistics.firstUsageObserved');
   }
   return '';
 };
 
 const rowMetadata = (row: TokenUsageTaskStatisticsRow): string => {
   if (row.rowKind === 'TEAM_RUN' && row.rootTeamRunId) {
-    return $t('settings.components.settings.TokenUsageStatistics.teamIdSuffix', { id: shortId(row.rootTeamRunId) });
-  }
-  if (row.rowKind === 'TASK_TEAM_RUN' && row.runId) {
-    return $t('settings.components.settings.TokenUsageStatistics.taskTeamRunIdSuffix', { id: shortId(row.runId) });
-  }
-  if (row.rowKind === 'TASK_AGENT_RUN' && row.runId) {
-    return $t('settings.components.settings.TokenUsageStatistics.taskAgentRunIdSuffix', { id: shortId(row.runId) });
+    return t('settings.components.settings.TokenUsageStatistics.teamIdSuffix', { id: shortId(row.rootTeamRunId) });
   }
   if (row.rowKind === 'MEMBER_RUN') {
-    return row.summary ?? row.displayName;
+    return t('settings.components.settings.TokenUsageStatistics.agentRunIdSuffix', { id: shortId(row.runId) });
   }
-  return $t('settings.components.settings.TokenUsageStatistics.runIdSuffix', { id: shortId(row.runId) });
+  return t('settings.components.settings.TokenUsageStatistics.runIdSuffix', { id: shortId(row.runId) });
 };
 </script>

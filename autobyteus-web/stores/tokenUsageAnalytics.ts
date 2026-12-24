@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import type { GetTokenUsageAnalyticsQuery, GetTokenUsageAnalyticsQueryVariables } from '~/generated/graphql';
 import { GET_TOKEN_USAGE_ANALYTICS } from '~/graphql/queries/token_usage_analytics_queries';
+import { toRuntimeModelUsage, toUsageTotals } from '~/services/agentStreaming/tokenUsageRunSummaryMapper';
 import type {
   TokenUsageAnalyticsRangePreset,
   TokenUsageAnalyticsResult,
@@ -36,6 +37,31 @@ const defaultSelection = (): TokenUsageAnalyticsSelection => ({
 
 const toIsoStart = (date: string): string => `${date}T00:00:00.000Z`;
 const toIsoEndExclusive = (date: string): string => new Date(Date.parse(`${date}T00:00:00.000Z`) + DAY_MS).toISOString();
+
+const toResult = (answer: GetTokenUsageAnalyticsQuery['tokenUsageAnalytics']): TokenUsageAnalyticsResult => ({
+  appliedRange: answer.appliedRange,
+  coverage: { status: answer.coverage.status as TokenUsageAnalyticsResult['coverage']['status'], coverageStart: answer.coverage.coverageStart },
+  appliedFilters: {
+    runtimeKind: answer.appliedFilters.runtimeKind ?? null,
+    providerKey: answer.appliedFilters.providerKey ?? null,
+    modelKey: answer.appliedFilters.modelKey ?? null,
+  },
+  countsFrom: answer.countsFrom ?? null,
+  figures: {
+    ...toUsageTotals(answer.figures),
+    runtimeModels: answer.figures.runtimeModels.map((row) => ({ ...toRuntimeModelUsage(row), provider: row.providerDisplayName, modelKey: row.modelKey })),
+  },
+  trendBuckets: answer.trendBuckets.map((bucket) => ({
+    bucketStart: bucket.bucketStart,
+    bucketEndExclusive: bucket.bucketEndExclusive,
+    tokens: bucket.grossInputTokens + bucket.outputTokens,
+    billedCost: bucket.billedCost ?? null,
+    unbilledApiPriceCost: bucket.unbilledApiPriceCost ?? null,
+    otherCost: bucket.otherCost ?? null,
+    unpricedTokens: bucket.unpricedTokens,
+  })),
+  filterOptions: answer.filterOptions,
+});
 
 interface TokenUsageAnalyticsState {
   selection: TokenUsageAnalyticsSelection;
@@ -88,8 +114,8 @@ export const useTokenUsageAnalyticsStore = defineStore('tokenUsageAnalytics', {
         });
         if (response.errors?.length) throw new Error(response.errors.map((error: { message: string }) => error.message).join(', '));
         if (sequence === this.requestSequence) {
-          this.result = response.data.tokenUsageAnalytics;
-          this.filterOptions = response.data.tokenUsageAnalytics.filterOptions;
+          this.result = toResult(response.data.tokenUsageAnalytics);
+          this.filterOptions = this.result.filterOptions;
         }
       } catch (error) {
         if (sequence === this.requestSequence) this.error = error instanceof Error ? error.message : 'Unknown analytics error';

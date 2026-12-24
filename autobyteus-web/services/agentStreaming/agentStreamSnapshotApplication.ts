@@ -10,6 +10,7 @@ import {
 import { dropUnconfirmedOwnSends } from './pendingTray';
 import { handleAgentInputState } from './handlers/agentInputStateHandler';
 import { foldAgentFrames } from './agentStreamMessageProjector';
+import { useTokenUsageMeterStore } from '~/stores/tokenUsageMeterStore';
 import type { AgentStreamSnapshotPayload } from './protocol/agentStreamEnvelope';
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
 
@@ -21,7 +22,8 @@ import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
  * happened before the view connected. The input state the snapshot carries is the node's current queued and held input
  * (autobyteus-540 D-8): it replaces the pending tray's entries; without one (a stopped run, a peer's relay) the page
  * keeps the entries it had. An own send the node has not shown leaves the tray either way: the snapshot shows the truth,
- * and a send lost with its connection is decided from it (D-3). The run's file changes are read again alongside, by its
+ * and a send lost with its connection is decided from it (D-3). Its usage is read again when the Token tab shows it: the frames
+ * have none, and events may have been missed (autobyteus-687). The run's file changes are read again alongside, by its
  * read subject: a member's by its kind, as its view's (autobyteus-688 C-6; F-API-7), a peer's run none.
  */
 export const applyAgentStreamSnapshot = (
@@ -49,6 +51,7 @@ export const applyAgentStreamSnapshot = (
   context.state.earlierPagesLoaded = false;
   context.state.markEventMonitorPresentationChanged();
   primeRecentEventMonitorBaseline(context);
+  useTokenUsageMeterStore().viewReplaced(runId);
   if (readSubject.kind === 'peerRun') return;
   void fetchRunFileChanges(readSubject)
     .then((changes) => hydrateRunFileChanges(runId, changes))

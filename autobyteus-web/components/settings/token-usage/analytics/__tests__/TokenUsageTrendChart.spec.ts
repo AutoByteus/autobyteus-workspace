@@ -1,97 +1,57 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import TokenUsageTrendChart from '../TokenUsageTrendChart.vue';
-import { aggregate, analyticsResult, bucket } from './tokenUsageAnalyticsTestFixtures';
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
+import { codexRowAnswer } from '~/test-support/usageFigures';
+import type { TokenUsageAnalyticsMetric, TokenUsageAnalyticsResult } from '~/types/tokenUsageAnalytics';
+import { analyticsResult, analyticsRow, bucket } from './tokenUsageAnalyticsTestFixtures';
 
-const messages: Record<string, string> = {
-  'settings.components.settings.TokenUsageAnalytics.usageOverTime': 'Usage over time',
-  'settings.components.settings.TokenUsageAnalytics.dailyPointsExact': 'Daily points · exact buckets remain available',
-  'settings.components.settings.TokenUsageAnalytics.tokens': 'Tokens',
-  'settings.components.settings.TokenUsageAnalytics.cost': 'Cost',
-  'settings.components.settings.TokenUsageAnalytics.costCurrency': 'Cost ({{currency}})',
-  'settings.components.settings.TokenUsageAnalytics.dateUtc': 'Date (UTC)',
-  'settings.components.settings.TokenUsageAnalytics.exactBucketData': 'Exact bucket data',
-  'settings.components.settings.TokenUsageAnalytics.costQuality': 'Cost quality',
-  'settings.components.settings.TokenUsageAnalytics.capturedApiCostStatus': 'Captured API cost status',
-  'settings.components.settings.TokenUsageAnalytics.currency': 'Currency',
-  'settings.components.settings.TokenUsageAnalytics.qualityCOMPLETE': 'Complete estimate',
-  'settings.components.settings.TokenUsageAnalytics.qualityMISSING': 'Price missing',
-  'settings.components.settings.TokenUsageAnalytics.notAvailable': 'Not available',
-  'settings.components.settings.TokenUsageAnalytics.localNoBill': 'Local · no API bill',
-  'settings.components.settings.TokenUsageAnalytics.unpriced': 'Unpriced',
-  'settings.components.settings.TokenUsageAnalytics.currencyUnavailable': 'Currency unavailable',
-  'settings.components.settings.TokenUsageAnalytics.costChartUnavailable': 'A combined cost chart is unavailable.',
-};
+const chartOf = (result: TokenUsageAnalyticsResult, metric: TokenUsageAnalyticsMetric = 'TOKENS') => mount(TokenUsageTrendChart, { props: { result, metric } });
+const days = [bucket('2026-08-01', '2026-08-02'), bucket('2026-08-02', '2026-08-03', { tokens: 20, billedCost: 0.2 }), bucket('2026-08-03', '2026-08-04', { tokens: 15, billedCost: 0.15 })];
 
-vi.mock('~/composables/useLocalization', () => ({
-  useLocalization: () => ({
-    resolvedLocale: { value: 'en' },
-    t: (key: string, params?: Record<string, string | number>) => Object.entries(params ?? {}).reduce(
-      (text, [name, value]) => text.replace(`{{${name}}}`, String(value)).replace(`{${name}}`, String(value)),
-      messages[key] ?? key,
-    ),
-  }),
-}));
+beforeEach(async () => { await localizationRuntime.setPreference('en'); });
 
 describe('TokenUsageTrendChart', () => {
-  it('renders an open-top point line with explicit axes and complete exact bucket evidence', () => {
-    const result = analyticsResult({
-      appliedRange: { preset: 'CUSTOM', startTime: '2026-08-01T00:00:00.000Z', endTimeExclusive: '2026-08-04T00:00:00.000Z', granularity: 'DAY' },
-      trendBuckets: [
-        bucket('2026-08-01', '2026-08-02', 10),
-        bucket('2026-08-02', '2026-08-03', 20),
-        bucket('2026-08-03', '2026-08-04', 15),
-      ],
-    } as any);
-    const wrapper = mount(TokenUsageTrendChart, { props: { result, metric: 'TOKENS' } });
-
+  it('draws a point for each day, with its exact figure in words and in the table', async () => {
+    const wrapper = chartOf(analyticsResult({ trendBuckets: days }));
     const chart = wrapper.get('[data-testid="daily-line-chart"]');
     expect(chart.attributes('role')).toBe('img');
     expect(chart.attributes('tabindex')).toBe('0');
-    expect(chart.attributes('aria-label')).toContain('Usage over time. Tokens. Date (UTC).');
-    expect(chart.attributes('aria-label')).toContain('Aug 1, 2026: 10');
-    expect(chart.attributes('aria-label')).toContain('Aug 2, 2026: 20');
-    expect(chart.attributes('aria-label')).toContain('Aug 3, 2026: 15');
+    expect(chart.attributes('aria-label')).toContain('Aug 1, 2026: 10; Aug 2, 2026: 20; Aug 3, 2026: 15');
     expect(wrapper.findAll('[data-point-marker]')).toHaveLength(3);
     expect(wrapper.findAll('[data-series="daily"]')).toHaveLength(1);
     expect(wrapper.findAll('[data-guide="midpoint"]')).toHaveLength(1);
-    expect(wrapper.get('[data-axis-x="true"]').attributes('data-axis-y')).toBe('true');
-    expect(wrapper.find('.line-plot').classes()).not.toContain('border-t');
-    expect(wrapper.text()).toContain('Exact bucket data');
-    expect(wrapper.text()).toContain('Complete estimate');
-    expect(wrapper.text()).toContain('estimated');
-    expect(wrapper.text()).toContain('USD');
+    expect(wrapper.findAll('thead th').map((cell) => cell.text())).toEqual(['UTC', 'Tokens', 'API cost']);
+    expect(wrapper.findAll('tbody tr').map((row) => row.findAll('td').map((cell) => cell.text()))).toEqual([
+      ['Aug 1, 2026', '10', '$0.10'], ['Aug 2, 2026', '20', '$0.20'], ['Aug 3, 2026', '15', '$0.15']]);
+    await wrapper.findAll('[role="radio"]')[1]!.trigger('click');
+    expect(wrapper.emitted('update:metric')).toEqual([['SPEND']]);
   });
 
-  it('does not plot a false combined monetary series for mixed currencies', () => {
-    const result = analyticsResult({
-      selectedAggregate: aggregate({ totalTokens: 30, estimatedApiTotalCost: null, currency: null, apiCostStatus: 'mixed', usageReportCount: 2 }),
-      selectedCostQuality: { kind: 'MIXED_CURRENCY', currency: null, missingPriceDimensions: [] },
-      trendBuckets: [bucket('2026-08-01', '2026-08-02', 10), bucket('2026-08-02', '2026-08-03', 20)],
-    } as any);
-    const wrapper = mount(TokenUsageTrendChart, { props: { result, metric: 'COST' } });
-
-    expect(wrapper.text()).toContain('A combined cost chart is unavailable.');
-    expect(wrapper.find('[data-testid="daily-line-chart"]').exists()).toBe(false);
-    expect(wrapper.findAll('[data-point-marker]')).toHaveLength(0);
-    expect(wrapper.text()).toContain('Exact bucket data');
+  it('draws only the API cost as money, and gives the other kinds their own column', () => {
+    const buckets = [bucket('2026-08-01', '2026-08-02', { unbilledApiPriceCost: 3, unpricedTokens: 5 }), bucket('2026-08-02', '2026-08-03', { billedCost: null })];
+    const wrapper = chartOf(analyticsResult({ trendBuckets: buckets, figures: { billedCost: 0.1, unbilledApiPriceCost: 3, unpricedTokens: 5 } }), 'SPEND');
+    expect(wrapper.get('[role="img"]').attributes('aria-label')).toContain('Aug 1, 2026: $0.10; Aug 2, 2026: $0.00');
+    expect(wrapper.findAll('thead th').map((cell) => cell.text())).toEqual(['UTC', 'Tokens', 'API cost', 'Subscription', 'Tokens without a price']);
+    expect(wrapper.findAll('tbody tr')[1]!.findAll('td').map((cell) => cell.text())).toEqual(['Aug 2, 2026', '10', '—', '—', '0']);
   });
 
-  it('breaks a partial cost line around unpriced buckets instead of plotting them as zero', () => {
-    const missing = bucket('2026-08-02', '2026-08-03', 20);
-    missing.aggregate.estimatedApiTotalCost = null;
-    missing.aggregate.apiCostStatus = 'price_missing';
-    missing.costQuality = { kind: 'MISSING', currency: null, missingPriceDimensions: ['output'] };
-    const result = analyticsResult({
-      selectedAggregate: aggregate({ totalTokens: 45, estimatedApiTotalCost: 0.25, currency: 'USD', apiCostStatus: 'partial_price_missing', usageReportCount: 3 }),
-      selectedCostQuality: { kind: 'PARTIAL', currency: 'USD', missingPriceDimensions: ['output'] },
-      trendBuckets: [bucket('2026-08-01', '2026-08-02', 10), missing, bucket('2026-08-03', '2026-08-04', 15)],
-    } as any);
-    const wrapper = mount(TokenUsageTrendChart, { props: { result, metric: 'COST' } });
-
+  it('starts the line of the cost where it was first recorded who paid', () => {
+    const wrapper = chartOf(analyticsResult({ trendBuckets: days, countsFrom: '2026-08-02T00:00:00.000Z' }), 'SPEND');
     expect(wrapper.findAll('[data-point-marker]')).toHaveLength(2);
-    expect(wrapper.findAll('[data-series="daily"]')).toHaveLength(2);
-    expect(wrapper.get('[role="img"]').attributes('aria-label')).toContain('Aug 2, 2026: Unpriced');
-    expect(wrapper.text()).toContain('Price missing');
+    expect(wrapper.get('[role="img"]').attributes('aria-label')).toContain('Aug 1, 2026: Not recorded; Aug 2, 2026: $0.20');
+    expect(wrapper.findAll('tbody tr')[0]!.text()).toContain('Not recorded');
+  });
+
+  it.each([
+    ['nothing was billed', { figures: { billedCost: null, unbilledApiPriceCost: 1, runtimeModels: [analyticsRow(codexRowAnswer())] } }, 'No API cost in this period.'],
+    ['what was billed has no price', { figures: { billedCost: null } }, 'No price'],
+    ['the period ended before it was recorded', { countsFrom: '2026-08-23T00:00:00.000Z', figures: { billedCost: null } }, 'Not recorded'],
+  ])('says so instead of a line of zeros when %s', (_case, overrides, words) => {
+    const wrapper = chartOf(analyticsResult({ trendBuckets: days, ...overrides }), 'SPEND');
+    expect(wrapper.get('[data-testid="trend-nothing"]').text()).toBe(words);
+    expect(wrapper.find('[data-testid="daily-line-chart"]').exists()).toBe(false);
+    // The tokens of the same days are still drawn.
+    expect(chartOf(analyticsResult({ trendBuckets: days, ...overrides })).findAll('[data-point-marker]')).toHaveLength(3);
   });
 });

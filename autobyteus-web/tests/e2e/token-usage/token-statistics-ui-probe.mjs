@@ -190,13 +190,18 @@ const latestAnalyticsResponse = () => evidence.graphql.responses.findLast((entry
 const waitOperationCount = (name, count) => waitFor(`${name} request count ${count}`, () => operationCount(name) === count);
 const waitOperationResponseCount = (name, count) => waitFor(`${name} response count ${count}`, () => operationResponseCount(name) === count);
 const bodyText = (page) => page.locator('body').innerText();
+/** A card and a row show large numbers shortened; their tooltip has the exact one. */
 const integerFromText = (text) => Number(text.replace(/[^0-9-]/g, ''));
+/** The amounts an element shows, by their kind. */
+const amountsIn = async (element) => Object.fromEntries(await element.locator('[data-kind]').evaluateAll((nodes) => nodes.map((node) => [node.dataset.kind, node.querySelector('p').textContent.trim()])));
 
-/** The coverage label the app shows for a range the fixture covers fully or partly. */
-const coverageLabel = (page, coverage) => page.getByText(coverage === 'full' ? 'Full coverage' : 'Partial coverage', { exact: true });
+/** A range the fixture covers partly says since when usage was tracked; a fully covered one says nothing. */
+const coverageLabel = (page, coverage) => (coverage === 'full'
+  ? { waitFor: async () => { await page.locator('[data-summary-id="tokens"]').waitFor({ state: 'visible' }); assert(await page.locator('[data-testid="coverage"]').count() === 0, 'A covered range says that usage is missing'); } }
+  : page.locator('[data-testid="coverage"]').filter({ hasText: /Usage before .+ UTC was not tracked/ }));
 /** Last month: before tracking began, or partly covered when the fixture's coverage starts in it (the 1st to the 4th). */
 const lastMonthCoverage = (page) => evidence.fixture.lastMonthCoverage === 'before_tracking'
-  ? page.getByText('This range is before analytics tracking began.')
+  ? page.locator('[data-testid="analytics-empty"]').filter({ hasText: /Usage before .+ UTC was not tracked/ })
   : coverageLabel(page, 'partial');
 /** Applies a custom UTC date range through the range menu. */
 const applyCustomRange = async (page, start, end) => {
@@ -236,7 +241,7 @@ const gotoAnalytics = async (page, baseUrl) => {
   const before = operationCount('GetTokenUsageAnalytics');
   await page.goto(`${baseUrl}/settings?section=token-usage`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await waitOperationCount('GetTokenUsageAnalytics', before + 1);
-  await page.locator('[data-summary-id="total"]').waitFor({ state: 'visible', timeout: timeoutMs });
+  await page.locator('[data-summary-id="tokens"]').waitFor({ state: 'visible', timeout: timeoutMs });
 };
 const filterPanel = (page) => page.locator('#token-usage-filter-panel');
 const filterButton = (page) => page.locator('button[aria-controls="token-usage-filter-panel"]');
@@ -249,23 +254,24 @@ const applyProvider = async (page, label, { allowErrors = false } = {}) => {
   const responsesBefore = operationResponseCount('GetTokenUsageAnalytics');
   await openFilters(page);
   await filterPanel(page).locator('select').nth(1).selectOption({ label });
-  await page.getByRole('button', { name: 'Apply Filters' }).click();
+  await page.getByRole('button', { name: 'Apply filters' }).click();
   await waitOperationCount('GetTokenUsageAnalytics', before + 1);
   await waitOperationResponseCount('GetTokenUsageAnalytics', responsesBefore + 1);
   const response = evidence.graphql.responses.filter((entry) => entry.operationName === 'GetTokenUsageAnalytics').at(-1);
   if (response?.errors.length && !allowErrors) {
     assert(false, `Provider filter '${label}' returned GraphQL errors`, response.errors);
   }
-  if (!response?.errors.length) await page.locator('[data-summary-id="total"]').waitFor({ state: 'visible' });
+  if (!response?.errors.length) await page.locator('[data-summary-id="tokens"]').waitFor({ state: 'visible' });
   return response;
 };
 const clearAppliedFilters = async (page) => {
   const before = operationCount('GetTokenUsageAnalytics');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await waitOperationCount('GetTokenUsageAnalytics', before + 1);
-  await page.locator('[data-summary-id="total"]').waitFor({ state: 'visible' });
+  await page.locator('[data-summary-id="tokens"]').waitFor({ state: 'visible' });
 };
-const cardValue = async (page, id) => (await page.locator(`[data-summary-id="${id}"] p`).nth(1).innerText()).trim();
+const card = async (page, id) => page.locator(`[data-summary-id="${id}"]`).locator('dt, dd').allInnerTexts();
+const cards = async (page) => Object.fromEntries(await page.locator('[data-summary-id]').evaluateAll((nodes) => nodes.map((node) => [node.dataset.summaryId, node.querySelector('dd').textContent.trim()])));
 const selectRange = async (page, name, expectRequest = true) => {
   const before = operationCount('GetTokenUsageAnalytics');
   await page.getByRole('button', { name: /UTC range/i }).click();
@@ -367,8 +373,8 @@ try {
   await gotoAnalytics(page, frontendUrl);
 
   evidence.scenarios['TS-E2E-001-default-and-chart'] = await (async () => {
-    const labels = await page.locator('[data-summary-id]').evaluateAll((nodes) => nodes.map((node) => node.querySelector('p')?.textContent?.trim()));
-    assert(JSON.stringify(labels) === JSON.stringify(['Total tokens', 'Uncached input', 'Cached input', 'Output', 'Estimated API cost', 'Cache hit rate']), 'Summary labels/order mismatch', labels);
+    const labels = await page.locator('[data-summary-id] dt').allInnerTexts();
+    assert(JSON.stringify(labels) === JSON.stringify(['API cost', 'Subscription', 'Tokens']), 'The figures of the period differ', labels);
     const widths = await page.locator('[data-summary-id]').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
     assert(Math.max(...widths) - Math.min(...widths) < 0.5, 'Desktop summary peers are not equal width', widths);
     const points = await page.locator('[data-point-marker]').count();
@@ -385,7 +391,7 @@ try {
     assert(bucketRows === evidence.fixture.dayOfMonth, 'Exact bucket rows must cover the complete series', { bucketRows });
     assert((chartLabel.match(/;/g) ?? []).length + 1 === evidence.fixture.dayOfMonth, 'Accessible chart name must contain every bucket', chartLabel);
     assert(plot.x === 'true' && plot.y === 'true' && plot.borderTopWidth === '0px' && Number.parseFloat(plot.borderLeftWidth) > 0 && Number.parseFloat(plot.borderBottomWidth) > 0, 'Chart axes/open top mismatch', plot);
-    const forbiddenText = ['Export CSV', 'Dominant driver', 'Usage drivers', 'Input/Output ratio', 'No comparable data', 'Prior period'];
+    const forbiddenText = ['Export CSV', 'Dominant driver', 'Usage drivers', 'Input/Output ratio', 'No comparable data', 'Prior period', 'Mixed', 'EUR'];
     const text = await bodyText(page);
     assert(forbiddenText.every((value) => !text.includes(value)), 'Forbidden presentation remains visible', forbiddenText.filter((value) => text.includes(value)));
     await page.screenshot({ path: path.join(outputDir, 'analytics-desktop.png'), fullPage: true });
@@ -394,7 +400,7 @@ try {
 
   evidence.scenarios['TS-E2E-001-request-coherence'] = await (async () => {
     const initial = operationCount('GetTokenUsageAnalytics');
-    await page.getByRole('radio', { name: 'Cost' }).click();
+    await page.getByRole('radio', { name: 'API cost' }).click();
     await page.locator('[data-testid="detailed-usage-section"] select').selectOption('PROVIDER');
     await page.locator('[data-testid="detailed-usage-section"] button').first().click();
     assert(operationCount('GetTokenUsageAnalytics') === initial, 'Metric/grouping/disclosure changed the analytics request count');
@@ -415,7 +421,7 @@ try {
     await selectRange(page, 'Last month');
     await lastMonthCoverage(page).waitFor({ state: 'visible' });
     await selectRange(page, 'This month');
-    await page.locator('[data-summary-id="total"]').waitFor({ state: 'visible' });
+    await page.locator('[data-summary-id="tokens"]').waitFor({ state: 'visible' });
     await selectRange(page, 'Custom', false);
     assert(operationCount('GetTokenUsageAnalytics') === initial + 2, 'Selecting Custom before Apply must not request');
     const custom = page.locator('section').filter({ has: page.getByRole('button', { name: 'Apply', exact: true }) }).last();
@@ -424,7 +430,7 @@ try {
     const beforeCustom = operationCount('GetTokenUsageAnalytics');
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
     await waitOperationCount('GetTokenUsageAnalytics', beforeCustom + 1);
-    await page.getByText('Full coverage', { exact: true }).waitFor({ state: 'visible' });
+    await coverageLabel(page, 'full').waitFor({ state: 'visible' });
     const variables = evidence.graphql.requests.findLast((entry) => entry.operationName === 'GetTokenUsageAnalytics').variables.input;
     assert(variables.rangePreset === 'CUSTOM' && variables.startTime.endsWith('T00:00:00.000Z') && variables.endTimeExclusive.endsWith('T00:00:00.000Z'), 'Custom UTC variables are incoherent', variables);
     await selectRange(page, 'This month');
@@ -435,60 +441,54 @@ try {
   evidence.scenarios['TS-E2E-002-truth-matrix-and-gaps'] = await (async () => {
     // On the 1st to the 4th the fixture's partial-pricing days lie in the previous month: show the fixture's own range.
     if (evidence.fixture.coverageBeforeMonth) await applyCustomRange(page, evidence.fixture.coverageStart.slice(0, 10), evidence.fixture.now.slice(0, 10));
-    await applyProvider(page, 'OpenAI E2E');
-    const positiveCache = await cardValue(page, 'cache-rate');
-    const beforeMetric = operationCount('GetTokenUsageAnalytics');
-    await page.getByRole('radio', { name: 'Cost' }).click();
-    assert(operationCount('GetTokenUsageAnalytics') === beforeMetric, 'Cost switch requested the server');
-    await page.getByText('Cost (USD)', { exact: true }).waitFor({ state: 'visible' });
-    const completeCostPoints = await page.locator('[data-point-marker]').count();
+    // Everything at once: what was billed, what a subscription covered and what nobody knows stay apart (REQ-004).
+    const all = await cards(page);
+    const billed = latestAnalyticsResponse().figures;
+    assert(all.billed.startsWith('$') && all.subscription === '$1.25', 'The kinds of money are not shown apart', all);
+    assert(Math.abs(billed.unbilledApiPriceCost - 1.25) < 1e-9 && billed.billedCost > 0 && billed.otherCost === null, 'The node does not keep the kinds of money apart', billed);
+    // Of the model without any price; the partly priced one says it in its row.
+    assert(await page.locator('[data-testid="summary-unpriced"]').innerText() === '600 tokens have no price', 'Tokens without a price are not counted');
 
-    const partialResponse = await applyProvider(page, 'Partial E2E', { allowErrors: true });
-    let gapPoints = null;
-    let gapPaths = null;
-    let partialApiError = null;
-    if (partialResponse?.errors.length) {
-      partialApiError = partialResponse.errors;
-      evidence.failures.push({
-        scenarioId: 'TS-E2E-002',
-        acceptanceCriteria: ['AC-004', 'AC-009', 'AC-011', 'AC-016'],
-        message: 'Real partial-pricing daily data is rejected before the UI can render truthful monetary gaps.',
-        expected: 'A coherent PARTIAL result with the unpriced daily bucket represented as a cost-chart gap and exact price_missing evidence.',
-        observed: partialResponse.errors,
-      });
-      await clearAppliedFilters(page);
-    } else {
-      await page.getByText('Some usage is unpriced; cost totals are partial.', { exact: false }).waitFor({ state: 'visible' });
-      gapPoints = await page.locator('[data-point-marker]').count();
-      gapPaths = await page.locator('path[data-series="daily"]').count();
-      assert(gapPoints === 2 && gapPaths === 2, 'Missing monetary bucket must create truthful separated cost points/paths', { gapPoints, gapPaths });
-      const exactDisclosure = page.locator('details').filter({
-        has: page.locator('summary', { hasText: 'Exact bucket data' }),
-      }).first();
-      await exactDisclosure.locator('summary').click();
-      const exactText = await exactDisclosure.innerText();
-      assert(exactText.includes('Unpriced') && exactText.includes('price_missing'), 'Exact bucket evidence does not expose missing price truth', exactText);
-      await page.screenshot({ path: path.join(outputDir, 'analytics-partial-cost.png'), fullPage: true });
-    }
+    const exact = page.locator('[data-testid="usage-trend-section"] details');
+    if (await exact.getAttribute('open') === null) await exact.locator('summary').click();
+    const columns = await exact.locator('thead th').allInnerTexts();
+    assert(JSON.stringify(columns) === JSON.stringify(['UTC', 'Tokens', 'API cost', 'Subscription', 'Tokens without a price']), 'The exact figures lack a column', columns);
+    await page.locator('[data-testid="detailed-usage-section"] select').selectOption('RUNTIME_MODEL');
+    await applyProvider(page, 'OpenAI E2E');
+    const positiveCache = (await card(page, 'tokens')).at(-1);
+    assert(/^Cache hit \d+\.\d%$/.test(positiveCache) && positiveCache !== 'Cache hit 0.0%', 'Positive cache fixture did not show its rate', positiveCache);
+    const beforeMetric = operationCount('GetTokenUsageAnalytics');
+    await page.getByRole('radio', { name: 'API cost' }).click();
+    assert(operationCount('GetTokenUsageAnalytics') === beforeMetric, 'The API cost switch requested the server');
+    const costPoints = await page.locator('[data-point-marker]').count();
+    // The line starts where it was first recorded who paid.
+    const unrecordedDays = await page.locator('details table tbody tr').filter({ hasText: 'Not recorded' }).count();
+    assert(costPoints === evidence.fixture.fixtureDays, 'The API cost line does not have a point for each recorded day', { costPoints, unrecordedDays });
+
+    await applyProvider(page, 'Partial E2E');
+    assert((await card(page, 'billed'))[1] === '$0.06', 'The priced days of a partly priced model do not add up', await card(page, 'billed'));
+    assert((await page.locator('[data-testid="detailed-usage-section"] li').first().innerText()).includes('part has no price'), 'The partly priced model does not say so');
+    await page.screenshot({ path: path.join(outputDir, 'analytics-partial-cost.png'), fullPage: true });
 
     const cacheStates = {};
-    for (const [provider, expected] of [
-      ['Zero Cache E2E', '0%'],
-      ['No Cache Report E2E', 'Not reported'],
-      ['Local E2E', 'Not supported'],
-      ['Unknown Cache E2E', 'Unknown'],
+    for (const [provider, onCard, inRow] of [
+      ['Zero Cache E2E', 'Cache hit 0.0%', '0.0%'],
+      ['No Cache Report E2E', '', 'Not reported'],
+      ['Local E2E', '', '—'],
+      ['Unknown Cache E2E', '', 'Unknown'],
     ]) {
       await applyProvider(page, provider);
-      cacheStates[provider] = await cardValue(page, 'cache-rate');
-      assert(cacheStates[provider] === expected, `Cache state mismatch for ${provider}`, cacheStates);
+      const row = await page.locator('[data-testid="detailed-usage-section"] li').first().innerText();
+      cacheStates[provider] = { card: (await card(page, 'tokens')).at(-1), row };
+      assert(cacheStates[provider].card === onCard && row.split(/\s*\n\s*/).includes(inRow), `Cache state mismatch for ${provider}`, cacheStates[provider]);
     }
-    assert(positiveCache.endsWith('%') && positiveCache !== '0%', 'Positive cache fixture did not show an authoritative positive rate', positiveCache);
+    await applyProvider(page, 'Subscription E2E');
+    const subscription = await cards(page);
+    assert(subscription.billed === '$0.00' && subscription.subscription === '$1.25', 'A subscription is shown as billed', subscription);
+    assert(await page.locator('[data-testid="trend-nothing"]').innerText() === 'No API cost in this period.', 'A line of zeros is drawn for a subscription');
     await clearAppliedFilters(page);
-    await page.getByRole('radio', { name: 'Cost' }).click();
-    await page.getByText('Multiple currencies cannot be combined.', { exact: true }).waitFor({ state: 'visible' });
-    assert(await page.locator('[data-testid="daily-line-chart"]').count() === 0, 'Mixed-currency cost must not render a false combined line');
     await page.getByRole('radio', { name: 'Tokens' }).click();
-    return { positiveCache, completeCostPoints, gapPoints, gapPaths, partialApiError, cacheStates };
+    return { all, positiveCache, costPoints, unrecordedDays, cacheStates, subscription };
   })();
 
   evidence.scenarios['TS-E2E-003-detailed-usage'] = await (async () => {
@@ -496,21 +496,23 @@ try {
     const section = page.locator('[data-testid="detailed-usage-section"]');
     await section.getByRole('combobox').selectOption('PROVIDER');
     assert(operationCount('GetTokenUsageAnalytics') === before, 'Detailed-usage grouping caused a request');
-    const rows = section.locator('tbody > tr:has(button[aria-expanded])');
-    const tokenValues = await rows.locator('td:nth-child(2)').allInnerTexts();
-    const shares = await rows.locator('td:nth-child(4)').allInnerTexts();
+    const rows = section.locator('.usage-list > ul > li');
+    const titles = await rows.locator('> button > span[title]').evaluateAll((nodes) => nodes.map((node) => node.title));
     const latest = latestAnalyticsResponse();
-    const tokenSum = tokenValues.reduce((sum, value) => sum + integerFromText(value), 0);
-    const shareSum = shares.reduce((sum, value) => sum + Number.parseFloat(value), 0);
-    assert(tokenSum === latest.selectedAggregate.totalTokens, 'Detailed-usage grouped token total does not reconcile', { tokenSum, expected: latest.selectedAggregate.totalTokens });
-    assert(Math.abs(shareSum - 100) < 0.6, 'Detailed-usage token shares do not reconcile', { shares, shareSum });
+    const tokenSum = titles.reduce((sum, value) => sum + integerFromText(value), 0);
+    assert(tokenSum === latest.figures.grossInputTokens + latest.figures.outputTokens, 'The groups do not add up to the tokens of the period', { titles, latest: latest.figures });
     const localRow = rows.filter({ hasText: 'Local E2E' }).first();
-    await localRow.getByRole('button', { name: 'Details', exact: true }).click();
-    const localDetails = await localRow.locator('xpath=following-sibling::tr[1]').innerText();
-    assert(localDetails.includes('local_no_api_bill') && localDetails.includes('Currency: Not available'), 'Local exact evidence is incomplete', localDetails);
-    assert(!(await section.innerText()).toLowerCase().includes('driver'), 'Detailed usage reintroduced driver terminology');
+    assert((await localRow.innerText()).includes('No bill'), 'A local model does not say that there is no bill', await localRow.innerText());
+    await localRow.locator('> button').click();
+    const localDetails = await localRow.innerText();
+    assert(localDetails.includes('AutoByteus') && localDetails.includes('Local model'), 'The group does not open to its runtime and model', localDetails);
+    await section.getByRole('combobox').selectOption('KEY');
+    const payers = await rows.locator('> button .usage-name .font-medium').allInnerTexts();
+    assert(payers.at(-1) && ['Subscription', 'Local model', 'Billing unknown'].every((name) => payers.includes(name)) && payers[0].endsWith('not a Key Vault key'), 'Grouping by key does not name who paid', payers);
+    assert(operationCount('GetTokenUsageAnalytics') === before, 'Grouping by key caused a request');
+    await section.getByRole('combobox').selectOption('PROVIDER');
     await page.screenshot({ path: path.join(outputDir, 'detailed-usage-desktop.png'), fullPage: true });
-    return { rowCount: await rows.count(), tokenValues, tokenSum, shares, shareSum, localDetails };
+    return { rowCount: await rows.count(), tokenSum, localDetails, payers };
   })();
 
   evidence.scenarios['TS-E2E-001-loading-failure-retry'] = await (async () => {
@@ -529,65 +531,62 @@ try {
     await selectRange(page, 'Last month');
     await page.locator('[aria-busy="true"]').waitFor({ state: 'visible' });
     assert(await page.locator('[data-summary-id]').count() === 0, 'Stale summary remained visible during a new request');
-    await page.getByRole('alert').filter({ hasText: 'E2E injected analytics failure' }).waitFor({ state: 'visible' });
+    await page.getByRole('alert').filter({ hasText: 'Usage could not be loaded.' }).waitFor({ state: 'visible' });
     assert(await page.locator('[data-summary-id]').count() === 0, 'Stale summary remained visible after failure');
     await page.unroute('**/graphql');
     await page.getByRole('button', { name: 'Retry' }).click();
     await waitOperationCount('GetTokenUsageAnalytics', before + 2);
     await lastMonthCoverage(page).waitFor({ state: 'visible' });
     await selectRange(page, 'This month');
-    await page.locator('[data-summary-id="total"]').waitFor({ state: 'visible' });
+    await page.locator('[data-summary-id="tokens"]').waitFor({ state: 'visible' });
     return { requestsAdded: operationCount('GetTokenUsageAnalytics') - before, staleDuringLoading: false, staleAfterFailure: false };
   })();
 
   evidence.scenarios['TS-E2E-004-run-details'] = await (async () => {
     const taskBefore = operationCount('GetTokenUsageTaskStatisticsInPeriod');
-    const modelBefore = operationCount('GetUsageStatisticsInPeriod');
     await page.getByRole('tab', { name: 'Run details' }).click();
     await waitOperationCount('GetTokenUsageTaskStatisticsInPeriod', taskBefore + 1);
-    await waitOperationCount('GetUsageStatisticsInPeriod', modelBefore + 1);
     await page.getByText('E2E Product Team', { exact: true }).waitFor({ state: 'visible' });
-    const helper = await page.getByText(/date range selects runs by creation time/i).innerText();
+    const helper = await page.locator('[data-testid="run-details-meaning"]').innerText();
+    assert(helper.includes('whole life'), 'Run details do not say what their figures cover', helper);
     const teamRow = page.locator('tbody > tr').filter({ hasText: 'E2E Product Team' }).first();
-    assert((await teamRow.innerText()).includes('1,500') && (await teamRow.innerText()).includes('500'), 'Team row does not show lifetime aggregate totals', await teamRow.innerText());
+    const teamText = await teamRow.innerText();
+    const teamAmounts = await amountsIn(teamRow);
+    assert(teamText.includes('1,500') && teamText.includes('500'), "The Team's row does not show its lifetime tokens", teamText);
+    assert(teamAmounts.billed === '$0.30' && teamAmounts.subscription === '$0.50', "The Team's kinds of money are not shown apart", teamAmounts);
     await teamRow.getByRole('button', { name: 'Expand team members' }).click();
-    await page.getByText('/researcher', { exact: false }).waitFor({ state: 'visible' });
+    await page.getByText('↳ /researcher', { exact: false }).or(page.getByText('↳ researcher', { exact: false })).first().waitFor({ state: 'visible' });
     await page.getByRole('button', { name: /Sort Input/ }).click();
     const ascendingHeader = page.locator('th[aria-sort="ascending"]');
     assert(await ascendingHeader.count() === 1 && (await ascendingHeader.innerText()).includes('Input'), 'Task input sort did not activate ascending state');
-    await teamRow.getByRole('button', { name: /Show cost details/ }).click();
-    await page.getByText('Cost breakdown', { exact: true }).waitFor({ state: 'visible' });
+    // It opens to a row for each runtime and model, and such a row to its parts.
+    await teamRow.locator('[data-testid^="run-details-"]').click();
+    const opened = page.locator('tr[id^="token-usage-cost-details"]');
+    assert(await opened.locator('li').count() === 2, 'The opened Team does not list its runtimes and models');
+    await opened.locator('li button').first().click();
+    await opened.locator('[data-testid="usage-parts"]').first().waitFor({ state: 'visible' });
+    await page.screenshot({ path: path.join(outputDir, 'run-details-desktop.png'), fullPage: true });
 
-    const requestsBeforeModel = operationCount('GetTokenUsageTaskStatisticsInPeriod') + operationCount('GetUsageStatisticsInPeriod');
-    await page.getByRole('radio', { name: 'Model' }).click();
-    await page.getByText('gpt-e2e-complete', { exact: true }).waitFor({ state: 'visible' });
-    assert(operationCount('GetTokenUsageTaskStatisticsInPeriod') + operationCount('GetUsageStatisticsInPeriod') === requestsBeforeModel, 'Task/Model presentation switch refetched');
-    const modelHeaders = await page.locator('thead').last().innerText();
-    assert(!modelHeaders.includes('Runs'), 'Unsupported Runs column is visible');
-
+    // A run is listed by the days it was used on, not by its creation (REQ-010).
     const start = page.locator('#token-usage-start-date');
     const end = page.locator('#token-usage-end-date');
-    const today = new Date(`${evidence.fixture.now.slice(0, 10)}T00:00:00.000Z`);
-    const excludeStart = new Date(today.getTime() - 2 * 86_400_000).toISOString().slice(0, 10);
-    await start.fill(excludeStart);
-    await end.fill(evidence.fixture.runRange.end);
-    const beforeEmptyTask = operationCount('GetTokenUsageTaskStatisticsInPeriod');
-    const beforeEmptyModel = operationCount('GetUsageStatisticsInPeriod');
-    await page.getByRole('button', { name: 'Fetch Statistics' }).click();
-    await waitOperationCount('GetTokenUsageTaskStatisticsInPeriod', beforeEmptyTask + 1);
-    await waitOperationCount('GetUsageStatisticsInPeriod', beforeEmptyModel + 1);
-    await page.getByText('No runtime/model usage found for this date range.').waitFor({ state: 'visible' });
-    await page.getByRole('radio', { name: 'Task' }).click();
-    await page.getByText('No agent or team usage found for this date range.').waitFor({ state: 'visible' });
-    await start.fill(evidence.fixture.runRange.start);
-    const restoreTask = operationCount('GetTokenUsageTaskStatisticsInPeriod');
-    const restoreModel = operationCount('GetUsageStatisticsInPeriod');
-    await page.getByRole('button', { name: 'Fetch Statistics' }).click();
-    await waitOperationCount('GetTokenUsageTaskStatisticsInPeriod', restoreTask + 1);
-    await waitOperationCount('GetUsageStatisticsInPeriod', restoreModel + 1);
+    const fetchDays = async (from, to) => {
+      const before = operationCount('GetTokenUsageTaskStatisticsInPeriod');
+      const responses = operationResponseCount('GetTokenUsageTaskStatisticsInPeriod');
+      await start.fill(from);
+      await end.fill(to);
+      await page.getByRole('button', { name: 'Fetch Statistics' }).click();
+      await waitOperationCount('GetTokenUsageTaskStatisticsInPeriod', before + 1);
+      await waitOperationResponseCount('GetTokenUsageTaskStatisticsInPeriod', responses + 1);
+    };
+    await fetchDays(evidence.fixture.teamUseDay, evidence.fixture.teamUseDay);
     await page.getByText('E2E Product Team', { exact: true }).waitFor({ state: 'visible' });
-    await page.screenshot({ path: path.join(outputDir, 'run-details-desktop.png'), fullPage: true });
-    return { helper, automaticRequests: { task: 1, model: 1 }, modelSwitchRefetch: false, exclusionStart: excludeStart, teamLifetimeInput: 1500, teamLifetimeOutput: 500 };
+    assert(await page.getByText('Standalone Assistant').count() === 0, 'A run without usage on that day is listed');
+    await fetchDays(evidence.fixture.runRange.end, evidence.fixture.runRange.end);
+    await page.getByText('No run had usage on these days.').waitFor({ state: 'visible' });
+    await fetchDays(evidence.fixture.runRange.start, evidence.fixture.runRange.end);
+    await page.getByText('Standalone Assistant', { exact: true }).waitFor({ state: 'visible' });
+    return { helper, teamAmounts, teamLifetimeInput: 1500, teamLifetimeOutput: 500 };
   })();
 
   await page.getByRole('tab', { name: 'Analytics' }).click();
@@ -622,10 +621,10 @@ try {
     await narrowPage.keyboard.press('Escape');
     const focus = await filterButton(narrowPage).evaluate((element) => ({ active: document.activeElement === element, boxShadow: getComputedStyle(element).boxShadow }));
     assert(focus.active, 'Narrow Escape did not restore filter focus', focus);
-    const tableOverflow = await narrowPage.locator('[data-testid="detailed-usage-section"] .overflow-x-auto').evaluate((element) => ({ clientWidth: element.clientWidth, scrollWidth: element.scrollWidth }));
-    assert(tableOverflow.scrollWidth > tableOverflow.clientWidth, 'Dense narrow table is not contained by an internal scroller', tableOverflow);
+    const listOverflow = await narrowPage.locator('[data-testid="detailed-usage-section"]').evaluate((element) => ({ clientWidth: element.clientWidth, scrollWidth: element.scrollWidth }));
+    assert(listOverflow.scrollWidth <= listOverflow.clientWidth, 'The list of runtimes and models does not fit a phone', listOverflow);
     await narrowPage.screenshot({ path: path.join(outputDir, 'analytics-narrow.png'), fullPage: true });
-    return { layout, focus, tableOverflow };
+    return { layout, focus, listOverflow };
   })();
   await narrowContext.close();
 
@@ -637,9 +636,9 @@ try {
   const zhBefore = operationCount('GetTokenUsageAnalytics');
   await zhPage.goto(`${frontendUrl}/settings?section=token-usage`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await waitOperationCount('GetTokenUsageAnalytics', zhBefore + 1);
-  await zhPage.locator('[data-summary-id="total"]').waitFor({ state: 'visible' });
+  await zhPage.locator('[data-summary-id="tokens"]').waitFor({ state: 'visible' });
   const zhText = await bodyText(zhPage);
-  const expectedZhLabels = ['分析', '运行详情', 'TOKEN 总量', '未缓存输入', '缓存命中率', '详细用量'];
+  const expectedZhLabels = ['分析', '运行详情', 'API 费用', '缓存命中', '详细用量'];
   const missingZhLabels = expectedZhLabels.filter((label) => !zhText.includes(label));
   await zhPage.screenshot({ path: path.join(outputDir, 'analytics-narrow-zh-CN.png'), fullPage: true });
   assert(missingZhLabels.length === 0, 'Simplified Chinese Token Statistics labels are incomplete', {

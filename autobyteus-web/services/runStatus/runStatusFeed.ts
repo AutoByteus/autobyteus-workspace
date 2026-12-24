@@ -16,6 +16,10 @@ export type RunStatusSocket = Readonly<{ send(data: string): void; close(): void
 }
 
 const keyOf = (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): string => `${ref.kind}:${ref.runId}`
+/** The notices that make a run's views read again. They carry no answer. */
+const READ_AGAIN = ['RUN_TREE_CHANGED', 'RUN_USAGE_CHANGED'] as const
+type ReadAgainNotice = Extract<RunStatusServerMessage, { type: (typeof READ_AGAIN)[number] }>
+const isReadAgain = (message: RunStatusServerMessage): message is ReadAgainNotice => (READ_AGAIN as readonly string[]).includes(message.type)
 
 /**
  * The window's one `/ws/run-status` connection (autobyteus-461 SR-082, SR-083): it is open while any run is held, holds
@@ -27,10 +31,11 @@ const keyOf = (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): string => `${ref.k
  *   an attempt at once on a page resume, and a re-synchronization after a long hide;
  * - a credential-ending close (4401, or 4403 with an ending code) stops it: connecting again would only be refused again.
  *   It connects again when the window is bound again (`rebind`);
- * - a run's rows notice (`RUN_TREE_CHANGED`) makes its views read again, so while the page is hidden it is held (one per
- *   run) and delivered on the page resume: nothing is read in the background (autobyteus-435 AC-006);
+ * - a run's rows notice (`RUN_TREE_CHANGED`) and its usage notice (`RUN_USAGE_CHANGED`, autobyteus-687) make its views read
+ *   again, so while the page is hidden each is held (one per run) and delivered on the page resume: nothing is read in the
+ *   background (autobyteus-435 AC-006);
  * - a reconnect after a loss catches up as the other streams do: the snapshot replaces the statuses, and each held run
- *   gets one rows notice, since a change of its rows while the connection was lost reached no one.
+ *   gets one of each notice, since a change of its rows or its usage while the connection was lost reached no one.
  *
  * A release that leaves a run unheld takes effect after the current task (CR-461-094): a holder that releases and holds
  * the same runs again in one step keeps their subscription, so the node does not close and open each run's statuses
@@ -42,8 +47,8 @@ export class RunStatusFeed {
   private readonly held = new Map<string, { ref: RunStatusRunRef; count: number }>()
   /** A credential-ending close (or the session's end) stopped the feed; it connects again only when bound again. */
   private refused = false
-  /** Rows notices that came while the page was hidden, one per run, delivered on the page resume. */
-  private readonly heldTreeChanges = new Map<string, RunStatusServerMessage>()
+  /** Notices that came while the page was hidden, one of a kind per run, delivered on the page resume. */
+  private readonly heldNotices = new Map<string, ReadAgainNotice>()
   /** The connection was lost (or re-synchronized) since it was last open: the next open catches up. */
   private lost = false
   /** Releases wait for the end of the current step (`applyReleases`). */
@@ -58,7 +63,7 @@ export class RunStatusFeed {
     deliver(message: RunStatusServerMessage): void
     createSocket?(url: string): RunStatusSocket
   }>) {
-    subscribePageResume(() => this.deliverHeldTreeChanges())
+    subscribePageResume(() => this.deliverHeldNotices())
   }
 
   /** Follows these runs until the returned release is called. */
@@ -93,7 +98,7 @@ export class RunStatusFeed {
     for (const [key, entry] of this.held) {
       if (entry.count > 0) continue
       this.held.delete(key)
-      this.heldTreeChanges.delete(key)
+      for (const type of READ_AGAIN) this.heldNotices.delete(`${type}:${key}`)
       removed.push(entry.ref)
     }
     if (removed.length) this.send('UNSUBSCRIBE', removed)
@@ -145,7 +150,7 @@ export class RunStatusFeed {
       this.send('SUBSCRIBE', refs)
       if (this.lost) {
         this.lost = false
-        for (const ref of refs) this.deliver({ type: 'RUN_TREE_CHANGED', payload: { kind: ref.kind, runId: ref.runId } })
+        for (const { kind, runId } of refs) for (const type of READ_AGAIN) this.deliver({ type, payload: { kind, runId } })
       }
     }
     socket.onmessage = (event) => {
@@ -172,16 +177,16 @@ export class RunStatusFeed {
   }
 
   private deliver(message: RunStatusServerMessage): void {
-    if (message.type === 'RUN_TREE_CHANGED' && !isPageVisible()) {
-      this.heldTreeChanges.set(keyOf(message.payload), message)
+    if (isReadAgain(message) && !isPageVisible()) {
+      this.heldNotices.set(`${message.type}:${keyOf(message.payload)}`, message)
       return
     }
     this.options.deliver(message)
   }
 
-  private deliverHeldTreeChanges(): void {
-    const held = [...this.heldTreeChanges.values()]
-    this.heldTreeChanges.clear()
+  private deliverHeldNotices(): void {
+    const held = [...this.heldNotices.values()]
+    this.heldNotices.clear()
     for (const message of held) this.options.deliver(message)
   }
 
