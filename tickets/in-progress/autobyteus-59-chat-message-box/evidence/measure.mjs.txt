@@ -1,0 +1,26 @@
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const M='<main checkout>/node_modules/.pnpm/';
+const find=(n)=>M+fs.readdirSync(M).filter(d=>d.startsWith(n+'@')).sort().pop()+'/node_modules/'+n;
+const req=createRequire(import.meta.url); const esbuild=req(find('esbuild')); const {chromium}=req(find('playwright-core'));
+const W='<worktree>/autobyteus-application-frontend-sdk/src/agent-chat/';
+const alias={name:'c',setup(b){b.onResolve({filter:/^@autobyteus\/application-sdk-contracts/},()=>({path:W+'../../../autobyteus-application-sdk-contracts/src/index.ts'}));
+ b.onLoad({filter:/agent-chat-(view|styles)\.ts$/},a=>{let s=fs.readFileSync(a.path,'utf8'); if(process.env.FIX){
+  if(a.path.endsWith('view.ts')) {const o='input.style.height = `${Math.min(input.scrollHeight, 168)}px`;'; if(!s.includes(o)) throw 1; s=s.replace(o,'input.style.height = `${Math.min(input.scrollHeight + input.offsetHeight - input.clientHeight, 168)}px`;');}
+  else {const o='.abc-input { flex: 1;'; if(!s.includes(o)) throw 2; s=s.replace(o,'.abc-input { box-sizing: border-box; flex: 1;').replace('max-height: 168px; padding: 11px 14px;','max-height: 168px; padding: 10px 14px;');}}
+  return {contents:s,loader:'ts'};});}};
+const r=await esbuild.build({stdin:{contents:`import {mountAgentChat} from '${W}index.ts';
+ const page={entries:[],earlier:null,working:false,ended:true};
+ const c=mountAgentChat({client:{agentCommunication:{readConversation:async()=>page,connect(){throw 1}}},agentName:'Scout',placeholder:'Write a message',conversation:{address:{bindingId:'b',memberAddress:null}}}); c.open(); window.ready=1;`,resolveDir:W,loader:'ts'},bundle:true,write:false,format:'iife',plugins:[alias]});
+const js=r.outputFiles[0].text;
+const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,ignoreDefaultArgs:['--hide-scrollbars']});
+for (const css of ['*{box-sizing:border-box}','']) for (const [w,h,mobile] of [[1280,850,false],[390,720,true]]) for (const dpr of [1,1.1,1.25,2]) for (const font of ['system-ui','Georgia']) {
+ const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:dpr}); const p=await ctx.newPage();
+ p.on('pageerror',e=>console.log('ERR',e.message));
+ await p.setContent(`<!doctype html><style>${css} body{font-family:${font}}</style><body></body>`); await p.addScriptTag({content:js}); await p.waitForTimeout(80);
+ const out=[]; for (const [n,t] of [['empty',''],['1','hello'],['2','a\nb'],['3','a\nb\nc'],['5','1\n2\n3\n4\n5'],['wrap','word '.repeat(30)],['12',Array(12).fill('x').join('\n')]]) {
+  await p.fill('textarea',t); out.push(n+':'+await p.evaluate(()=>{const e=document.querySelector('textarea');const bar=e.offsetWidth-e.clientWidth-2;return `${e.getBoundingClientRect().height.toFixed(1)}${bar>0?' BAR':''}${e.scrollHeight>e.clientHeight?' over'+(e.scrollHeight-e.clientHeight):''}`;})); }
+ console.log(css?'border ':'content',w,dpr,font,out.join(' | ')); 
+ if(dpr===1&&font==='system-ui'){await p.fill('textarea','');await p.screenshot({path:`/tmp/box59/${process.env.FIX?'fix':'old'}-${css?'border':'content'}-${w}.png`});}
+ await ctx.close(); }
+await browser.close();
