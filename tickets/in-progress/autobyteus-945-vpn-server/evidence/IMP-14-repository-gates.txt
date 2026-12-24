@@ -60,3 +60,26 @@ exit=0
 secret gate: scanning 23 commit(s) in origin/personal..HEAD
 secret gate: PASS (no secrets found)
 exit=0
+
+
+Rerun after IR-003 (the workspace changed in the ticket folder only, so the source gates above still hold)
+Commit: workspace 569100c087
+Date: 2026-12-24 13:52 UTC
+
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10262
+exit=0
+
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129900
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+
+== bash scripts/check_secrets.sh
+secret gate: scanning 29 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit=0
+
