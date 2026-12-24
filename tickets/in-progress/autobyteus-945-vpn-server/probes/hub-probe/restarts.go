@@ -1,9 +1,10 @@
 // Restart recovery (REQ-007): how long after a server restart is an IDLE member
 // reachable again? Measured from the server's side, in three variants:
-//   plain:  the server starts with keys only;
-//   saved:  the server starts with each member's last address and contacts it at once;
-//   watch:  the server starts with keys only; the member checks the server every 5 s
-//           and starts a new session after a failed check.
+//
+//	plain:  the server starts with keys only;
+//	saved:  the server starts with each member's last address and contacts it at once;
+//	watch:  the server starts with keys only; the member checks the server every 5 s
+//	        and starts a new session after a failed check.
 package main
 
 import (

@@ -14,7 +14,7 @@
 
 - 2026-12-24, after SR-001: DEC-005 (name) and DEC-007 (Product Team) decided; `product-design-request.md` added. No change to intended behavior.
 - 2026-12-24: DEC-005 changed by the user to "AutoByteus WireGuard VPN"; trademark permission is needed before publishing.
-- 2026-12-24: one scan on the phone (DEC-008, REQ-013, AC-010), the user's direction. REQ-007 evidence corrected: plain WireGuard takes 132 s for an idle device. The user ended the experiments; the reconnect fix is proven in implementation and API/E2E (AC-005).
+- 2026-12-24: one scan on the phone (DEC-008, REQ-013, AC-010), the user's direction. REQ-007 evidence corrected: plain WireGuard takes 132 s for an idle device. The reconnect fix was left unmeasured. (Corrected 2026-12-24: this entry said "the user ended the experiments". He did not; how much to test is the Solution Designer's decision.)
 
 ## SR-002 — from the design review
 - Cause: the design showed a fixed port, no way to start on a server without a window, and an address change that made the owner remove every device.
@@ -26,3 +26,4 @@
 - The phone app connects with one tap instead of by itself (DEC-010).
 - Next: the merge, then the data contract and the architecture.
 - 2026-12-24: `data-contract.md` drafted ahead of the approval; not validated and not approved.
+- 2026-12-24: contract probe added and run (`evidence/03-contract-probe.txt`). It changed the contract: a one-time ip for codes, and `ack`. Reconnect after a crash is being measured.

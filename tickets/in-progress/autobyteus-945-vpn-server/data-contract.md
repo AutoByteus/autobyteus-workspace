@@ -1,4 +1,4 @@
-# Data contract (DRAFT, not validated)
+# Data contract (DRAFT; C1 to C4 validated on one Mac, C5 and C6 not)
 
 For autobyteus-945, requirements SR-003. Draft of 2026-12-24, made before the requirements approval, which waits only for the design merge. Not part of an approved design yet.
 Sources read at base `3060fe3960`: `extensions.md` (parts 1 to 5), `private_network.md`, `private-network-role.ts`, `private-network-listener.ts`, `remote-access-pairing-service.ts`, `remote-access/domain/models.ts`; the Tailscale extension's `server/index.mjs`; the Tailscale program at `c0ab487`.
@@ -17,7 +17,7 @@ Only the program reads and writes it.
 | `domainUpdate` | null, or `{provider, updateAddress, user, password}` | keeping the name current |
 | `devices[]` | see below | who may connect |
 
-Device: `id` (never changes), `kind` (`computer`, `phone`, `file`), `name`, `publicKey`, `ip`, `knows` (`address:port` it was last given; differs from the current one = "Old address"), `lastEndpoint` (used to reach it after a restart), `lastSeenAt`.
+Device: `id` (never changes), `kind` (`computer`, `phone`, `file`), `name`, `publicKey`, `ip`, `knows` (`address:port` it was last given; differs from the current one = "Old address"), `lastEndpoint` (saved when it changes, used to reach it after a restart), `lastSeenAt`.
 A new code replaces `publicKey` and `knows` and keeps `id`, `name` and `ip`. A phone's or file's private key is never stored: it exists only in the code or file.
 
 A member's file: `role`, `privateKey`, `ip`, `server {name, publicKey, address, port, localAddress}`.
@@ -25,15 +25,17 @@ A member's file: `role`, `privateKey`, `ip`, `server {name, publicKey, address, 
 The network is always `10.94.0.0/24` and the server `10.94.0.1`: the phone app can't read the WireGuard app, so it must know where to ask.
 
 ## C2. The join code (`abvpn_` + base32)
-Server name, server public key, public address and port, local address, a **one-time private key**, expiry. The joining program connects with the one-time key, sends its own new public key and name, and gets its id and ip. The one-time key can do nothing else. The server keeps it until the expiry only to answer "used".
+Server name, server public key, public address and port, local address, a **one-time private key and its own one-time ip**, expiry. About 160 characters. The joining program tries the public address, then the local one, sends its own new public key and name, and gets its id and ip.
+
+The one-time ip comes from `10.94.0.224/27`, kept for codes only. The server lets that range reach the join port `8001` and nothing else: not the node, not other devices. The probe showed the ip is needed, because WireGuard gives one ip to one key only. The server keeps the one-time key until the expiry, only to answer "used". The same computer may ask again with the same key, in case its answer got lost.
 
 ## C3. Phone code and file
 The standard WireGuard configuration text: private key, ip, server public key, `address:port`, allowed range `10.94.0.0/24` (nothing else goes through the VPN), keepalive 25 s.
 
 ## C4. Server and joined computers (inside the tunnel, `10.94.0.1:8001`)
 One connection per joined computer, kept open, JSON lines:
-- member → server: `join {publicKey, name}` (one-time key only), then `hello`
-- server → member: `joined {id, ip}` or `refused {code: used | expired}`; `network {address, port, machines[]}` at each change
+- member → server: `join {publicKey, name}` (one-time key only); `hello`; `ping` every 3 s; `ack {port}` when it has taken a new address or port. Only an `ack` updates `knows`
+- server → member: `joined {id, ip}` or `refused {code: used | expired}`; `network {address, port, machines[]}` at `hello` and at each change; `pong`
 
 This one connection serves three needs: the machine list, learning a new address or port, and noticing quickly that the server restarted.
 
@@ -54,7 +56,9 @@ A new version is needed because "Add a phone" does nothing on an AutoByteus that
 
 The node takes the phone's identity from the caller line, never from the request. The paired phone's record gets one optional field, `privateNetworkDevice`, so removing the device can revoke it. Existing records lack it and stay valid, so no migration is expected.
 
-## Walked on paper
+## Walked
+C1 to C4 were run: `evidence/03-contract-probe.txt`, 18 of 18 pass. C5, C6 and the domain name are on paper only.
+
 | Use case | Result |
 | --- | --- |
 | UC-001, 002 start | C1 |
@@ -68,7 +72,7 @@ The node takes the phone's identity from the caller line, never from the request
 | UC-009, 010 | No new data |
 
 ## Open
-1. `DESIGN.md` rule 13 asks for a prototype of the contract before the design. The user ended the experiments on 2026-12-24. The hub probe covers the tunnel, not C2, C4 or C6. Proposal: the first implementation step is exactly this prototype, and nothing is built on it before it passes.
+1. C5 and C6 need the real node and apps; they are checked when those parts are designed.
 2. A Docker node learning its public address and publishing the port: not proven.
 3. The cloud command: its form is not designed.
 4. A node may see `10.94.0.0/24` on another network the phone is on. The one tap covers it (DEC-010).

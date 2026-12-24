@@ -1,10 +1,11 @@
 // Probe (autobyteus-945): can a WireGuard server run inside an ordinary program,
 // with no administrator password and no system network interface, and
-//   1. let a member reach a service on the server's own computer,
-//   2. pass traffic from one member to another,
-//   3. add and remove a member while running,
-//   4. recover after a server restart,
-//   5. recover after the server's address changes?
+//  1. let a member reach a service on the server's own computer,
+//  2. pass traffic from one member to another,
+//  3. add and remove a member while running,
+//  4. recover after a server restart,
+//  5. recover after the server's address changes?
+//
 // Members use the unmodified upstream wireguard-go with its netstack.
 // Everything stays on 127.0.0.1. Keys live in memory and are never printed.
 package main
@@ -240,6 +241,16 @@ func freePort() int {
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "restarts" {
 		restarts()
+		return
+	}
+	if len(os.Args) > 1 && os.Args[1] == "contract" {
+		contract()
+		return
+	}
+	if len(os.Args) > 1 && os.Args[1] == "crashes" {
+		crashes("saved + watch", 20, true, true)
+		crashes("watch only", 20, false, true)
+		crashes("saved only", 20, true, false)
 		return
 	}
 	before, _ := net.Interfaces()
