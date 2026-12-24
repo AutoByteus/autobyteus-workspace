@@ -15,6 +15,7 @@
 | SR-009 | Requirements, Evidence | CRR-005 (Requirement Gap) after the API/E2E pass | TR-001 | Passed (SR-008), built, API/E2E passed | Approved; ready for its review | REQ-004, 005; AC-009, 011; DEC-834-10, new 21 and 22 | Three measured limits accepted and named for the user; no technical change |
 | SR-010 | Design, Requirements, Evidence | ARCH-REV-007 (Fail, Design Impact) | AR-014 | Approved (SR-009), review failed | Passed (ARCH-REV-008) | UC-003; REQ-004; AC-009; DEC-834-21; Mac mount options; the door | A Mac asks again about each file; the door repeats an answer for 50 ms |
 | SR-011 | Requirements, Evidence | API/E2E round 2: a question on QR-002 | N/A | Passed (SR-010), built, in API/E2E | Approved | QR-002; AC-008; DEC-834-21, new 23 | The price on a Mac corrected and accepted; no technical change |
+| SR-012 | Requirements | The founder, 2026-12-24 | N/A | Approved (SR-011), API/E2E passed (API-REV-002) | Approved by the founder | REQ-012, AC-024, DEC-834-24, DEC-834-18 | The release is part of the ticket |
 
 ## Revision Entries
 
@@ -185,3 +186,11 @@
 - **Intended behavior changed:** one speed limit, for a Mac only. **Approval:** the Solution Designer, whose number it was; the founder told, 2026-12-24.
 - **Classification:** unchanged, Large / High. **Review:** no new architecture review: no technical decision changes, and the new limit is what API/E2E measured on the built product.
 - **Next action:** API/E2E finishes its round.
+
+### SR-012 — The ticket is released
+
+- **Phase and classification:** a user change to the scope of delivery; no behavior, design or code change.
+- **Trigger:** the founder asked whether the ticket says that it must be released. It said only in which order; the Task forbids a release without his word. He gave it (DEC-834-24).
+- **Changed:** REQ-012, AC-024, DEC-834-24; DEC-834-18 names the beta as the signed app for N-1; step 8 of the design.
+- **Approval:** the founder, 2026-12-24. **Classification:** unchanged, Large / High. No review is repeated.
+- **Next action:** the Delivery Engineer delivers and releases by `RELEASE.md` of the three repositories.

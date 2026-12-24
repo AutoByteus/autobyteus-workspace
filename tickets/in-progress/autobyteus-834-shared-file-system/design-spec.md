@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision ID:** SR-011 (one measured price corrected, DEC-834-23; no technical change). SR-010 (a Mac asks again about each file, after AR-014. SR-009: limits accepted after CRR-005. SR-008: the rule for creates, after CRR-002; SR-007 one file's place, after ARCH-REV-004; SR-006 one correction after ARCH-REV-003; SR-005 after ARCH-REV-002; it also holds the founder's request REQ-011).
-- **Approved requirements baseline:** `requirements-doc.md` at SR-001, with DEC-834-19 added in SR-002, SR-005, SR-009, SR-010 and SR-011. Approval: see its Document Status.
+- **Current solution revision ID:** SR-012 (the release belongs to the ticket). SR-011 (one measured price corrected, DEC-834-23; no technical change). SR-010 (a Mac asks again about each file, after AR-014. SR-009: limits accepted after CRR-005. SR-008: the rule for creates, after CRR-002; SR-007 one file's place, after ARCH-REV-004; SR-006 one correction after ARCH-REV-003; SR-005 after ARCH-REV-002; it also holds the founder's request REQ-011).
+- **Approved requirements baseline:** `requirements-doc.md` at SR-001, with DEC-834-19 added in SR-002, SR-005, SR-009, SR-010, SR-011 and SR-012. Approval: see its Document Status.
 - **Behavior-defining supplement:** the Product Team's `ui-ux-spec.md` @ `0c0a91d7` (DEC-834-08). Called "the screens" here.
 - **User approval of the design:** **Approved by the founder (Ryan) on 2026-12-23**, in the Solution Designer's conversation, for the design at SR-003. SR-004 changes no behavior he approved; he is told what changed. SR-005 adds his own request of the same day (DEC-834-20). It was his answer to the summary that ended "do you approve this design?" and said that a yes leads to the review and then the build. His words: "I trust your, to be honest, as long as you propose reasonable solutions, I trust it because you did tons of investigation. … as long as you follow common sense … Provide a good user experience … I think you can propose very good solutions." Not covered by it: anything on his own machines, and any release or catalog change; each needs his separate yes.
 - **Design status:** SR-010 passed the review (ARCH-REV-008); its two corrections of words are taken. SR-007 passed (ARCH-REV-005). SR-008 changes the rule for creates and adds one field to the opening of a stream; passed (ARCH-REV-006), with its suggestion S-1 taken.
@@ -903,7 +903,7 @@ Links in `.skills`: one that no run holds is ours and is replaced. A run that en
 5. Server B: file shares, the start of agents in a share, agents after a restart, files by reference, skills.
 6. Web C, with the NFS Guide removed.
 7. Documents. End-to-end on the virtual machines, and the macOS question with a signed app (N-1).
-8. **Releases, each on the founder's word:** AutoByteus → file server (repository renamed) → extension package → catalog.
+8. **Releases, part of this ticket (REQ-012, the founder's yes of 2026-12-24, DEC-834-24):** AutoByteus beta → N-1 with its signed app → file server `v0.3.0` (repository renamed) → `PROGRAM_SHA256` filled → extension package → catalog.
 
 No persisted-data migration.
 
