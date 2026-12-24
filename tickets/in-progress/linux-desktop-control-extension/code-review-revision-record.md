@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 | `Pass` (9.9) | `Fail`, `Local Fix`, implementation | CR-003 (High, new); CR-001, CR-002 open |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 / IR-002 | `Fail` | `Pass` (10) | CR-001, CR-002, CR-003 resolved |
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-002 | `Pass` (10) | `Fail`, `Design Impact` | CR-004 (High, new) |
+| CRR-005 | `code-review-report.md` | Implementation Review, round 5 / IR-003 | `Fail` | `Pass` (10) | CR-004 resolved |
 
 ## Revision Entries
 
@@ -119,3 +120,30 @@ None.
 - Material score or classification changes: category 1 from 10 to 7
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: Register with the managed install's own `.desktop` file is not tried; a real update is API-V05
+
+### CRR-005 — One fixed app id keeps the permission
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Full Re-Audit` of the extension; core and agents carried, no code change
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-004
+- Relevant solution revision IDs: `SR-005`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail`, `Design Impact` (CRR-004)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: the program registers one fixed app id in every session, and a failure to do so keeps the permission
+- Supported product scenario / material-premise basis changes: UC-002 `Confirmed` again
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-004 | Open (High) | Resolved | SR-005, IR-003, extensions `1b917e5` | `index.mjs:609`, `desktop_session.py:377`; IMP-14, IMP-16 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: real restarts and a real update (API-V02, API-V05); FU-011, cause unknown
