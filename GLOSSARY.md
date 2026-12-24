@@ -69,10 +69,27 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (Tailscale's `tsnet`, repository `AutoByteus/autobyteus-tailscale`, formerly
   `autobyteus-network`) so the node joins the owner's tailnet as a machine of
   its own. Not the computer's own Tailscale app.
+- **AutoByteus VPN:** the network provider with id
+  `private-network-autobyteus` (autobyteus-945): the owner's own VPN, run by
+  AutoByteus with WireGuard inside the program `autobyteus-vpn` on the node. Its
+  **server** is the node the owner started it on, reached from outside at a
+  public address and UDP port; a **joined computer** is a node that joined it
+  with a join code; its **devices** are what the server lists: joined
+  computers, phones, and computers that use a WireGuard file. The VPN's network
+  is `10.94.0.0/24`, the server `10.94.0.1`, and a node is reached there on port
+  8000.
+- **Owner-run network** (`ownerRun`, extension contract version 6): a network
+  the owner makes, so only devices he added are on it. It can be installed and
+  on and still need setting up (`needsSetup`: not started or joined yet).
+- **Join code:** the one-time code (30 minutes) that adds a computer to an
+  AutoByteus VPN. It is not an **access code**: it gives no control of a node.
+- **Added phone:** a phone for which the VPN's server made a WireGuard code.
+  Once, within 30 minutes of the code, the node recognises it by its VPN key and
+  lets it pair without a second scan.
 - **Overlay provider / routed provider:** the two kinds of network provider
   (`networkKind`, extension contract version 2). An **overlay** provider
-  (Tailscale) joins a network of its own for the node through its program. A
-  **routed** provider uses the VPN this computer is already on: core admits,
+  (Tailscale, AutoByteus VPN) joins a network of its own for the node through its
+  program. A **routed** provider uses the VPN this computer is already on: core admits,
   discovers and addresses over it from its own VPN facts, and peers are reached
   by their plain address; the extension only keeps the owner's choice.
 - **Your VPN:** the routed network provider with id `private-network-own-vpn`
@@ -85,10 +102,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Provider switch:** turning one network provider off and another on as one
   step on the node (`ProviderSwitch`): the old network stays reachable until the
   new provider is ready, for at most 60 s; otherwise the old provider is turned
-  on again.
+  on again. A network its owner still has to set up is not waited for.
 - **Visible on my private network / Visible on my local network:** a node's two
   owner switches, off by default (`PRIVATE_NETWORK_VISIBLE`,
-  `LOCAL_NETWORK_VISIBLE`). While one is on, other nodes on that network find
+  `LOCAL_NETWORK_VISIBLE`). For an owner-run network the private one is a
+  setting of its own, on by default (`OWNER_RUN_NETWORK_VISIBLE`; the app calls
+  it **Visible on my VPN**). While one is on, other nodes on that network find
   this node under **Found on your private network / local network**; the local
   one announces the node by DNS-SD (`_autobyteus._tcp`).
 - **Network relay:** the network program's local HTTP CONNECT relay
@@ -183,7 +202,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   information and a Docker or WSL node's server packages are closed too.
 - **Way to connect:** how a phone reaches a node (`connectionWay`):
   `company_address` (an address set up for the node), `tailscale`, `vpn` (the
-  user's own VPN) or `local_network` (the same Wi-Fi or LAN). The desktop's
+  user's own VPN, whether an app he already has or AutoByteus VPN) or
+  `local_network` (the same Wi-Fi or LAN). The desktop's
   Phone Setup tabs, the pairing session and the paired phone's record use it.
   It replaces "address candidate" in Phone Access; Memory Sync and Remote
   Collaboration keep their own address candidates.
