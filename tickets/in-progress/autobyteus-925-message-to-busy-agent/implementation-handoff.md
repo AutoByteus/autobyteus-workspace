@@ -210,9 +210,10 @@ Each row is the latest run of its check. Every log has its command, commit and e
 | IMP-12 | `test:integration:prepare`, then `test:integration` | `d3f7f54987` | the whole server integration suite | `Pass` after the failed file ran alone; stands, likewise | `evidence/IMP-12-server-integration.log`, `IMP-12b-…watcher-alone.log` (the failure was the machine sleeping) |
 | IMP-16 | E2E files that need no credentials: Grok replay and compaction, tool search, Claude interrupt, Claude monitor | `0e8a43c18e` | paths that move no command | `Pass`; stands | `evidence/IMP-16-e2e-no-credentials.log`, `IMP-16b` to `IMP-16d` |
 | IMP-08 | The built ACP session against the real Grok 2.0.25 CLI with a scripted local model | `b56858ce7e` | the whole Grok path | `Pass`; stands | `evidence/IMP-08-grok-real-cli.log`; 4 of 4 |
-| IMP-27 | `pnpm check:test-catalog`; `check_licensing.py`; `check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket` | the commit with these documents | repository guards | see the log | `evidence/IMP-27-guards.log` |
+| IMP-27 | `pnpm check:test-catalog`; `check_licensing.py`; `check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket` | `a0efb2853b` | repository guards | `Pass` | `evidence/IMP-27-guards.log`; "result: no new reciprocal folder pair (exit 0)", one "review" line (below) |
 
 - `IMP-19`, `IMP-19b`, `IMP-20` and `IMP-21` ran the same checks on `8fbe5f2553` and are replaced by `IMP-26`. In `IMP-19` the reviewer's unchanged probe shows 9 of 30 on the first line: it calls `takeEndsSince(mark)` without the command, which the fix needs, so it measures only shells that have already exited. I did not edit the reviewer's file.
+- Module-cycle disposition (unchanged by this fix): the "review" line says the existing server cyclic group grows from 430 to 433 files. The three are this ticket's new files (`acp-running-turn-delivery.ts`, `claude-command-backgrounding.ts`, `grok-build-running-turn-messages.ts`), which join as their neighbors do. The design review predicted the two ACP and Grok files; the third is Claude's, added the same way. No new break.
 - Base merged this round: `No`
 - Not run: live provider suites and every live-gated E2E, web unit suites (no frontend source changed), the app, WSL.
 
