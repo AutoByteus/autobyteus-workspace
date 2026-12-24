@@ -446,8 +446,9 @@ try {
     const billed = latestAnalyticsResponse().figures;
     assert(all.billed.startsWith('$') && all.subscription === '$1.25', 'The kinds of money are not shown apart', all);
     assert(Math.abs(billed.unbilledApiPriceCost - 1.25) < 1e-9 && billed.billedCost > 0 && billed.otherCost === null, 'The node does not keep the kinds of money apart', billed);
-    // Of the model without any price; the partly priced one says it in its row.
-    assert(await page.locator('[data-testid="summary-unpriced"]').innerText() === '600 tokens have no price', 'Tokens without a price are not counted');
+    // Of the model without any price, and of the one day on which another model had none.
+    const unpricedText = await page.locator('[data-testid="summary-unpriced"]').innerText();
+    assert(unpricedText === '1,200 tokens have no price' && billed.unpricedTokens === 1200, 'Tokens without a price are not counted', { unpricedText, billed });
 
     const exact = page.locator('[data-testid="usage-trend-section"] details');
     if (await exact.getAttribute('open') === null) await exact.locator('summary').click();
@@ -468,6 +469,7 @@ try {
     await applyProvider(page, 'Partial E2E');
     assert((await card(page, 'billed'))[1] === '$0.06', 'The priced days of a partly priced model do not add up', await card(page, 'billed'));
     assert((await page.locator('[data-testid="detailed-usage-section"] li').first().innerText()).includes('part has no price'), 'The partly priced model does not say so');
+    assert(await page.locator('[data-testid="summary-unpriced"]').innerText() === '600 tokens have no price', 'The day without a price is not counted for its model');
     await page.screenshot({ path: path.join(outputDir, 'analytics-partial-cost.png'), fullPage: true });
 
     const cacheStates = {};
@@ -554,6 +556,10 @@ try {
     const teamAmounts = await amountsIn(teamRow);
     assert(teamText.includes('1,500') && teamText.includes('500'), "The Team's row does not show its lifetime tokens", teamText);
     assert(teamAmounts.billed === '$0.30' && teamAmounts.subscription === '$0.50', "The Team's kinds of money are not shown apart", teamAmounts);
+    // An amount for a part of the tokens says for how many it does not stand, or that nobody knows (DEC-030).
+    const remarkOf = async (name) => page.locator('tbody > tr').filter({ hasText: name }).first().locator('[data-testid="usage-unpriced"]').allInnerTexts();
+    const remarks = { team: await remarkOf('E2E Product Team'), counted: await remarkOf('Unknown billing, large'), notKnown: await remarkOf('Unknown billing, small') };
+    assert(JSON.stringify(remarks) === JSON.stringify({ team: ['100 without a price'], counted: [], notKnown: ['part has no price'] }), 'Run details do not say which part has no price', remarks);
     await teamRow.getByRole('button', { name: 'Expand team members' }).click();
     await page.getByText('↳ /researcher', { exact: false }).or(page.getByText('↳ researcher', { exact: false })).first().waitFor({ state: 'visible' });
     await page.getByRole('button', { name: /Sort Input/ }).click();
@@ -597,7 +603,7 @@ try {
     const expected = evidence.fixture.runsByCost;
     assert(JSON.stringify(runsByCost) === JSON.stringify({ descending: expected, ascending: [...expected].reverse() }), 'Runs are not in the order of their estimated cost', runsByCost);
     await page.screenshot({ path: path.join(outputDir, 'run-details-by-cost.png'), fullPage: true });
-    return { helper, teamAmounts, teamLifetimeInput: 1500, teamLifetimeOutput: 500, runsByCost };
+    return { helper, teamAmounts, remarks, teamLifetimeInput: 1500, teamLifetimeOutput: 500, runsByCost };
   })();
 
   await page.getByRole('tab', { name: 'Analytics' }).click();
@@ -659,7 +665,14 @@ try {
   });
   const zhLayout = await zhPage.evaluate(() => ({ clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
   assert(zhLayout.clientWidth === zhLayout.scrollWidth, 'Simplified Chinese narrow layout overflows', zhLayout);
-  evidence.scenarios['TS-E2E-005-zh-CN'] = { labelsPresent: true, layout: zhLayout };
+  await zhPage.getByRole('tab', { name: '运行详情' }).click();
+  await zhPage.locator('[data-testid="usage-unpriced"]').first().waitFor({ state: 'visible' });
+  const zhRemarks = await zhPage.locator('[data-testid="usage-unpriced"]').allInnerTexts();
+  const zhRunsLayout = await zhPage.evaluate(() => ({ clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
+  await zhPage.screenshot({ path: path.join(outputDir, 'run-details-narrow-zh-CN.png'), fullPage: true });
+  assert(JSON.stringify([...zhRemarks].sort()) === JSON.stringify(['100 无价格', '部分无价格'].sort()), 'Run details in Chinese do not say which part has no price', zhRemarks);
+  assert(zhRunsLayout.clientWidth === zhRunsLayout.scrollWidth, 'Run details in Chinese overflow a phone', zhRunsLayout);
+  evidence.scenarios['TS-E2E-005-zh-CN'] = { labelsPresent: true, layout: zhLayout, remarks: zhRemarks };
   await zhContext.close();
 
   const unexpectedErrors = evidence.browserEvents.filter((event) => (
