@@ -8,6 +8,7 @@ The latest `code-review-report.md` is the authority for the current result.
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review round 1, IR-001 | N/A | Fail | CR-687-001, CR-687-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review round 2, IR-002 | Fail | Pass | CR-687-001, CR-687-002 (both resolved) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail | API-F-001, API-F-002 |
 
 ## Revision Entries
 
@@ -61,3 +62,31 @@ None
 - Material score or classification changes: category 1 from 7 to 10, category 11 from 9.5 to 10; `Large` and `High` unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: as in the report; the sort was not seen in a running app, live suites with paid models not run
+
+### CRR-003: Origin of the two API/E2E findings
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; API-20, API-F-001, API-F-002
+- Relevant solution revision IDs: SR-022
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass`, 10 overall (CRR-002)
+- Current authoritative result: `Fail`; not scored in this round
+- What changed in the review result and why: both findings are confirmed. API-F-001: the remark "part has no price" is lost when a run has one runtime model. API-F-002: contract C-5 counts only rows with no price at all, which is less than REQ-003 asks, and a run's stored row does not hold the right count
+- Supported product scenario / material-premise basis changes: none; UC-001, UC-002 and UC-005 as approved
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-687-001 | Resolved | Resolved | API-REV-001 | API-13 and API-20: the sort works in the browser and in the packaged app, in both directions |
+| CR-687-002 | Resolved | Resolved | - | Not touched |
+
+- New or remaining finding IDs: API-F-001 (`High`, `Local Fix`), API-F-002 (`High`, `Design Impact`)
+- Material score or classification changes: the scores of CRR-002 for categories 1 and 2 no longer hold. Both findings could have been found in source review. `Large` and `High` unchanged
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: live suites with paid models not run
