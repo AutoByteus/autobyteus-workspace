@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 | N/A | `Pass` (9.9) | CR-001, CR-002 (both Low) |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 | `Pass` (9.9) | `Fail`, `Local Fix`, implementation | CR-003 (High, new); CR-001, CR-002 open |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 / IR-002 | `Fail` | `Pass` (10) | CR-001, CR-002, CR-003 resolved |
+| CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-002 | `Pass` (10) | `Fail`, `Design Impact` | CR-004 (High, new) |
 
 ## Revision Entries
 
@@ -91,3 +92,30 @@ None.
 - Material score or classification changes: category 1 from 7 to 10, category 8 from 9.5 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: `code-review-report.md`, "Residual Risks"
+
+### CRR-004 — A restart can lose the user's permission
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 4
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`, API-V02 (AC-002)
+- Relevant solution revision IDs: `SR-003`, `SR-004`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-003)
+- Current authoritative result: `Fail`, `Design Impact`, solution designer
+- What changed in the review result and why: GNOME ties the permission to an app id that depends on how the node was started. The design has no rule for it; the code follows the design
+- Supported product scenario / material-premise basis changes: SC-6 added; UC-002 `Contradicted`; MP-4 wider than recorded; the emulated restart by the app held for API-V05
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001, CR-002, CR-003 | Resolved | Resolved | IR-002, API-REV-002 | API-P01, API-P02 pass |
+
+- New or remaining finding IDs: CR-004 (High)
+- Material score or classification changes: category 1 from 10 to 7
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: Register with the managed install's own `.desktop` file is not tried; a real update is API-V05
