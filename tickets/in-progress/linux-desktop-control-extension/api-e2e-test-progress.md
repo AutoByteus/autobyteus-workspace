@@ -97,3 +97,5 @@
 | 2026-12-24 21:17 | API-P10 | Completed | Pass | probe answered: empty or short view also on a chat with no desktop tool, records complete: not Desktop Control; FU-009 extended |
 | 2026-12-24 21:32 | API-V02 | Completed | Pass | six starts (installer, app grid twice, terminal, after logout, after reboot), different node scopes, each acted with no permission window; grant stays com.autobyteus.DesktopControl; app grid shows one AutoByteus |
 | 2026-12-24 22:06 | API-V04 | Completed | Pass | real lock held and mid-turn, unlock, act with no window; top-bar stop refused, still stopped after an app restart, Resume, acts; wording risk for an in-flight action recorded as FU-012 |
+| 2026-12-24 22:14 | API-V05 | Completed | Pass | real update beta.2 to beta.98 by the app updater and managed writer on the loopback origin; installed file equals the new build; grant kept; acted with no permission window |
+| 2026-12-24 22:20 | API-V07 | Completed | Pass | Remove while a session was held: grant, record, app file, folder and program gone; reinstall asked GNOME again; acted afterwards |
