@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review of the finished parts, IR-002 | N/A | Fail | CR-945-01 to CR-945-04 |
 | CRR-002 | `code-review-report.md` | Implementation Review of the finished parts, IR-003 | Fail | Pass | CR-945-01 to CR-945-04 resolved |
 | CRR-003 | `code-review-report.md` | Implementation Review of the complete ticket, IR-004 | Pass (finished parts) | Fail | CR-945-05, CR-945-06 |
+| CRR-004 | `code-review-report.md` | Implementation Review of the two fixes, IR-005 | Fail | Pass | CR-945-05, CR-945-06 resolved |
 
 ## Revision Entries
 
@@ -90,4 +91,32 @@ None.
 - New or remaining finding IDs: CR-945-05 (High), CR-945-06 (Low)
 - Material score or classification changes: category 1 from 10 to 7, category 10 from 10 to 9.5. Both findings are `Local Fix`
 - Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: no real WireGuard app, router, iPhone, Docker Desktop or Windows node was tried
+
+### CRR-004 — Both findings are resolved; the ticket passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`: workspace `3af8e0cc66..286e4de772`, extensions `feddd17..b878fef`; program unchanged
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-945-05, CR-945-06
+- Relevant solution revision IDs: N/A
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, 9.7 / 10
+- Current authoritative result: Pass, 10 / 10
+- What changed in the review result and why: both findings are fixed, and the change has no new one
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-945-05 | Open, High | Resolved | IR-005 | `vpnPhonesStore.ts` keeps `failure`; `VpnPhoneSetup.vue` shows "not ready" once the first question has failed, and `recover` asks every 2 s until a phone can be added. Two new cases fail without the fix (IMP-25). In the running app the reason shows, and the three steps come within 2 s (IMP-27) |
+| CR-945-06 | Open, Low | Resolved | IR-005 | `private_network.md:147-150` says what `Due`, `Seen` and `UpdateDue` do |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10, category 10 from 9.5 to 10
+- Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real WireGuard app, router, iPhone, Docker Desktop or Windows node was tried
