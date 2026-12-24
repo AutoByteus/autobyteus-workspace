@@ -5,8 +5,11 @@
 export type ExtensionCatalogStatus = 'verified' | 'unverified' | 'unreachable'
 /** The node's network slot: the role a network extension (Tailscale, later others) provides. */
 export const PRIVATE_NETWORK_ROLE = 'private-network'
-/** autobyteus-770: the engine computers run in (the Computer Engine), a virtual machine on this computer. */
-export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine'
+/**
+ * autobyteus-770 `computer-engine`: the engine computers run in (the Computer Engine), a virtual machine on this computer.
+ * autobyteus-60 `desktop-control`: sees and operates this computer's desktop for agents' tools.
+ */
+export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine' | 'desktop-control'
 export type ExtensionState = 'notAvailableHere' | 'notInstalled' | 'installing' | 'updating' | 'installed' | 'failed'
 
 export interface ExtensionItem {

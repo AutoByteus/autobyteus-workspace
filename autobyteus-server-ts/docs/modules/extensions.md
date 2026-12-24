@@ -10,7 +10,7 @@ authentication, never app code) from any repository, and its token stays in the 
 capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
 (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 to 4)
+## The extension contract (versions 1 to 5)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -28,8 +28,14 @@ without specifying where to mount them. No version-3 Computer Engine package was
 **Version 4** (autobyteus-808) changes the role's `start` input. Each entry in `hostFolders` must include its
 `mountPoint`. The node sends AutoByteus-Shared, the folders the user added and the node's computers folder.
 Older apps show "Needs a newer AutoByteus" before Install rather than sending an incompatible request.
-The current app supports extension contracts 1 to 4, but recognizes `provides: "computer-engine"` only from
-version 4. In a description below version 4, it reads that field as no role.
+**Version 5** (autobyteus-60) adds the [`desktop-control` role](#the-role-desktop-control). An older app would show
+such an extension as on while no agent had its tools, so it shows "Needs a newer AutoByteus". The same release made two
+optional additions that need no version of their own: `stop` receives `{ removing }`, and a package may hold program
+files in `server/` beside `index.mjs`.
+
+The current app supports extension contracts 1 to 5, but recognizes `provides: "computer-engine"` only from
+version 4 and `provides: "desktop-control"` only from version 5. In a description below that version, it reads the
+field as no role.
 
 ### 1. `extension.json` (package root)
 
@@ -66,13 +72,14 @@ version 4. In a description below version 4, it reads that field as no role.
 | `offeredOn` | `desktop-node` (only the desktop app's own node, used by every window) or `every-node` |
 | `platforms` | `<os>-<cpu>` values it supports (`process.platform`-`process.arch`); elsewhere "Not available on this computer" |
 | `translations` | optional; the card's name and description per app language |
-| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in; a node in a container lists it `notAvailableHere` with the reason `container`: it cannot run a virtual machine). At most one extension that is on provides a role on a node. An unknown value reads as no role |
+| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in), or, from version 5, `"desktop-control"` (this computer's desktop, for agents' desktop tools). A node in a container lists an extension of either of these two roles `notAvailableHere` with the reason `container`: it has neither a virtual machine nor the user's desktop. At most one extension that is on provides a role on a node. An unknown value reads as no role |
 | `networkKind` | version 2, only with `provides: "private-network"`: `"routed"`, a provider that uses the computer's own VPN (Your VPN). Absent: the **overlay** kind (Tailscale), whose program joins a network of its own. Any other value reads as absent |
 | `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker; <name> works for AutoByteus running directly on a computer.") |
 
 ### 2. The package
 
-One `.tar.gz` with a fixed layout: `extension.json`, `server/index.mjs` (one self-contained ES module), `ui/index.html`.
+One `.tar.gz` with a fixed layout: `extension.json`, `server/index.mjs` (one ES module that imports only Node's
+built-ins), `ui/index.html`. From version 5 `server/` may hold more program files, which `index.mjs` starts.
 The page may use inline scripts and styles, and load classic scripts (`<script src>`), stylesheets and images from
 `ui/`; fonts only as `data:` URLs. Not module scripts or font files loaded from files: from a sandboxed page these are
 CORS loads with `Origin: null`, which the node refuses.
@@ -95,7 +102,7 @@ export default {
   install(ctx: InstallContext): Promise<void>,   // Install and Update: fetch and prepare its programs inside ctx.dir
   start?(ctx: Context): Promise<void>,           // optional: at node start and when turned on (Install ends On)
   status(ctx: Context): Promise<{ ready: boolean; message: string }>,
-  stop(ctx: Context): Promise<void>,             // turned off, updated, removed, or the node stops
+  stop(ctx: Context, options: { removing: boolean }): Promise<void>,  // turned off, updated, removed, or the node stops
   actions: { [name: string]: (ctx: Context, input: { json: unknown; bytes: Uint8Array | null }) => Promise<unknown> },
 }
 type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext };
@@ -120,7 +127,9 @@ or `0.0.0.0/0`). `changed()` tells core to read the admission facts again now. A
 `useNetwork {address}` and `stopUsing` (`private_network.md`).
 
 `ctx.dir` is the extension's own folder (kept on update, deleted on remove); it deletes downloaded archives after
-unpacking. Only the module's own `actions` keys can be called. It registers no routes and opens no ports. It runs inside
+unpacking. `stop`'s second argument (autobyteus-60) is `removing: true` only at Remove, so an extension can withdraw
+what it has outside its folder; Remove loads the server part of an extension that is off and stops it too, and still
+removes one whose part cannot be loaded. Only the module's own `actions` keys can be called. It registers no routes and opens no ports. It runs inside
 the node's process: a server part that blocks the event loop blocks the node, so long work goes to the programs it
 starts. Everything it throws is contained to its own card.
 
@@ -158,6 +167,29 @@ What the role guarantees: containers reach this computer's loopback as `host.doc
 publishes on `127.0.0.1` is reachable on this computer's `127.0.0.1`; files a container writes into a writable host
 folder belong to this computer's user; `--memory` and `--cpus` are enforced; nothing of the machine runs while it is
 stopped. Core's side: [computers.md](./computers.md#the-computer-engine).
+
+#### The role `desktop-control`
+
+From version 5. The provider operates the desktop of the user signed in on this computer for agents' desktop tools
+(core's side: [desktop-control.md](./desktop-control.md)). Core calls two actions through
+`callAction(id, action, { json, bytes: null })`:
+
+- **`view`** `{ "run": { "id", "agentName" } }` → `{ "outcome": "done", "picture": { "path", "width", "height" } }`:
+  a PNG of the screen at an absolute path on this computer.
+- **`act`** `{ "run", "action" }` → `{ "outcome": "done" }`. `action` is one of the following, with `x`, `y`, `toX`
+  and `toY` in pixels of the picture `view` returned:
+  - `{ "type": "click", "x", "y", "button": "left" | "right" | "middle", "count": 1 | 2 | 3 }`
+  - `{ "type": "drag", "x", "y", "toX", "toY" }`
+  - `{ "type": "scroll", "x", "y", "direction": "up" | "down" | "left" | "right", "steps": 1..20 }`
+  - `{ "type": "type", "text": "1 to 10000 characters", "terminal": boolean }` (`terminal`: it pastes with Ctrl+Shift+V)
+  - `{ "type": "keys", "keys": "ctrl+l" }`
+
+Either action may instead answer `{ "outcome": "refused", "reason", "message" }`: core gives the agent both and
+interprets neither. A thrown error is a failure, reported with its message. `agentName` is `null` only when the agent's
+definition cannot be read. Core refuses an application's run itself and calls neither action for it.
+
+What the role guarantees: only the desktop's own prompt grants control; the user can stop it at any time, and nothing
+reconnects until they allow it again; one agent run holds the desktop at a time.
 
 ### 5. The page bridge
 
@@ -223,7 +255,8 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
   `package.old` back and fails the Update (an error naming both when that fails too: no `package/` then, so the item
   offers Install); a `package.old` that cannot be deleted after the publish is only noted in the log line
   ("…installed; the earlier package's folder could not be deleted: …"), and the next swap deletes it first. **Remove:**
-  stop, delete the `ctx.shortDir` of a `computer-engine` provider, then `<id>/`, then its entry. Update and Remove go on
+  stop with `removing: true` (first loading the server part of an extension that is off), delete the `ctx.shortDir` of a
+  `computer-engine` provider, then `<id>/`, then its entry. Update and Remove go on
   only when the server part's `stop(ctx)` finished within its 5 s: otherwise Remove deletes nothing and refuses with
   `EXTENSION_STOP_FAILED` ("<name> could not be stopped, so nothing was removed: try again."), Update keeps the installed
   version ("Update to x failed: <name> could not be stopped") and does not start it again, and the part stays loaded, so
@@ -239,6 +272,15 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
 - **Containment:** an unreadable package, a server part that cannot be loaded, or a `status()` that throws or takes more
   than 5 s shows that extension Failed with the reason, logs a warning naming it, and deletes nothing; the node and
   the other extensions keep working.
+
+## Desktop Control (`desktop-control`)
+
+The `desktop-control` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 5 on
+`linux-x64` nodes that run directly in a GNOME Wayland session. It uses the desktop's own portal (RemoteDesktop,
+ScreenCast and Clipboard) through a Python program it starts with the system's `/usr/bin/python3`; it downloads nothing,
+and names missing system packages with one command line that it never runs. Its page holds Allow, Stop, Resume and
+Forget permission. The user's grant is GNOME's own, given in GNOME's window and remembered until Forget or Remove.
+[desktop-control.md](./desktop-control.md) has core's side.
 
 ## Developing an extension
 

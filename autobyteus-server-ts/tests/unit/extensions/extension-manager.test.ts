@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
+import { SUPPORTED_CONTRACT_VERSIONS } from "../../../src/extensions/domain/extension-description.js";
 import type { ExtensionItem } from "../../../src/extensions/domain/extension-item.js";
 import type { ExtensionManager } from "../../../src/extensions/services/extension-manager.js";
 import {
@@ -14,11 +15,13 @@ import {
   TestWeb,
 } from "../../fixtures/extension-packages.js";
 
-type Steer = { calls: string[]; stoppedShortDir?: string; startGate?: Promise<void>; installGate?: Promise<void>; startError?: string; statusError?: string; installError?: string; stopError?: string };
+type Steer = { calls: string[]; stoppedShortDir?: string; stopOptions?: unknown[]; startGate?: Promise<void>; installGate?: Promise<void>; startError?: string; statusError?: string; installError?: string; stopError?: string };
 const steer = (id: string): Steer => {
   const all = ((globalThis as { __extensionTest?: Record<string, Steer> }).__extensionTest ??= {});
   return (all[id] ??= { calls: [] });
 };
+
+const NEWER_CONTRACT_VERSION = Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1;
 
 const until = async (check: () => Promise<boolean>, what: string): Promise<void> => {
   const deadline = Date.now() + 5_000;
@@ -94,7 +97,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   it("shows notAvailableHere for another platform or a newer contract, and refuses their install", async () => {
     publisher.publishCatalog([
       await publisher.publishPackage(describeTestExtension({ id: "elsewhere", platforms: ["other-os-x64"] })),
-      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 5 })),
+      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: NEWER_CONTRACT_VERSION })),
     ]);
     const list = await manager.list({ refreshCatalog: true });
     expect(list.extensions.map((item) => [item.id, item.state, item.notAvailableReason])).toEqual([
@@ -361,7 +364,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("shows 'needs a newer AutoByteus' for a newer version with a newer contract (V13-05)", async () => {
     await installed();
-    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 5 }))]);
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: NEWER_CONTRACT_VERSION }))]);
     expect(await itemOf("hello", true)).toMatchObject({ state: "installed", update: "needsNewerAutoByteus", catalogVersion: "2.0.0" });
     await expect(manager.update("hello")).rejects.toMatchObject({ code: "EXTENSION_NOT_AVAILABLE" });
   });
@@ -504,6 +507,46 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     await manager.stopAll();
     off();
     expect(told).toHaveLength(3);
+  });
+
+  /** Two providers of one role: the second is left off at its install and never started. */
+  const installTwoProviders = async () => {
+    const provider = (id: string) => describeTestExtension({ id, name: id, provides: "private-network" });
+    publisher.publishCatalog([await publisher.publishPackage(provider("first")), await publisher.publishPackage(provider("second"))]);
+    await manager.list({ refreshCatalog: true });
+    await installed("first");
+    await until(async () => steer("first").calls.includes("start 1.0.0"), "first started");
+    await installed("second");
+  };
+
+  it("autobyteus-60: Remove loads an extension that is off to stop it with removing: true; Off says removing: false", async () => {
+    await installTwoProviders();
+    await manager.stopAll();
+    manager = newManager(); // as after a restart: nothing is loaded
+    steer("second").calls = ["install 1.0.0"];
+    delete steer("second").stopOptions;
+    delete steer("first").stopOptions;
+
+    await manager.remove("second");
+    expect(steer("second").calls).toEqual(["install 1.0.0", "stop 1.0.0"]);
+    expect(steer("second").stopOptions).toEqual([{ removing: true }]);
+
+    await manager.setEnabled("first", false);
+    expect(steer("first").stopOptions).toEqual([{ removing: false }]);
+    await manager.remove("first");
+    expect(steer("first").stopOptions).toEqual([{ removing: false }, { removing: true }]);
+  });
+
+  it("autobyteus-60: an extension whose server part cannot be loaded is still removed", async () => {
+    await installTwoProviders();
+    await manager.stopAll();
+    await fs.writeFile(path.join(extensionsDir(), "second", "package", "server", "index.mjs"), "throw new Error('broken');\n");
+    manager = newManager(); // as after a restart: nothing is loaded
+    delete steer("second").stopOptions;
+
+    await manager.remove("second");
+    await expect(fs.access(path.join(extensionsDir(), "second"))).rejects.toThrow();
+    expect(steer("second").stopOptions).toBeUndefined(); // no stop of an earlier import: the part did not load
   });
 
   it("autobyteus-770 DS-004 step 5: a part that does not stop: Remove deletes nothing (EXTENSION_STOP_FAILED), Update keeps the installed version and does not start it again", async () => {

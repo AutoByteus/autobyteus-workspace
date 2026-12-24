@@ -42,6 +42,7 @@ import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import { createLateApplicationHost } from "./late-application-host.js";
 import { composeComputers } from "./computer-composition.js";
+import { composeDesktopControl } from "./desktop-control-composition.js";
 import { ApplicationGlobalPlatformStateStore } from "../application-storage/stores/application-global-platform-state-store.js";
 import { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import { createStudioApplicationServices } from "./studio-application-services.js";
@@ -308,7 +309,9 @@ export const buildStudioServer = async (input: {
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
       relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions, runLookup: applicationRunLookup,
       applicationName: async (applicationId) => (await packages.bundleService.getApplicationById(applicationId))?.name ?? null });
-    releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
+    const desktopControl = composeDesktopControl({ extensions: nodeExtensions, runLookup: applicationRunLookup,
+      agentDefinitions: hostDefinitionServices.agentDefinitionService });
+    releaseRemoteCollaboration = () => { desktopControl.release(); computers.release(); remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
     const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(),

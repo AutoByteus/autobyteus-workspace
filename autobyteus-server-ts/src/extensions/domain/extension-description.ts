@@ -13,8 +13,10 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
  * (autobyteus-770 C-1) is version 2 plus the role `computer-engine` as it shipped (`start`'s `hostFolders` the broad
  * roots, no `mountPoint`). Version 4 (autobyteus-808 C-2) is version 3 plus, for `computer-engine`, `start`'s
  * `hostFolders` the folders the node lists, each with `mountPoint`: an AutoByteus at 3 would send the broad roots.
+ * Version 5 (autobyteus-60) is version 4 plus the role `desktop-control`: on an older AutoByteus the extension would be on
+ * and no agent would have its tools.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
@@ -24,11 +26,13 @@ export type ExtensionOfferedOn = "desktop-node" | "every-node";
  * Optional (autobyteus-661, contract §1 `provides`): a role the node itself uses. At most one extension that is on may
  * provide a role on a node; an unknown value reads as none (the contract grows by optional fields). `computer-engine`
  * (autobyteus-770 C-2; contract version 4 and later, autobyteus-808 C-2): the engine agents' computers run in.
+ * `desktop-control` (autobyteus-60; contract version 5): sees and operates this computer's desktop for agents' tools.
  */
-export type ExtensionRole = "private-network" | "computer-engine";
-const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine"];
+export type ExtensionRole = "private-network" | "computer-engine" | "desktop-control";
+const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine", "desktop-control"];
 /** The contract version each role needs; a description below it provides none. */
-const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> = { "private-network": 1, "computer-engine": 4 };
+const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> =
+  { "private-network": 1, "computer-engine": 4, "desktop-control": 5 };
 
 /**
  * Optional, contract version 2 (autobyteus-736 C-1), only with `provides: "private-network"`: `routed` is a provider that

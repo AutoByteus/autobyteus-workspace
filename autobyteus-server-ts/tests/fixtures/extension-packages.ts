@@ -40,7 +40,8 @@ export const describeTestExtension = (overrides: Partial<TestDescription> = {}):
 /**
  * A server part whose behavior a test steers through `globalThis.__extensionTest[<id>]` (the module runs in the
  * test's own process): `startGate` / `installGate` hold `start()` / `install()` until resolved, `startError` / `statusError` / `installError`
- * / `stopError` make those steps fail. It records its calls in `calls`, and the `ctx.shortDir` its stop got in `stoppedShortDir`.
+ * / `stopError` make those steps fail. It records its calls in `calls`, the `ctx.shortDir` its stop got in `stoppedShortDir`,
+ * and the second argument of each `stop` in `stopOptions`.
  */
 export const steerableServerPart = (version: string): string => `
 import fs from "node:fs/promises";
@@ -70,8 +71,9 @@ export default {
     if (s.statusError) throw new Error(s.statusError);
     return { ready: true, message: "Ready (${version})." };
   },
-  async stop(ctx) {
+  async stop(ctx, options) {
     const s = steer(ctx); s.calls.push("stop ${version}");
+    (s.stopOptions ??= []).push(options);
     if (ctx.shortDir) s.stoppedShortDir = ctx.shortDir;
     if (s.stopError) throw new Error(s.stopError);
   },

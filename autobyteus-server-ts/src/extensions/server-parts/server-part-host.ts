@@ -36,12 +36,15 @@ type Context = Readonly<{
 }>;
 type InstallContext = Context & Readonly<{ progress(progress: ExtensionProgress): void }>;
 
+/** `removing`: the extension is being removed and will not run again (autobyteus-60); an older part ignores it. */
+type StopOptions = Readonly<{ removing: boolean }>;
+
 /** The default export of `server/index.mjs` (contract §4). */
 type ServerPartModule = {
   install(ctx: InstallContext): Promise<void>;
   start?: (ctx: Context) => Promise<void>;
   status(ctx: Context): Promise<{ ready: boolean; message: string }>;
-  stop(ctx: Context): Promise<void>;
+  stop(ctx: Context, options: StopOptions): Promise<void>;
   actions: Record<string, (ctx: Context, input: ServerPartActionInput) => Promise<unknown>>;
 };
 
@@ -53,7 +56,7 @@ export type LoadedServerPart = Readonly<{
   install(progress: (progress: ExtensionProgress) => void): Promise<void>;
   start(): Promise<void>;
   status(): Promise<ServerPartStatus>;
-  stop(timeoutMs?: number): Promise<void>;
+  stop(timeoutMs?: number, removing?: boolean): Promise<void>;
   /** Only the module's own `actions` keys (an inherited name such as `constructor` is not an action). */
   hasAction(name: string): boolean;
   call(name: string, input: ServerPartActionInput): Promise<unknown>;
@@ -169,8 +172,8 @@ export class ServerPartHost {
         }
         return { ready: status.ready, message: status.message };
       }),
-      stop: (timeoutMs) => contained(async () => {
-        const stopping = module.stop(ctx);
+      stop: (timeoutMs, removing = false) => contained(async () => {
+        const stopping = module.stop(ctx, Object.freeze({ removing }));
         await (timeoutMs === undefined ? stopping : bounded(stopping, timeoutMs, "stop()"));
       }),
       hasAction: (name) => Object.hasOwn(module.actions, name) && isFunction(module.actions[name]),
