@@ -11,7 +11,8 @@ Programs: `../gnome-lab/desktop_session.py` (the session program), driven by `dr
 | P5 German layout by key symbols | `^` and backquote dropped, all others arrive; by paste all arrive |
 | P6 helper's end | Closed stdin: ends. Parent killed: FIRST FAILED (reporting to the broken pipe raised, session stayed open); fixed, ends |
 | Paste with no text field focused | `taken: false` after 2 s, so it can be refused instead of reported done |
-| Input and GNOME's idle time | Input resets it (4382 ms to 323 ms), so the screen does not lock while an agent acts || SR-003: remember off / clipboard off / all three off | `incomplete` with exactly those names; a token only when remember was on |
+| Input and GNOME's idle time | Input resets it (4382 ms to 323 ms), so the screen does not lock while an agent acts |
+| SR-003: remember off / clipboard off / all three off | `incomplete` with exactly those names; a token only when remember was on |
 | SR-003: permission deleted, then a tool's start | `permissionGone` (printed as `notAllowed` by the prototype) in 0.1 s, no window |
 | SR-003: restore time | 0.011 to 0.018 s idle, 0.028 to 0.104 s under load (10 runs each) |
 | SR-003: stop while a command is about to fail | `stopped` |
