@@ -1,4 +1,12 @@
-import { parseIpv4 } from '~/utils/phoneAccess/phoneConnectionWays'
+/** IPv4 addresses and ranges. Imports nothing, so anything may use it. */
+
+/** The four octets of a dotted IPv4 address, or `null` for anything else. */
+export const parseIpv4 = (host: string): number[] | null => {
+  const parts = host.split('.')
+  if (parts.length !== 4 || !parts.every((part) => /^\d{1,3}$/.test(part))) return null
+  const octets = parts.map(Number)
+  return octets.every((octet) => octet <= 255) ? octets : null
+}
 
 const numberOf = (address: string): number | null => {
   const octets = parseIpv4(address)

@@ -1,4 +1,5 @@
 import type { ConnectionWay, NodeNetwork } from '~/types/remoteAccess';
+import { parseIpv4 } from '~/utils/privateNetwork/ipv4';
 
 /** The order in which a ready way is recommended (REQ-002). */
 export const CONNECTION_WAY_PRIORITY: readonly ConnectionWay[] = ['company_address', 'tailscale', 'vpn', 'local_network'];
@@ -36,14 +37,6 @@ export type BlockedReason = 'no_network' | 'docker_unpublished';
 
 const THIS_COMPUTER_NETWORK_ID = 'this-computer';
 const TAILSCALE_DNS_SUFFIX = '.ts.net';
-
-/** Exported for `phoneNodeName.ts` (D-5: an address-like registry name may be a bare IPv4 address). */
-export const parseIpv4 = (host: string): number[] | null => {
-  const parts = host.split('.');
-  if (parts.length !== 4 || !parts.every((part) => /^\d{1,3}$/.test(part))) return null;
-  const octets = parts.map(Number);
-  return octets.every((octet) => octet <= 255) ? octets : null;
-};
 
 const isPrivateIpv4 = (octets: number[]): boolean =>
   octets[0] === 10

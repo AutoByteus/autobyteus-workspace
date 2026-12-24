@@ -67,7 +67,7 @@ import { useThisNodeAccessStore } from '~/stores/thisNodeAccessStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { extensionTextOf } from '~/types/extensions'
 import { EMBEDDED_ENTRY_ID } from '~/types/node'
-import { isInIpv4Range } from '~/utils/privateNetwork/ipv4Range'
+import { isInIpv4Range } from '~/utils/privateNetwork/ipv4'
 
 const { t, resolvedLocale } = useLocalization()
 const vpn = useOwnVpnStore()
