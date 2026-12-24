@@ -1,0 +1,51 @@
+autobyteus-834, delivery check N-1, 2026-12-24.
+Test Mac: a virtual machine, macOS 26.6.2, System Integrity Protection enabled, Gatekeeper disabled
+by the base image. App: the published AutoByteus 1.5.21-beta.5, signed and notarized (codesign,
+spctl and the team identifier checked in the VM). File server program: 0.3.0 built locally and
+UNSIGNED (no signed build was available), served through AUTOBYTEUS_FILE_SERVER_PROGRAM_URL.
+Extension: shared-file-system 1.0.0 from a test list signed with a throwaway key.
+Both VMs were deleted afterwards. Times below are UTC on the test Mac.
+
+== Extension log (View log) ==
+2026-12-24T17:27:07.154Z install: shared-file-system 1.0.0 from http://127.0.0.1:8911/shared-file-system-1.0.0.tar.gz
+2026-12-24T17:27:07.169Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-24T17:27:07.237Z install: shared-file-system 1.0.0 installed and turned on
+2026-12-24T17:27:07.238Z start: starting
+2026-12-24T17:27:07.251Z start: started
+2026-12-24T17:29:59.506Z share failed: autobyteus-file-server: diskutil did not describe a volume: exit status 1
+2026-12-24T17:30:13.590Z checkFolder failed: autobyteus-file-server: diskutil did not describe a volume: exit status 1
+2026-12-24T17:42:29.619Z checkFolder failed: autobyteus-file-server: diskutil did not describe a volume: exit status 1
+2026-12-24T17:50:39.890Z start: starting
+2026-12-24T17:50:39.990Z unmounting failed
+2026-12-24T17:50:40.003Z start: started
+2026-12-24T17:52:14.832Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/netq: Resource busy)
+2026-12-24T17:52:45.873Z A connection failed: mounting failed (null)
+2026-12-24T17:53:56.413Z disconnect failed: unmounting failed
+2026-12-24T17:59:08.563Z start: starting
+2026-12-24T17:59:08.584Z start: started
+2026-12-24T18:03:03.054Z start: starting
+2026-12-24T18:03:03.077Z start: started
+
+"A connection failed: unmounting failed" appears 90 times in the same log, about once a second
+from 17:50:40 (a mount left by a killed app, permission reset).
+
+== Kernel, the Disconnect after "Don't Allow" ==
+2026-12-24 17:53:56.420 E  kernel[0:76fb] [com.apple.sandbox.reporting:violation] System Policy: umount(3096) deny(1) file-unmount /Volumes/autobyteus-files/netq
+
+== Kernel, while refused (after a clean relaunch and "Don't Allow") ==
+System Policy: AutoByteus(3843) deny(1) file-read-data /Volumes/autobyteus-files/netq
+System Policy: autobyteus-file-server(3844) deny(1) file-read-data /Volumes/autobyteus-files/netq
+(the file server line repeats every 5 seconds: the extension looking again)
+
+== Node server log while refused ==
+Error fetching folder children: EPERM: operation not permitted, opendir '/Volumes/autobyteus-files/netq'
+Watcher runtime error for /Volumes/autobyteus-files/netq: EPERM: operation not permitted, watch '/Volumes/autobyteus-files/netq'
+Failed to start file watcher: Error: FileSystemWatcher not available: Error: EPERM: operation not permitted, watch '/Volumes/autobyteus-files/netq'
+
+Then "Network Volumes" was switched on in System Settings and "Later" chosen. The same server
+process (pid 3705, started 18:03:00) listed hello.txt and after.txt (added on the storing computer
+while refused) once the window was reloaded and the Files panel reopened.
+
+== diskutil on a network volume ==
+$ diskutil info -plist /Volumes/e834net
+exit 1, "Could not find disk"
