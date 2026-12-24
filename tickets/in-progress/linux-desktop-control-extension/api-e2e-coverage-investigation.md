@@ -199,6 +199,7 @@ use them on a real run, or that the agent's name of a real run reaches the exten
 | API-P07 | UC-003; REQ-003, AC-003 | UC-003, as written | Still screen | Temporary Probe | over 1,100 actions | Reuse: action path unchanged; API-P09 counts on the virtual desktop |
 | API-P08 | UC-001; AC-001, DEC-011 | UC-001, as written | The portal of Ubuntu 24.04 | Temporary Probe | the session program's `check` in a headless GNOME of Ubuntu 24.04 | New |
 | API-P09 | UC-003; REQ-003 (FU-011) | No user sequence | Screen capture on the virtual desktop | Temporary Probe | many looks over several sessions, counting missing pictures, with the host's load | New: measurement |
+| API-P10 | — (attribution, not a criterion) | Passed | The app's conversation view after a restart | Temporary Probe | a chat with no desktop tool, then quit, start and open it: does the turn from before the restart show? | New: added during round 3, after API-V02's first restart showed an empty conversation |
 | API-E01 | UC-001; AC-001 | UC-001, as written | Node in a container | Journey | card and list | Reuse: core and card page unchanged |
 | API-E02 | UC-001, 002; AC-001, 002; REQ-012 | UC-002, as written | Card on a built node, real prompt | Journey | install, Allow, restart | Rerun (held in round 2) |
 | API-E03 | UC-003; AC-003, 005; REQ-007 | UC-003, as written | Native team member, whole chain | Journey | scripted model | Rerun (held) |
@@ -232,6 +233,7 @@ use them on a real run, or that the agent's name of a real run reaches the exten
 | API-E04 | The user stops control from the top bar, quits and reopens AutoByteus, later presses Resume | The user, because he wants the desktop back | None | The node is restarted by the test | Passed | |
 | API-V05 (round 3) | A newer AutoByteus is published; the user, whose install is managed, checks for updates, installs, and the app restarts; he asks an agent to use the desktop | Every user with an update | None | The release is published by the test: a loopback origin, a disposable signing key, and two builds of the same commit that differ in version. The updater, the installer, the verification and the restart are the app's own | Passed | |
 | API-V02 (start from a terminal) | The user starts AutoByteus from a terminal, later asks an agent to use the desktop | Users who start applications that way; AC-002 names "another way" | None | Nothing | Passed | |
+| API-P10 | A user chats with an agent, quits AutoByteus, starts it again and opens the conversation | Every user who returns to a conversation | None | Nothing | Passed | |
 
 ## Durable Coverage To Add
 

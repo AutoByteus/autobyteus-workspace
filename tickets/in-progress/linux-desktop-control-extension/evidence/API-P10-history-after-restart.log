@@ -1,0 +1,22 @@
+case: API-P10
+command: quit the installed app (Ctrl+Q), start it again, open a conversation; compare the view with the node's stored run records
+commit: core 62359603f4 (AppImage 1.5.21-beta.2), extensions 1b917e5
+environment: QEMU/KVM Ubuntu 26.04.1, installed managed app, Codex App Server, GPT-6.1 Terra
+what to look for: a view that is empty or lacks a turn the records hold, also on a chat that never used a desktop tool
+date: 2026-12-24 21:17 (times below are the VM's clock, UTC)
+
+restart 1 (app grid, ~19:58): Operator conversation (1 turn stored) opens empty, also after leaving and reopening it (FU-009-round3-conversation-empty.png)
+restart 2 (app grid, ~20:06): Operator conversation shows both stored turns; the plain chat (Daily Assistant, no desktop tool) shows its turn (FU-009-round3-plain-chat-shown.png)
+restart 3 (from a terminal, ~20:11): Operator conversation lacks the turn of 20:10:11, stored (FU-009-round3-last-turn-missing.png); the plain chat, unchanged since restart 2, opens empty, also when reopened (FU-009-round3-plain-chat-empty.png)
+
+stored records, read at 20:17 (all turns present; the 20:15 turn ran after restart 3):
+[19:56:59] run d1ab19d7 user : A window titled TEST WINDOW is open on my desktop. In it, type this German line into the text field, writing the real umlaut, sharp s and e
+[19:57:28] run d1ab19d7 assistant : I entered **“Grüße vom Operator, 42 €”** and pressed **BUTTON** once. The text remains visible in the field; I don’t see any other cha
+[20:03:20] run d1ab19d7 user : Again in TEST WINDOW: replace the whole text of the field with this line, writing the real umlaut, sharp s and euro sign: Gruesse nach Star
+[20:03:46] run d1ab19d7 assistant : Done. I replaced the text with **“Grüße nach Start 1, 1 €”** and pressed **BUTTON** once.
+[20:04:52] run 434965de user : Reply with exactly the word PING-BEFORE and do nothing else.
+[20:04:53] run 434965de assistant : PING-BEFORE
+[20:10:11] run d1ab19d7 user : Again in TEST WINDOW: replace the whole text of the field with this line, writing the real umlaut, sharp s and euro sign: Gruesse nach Star
+[20:10:37] run d1ab19d7 assistant : Done. I entered **“Grüße nach Start 2, 2 €”** and pressed **BUTTON** once.
+[20:15:27] run d1ab19d7 user : Again in TEST WINDOW: replace the whole text of the field with this line, writing the real umlaut, sharp s and euro sign: Gruesse aus dem T
+[20:15:57] run d1ab19d7 assistant : Done. I entered **“Grüße aus dem Terminal, 3 €”** and pressed **BUTTON** once.

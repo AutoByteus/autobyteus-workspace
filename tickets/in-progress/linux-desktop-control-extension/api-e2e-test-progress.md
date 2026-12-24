@@ -84,3 +84,15 @@
 | 2026-12-24 18:06 | API-P06 | Completed | Pass | first click after the rearrangement refused "nothing was sent" and reaching nothing; the next look and click work at the new place; look-first variant exit 0 |
 | 2026-12-24 18:12 | Round 2 | Completed | Fail | API-V02 (AC-002); P01 and P02 pass; documents, evidence and cleanup done |
 | 2026-12-24 20:25 | Round 3 | Started | | plan written (SR-005, IR-003, CRR-005): recheck API-V02 first; then V05, V07, E02 to E05, E07, P08, P09 |
+| 2026-12-24 20:30 | API-E02 | Completed | Pass | container journey on the built node, extensions 1b917e5: allow, app file 0644, grant under com.autobyteus.DesktopControl, restart with no window |
+| 2026-12-24 20:31 | API-E03 | Completed | Pass | native team member, scripted model: look, open picture, click, type with umlauts and Chinese exact, two presses, card names the Operator |
+| 2026-12-24 20:31 | API-E04 | Completed | Pass | top-bar stop, refusals, still stopped after a node restart, Resume, acts with no window |
+| 2026-12-24 20:44 | API-E07 | Completed | Pass | card Stop while a session is held: session closed, agent refused, Resume, acts with no window |
+| 2026-12-24 20:44 | API-E05 | Completed | Pass | logs hold no typed text, token or picture; idle end 120 s; Forget; old token not honoured; Off keeps permission and app file; Remove deletes store entry, folder and app file. E05c rerun twice: my script order, then my stale scripted-model case ids |
+| 2026-12-24 20:45 | API-P08 | Completed | Pass | Ubuntu 24.04.5, portal 1.18.4 (no Registry): card notSupported, Allow opens nothing, look refused, no app file; same probe on 26.04 reads notAllowed |
+| 2026-12-24 20:50 | API-V01 | Completed | Pass | started from Files; the app consent, Ubuntu password and installer put beta.2 into /opt; card install and Allow; app file written before the prompt; grant under com.autobyteus.DesktopControl with the server in dbus.service |
+| 2026-12-24 21:04 | API-V03 | Completed | Pass | the Operator typed the German line exactly and pressed BUTTON once; permission window in 0 of 1080 pictures |
+| 2026-12-24 21:04 | API-V02 | Started | | first app-grid start done: acted with no permission window, scope app-gnome-autobyteus-managed (before: dbus.service) |
+| 2026-12-24 21:04 | API-P10 | Started | | |
+| 2026-12-24 21:17 | API-P10 | Completed | Pass | probe answered: empty or short view also on a chat with no desktop tool, records complete: not Desktop Control; FU-009 extended |
+| 2026-12-24 21:32 | API-V02 | Completed | Pass | six starts (installer, app grid twice, terminal, after logout, after reboot), different node scopes, each acted with no permission window; grant stays com.autobyteus.DesktopControl; app grid shows one AutoByteus |

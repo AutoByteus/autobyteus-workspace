@@ -1,0 +1,19 @@
+===== e05c (clean rerun, new team, restarted model) 2026-12-24 20:43 load 0.59 1.10 1.62
+new team
+A step 1 {"path":"…/ae600711-9113-431e-aa49-37500fd315cc.png","width":1280,"height":800}
+held: sessions 1 | pictures 1
+--- switched Off: sessions 0 | pictures 0 | permission.json kept
+CARD: Desktop Control 1.0.0 Off Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. |Hide settings View log Remove
+APPID after Off: app file: 644 | [Desktop Entry] | Type=Application | Name=AutoByteus Desktop Control | NoDisplay=true | store grants (app ids): [["com.autobyteus.DesktopControl"]]
+B step 1 Error: Error executing tool 'view_desktop' (ID: call-d0356dd1-843): Error: {"error":{"code":"DESKTOP_CONTROL_UNAVAILABLE","message":"Desktop Control is not on for this node. Ask the user to open Settings → Extensions, install or t
+--- switched On: CARD: Allowed. Hide settings View log Remove | pictures 0
+C step 1 {"path":"…/90c6ccd6-a312-44e9-8006-5ca3d7a0cce8.png","width":1280,"height":800}
+held again: sessions 1 | pictures 1 | prompt window false | store (['<token id>'],)
+remove dialog: Remove Desktop Control? This deletes Desktop Control from Embedded Node with everything it installed and its settings. Cancel Remove
+--- removed: sessions 0 | store (@as [],)
+extension folder: gone
+state.json: {}
+
+APPID after Remove: app file: absent | store grants (app ids): []
+D step 1 Error: Error executing tool 'view_desktop' (ID: call-a02c4048-5b8): Error: {"error":{"code":"DESKTOP_CONTROL_UNAVAILABLE","message":"Desktop Control is not on for this node. Ask the user to open Settings → Extensions, install or t
+exit 0
