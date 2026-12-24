@@ -63,3 +63,23 @@
 | 2026-12-24 15:33 | API-D01 | Completed | Pass | evidence/API-D01-round2.log |
 | 2026-12-24 15:33 | API-D02 | Started | | on the server built from 62359603f4 |
 | 2026-12-24 15:35 | API-D02 | Completed | Pass | evidence/API-D02-round2.log |
+| 2026-12-24 15:36 | API-P03, API-P04 | Started | | ab60-e2e:run, extensions 5d7fb8b |
+| 2026-12-24 15:37 | API-P03, API-P04 | Checkpoint | | probe exit=0; read evidence/API-P03-P04-round2.log |
+| 2026-12-24 15:38 | API-P03 | Completed | Pass | X11 window exact, 10890 characters; evidence/API-P03-P04-round2.log |
+| 2026-12-24 15:38 | API-P04 | Checkpoint | | keys ctrl+u refused "shared screen changed or is gone" on an unchanged terminal screen; not yet judged; reproducing (API-P07) |
+| 2026-12-24 15:49 | API-P07 | Checkpoint | | fixed program: 0 refusals in 6 rounds each on still terminal, window, desktop; the P04 refusal needs a narrower condition; repeating P04 as written |
+| 2026-12-24 16:25 | API-P07 | Completed | Pass | no refusal in over 1,100 actions: still screens, back-to-back keys, refused-paste loop, 8 and 32 busy loops, beside an app build; the one API-P04 refusal stays unexplained |
+| 2026-12-24 16:25 | API-P04 | Completed | Pass | three unchanged reruns pass exactly; the first run had one refused keys call (cause not established) |
+| 2026-12-24 16:31 | API-V01 | Started | | QEMU/KVM Ubuntu 26.04.1, GNOME 50.1, logged in at GDM; AppImage beta.2 built from core 62359603f4; scripts scratch-60-api-e2e/vm/, VM data /var/tmp/ab60-vm-round2 |
+| 2026-12-24 16:36 | API-V01 | Completed | Pass | managed-install state in /opt, started from the app grid (app-autobyteus-managed scope); card from the signed catalog, installed, "Not allowed yet", no missing package on stock ubuntu-desktop-minimal |
+| 2026-12-24 16:36 | API-V02 | Started | | Allow in the real portal window, then restart, log out and in, reboot |
+| 2026-12-24 16:39 | API-V03 | Started | | Operator (Codex gpt-6.1-terra, medium) in the installed app: type a German line into TEST WINDOW and press BUTTON |
+| 2026-12-24 16:41 | API-V03 | Completed | Pass | Operator switched to TEST WINDOW, one click on the field, exact German line, one press of BUTTON; all desktop tools succeeded |
+| 2026-12-24 16:41 | API-V04 | Started | | real lock screen: Super+L while a session is held by the app |
+| 2026-12-24 17:02 | API-V04 | Completed | Pass | real lock: idle-held and between two tool calls of one turn, log "session: locked", the next call says the screen is locked, no click while locked, after unlock it acts with no prompt and no Resume; the top-bar stop is a stop (card "Stopped by you", calls refused) until Resume |
+| 2026-12-24 17:55 | API-V02 | Completed | Fail | restart, log out, reboot with the same app id work without a window; after the app id changes the permission is refused and dropped: seen after quit and start from the grid ('' to autobyteus-managed) and after a restart from the app's own scope (back to '') |
+| 2026-12-24 17:56 | API-V06 | Started | | resolution changed in the VM while the app holds a session |
+| 2026-12-24 18:03 | API-V06 | Completed | Pass | click from the old picture refused "nothing was sent", nothing reached the window; next look 1440x900; next click landed (presses 1 to 2) |
+| 2026-12-24 18:04 | API-P06 | Started | | two screens in the Docker test desktop; the shared one moved to the other side while a session is held |
+| 2026-12-24 18:06 | API-P06 | Completed | Pass | first click after the rearrangement refused "nothing was sent" and reaching nothing; the next look and click work at the new place; look-first variant exit 0 |
+| 2026-12-24 18:12 | Round 2 | Completed | Fail | API-V02 (AC-002); P01 and P02 pass; documents, evidence and cleanup done |
