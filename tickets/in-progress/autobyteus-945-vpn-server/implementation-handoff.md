@@ -1,9 +1,36 @@
-# Implementation Handoff — autobyteus-945: AutoByteus WireGuard VPN (round 1)
+# Implementation Handoff — autobyteus-945: AutoByteus WireGuard VPN (IR-002: review of parts)
 
-**The implementation is not complete.** The VPN program, the launcher's `vpn` command and both phone apps are built.
+**This is a review of parts, asked by the Solution Designer (`SR-008`). The implementation is not complete.** A Pass does
+**not** start API/E2E. The result and any findings go to the Solution Designer (`/solution_designer`). The full review
+follows once the node, the extension package and the web app are built.
+
+The VPN program, the launcher's `vpn` command and both phone apps are built.
 The node, the extension package, the web app and the documents wait for the prerequisite **autobyteus-834**, which is
-not in `personal` (checked 2026-12-24: `origin/personal` `13324d3376` lacks `b5fd55170b`; the 834 branch is at
+not in `personal` (checked 2026-12-24: `origin/personal` `cb88731622` lacks `b5fd55170b`; the 834 branch is at
 `a2b36d98ca`). The design puts them after its merge. No end-to-end path works yet: there is no node that knows the VPN.
+
+## What This Review Covers
+
+In this order:
+
+1. **The VPN program** (first: it listens on the internet). Program worktree, `git diff c0ab487..ac9a642`.
+2. **The launcher's `vpn` command.** This worktree, commit `df626dc18c`.
+3. **The phone apps' one-tap flow.** This worktree, `git diff df626dc18c..5ea971deba -- autobyteus-android autobyteus-ios`.
+
+Not there to review: node, extension package, web app, documents (`docs/private_vpn.md`, `GLOSSARY.md`, module docs).
+
+Where the program's part of the design's "Security rules the code must keep" sits (`internal/` paths):
+
+| Rule | Where | Test |
+| --- | --- | --- |
+| 1 one UDP port and `127.0.0.1` only | `relay/relay.go` `Listen`; `vpn/server/server.go` `openLocked` (ports 8000 and 8001 exist inside the tunnel only) | IMP-04 lists the container's listeners |
+| 2 a one-time ip reaches `10.94.0.1:8001` only; `join` from one-time ips, `hello` from computers | `vpn/server/server.go` `allow`; `vpn/tunnel/hub.go` `Write`; `vpn/server/sessions.go` `serve`, `register` | `TestWhatIsNotAllowedReachesNeitherTheServerNorAnotherDevice`, `TestJoiningAndReachingEachOther` |
+| 3 the caller is the WireGuard key that sent the packet | each peer is allowed its one address (`peerOf`); a member takes names from the server's list | `TestDevicesReachTheServerAndEachOther`, `TestPhonesAndFiles` (a forged key gets nothing) |
+| 5 codes, texts and the domain password are not logged or given back | `vpn/server/view.go` `PageDomain` | `TestNoCodeOrKeyReachesTheLog` (codes and keys; the password is not in it) |
+| 6 domain updates to https only, no redirect, stop on refusal | `vpn/address/{domain,address}.go`, `vpn/server/keeper.go` | `TestDomainUpdateAnswers` (https, redirect), `TestKeepingADomainNameCurrent` (a refused password is not sent again) |
+| 7 a join code gives no control | the program issues no credential | — |
+
+Rules 4 and the `no-store` half of 5 are the node's: not built.
 
 ## Upstream Artifact Package
 
@@ -11,7 +38,7 @@ Paths are relative to this folder unless given in full.
 
 - Upstream review applicability and handoff-rule result: independent architecture review selected (`Large`, `High`) and
   passed, `ARCH-REV-003` on `SR-006`
-- Requirements doc: `requirements-doc.md` (`SR-007`)
+- Requirements doc: `requirements-doc.md` (`SR-007`; unchanged by `SR-008`)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
 - Design spec (required on every route): `design-spec.md`, with `data-contract.md`
@@ -19,7 +46,7 @@ Paths are relative to this folder unless given in full.
   `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `N/A`
+- Triggering rework report, revision record, or evidence: `solution-revision-record.md`, `SR-008` (review the finished parts now)
 
 ## Current Implementation Summary
 
@@ -36,8 +63,8 @@ ticket's records (no file in common). Nothing is pushed. `autobyteus-extensions`
 
 - Implementation cycle: `Initial`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-006` (design), `SR-007` (releases)
+- Current implementation revision ID: `IR-002` (no code change since `IR-001`)
+- Related solution revision IDs: `SR-006` (design), `SR-007` (releases), `SR-008` (review of parts)
 - Related architecture-review revision IDs: `ARCH-REV-003`
 - Related code-review, API/E2E, delivery revision IDs: `N/A`
 - Triggering finding IDs: `AR-015` (Low, fixed: the taken-port message says `vpn --port <port>`)
@@ -61,8 +88,8 @@ IMP-13). "The package refuses to install on a placeholder SHA-256" belongs to st
 - Classification confirmed or changed: `Confirmed`
 - Evidence: three repositories touched or to be touched, a new program listening on a UDP port, a new way for a phone to
   get its credential, a new contract version
-- Selected route: `Solution Designer` — prerequisite autobyteus-834 (`Requirement Gap` kind "Prerequisite"); source review
-  comes when the implementation is complete
+- Selected route: `Code Review` of the finished parts, asked by the Solution Designer (`SR-008`). A Pass does not start
+  API/E2E; the result and findings return to the Solution Designer. The prerequisite autobyteus-834 stays open
 - Lightweight implementation self-review: `Not Applicable`
 - New design impact or escalation trigger: `None`. No check that ran gave another answer than the design expects. One of
   the two first checks is only half run (below: the iPhone's interface read on a real device)
@@ -113,9 +140,10 @@ What the node must do so that the built parts work (the contract's C6 and C7, wi
 
 - **iPhone, D-11 not run on a device.** The design puts "both apps see the VPN's address" first in step 2. Android: passed
   (IMP-08). iPhone: the code reads the interfaces and the unit tests pass, but no real iPhone with the WireGuard app was
-  used; that needs the user's phone and his yes. A simulator shares the Mac's network and can't stand in. If an iPhone
-  app can't see it, the design says Phone Setup's code becomes the second step and the rule comes back to the Solution
-  Designer. Whether iOS asks for Local Network permission for this address over a VPN is also unverified.
+  used; that needs the user's phone and his yes. A simulator shares the Mac's network and can't stand in. `SR-008`: the
+  check does not hold the rest back and the Solution Designer is asking the user for it; if it fails, only REQ-013's
+  second step (Phone Setup's code) comes into use. By Apple's TN3179 a VPN is not a local network, so no Local Network
+  prompt is expected (`investigation-notes.md`); not tried on a device.
 - Nothing ran on Windows. The program's CI runs its tests there once the branch is pushed; the PowerShell launcher ran
   under PowerShell 7 on macOS only.
 - The UDP port check ran on a Linux engine, not on Docker Desktop.
@@ -298,4 +326,4 @@ For the round after the node exists; listed now so they are not lost.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-All of it, after the implementation is complete and reviewed.
+All of it, after the implementation is complete and reviewed. This review of parts does not start it.
