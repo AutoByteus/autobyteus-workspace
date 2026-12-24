@@ -1,56 +1,116 @@
 # API/E2E Execution Coverage Report: autobyteus-834 (Shared File System)
 
-**Result: Pass** (round 2). Final confidence **94.6%** (the 95% target is missed by 0.4; no category below 90%). Every
-acceptance criterion is proven on the built product, on the merged code. Only the user can check **N-1**, which still
-blocks the release.
+**Result: Fail** (round 3). Confidence **72.6%**. With the signed, notarized app and macOS's protection on, SR-013's fix
+for "Don't Allow" gets the folder away but does not end the connection: **Disconnect still fails**. Network drives are
+now refused with the designed sentence everywhere tried (delivery's N1-B is closed).
 
-**Round 1 was wrong about AC-009.** It marked the criterion proven without any case of an edit on a Mac. The
-architecture review then found that such an edit, made within about 3 s of another computer's save, removed that save
-(AR-014). SR-010 fixed it. E27 now covers it: 0 saves removed in 288 rounds from 0.05 s on, and the same probe with the
-old mount options does lose saves.
+## Findings (round 3)
+
+All three need a Mac whose user answered "Don't Allow" to macOS's network-volume question. Nothing was stood in: the
+answer was clicked in macOS's own window, the buttons were pressed on the app's own page.
+
+### F-01 — While macOS refuses the folder, Disconnect and Dismiss fail and the row stays (AC-013; delivery's N1-A)
+
+- Cases: E35, E35b (two fresh refusals), E38 (after a restart), E39 (after a kill), E41 (Dismiss). Reality checks: Passed.
+- Sequence: Connect → "Don't Allow" → Disconnect (or, after the storage computer stopped sharing, Dismiss).
+- Expected: the connection is gone and the row offers Connect again.
+- Observed: `umount -f` is denied; `diskutil unmount force` takes the folder away (0.07 to 0.12 s, empty and locked, so
+  REQ-009 holds); then macOS refuses to remove the empty folder: kernel `AutoByteus deny(1) file-write-unlink`, log
+  `disconnect failed: EPERM: operation not permitted, rmdir '/Volumes/autobyteus-files/projects'`. The row shows
+  "Connecting…" and "It didn't work. View log has the details." with **no Disconnect button**; nothing retries.
+- How often: 7 of 7 presses in sessions where macOS had refused the unmount (6 Disconnect, 1 Dismiss).
+- A restart does not help: the connection is restored, refused again, and Disconnect fails again (E38).
+- Ways out found: allow it in System Settings, then Disconnect works (E40); or Remove the extension (E37).
+- When it does not happen: macOS does not always refuse the unmount. It refused it after a fresh "Don't Allow" and for
+  a connection restored at app start; it allowed it for a connection made with Connect after a restart
+  (`R3-mac-every-unmount.log`). There Disconnect works at once (link cut, then Disconnect: 36 ms).
+
+### F-02 — Turn off then on, or a kill: the page says the storage computer cannot be reached (AC-014)
+
+- Cases: E36, E36b, E39. Reality checks: Passed.
+- Observed: after the disk service took the folder, macOS also refuses the next mount on it
+  (`mount_nfs deny(1) file-mount`); the extension retries every second and the page says "Not reachable … Agents working
+  in it get errors until office is back; it reconnects by itself". The storage computer is up the whole time.
+- How long: in the two Turn off → on runs it lifted by itself 40 s and 37 s after the unmount, and the row then said
+  "Not allowed by macOS". After a kill: 30 refused mounts in 30 s, then I pressed Disconnect. After a failed Disconnect
+  it was still refused 185 s after the unmount (`R3-mac-denied-episodes.log`).
+
+### F-03 — Turn off and Remove take 5.1 to 5.3 s, with the storage computer up (AC-013: within 5 s)
+
+- Cases: E36 (5.25 s), E36b (5.27 s), E37 (5.13 s). Disconnect takes 0.07 to 0.12 s, quit under 0.8 s.
+- DEC-834-26's 10 s is for a connection that has just ended; here it had not.
+- Likely cause, from reading the code (not instrumented): before the extension's `stop()` the node ends its streams
+  (`autobyteus-server-ts/src/compositions/build-studio-server.ts`: `onStopping(({ id }) => …endExtensionStreams(id))`,
+  autobyteus-770). So SR-013's "unmount before the stream ends" cannot happen on Turn off and Remove; the door then holds
+  calls for its 5 s and macOS's disk service waits. The log shows that 5 s wait (`R3-E36-turn-off-from-refused.log`,
+  `R3-E37-remove-from-refused.log`). Disconnect, where the extension ends the stream itself, does not wait.
 
 ## Round
 
-- Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002`
+- Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`, "Round 3"
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-003`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 2; source review pass CRR-006 (round 4) on IR-005 from `/code_reviewer`
-- Prior round reviewed: API-REV-001 (Pass, 94.7%)
-- Base merged since the prior round: `Yes` (`origin/personal` `13324d3376`, merge `36575baa5d`, by implementation). Rerun
-  plan: the investigation's "Round 2" section
-- Deviations from the investigation's plan, and why: E32 (a real agent's edit on the Mac, asked for by the handoff's
-  repeat list; E27 and E28 are scripts) and E33 (node logs, before the machines were deleted) were added while running.
-  E30's "workspace menu shows the share" step does not exist in the phone app (see Observations)
-- Decision received during the round: QR-002 restated by the Solution Designer (SR-011, `9100e80d33`, DEC-834-23)
-- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/api-e2e/`
+- Round and trigger: 3; source review pass CRR-009 on IR-006 from `/code_reviewer`
+- Prior round reviewed: API-REV-002 (Pass, 94.6%)
+- Base merged since the prior round: the reviewer states all three branches contain their targets. No AutoByteus code
+  changed for IR-006; the changed lines (extensions, file server) run only on an unmount and on the folder check.
+- Deviations from the investigation's plan, and why: E35b (a second fresh refusal) and E36b (Turn off and on from a
+  fresh refusal) were added to make sure of F-01 and F-02; Dismiss was pressed inside E41, a reinstall inside E37.
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/api-e2e/` (round 3: `R3-*`, scripts in `round3-scripts/`)
 
 ## Routing Classification
 
 - Task size: `Large`
 - Architectural risk: `High`
 - Input route: `Reviewed`
-- Successful-output route: `Code Review`
-- Proportional test-code review decision: `Required` (one test added to the file server)
+- Successful-output route: not reached (result is Fail: failure-origin review)
+- Proportional test-code review decision: none (no durable test changed this round)
 
 ## Tested Builds And Environments
 
-Round 2 commits: AutoByteus `a2b36d98ca`, extensions `445864b`, file server `b8a0b9b`. Round 1 commits (cases still
-standing): `7d07dfc871`, `28cffb6`, `d2b23db`.
+Round 3 commits: extensions `b56bb72`, file server `3842a84`, AutoByteus the published beta `1.5.21-beta.5`
+(tag `480382a1bb`; the ticket branch at `9f66a15899` differs from it only outside the node). Rounds 1 and 2: below.
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
 | --- | --- | --- | --- | --- |
-| ENV-6 | round 2 | New clones of the virtual machines: `office` (stores) Ubuntu 24.04 kernel 7.0.0-44, `laptop` kernel 6.8.0-155, `mac` macOS 26.6.2; arm64 | Production-only install of the built server, packed extension, built file server, Node 22.23.1; pages in headless Chrome on my Nuxt dev server; phone app: the node's `/mobile` build, headless Chrome 390×844 with a phone user agent | Each node under `env -i` with its own data folder; the computers reach each other through a forwarder on the virtual bridge; Mac unsigned, system protection off; host load average 12 to 25 |
-| ENV-7 | file server `b8a0b9b` + the added test (`dc633cd`) | This Mac | Go 1.27.4 | — |
-| ENV-1 to ENV-5 | round 1 | As in API-REV-001: three Linux VMs, one macOS VM, Headscale with its relay, x86-64 under emulation | — | Used by the round-1 rows below |
+| ENV-8 | round 3 | macOS 26.6.2 arm64 virtual machine (the connecting computer), **System Integrity Protection on, Gatekeeper on** | the published, signed and notarized `AutoByteus_personal_macos-arm64-1.5.21-beta.5.dmg` (sha256 `3993712e…`), installed to `/Applications`, started with `open` | Its own throwaway home and data. Added: the address and key of my test extension list, the file-server download address, the test network as allowed, and a debugging port. Permission reset with `tccutil` between cases |
+| ENV-9 | round 3 | two Ubuntu 24.04 arm64 virtual machines, kernel 7.0.0-44 (`office` stores, `laptop`) | the released `autobyteus-server-1.5.21-beta.5-linux-arm64` package, Node 22 | Each under `env -i` with its own data folder; computers joined through a forwarder on the virtual bridge; real CIFS, NFS, SSHFS servers on `laptop` |
+| — | extensions `b56bb72`, file server `3842a84` | built on this Mac from fresh clones | extension packed (sha256 `46d42f4b…`), both file-server programs | Offered as a test extension list signed with a throwaway key |
 
-Real agents: Claude Code, answered by DeepSeek's Anthropic-compatible endpoint. Keys came from the test vault through a
-key proxy on the Mac and never entered a virtual machine.
+Rounds 1 and 2 (ENV-1 to ENV-7) are as in API-REV-002 (this file at `7e0279c5af`).
 
 ## Cases
 
-Evidence paths are inside the evidence folder; round-2 scripts are in `round2-scripts/` or beside the logs.
+Evidence paths are inside the evidence folder. Press = a click on the app's own page; times are on the machine's clock.
 
-### Run or reused in round 2
+### Run or reused in round 3
+
+| Case ID | Use Case And Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R13 | AC-001, 013 | extension | Reused: IMP-49 | — | Pass | `IMP-49-extensions-fresh-start.log` (in `evidence/`) | `# pass 166`, `# fail 0` | Same commit; its pack hash equals mine |
+| R14 | AC-001 | file server | Reused: IMP-48 | — | Pass | `IMP-48-file-server-go.log` (in `evidence/`) | `-race` `ok` for all packages | Same commit |
+| R15 | UC-002 | packaging | pack, build, sign a test list from fresh clones | — | Pass | — | — | Inputs of this round |
+| E34 | UC-002; AC-006 | signed app | install the app and the extension, pair, Connect, one Mac password | ENV-8, 9 | Pass | `R3-E35-01-question.png` | macOS: "“AutoByteus” would like to access files on a network volume." | |
+| E35 | UC-005; AC-013 | signed app | "Don't Allow", Disconnect | ENV-8 | **Fail** (F-01) | `R3-E35-disconnect-while-refused.log`, `R3-E35-02..04*.png` | `file-write-unlink`, `disconnect failed: EPERM` | Unmounted +119 ms |
+| E35b | same | signed app | the same, from a reset permission | ENV-8 | **Fail** (F-01) | `R3-E35b-02-second-fresh-refusal-disconnect.png`, `R3-mac-watch.log` | "Connecting… It didn't work" | Unmounted +92 ms |
+| E36 | UC-005; AC-013 | signed app | "Don't Allow", Turn off, Turn on | ENV-8 | **Fail** (F-02, F-03) | `R3-E36-*.log`, `R3-E36-*.png` | `queued solicitation` then success 5 s later; "Not reachable" | Folder empty, locked after Turn off |
+| E36b | same | signed app | the same, from a reset permission | ENV-8 | **Fail** (F-02, F-03) | `R3-E36b-04-page-after-on.png`, `R3-mac-denied-episodes.log` | `denied mounts x33 … mounted at 20:25:26` | Turn off 5.27 s |
+| E37 | UC-005; AC-013 | signed app | "Don't Allow", Remove; install again, Connect | ENV-8 | **Fail** (F-03); Remove itself works | `R3-E37-remove-from-refused.log`, `R3-E37-*.png` | 20:02:30.469 queued, 20:02:35.506 success | Empty locked folder stays (as designed); reinstall 45 s later removed it and connected |
+| E38 | UC-005, 006; AC-013 | signed app | "Don't Allow", quit from the menu, start, Disconnect | ENV-8 | **Fail** (F-01); quit passes | `R3-E38-*.png`, `R3-mac-watch.log` | mount gone under 0.8 s at quit; `EPERM` after | |
+| E39 | UC-006; REQ-009 | signed app | refused and mounted, `kill -9` all its processes, start | ENV-8 | **Fail** (F-01, F-02); old mount cleared | `R3-E39-killed-then-started.log`, `R3-E39-02-page-after-kill-and-start.png` | unmounted 9 s after start, then `file-mount` denials | |
+| E40 | UC-005; AC-013 | signed app, System Settings | refused, allow Network Volumes, "Later", Disconnect | ENV-8 | Pass | `R3-E40-*.png`, `R3-mac-watch.log` | "Connected", then folder gone +42 ms | macOS offers Quit & Reopen; not needed |
+| E41 | UC-004, 005; AC-013, DEC-834-26 | signed app, storage computer | Mac refused: Stop sharing (3 runs); link cut, Disconnect | ENV-8, 9 | Pass for the times; Dismiss fails (F-01) | `R3-mac-watch.log`, `R3-mac-every-unmount.log`, `R3-E41-*.png` | gone 5.19 s, 1.10 s, 1.08 s after Stop; link cut 36 ms | The 5.19 s run is the one where macOS refused the unmount |
+| E42 | UC-005; AC-013 | signed app | "Allow" (asked at start), Disconnect | ENV-8 | Pass | `R3-E42-*.png` | gone +33 ms, record `[]` | |
+| E43 | UC-005; AC-013 | Linux connected computer | connect, compare bytes, Disconnect | ENV-9 | Pass | `R3-E43-linux-disconnect.log` | `mount gone +21 ms`; same hash on both | |
+| E44 | UC-001; REQ-001, AC-001 | signed app's page | Share on SMB and NFS (whole drive, subfolder, link), en and zh-CN, with a name fault; disk image | ENV-8 | Pass | `R3-E44-mac-network-drives.log`, `R3-E44-*.png` | "is on a network drive" / 位于网络磁盘上 | Also while the app was refused |
+| E45 | UC-001; REQ-001 | Linux node, its page actions | CIFS, NFS, SSHFS, link; second local disk | ENV-9 | Pass | `R3-E45-linux-network-drives.log` | `"code":"networkDrive"` for all six folders; `"state":"ok"` for the local disk | |
+
+At the end the two files on the storage computer had their first times, and no mounted token or file name was in the
+nodes' logs (`R3-end-state-and-logs.log`).
+
+### Still standing from round 2
+
+The IR-006 changes run only on an unmount and on the folder check; E42 and E43 repeated the normal Disconnect.
 
 | Case ID | Use Case And Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,20 +165,20 @@ and the logs named.
 
 | ID | Critical | Proven By Case IDs | Result | User-only or accepted part: what was tried |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | E01, E09, E22, R06, R07 | Proven | |
+| AC-001 | Yes | E01, E09, E22, R06, R07, E44, E45 | Proven | |
 | AC-002 | No | R02, R05, R06 | Proven | Unit and component tests only; no real container or Windows run |
 | AC-003 | Yes | E14, E31, R03 | Proven | |
 | AC-004 | Yes | E14, E29 | Proven | |
 | AC-005 | Yes | E14, E25, E29 | Proven | |
-| AC-006 | Yes | E01, E05, E19 | Proven on virtual machines, as its intent says | What a signed app is asked is N-1 |
+| AC-006 | Yes | E01, E05, E19, E34 | Proven, now also with the signed app (protection on) | |
 | AC-007 | Yes | E15, E19, R06 | Proven | |
 | AC-008 | Yes | E03, E19, E26, R07 | Proven | |
 | AC-009 | Yes | E20, E27, E28, E32, E02 | Proven, with DEC-834-21's limit | Edits begun less than 0.05 s after another save: measured, can remove it and can leave a NUL byte; accepted |
 | AC-010 | Yes | E08, E18, E19 | Proven | |
 | AC-011 | Yes | E09, E22 | Proven | |
-| AC-012 | Yes | E05, E05f, E24 | Proven | |
-| AC-013 | Yes | E07, E07h, E19, E31 | Proven | A program standing in an ended folder gets its errors after up to 180 s (FU-834-10) |
-| AC-014 | No | R05, E01; Reused: IMP-15 | Proven | I did not compare VIS-01 to VIS-64 image by image |
+| AC-012 | Yes | E05, E05f, E24, E39 | Proven (no dead mount stays) | On a Mac that refuses, after a kill the page shows a wrong state for a while (F-02) |
+| AC-013 | Yes | Proven parts: E07, E38 (quit), E40, E41, E42, E43. Failing: E35, E35b, E36, E36b, E37, E38, E39 | **Not Proven: fails on a Mac that refuses** (F-01, F-03) | A program standing in an ended folder gets its errors after up to 180 s (FU-834-10) |
+| AC-014 | No | R05, E01; Reused: IMP-15 | **Not Proven for a Mac that refuses** (F-01, F-02) | Elsewhere as in round 2; I did not compare VIS-01 to VIS-64 image by image |
 | AC-015 | No | R05, R10, E04, E21; Reused: IMP-15 | Proven | |
 | AC-016 | Yes | E10, R02 | Proven | |
 | AC-017 | Yes | E11, E23 | Proven | |
@@ -129,43 +189,41 @@ and the logs named.
 | AC-022 | Yes | E04, E12, E30, R02 | Proven | |
 | AC-023 | Yes | E12, R02 | Proven | "Updated" by unit test and code, not run live |
 | QR-002 | — | E03 | Met as restated (DEC-834-23) | Measured in VMs on a loaded Mac, 0.5 ms ping |
-| N-1 (design; blocks release) | Yes | E19, E01 | Only The User Can Check | Tried: the Mac journey in a virtual machine, unsigned, system protection off; only the password window appeared. It needs the release's signed app on a normal Mac |
+| N-1 (design; blocks release) | Yes | E34 to E42 | **Fails** (F-01 to F-03) | Run by me with the signed app and protection on, in a virtual machine: macOS asks for network volumes; Allow, Don't Allow, allow later. The external-disk question stays unchecked (DEC-834-25, accepted) |
 
 ## Validation Confidence Scorecard (Mandatory)
 
 | Confidence Category | Post-Repository | Final | What Supports It | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 75% | 95% | E01 to E33 | "Update" not run live; screens not compared image by image | — |
-| Changed-boundary execution directness | 75% | 95% | E00, E01, E03, E27, E28: built server, packed extension, real mounts | Packaged desktop app not run end to end | Release build check |
-| Cross-boundary integration realism and mock gap | 50% | 95% | real agents, two kernels, macOS, phone app; E18 | Model endpoint stood in; a forwarder, not the user's network | The user's own network |
-| Environment, configuration, identity, and fixture fidelity | 50% | 95% | ENV-6 and ENV-1 to ENV-5 | One Linux distribution, virtual disks | — |
-| Failure, edge-case, lifecycle, and recovery evidence | 75% | 95% | E08, E09, E27, E29, E31; E04 to E07h, E22, E24 | Restart and kill cases were not repeated with the new Mac options; late errors (FU-834-10) | — |
-| User-surface, browser, and desktop-shell confidence | 75% | 95% | E01, E30, E32, E04, E07, E16, R10 | Desktop's folder window stood in | — |
-| Durable regression coverage quality and relevance | 92% | 92% | R02, R03, R05, R06, R07, R11 | No automated test runs the product against a real mount. AR-014 was a defect only such a run shows | A virtual-machine test (FU-834-11) |
+| Requirement and acceptance-criteria proof | 75% | 50% | AC-001 and the rest of AC-013 pass; AC-013 fails on a Mac that refuses (F-01, F-03) | — | The fix |
+| Changed-boundary execution directness | 50% | 98% | the signed app, macOS's own question and denials | SIGKILL stands for a crash | — |
+| Cross-boundary integration realism and mock gap | 50% | 95% | real disk service, real network drives, two real kernels | a forwarder, not the user's network; a test extension list | The published list |
+| Environment, configuration, identity, and fixture fidelity | 50% | 95% | notarized app, protection and Gatekeeper on, released node package | virtual machines only | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 50% | 50% | Turn off, Remove, quit, kill, allow later, Stop sharing, link cut | recovery fails (F-01, F-02); why macOS refuses the unmount in some sessions only is not known | — |
+| User-surface, browser, and desktop-shell confidence | 50% | 50% | the packaged app's page | a stuck row and a wrong state (F-01, F-02) | — |
+| Durable regression coverage quality and relevance | 70% | 70% | 166 extension tests, Go tests | they stand in for macOS and pass while the real system does otherwise | Make the stand-in refuse `rmdir` and `mount` after a disk-service unmount, and end the streams before `stop()` as the node does |
 
-- Overall post-repository confidence: **70.3%**
-- Overall final confidence: **94.6%**
+- Overall post-repository confidence: **56.4%**
+- Overall final confidence: **72.6%**
 - Calculation method: simple average of the seven categories.
-- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted: `Yes`
-- Any final applicable category below `90%`: `No`
-- Default final confidence target of `95%` met: `No` (94.6%). The gap is durable coverage: it needs a real-mount test with
-  its own virtual machines (FU-834-11).
-- Confidence-limiting residual risks: that test gap; the user-only list.
+- Every critical acceptance criterion directly proven: `No` (AC-013)
+- Any final applicable category below `90%`: `Yes`
+- Default final confidence target of `95%` met: `No`
+- Confidence-limiting residual risks: F-01 to F-03.
 
 ## Broader Validation Decision (Mandatory)
 
 - Decision: `Required` (done)
-- Execution mode: `Worker or Distributed`, `Browser`, `Lifecycle`
-- Gap addressed: repository tests use a scripted program and mount; how a real system caches and reorders file calls
-  (the source of AR-014), several computers, loss and the pages show only on real computers.
-- Browser validation needed: yes, for the joined journey and the phone app.
+- Execution mode: `Worker or Distributed`, `Browser` (the app's window), `Lifecycle`
+- Gap addressed: the implementation ran this only with protection off and the refusal stood in. Every finding here
+  needs the real refusal.
 
 ## Desktop Application Validation
 
-- Approach: the changed screens are the web renderer, run in headless Chrome against built nodes with the desktop shell
-  stood in. No file under `autobyteus-web/electron` changed. The desktop app was not run on this Mac.
-- Effect on any already-running desktop application: `None`
-- Not directly proven: the signed, packaged app (user-only).
+- Approach: the published signed app installed and run inside a throwaway macOS virtual machine; its window driven over
+  Chromium's debugging port, macOS's own windows over the machine's screen (VNC).
+- Effect on any already-running desktop application: `None` (nothing ran on this Mac's desktop)
+- Not directly proven: macOS's question for a real external disk (DEC-834-25, accepted).
 
 ## Persisted-Data Transition Checks
 
@@ -180,60 +238,50 @@ and the logs named.
 
 ## Durable Coverage Changed In The Codebase
 
-- Added, updated or removed this round: `Yes`
-
-| Path / Test | Change | Case IDs | For A Removal |
-| --- | --- | --- | --- |
-| `autobyteus-file-server`: `internal/door/repeated_test.go`, `TestAnAnswerAskedBeforeAChangeIsNotRepeated` (commit `dc633cd`) | Added | R11 | — |
-
-- Added or updated paths attached for proportional test-code review: `Yes`
-- Removed paths: none
+- Added, updated or removed this round: `No`
+- Round 2's added test stays (file server `dc633cd`), reviewed in `api-e2e-test-review-report.md`.
 
 ## Dependencies Mocked Or Emulated
 
 | Dependency | Method | Why | Confidence Limitation |
 | --- | --- | --- | --- |
-| Desktop shell | stand-in object in the page | no desktop app on this Mac | native folder window not exercised |
-| Network between computers | plain forwarder on the virtual bridge | the VMs are isolated | not a real slow or lossy network |
-| Tailscale's service | round 1: Headscale with its relay | no account of the user's | his account is user-only |
-| Claude's model | DeepSeek's Anthropic-compatible endpoint | the vault's Anthropic key is at its limit until 2027-01-01 | the agent program is real; the model is not Anthropic's |
-| Physical disks | `scsi_debug` disk, macOS disk image | none attached | a real USB disk is user-only |
-| Phone | headless Chrome with a phone size and user agent | no phone attached | a real phone browser not tried |
-| x86-64 processors | Rosetta | none here | real hardware is user-only |
+| Published extension list | my own list, signed with a throwaway key, served on each machine | the new extension is not published | the publishing step itself is delivery's |
+| Network between computers | plain forwarder on the virtual bridge | the virtual machines are isolated | not a real slow or lossy network |
+| NAS | Samba, NFS and SSHFS servers on my own Linux machine; macOS's own NFS export | none here | a real NAS is not tried |
+| Round 1 and 2 stand-ins (desktop shell, model endpoint, disks, phone, x86-64) | as in API-REV-002 | — | — |
 
 ## Temporary Methods And Cleanup
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
-| VMs `e834-a`, `e834-b`, `e834-m` | Yes | stopped and deleted by name | gone |
+| VMs `e834-a`, `e834-b` | Yes | stopped and deleted by name | gone |
+| VM `e834-n` (macOS, protection on, the signed app installed) | Yes | test mounts and NFS export removed, app quit, shut down, **kept for the re-check** | stopped; delete with `~/.cache/mac-vm-834/t.sh delete e834-n` |
 | VMs `linux-c`, `linux-d`, `mac-c` | No | left | — |
-| Forwarder, key proxy, barrier, Nuxt dev server, caffeinate | Yes | stopped by their recorded process ids | no listener on my ports |
-| Throwaway credentials, SSH key, phone credential, clones and builds under `~/.cache/e834-api/` | Yes | removed | 49 MB left: probe scripts, screenshots, logs |
-| Test sharing node on port 29780 | No (not started by me this round) | left running | — |
-| Ryan's app and nodes | No | untouched | |
+| Forwarders, SSH tunnel, caffeinate | Yes | stopped by their recorded process ids | gone |
+| SSH key, clones, downloads and test builds under `~/.cache/e834-api/` | Yes | removed | left: scripts, screenshots, logs (76 MB) |
+| This Mac's apps, nodes and drives | No | untouched | |
 
 ## Observations (Not Failures)
 
-- **Phone app.** It has no "Shared File System" group: its new-run sheet has its own folder list, where a share already
-  in use shows as a folder. No requirement names the phone app. `fileShares` is on the phone list only because the phone
-  build bundles the chat's menu.
-- **Phone, wording of NAS-101.** A phone's stream upgrade is refused 403 `PHONE_ACCESS_ROUTE_REFUSED` (the gate's answer
-  to every upgrade from a phone), not `NODE_ROUTE_NOT_PERMITTED` as the row in `docs/design/node_access_model.md` says.
-- **CR-010, for implementation or delivery:** `autobyteus-server-ts/docs/modules/file_shares.md:24` says `fileShares` is
-  "(owner only)"; phones may read it too.
-- **Under 0.05 s on a Mac:** besides the removed saves, one edit at wait 0 got `ESTALE` once (rename-save).
-- **Symlinks on a Mac** show mode 0755 where a local disk shows 0777.
-- **A program standing in an ended share** (also after un-pairing) gets errors after 60 to 180 s on Linux (FU-834-10).
-
-Round 1's questions Q1 to Q3 are decided (SR-009, SR-010).
+- While macOS's question was still open at app start, the page already said "Connected" (E42).
+- macOS also asks "Allow “AutoByteus” to find devices on local networks?" at first use of the local network. It is not
+  this ticket's question; refusing it was not tried.
+- A link on the Mac's own disk into a network drive was not tried while the app was refused.
+- After Remove, the empty locked folder stays until the extension is installed again (design: removed at Disconnect).
+- Carried from round 2: the phone app has no Shared File System group; CR-010's doc line; symlink modes on a Mac; late
+  errors in an ended share (FU-834-10).
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Criteria not proven, only the user can check, or accepted: every AC proven. Only the user can check: **N-1** (blocks
-  release), a real x86-64 computer, a real external USB disk, his own Tailscale account, a slow real network, a real
-  phone. Accepted: DEC-834-21 (under 0.05 s), DEC-834-23 (writing many files on a Mac).
-- Evidence decisions requested: QR-002, sent in this round, decided as DEC-834-23. None open.
-- Preliminary classification: `None`
-- Next recipient from `get_handoff_rules`: `/code_reviewer`
-- Notes: one durable test added for proportional test-code review.
+- Result: `Fail`
+- Failing: F-01 (E35, E35b, E38, E39, E41), F-02 (E36, E36b, E39), F-03 (E36, E36b, E37); AC-013 not proven, AC-014 not
+  proven for a refused Mac.
+- Criteria accepted or only for the user: DEC-834-25 (external disk question), DEC-834-21, DEC-834-23; a real x86-64
+  computer, his Tailscale account, a slow network, a real phone.
+- Evidence decisions requested: none open.
+- Preliminary classification and recommended owner: `Design Impact`, Solution Designer. SR-013 assumes that once the disk
+  service has taken the folder, Disconnect completes, and that a refused folder is unmounted before its stream ends.
+  Neither holds: macOS then refuses `rmdir` and `mount` on that folder, and the node ends streams before `stop()`. Part
+  of F-01 may be a bounded change (do not fail Disconnect when only the empty folder cannot be removed), but what then
+  happens to that folder and the next mount needs a design decision.
+- Next recipient from `get_handoff_rules`: `/code_reviewer` (failure-origin review)

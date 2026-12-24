@@ -1,0 +1,17 @@
+# E45 (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+# E45, Linux (e834-b): network drives refused, a second local disk shared. Mounts:
+cifs /mnt/e834-cifs
+nfs4 /mnt/e834-nfs
+fuse.sshfs /home/admin/j/sshfsmnt
+ext4 /mnt/e834-disk
+20:26:35 /mnt/e834-cifs/project check {"refused":{"folder":{"code":"networkDrive","path":"/mnt/e834-cifs/project"}}} | share {"refused":{"folder":{"code":"networkDrive","path":"/mnt/e834-cifs/project"}}} | state.share null
+20:26:36 /mnt/e834-nfs/project check {"refused":{"folder":{"code":"networkDrive","path":"/mnt/e834-nfs/project"}}} | share {"refused":{"folder":{"code":"networkDrive","path":"/mnt/e834-nfs/project"}}} | state.share null
+20:26:36 /home/admin/j/sshfsmnt/project check {"refused":{"folder":{"code":"networkDrive","path":"/home/admin/j/sshfsmnt/project"}}} | share {"refused":{"folder":{"code":"networkDrive","path":"/home/admin/j/sshfsmnt/project"}}} | state.share null
+20:26:36 /home/admin/j/link-to-nfs check {"refused":{"folder":{"code":"networkDrive","path":"/home/admin/j/link-to-nfs"}}} | share {"refused":{"folder":{"code":"networkDrive","path":"/home/admin/j/link-to-nfs"}}} | state.share null
+20:26:36 /mnt/e834-nfs check {"refused":{"folder":{"code":"networkDrive","path":"/mnt/e834-nfs"}}} | share {"refused":{"folder":{"code":"networkDrive","path":"/mnt/e834-nfs"}}} | state.share null
+20:26:36 /mnt/e834-cifs check {"refused":{"folder":{"code":"networkDrive","path":"/mnt/e834-cifs"}}} | share {"refused":{"folder":{"code":"networkDrive","path":"/mnt/e834-cifs"}}} | state.share null
+20:26:36 name fault and network folder at once {"refused":{"name":{"code":"inUse","computer":"office"},"folder":{"code":"networkDrive","path":"/mnt/e834-nfs/project"}}}
+20:26:36 control: second local disk {"exists":true} {}
+20:26:36 shared {"name":"localdisk","folder":"/mnt/e834-disk/project","path":"/Volumes/autobyteus-files/localdisk","state":"ok","disk":"e834-disk","mount":"/mnt/e834-disk","freeBytes":53952512,"sizeBytes":58675200,"computers":[]}
+20:26:36 after stop null
+20:26:36 log 0

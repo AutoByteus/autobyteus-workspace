@@ -1,0 +1,20 @@
+# E36 (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+# VM clock. After the failed Disconnect: Turn off (19:56:58), Turn on (19:57:1x)
+2026-12-24T19:56:58.703Z turned off
+2026-12-24T19:57:10.590Z turned on
+2026-12-24T19:57:10.590Z start: starting
+2026-12-24T19:57:10.615Z start: started
+# retries
+22
+2026-12-24T19:57:10.644Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+2026-12-24T19:57:11.688Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+2026-12-24T19:57:12.721Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+# macOS denials
+Timestamp               Ty Process[PID:TID]
+2026-12-24 19:57:10.644 E  kernel[0:6f4a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8365) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:11.688 E  kernel[0:6f87] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8390) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:12.721 E  kernel[0:6fbc] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8412) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:13.748 E  kernel[0:6ff0] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8434) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:14.784 E  kernel[0:7026] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8457) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:15.821 E  kernel[0:705c] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8479) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:16.850 E  kernel[0:709a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8503) deny(1) file-mount /Volumes/autobyteus-files/projects

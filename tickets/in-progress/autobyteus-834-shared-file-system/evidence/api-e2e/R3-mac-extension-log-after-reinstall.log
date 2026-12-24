@@ -1,0 +1,41 @@
+# mac-extension-log-after-reinstall (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+2026-12-24T20:03:19.974Z install: shared-file-system 1.0.0 from http://127.0.0.1:8911/shared-file-system-1.0.0.tar.gz
+2026-12-24T20:03:19.988Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-24T20:03:20.043Z install: shared-file-system 1.0.0 installed and turned on
+2026-12-24T20:03:20.045Z start: starting
+2026-12-24T20:03:20.067Z start: started
+2026-12-24T20:05:44.952Z start: starting
+2026-12-24T20:05:44.973Z start: started
+2026-12-24T20:06:01.287Z disconnect failed: EPERM: operation not permitted, rmdir '/Volumes/autobyteus-files/projects'
+2026-12-24T20:06:41.982Z start: starting
+2026-12-24T20:06:42.001Z start: started
+2026-12-24T20:07:04.716Z start: starting
+2026-12-24T20:07:13.995Z start: started
+2026-12-24T20:07:44.892Z disconnect failed: EPERM: operation not permitted, rmdir '/Volumes/autobyteus-files/projects'
+2026-12-24T20:08:28.113Z start: starting
+2026-12-24T20:08:28.136Z start: started
+2026-12-24T20:08:59.234Z dismiss failed: EPERM: operation not permitted, rmdir '/Volumes/autobyteus-files/projects'
+2026-12-24T20:09:39.135Z start: starting
+2026-12-24T20:09:39.155Z start: started
+2026-12-24T20:11:37.815Z start: starting
+2026-12-24T20:11:37.840Z start: started
+2026-12-24T20:13:36.732Z start: starting
+2026-12-24T20:13:36.752Z start: started
+2026-12-24T20:14:16.157Z start: starting
+2026-12-24T20:14:16.178Z start: started
+2026-12-24T20:15:05.589Z start: starting
+2026-12-24T20:15:05.608Z start: started
+2026-12-24T20:17:02.175Z start: starting
+2026-12-24T20:17:02.193Z start: started
+2026-12-24T20:17:29.445Z disconnect failed: EPERM: operation not permitted, rmdir '/Volumes/autobyteus-files/projects'
+2026-12-24T20:18:08.568Z start: starting
+2026-12-24T20:18:08.585Z start: started
+2026-12-24T20:23:25.269Z start: starting
+2026-12-24T20:23:25.290Z start: started
+2026-12-24T20:24:14.439Z start: starting
+2026-12-24T20:24:14.457Z start: started
+2026-12-24T20:24:43.603Z turned off
+2026-12-24T20:24:52.135Z turned on
+2026-12-24T20:24:52.135Z start: starting
+2026-12-24T20:24:52.158Z start: started
+# mounting-failed lines left out: 63

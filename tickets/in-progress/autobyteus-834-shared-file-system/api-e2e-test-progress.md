@@ -98,3 +98,34 @@
 | 2026-12-24 14:39:49 | E01 | Completed | Pass | laptop and Mac joined to office on the merged server, installed/shared/connected from each page; one Mac password; new mount options; laptop kernel 6.8 (row written late) |
 | 2026-12-24 14:42:13 | E33 | Completed | Pass | logs of the three nodes (84 files each): no mounted token, owner credential or key stand-in; no file name used in the share (8 Mac lines matching e27 are a session id) |
 | 2026-12-24 14:42:13 | R06,R07,R12,R02,R03,R05 | Completed | Pass | reused from IMP-40, 39, 41, 42, 43/44, 45 (same commits; see report) |
+| 2026-12-24 19:37:16 | R15 | Started |  | round 3: fresh clones, extension package, programs, test catalog |
+| 2026-12-24 19:41:00 | R15 | Completed | Pass | extensions b56bb72 packed (shared-file-system sha256 46d42f4b…), file server 3842a84 built for linux-arm64 and darwin-arm64, test catalog signed with a throwaway key |
+| 2026-12-24 19:52:00 | E34 | Started |  | signed beta 1.5.21-beta.5 (notarized, Gatekeeper on, SIP on) on a macOS 26.6.2 VM; storage = released linux-arm64 node package |
+| 2026-12-24 19:59:10 | E34 | Completed | Pass | signed beta installed Shared File System 1.0.0 from the test list, paired with the released Linux node, connected after one Mac password; macOS asked the network-volume question with SIP on |
+| 2026-12-24 19:59:10 | E35 | Completed | **Fail** | Disconnect after "Do not Allow": folder unmounted in 119 ms and 80 ms (two runs), empty and locked, but Disconnect fails: EPERM rmdir (macOS denies file-write-unlink); row stays "Connecting…" with no Disconnect (evidence/api-e2e/R3-E35-*) |
+| 2026-12-24 19:59:10 | E36 | Started |  | Turn off and Turn on from the refused state |
+| 2026-12-24 20:02:00 | E36 | Completed | **Fail** | Turn off from refused: empty locked folder, but it was 5.2 s until the mount was gone with the storage computer up (diskarbitrationd took 5.17 s). Turn on: every mount_nfs denied by macOS (file-mount), retried each second, page says "Not reachable … until office is back" (false); seen twice (evidence/api-e2e/R3-E36-*) |
+| 2026-12-24 20:02:00 | E40 | Completed | Pass | allow in System Settings, "Later": row "Connected" within seconds without restart; Disconnect: folder gone in 42 ms, record removed |
+| 2026-12-24 20:02:00 | E37 | Started |  | Remove the extension while refused |
+| 2026-12-24 20:06:00 | E37 | Completed | Pass with a time note | Remove while refused: removed, folder left empty and locked (as designed), but 5.1 s until the mount was gone with the storage computer up; reinstall and Connect 45 s later worked (evidence/api-e2e/R3-E37-*) |
+| 2026-12-24 20:06:00 | E38 | Started |  | quit from the menu while refused and mounted, start again, Disconnect |
+| 2026-12-24 20:08:00 | E38 | Completed | **Fail** (the Disconnect half) | quit while refused and mounted: mount gone within 0.72 s, folder locked (pass); start: "Not allowed by macOS"; Disconnect: same EPERM rmdir, third run of three (evidence/api-e2e/R3-E38-*) |
+| 2026-12-24 20:08:00 | E39 | Started |  | app killed with a refused folder mounted, started again |
+| 2026-12-24 20:10:00 | E39 | Completed | **Fail** | start-up cleanup removed the old mount 9 s after start (pass); every re-mount then denied, page "Not reachable … until office is back" (false), Disconnect EPERM (evidence/api-e2e/R3-E39-*) |
+| 2026-12-24 20:10:00 | E41 | Started |  | storage presses Stop sharing while the Mac is refused; time to the mount being gone, then Dismiss |
+| 2026-12-24 20:18:00 | E41 | Completed | Pass for the times | Stop sharing while refused: mount gone 5.2 s, 1.1 s, 1.1 s after the call; "No longer shared". In the first run Dismiss then failed (EPERM). Link cut then Disconnect: 36 ms, folder removed (macOS allowed umount in that session) |
+| 2026-12-24 20:19:00 | E35b | Completed | **Fail** | second fresh "Do not Allow" then Disconnect: unmounted in 92 ms, EPERM rmdir, row stuck (evidence/api-e2e/R3-E35b-*) |
+| 2026-12-24 20:19:00 | E42 | Started |  | Allow, then Disconnect, timed |
+| 2026-12-24 20:20:00 | E42 | Completed | Pass | Allow (asked at app start for the saved connection), then Disconnect: mount gone +33 ms, folder removed, page +118 ms, record removed |
+| 2026-12-24 20:20:00 | E43 | Started |  | Linux connected computer: connect, Disconnect timed |
+| 2026-12-24 20:20:30 | E43 | Completed | Pass | same bytes as on storage; Disconnect: mount gone +21 ms, answered +56 ms, folder removed |
+| 2026-12-24 20:20:30 | E45 | Started |  | Linux Share: a folder on CIFS, NFS, SSHFS and through a symlink |
+| 2026-12-24 20:21:00 | E45 | Completed | Pass | CIFS, NFS4, SSHFS, symlink into NFS and whole network volumes refused as networkDrive (check and share), with a name fault at once; loop-disk ext4 folder shared and stopped |
+| 2026-12-24 20:21:00 | E44 | Started |  | Mac page: Share on SMB and NFS drives in en and zh-CN; disk image as control |
+| 2026-12-24 20:25:00 | E44 | Completed | Pass | Mac page: SMB (whole and subfolder), NFS and a symlink into SMB refused with the network-drive sentence in en and zh-CN, name fault shown at once; disk-image folder shared and stopped; no permission question appears for the check |
+| 2026-12-24 20:25:00 | R13,R14 | Started |  | check the implementer's recorded runs on b56bb72 and 3842a84 |
+| 2026-12-24 20:26:00 | R13,R14 | Completed | Pass (reused) | IMP-49 on b56bb72: 166/166, pack sha256 46d42f4b… (same as mine); IMP-48 on 3842a84: gofmt, vet and build on four platforms, go test -race all packages |
+| 2026-12-24 20:26:00 | E36b | Started |  | fresh refusal, Turn off timed, Turn on |
+| 2026-12-24 20:28:00 | E36b | Completed | **Fail** | fresh refusal: Turn off 5.27 s until the mount was gone (storage up); Turn on: 15 mount denials in 12 s, "Not reachable" (evidence/api-e2e/R3-E36b-*) |
+| 2026-12-24 20:35:00 | E36,E36b,E40 | Correction |  | the denied mounts after Turn on ended by themselves, 40 s and 37 s after the unmount (mounted 20:00:25, before the allow, and 20:25:26), then "Not allowed by macOS"; only the run after a failed Disconnect was still denied at 185 s (evidence/api-e2e/R3-mac-denied-episodes.log) |
+| 2026-12-24 20:45:00 | Round 3 | Completed | **Fail** | report and API-REV-003 written; F-01 to F-03; macOS VM e834-n kept stopped, Linux VMs deleted |
