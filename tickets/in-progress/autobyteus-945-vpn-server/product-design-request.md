@@ -1,4 +1,4 @@
-# Product Design Request — autobyteus-945: AutoByteus VPN (a network provider that runs the VPN server)
+# Product Design Request — autobyteus-945: AutoByteus WireGuard VPN (a network provider that runs the VPN server)
 
 - Purpose: New Request. The user (Ryan, the founder) agreed to the Product Team designing the screens on 2026-12-24, in the Solution Designer's conversation.
 - From: the Solution Designer, Software Engineering Team. Project Task autobyteus-945.
@@ -16,7 +16,7 @@ Simple screens for a new network provider, next to Tailscale and "Your VPN", tha
 
 ## Decided
 - A separate extension in "Network providers". One provider on per node. "Your VPN" and Tailscale stay as they are.
-- Name: "AutoByteus VPN". The user wanted "WireGuard" in the name; WireGuard's trademark policy forbids it in a product name and forbids its logo in commercial use. The text may say that it uses WireGuard, with the acknowledgement "WireGuard is a registered trademark of Jason A. Donenfeld."
+- Name: "AutoByteus WireGuard VPN" (the user's choice, 2026-12-24). Publishing it needs the trademark owner's permission; the fallback is "AutoByteus VPN", so keep the name easy to change. Do not use the WireGuard logo. Include "WireGuard is a registered trademark of Jason A. Donenfeld."
 - A public IP address is enough; a domain name is optional.
 - On joined computers only AutoByteus traffic uses the VPN. A WireGuard file puts a whole computer on it.
 - Payment is not part of this. Show no price or buy step.

@@ -1,4 +1,4 @@
-# Requirements Document — autobyteus-945: AutoByteus VPN, our own VPN server as a network provider
+# Requirements Document — autobyteus-945: AutoByteus WireGuard VPN, our own VPN server as a network provider
 
 ## Document Status
 - Status: `Draft` (the direction is approved; screens and the phone and internet proofs are open)
@@ -76,7 +76,7 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 | DEC-002 | Part of "Your VPN" or separate | Separate. The program structure differs, "Your VPN" stays free and unchanged, and it can be sold later | User left it open ("why not") | Decided |
 | DEC-003 | Is a domain needed | No, optional | User | Decided |
 | DEC-004 | Traffic | AutoByteus only on joined computers; the WireGuard file for a whole computer | Solution Designer, user informed | Decided |
-| DEC-005 | Name | "AutoByteus VPN". The user wanted "WireGuard" in it; the WireGuard trademark policy (B.i.1, B.i.8) forbids the name in a product name and the logo in commercial use. The description says it uses WireGuard, with the acknowledgement | Solution Designer, user informed | Decided |
+| DEC-005 | Name | "AutoByteus WireGuard VPN" (the user, 2026-12-24). The WireGuard trademark policy (B.i.1) forbids the mark in a product name without permission, so permission is needed before anything is published under it; without it, "AutoByteus VPN". The stored extension id does not contain the mark, so only the shown name would change | User | Decided; permission open |
 | DEC-006 | Payment | Later, its own Task | Solution Designer, user informed | Decided |
 | DEC-007 | Who designs the screens | The Product Team (`product-design-request.md`) | User, 2026-12-24 ("Good points. Yeah.") | Decided |
 
