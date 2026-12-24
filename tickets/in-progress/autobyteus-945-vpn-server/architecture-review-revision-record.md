@@ -9,6 +9,7 @@
 | ARCH-REV-003 | Round 3, answers to round 2 | SR-006 | Fail | Pass | 9.95; 9.5 (category 11) | AR-010 to AR-014 resolved; AR-015 new (Low) |
 | ARCH-REV-004 | Round 4, design changes after code review CRR-001 | SR-009 (and SR-007) | Pass | Pass | 9.95; 9.5 (category 2) | AR-015 resolved; AR-016 new (Low) |
 | ARCH-REV-005 | Round 5, Windows | SR-012 (and SR-010, SR-011) | Pass | Fail (Design Impact) | 9.8; 8 (category 11) | AR-016 resolved; AR-017 new (Medium); AR-018 new (Low) |
+| ARCH-REV-006 | Round 6, answers to round 5 | SR-013 | Fail | Pass | 10; 10 | AR-017, AR-018 resolved |
 
 ## Revision Entries
 
@@ -131,3 +132,26 @@ None
 - Score change and the resolved or new findings behind it: overall 9.95 to 9.8. Category 2 rises to 10 (AR-016); category 9 falls to 9.5 (AR-018), category 11 to 8 (AR-017)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: this review missed the Windows case itself in rounds 1 to 4. No real Windows computer has run any of it.
+
+### ARCH-REV-006 — Pass: Phone Setup on Windows selects the VPN itself
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 6, `SR-013`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `handoff-to-architecture-review.md`; AR-017, AR-018
+- Relevant solution revision IDs: `SR-013`, `SR-012`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: the panel owns the choice of the way where it has no tabs. The Windows paths were walked again, with a reload that fails and with a Docker node's window.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-017 | Open, Medium | Resolved | SR-013 | `design-spec.md`, "Phone Setup on a Windows computer": `vpn` selected after every load, ready or not; name as heading and label; two rows in the Design Walk. Fits `PhonesPanel.vue`, the only caller of `load()` |
+| AR-018 | Open, Low | Resolved | SR-013 | D-13 and DEC-012 (Docker, PowerShell `vpn`); the guide's row; `docs/remote_access.md` in the web mapping; the card only in `nat`; C5 `host()` reworded |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Large`, `High`)
+- Score change and the resolved or new findings behind it: overall 9.8 to 10. Categories 9 and 11 rise to 10
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: nothing of it is built or run; no real Windows computer until the beta.

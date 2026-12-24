@@ -1,6 +1,6 @@
 # Design Review Report: AutoByteus VPN (autobyteus-945)
 
-**Result: Fail (Design Impact), 9.8 / 10.** The decision for Windows is right and complete for Start: every way to start asks the program, and the program refuses. One gap is left in Phone Setup: in WSL's usual network mode the design takes the tabs away, but does not say who then selects the VPN. "Show QR code" can then do nothing (AR-017, Medium). One rule closes it. AR-018 (Low) is wording.
+**Result: Pass, 10 / 10.** Both findings of round 5 are resolved. On Windows in WSL's usual network mode the panel now selects the VPN after every load, and the block carries the VPN's name. No finding is open.
 
 ## Review Round Meta
 
@@ -9,14 +9,14 @@
 - Upstream Solution Revision Record: `solution-revision-record.md`
 - Reviewed Design Spec: `design-spec.md`
 - Supplemental Task Artifacts Reviewed: `data-contract.md`, `product-design-review.md`, `follow-ups.md`, `evidence/01` to `05`, `probes/hub-probe/contract.go`, the Product Team's `ui-ux-spec.md` (`autobyteus-web-design/tickets/done/autobyteus-vpn-945/`)
-- Relevant Solution Revision IDs: `SR-012`, `SR-011`, `SR-010`, `SR-009`, `SR-007`, `SR-006`, `SR-005`, `SR-004`
+- Relevant Solution Revision IDs: `SR-013`, `SR-012`, `SR-011`, `SR-010`, `SR-009`, `SR-007`, `SR-006`, `SR-005`, `SR-004`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-005`
-- Current Review Round: `5`
-- Trigger: `SR-012`, the answer to API/E2E's question about Windows
-- Prior Review Round Reviewed: `4` (`ARCH-REV-004`)
-- Latest Authoritative Round: `5`
-- Current-State Evidence Basis: worktree at `79824ba852`, where the node, the package, the web app and the program are built. Read in this round: `node-network-service.ts`, `private-network-composition.ts`, `headless-vpn-start.ts`, `private-network-phones.ts`, `docker/wsl/layer/autobyteus-wsl-start`; the web app's `PhonesPanel.vue`, `VpnPhoneSetup.vue`, `WslNetworkSetupCard.vue`, `phoneAccessStore.ts`, `phoneConnectionWays.ts`, `ownNetworkAddress.ts`, `privateNetworkNodesStore.ts`; the program's `vpnprogram/{actions,roles}.go`; the package's `server/index.mjs` and `ui/page.js`. The unchanged parts keep the basis of rounds 1 to 4. No product test, probe, VM or Windows computer was run by this review.
+- Current Architecture Review Revision ID: `ARCH-REV-006`
+- Current Review Round: `6`
+- Trigger: `SR-013`, the answers to ARCH-REV-005
+- Prior Review Round Reviewed: `5` (`ARCH-REV-005`)
+- Latest Authoritative Round: `6`
+- Current-State Evidence Basis: documents at `cc20fff3ef`; the code is that of `79824ba852` (only documents changed since), where the node, the package, the web app and the program are built. Read in rounds 5 and 6: `node-network-service.ts`, `private-network-composition.ts`, `headless-vpn-start.ts`, `private-network-phones.ts`, `docker/wsl/layer/autobyteus-wsl-start`; the web app's `PhonesPanel.vue`, `VpnPhoneSetup.vue`, `WslNetworkSetupCard.vue`, `phoneAccessStore.ts`, `phoneConnectionWays.ts`, `ownNetworkAddress.ts`, `privateNetworkNodesStore.ts`; the program's `vpnprogram/{actions,roles}.go`; the package's `server/index.mjs` and `ui/page.js`. The unchanged parts keep the basis of the earlier rounds. No product test, probe, VM or Windows computer was run by this review.
 
 Paths below are under `autobyteus-server-ts/src/` unless another package is named.
 
@@ -35,7 +35,7 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 | Does any other way to start or show the VPN miss `canStart`? | No. The page's Start and the cloud command's `vpn-start` both end in the program's `start`. The server part reports `host()` right before it, so a page drawn before the first report is refused too. `vpn-start` runs only in the launcher's container, where `inWindowsApp` is never true; a code it does not know is told as a plain failure. After Leave the page is `new` again and follows the same rule |
 | Is the source of the fact right? | Yes. The start script sets `AUTOBYTEUS_WSL_NETWORKING` in both modes (`autobyteus-wsl-start:221`); `NodeNetworkService` is its only reader and gives `null` in a container. In `nat` the script also binds the node to 127.0.0.1, so nothing reaches it from outside |
 | Does a phone on the VPN reach a joined Windows computer? | Yes, by the code. The program hands the connection to the node through the caller's socket, not through Windows' network. The node's VPN address is read from its role, not from the network report that `nat` empties, and it is ready without a probe |
-| Does anything else take the WSL card's place for granted? | Yes, one thing: the card replaces the tabs, and the tabs are what selects the way that a code is made for. AR-017 |
+| Does anything else take the WSL card's place for granted? | Yes, one thing: the card replaces the tabs, and the tabs are what selects the way that a code is made for. Now answered: without tabs the panel selects it (AR-017, resolved) |
 | The Nodes page in `nat` | Fine. The WSL lines there are about the local network only; a VPN address never asks for it (`needsLocalAllow`) |
 
 ## Use Cases And Behavior Basis
@@ -56,7 +56,7 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 | UC-002 | New | Pass | Pass | Pass | Confirmed: narrowed by DEC-012 (Mac or Linux at home); the user is told and can reverse it | None |
 | UC-003 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-004 | New | Pass | Pass | Pass | Confirmed | None |
-| UC-005 | New | Pass | Pass | Fail: on a joined Windows computer in `nat` | Confirmed | AR-017 |
+| UC-005 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-006 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-007 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-008 | New | Pass | Pass | Pass | Confirmed | None |
@@ -140,14 +140,14 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 | Provider id | package; `HeadlessVpnStart` | Separate | Pass | |
 | When and on which network the public address is looked up | the server part's report; `AddressKeeper` decides what counts | One owner each; the second clock is gone | Pass | |
 | Can this computer be the server | `NodeNetworkService` knows the fact; the program decides; the page says it | One owner each | Pass | |
-| Which way a phone's code is made for | `phoneAccessStore.selectedWay`, set by `load()` and by a tab | One owner | Fail | without tabs nobody sets it to `vpn` (AR-017) |
+| Which way a phone's code is made for | `phoneAccessStore.selectedWay`, set by `load()`, by a tab, and by the panel where it has no tabs | One owner | Pass | |
 | Visible by default | `NodeVisibility`; the switch and the routed removal call `resetShared()` | One owner | Pass | |
 | A paired phone's VPN device | the pairing exchange | One owner | Pass | |
 | Way to connect `vpn` | `GLOSSARY.md` | one meaning, reworded | Pass | |
 
 ## Dependency Graph Verdict
 
-Module graph: carried from ARCH-REV-001 (`scripts/module-cycles/check.mjs`, diagnostic `--base`, type-only imports included, 945 at `23c8cce933` merged with 834 at `f4e92880db`): SR-006, SR-009 and SR-012 add no import (`host()` gains a field; `PhonesPanel.vue` already imports both parts). The built branch passed the project's own check in the code review: "new reciprocal folder pairs: 0" (CRR-004). The graph with the socket's own declared method was tried there: exit 0, no new reciprocal folder pair, no note.
+Module graph: carried from ARCH-REV-001 (`scripts/module-cycles/check.mjs`, diagnostic `--base`, type-only imports included, 945 at `23c8cce933` merged with 834 at `f4e92880db`): SR-006, SR-009, SR-012 and SR-013 add no import (`host()` gains a field; `PhonesPanel.vue` already imports both parts). The built branch passed the project's own check in the code review: "new reciprocal folder pairs: 0" (CRR-004). The graph with the socket's own declared method was tried there: exit 0, no new reciprocal folder pair, no note.
 
 New in SR-005: `compositions/node-access-composition.ts` → `private-network/headless-vpn-start.ts`. `compositions` imports `private-network` today, and nothing in `private-network` imports `compositions` (searched at both commits). So no new pair. The new calls from the exchange route use the edge that was in the stubs. The check was not run again.
 
@@ -204,7 +204,7 @@ Derived consumers of a changed structure: `Pass`. Domain words keep one meaning:
 
 | File | Responsibility Is Singular And Clear? | Responsibility Matches The Intended Owner/Boundary? | Responsibilities Were Re-Tightened After Shared-Structure Extraction? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| All planned files | Pass | Pass | Pass | Pass (AR-018, Low) | two documents are missing in the mapping |
+| All planned files | Pass | Pass | Pass | Pass | the guide and `remote_access.md` are listed for Windows |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -240,7 +240,7 @@ Derived consumers of a changed structure: `Pass`. Domain words keep one meaning:
 
 ## Design Walk Verdict
 
-`Fail` for one path (AR-017). Walked in this round, against the built code:
+`Pass`. The Windows paths, walked in rounds 5 and 6 against the built code:
 
 | Path | Result |
 | --- | --- |
@@ -248,9 +248,11 @@ Derived consumers of a changed structure: `Pass`. Domain words keep one meaning:
 | Join from Windows: right code, silent server, new code | Pass: outgoing connections only, the same page |
 | Phone Setup on a joined Windows computer, `mirrored` | Pass: the tabs are as elsewhere, the VPN is ready without a probe and opens first |
 | The same in `nat`, VPN connected before the panel opens | Pass: the VPN is the only ready way, so `load()` selects it |
-| The same in `nat`, VPN's program comes up after the panel opened, or while the WSL card reloads the panel | Fail: AR-017 |
+| The same in `nat`, VPN's program comes up after the panel opened | Pass: the panel has selected `vpn`; `recover()` makes it ready, `showCode()` finds its address |
+| The same after the card's reload | Pass: `load()` selects anew, the panel selects `vpn` again. When that load fails, the selection from before stays |
+| The window of a Docker node on that computer, `nat`, joined | Pass: the same block above the card, by the same rule |
 | `nat`, extension on but not joined, or not installed | Pass: "not on the VPN yet" with a link above the card; the card alone |
-| A Docker node on the Windows computer | Accepted limit: it can't see where it runs. AR-018 asks to write it where it is found |
+| A Docker node on the Windows computer | Accepted limit, written in D-13, DEC-012 and the guide: it can't see where it runs, and still offers Start |
 
 The other walks are carried from ARCH-REV-004.
 
@@ -314,7 +316,7 @@ The other walks are carried from ARCH-REV-004.
 - Forward path: `load()` with the VPN not ready: no way is ready, so `selectedWay` = `tailscale` → `recover()` → `checkAgain('vpn')`: the VPN is ready, `selectedWay` stays → the button "Show QR code" appears → `showAppCode()` → `showCode()` takes the address of `tailscale` → none → returns
 - Lifecycle preconditions and material consequence: the press does nothing and says nothing. With tabs the block is on screen only when `vpn` is selected, so this can't happen there
 - Reachability: `Reachable`
-- Review consequence: AR-017
+- Review consequence: AR-017, resolved in SR-013
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -322,38 +324,11 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-AR-001 to AR-016 are resolved; see the revision record. Two are open.
-
-### AR-017 — Without tabs nobody selects the VPN, so "Show QR code" can do nothing
-- Type: `Design Impact`, `Within Approved Scope`
-- Severity and category: `Medium`, 11 Design Walk
-- Protects: REQ-017 and AC-014 ("Phone Setup offers the code for a phone that is on the VPN"); UC-005
-- Problem: `VpnPhoneSetup` makes its code for the way that is selected in the store. Elsewhere a tab selects it, and the block is on screen only then. In `nat` the design puts the block above the WSL card, without tabs, and does not say who selects the VPN. If the VPN was not ready when the panel loaded, `tailscale` stays selected. Once the VPN is up, the button appears, but pressing it does nothing and shows no message.
-- Evidence: `design-spec.md`, "Phone Setup on a Windows computer"; `autobyteus-web/stores/phoneAccessStore.ts`, `load()` (last line sets `selectedWay`), `checkAgain()` (leaves it), `showCode()` (`if (!address) return`); `PhonesPanel.vue`, `onMounted` (selects `vpn` once, only when ready or asked for); `VpnPhoneSetup.vue`, `recover()`, `showAppCode()`; MP-008
-- Ownership cause: the choice of the way belongs to the panel. In this layout it has no tab that expresses the choice, so the panel must make it itself.
-- Required update, in "Phone Setup on a Windows computer":
-  1. While the block stands without tabs, the panel selects `vpn` after every load: when the panel opens and after the card's reload, whether or not the VPN is ready yet. `phoneAccessStore` and `VpnPhoneSetup` keep their rules.
-  2. The block carries the VPN's name as its heading there. Today its name comes from the tab (`role="tabpanel"`, `aria-labelledby="phone-tab-vpn"`), which does not exist in this layout; without it the owner sees steps for an unnamed thing above the card.
-  3. Two cases for the Design Walk and the tests, in `nat`: the VPN becomes ready after the panel opened, then "Show QR code"; the same after the card's reload.
-- Proportionate because: one rule and one heading in a file this change touches anyway
-- Recommended recipient: `/solution_designer`
-
-### AR-018 — Wording and two documents
-- Type: `Design Impact`, `Within Approved Scope`
-- Severity and category: `Low`, 9 Owner-To-File Mapping
-- Protects: REQ-017, REQ-012
-- Problem and required update:
-  1. The limit "a node in Docker on a Windows computer still shows Start" stands only in `investigation-notes.md`. Add it to DEC-012 or D-13. Say there too what holds for the launcher's PowerShell `vpn` on a Windows computer.
-  2. The row "The owner's guide" in `design-spec.md` lists the guide's contents without Windows. Add it.
-  3. `autobyteus-web/docs/remote_access.md:148` says that in `nat` the panel shows the WSL card "instead of codes". Add the file to the mapping.
-  4. "above the WSL card, also in `nat`": the card exists only in `nat`. Say: in `nat` above the card; in `mirrored` the tabs, as elsewhere.
-  5. C5 `host()`: "null in a container or when there is none" now follows `inWindowsApp` and reads as if it were about it. It is about `localNetwork`.
-- Proportionate because: words only
-- Recommended recipient: `/solution_designer`, together with AR-017
+None. AR-001 to AR-018 are resolved; see the revision record.
 
 ## Review Scorecard
 
@@ -363,36 +338,35 @@ AR-001 to AR-016 are resolved; see the revision record. Two are open.
 | 2 | `Data Contract And Persisted Data` | 10 | None |
 | 3 | `Data-Flow Spines` | 10 | None |
 | 4 | `Boundary Encapsulation` | 10 (carried from ARCH-REV-003) | None |
-| 5 | `Ownership Overlap And Reuse` | 10 (the gap found here is scored under 11) | None |
+| 5 | `Ownership Overlap And Reuse` | 10 | None |
 | 6 | `Dependency Graph` | 10 | None |
 | 7 | `Interface Boundaries` | 10 | None |
 | 8 | `Shared Structures` | 10 (carried from ARCH-REV-001) | None |
-| 9 | `Owner-To-File Mapping` | 9.5 | AR-018 |
+| 9 | `Owner-To-File Mapping` | 10 | None |
 | 10 | `Removal And Legacy` | 10 (carried from ARCH-REV-001) | None |
-| 11 | `Design Walk` | 8 | AR-017 |
+| 11 | `Design Walk` | 10 | None |
 
-Overall: 9.8 / 10. Pass bar: 9.5 in every category.
+Overall: 10 / 10. Pass bar: 9.5 in every category.
 
 ## Classification
 
-`Design Impact`, within the approved scope. No decision by the user is needed.
+`N/A`: the design passes.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`; then `/solution_designer` for information.
 
 ## Residual Risks
 
 Not findings; for implementation and validation to keep in mind.
 
 - **No real Windows computer** has run any of this. Joining, the desktop's way to the VPN through WSL and a phone's way in are read from the code only. The evidence decision in SR-012 accepts that until the beta.
-- **What can already be built:** point 1 of SR-012 (`inWindowsApp`, `canStart`, `CANNOT_START`, the page's sentence) has no open finding.
 - **A server that is silent while Phone Setup is open:** the block does not ask again by itself then, on every system, because the list of phones still answers. Older than this change and seen while walking it; the owner opens the panel again.
 - **Phone apps and the VPN's address on an iPhone:** still open, with its way out designed (SR-008).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8 / 10; category 9: 9.5 (AR-018); category 11: 8 (AR-017)
-- Notes: next is the Solution Designer: one rule for Phone Setup in `nat`, and the wording of AR-018.
+- Score: overall 10 / 10; no category below 10
+- Notes: next is implementation of SR-012 with SR-013, then the code review of the change and API/E2E.
