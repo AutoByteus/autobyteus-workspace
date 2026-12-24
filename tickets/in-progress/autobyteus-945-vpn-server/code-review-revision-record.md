@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | Implementation Review of the complete ticket, IR-004 | Pass (finished parts) | Fail | CR-945-05, CR-945-06 |
 | CRR-004 | `code-review-report.md` | Implementation Review of the two fixes, IR-005 | Fail | Pass | CR-945-05, CR-945-06 resolved |
 | CRR-005 | `code-review-report.md` | Implementation Review of the Windows addition, IR-006 | Pass | Pass | None |
+| CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail | CR-945-07, CR-945-08, CR-945-09, RG-1 |
 
 ## Revision Entries
 
@@ -146,3 +147,28 @@ None open.
 - Material score or classification changes: None
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real Windows computer, WSL or phone has run it (accepted in SR-012 until the beta)
+
+### CRR-006 — API/E2E round 1: two bugs, one design decision, one open requirement
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 6
+- Review scope: the cases API-24, API-29, API-31 and API-32 on workspace `1db6cbf876`, program `69d9606`, extensions `9e0ff5c`
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; API-24, API-29, API-31, API-32
+- Relevant solution revision IDs: SR-012, SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004, IR-005, IR-006
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10 / 10
+- Current authoritative result: Fail; no scores in this round
+- What changed in the review result and why: live runs showed two faults that CRR-003 had missed. The `vpn` command asks a node that has not started its extensions yet (API-29), and the press on "New code" stays in the page's address and repeats (API-31). Both were visible in the source. Probes R4 and R5 reproduce them; R4 also shows the repeat after "Add a phone"
+- Supported product scenario / material-premise basis changes: SC-9 to SC-12 and CAND-24 to CAND-27 are new
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: CR-945-07 (High), CR-945-08 (High), CR-945-09 (Medium), RG-1
+- Material score or classification changes: the 10 for categories 1 and 11 no longer stands. CR-945-07 and CR-945-08 are `Local Fix`, CR-945-09 is `Design Impact`, RG-1 is `Requirement Gap`
+- Recommended recipient: `/solution_designer`, with the request to pass the two code fixes on at once
+- Remaining risks or uncertainty: a signed VPN program, "Deny", and the macOS question after an update were not tried
