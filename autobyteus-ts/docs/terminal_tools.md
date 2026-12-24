@@ -22,8 +22,9 @@ The `run_bash` tool provides stateless non-interactive command execution for age
   behavior is separate from generic file-tool path policy and is not a
   sandbox.
 - **Foreground execution is non-PTY** — command output is captured from process pipes, avoiding terminal prompt/echo/wrapping artifacts.
-- **Background tasks are addressed by PID** — `kill <pid>` stops one; platform stops (run end, app quit) come from a retained owned command scope and live identity checks, not the numeric PID or an occupied port alone.
+- **Background tasks are addressed by PID** — `kill <pid>` stops one (a command moved to the background: `kill -- -<pid>`); platform stops (run end, app quit) come from a retained owned command scope and live identity checks, not the numeric PID or an occupied port alone.
 - **Long-running commands run in the background** — `run_in_background`, or normal shell syntax such as `npm run dev &`: the call returns when its foreground part ends, and each background task's end is reported to the agent.
+- **A new message does not wait for a long command** — a foreground command still running three seconds after a message arrived in the turn is moved to the background, and the agent decides whether to keep or stop it.
 - **Interactive terminals remain PTY-backed elsewhere** — server/web xterm sessions use the interactive `TerminalSession` backends selected by `session-factory.ts`.
 
 ## Tools
@@ -61,7 +62,10 @@ const started = await runBash(context, "npm run dev", "/absolute/path/to/apps/we
   backgroundTasksStarted?: BackgroundTaskStart[]; // & jobs still running when the foreground part ended
   backgroundTasksEnded?: BackgroundTaskEnd[];     // this agent's background tasks that ended during this call
 }
-type BackgroundTaskStart = { pid: number; command: string; effectiveCwd: string; outputFile: string; startedAt: string };
+type BackgroundTaskStart = {
+  pid: number; command: string; effectiveCwd: string; outputFile: string; startedAt: string;
+  stopCommand?: string;         // set when `kill <pid>` does not stop the task: a command moved to the background
+};
 type BackgroundTaskEnd = {
   pid: number; command: string; durationMs: number; outputFile: string;
   outcome: { exitCode: number } | { signal: string } | { error: string };
@@ -71,6 +75,12 @@ type BackgroundTaskEnd = {
 
 **Returns (`run_in_background`):** `{ pid, status: "running", effectiveCwd, outputFile }`, as soon as the command
 started.
+
+**Returns (moved to the background):** `{ status: "running", pid, startedAt, effectiveCwd, stdout?, stderr?, outputFile, note }`
+(see "A message moves the running command" below).
+
+**Returns (not started):** `{ status: "not_started", note }` for a call, foreground or background, made while a command
+was moved for a message the agent has not read yet.
 
 *Note: Empty or default values of a foreground result are omitted from the JSON payload to reduce LLM context token usage.*
 
@@ -92,9 +102,11 @@ started.
 - **Read output with ordinary commands:** `tail -n 50 <outputFile>`. Every task of one call shares the call's output
   file. Output files live in this node's OS temp area (`autobyteus-background-tasks/<agent id>/`) and are removed
   when the run ends.
-- **Stop with `kill <pid>`.** For a `run_in_background` command the pid's process forwards `TERM` to everything the
+- **Stop with `kill <pid>`, or the task's `stopCommand`.** For a `run_in_background` command the pid's process forwards `TERM` to everything the
   command started, so nothing of the command remains. For a plain `&` job `kill <pid>` stops that process only;
-  processes it started stay until the agent kills them or the run ends. `kill -9 <pid>` cannot be forwarded.
+  processes it started stay until the agent kills them or the run ends. `kill -9 <pid>` cannot be forwarded. A command
+  moved to the background is stopped with `kill -- -<pid>` (its `stopCommand`), which signals its whole process group;
+  `kill <pid>` does not stop it.
 - Processes that detach themselves (`nohup`, `setsid`, `disown`, daemons) are not tracked: they are stopped at run
   end and app quit while they stay in the command's process group, and escape when they leave it.
 - On the POSIX `sh` fallback (no bash on `PATH`, e.g. Android) foreground calls run unwrapped and track no `&` jobs;
@@ -107,6 +119,25 @@ Example long-running command:
 npm run dev
 </run_bash>
 ```
+
+### A message moves the running command
+
+A message posted to a native run while a turn runs is taken at the turn's next model request. A long foreground command
+would delay that request, so the server asks the agent to move it (`Agent.moveRunningCommandsToBackground(turnId)`)
+three seconds after the message arrived, and every second after that until the turn has taken every message.
+
+- The `run_bash` call returns at once with the output so far and a note: the command still runs, how long it has run,
+  where its output goes, and how to stop it. The command is not restarted and no longer has a time limit; a Stop of the
+  turn does not stop it.
+- It is from then on a background task like any other: `pid` is the leader of its process group, its log holds every
+  output byte from the start, it ends once, with the call's exit code or the signal that ended the shell, and `&` jobs
+  it leaves become tasks of the same log.
+- Until the turn has taken the messages, a further `run_bash` call of the same model response is not started
+  (`status: "not_started"`).
+- Only `run_bash` commands are moved. A message that arrives during another long tool call is taken when that call ends.
+
+The turn owns the rule (`TurnForegroundCommands`), and a tool reaches it as `ToolExecutionOptions.foregroundCommands`
+(`ForegroundCommandControl`); the terminal layer only reports that a command can be moved (`onMovable`).
 
 ### The command wrapper
 

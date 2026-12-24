@@ -18,7 +18,9 @@ export {
   type BackgroundTaskStart,
   type BackgroundTaskEnd,
   type BackgroundTaskOutcome,
-  type BackgroundCommandStarted
+  type BackgroundCommandStarted,
+  type RunningCommandMoved,
+  type CommandNotStarted
 } from './types.js';
 export {
   BackgroundProcessManager,

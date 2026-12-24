@@ -176,7 +176,8 @@ export class ToolPhase {
         () => toolInstance.execute(context, arguments_, {
           signal: turn.executionScope.signal,
           turnId: activeTurnId,
-          invocationId
+          invocationId,
+          foregroundCommands: turn.foregroundCommands
         })
       );
 

@@ -34,7 +34,8 @@ export const buildBackgroundTaskNoticeText = (
   }
   if (running.length > 0) {
     lines.push("", `Still running: ${running.map((task) =>
-      `pid ${task.pid} \`${task.command}\` (started ${task.startedAt.slice(11, 19)} UTC)`).join("; ")}`);
+      `pid ${task.pid} \`${task.command}\` (started ${task.startedAt.slice(11, 19)} UTC`
+      + `${task.stopCommand ? `, stop it with \`${task.stopCommand}\`` : ""})`).join("; ")}`);
   }
   return lines.join("\n");
 };
