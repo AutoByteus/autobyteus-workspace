@@ -80,9 +80,12 @@ function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$Share
   }
   # The VPN this node runs is reached from outside: its devices are admitted by their keys, not by the published address.
   if ($State.vpnPort) { $publishArgs += @('-p', "$($State.vpnPort):$($State.vpnPort)/udp") }
+  $nameArgs = @()
+  if ($State.vpnPort) { $nameArgs = @('--hostname', (Get-VpnServerName $nodeName)) }
   @(
     'run', '-d',
-    '--name', $State.containerName,
+    '--name', $State.containerName
+  ) + $nameArgs + @(
     '--restart', 'unless-stopped',
     '--label', "$Script:LauncherLabelKey=$Script:LauncherLabelValue",
     '--label', "$Script:NodeLabelKey=$($State.nodeName)",

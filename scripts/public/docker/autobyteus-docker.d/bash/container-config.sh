@@ -54,7 +54,7 @@ desired_config_hash() {
 
 run_container() {
   local node_name="$1" container_name="$2" image_ref="$3" config_hash="$4" output volume_prefix node_workspace_host shared_host
-  local address workspace_volume publish_args=() workspace_args=()
+  local address workspace_volume publish_args=() workspace_args=() name_args=()
   volume_prefix="$(volume_prefix_for "$node_name")"
   workspace_volume="$(legacy_workspace_volume "$node_name")"
   [[ -z "$workspace_volume" ]] || workspace_args=(-v "${workspace_volume}:/app/autobyteus-server-ts/workspace")
@@ -65,10 +65,12 @@ run_container() {
   done < <(publish_addresses)
   # The VPN this node runs is reached from outside: its devices are admitted by their keys, not by the published address.
   [[ -z "${VPN_PORT:-}" ]] || publish_args+=(-p "${VPN_PORT}:${VPN_PORT}/udp")
+  [[ -z "${VPN_PORT:-}" ]] || name_args=(--hostname "$(vpn_server_name "$node_name")")
   node_workspace_host="$(node_workspace_host_path "$node_name")"
   shared_host="$(shared_workspace_host_path)"
   local run_args=(
     --name "$container_name" \
+    ${name_args[@]+"${name_args[@]}"} \
     --restart unless-stopped \
     --label "${LAUNCHER_LABEL_KEY}=${LAUNCHER_LABEL_VALUE}" \
     --label "${NODE_LABEL_KEY}=${node_name}" \

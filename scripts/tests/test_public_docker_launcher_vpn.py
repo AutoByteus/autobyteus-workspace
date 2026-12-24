@@ -67,6 +67,17 @@ def port_checks(env: dict) -> list:
     return [record for record in read_call_records_or_empty(env) if record[:2] == ["run", "--rm"]]
 
 
+def fake_hostname(env: dict, script: str) -> None:
+    """The computer's `hostname` as the launcher finds it: first on PATH, beside the fake `docker`."""
+    path = Path(env["FAKE_DOCKER_ROOT"]).parent / "bin" / "hostname"
+    path.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+    path.chmod(0o755)
+
+
+def container_names(args: list) -> list:
+    return [args[i + 1] for i, arg in enumerate(args) if arg == "--hostname"]
+
+
 class PublicDockerLauncherVpnTest(unittest.TestCase):
     def test_on_a_clean_computer_vpn_makes_a_node_and_prints_both_codes_and_the_port(self) -> None:
         with fake_docker_environment(controlled_busy_ports=()) as env:
@@ -121,6 +132,27 @@ class PublicDockerLauncherVpnTest(unittest.TestCase):
             self.assertEqual([], port_checks(env))
             for record in read_run_arg_records(env):
                 self.assertFalse(any(port.endswith("/udp") for port in published_ports(record)), record)
+                self.assertEqual([], container_names(record))
+
+    def test_the_vpn_server_carries_the_computers_name_and_a_rename_remakes_nothing(self) -> None:
+        with fake_docker_environment(controlled_busy_ports=()) as env:
+            fake_hostname(env, "echo cloud-box")
+            run_launcher(env, "vpn", *IMAGE)
+            self.assertEqual(["cloud-box"], container_names(read_run_arg_records(env)[-1]))
+
+            fake_hostname(env, "echo renamed-box")
+            run_launcher(env, "vpn")
+            self.assertEqual(1, len(read_run_arg_records(env)))  # the name is not part of the configuration
+
+            run_launcher(env, "upgrade", "--all", "--image", "autobyteus/test", "--tag", "v2")
+            self.assertEqual(["renamed-box"], container_names(read_run_arg_records(env)[-1]))
+
+    def test_without_a_usable_computer_name_the_server_carries_the_nodes(self) -> None:
+        for script in ("exit 1", "echo localhost", "echo"):
+            with self.subTest(script=script), fake_docker_environment(controlled_busy_ports=()) as env:
+                fake_hostname(env, script)
+                run_launcher(env, "vpn", *IMAGE)
+                self.assertEqual([NODE], container_names(read_run_arg_records(env)[-1]))
 
     def test_with_several_nodes_vpn_lists_them_and_stops(self) -> None:
         with fake_docker_environment(controlled_busy_ports=()) as env:
@@ -393,8 +425,10 @@ class PowerShellDockerLauncherVpnTest(unittest.TestCase):
     def test_vpn_makes_a_node_prints_both_codes_and_the_port_and_keeps_the_port(self) -> None:
         with fake_docker_environment(state="temporary") as env:
             node = powershell_node(env)
+            env["COMPUTERNAME"] = "CLOUD-BOX"
             result = run_powershell(env, "vpn", *IMAGE)
             self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(["CLOUD-BOX"], container_names(read_run_arg_records(env)[-1]))
             lines = result.stdout.splitlines()
             join = lines.index(f"Join code for {node}: abvpn_fake-{node}")
             access = next(i for i, line in enumerate(lines) if line.startswith(f"Access code for {node}: abps_fake-{node}"))
@@ -419,6 +453,7 @@ class PowerShellDockerLauncherVpnTest(unittest.TestCase):
             self.assertNotIn("vpnPort", powershell_state(env))
             self.assertEqual([], port_checks(env))
             self.assertFalse(any(port.endswith("/udp") for port in published_ports(read_run_arg_records(env)[-1])))
+            self.assertEqual([], container_names(read_run_arg_records(env)[-1]))
 
     def test_a_taken_port_is_refused_before_anything_changes(self) -> None:
         with fake_docker_environment(state="temporary") as env:

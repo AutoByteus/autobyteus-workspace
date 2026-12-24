@@ -36,6 +36,16 @@ fail_if_vpn_port_refused() {
   ! grep -Eq "(0\.0\.0\.0|\[::\]):${VPN_PORT}([^0-9]|\$)" <<<"$output" || fail "$(vpn_port_taken_message "$VPN_PORT")"
 }
 
+# The name under which members and phones see the VPN's server: this computer's own, so that its owner knows it again;
+# the node's when that can't be read. Without it they would see the container's ID, which changes with every new one. It
+# is not part of the configuration hash: a renamed computer does not make the container anew.
+vpn_server_name() {
+  local name
+  name="$(hostname -s 2>/dev/null)" || name=""
+  [[ -n "$name" && "$name" != "localhost" ]] || name="$1"
+  printf '%s\n' "$name"
+}
+
 # The node `vpn` starts the VPN of: the named one, else the only one, else a new one.
 vpn_node_name() {
   local name_arg="$1" node names=()

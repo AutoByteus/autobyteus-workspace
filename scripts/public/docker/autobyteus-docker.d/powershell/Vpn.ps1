@@ -11,6 +11,15 @@ $Script:VpnWaitSeconds = 180
 # the port and the address arrive as "port=..." and "address=...".
 $Script:VpnClientJs = 'const [socketPath,portArg,addressArg]=process.argv.slice(1);const port=portArg.slice(5),address=addressArg.slice(8);const s=require(''net'').createConnection(socketPath,()=>s.write(''vpn-start ''+JSON.stringify({port:port?Number(port):null,address:address||null})+''\n''));s.setTimeout(5000,()=>{console.error(''the node did not answer within 5 seconds'');process.exit(1)});let d='''';s.setEncoding(''utf8'');s.on(''data'',(c)=>{d+=c});s.on(''end'',()=>{let r={};try{r=JSON.parse(d)}catch{}if(r.error===''UNKNOWN_REQUEST'')process.exit(3);if(r.state===''running'')console.log(''running ''+r.port+'' ''+r.expiresAt+'' ''+r.joinCode);else if(r.state)console.log(''wait ''+r.state);else if(r.error)console.log(''error ''+r.error+'' ''+String(r.message||'''').replace(/\s+/g,'' ''));else{console.error(''no answer'');process.exit(1)}});s.on(''error'',(e)=>{console.error(e.message);process.exit(1)})'
 
+# The name under which members and phones see the VPN's server: this computer's own, so that its owner knows it again;
+# the node's when that can't be read. Without it they would see the container's ID, which changes with every new one. It
+# is not part of the configuration hash: a renamed computer does not make the container anew.
+function Get-VpnServerName([string]$NodeName) {
+  $name = [string]$env:COMPUTERNAME
+  if ($name -and $name -ne 'localhost') { return $name }
+  $NodeName
+}
+
 function Get-VpnPortTakenMessage([int]$Port) {
   "UDP port $Port is already used on this computer. Quit the program that uses it and run this again, or choose another port with vpn --port <port>."
 }

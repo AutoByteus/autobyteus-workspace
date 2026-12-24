@@ -23,6 +23,9 @@ If another computer behind the same router already uses the port, choose **Chang
 The first device that connects shows that the port is open. AutoByteus asks an outside service for your internet
 address. Without a public IPv4 address from your internet provider, run the VPN on a cloud server.
 
+On a Mac whose firewall is on, macOS may ask, when that first device connects, whether “autobyteus-vpn” may accept
+incoming connections. Click **Allow**. macOS may ask again after an update of the extension.
+
 ### A server without a window
 
 On a Linux server with Docker, one command does it:
@@ -31,9 +34,9 @@ On a Linux server with Docker, one command does it:
 autobyteus-docker vpn
 ```
 
-It prints a join code for your own computer, the node's access code and the UDP port to allow. `--port` chooses another
-port, and `--address` gives the public address or domain name when the node cannot find it. See the launcher's commands in
-`autobyteus-server-ts/docker/README.md`.
+It prints a join code for your own computer, the node's access code and the UDP port to allow. Your devices show the
+server under that computer's name. `--port` chooses another port, and `--address` gives the public address or domain
+name when the node cannot find it. See the launcher's commands in `autobyteus-server-ts/docker/README.md`.
 
 ## Windows
 
@@ -81,6 +84,9 @@ A home internet address can change. A domain name keeps up with it: under **Addr
 domain name. If your router does not update the name, tick **This computer keeps the domain name up to date** and give
 your domain provider's user name and update password (STRATO, No-IP, Dynu, or another one with its update address).
 
+A joined computer keeps the last address that worked until the new one answers, so a domain name typed wrong does not
+cut it off: correct the name and it follows.
+
 After a change of address or port, computers that are connected follow by themselves. The page names the others as **Old
 address**: give each a **New code** (a computer or a phone) or a **New file** (a computer without AutoByteus). A new code
 keeps the device's name and access. On a phone, delete the old tunnel in the WireGuard app first.
@@ -90,6 +96,8 @@ keeps the device's name and access. On a phone, delete the old tunnel in the Wir
 - Check that the rule in your router or firewall says **UDP**, not TCP.
 - Try a phone on mobile data: some routers do not let devices at home connect through the public address.
 - On the phone, check that the tunnel's switch is on in the WireGuard app, and that no other VPN is on.
+- On a Mac that runs the VPN, look in **System Settings → Network → Firewall → Options**: “autobyteus-vpn” must be
+  allowed. macOS may ask again after an update of the extension.
 - The page says when the computer is on another network, when another program uses the port, and when your domain
   provider refused the password.
 
