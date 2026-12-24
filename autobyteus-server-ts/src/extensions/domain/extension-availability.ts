@@ -5,14 +5,16 @@ import type { ExtensionNotAvailableReason } from "./extension-item.js";
 export type ExtensionHost = Readonly<{ platform: string; runsInContainer: boolean }>;
 
 /**
- * The roles that need this computer itself: the Computer Engine (autobyteus-770) runs a virtual machine here, and Desktop
- * Control (autobyteus-60) uses the desktop of the user signed in here.
+ * The roles that need this computer itself: the Computer Engine runs a virtual machine here (autobyteus-770), the Shared
+ * File System mounts folders here (autobyteus-834), and Desktop Control uses the desktop of the user signed in here
+ * (autobyteus-60).
  */
-const ROLES_NEEDING_THIS_COMPUTER: readonly ExtensionRole[] = ["computer-engine", "desktop-control"];
+const ROLES_NEEDING_THIS_COMPUTER: readonly ExtensionRole[] = ["computer-engine", "shared-file-system", "desktop-control"];
 
 /**
  * The availability rule's local part (autobyteus-770 C-1): `container` when the role needs this computer itself and the
- * node runs in a container, which has neither. Decided from the node alone, no catalog needed.
+ * node runs in a container, where no virtual machine can run, nothing can be mounted and there is no desktop. Decided
+ * from the node alone.
  */
 export const roleUnavailableReason = (role: ExtensionRole | null, host: Pick<ExtensionHost, "runsInContainer">): "container" | null =>
   role !== null && host.runsInContainer && ROLES_NEEDING_THIS_COMPUTER.includes(role) ? "container" : null;

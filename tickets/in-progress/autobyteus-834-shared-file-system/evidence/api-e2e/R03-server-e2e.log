@@ -1,0 +1,36 @@
+# R03
+# Command: env -i ... pnpm -C autobyteus-server-ts exec vitest run tests/e2e --maxWorkers=2 (macOS, Node 22.23.1); then test:integration:prepare and the 7 failed files again
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: Tart VMs on this Mac; office e834-a Ubuntu 24.04 kernel 7.0.0-44, laptop e834-b kernel 6.8.0-155, study e834-c kernel 7.0.0-44
+# Date: 2026-12-23T17:11Z
+
+## Whole suite
+ Test Files  7 failed | 163 passed | 212 skipped (382)
+      Tests  1 failed | 777 passed | 1126 skipped (1904)
+   Duration  2521.23s (transform 25.32s, setup 19.86s, import 602.57s, tests 1861.00s, environment 22ms)
+exit 1
+ FAIL  tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts > custom provider metadata GraphQL E2E
+ FAIL  tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+ FAIL  tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, 
+ FAIL  tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted C
+ FAIL  tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+ FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted 
+ FAIL  tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-3 deleting a migrated hub remov
+
+## Causes
+Error: Hook timed out in 10000ms.
+Error: Brief Studio importable package missing (/Users/normy/.cache/e834-api/ab/applications/brief-studio/dist/importabl
+[2026-12-23T16:33:00.718Z] [ERROR] [server.runtime] Failed to initialize HTTP server: Error: ENFILE: file table overflow, mkdir '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-agent-own-run-e2e
+2026-12-23 17:33:00.367 Df kernel[0:fa103a] vnode: table is full
+2026-12-23 17:33:00.367 Df kernel[0:b66dd1] vnode: table is full
+
+## The 7 files again
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts (3 tests) 24735ms
+ ✓ tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts (3 tests) 2226ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests) 10960ms
+ ✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 7340ms
+ ✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts (6 tests) 11097ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts (4 tests) 6149ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 7933ms
+ Test Files  7 passed (7)
+      Tests  27 passed (27)

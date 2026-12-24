@@ -1,0 +1,21 @@
+# Throwaway probe for autobyteus-834 (removed with its branch): a userspace NFS server on loopback, mounted without sudo.
+name: probe-834-userspace-nfs
+on:
+  push:
+    branches: [probe/834-userspace-nfs]
+    paths: [.github/workflows/probe-834-userspace-nfs.yml, .github/probe-834/**]
+permissions: {}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/probe-834 }
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.23", cache: false }
+      - run: .github/probe-834/run.sh

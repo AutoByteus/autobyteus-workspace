@@ -1,0 +1,22 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-23-code-join.log
+# check: IMP-23
+# command: (cd <repository root>; HOME=/private/tmp/ab944.yXGTEf/home.f5hmGe node --experimental-strip-types /private/tmp/ab944.yXGTEf/join/join-check.mjs <worktree> /private/tmp/ab944.yXGTEf/join/run)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:40 CET, load 7.58 10.72 9.68
+local addresses: 1; allowed before: false
+result: Pass before allowing: no local address in the code (no address at all, exit 1)
+result: Pass before allowing: a neighbour address is notAccepted
+result: Pass own local address is none
+result: Pass the local network is allowed on this test node
+result: Pass the web reader reads the command line code
+code addresses by kind: default local; others []
+result: Pass every local address is named, with the listen port
+result: Pass the default is not repeated
+result: Pass the row address is used as typed with a scheme
+result: Pass an address the code does not name is refused
+result: Pass the web reader reads the app route code, whose default is the answered address
+result: Pass after allowing: the neighbour is accepted
+result: Pass another network, loopback and localhost are none
+result: all passed
+exit 0

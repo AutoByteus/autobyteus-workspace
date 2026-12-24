@@ -2,4 +2,4 @@
 // devkit version writes. `pnpm application-sdk:version` writes this value when a version is
 // released; `application-sdk:verify --tag` checks it. Between releases it keeps the value the
 // last release wrote. The initial value is a development value that the first release replaces.
-export const MINIMUM_AUTOBYTEUS_VERSION = '1.5.20-beta.11';
+export const MINIMUM_AUTOBYTEUS_VERSION = '1.5.21-beta.5';

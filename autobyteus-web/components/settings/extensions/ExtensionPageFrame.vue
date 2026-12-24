@@ -21,9 +21,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { pickFolderPath } from '~/composables/useNativeFolderDialog';
 import { connectExtensionPage } from '~/services/extensions/extensionPageBridge';
 import { useExtensionsStore } from '~/stores/extensionsStore';
+import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { canUseLocalFolderPicker } from '~/utils/mobileFeatureGates';
 import { deriveNodeEndpoints } from '~/utils/nodeEndpoints';
 
 /**
@@ -35,6 +38,19 @@ const props = defineProps<{ extensionId: string; title: string }>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const windowNode = useWindowNodeContextStore();
+const nodeStore = useNodeStore();
+/** This window is its node computer's own desktop window: the system's folder window shows that computer's folders. */
+const ownComputer = () => canUseLocalFolderPicker({
+  isEmbeddedWindow: windowNode.isEmbeddedWindow,
+  hasElectronFolderDialog: typeof window.electronAPI?.showFolderDialog === 'function',
+});
+/** The folder chosen, `null` when the window was closed; a window that cannot be opened refuses the page's request. */
+const pickFolder = async (): Promise<string | null> => {
+  let failed = false;
+  const chosen = await pickFolderPath(() => { failed = true; });
+  if (failed) throw new Error('The folder window could not be opened.');
+  return chosen && 'path' in chosen ? chosen.path : null;
+};
 const frame = ref<HTMLIFrameElement | null>(null);
 const height = ref(120);
 const sized = ref(false);
@@ -50,7 +66,14 @@ const bridge = connectExtensionPage({
     if (window.electronAPI?.openExtensionPageUrl) void window.electronAPI.openExtensionPageUrl(props.extensionId, url);
     else window.open(url, '_blank', 'noopener');
   },
+  folderPicker: () => (ownComputer() ? pickFolder : null),
+  // Contract §5 `statusChanged` (autobyteus-834): the card reads now, not at its next poll.
+  statusChanged: () => { void store.refresh(); },
 });
-const onLoad = () => bridge.pageLoaded(String(resolvedLocale.value ?? 'en'));
+const onLoad = () => bridge.pageLoaded({
+  locale: String(resolvedLocale.value ?? 'en'),
+  ownComputer: ownComputer(),
+  nodeName: nodeStore.getEntryById(windowNode.entryId)?.name ?? t('extensions.page.thisNode'),
+});
 onBeforeUnmount(() => bridge.dispose());
 </script>

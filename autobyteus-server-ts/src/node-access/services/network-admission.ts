@@ -30,6 +30,12 @@ type AdmissionSnapshot = Readonly<{
 
 const tailscaleNetworks = createIpNetworkSet(TAILSCALE_NETWORKS);
 
+/**
+ * An address seen from this computer (autobyteus-944): on none of its local networks (`none`: also this computer itself
+ * and any Tailscale address), or on one, where connections from it are admitted (`accepted`) or refused.
+ */
+export type LocalNetworkAnswer = "none" | "accepted" | "notAccepted";
+
 const EMPTY_SNAPSHOT: AdmissionSnapshot = Object.freeze({
   runsInContainer: false,
   tailscaleAddresses: new Set<string>(),
@@ -118,6 +124,21 @@ export class NetworkAdmission implements NetworkAdmissionCheck {
       .filter((subnet) => createIpNetworkSet([subnet]).contains(address.normalized, address.family))
       .some((subnet) => snapshot.localNetworkAllowed ||
         this.listedNetworks.some((listed) => ipNetworksOverlap(listed, subnet)));
+  }
+
+  /**
+   * Whether `address` is another computer's on a local network this computer is on, and whether it is admitted from
+   * there (autobyteus-944). The facts are read again first. A question only: what is admitted does not change.
+   */
+  async localNetworkOf(address: string): Promise<LocalNetworkAnswer> {
+    const snapshot = await this.refresh();
+    const client = normalizeClientAddress(address);
+    // A tunnel that is not recognized as Tailscale's can be among the local subnets.
+    if (!client || tailscaleNetworks.contains(client.normalized, client.family)) return "none";
+    const subnets = snapshot.localSubnets.filter((subnet) => createIpNetworkSet([subnet]).contains(client.normalized, client.family));
+    // Each local subnet keeps this computer's own address in it: what answers there runs on this computer.
+    if (!subnets.length || subnets.some((subnet) => normalizeClientAddress(subnet.address)?.normalized === client.normalized)) return "none";
+    return this.matches(snapshot, { clientAddress: client.normalized, localAddress: subnets[0]!.address }) ? "accepted" : "notAccepted";
   }
 
   private matches(snapshot: AdmissionSnapshot, connection: ConnectionAddresses): boolean {

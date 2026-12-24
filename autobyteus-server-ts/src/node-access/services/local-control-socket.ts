@@ -10,9 +10,10 @@ import type { CreatedSetupCode } from "./setup-code-service.js";
  * container. Protocol: one line in, one JSON line out, then the socket closes.
  *
  *   → `access-code\n`
- *   ← `{"nodeId":"srv_…","address":"host:port"|null,"setupCode":"…","expiresAt":"…"}\n` (the parts of an access code,
- *     autobyteus-661 pairing-contract §6: a fresh setup code, valid 30 minutes, single use; the client adds the address
- *     when the node has none, e.g. the Docker launcher, which knows where it published the node)
+ *   ← `{"nodeId":"srv_…","address":"host:port"|null,"otherAddresses":["host:port"],"setupCode":"…","expiresAt":"…"}\n`
+ *     (the parts of an access code, autobyteus-661 pairing-contract §6: a fresh setup code, valid 30 minutes, single
+ *     use; the client adds the address when the node has none, e.g. the Docker launcher, which knows where it published
+ *     the node; a node in a container has no other addresses)
  *   ← `{"error":"UNKNOWN_REQUEST"}\n` for anything else (an older launcher's `setup-code` included: update it)
  *
  * The code is written only to the client that asked; never to a file or a log.
@@ -20,7 +21,7 @@ import type { CreatedSetupCode } from "./setup-code-service.js";
 const ACCESS_CODE_REQUEST = "access-code";
 
 /** The parts of an access code the socket answers with. */
-type AccessCodeParts = Readonly<{ nodeId: string; address: string | null } & CreatedSetupCode>;
+type AccessCodeParts = Readonly<{ nodeId: string; address: string | null; otherAddresses: readonly string[] } & CreatedSetupCode>;
 
 /** The longest Unix socket path the platforms accept (macOS: 104 bytes including the terminator; Linux: 108). */
 const MAX_UNIX_SOCKET_PATH_BYTES = 103;
@@ -124,8 +125,9 @@ export const requestAccessCodeParts = async (dataDir: string): Promise<AccessCod
     socket.on("end", () => {
       try {
         const reply = JSON.parse(received) as Partial<AccessCodeParts> & { error?: string };
-        if (typeof reply.nodeId === "string" && typeof reply.setupCode === "string" && typeof reply.expiresAt === "string") {
-          resolve({ nodeId: reply.nodeId, address: typeof reply.address === "string" ? reply.address : null, setupCode: reply.setupCode, expiresAt: reply.expiresAt });
+        if (typeof reply.nodeId === "string" && typeof reply.setupCode === "string" && typeof reply.expiresAt === "string" && Array.isArray(reply.otherAddresses)) {
+          resolve({ nodeId: reply.nodeId, address: typeof reply.address === "string" ? reply.address : null, otherAddresses: reply.otherAddresses,
+            setupCode: reply.setupCode, expiresAt: reply.expiresAt });
         } else {
           reject(new Error(reply.error === "UNKNOWN_REQUEST"
             ? "This node did not answer access-code: update it, then try again."

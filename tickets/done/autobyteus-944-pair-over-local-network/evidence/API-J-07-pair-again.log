@@ -1,0 +1,56 @@
+Case: J-07 (UC-004; AC-010, AC-011)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM, packaged apps on computer-a and computer-b; A controls B at B's local address (from J-06); tunnels carrying traffic  Date: 2026-12-24
+Steps: lab/j07.sh. Starts from J-06's end state, so A and B are already paired: step 1 unpairs first.
+
+--- 1. A accepts its local network: Pair on the controlled row, one click
+a unpair finished after 47 ms
+a after unpair: peers=[]
+a local network switched on: 200 {"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":true}
+a row computer-b: computer-b | 10.77.0.12:29695 | Server 1.5.21-beta.2 | Pair | Agents here can't work with computer-b yet.
+a pair pressed -> paired after 317 ms; allow prompt: (absent)
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | 1 Agent
+a peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://10.77.0.12:29695","machine":null,"account":null,"relation":"own","paired":true}] localAllowed=true
+shot J-07-a-paired-no-prompt.png
+b after-pair: peers=[{"nodeId":"srv_U0YZJgiV20heX4JWg6D2Hzd8GK0na1Av","name":"Embedded Node","address":"http://10.77.0.11:29695","machine":null,"account":null,"relation":"own","paired":true}]
+b after-pair: localAllowed=true
+
+--- 2. A is asleep (link down); B's owner unpairs and the notice to A fails; A wakes
+b unpair finished after 10319 ms
+b after unpair: peers=[]
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | Connection details | computer-b and this node aren't paired yet. Pair them so their agents can work together. | Pair again
+a row buttons: ["computer-b [node-name-srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV]","Unpair [node-unpair-srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV]","Connection details [node-offer-srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV-toggle]"," [node-open-srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV]"," [node-remove-srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV]","Pair again [node-fix-srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV]"]
+a peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://10.77.0.12:29695","machine":null,"account":null,"relation":"own","paired":true}]
+shot J-07-a-pair-again.png
+
+--- 3. A's owner has switched this network off; he presses Pair again
+a local network switched off: 200 {"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":false}
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | Connection details | computer-b and this node aren't paired yet. Pair them so their agents can work together. | Pair again
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | Connection details | Accept connections from this network? | To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and office networks, not for public Wi-Fi. | Allow and pair | Cancel | computer-b and this node aren't paired yet. Pair them so their agents can work together. | Pair again
+a allow prompt: Accept connections from this network? | To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and office networks, not for public Wi-Fi. | Allow and pair | Cancel
+a change dialog: (absent)
+a peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://10.77.0.12:29695","machine":null,"account":null,"relation":"own","paired":true}] localAllowed=false
+shot J-07-a-pair-again-prompt.png
+
+--- 4. Cancel: nothing changes
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | Connection details | computer-b and this node aren't paired yet. Pair them so their agents can work together. | Pair again
+a allow prompt: (absent)
+a change dialog: (absent)
+a peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://10.77.0.12:29695","machine":null,"account":null,"relation":"own","paired":true}] localAllowed=false
+
+--- 5. Pair again, Allow and pair, confirm
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | Connection details | computer-b and this node aren't paired yet. Pair them so their agents can work together. | Pair again
+a allow prompt: (absent)
+a change dialog: Finish connecting computer-b? | Some changes are still missing. These will be made: | On this node (Embedded Node) | • | Remove computer-b from this node | On both nodes | • | Pair this node with computer-b (here it is called “computer-b”) | computer-b calls this node “Embedded Node”. | Paired nodes keep each other's node key, and every request between them is signed with the sender's key. | Cancel | Make these changes
+a peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://10.77.0.12:29695","machine":null,"account":null,"relation":"own","paired":true}] localAllowed=true
+shot J-07-a-dialog.png
+a change dialog: (closed)
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | 1 Agent
+a peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://10.77.0.12:29695","machine":null,"account":null,"relation":"own","paired":true}] localAllowed=true
+shot J-07-a-paired-again.png
+b after-pair-again: peers=[{"nodeId":"srv_U0YZJgiV20heX4JWg6D2Hzd8GK0na1Av","name":"Embedded Node","address":"http://10.77.0.11:29695","machine":null,"account":null,"relation":"own","paired":true}]
+b after-pair-again: localAllowed=true
+
+--- pairing requests on the home LAN (br-home)
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/unpaired
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/pair
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/unpaired
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/pair

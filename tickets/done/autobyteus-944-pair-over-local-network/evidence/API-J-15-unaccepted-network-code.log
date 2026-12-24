@@ -1,0 +1,7 @@
+Case: J-15 (AC-008, alternate)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM, packaged app on computer-a (private and local network)  Date: 2026-12-24
+Steps: lab/disallow.mjs, lab/code.mjs, lab/setallow.mjs on, lab/code.mjs. Only the address fields of codes are printed.
+
+a local network switched off: 200 {"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":false}
+a access code addresses: {"address":"100.64.0.1:8000","otherAddresses":null,"expiresAt":"2026-12-24T09:40:52.616Z"} fields: address,expiresAt,nodeId,setupCode
+a local network switched on: 200 {"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":true}
+a access code addresses: {"address":"100.64.0.1:8000","otherAddresses":["10.77.0.11:29695"],"expiresAt":"2026-12-24T09:40:55.198Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode

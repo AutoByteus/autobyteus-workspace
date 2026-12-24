@@ -1,0 +1,18 @@
+# Case: E20
+# Command: E19-mac-git-after-another-script.py
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each, and e834-b (6.8)
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+--- second committer: mac, 0 s after the other computer's commit (first: 192.168.64.23)
+second: 1 of 20 commits failed fatal: cannot lock ref 'HEAD': is at 874470547a9fa55dad3d793d72d7f7c08ad050a3 but expected 7df35cf8d7f54619f24
+first: 0 of 20 commits failed 
+commits 40 | commits that delete or take back another computer’s work: 0 [] | shared.txt at HEAD 21 lines of 21 | files missing on disk 0 | git fsck problems 0
+--- second committer: mac, 4 s after the other computer's commit (first: 192.168.64.23)
+second: 0 of 20 commits failed 
+first: 0 of 20 commits failed 
+commits 41 | commits that delete or take back another computer’s work: 0 [] | shared.txt at HEAD 21 lines of 21 | files missing on disk 0 | git fsck problems 0
+--- second committer: laptop, 0 s after the other computer's commit (first: 192.168.64.22)
+second: 0 of 20 commits failed 
+first: 0 of 20 commits failed 
+commits 41 | commits that delete or take back another computer’s work: 0 [] | shared.txt at HEAD 21 lines of 21 | files missing on disk 0 | git fsck problems 0

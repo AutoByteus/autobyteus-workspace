@@ -1,0 +1,148 @@
+# IMP-46: the built program with the built extension's Mac mount options, on a real mount (macOS)
+# Command: probes/build-sr010/check.sh <folder> "<options read from shared-file-system/server/index.mjs>" [look|git|work|away|saves]
+# Commit: file server b8a0b9b, extensions 445864b
+# Environment: one macOS 26.6.2 VM (mac-c): storage program, carrier stand-in (1 ms each way in "look" and "git", none in the
+#   rest), two real mounts. The other computer's work is done in the real folder. Nothing mounted on the host.
+# Date: 2026-12-24
+# Note: this computer slept on idle (on battery) from 12:09:37 to 12:46:12 during the first run, which paused the VM and cut
+#   off the host side of `tart exec`. Run 1 is kept as far as it was recorded; the parts after it were run again (run 2).
+# The shell's "Terminated" lines of the probe's clean-up are left out.
+
+################ run 1: look
+26.6.2
+development
+options asked for: vers=3,tcp,noresvport,locallocks,soft,intr,timeo=100,retrans=2,acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nonegnamecache,dumbtimer
+== the mount as macOS holds it
+ -- Current mount parameters: General mount flags: 0x4000018 nodev,nosuid,multilabel NFS parameters: vers=3,tcp,port=49152,mountport=49152,nomntudp,soft,intr,noresvport,nonegnamecache,callumnt,locallocks,quota,rsize=32768,wsize=32768,readahead=16,dsize=32768,rdirplus,dumbtimer,timeo=100,retrans=2,maxgroups=16,acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nomutejukebox,nonfc,sec=sys,accesscache=3 File system locations: /<one-time test token> @ 127.0.0.1 (127.0.0.1) Status flags: 0x0 
+== files already there, seen after another computer's change
+  seen after, longest of 8: replaced 0.11 s, written over 0.02 s, new 0.03 s
+== 200 MB read, by how the program reads
+  200 MB read: cat 3.4 s, cp 3.1 s, 8 KB at a time 4.3 s, 64 KB at a time 2.8 s, 1 MB at a time 2.7 s, mapped 3.7 s | block size the Mac names: 1048576
+    1.77 s  200 MB written
+   16.32 s  500 small files written
+   54.35 s  git init, add, commit of them
+    1.89 s  git status, at once
+    1.90 s  git status, 5 s later
+== edits right after another computer's change
+  written over; read, 0.2 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 0.2 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 1 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 0.2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 4 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 1 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 4 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  both add a line: wrong 0 of 15
+  "is it there? no: write it", just after the other made it: written over 0 of 15; a new file is found after at most 0.01 s
+  a deleted file is gone after at most 0.01 s
+  a file kept open shows an added line after at most 0.01 s
+
+################ run 2: git, work (AC-008), away (AC-010), saves (evidence 14)
+26.6.2
+development
+options asked for: vers=3,tcp,noresvport,locallocks,soft,intr,timeo=100,retrans=2,acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nonegnamecache,dumbtimer
+== git commits right after another computer's commit
+  git: 0 of 40 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+
+== ordinary work (AC-008)
+== local disk (Darwin)
+ 500 small files:
+   [0.06 s, exit 0]
+ git init, add, commit:
+   [0.26 s, exit 0]
+ git status (lines):
+       0
+   [0.03 s, exit 0]
+ big file, 200 MB, written and synced:
+   [1.05 s, exit 0]
+ read back:
+same
+   [0.62 s, exit 0]
+ rename folder, delete all:
+     501
+   [0.05 s, exit 0]
+ git fsck errors: 0
+ executable bit, hard and symbolic link:
+ran
+ran
+   -rwxr-xr-x 2 hard
+   -rwxr-xr-x 2 run.sh
+   lrwxr-xr-x 1 run.sh
+ read-only file: write refused to others only by mode:
+   append exit 1, content x 
+ save by replacing, 20 times:
+   v20
+== through the door
+ 500 small files:
+   [4.10 s, exit 0]
+ git init, add, commit:
+   [9.97 s, exit 0]
+ git status (lines):
+       0
+   [0.24 s, exit 0]
+ big file, 200 MB, written and synced:
+   [5.08 s, exit 0]
+ read back:
+same
+   [1.68 s, exit 0]
+ rename folder, delete all:
+     501
+   [2.22 s, exit 0]
+ git fsck errors: 0
+ executable bit, hard and symbolic link:
+ran
+ran
+   -rwxr-xr-x 2 hard
+   -rwxr-xr-x 2 run.sh
+   lrwxrwxrwx 1 run.sh
+ read-only file: write refused to others only by mode:
+   append exit 1, content x 
+ save by replacing, 20 times:
+   v20
+== the same bytes on the storage computer
+same
+     506
+== second mount without the token, and with the used one
+mount_nfs: can't mount /<one-time test token> from 127.0.0.1 onto /Users/admin/n4/m2: Permission denied
+   [0.08 s, exit 13]
+mount_nfs: can't mount /<one-time test token> from 127.0.0.1 onto /Users/admin/n4/m2: Permission denied
+   [0.06 s, exit 13]
+   mounted there: 0
+== still working: v20
+
+== storage away and frozen (AC-010)
+== A. away 3 s (a new stream after 3 s)
+   at   0.0 s: write ok, took 0.0 s
+   at   2.4 s: write ok, took 3.0 s
+   15 writes said ok, 0 of them missing or wrong; longest call 3.0 s
+== B. away 14 s
+   at   0.0 s: write ok, took 0.0 s
+   at   2.4 s: write open: Input/output error, took 4.6 s
+   at  16.6 s: write ok, took 0.0 s
+   20 writes said ok, 0 of them missing or wrong; longest call 4.6 s
+== C. silent 20 s (frozen): ended after 6 s without a byte
+   at   0.0 s: write ok, took 0.0 s
+   at   2.5 s: write open: Input/output error, took 10.9 s
+   at  23.1 s: write ok, took 0.0 s
+   29 writes said ok, 0 of them missing or wrong; longest call 10.9 s
+== still mounted: 1, the other computer all along: hi
+
+== saves.sh (old Mac options left in it: 0)
+Darwin 25.6.0
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0
+
+== agent-shapes.sh (old Mac options left in it: 0)
+Darwin 25.6.0
+NOTE deleted, made again and saved over within 10 s: second/
+failed: 0
+
+== many-saves.sh (old Mac options left in it: 0)
+Darwin 25.6.0
+many at once: 640 opens, errors 0 {}, first text lost 0 of 40, mixed 0 of 40
+failed: 0
+== check.sh done:  git work away saves 

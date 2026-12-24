@@ -1,0 +1,21 @@
+Case API-07: the box at 27 real scales, three frame sizes, both page kinds, many text shapes and a long placeholder
+Command: node rows-sweep.mjs   (beside: API-07-R2-rows-sweep.mjs.txt, API-07-R2-texts.mjs.txt; panel.mjs is API-03-panel.mjs.txt)
+Commit: fix = product source of fe159a9ddb (head fefad63c3e changes tickets only); SR-001 = SDK src of 6cbd4cec65; base = SDK src of 3060fe3960
+Environment: Linux x64, Node v22.23.2, Chrome 151 headless with scrollbars, --force-device-scale-factor 0.5 to 3
+Date: 2026-12-24 11:07
+
+A fault: while the text fits, a scrollbar of 2 px or more, scrollHeight over clientHeight, or a height other than the text's; past the limit, a height other than 168.
+
+fix: 12636 measurements, 0 faults
+sr001: 12636 measurements, 3991 faults at 27 of 27 scales
+    e.g. scale 0.5 1280 bb words 2: height 89 for text 67.50
+    e.g. scale 0.5 1280 bb words 4: height 111 for text 89.25
+    e.g. scale 0.5 1280 bb words 6: height 133 for text 111.00
+    e.g. scale 0.5 1280 bb words 7: height 133 for text 111.00
+base: 12636 measurements, 12015 faults at 27 of 27 scales
+    e.g. scale 0.5 1280 bb empty: scrollbar 16px, over 4px, height 44 for text 47.75
+    e.g. scale 0.5 1280 bb latin 1: scrollbar 16px, over 4px, height 44 for text 47.75
+    e.g. scale 0.5 1280 bb latin 2: scrollbar 16px, over 4px, height 66 for text 69.50
+    e.g. scale 0.5 1280 bb latin 3: scrollbar 16px, over 4px, height 87 for text 91.25
+
+per scale (faults): 0.5: fix 0, sr001 69, base 445 | 0.67: fix 0, sr001 96, base 445 | 0.75: fix 0, sr001 198, base 445 | 0.76: fix 0, sr001 196, base 445 | 0.8: fix 0, sr001 196, base 445 | 0.83: fix 0, sr001 216, base 445 | 0.9: fix 0, sr001 154, base 445 | 0.91: fix 0, sr001 136, base 445 | 1: fix 0, sr001 68, base 445 | 1.1: fix 0, sr001 90, base 445 | 1.2: fix 0, sr001 90, base 445 | 1.25: fix 0, sr001 68, base 445 | 1.31: fix 0, sr001 68, base 445 | 1.33: fix 0, sr001 68, base 445 | 1.44: fix 0, sr001 206, base 445 | 1.5: fix 0, sr001 164, base 445 | 1.58: fix 0, sr001 310, base 445 | 1.67: fix 0, sr001 268, base 445 | 1.73: fix 0, sr001 208, base 445 | 1.75: fix 0, sr001 204, base 445 | 1.875: fix 0, sr001 200, base 445 | 2: fix 0, sr001 154, base 445 | 2.25: fix 0, sr001 68, base 445 | 2.5: fix 0, sr001 68, base 445 | 2.625: fix 0, sr001 68, base 445 | 2.75: fix 0, sr001 116, base 445 | 3: fix 0, sr001 244, base 445

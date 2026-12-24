@@ -54,6 +54,11 @@ export interface NodeChangePlan {
   here: { name: string; nodeId: string | null; windowAddress: string }
   steps: NodeChangeStep[]
   phase: 'confirm' | 'running' | 'done' | 'failed'
+  /**
+   * autobyteus-944: the plan's pair goes over this node's local network, and this node refuses connections from it: the
+   * owner allows that network before the plan is shown or run (the other node connects back over it).
+   */
+  allowLocalNetworkFirst?: true
 }
 
 export const STOP_ON_FAILURE: Readonly<Record<NodeChangePlanKind, boolean>> = Object.freeze({

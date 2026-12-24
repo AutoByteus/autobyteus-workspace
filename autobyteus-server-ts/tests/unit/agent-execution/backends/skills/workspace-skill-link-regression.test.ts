@@ -34,6 +34,7 @@ import { Skill } from "../../../../../src/skills/domain/models.js";
 import { fakeAcpLaunchProfile, fixturePath, fixtureSessionId } from "../acp/acp-fake-agent-harness.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { testPreparationGuard } from "../../../../fixtures/run-workspace-skills-fixtures.js";
+import { processFileShares } from "../../../../../src/file-shares/file-shares.js";
 
 type Runtime = "claude" | "codex" | "grok";
 type Scope = "CONFIGURED" | "ALL_INSTALLED";
@@ -104,7 +105,7 @@ const prepare = async (runtime: Runtime, input: { scope: Scope; restore: boolean
   const definitions = { getAgentDefinitionById: vi.fn(async () => definition()) };
   const skills = skillsFor(input.scope);
   if (runtime === "grok") {
-    const materializer = new WorkspaceSkillMaterializer(GROK_WORKSPACE_SKILL_MATERIALIZATION_PROFILE);
+    const materializer = new WorkspaceSkillMaterializer(GROK_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
     const fixture = input.restore ? "load" : "prompt";
     const factory = new AcpAgentRunBackendFactory({
       launchProfile: fakeAcpLaunchProfile("Fake Grok", () => ({ FAKE_ACP_FIXTURE: fixturePath(fixture) })),
@@ -122,7 +123,7 @@ const prepare = async (runtime: Runtime, input: { scope: Scope; restore: boolean
     return { release: () => backend.terminate().then(() => undefined), materialized: acquired };
   }
   if (runtime === "claude") {
-    const materializer = new WorkspaceSkillMaterializer(CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE);
+    const materializer = new WorkspaceSkillMaterializer(CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
     const acquired = recordAcquired(materializer);
     const bootstrapper = new ClaudeSessionBootstrapper(resolver as never, materializer, definitions as never, skills as never);
     const guard = testPreparationGuard(bootstrapper, "claude-run");
@@ -134,7 +135,7 @@ const prepare = async (runtime: Runtime, input: { scope: Scope; restore: boolean
     if (input.restore) expect(context.runtimeContext.sessionId).toBe("existing-session");
     return { release: () => context.runtimeContext.requireWorkspaceSkills().release(), materialized: acquired };
   }
-  const materializer = new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE);
+  const materializer = new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
   const acquired = recordAcquired(materializer);
   const bootstrapper = new CodexThreadBootstrapper(createAgentToolMcpRunSessionsStub() as never, materializer,
     resolver as never, definitions as never, skills as never, codexClientManager(runtime));

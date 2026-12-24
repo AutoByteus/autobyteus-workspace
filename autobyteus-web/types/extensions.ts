@@ -5,11 +5,13 @@
 export type ExtensionCatalogStatus = 'verified' | 'unverified' | 'unreachable'
 /** The node's network slot: the role a network extension (Tailscale, later others) provides. */
 export const PRIVATE_NETWORK_ROLE = 'private-network'
+/** autobyteus-834: one computer's folder, used by the owner's other computers at the same path. */
+export const SHARED_FILE_SYSTEM_ROLE = 'shared-file-system'
 /**
  * autobyteus-770 `computer-engine`: the engine computers run in (the Computer Engine), a virtual machine on this computer.
  * autobyteus-60 `desktop-control`: sees and operates this computer's desktop for agents' tools.
  */
-export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine' | 'desktop-control'
+export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine' | typeof SHARED_FILE_SYSTEM_ROLE | 'desktop-control'
 export type ExtensionState = 'notAvailableHere' | 'notInstalled' | 'installing' | 'updating' | 'installed' | 'failed'
 
 export interface ExtensionItem {
@@ -32,6 +34,10 @@ export interface ExtensionItem {
   enabled: boolean | null
   ready: boolean | null
   message: string | null
+  /** autobyteus-834: `message` in other languages, `{ "<locale>": text }`. */
+  messageTranslations: Record<string, string> | null
+  /** What stops when it is turned off; null when nothing does. `{node}` stands for the node's name. */
+  turnOffWarning: { text: string; translations: Record<string, string> | null } | null
   starting: boolean
   update: 'available' | 'needsNewerAutoByteus' | 'none' | null
   failureMessage: string | null

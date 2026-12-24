@@ -72,13 +72,29 @@ describe("Desktop Control's role (autobyteus-60)", () => {
     provides: "desktop-control", contractVersion, offeredOn: "every-node", platforms: ["linux-x64"] });
   const LINUX = { platform: "linux-x64", runsInContainer: false };
 
-  it("is provided from contract version 5, and not by an earlier description", () => {
-    expect(read(5).provides).toBe("desktop-control");
-    expect(read(4).provides).toBeNull();
-    expect(unavailableReason(read(5), LINUX)).toBeNull();
+  it("is provided from contract version 6, and not by a description at 5, which released another role", () => {
+    expect(read(6).provides).toBe("desktop-control");
+    expect(read(5).provides).toBeNull();
+    expect(unavailableReason(read(6), LINUX)).toBeNull();
   });
 
   it("needs this computer: a node in a container has no desktop to use", () => {
-    expect(unavailableReason(read(5), { ...LINUX, runsInContainer: true })).toBe("container");
+    expect(unavailableReason(read(6), { ...LINUX, runsInContainer: true })).toBe("container");
+  });
+});
+
+describe("the Shared File System's role (autobyteus-834, contract 5)", () => {
+  const read = (contractVersion: number): ExtensionCatalogEntry =>
+    readExtensionCatalogEntry({ ...entry(), provides: "shared-file-system", contractVersion });
+
+  it("a version-5 description provides the role; a version-4 one naming it provides none", () => {
+    expect(read(5).provides).toBe("shared-file-system");
+    expect(unavailableReason(read(5), MAC)).toBeNull();
+    expect(read(4).provides).toBeNull();
+  });
+
+  it("needs this computer itself: not available in a container", () => {
+    expect(roleUnavailableReason("shared-file-system", CONTAINER)).toBe("container");
+    expect(unavailableReason(read(5), CONTAINER)).toBe("container");
   });
 });

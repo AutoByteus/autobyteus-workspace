@@ -6,7 +6,7 @@ import { isVoiceInputAvailable } from "../../../src/extensions/domain/voice-inpu
 const item = (overrides: Partial<ExtensionItem>): ExtensionItem => ({
   id: "voice-input", name: "Voice Input", description: "", translations: null, platforms: [], provides: null, networkKind: null,
   state: "installed", catalogVersion: "1.0.0", notAvailableReason: null, progress: null, installedVersion: "1.0.0",
-  enabled: true, ready: true, message: null, updateFailure: null, starting: false, update: "none", failureMessage: null,
+  enabled: true, ready: true, message: null, messageTranslations: null, turnOffWarning: null, updateFailure: null, starting: false, update: "none", failureMessage: null,
   ...overrides,
 });
 

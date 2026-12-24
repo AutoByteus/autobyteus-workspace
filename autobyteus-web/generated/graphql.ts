@@ -1339,6 +1339,7 @@ export type ExtensionItemGql = {
   id: Scalars['String']['output'];
   installedVersion?: Maybe<Scalars['String']['output']>;
   message?: Maybe<Scalars['String']['output']>;
+  messageTranslations?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
   networkKind?: Maybe<Scalars['String']['output']>;
   notAvailableReason?: Maybe<Scalars['String']['output']>;
@@ -1349,6 +1350,7 @@ export type ExtensionItemGql = {
   starting: Scalars['Boolean']['output'];
   state: Scalars['String']['output'];
   translations?: Maybe<Scalars['JSON']['output']>;
+  turnOffWarning?: Maybe<Scalars['JSON']['output']>;
   update?: Maybe<Scalars['String']['output']>;
   updateFailure?: Maybe<ExtensionUpdateFailureGql>;
 };
@@ -1372,18 +1374,20 @@ export type ExtensionUpdateFailureGql = {
   version: Scalars['String']['output'];
 };
 
+export type FileShare = {
+  __typename?: 'FileShare';
+  computer?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  path: Scalars['String']['output'];
+  state: Scalars['String']['output'];
+};
+
 export type FoundMachineGql = {
   __typename?: 'FoundMachineGql';
   account?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
   name: Scalars['String']['output'];
   sharedBy?: Maybe<Scalars['String']['output']>;
-};
-
-export type FoundNodesGql = {
-  __typename?: 'FoundNodesGql';
-  localNetwork: Array<FoundOnLocalNetworkGql>;
-  privateNetwork: FoundOnPrivateNetworkListGql;
 };
 
 export type FoundOnLocalNetworkGql = {
@@ -3242,8 +3246,10 @@ export type Query = {
   extensionLog: Array<Scalars['String']['output']>;
   extensions: ExtensionListGql;
   fileContent: Scalars['String']['output'];
+  fileShares: Array<FileShare>;
   folderChildren: Scalars['String']['output'];
-  foundNodes: FoundNodesGql;
+  foundOnLocalNetwork: Array<FoundOnLocalNetworkGql>;
+  foundOnPrivateNetwork: FoundOnPrivateNetworkListGql;
   getAgentOrgExecutionCheckpoint: AgentOrgExecutionCheckpointPayload;
   getAgentOrgMemberFileChanges: Array<RunFileChangeEntryObject>;
   getAgentOrgMemberRunMemoryView: AgentMemoryView;
@@ -5377,21 +5383,21 @@ export type InstallExtensionMutationVariables = Exact<{
 }>;
 
 
-export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type UpdateExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type RemoveExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type SetExtensionEnabledMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -5399,7 +5405,7 @@ export type SetExtensionEnabledMutationVariables = Exact<{
 }>;
 
 
-export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type WriteFileContentMutationVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -6089,14 +6095,14 @@ export type EmbeddingSettingsStatusQueryVariables = Exact<{ [key: string]: never
 
 export type EmbeddingSettingsStatusQuery = { __typename?: 'Query', embeddingModelsStatus: { __typename?: 'EmbeddingModelsStatus', activeModelId: string, defaultModelId: string, onDiskBytes: number, models: Array<{ __typename?: 'EmbeddingModelInfo', id: string, displayName: string, languages: Array<string>, downloadBytes: number, file: { __typename?: 'EmbeddingModelFile', state: EmbeddingModelFileStateKind, done?: number | null, total?: number | null, reason?: string | null }, activeDisplay?: { __typename?: 'EmbeddingActiveModelDisplay', state: EmbeddingActiveDisplayState, phase?: EmbeddingPreparingPhase | null, done?: number | null, total?: number | null, reason?: string | null } | null }> }, projectTaskIndexes: Array<{ __typename?: 'ProjectTaskIndex', projectId: string, name: string, state: ProjectTaskIndexState, done?: number | null, total?: number | null, changed?: number | null }> };
 
-export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null };
+export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null };
 
 export type GetExtensionsQueryVariables = Exact<{
   refreshCatalog?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
 
-export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null }> } };
+export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null }> } };
 
 export type GetExtensionLogQueryVariables = Exact<{
   id: Scalars['String']['input'];
@@ -6104,6 +6110,11 @@ export type GetExtensionLogQueryVariables = Exact<{
 
 
 export type GetExtensionLogQuery = { __typename?: 'Query', extensionLog: Array<string> };
+
+export type GetFileSharesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetFileSharesQuery = { __typename?: 'Query', fileShares: Array<{ __typename?: 'FileShare', computer?: string | null, name: string, path: string, state: string }> };
 
 export type GetFileContentQueryVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -6372,10 +6383,15 @@ export type GetNodeVisibilityQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetNodeVisibilityQuery = { __typename?: 'Query', nodeVisibility: { __typename?: 'NodeVisibilityGql', privateNetwork: boolean, localNetwork: boolean } };
 
-export type GetFoundNodesQueryVariables = Exact<{ [key: string]: never; }>;
+export type GetFoundOnPrivateNetworkQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, mine: boolean, provider: string, machine?: { __typename?: 'FoundMachineGql', id: string, name: string, account?: string | null, sharedBy?: string | null } | null }> }, localNetwork: Array<{ __typename?: 'FoundOnLocalNetworkGql', nodeId: string, name: string, address: string }> } };
+export type GetFoundOnPrivateNetworkQuery = { __typename?: 'Query', foundOnPrivateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, mine: boolean, provider: string, machine?: { __typename?: 'FoundMachineGql', id: string, name: string, account?: string | null, sharedBy?: string | null } | null }> } };
+
+export type GetFoundOnLocalNetworkQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetFoundOnLocalNetworkQuery = { __typename?: 'Query', foundOnLocalNetwork: Array<{ __typename?: 'FoundOnLocalNetworkGql', nodeId: string, name: string, address: string }> };
 
 export type GetPairRequestsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6392,7 +6408,7 @@ export type GetPrivateNetworkVpnQuery = { __typename?: 'Query', privateNetwork: 
 export type GetVpnFoundNodesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetVpnFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, provider: string }> } } };
+export type GetVpnFoundNodesQuery = { __typename?: 'Query', foundOnPrivateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, provider: string }> } };
 
 export type ProjectFieldsFragment = { __typename?: 'Project', projectId: string, name: string, description: string, createdAt: string, updatedAt: string, taskCount: number, openTaskCount: number, workspaces: Array<{ __typename?: 'ProjectWorkspace', workspaceRootPath: string, displayName: string, description: string, availability: ProjectWorkspaceAvailability }> };
 
@@ -7273,6 +7289,8 @@ export const ExtensionItemFieldsFragmentDoc = gql`
   enabled
   ready
   message
+  messageTranslations
+  turnOffWarning
   starting
   update
   failureMessage
@@ -13010,6 +13028,36 @@ export function useGetExtensionLogLazyQuery(variables?: GetExtensionLogQueryVari
   return VueApolloComposable.useLazyQuery<GetExtensionLogQuery, GetExtensionLogQueryVariables>(GetExtensionLogDocument, variables, options);
 }
 export type GetExtensionLogQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetExtensionLogQuery, GetExtensionLogQueryVariables>;
+export const GetFileSharesDocument = gql`
+    query GetFileShares {
+  fileShares {
+    computer
+    name
+    path
+    state
+  }
+}
+    `;
+
+/**
+ * __useGetFileSharesQuery__
+ *
+ * To run a query within a Vue component, call `useGetFileSharesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFileSharesQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetFileSharesQuery();
+ */
+export function useGetFileSharesQuery(options: VueApolloComposable.UseQueryOptions<GetFileSharesQuery, GetFileSharesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFileSharesQuery, GetFileSharesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFileSharesQuery, GetFileSharesQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetFileSharesQuery, GetFileSharesQueryVariables>(GetFileSharesDocument, {}, options);
+}
+export function useGetFileSharesLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFileSharesQuery, GetFileSharesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFileSharesQuery, GetFileSharesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFileSharesQuery, GetFileSharesQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetFileSharesQuery, GetFileSharesQueryVariables>(GetFileSharesDocument, {}, options);
+}
+export type GetFileSharesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFileSharesQuery, GetFileSharesQueryVariables>;
 export const GetFileContentDocument = gql`
     query GetFileContent($workspaceId: String!, $filePath: String!) {
   fileContent(workspaceId: $workspaceId, filePath: $filePath)
@@ -14531,54 +14579,76 @@ export function useGetNodeVisibilityLazyQuery(options: VueApolloComposable.UseQu
   return VueApolloComposable.useLazyQuery<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>(GetNodeVisibilityDocument, {}, options);
 }
 export type GetNodeVisibilityQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>;
-export const GetFoundNodesDocument = gql`
-    query GetFoundNodes {
-  foundNodes {
-    privateNetwork {
-      state
-      message
-      nodes {
-        nodeId
-        name
-        address
-        mine
-        provider
-        machine {
-          id
-          name
-          account
-          sharedBy
-        }
-      }
-    }
-    localNetwork {
+export const GetFoundOnPrivateNetworkDocument = gql`
+    query GetFoundOnPrivateNetwork {
+  foundOnPrivateNetwork {
+    state
+    message
+    nodes {
       nodeId
       name
       address
+      mine
+      provider
+      machine {
+        id
+        name
+        account
+        sharedBy
+      }
     }
   }
 }
     `;
 
 /**
- * __useGetFoundNodesQuery__
+ * __useGetFoundOnPrivateNetworkQuery__
  *
- * To run a query within a Vue component, call `useGetFoundNodesQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetFoundNodesQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * To run a query within a Vue component, call `useGetFoundOnPrivateNetworkQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFoundOnPrivateNetworkQuery` returns an object from Apollo Client that contains result, loading and error properties
  * you can use to render your UI.
  *
  * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
  *
  * @example
- * const { result, loading, error } = useGetFoundNodesQuery();
+ * const { result, loading, error } = useGetFoundOnPrivateNetworkQuery();
  */
-export function useGetFoundNodesQuery(options: VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetFoundNodesQuery, GetFoundNodesQueryVariables>(GetFoundNodesDocument, {}, options);
+export function useGetFoundOnPrivateNetworkQuery(options: VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>(GetFoundOnPrivateNetworkDocument, {}, options);
 }
-export function useGetFoundNodesLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetFoundNodesQuery, GetFoundNodesQueryVariables>(GetFoundNodesDocument, {}, options);
+export function useGetFoundOnPrivateNetworkLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>(GetFoundOnPrivateNetworkDocument, {}, options);
 }
-export type GetFoundNodesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFoundNodesQuery, GetFoundNodesQueryVariables>;
+export type GetFoundOnPrivateNetworkQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>;
+export const GetFoundOnLocalNetworkDocument = gql`
+    query GetFoundOnLocalNetwork {
+  foundOnLocalNetwork {
+    nodeId
+    name
+    address
+  }
+}
+    `;
+
+/**
+ * __useGetFoundOnLocalNetworkQuery__
+ *
+ * To run a query within a Vue component, call `useGetFoundOnLocalNetworkQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFoundOnLocalNetworkQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetFoundOnLocalNetworkQuery();
+ */
+export function useGetFoundOnLocalNetworkQuery(options: VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>(GetFoundOnLocalNetworkDocument, {}, options);
+}
+export function useGetFoundOnLocalNetworkLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>(GetFoundOnLocalNetworkDocument, {}, options);
+}
+export type GetFoundOnLocalNetworkQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>;
 export const GetPairRequestsDocument = gql`
     query GetPairRequests {
   pendingPairRequests {
@@ -14649,16 +14719,14 @@ export function useGetPrivateNetworkVpnLazyQuery(options: VueApolloComposable.Us
 export type GetPrivateNetworkVpnQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>;
 export const GetVpnFoundNodesDocument = gql`
     query GetVpnFoundNodes {
-  foundNodes {
-    privateNetwork {
-      state
-      message
-      nodes {
-        nodeId
-        name
-        address
-        provider
-      }
+  foundOnPrivateNetwork {
+    state
+    message
+    nodes {
+      nodeId
+      name
+      address
+      provider
     }
   }
 }

@@ -57,6 +57,7 @@ import { ModelRoutingResolver } from './types/model-routing.js';
 import { SwitchProposalResolver } from './types/switch-proposal.js';
 import { PendingRemoteStartsResolver } from './types/pending-remote-starts.js';
 import { ExtensionsResolver } from './types/extensions.js';
+import { FileSharesResolver } from './types/file-shares.js';
 
 export async function buildGraphqlSchema() {
   return buildSchema({
@@ -93,6 +94,7 @@ export async function buildGraphqlSchema() {
       RemoteCollaborationSettingsResolver,
       PrivateNetworkResolver,
       ExtensionsResolver,
+      FileSharesResolver,
       RunHistoryResolver,
       ProjectRunHistoryResolver,
       RunFileChangesResolver,

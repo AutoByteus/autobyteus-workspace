@@ -132,8 +132,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   owner credential; created on the node's own computer (inside an access code)
   or by an owner desktop. It is never written to a file or a log.
 - **Access code:** `abps_…`, a setup code together with the node it is for
-  (its node ID) and the address another computer reaches it at, so one paste
-  adds and connects a node. Printed on the node's own computer (`access-code`
+  (its node ID) and where another computer reaches it (a default address, and
+  the node's accepted local-network addresses), so one paste adds and connects
+  a node. Printed on the node's own computer (`access-code`
   of `autobyteus-docker` or `dist/node-access-cli.js`) or by Create access code
   on an owner desktop. Valid once, for 30 minutes, like the setup code inside.
 - **Network admission:** whether a node accepts a connection by where it
@@ -597,6 +598,23 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   ends on the user's stop, a screen lock or 2 minutes without use.
 - **Desktop permission:** what the user granted in the desktop's own window. The desktop remembers it; the extension
   keeps only the token that names it, until Forget permission or Remove.
+
+## File shares
+
+The Shared File System extension (autobyteus-834,
+`autobyteus-server-ts/docs/modules/file_shares.md`).
+
+- **File share:** one folder a node offers to the owner's other nodes (`FileShare`; a share's identity is the storage
+  computer's node ID and its name). The UI says "shared folder". Not the **Shared folders list** of computers
+  (`computers/computer-folders.ts`: the folders the user gave agents' computers).
+- **Storage computer:** the computer a file share's files are on.
+- **Shared location:** `/Volumes/autobyteus-files`, where every node that uses a share has it, at
+  `<shared location>/<name>`.
+- **Carrier:** the node's child process that moves the bytes of extension streams
+  (`remote-collaboration/channel/carrier-process/`).
+- **Door:** the private local port through which the operating system reaches a connected file share.
+- **Extension channel:** how an extension reaches itself on another of the owner's nodes (`ctx.ownNodes`: list, ask,
+  open a stream).
 
 ## Integrations
 

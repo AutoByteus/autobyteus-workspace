@@ -138,9 +138,21 @@ describe('PrivateNetworkCard', () => {
     expect(wrapper.get('[data-testid="private-network-found-bob-box"]').text()).toContain('added by bob@example.com')
     await wrapper.get('[data-testid="private-network-pair-bob-box"]').trigger('click')
     await flushPromises()
-    expect(requestPair).toHaveBeenCalledWith(expect.objectContaining({ key: BOB_NODE, nodeId: BOB_NODE, machine: 'm-bob', name: 'bob-box' }), expect.any(Function))
+    expect(requestPair).toHaveBeenCalledWith(expect.objectContaining({ key: `private:${BOB_NODE}`, nodeId: BOB_NODE, machine: 'm-bob', name: 'bob-box' }), expect.any(Function))
     expect(wrapper.get('[data-testid="private-network-found-bob-box"]').text()).toContain('Waiting for bob@example.com to accept')
     expect(wrapper.find('[data-testid="private-network-cancel-bob-box"]').exists()).toBe(true)
+  })
+
+  it('autobyteus-944 AC-012 a request from the node\'s local row does not show here; Pair waits while that row is asking', async () => {
+    const wrapper = mount(PrivateNetworkCard, { props: { part: 'found' } })
+    const pair = () => wrapper.get('[data-testid="private-network-pair-bob-box"]')
+    network.phases = { [`local:${BOB_NODE}`]: 'waiting' }
+    await flushPromises()
+    expect(wrapper.find('[data-testid="private-network-cancel-bob-box"]').exists()).toBe(false)
+    expect(pair().attributes('disabled')).toBeUndefined()
+    network.phases = { [`local:${BOB_NODE}`]: 'reaching' }
+    await flushPromises()
+    expect(pair().attributes('disabled')).toBeDefined()
   })
 
   it('TR-012 Found, a machine of your account: flagged; Control with its access code for that node', async () => {

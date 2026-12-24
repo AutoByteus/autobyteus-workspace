@@ -1,0 +1,52 @@
+# Case: E20
+# Command: E19-AC009-three-computers-mac-script.py on three computers at once
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each, and e834-b (6.8)
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+--- round m1 23:16:04
+==> logs/e02mac-m1-office.log <==
+locks won: office 100, laptop 100, mac 0
+office: kernel 7.0.0-44-generic: checks 555, failures 2
+  FAIL x1 concurrent commits all in: got '31' want '33'
+  FAIL x1 git commits: got 1 want 0
+
+==> logs/e02mac-m1-laptop.log <==
+locks won: office 100, laptop 100, mac 0
+laptop: kernel 6.8.0-155-generic: checks 555, failures 2
+  FAIL x1 concurrent commits all in: got '31' want '33'
+  FAIL x1 git commits: got 1 want 0
+
+==> logs/e02mac-m1-mac.log <==
+locks won: office 100, laptop 100, mac 0
+mac: kernel 25.6.0: checks 555, failures 4
+  FAIL x1 concurrent commits all in: got '31' want '33'
+  FAIL x1 git commit 11 by mac: 128 fatal: cannot lock ref 'HEAD': is at ab54c8934e532522fa720a64c04feeeb50e075e2 but expected bcd1774a9c93b9905be091c2e32cdd825d4b1fef
+  FAIL x1 git commit 5 by mac: 128 fatal: cannot lock ref 'HEAD': is at caf9b657beb3f9e76e0672f4ac64b675356b2fce but expected d1f3214a3f07dc6705ec3a651c196ae85da58f2b
+  FAIL x1 git commits: got 1 want 0
+--- round m2 23:16:59
+==> logs/e02mac-m2-office.log <==
+locks won: office 100, laptop 100, mac 0
+office: kernel 7.0.0-44-generic: checks 555, failures 3
+  FAIL x1 concurrent commits all in: got '31' want '33'
+  FAIL x1 git commits: got 1 want 0
+  FAIL x1 py r+ | saver=mac maker=laptop looked=True: got 'made by laptop for 37: a first text that is clearly longer than what is put over it\n' want 'mac-37\n laptop for 37: a first text that is clearly longer than what is put over it\n'
+
+==> logs/e02mac-m2-laptop.log <==
+locks won: office 100, laptop 100, mac 0
+laptop: kernel 6.8.0-155-generic: checks 555, failures 3
+  FAIL x1 concurrent commits all in: got '31' want '33'
+  FAIL x1 git commits: got 1 want 0
+  FAIL x1 py r+ | saver=mac maker=laptop looked=True: got 'made by laptop for 37: a first text that is clearly longer than what is put over it\n' want 'mac-37\n laptop for 37: a first text that is clearly longer than what is put over it\n'
+
+==> logs/e02mac-m2-mac.log <==
+locks won: office 100, laptop 100, mac 0
+mac: kernel 25.6.0: checks 555, failures 6
+  FAIL x1 concurrent commits all in: got '31' want '33'
+  FAIL x1 git commit 5 by mac: 128 fatal: cannot lock ref 'HEAD': is at 04a8afa031d61a62696a89bfc3fa2ad4abcd6272 but expected 146c2cc52eb083f480cab2aac3636c717636348b
+  FAIL x1 git commit 8 by mac: 128 fatal: cannot lock ref 'HEAD': is at dec47fe43b27895654d59a464abab253c27732e6 but expected 04a8afa031d61a62696a89bfc3fa2ad4abcd6272
+  FAIL x1 git commits: got 1 want 0
+  FAIL x1 py r+ by mac on a file of laptop (looked=True): exit 1 Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/autobyteus-files/projects/e02-m2/s-37'
+  FAIL x1 py r+ | saver=mac maker=laptop looked=True: got 'made by laptop for 37: a first text that is clearly longer than what is put over it\n' want 'mac-37\n laptop for 37: a first text that is clearly longer than what is put over it\n'

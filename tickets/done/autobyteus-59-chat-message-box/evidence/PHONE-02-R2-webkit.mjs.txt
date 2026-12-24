@@ -1,0 +1,24 @@
+// PHONE-02: the same journey in WebKit with Playwright's iPhone profile. Pairs with the saved link if not yet paired.
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { S } from './phone-lib.mjs';
+import { journey } from './p6.mjs';
+const { webkit, devices } = createRequire(`${S}/pw/package.json`)('playwright-core');
+const context = await webkit.launchPersistentContext(`${S}/phone-webkit`, { headless: true, ...devices['iPhone 13'] });
+const page = context.pages()[0] ?? await context.newPage();
+page.setDefaultTimeout(15000);
+const shot = (name) => page.screenshot({ path: `${S}/shots/${name}.png` });
+try {
+  console.log('webkit', context.browser()?.version() ?? '', await page.evaluate(() => `${innerWidth}x${innerHeight}@${devicePixelRatio} ${/iPhone/.test(navigator.userAgent) ? 'iPhone UA' : ''}`));
+  if (process.env.PAIR) {
+    await page.goto(fs.readFileSync(`${S}/logs/r2-pair-link`, 'utf8'));
+    await page.getByTestId('mobile-pair-button').tap(); await page.waitForTimeout(6000);
+    console.log('paired:', await page.getByTestId('mobile-node-state').innerText());
+  }
+  for (const APP of ['Box fixed', 'Box before']) {
+    const tag = `p9-${APP.split(' ')[1]}`;
+    const out = await journey(page, shot, tag, APP);
+    fs.writeFileSync(`${S}/logs/${tag}.json`, JSON.stringify(out, null, 1));
+  }
+} catch (error) { console.error('ERROR', error.message.split('\n').slice(0, 3).join(' ')); await shot('p9-error'); process.exitCode = 1; }
+finally { await context.close(); }

@@ -1,0 +1,64 @@
+# Evidence 15: does a shorter memory in the macOS file client help git, and what does it cost? (TR-001, question 1)
+Script: probes/mac-cache-options/run.sh 1 (its lines "Terminated" are left out)
+Program: autobyteus-file-server built from d2b23db; the design's Mac mount options, only the cache options differ
+Environment: one macOS 26.6.2 VM: the share program, a stand-in for the carriers with 1 ms delay each way, one real mount; the other computer's work is done in the real folder
+Date: 2026-12-24
+Reading: the git test is the worst case: the Mac looked at the repository (git status) just before the other computer's commit and commits at once after it.
+Not covered: another person's computer, a real network, Linux (E19 has 0 of 20 there)
+
+delay each way: 1 ms
+26.6.2
+0.3.0-dev+d2b23db
+
+== today's design: actimeo=3
+  git: 39 of 40 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+      fatal: cannot lock ref 'HEAD': i
+  seen after, longest of 8: replaced 2.98 s, written over 2.69 s, new 0.01 s
+   10.85 s  500 small files written
+   43.12 s  git init, add, commit of them
+    2.50 s  git status, five times
+   16.19 s  a project of 2000 files in 200 folders unpacked
+    0.04 s  ls -lR of it, five times
+    0.02 s  grep -r in it, five times
+
+== one second: actimeo=1
+  git: 15 of 40 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+      fatal: cannot lock ref 'HEAD': i
+  seen after, longest of 8: replaced 1.12 s, written over 0.69 s, new 0.01 s
+   10.53 s  500 small files written
+   48.26 s  git init, add, commit of them
+    4.00 s  git status, five times
+   16.03 s  a project of 2000 files in 200 folders unpacked
+    0.04 s  ls -lR of it, five times
+    0.03 s  grep -r in it, five times
+
+== folders not remembered: acregmin=3,acregmax=3,acdirmin=0,acdirmax=0,acrootdirmin=0,acrootdirmax=0
+  git: 0 of 40 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+  seen after, longest of 8: replaced 0.02 s, written over 2.19 s, new 0.02 s
+   32.35 s  500 small files written
+  162.16 s  git init, add, commit of them
+   27.87 s  git status, five times
+   18.02 s  a project of 2000 files in 200 folders unpacked
+    0.48 s  ls -lR of it, five times
+    0.16 s  grep -r in it, five times
+
+== no unknown names remembered: actimeo=3,nonegnamecache
+  git: 39 of 40 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+      fatal: cannot lock ref 'HEAD': i
+  seen after, longest of 8: replaced 2.45 s, written over 2.80 s, new 0.02 s
+   13.60 s  500 small files written
+   53.50 s  git init, add, commit of them
+    3.17 s  git status, five times
+   17.18 s  a project of 2000 files in 200 folders unpacked
+    0.04 s  ls -lR of it, five times
+    0.02 s  grep -r in it, five times
+
+== nothing remembered: noac
+  git: 0 of 40 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+  seen after, longest of 8: replaced 0.04 s, written over 0.04 s, new 0.05 s
+   29.75 s  500 small files written
+  160.99 s  git init, add, commit of them
+   27.81 s  git status, five times
+   16.21 s  a project of 2000 files in 200 folders unpacked
+    0.41 s  ls -lR of it, five times
+    0.15 s  grep -r in it, five times

@@ -1,0 +1,35 @@
+# IMP-09 (N-8): the carrier as built, from the packaged desktop app and through a network provider's relay
+Step: probes/build-step-3/n8-packaged-carrier.sh (the two-node channel E2E with both nodes run from the packaged app)
+Commit: a19cd9d3b2. The app was packaged from d1e348f7ce (pnpm prepare-server, generate:electron, transpile-electron, build.js --mac, unsigned, APPLE_* unset); the four compiled files a19cd9d3b2 changed were then copied into its Resources/server/dist (diff -r of dist: no other .js differs)
+Environment: macOS 26.5.2 arm64; AutoByteus.app 1.5.20-beta.11 (enterprise flavour), Electron 42.11.16 as Node 24.19.0 (BoringSSL); two nodes on loopback, the network stand-in's CONNECT relays into each node's caller socket
+Date: 2026-12-23
+Result: PASS (9 of 9). Node and carrier are both the app's own binary; streams run through the relay (EC-01 to EC-08) and directly (EC-09); 64 MB each way in 0.9 s while both nodes' main threads are blocked for 8 s; a silent node's stream ends after 6.0 s.
+
+Not shown: a real tailnet (the Private Network extension needs the owner's sign-in; the stand-in relay has the same CONNECT and caller-line shape); a signed app; a packaged Linux app; x64. Evidence 13's blocking calls into a mounted share need the extension and the program; here the main threads are blocked by a busy action instead, and the mounted run is step 7's.
+
+Found on the way (fixed in a19cd9d3b2): with the packaged app, stopping a node that had carried a stream logged
+"Server process-tree sweep: 1 process(es) ... sending SIGTERM"; the target was "<defunct>", the carrier exited and not yet collected. The shutdown now waits for the carrier's exit.
+
+## Run
+binary: <worktree>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+server: <worktree>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
+node v24.19.0, electron 42.11.16, openssl 0.0.0
+<worktree>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/remote-collaboration/channel/carrier-process/carrier-process.js
+test exit: 0
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-01 two own nodes paired through the relays: each lists and asks the other; an unknown node is refused; the status fields reach the card 95ms
+EC-02: 64 MB each way through the relay in 901 ms while both nodes were busy
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-02 a stream through the relay carries 64 MB each way while both nodes' main threads are blocked 8218ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-03 closing one local socket ends the stream on both nodes 318ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-04 a refusal gives the other part's answer and joins nothing; end() ends both sides 888ms
+EC-05: the stream to a silent node ended after 6019 ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-05 a silent node: the stream ends within the liveness limit; once it answers again a new one opens 6398ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-06 Off on the other node ends its streams and answers off; removed there, notInstalled 665ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-07 the other node stopped with a stream open: it stops in time, the stream ends, and ask and open answer unreachable 1917ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-08 Unpair ends the streams, and both nodes answer notOwnNode 451ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts > The extension channel between two real servers (stand-in; autobyteus-834) > EC-09 paired by plain address: a stream goes directly, and the node stops in time with it open 10435ms
+ Test Files  1 passed (1)
+   Duration  33.92s (transform 168ms, setup 182ms, import 45ms, tests 33.28s, environment 0ms)
+programs that ran app.js or carrier-process.js during the test (program, script):
+<worktree>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus <worktree>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/app.js
+<worktree>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus <worktree>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/remote-collaboration/channel/carrier-process/carrier-process.js
+carrier processes left after the test: 0

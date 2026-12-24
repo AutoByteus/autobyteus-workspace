@@ -769,6 +769,10 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     await expect(manager.enabledProvider("private-network")).resolves.toBeNull();
     await expect(manager.setEnabled("network-b", true)).resolves.toMatchObject({ enabled: true });
     await expect(manager.enabledProvider("private-network")).resolves.toBe("network-b");
+    // autobyteus-834: off is still installed, unlike absent.
+    await manager.setEnabled("network-b", false);
+    await expect(manager.installedProvider("private-network")).resolves.not.toBeNull();
+    await expect(manager.installedProvider("shared-file-system")).resolves.toBeNull();
   });
 
   it("autobyteus-737: each item names the role it provides, from the catalog entry before install and the package after", async () => {

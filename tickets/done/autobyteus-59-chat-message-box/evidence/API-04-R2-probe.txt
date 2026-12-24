@@ -1,0 +1,24 @@
+Case API-04 (and API-01): the message-box probe, MB-06 with a long wrapping text added (commit 67dde9e8cc)
+Command: node autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs --browser-executable=/usr/bin/google-chrome --output-dir=<new> [--root=<copy with older SDK src>]
+Commit: fix = product source of fe159a9ddb (head fefad63c3e changes tickets only); SR-001 = SDK src of 6cbd4cec65; base = SDK src of 3060fe3960
+Environment: Linux x64, Node v22.23.2, Chrome 151 headless with scrollbars; MB-06 with --force-device-scale-factor at 0.76 0.83 0.91 1.1 1.25 1.5 1.75 2 3
+Date: 2026-12-24 11:07
+
+== fix: result: Pass; 97 cases, 0 fail
+  MB-01 Pass 6, MB-02 Pass 7, MB-03 Pass 6, MB-04 Pass 6, MB-05 Pass 6, MB-06 Pass 54, MB-07 Pass 6, MB-08 Pass 6
+
+== SR-001: result: Fail; 97 cases, 32 fail
+  MB-01 Pass 6, MB-02 Pass 7, MB-03 Pass 6, MB-04 Pass 6, MB-05 Pass 6, MB-06 Fail 26, MB-06 Pass 28, MB-07 Fail 6, MB-08 Pass 6
+  MB-06 border-box 1280x850 at 0.76: empty: 1 px higher than the box; empty: a scrollbar takes 14 px; 1 lines: 1 px higher than the box; 1 lines: a scrollbar takes 14 px; 2 lines: 1 px higher than the box; 2 lines: a scrollbar takes 14 px; 3 lines: 1 px higher than t
+  MB-06 content-box 1280x850 at 0.76: empty: 1 px higher than the box; empty: a scrollbar takes 14 px; 1 lines: 1 px higher than the box; 1 lines: a scrollbar takes 14 px; 2 lines: 1 px higher than the box; 2 lines: a scrollbar takes 14 px; 3 lines: 1 px higher than t
+  MB-06 border-box 1280x850 at 0.83: 2 lines: a scrollbar takes 15 px; 3 lines: a scrollbar takes 15 px; 4 lines: a scrollbar takes 15 px; 6 lines: a scrollbar takes 15 px; long wrapping line: a scrollbar takes 15 px
+  MB-06 content-box 1280x850 at 0.83: 2 lines: a scrollbar takes 15 px; 3 lines: a scrollbar takes 15 px; 4 lines: a scrollbar takes 15 px; 6 lines: a scrollbar takes 15 px; long wrapping line: a scrollbar takes 15 px
+
+== base: result: Fail; 97 cases, 46 fail
+  MB-01 Fail 3, MB-01 Pass 3, MB-02 Fail 4, MB-02 Pass 3, MB-03 Fail 3, MB-03 Pass 3, MB-04 Fail 3, MB-04 Pass 3, MB-05 Pass 6, MB-06 Fail 27, MB-06 Pass 27, MB-07 Fail 6, MB-08 Pass 6
+  MB-06 border-box 1280x850 at 0.76: empty: 3 px higher than the box; empty: a scrollbar takes 14 px; 1 lines: 3 px higher than the box; 1 lines: a scrollbar takes 14 px; 2 lines: 3 px higher than the box; 2 lines: a scrollbar takes 14 px; 3 lines: 3 px higher than t
+  MB-06 border-box 390x720 at 0.76: empty: 3 px higher than the box; empty: a scrollbar takes 15 px; 1 lines: 3 px higher than the box; 1 lines: a scrollbar takes 15 px; 2 lines: 3 px higher than the box; 2 lines: a scrollbar takes 15 px; 3 lines: 3 px higher than t
+  MB-06 border-box 320x575 at 0.76: empty: 3 px higher than the box; empty: a scrollbar takes 14 px; 1 lines: 3 px higher than the box; 1 lines: a scrollbar takes 14 px; 2 lines: 3 px higher than the box; 2 lines: a scrollbar takes 14 px; 3 lines: 3 px higher than t
+  MB-06 border-box 1280x850 at 0.83: empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 lines: 2 px higher than the box; 1 lines: a scrollbar takes 15 px; 2 lines: 2 px higher than the box; 2 lines: a scrollbar takes 15 px; 3 lines: 2 px higher than t
+
+MB-06 allows the frame 1 px short below 100 %: in API-07 the only frames short were below scale 1: 0.67:390->389, 0.67:320->319, 0.76:390->389, 0.76:320->319, 0.83:1280->1279, 0.91:320->319

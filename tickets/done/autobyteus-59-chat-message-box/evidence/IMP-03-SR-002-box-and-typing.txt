@@ -1,0 +1,37 @@
+# IMP-03 (SR-002): beside the box, and what typing does
+Commands: MB-05 of the probe on the base 3060fe3960 and on fe159a9ddb; a throw-away browser script (below)
+Commit: fe159a9ddb
+Environment: Linux x64, Node v22.23.2, Google Chrome 151.0.7922.173, headless with visible scrollbars
+Date: 2026-12-24
+
+== Box, microphone and Send, base against fe159a9ddb
+border-box 1280x850: microphone and Send SAME
+  base: box x=897 y=794 267x44 | microphone x=1172 y=794 44x44 | send x=1224 y=794 44x44
+  new:  box x=897 y=794 267x44 | microphone x=1172 y=794 44x44 | send x=1224 y=794 44x44
+content-box 1280x850: microphone and Send SAME
+  base: box x=896 y=748 268x90 | microphone x=1172 y=794 44x44 | send x=1224 y=794 44x44
+  new:  box x=896 y=794 268x44 | microphone x=1172 y=794 44x44 | send x=1224 y=794 44x44
+border-box 390x720: microphone and Send SAME
+  base: box x=16 y=663 258x45 | microphone x=282 y=664 44x44 | send x=334 y=664 44x44
+  new:  box x=16 y=662.81 258x45.19 | microphone x=282 y=664 44x44 | send x=334 y=664 44x44
+content-box 390x720: microphone and Send SAME
+  base: box x=16 y=618 258x90 | microphone x=282 y=664 44x44 | send x=334 y=664 44x44
+  new:  box x=16 y=662.81 258x45.19 | microphone x=282 y=664 44x44 | send x=334 y=664 44x44
+border-box 320x575: microphone and Send SAME
+  base: box x=16 y=518 188x45 | microphone x=212 y=519 44x44 | send x=264 y=519 44x44
+  new:  box x=16 y=517.81 188x45.19 | microphone x=212 y=519 44x44 | send x=264 y=519 44x44
+content-box 320x575: microphone and Send SAME
+  base: box x=16 y=473 188x90 | microphone x=212 y=519 44x44 | send x=264 y=519 44x44
+  new:  box x=16 y=517.81 188x45.19 | microphone x=212 y=519 44x44 | send x=264 y=519 44x44
+
+== Typing in a 30-line draft, the log above the box, closing and reopening; fe159a9ddb against SR-001 (6cbd4cec65)
+width 1280: typing results SAME AS SR-001
+  {"middleBefore":{"h":168,"top":65,"max":507},"middleAfter":{"h":168,"top":65,"max":507},"middleCaretShown":true,"endAfter":{"h":168,"top":507,"max":507},"logAtBottom":[2488,2488],"logInMiddle":[1000,1000]}
+  hidden box reports {"shown":false,"paddingTop":"10px","lineHeight":"21.75px","scrollHeight":0}; height before closing and after reopening [87.25, 87.25] (SR-001 [87, 87])
+width 390: typing results SAME AS SR-001
+  {"middleBefore":{"h":168,"top":70,"max":550},"middleAfter":{"h":168,"top":70,"max":550},"middleCaretShown":true,"endAfter":{"h":168,"top":550,"max":550},"logAtBottom":[2639,2639],"logInMiddle":[1000,1000]}
+  hidden box reports {"shown":false,"paddingTop":"10px","lineHeight":"23.2px","scrollHeight":0}; height before closing and after reopening [91.56, 91.56] (SR-001 [92, 92])
+
+The script: open the panel on a border-box page; fill 30 lines, put the caret on line 6, type; then at the end, type; with three
+lines in the box add 3000 px to the log, set it at the bottom and in the middle, press End and type; press Escape, read the hidden
+box's computed style, open the panel again from its launcher.

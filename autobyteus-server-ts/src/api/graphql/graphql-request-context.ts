@@ -2,11 +2,14 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import type { ClientIdentity } from "../../node-access/domain/client-identity.js";
 import { getClientIdentity } from "../security/node-access-gate.js";
 import type { ExtensionManager } from "../../extensions/services/extension-manager.js";
+import type { FileShares } from "../../file-shares/file-shares.js";
 
 /** The composed owners GraphQL resolvers reach through each request's context (built in the composition root). */
 export type GraphqlServices = Readonly<{
   /** The node's extensions (autobyteus-516). */
   extensions: ExtensionManager;
+  /** What the node knows about file shares (autobyteus-834). */
+  fileShares: Pick<FileShares, "list">;
 }>;
 
 export type GraphqlRequestContext = GraphqlServices & {

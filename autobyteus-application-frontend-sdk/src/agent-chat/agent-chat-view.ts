@@ -169,8 +169,13 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     send.disabled = !stop && !input.value.trim();
   };
   const grow = (): void => {
-    input.style.height = "auto";
-    input.style.height = `${Math.min(input.scrollHeight, 168)}px`;
+    // As many rows as the text has lines. The browser turns rows into a height without rounding; a height we measured would be rounded.
+    input.rows = 1;
+    input.style.overflowY = "hidden"; // a scrollbar would narrow the text and add lines
+    const { paddingTop, paddingBottom, lineHeight } = win.getComputedStyle(input);
+    const lines = Math.round((input.scrollHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)) / parseFloat(lineHeight));
+    input.style.overflowY = "";
+    input.rows = Math.max(1, lines);
     drawSend();
   };
   input.addEventListener("input", grow);

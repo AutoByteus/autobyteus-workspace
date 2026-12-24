@@ -25,21 +25,23 @@ const dataDir = async () => { const dir = await fs.mkdtemp(path.join("/tmp", "ab
 describe.skipIf(process.platform === "win32")("LocalControlSocket", () => {
   it("NAS-32 answers `access-code` with a fresh code's parts on the node's own computer; the socket is mode 0600 in a 0700 folder", async () => {
     const dir = await dataDir();
-    const parts = vi.fn(async () => ({ nodeId: "srv_node", address: null, setupCode: "code-one", expiresAt: "2026-11-08T10:30:00.000Z" }));
+    const answered = { nodeId: "srv_node", address: null, otherAddresses: ["http://192.0.2.10:29695"], setupCode: "code-one",
+      expiresAt: "2026-11-08T10:30:00.000Z" };
+    const parts = vi.fn(async () => answered);
     const socket = new LocalControlSocket(dir, { parts });
     sockets.push(socket);
     await socket.start();
     const socketPath = path.join(dir, "node-access", "local-control.sock");
     expect((await fs.stat(socketPath)).mode & 0o777).toBe(0o600);
     expect((await fs.stat(path.dirname(socketPath))).mode & 0o777).toBe(0o700);
-    await expect(requestAccessCodeParts(dir)).resolves.toEqual({ nodeId: "srv_node", address: null, setupCode: "code-one", expiresAt: "2026-11-08T10:30:00.000Z" });
+    await expect(requestAccessCodeParts(dir)).resolves.toEqual(answered);
     expect(parts).toHaveBeenCalledOnce();
     expect(await fs.readdir(path.join(dir, "node-access"))).toEqual(["local-control.sock"]);
   });
 
   it("refuses any other request (an older launcher's `setup-code` included), and a client of a node that is not running is told so", async () => {
     const dir = await dataDir();
-    const socket = new LocalControlSocket(dir, { parts: async () => ({ nodeId: "srv_node", address: null, setupCode: "x", expiresAt: "y" }) });
+    const socket = new LocalControlSocket(dir, { parts: async () => ({ nodeId: "srv_node", address: null, otherAddresses: [], setupCode: "x", expiresAt: "y" }) });
     sockets.push(socket);
     await socket.start();
     const net = await import("node:net");
@@ -65,7 +67,7 @@ describe.skipIf(process.platform === "win32")("LocalControlSocket", () => {
     const longDir = path.join("/tmp", "a".repeat(90));
     expect(localControlSocketPath(longDir)).toMatchObject({ ok: false, message: expect.stringContaining("Use a shorter data folder path") });
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    await new LocalControlSocket(longDir, { parts: async () => ({ nodeId: "srv_node", address: null, setupCode: "x", expiresAt: "y" }) }).start();
+    await new LocalControlSocket(longDir, { parts: async () => ({ nodeId: "srv_node", address: null, otherAddresses: [], setupCode: "x", expiresAt: "y" }) }).start();
     expect(error).toHaveBeenCalledWith(expect.stringContaining("local control socket not opened"));
     error.mockRestore();
     await expect(requestAccessCodeParts(longDir)).rejects.toThrow(/shorter data folder/);

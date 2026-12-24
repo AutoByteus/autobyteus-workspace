@@ -1,0 +1,37 @@
+import fs from 'node:fs';
+import { openChat, measure, brief } from './lib.mjs';
+export default async ({ page, shot, S }) => {
+  const tag = process.env.APP || 'fixed';
+  const frame = await openChat(page);
+  const input = frame.locator('[data-testid="agent-chat-input"]');
+  const out = [];
+  const typeLines = async (n) => { for (let i = 1; i <= n; i += 1) { if (i > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.type(`line ${i} of an invented note`); } };
+  const clear = async () => { await input.click(); await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace'); };
+  const note = async (kind, step) => { await page.waitForTimeout(250); const m = await measure(frame); out.push({ kind, step, ...m }); console.log(`${kind.padEnd(11)} ${step.padEnd(26)} ${brief(m)}`); return m; };
+  for (const kind of ['border-box', 'content-box']) {
+    const wantOn = kind === 'border-box';
+    if ((await frame.locator('#bb').innerText()).endsWith('on') !== wantOn) {
+      await frame.locator('[data-testid="agent-chat-panel"] button[aria-label*="lose"]').first().click();
+      await frame.locator('#bb').click();
+      await openChat(page);
+    }
+    await clear(); await note(kind, 'empty'); await shot(`07-${tag}-${kind}-empty`);
+    for (const n of [1, 2, 3, 5]) { await clear(); await typeLines(n); await note(kind, `${n} typed lines`); if (n === 3) await shot(`07-${tag}-${kind}-3lines`); }
+    await clear(); await note(kind, 'after deleting');
+    await typeLines(2); await page.keyboard.press('Control+a'); await page.keyboard.press('Control+c'); await page.keyboard.press('Control+End');
+    for (let i = 0; i < 5; i += 1) { await page.keyboard.press('Shift+Enter'); await page.keyboard.press('Control+v'); }
+    const many = await note(kind, 'pasted to 12 lines'); await shot(`07-${tag}-${kind}-12lines`);
+    const reached = await input.evaluate((box) => { box.scrollTop = box.scrollHeight; return box.scrollTop + box.clientHeight >= box.scrollHeight - 1; });
+    console.log(`${kind} 12 lines: value lines=${many.lines}, last line reachable=${reached}`);
+    await clear(); await typeLines(3); await page.keyboard.press('Enter'); await note(kind, 'after sending 3 lines');
+    console.log('  ', await frame.locator('#sent').innerText());
+    await typeLines(3);
+    await frame.locator('[data-testid="agent-chat-panel"] button[aria-label*="lose"]').first().click();
+    await page.waitForTimeout(500);
+    console.log('   chat closed, box visible:', await input.isVisible());
+    await frame.locator('[data-testid="agent-chat-launcher"]').click();
+    await input.waitFor(); await note(kind, 'reopened with 3-line draft'); await shot(`07-${tag}-${kind}-reopened`);
+    await clear();
+  }
+  fs.writeFileSync(`${S}/logs/desk-${tag}.json`, JSON.stringify(out, null, 1));
+};
