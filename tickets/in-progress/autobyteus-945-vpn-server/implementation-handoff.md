@@ -382,8 +382,8 @@ Earlier results that still stand:
   the block takes the WSL card's width.
 - Rendered surfaces: the page harness (IMP-17, IMP-31); the web app on real nodes (IMP-18, IMP-30); own emulator and
   simulator.
-- This round: Phone Setup in `nat` before joining, joined and with the code, en 1440, zh-CN 1440 and en 390; in
-  `mirrored` the same three; the page's Windows state in the same three; Start in en and zh-CN at 1440 and 390.
+- This round: Phone Setup joined, in `nat` and in `mirrored`, and the page's Windows state, each in en 1440, zh-CN 1440
+  and en 390; in `nat` also before joining and with the code shown, en 1440 only; Start in en and zh-CN at 1440 and 390.
 - Found and corrected this round: the block ran across the whole panel above the narrower WSL card. Widths now 672/672
   and 242/242.
 - Seen and not changed: the WSL card's lead under the VPN block ("Known Risks"); its cut code block at 390 px (`FU-010`).
