@@ -241,3 +241,6 @@
 ### SR-030: the page names its builder
 
 - The user asked for the builder's name on the page and chose "Agent Builder", below it "by" and the name. DEC-026 new, REQ-001 and AC-011 changed.
+- Clarified: REQ-015, the last choice that is kept includes the builder (question of the designer).
+- Checked: design `1f251a6c` and `e989fb07`, the specification and the pictures VIS-112 to 120. No finding.
+- For the architecture: "working" must cover the time the builder waits for its test copies; what "the files written for it" are when the user chose a workspace of his own.
