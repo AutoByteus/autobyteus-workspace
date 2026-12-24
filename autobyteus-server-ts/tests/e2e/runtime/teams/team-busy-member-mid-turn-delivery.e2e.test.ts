@@ -16,20 +16,25 @@ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpe
 import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
 import { E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT } from "../../helpers/team-run-graphql-documents.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
-import { waitConnected } from "../../helpers/agent-stream-frames.js";
+import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../../helpers/agent-stream-frames.js";
 import { buildStandaloneClaudeProcessEnv } from "../../../helpers/claude-cli-executable-candidates.js";
 
 // AC-004 / AC-014 (teammate path): a teammate's send_message_to reaches a busy member inside
 // its running turn instead of waiting for that turn to end. The sender is a Claude member;
-// the busy worker is a Claude or a Codex member. Gated by RUN_CLAUDE_E2E=1 (and RUN_CODEX_E2E=1
-// for the Codex worker).
+// the busy worker is a Claude or a Codex member. autobyteus-925 (AC-002): the worker reads it
+// while its command still runs; the command then runs to its end, which the worker reports in
+// that turn or in the turn it is told in. The worker's turns, tools and text come from its own
+// stream; the team's stream shows only its status and usage (autobyteus-688 C-6).
+// Gated by RUN_CLAUDE_E2E=1 (and RUN_CODEX_E2E=1 for the Codex worker).
 const binaryReady = (binary: string) => spawnSync(binary, ["--version"], { stdio: "ignore" }).status === 0;
 const claudeReady = process.env.RUN_CLAUDE_E2E === "1" && binaryReady("claude");
 const codexReady = claudeReady && process.env.RUN_CODEX_E2E === "1" && binaryReady("codex");
-const CODEX_WORKER_MODEL = process.env.CODEX_BACKEND_MODEL?.trim() || "gpt-5.6-luna";
+// TESTING.md's live Codex model, at medium effort. (autobyteus-925: `gpt-5.6-luna` held the teammate's message 3 s into the
+// command and still answered only after the command ended, or not at all.)
+const CODEX_WORKER_MODEL = process.env.CODEX_BACKEND_MODEL?.trim() || "gpt-6.1-terra";
 const TEAM_CASE_TIMEOUT_MS = 300_000;
 
-type TeamStreamMessage = { type: string; payload: Record<string, unknown> };
+type TeamStreamMessage = { type: string; payload: Record<string, unknown>; at: number };
 
 const workerCases = [
   { label: "claude worker", runtimeKind: "claude_agent_sdk", model: "haiku", enabled: claudeReady },
@@ -143,6 +148,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
       const memberConfig = (address: string, agentDefinitionId: string, runtimeKind: string, llmModelIdentifier: string) => ({
         memberAddress: address, agentDefinitionId, llmModelIdentifier, runtimeKind,
         autoExecuteTools: true, workspaceRootPath,
+        ...(runtimeKind === "codex_app_server" ? { llmConfig: { reasoning_effort: "medium" } } : {}),
       });
       const run = await execGraphql<{ createAgentTeamRun: { success: boolean; message: string; teamRunId: string | null } }>(
         "mutation C($input: CreateAgentTeamRunInput!) { createAgentTeamRun(input: $input) { success message teamRunId } }",
@@ -180,7 +186,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
         try {
           const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
           if (typeof parsed.type === "string") {
-            stream.push({ type: parsed.type, payload: (parsed.payload ?? {}) as Record<string, unknown> });
+            stream.push({ type: parsed.type, payload: (parsed.payload ?? {}) as Record<string, unknown>, at: Date.now() });
           }
         } catch {
           // ignore non-JSON frames
@@ -192,6 +198,27 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
       });
       // The stream takes commands from its CONNECTED message, not from the socket's open (autobyteus-461 release smoke).
       await waitConnected(stream);
+      const workerSocket = new WebSocket(
+        `ws://${runtimeServerUrl.hostname}:${runtimeServerUrl.port}${memberStreamPath(workerRunId, "agent_team", teamRunId)}`,
+      );
+      const workerFrames: Array<{ type: string }> = [];
+      workerSocket.on("message", (raw) => {
+        try {
+          for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) {
+            workerFrames.push(frame);
+            // The team stream already carries the worker's status and usage.
+            if (frame.type === "AGENT_STATUS" || frame.type === "TOKEN_USAGE_UPDATED") continue;
+            stream.push({ type: frame.type, payload: { ...frame.payload, agent_run_id: workerRunId }, at: Date.now() });
+          }
+        } catch {
+          // ignore non-JSON frames
+        }
+      });
+      await new Promise<void>((resolve, reject) => {
+        workerSocket.once("open", () => resolve());
+        workerSocket.once("error", reject);
+      });
+      await waitConnected(workerFrames);
       const waitFor = async (predicate: (message: TeamStreamMessage) => boolean, label: string, timeoutMs = 180_000) => {
         const deadline = Date.now() + timeoutMs;
         while (Date.now() < deadline) {
@@ -204,18 +231,20 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
       const ofWorker = (type: string) => (message: TeamStreamMessage) => message.type === type && message.payload.agent_run_id === workerRunId;
 
       try {
-        // A plain `sleep N; …` chain is blocked by the Claude CLI, which suggests backgrounding it.
-        const command = `python3 -c "import time; time.sleep(25); print('WORK_DONE')"`;
+        // A plain `sleep N; …` chain is blocked by the Claude CLI, which suggests backgrounding it. The command prints its
+        // last word only when it has run to its end, and says so in no other way.
+        const command = `python3 -c "import time; time.sleep(30); print('WORK' + '_DONE')"`;
         sendE2eSendMessageCommand(socket, {
           agent_run_id: workerRunId,
           content: `Use your shell/terminal tool (not in the background) to run exactly: ${command}\nThen reply with its output.`,
         });
         await waitFor(
           (message) => ofWorker("TOOL_EXECUTION_STARTED")(message) &&
-            JSON.stringify(message.payload.arguments ?? message.payload).includes("WORK_DONE"),
+            JSON.stringify(message.payload.arguments ?? message.payload).includes("time.sleep(30)"),
           "worker command started",
         );
-        const teammateContent = `From sender ${unique.slice(0, 6)}: your final reply must include the word PINEAPPLE.`;
+        const commandStartedAt = stream.find(ofWorker("TOOL_EXECUTION_STARTED"))!.at;
+        const teammateContent = `From sender ${unique.slice(0, 6)}: what is 17 + 25? Answer now, and include the word PINEAPPLE in that answer. Your command stays valid.`;
         sendE2eSendMessageCommand(socket, {
           agent_run_id: senderRunId,
           content: `Call send_message_to exactly once now with these exact JSON arguments: ${JSON.stringify({
@@ -233,32 +262,54 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
           "teammate message routed to the worker",
         );
         const workerCompletedIndex = await waitFor(ofWorker("TURN_COMPLETED"), "worker TURN_COMPLETED");
-        console.info(`[AC-004 ${workerCase.label}] worker/sender stream:`, JSON.stringify(stream
-          .map((message, index) => ({ index, type: message.type, run: message.payload.agent_run_id === workerRunId ? "worker" : message.payload.agent_run_id === senderRunId ? "sender" : "-",
-            tool: message.payload.tool_name, args: message.payload.arguments, result: typeof message.payload.result === "string" ? message.payload.result.slice(0, 160) : undefined,
-            error: typeof message.payload.error === "string" ? message.payload.error.slice(0, 300) : undefined }))
-          .filter((row) => row.run !== "-" && !["SEGMENT_CONTENT", "SEGMENT_START", "SEGMENT_END", "TOKEN_USAGE_UPDATED"].includes(row.type))));
-        expect(receiptIndex, "the teammate message arrived while the worker's turn was running").toBeLessThan(workerCompletedIndex);
-        await wait(10_000); // a second worker turn would start here if the message had waited for turn end
-
-        const workerStarted = stream.filter(ofWorker("TURN_STARTED"));
-        const workerCompleted = stream.filter(ofWorker("TURN_COMPLETED"));
-        expect(workerStarted, "no new worker turn was started for the teammate message").toHaveLength(1);
-        expect(workerCompleted).toHaveLength(1);
-        const turnIdOf = (message: TeamStreamMessage) => message.payload.turn_id ?? message.payload.turnId;
-        expect(turnIdOf(workerCompleted[0]!)).toBe(turnIdOf(workerStarted[0]!));
         // Text arrives as single SEGMENT_CONTENT frames or as SEGMENT_CONTENT_BATCH frames whose items carry the run ID.
-        const workerReply = stream
+        const workerText = (turnId?: unknown) => stream
           .flatMap((message) => message.type === "SEGMENT_CONTENT" ? [message.payload]
             : message.type === "SEGMENT_CONTENT_BATCH" ? (message.payload.items as Array<Record<string, unknown>> | undefined) ?? [] : [])
-          .filter((item) => item.agent_run_id === workerRunId && (item.segment_type ?? "text") === "text")
+          .filter((item) => item.agent_run_id === workerRunId && (item.segment_type ?? "text") === "text"
+            && (turnId === undefined || item.turn_id === turnId))
           .map((item) => String(item.delta ?? ""))
           .join("");
-        expect(workerReply).toContain("WORK_DONE");
-        expect(workerReply.toUpperCase()).toContain("PINEAPPLE");
-        console.info(`[AC-004 ${workerCase.label}] worker turn ${String(turnIdOf(workerStarted[0]!))}: receipt@${receiptIndex} < completed@${workerCompletedIndex}`);
+        // The command runs to its end and the worker reports it, in the same turn or in the one it is told in.
+        const ended = () => workerText().includes("WORK_DONE") || stream.some((message) =>
+          ofWorker("TOOL_EXECUTION_SUCCEEDED")(message) && JSON.stringify(message.payload.result ?? "").includes("WORK_DONE"));
+        for (const deadline = Date.now() + 120_000; !ended() && Date.now() < deadline;) await wait(500);
+        await wait(3_000);
+        console.info(`[AC-004 ${workerCase.label}] worker/sender stream:`, JSON.stringify(stream
+          .map((message, index) => ({ index, ms: message.at - commandStartedAt, type: message.type, run: message.payload.agent_run_id === workerRunId ? "worker" : message.payload.agent_run_id === senderRunId ? "sender" : "-",
+            tool: message.payload.tool_name, args: message.payload.arguments, result: message.payload.result === undefined ? undefined : JSON.stringify(message.payload.result).slice(0, 500),
+            error: typeof message.payload.error === "string" ? message.payload.error.slice(0, 300) : undefined }))
+          .filter((row) => row.run !== "-" && !["SEGMENT_CONTENT", "SEGMENT_CONTENT_BATCH", "SEGMENT_START", "SEGMENT_END", "TOKEN_USAGE_UPDATED"].includes(row.type))));
+        console.info(`[AC-004 ${workerCase.label}] worker text:`, JSON.stringify(workerText()));
+        expect(receiptIndex, "the teammate message arrived while the worker's turn was running").toBeLessThan(workerCompletedIndex);
+        const turnIdOf = (message: TeamStreamMessage) => message.payload.turn_id ?? message.payload.turnId;
+        const firstTurn = turnIdOf(stream.find(ofWorker("TURN_STARTED"))!);
+        expect(turnIdOf(stream[workerCompletedIndex]!)).toBe(firstTurn);
+        expect(stream.slice(0, workerCompletedIndex).filter(ofWorker("TURN_STARTED")), "no turn was started for the teammate message").toHaveLength(1);
+        expect(workerText(firstTurn).toUpperCase(), "read in the running turn").toContain("PINEAPPLE");
+        expect(ended(), "the command ran to its end").toBe(true);
+        const receiptAt = stream[receiptIndex]!.at;
+        // The moment the worker's answer shows: its text up to here names the word asked for.
+        let shown = "";
+        const answeredAt = stream.find((message) => {
+          if (message.type !== "SEGMENT_CONTENT" || message.payload.agent_run_id !== workerRunId
+            || (message.payload.segment_type ?? "text") !== "text") return false;
+          shown += String(message.payload.delta ?? "");
+          return shown.toUpperCase().includes("PINEAPPLE");
+        })!.at;
+        console.info(`[AC-004 ${workerCase.label}] receipt@${receiptAt - commandStartedAt}ms answered@${answeredAt - commandStartedAt}ms turns=${stream.filter(ofWorker("TURN_STARTED")).length}`);
+        expect(answeredAt - commandStartedAt, "answered while the 30 s command still ran").toBeLessThan(28_000);
+        expect(answeredAt - receiptAt, "answered within about 15 s").toBeLessThan(15_000);
+        // Claude's command is moved to the background so that the model can read; Codex's own command call yields.
+        if (workerCase.runtimeKind === "claude_agent_sdk") {
+          const moved = stream.find((message) => message.at >= receiptAt && ofWorker("TOOL_EXECUTION_SUCCEEDED")(message))!;
+          expect(JSON.stringify(moved.payload.result)).toContain("still running in the background");
+          expect(moved.at - receiptAt).toBeLessThan(7_000);
+          console.info(`[AC-004 ${workerCase.label}] moved@${moved.at - commandStartedAt}ms`);
+        }
       } finally {
         socket.close();
+        workerSocket.close();
       }
     },
     TEAM_CASE_TIMEOUT_MS,

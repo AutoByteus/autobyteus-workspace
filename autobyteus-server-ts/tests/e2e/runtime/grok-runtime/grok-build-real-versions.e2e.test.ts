@@ -30,6 +30,7 @@ import { AgentToolsMcpLocalServer } from "../../../../src/agent-tools/mcp/agent-
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 import { releaseAgent, releaseTurn } from "../../helpers/grok-release-turn.js";
 import { expectClosed, providerTurns } from "../../helpers/grok-provider-turns.js";
+import { busyMessages } from "../../helpers/grok-busy-messages.js";
 import { offeredTools, startGrokLocalModel } from "../../../support/grok-local-model.js";
 
 import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
@@ -476,6 +477,9 @@ for (const { line, installer } of versions) {
 
     providerTurns({ unified, model: () => model, host: () => server.mainUrl.host, stop, tokens,
       start: async () => runAgent(await definition(name(), "Provider turn test")) });
+
+    busyMessages({ unified, model: () => model, host: () => server.mainUrl.host, stop, shell, root: () => root,
+      start: async (workspaceRootPath) => runAgent(await definition(name(), "Busy message test"), { workspaceRootPath }) });
 
     it("waits for a late tool read; retries a failed reopen without accepting a previous read", async () => {
       const marker = randomUUID();

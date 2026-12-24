@@ -20,14 +20,14 @@ import { prepareLiveHome } from "../../helpers/live-test-home.js";
  *   LT90-E2E-002 (AC-009, REQ-008..011, UC-010; live Anthropic) a Team: the coordinator is the repository's scripted
  *                Antigravity CLI (`tests/fixtures/agy-failure-cli.mjs`), which calls the real `send_message_to` when the
  *                test opens a gate; the native member works through a three-step task. A note sent while the member's
- *                tool call runs and one sent while its model response streams are taken into the running turn at its next
- *                model request, once each, in order, with the same sender attribution as a message that starts a turn; a
- *                note sent while the final answer streams starts the member's next turn. Stored history shows each once,
- *                and every stored raw trace of the member has its own id (ESC-001).
- *   LT90-E2E-004 (AC-008 on the server, QR-001, UC-009, ESC-001; live Anthropic) the same Team shape: while the native
- *                member's tool call runs, the user sends it a message and then the lead sends a note. The server offers
- *                them one at a time (QR-001): the user's message is in the turn's next request, the note in the request
- *                after it, both in the same turn, once each, in order.
+ *                command runs (the command is moved to the background after 3 s, autobyteus-925) and one sent while its
+ *                model response streams are taken into the running turn at its next model request, once each, in order,
+ *                with the same sender attribution as a message that starts a turn; a note sent while the final answer
+ *                streams starts the member's next turn. Stored history shows each once, and every stored raw trace of the
+ *                member has its own id (ESC-001).
+ *   LT90-E2E-004 (AC-008 of autobyteus-925, UC-009, ESC-001; live Anthropic) the same Team shape: while the native
+ *                member's command runs, the user sends it a message and then the lead sends a note. The command is moved
+ *                to the background, and both are in the turn's next model request, in order, once each.
  *   LT90-E2E-003 (UC-006, REQ-003, CR-004; no gate, no key) a size refusal from a model with no context-window metadata
  *                (no token budget, so no compaction is possible) ends the turn at once with the size message; see its
  *                describe block below.
@@ -353,6 +353,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
       "You are a diligent engineering agent in a team.",
       "Use the run_bash tool for commands, exactly one command per tool call.",
       "Teammates may send you short notes while you work. Do not stop or start over for them; finish the user's steps in order.",
+      "When a command result says it is still running in the background, do not wait for it and do not check on it: go on with the next step.",
     ].join("\n"));
     const gates = [1, 2, 3].map((n) => path.join(runtimeRoot, `lt90-gate-${n}`));
     const notes = [1, 2, 3].map((n) => `LT90-NOTE-${n}: a short status note from the lead, number ${n}. No reply needed.`);
@@ -369,7 +370,8 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     const workerCalls = () => calls().slice(callsFrom).filter((call) => !isSummary(call));
     const gateAt: number[] = [];
     const openGate = async (index: number) => { await fs.writeFile(gates[index]!, "1"); gateAt.push(Date.now()); };
-    // Note 1 while the worker's `sleep 20` runs: its first request ended in that tool call.
+    // Note 1 while the worker's `sleep 20` runs: its first request ended in that tool call. 3 s later the command is
+    // moved to the background, and the next request carries its "still running" result and the note.
     await until(() => workerCalls()[0]?.endAt && workerCalls()[0]?.toolUse, "R1 ended in a tool call", 180_000);
     await openGate(0);
     // Note 2 while its second request streams (the essay and the next tool call).
@@ -408,6 +410,8 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     // When each note arrived: note 1 during the tool call, note 2 and note 3 while a model request streamed.
     expect(a1, "note 1 after R1 ended").toBeGreaterThan(r1!.endAt!);
     expect(a1, "note 1 before R2 left (during the sleep)").toBeLessThan(r2!.at);
+    expect(r2!.at - a1!, "R2 leaves when the sleep is moved, not when it would have ended").toBeLessThan(6_000);
+    expect(JSON.stringify(r2!.body), "the moved command's result").toContain("still running in the background");
     expect(a2, "note 2 after R2's response began").toBeGreaterThan(r2!.headersAt!);
     expect(a2, "note 2 before R2's response ended").toBeLessThan(r2!.endAt!);
     expect(r3!.stopReasons, "R3 is the final answer of the turn").toEqual(["end_turn"]);
@@ -421,8 +425,9 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     expect(usageTurns.length, "one usage reading per request").toBeGreaterThanOrEqual(4);
     expect(new Set(usageTurns.slice(0, 3)).size, "R1..R3 are one turn").toBe(1);
     expect(usageTurns[3], "R4 is the next turn").not.toBe(usageTurns[0]);
-    // The same sender attribution as a message that starts a turn (note 3).
-    const heading = (text: string | undefined) => String(text ?? "").split("\nmessage:")[0];
+    // The same sender attribution as a message that starts a turn (note 3). The attribution line is compared: a turn
+    // that note 3 starts may also carry the notice of the moved commands' ends in front of it.
+    const heading = (text: string | undefined) => String(text ?? "").split("\nmessage:")[0]!.split("\n").filter((line) => line.includes("sender address")).join("\n");
     expect(heading(noteMessage(r2!, notes[0]!)?.text)).toBe(heading(noteMessage(r4!, notes[2]!)?.text));
     expect(heading(noteMessage(r3!, notes[1]!)?.text)).toBe(heading(noteMessage(r4!, notes[2]!)?.text));
     expect(heading(noteMessage(r4!, notes[2]!)?.text)).toContain('sender address "/lead"');
@@ -438,12 +443,13 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     expectUniqueTraceIds(traces);
   }, 3 * STEP_MS);
 
-  it("LT90-E2E-004: the user's message and a Team member's note sent during one tool call are offered one at a time: the user's message in the next request, the note in the request after it, in the same turn, once each", async () => {
+  it("LT90-E2E-004: the user's message and a Team member's note sent during one command are both in the turn's next model request, in order, once each", async () => {
     await highTrigger();
     const { teamRunId, lead, worker, team } = await startTeam("lt90-004", [
       "You are a diligent engineering agent in a team.",
       "Use the run_bash tool for commands, exactly one command per tool call.",
       "The user and teammates may send you short notes while you work. Do not stop or start over for them; finish the user's steps in order.",
+      "When a command result says it is still running in the background, do not wait for it and do not check on it: go on with the next step.",
     ].join("\n"));
     const gate = path.join(runtimeRoot, "lt90-004-gate");
     const USER_NOTE = "LT90-USER-NOTE: the user adds that nothing else is needed. No reply needed.";
@@ -453,12 +459,14 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
       { name: "send_message_to", arguments: { target_agent_run_id: worker, content: NOTE }, untilFile: gate }])}` });
     await until(() => team.frames.some((frame) => frame.type === "AGENT_STATUS" && frame.payload.agent_run_id === lead && frame.payload.status === "running"), "the lead is busy (holding its send)", 60_000);
     sendE2eSendMessageCommand(team.socket, { agent_run_id: worker, content: [
-      "Do these steps in order.",
+      "Task LT90-004. Do these steps in order.",
       "Step 1: run `sleep 15` with run_bash.",
       "Step 2: run `sleep 3` with run_bash.",
       "Step 3: reply in one sentence that the steps are done, and name the notes you received. Do not call any tool in this step.",
     ].join("\n") });
-    const workerCalls = () => calls().slice(callsFrom).filter((call) => !isSummary(call));
+    // Only this worker's requests: the moved `sleep 20` of LT90-E2E-002 ends during this case, and its notice makes
+    // that case's worker send a request of its own.
+    const workerCalls = () => calls().slice(callsFrom).filter((call) => !isSummary(call) && JSON.stringify(call.body).includes("Task LT90-004."));
     // During the `sleep 15` (its first request ended in that tool call): first the user's message, then the lead's note.
     await until(() => workerCalls()[0]?.endAt && workerCalls()[0]?.toolUse, "R1 ended in a tool call", 180_000);
     const userSentAt = Date.now();
@@ -486,9 +494,12 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     expect(userSentAt, "the user's message after R1 ended").toBeGreaterThan(r1!.endAt!);
     expect(arrival()!.at, "the note after the user's message").toBeGreaterThan(userSentAt);
     expect(arrival()!.at, "the note before R2 left (during the sleep)").toBeLessThan(r2!.at);
-    // QR-001: one offer at a time. The user's message is in R2 (the next request); the note, offered once R2's boundary
-    // took the user's message, is in R3 (the request after it). Each once; neither earlier.
-    expect(requestCalls.slice(0, 3).map((call) => [userMessagesWith(call, USER_NOTE), userMessagesWith(call, NOTE)])).toEqual([[0, 0], [1, 0], [1, 1]]);
+    // Both are offered to the running turn at once, so R2 takes both (autobyteus-925 AC-008), the user's first. R2 leaves
+    // because the command was moved to the background, about 3 s after the user's message.
+    expect(requestCalls.slice(0, 3).map((call) => [userMessagesWith(call, USER_NOTE), userMessagesWith(call, NOTE)])).toEqual([[0, 0], [1, 1], [1, 1]]);
+    expect(JSON.stringify(r2!.body).indexOf(USER_NOTE)).toBeLessThan(JSON.stringify(r2!.body).indexOf(NOTE));
+    expect(r2!.at - userSentAt, "read within 6 s").toBeLessThan(6_000);
+    expect(JSON.stringify(r2!.body), "the moved command's result").toContain("still running in the background");
     expect(r2!.stopReasons, "R2 is a tool call (the turn has a request after it)").toEqual(["tool_use"]);
     expect(new Set(usageTurns.slice(0, 3)).size, "R1..R3 are one turn").toBe(1);
     // Stored: each input once, in order, inside the turn.
