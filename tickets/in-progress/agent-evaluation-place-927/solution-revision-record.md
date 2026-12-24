@@ -244,3 +244,7 @@
 - Clarified: REQ-015, the last choice that is kept includes the builder (question of the designer).
 - Checked: design `1f251a6c` and `e989fb07`, the specification and the pictures VIS-112 to 120. No finding.
 - For the architecture: "working" must cover the time the builder waits for its test copies; what "the files written for it" are when the user chose a workspace of his own.
+
+### SR-031: a short instruction on the page
+
+- The user wants the page to say what it does and how: describe a task for a new agent; drag an agent or team in and start, with a comment if one likes. DEC-027 new, REQ-001 and AC-001 changed. With the designer.

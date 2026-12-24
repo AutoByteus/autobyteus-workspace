@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-030); the design follows
-- Current solution revision ID: SR-030
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-031); the design follows
+- Current solution revision ID: SR-031
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -118,7 +118,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | Requirement | Use Cases | Feasibility Evidence |
 | --- | --- | --- | --- |
-| REQ-001 | The place has its own entry in the main menu and opens ready to talk. Its middle is the New chat page: the same message field with files, workspace, approval, model and effort; the title is Agent Builder, and below it stands who does the work: "by" and the name of the agent or team with the category (DEC-026) | UC-001 | N/A |
+| REQ-001 | The place has its own entry in the main menu and opens ready to talk. Its middle is the New chat page: the same message field with files, workspace, approval, model and effort; the title is Agent Builder, and below it stands who does the work: "by" and the name of the agent or team with the category (DEC-026). Above the field a short instruction says the two things one can do here and how: create and improve (DEC-027) | UC-001 | N/A |
 | REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: the category `agent-builder` says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
 | REQ-004 | There is one chat field for everything. Evaluating and improving an existing agent needs no typing: put it into the field and send. The page then gives the builder one fixed order with the agent's name, and with it what he wrote, if anything. A new agent begins with what he writes there. The conversation then opens, and he goes on writing there when he wants | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
@@ -147,7 +147,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | REQ | UC | Observable Expected Outcome |
 | --- | --- | --- | --- |
-| AC-001 | REQ-001, REQ-002 | UC-001 | The place is in the menu, and on a node with the package the first message can be sent at once |
+| AC-001 | REQ-001, REQ-002 | UC-001 | The place is in the menu, and on a node with the package the first message can be sent at once. A person who sees the page for the first time can say from its text alone how to create an agent and how to improve one |
 | AC-002 | REQ-003, REQ-005 | UC-003 | From "I want an agent that …", a new agent stands under Agents and answers in a chat, without the user editing a file or form |
 | AC-003 | REQ-004, REQ-022 | UC-002 | Every agent and team of the node is in the list. Dragging or clicking one and sending is enough to get, without typing, a result and the question whether to keep a new version. Nothing runs before he sends |
 | AC-004 | REQ-007 | UC-002 | After an evaluation, the agent's own memory, runs and workspaces on the node are unchanged |
@@ -206,6 +206,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-024 | Where do test runs happen, so that every user can evaluate with his subscription? | In two temporary test copies on the same computer, on the login that is there; only the default account. Passing the Mac's login to computers (relay) is forbidden by Anthropic for a shipped feature (924). Tried with the downloaded app: E-28. Accepted by the user: the tested agent also sees the Claude skills and hooks of this computer, as every agent of the app does. The tested agent works on the user's computer with his rights, as every agent does; it is no protection against an agent from a stranger. Replaces DEC-006 and DEC-012 | User, 2026-12-23 | Decided |
 | DEC-025 | Does the page install the missing package with one click? | No. The user: "it installs our agent package and then the user doesn't know what has been installed, then they feel scared". A sentence, and the user imports it himself where he sees what it is | User, 2026-12-23 | Decided |
 | DEC-026 | Does the page say who the builder is? | Yes, always, in small text below the title: "by Agent Package Creator Team". The title stays Agent Builder: it is the name in the menu, says what one can do there, and stays when the builder changes. The user asked for more transparency and chose this over the team's name as the title | User, 2026-12-24 | Decided |
+| DEC-027 | Does the page explain itself? | Yes, with a short instruction above the field: to create, describe your task; to improve, drag an agent or team into the field and start, with a comment if you like. The hint inside the field does not say it a second time | User, 2026-12-24 | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
