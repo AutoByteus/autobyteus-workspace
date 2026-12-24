@@ -839,3 +839,12 @@ Principle 19 (walk the design against its use cases), Principle 1 (trace the rea
 - **What it missed:** on the native runtime a dispatch stays open until the running turn takes the message. The second message was therefore offered just after the model request that took the first one. It waited for the whole answer, or for the next turn, though the requirement gives every message 6 seconds. The turn itself could take any number of messages; the limit was one step before it.
 - **The fix (SR-003):** a message that waits inside a turn has its own state in the input admission and no longer blocks the next one.
 - **Notice it by:** walk a use case that says "several" with two, at the same time, through every step, and write down when the second one passes each step. Compare that with the requirement's time. "One at a time" in a queue means one until what? Name the event that ends it on each runtime.
+
+### Case 65: Dead Code Searched By Export Only (autobyteus-925, ARCH-REV-002 AR-006)
+
+Principle 17 (no dead code).
+
+- **The design said (SR-002, SR-003):** the removal plan named what the change itself makes unnecessary. Dead code that was already in the changed files was not listed; the first review searched the exports and found none.
+- **What it missed:** four getters of changed classes that nothing in the product calls. One counted the state `queued`, right beside the new state, so the implementer would have had to decide what it counts although nobody asks.
+- **The fix (SR-004):** every member and export of every changed file was searched. What is dead is in the removal plan. What only tests or a documented library entry point use is listed with the reason it stays.
+- **Notice it by:** before handing a design on, search each class member and type field of the changed files, not only the exports. Unused-export checkers do not see them.

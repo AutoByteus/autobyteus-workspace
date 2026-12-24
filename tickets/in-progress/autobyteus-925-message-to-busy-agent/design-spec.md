@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Approved requirements baseline: `requirements-doc.md` at `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -47,7 +47,7 @@ One rule: when a message has waited 3 seconds unread, the running shell commands
 - In scope: UC-001 to 005, 007 to 009, 012 to 014 (changed). Areas: the run's input admission (one state), a shared watch, the Claude session, the shared ACP session with Grok's profile, the native turn and terminal layer, docs and glossary.
 - Derived consumers: `BackgroundTaskStart` gains one optional field; readers are the background task notice (uses it) and the native task reporter (does not need it). `prompt_running.startedByAgent` becomes `startedBy`; readers are the ACP session and `AcpTurnPrompts`, producer the Grok signals. `AgentRunBackend.dispatchUserInput` may answer `{ settled }`; its only caller is `AgentRun`, its only producer the AutoByteus backend.
 - Deliberately left alone: the queue's order, reservations and rules for a refused message; Codex; Antigravity; DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the web app (shows results and tasks as given); pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
-- Follow-ups: FU-001, FU-002.
+- Follow-ups: FU-001, FU-002, FU-003.
 
 ## Terminology
 
@@ -267,7 +267,8 @@ AcpTurnPrompts (existing, modified)
   agent:          its own end signal reports both and keeps the turn open until then (as today); it alone has a notice, can
                   become `nextPrompt`, and opens a turn when none is running
   resent_message: its own end signal reports both and keeps the turn open until then, like `agent`; no notice, never
-                  `nextPrompt`, opens no turn
+                  `nextPrompt`, opens no turn. It does not use up a waiting client prompt (`waitingToRun`): a `/compact` sent
+                  into a turn Grok started still waits for its own start
 
 AcpAgentSession (existing, modified)
 - After: `joinTurn` is async and works in both kinds of turn when the agent takes messages into a running turn; `acceptsJoin` says so
@@ -354,7 +355,7 @@ The watch knows ids and time only. Runtime owners know commands. The session cla
 | --- | --- | --- | --- | --- |
 | `ClaudeCommandBackgrounding` | watch, hooks, moved flag | `ClaudeSession` | `ClaudeSession` holding the watch | Add a method there |
 | `AcpAgentSession` | `AcpRunningTurnDelivery`, `AcpTurnPrompts` | `AcpAgentRunBackend` | The backend sending an extension request | `joinTurn` |
-| `AgentRunInputAdmissionState` | entries, claim, `waiting_in_turn` | `AgentRun` | The backend collecting messages itself and handing them over together | `waitsInTurn(claim)` |
+| `AgentRunInputAdmissionState` | entries, claim, `waiting_in_turn` | `AgentRun` | The backend collecting messages itself and handing them over together | `keepWaitingInTurn(claim)` |
 | `Agent` | `AgentTurn.foregroundCommands` | `AutoByteusAgentRunBackend` | The backend reading `context.state.activeTurn` to move | `moveRunningCommandsToBackground` |
 | `BackgroundProcessManager` | executor, scope, log | `run_bash` | `run_bash` registering tasks | `run` outcome |
 
@@ -391,7 +392,7 @@ Check before the implementation is handed on: `pnpm check:module-cycles`, no new
 | Interface | Subject Owned | Responsibility | Accepted Identity Shape(s) | Notes |
 | --- | --- | --- | --- | --- |
 | `AgentRunBackend.dispatchUserInput(dispatch): Promise<AgentRunBackendInputDispatchResult \| AgentRunBackendInputWaiting>` | One message | `{ settled }` only for an append the running turn holds | - | Codex, Claude, ACP and Antigravity never answer it |
-| `AgentRunInputAdmissionState.waitsInTurn(claim): boolean`; `awaitsResult(claim): boolean` (replaces `isClaimForEntry(claim, sequence)`) | Entries | False when the entry is gone, for example after a runtime failure | Entry sequence | `applyDispatchResult` and `applyDispatchFailure` find the entry by sequence: the claim or a waiting one |
+| `AgentRunInputAdmissionState.keepWaitingInTurn(claim): boolean`; `awaitsResult(claim): boolean` (replaces `isClaimForEntry(claim, sequence)`) | Entries | False when the entry is gone, for example after a runtime failure | Entry sequence | `applyDispatchResult` and `applyDispatchFailure` find the entry by sequence: the claim or a waiting one |
 | `new UnreadMessageWatch(moveRunningCommands: () => Promise<void>)`; `messageWaiting(id)`, `messageRead(id)`, `clear()`, `hasUnread` | Unread messages | Timing | Runtime's message id | Unknown ids in `messageRead` are ignored |
 | `ClaudeCommandBackgrounding.observeFrame(frame)`, `.hooks`, `.clear()`, `.processOpened()` | Claude's running commands | See Ownership Map | CLI frame | `queued` for an open input -> waiting; every other `command_lifecycle` state -> read |
 | `ClaudeSdkStreamingSession.moveCommandToBackground(toolUseId): Promise<boolean>` | SDK | Forward to `backgroundTasks(toolUseId)` | Tool call id | The SDK's throw passes through |
@@ -450,7 +451,7 @@ None beyond the existing profile (strategy) of the ACP layer.
 | Path | Kind | Change | Owner / Boundary | Responsibility | Must Not Contain | Replaced By |
 | --- | --- | --- | --- | --- | --- | --- |
 | `S/agent-execution/input/agent-run-input-entry.ts` | File | Add | Admission | `InputEntry`, `InputTerminal`, `EntryState` with `waiting_in_turn`, and the entry's `AgentPendingInputDto` (moved out) | Rules of order | - |
-| `S/agent-execution/input/agent-run-input-admission-state.ts` | File | Modify | Admission | `waitsInTurn`, `awaitsResult`; walk, terminals and results cover waiting entries | - | - |
+| `S/agent-execution/input/agent-run-input-admission-state.ts` | File | Modify | Admission | `keepWaitingInTurn`, `awaitsResult`; walk, terminals and results cover waiting entries | - | - |
 | `S/agent-execution/input/agent-run-input-contract.ts`, `B/agent-run-backend.ts` | File | Modify | Contract | `AgentRunBackendInputWaiting` | - | - |
 | `S/agent-execution/domain/agent-run.ts` | File | Modify | Run | Ends the dispatch of a waiting message, settles it later; one check in `claimNextInput` | Order rules | - |
 | `B/shared/unread-message-watch.ts` | File | Add | Watch | Timing rule | Runtime names | - |
@@ -489,7 +490,7 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `B/autobyteus/autobyteus-background-task-reporter.ts` | File | Keep | - | Already uses `startedAt` | - | - |
 | Unit tests beside each changed file; `tests/helpers/fake-claude-streaming-sdk.ts`, `acp-fake-agent-harness.ts` | File | Modify / Add | Tests | See Guidance | - | - |
 | `autobyteus-server-ts/docs/modules/{agent_execution,grok_build_runtime,codex_integration,antigravity_cli_runtime,deepseek_harness_runtime,skill_update_notices}.md`, `autobyteus-ts/docs/terminal_tools.md`, `GLOSSARY.md` | File | Modify | Docs | One table in `agent_execution.md`: runtime, message during a shell command, during another long tool. The others link to it. `agent_execution.md` also: "The dispatch stays claimed while the offer waits, so a second message waits for the first" becomes the rule of DS-009. `skill_update_notices.md`, "Busy run": its list of runtimes becomes a link to the table | A second table | - |
-| `docs/design-cases.md` | File | Modify (done with SR-003) | Design cases | Case 64; one line in Case 60 | - | - |
+| `docs/design-cases.md` | File | Modify (done with this design) | Design cases | Cases 64 and 65; one line in Case 60 | - | - |
 
 ## Folder Boundary Check
 
@@ -510,7 +511,17 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `ClaudeTurnTracker.isSendCancelled` | Its opposite is needed too | `isOpenInput` | One caller and its tests |
 | `AgentRunInputAdmissionState.isClaimForEntry` | A result can also belong to a waiting entry | `awaitsResult` | One caller |
 | The second `activeInputDispatch` check in `drainInputAfterLifecycleChange` | `claimNextInput` has it for both callers | `claimNextInput` | - |
+| `AgentRunInputAdmissionState.queuedEntryCount` | Dead: only its unit test reads it (3 places) | Tests read `pendingSnapshot()` | Evidence for this and the next three: word search over all tracked files outside `tickets/`, by the reviewer (AR-006) and again by the designer |
+| `ClaudeTurnTracker.isInterruptRequested` | Dead: nothing reads it | - | - |
+| `ClaudeBackgroundTaskRegistry.pendingCount` | Dead: only unit tests read it (7 places) | Tests read `drainForProviderTurn()`, which answers its "nothing pending" text when the list is empty. It empties the list, so it goes at the end of a test | - |
+| `setMcpServers?` in the query type of `claude-sdk-client.ts` | Dead: nothing calls it | - | Found by the designer's search over all changed files |
 | Capability check in `ClaudeSession.handleFrame`, `capabilitiesChecked` | Belongs to the owner of `capabilities` | `ClaudeSessionProcess` | Same warning text |
+
+Not called by the product, and kept:
+
+- `ClaudeSession.processState`: the unit tests and the live tests check through it that one CLI process stays open across turns, exits or is closed. No product surface shows that, and without the getter the tests would have to reach into the private process.
+- `ClaudeSdkClient.setCachedModuleForTesting`: the tests' only way to put a fake SDK in place of the installed one.
+- `Agent.postInterAgentMessage`, `Agent.postToolExecutionResult`: documented entry points of the `autobyteus-ts` library (`agent_runtime_loop_and_interrupt.md`). Each starts a path of its own through the inbox, the pipeline, the status and their docs, mostly in files this ticket does not touch. Whether the library still needs them is FU-003.
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -582,6 +593,7 @@ None beyond the existing profile (strategy) of the ACP layer.
 | Interjection refused | Pass | JSON-RPC error: undelivered, `undeliveredRetryAsStart`. Time-out: unknown, visible failure |
 | Run ends with a moved command | Pass | The handle is the agent's from the move on: `stopAllForRunEnd` stops it. Claude: ends with the CLI process |
 | Dependencies | Fixed (AR-005) | The terminal layer imported the turn's contract, a new folder cycle. It now has its own option `onMovable` |
+| Dead code in the changed files | Fixed (AR-006) | Members, not only exports, were searched in every changed file; see the Removal Plan |
 | Change inventory | Fixed (AR-003) | `skill_update_notices.md` added; the other docs that name busy runs were searched by the reviewer and stay right |
 
 ## Guidance For Implementation

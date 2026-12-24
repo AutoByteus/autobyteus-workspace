@@ -7,6 +7,7 @@ The latest `design-review-report.md` remains authoritative.
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / first design | SR-001, SR-002 | N/A | Fail | 9.4; Design Walk 7 | AR-001, AR-002, AR-003, AR-004, AR-005 |
+| ARCH-REV-002 | Round 2 / design revised | SR-003 | Fail | Fail | 9.8; Removal And Legacy 8 | AR-001 to AR-005 resolved; AR-006 new |
 
 ## Revision Entries
 
@@ -27,5 +28,31 @@ None.
 - New or remaining finding IDs: AR-001 (High), AR-002, AR-004, AR-005 (Medium), AR-003 (Low)
 - Material classification changes: none; `Large` / `High` confirmed
 - Score change and the resolved or new findings behind it: first score, 9.4. Category 2: 8 (AR-004); category 6: 8 (AR-005); category 11: 7 (AR-001, AR-002, AR-003); all others 10
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: no full-app run; Grok's methods aren't public; WSL and Antigravity not probed
+
+### ARCH-REV-002 — Findings resolved; unused code missing from the removal plan
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 2, SR-003
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`, AR-001 to AR-005
+- Relevant solution revision IDs: `SR-003`
+- Prior authoritative decision: `Fail` (ARCH-REV-001)
+- Current authoritative decision: `Fail`, `Design Impact`
+- What changed in the review result or what baseline was established: the new admission state was walked through refusal, Stop, shutdown, forced release, runtime failure, a held turn and the other backends, and holds. The corrected REQ-008 matches the code. One new finding, from a wider search for unused code.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open, High | Resolved | SR-003, DS-009, Guidance 11 | Walked against `agent-run-input-admission-state.ts`, `agent-run.ts`, `agent-run-termination.ts`, `turn-input-intake.ts`; 24 orders in `probes/review-admission-order.mjs` |
+| AR-002 | Open, Medium | Resolved | SR-003, `AcpTurnPrompts`, DS-007 | The rule covers every use of the old flag that decides an end |
+| AR-003 | Open, Low | Resolved | SR-003, docs row | `skill_update_notices.md` is listed |
+| AR-004 | Open, Medium | Resolved | SR-003, `MovedShellCall`, Guidance 1 | Bytes to the log, text only to the result |
+| AR-005 | Open, Medium | Resolved | SR-003, Dependency Rules | Checker with all planned imports stubbed: 0 new pairs, exit 0 |
+
+- New or remaining finding IDs: AR-006 (Medium)
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: 9.4 to 9.8. Categories 2, 6 and 11 rise to 10 (AR-001 to AR-005); category 10 falls to 8 (AR-006)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: no full-app run; Grok's methods aren't public; WSL and Antigravity not probed

@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: done; no dependencies installed in the worktree
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-003` (requirements and design)
+- Current solution revision ID: `SR-003` (requirements), `SR-004` (design)
 - Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `project-documents.md`, `handoff.md`, repository `DESIGN.md`, `TESTING.md` (2026-12-24)
 - Investigation status: complete
 
@@ -104,6 +104,8 @@
 | `probes/dsh-busy.mjs` | Second prompt on DeepSeek Harness 0.3.0-rc.4 | Refused, `-32602` "a prompt is already in flight for this session" | Reproduced | UC-010 | `dsh-second-prompt.log` |
 | `probes/review-grok-two.mjs` (architecture reviewer) | Two waiting messages on Grok 2.0.25: idle, Stop, taken; a moved command and Stop | Each settles and runs once; both are delivered after one move; the moved command still ran 6 s after Stop | Reproduced by the reviewer | UC-009, 013 | `review-grok-*.log` |
 | `scripts/module-cycles/check.mjs` with stubs (architecture reviewer) | The planned imports | One new folder pair, `tools <-> tools/terminal`; none when the terminal layer does not import the turn's contract | Measured by the reviewer | none | `design-review-report.md`, AR-005 |
+| `probes/review-admission-order.mjs` (architecture reviewer) | A small model of the admission rules: all 24 orders of two refusals, the turn's end and a third message | The order is always kept | Measured by the reviewer, on a model | UC-013 | `design-review-report.md`, round 2 |
+| Word search of every member and export of the changed files | Dead code | Dead: `queuedEntryCount`, `isInterruptRequested`, `pendingCount`, `setMcpServers?`. Used by tests only and kept: `processState`, `setCachedModuleForTesting`. Library entry points without a product caller: FU-003 | Measured | none | `design-spec.md`, Removal Plan |
 | Antigravity `agy` 1.6.4 | - | Not run: it needs Ryan's own sign-in. Its stream-json mode takes one prompt per process; steering exists in its ACP mode only (autobyteus-386) | Read | UC-010, ASM-001 | - |
 
 - Temporary diagnostics: none in the product. Probe scripts are in `probes/`; temporary files under `/tmp/ab925-*` are removed at the end.
@@ -139,7 +141,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `probes/*.mjs` | Solution Designer | Probe scripts | All runtimes | All | Complete | Evidence only |
 | `evidence/*.log` | Solution Designer | Probe logs | All runtimes | All | Complete | Evidence only |
-| `probes/review-grok-two.mjs`, `evidence/review-grok-*.log` | Architecture Reviewer | Probe of two messages and Stop on Grok | Grok 2 | UC-009, 013 | Complete | Evidence only |
+| `probes/review-grok-two.mjs`, `probes/review-admission-order.mjs`, `evidence/review-grok-*.log` | Architecture Reviewer | Two messages and Stop on Grok; order model | Grok 2, AutoByteus | UC-009, 013 | Complete | Evidence only |
 | `follow-ups.md` | Team | Follow-ups | - | - | Open | N/A |
 
 ## Assumptions, Unknowns, And Risks

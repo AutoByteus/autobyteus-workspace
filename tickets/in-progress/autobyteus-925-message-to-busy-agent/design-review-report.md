@@ -4,25 +4,25 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-001)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-003)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-002)
+- Reviewed Design Spec: `design-spec.md` (SR-003)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md`, `probes/`, `evidence/`
-- Relevant Solution Revision IDs: `SR-001`, `SR-002`
+- Relevant Solution Revision IDs: `SR-001`, `SR-002`, `SR-003`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: first architecture review of SR-002
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: worktree at `6abe09c7ae` (base `3060fe3960`, still the tip of `origin/personal` on 2026-12-24); code read at the cited lines; the design's probe logs; own Grok 2.0.25 probes (`probes/review-grok-two.mjs`, `evidence/review-grok-*.log`); the project's module-cycle checker with the planned imports stubbed in a throwaway clone. Not run: the full app, Antigravity, WSL.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-003, the answer to ARCH-REV-001
+- Prior Review Round Reviewed: 1 (`ARCH-REV-001`)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: worktree at `af7447b019` (base `3060fe3960`); the admission, `AgentRun`, termination, interrupt, row, notice and native intake code read in full; the module-cycle checker with all imports of SR-003 stubbed in a throwaway clone; a small model of the order rules (`probes/review-admission-order.mjs`); the Grok probes of round 1. Not run: the full app, Antigravity, WSL.
 
 ## Routing Classification Review
 
 - Task size: `Large`
 - Architectural risk: `High`
-- Classification rationale reviewed: three runtimes in two packages; a command outlives its call; a turn stays open for an undecided message; external contracts that are partly not public.
+- Classification rationale reviewed: three runtimes in two packages; several messages wait in one turn; a command outlives its call; a turn stays open for an undecided message; external contracts that are partly not public.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
 
@@ -34,14 +34,14 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 - Scope guardrail confirmed: yes. Other long tools, Antigravity, DeepSeek Harness, a Grok task panel and a release are outside.
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes`
-- Remaining material ambiguity, if any: none in the requirements. REQ-001 names UC-013, so its 6 s and "same turn" also hold for the second message.
+- Remaining material ambiguity, if any: none. The correction of SR-003 (DEC-007: AutoByteus starts the next turn with an unread message after Stop) matches the code: `T/agent/agent-turn.ts:132` closes the intake, and the refused entry is queued again.
 - Use cases missing from the design: none
-- Statements about existing code the design relies on: opened. One doesn't hold: "`AgentRun`'s input queue (already right for all senders)" (`design-spec.md` L46), see AR-001.
+- Statements about existing code the design relies on: opened; they hold, also the one about notice services (a service with a notice on its way gives none to the next message).
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001, 002, 003 | Changed | Pass | Pass | Pass | Confirmed | none |
-| UC-004 | Changed | Pass | Pass | Pass | Confirmed | the output file must be complete: AR-004 |
+| UC-004 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-005 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-006 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-007 | Changed | Pass | Pass | Pass | Confirmed | none |
@@ -49,8 +49,8 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | UC-009 | Changed | Pass | Pass | Pass | Confirmed | none; two waiting messages and a moved command were probed too |
 | UC-010 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-011 | Passing through | Pass | Pass | Pass | Confirmed | none |
-| UC-012 | Changed | Pass | Pass | Pass; the failed end is open | Confirmed | AR-002 |
-| UC-013 | Changed | Fail on AutoByteus | Pass | Fail on AutoByteus | Needs Correction | AR-001 |
+| UC-012 | Changed | Pass | Pass | Pass | Confirmed | none |
+| UC-013 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-014 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-015 | Passing through | Pass | Pass | Pass | Confirmed | none |
 
@@ -67,7 +67,7 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | --- | --- | --- | --- |
 | Assessment is present for the current task posture | Pass | `design-spec.md` L79-93 | none |
 | Root-cause classification is explicit and evidence-backed | Pass | `Missing Invariant` | none |
-| Refactor needed now / no refactor needed / deferred decision is explicit | Pass | the capability check and the `startedBy` union | none |
+| Refactor needed now / no refactor needed / deferred decision is explicit | Pass | the capability check, the `startedBy` union, and the entry file of the admission | none |
 | Refactor decision is supported by the concrete design sections or residual-risk rationale | Pass | file mapping, removal plan | none |
 
 ## Data Contract Verdict
@@ -75,7 +75,8 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | Record / Message | Each Field Has A Meaning, A Writer And A Reader? | Identities, Relationships And Lifecycle Are Explicit? | Each In-Scope Flow Walked Through It, With An Example Per Case? | Checked Against Existing Data And Real Dependencies It Relies On? | The Layers Above Follow It Without Mappings, Recomputed Facts Or Second Copies? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | `RunningCommandMoved`, `CommandNotStarted` | Pass | Pass | Pass | Pass | Pass | Pass |
-| Hand-over from executor to manager (`kind: 'moved'`) | Pass | Pass | Pass | Fail: the form of the output so far | Pass | Fail (AR-004) |
+| `MovedShellCall`, `FollowedCallEnd` | Pass | Pass | Pass | Pass: the executor already holds buffers | Pass | Pass |
+| `AgentRunBackendInputWaiting` | Pass | Pass: one per message, never rejects | Pass | Pass | Pass | Pass |
 | `BackgroundTaskStart.stopCommand?` | Pass | Pass | Pass | Pass: `kill -- -<pid>` run in macOS bash 3.2, parsed by dash | Pass | Pass |
 | Claude `updatedToolOutput` | Pass | Pass | Pass | Pass: `claude-hooks-by-id.log` | Pass | Pass |
 | `message_settled`, `startedBy` | Pass | Pass | Pass | Pass: two messages each settle and run once (`review-grok-two-idle.log`, `-two-cancel.log`, `-two-taken.log`) | Pass | Pass |
@@ -92,12 +93,13 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-002 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-003 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass for one message; for a second one see the walk (AR-001) |
+| DS-003 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-004 | Return-Event | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-005 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-006 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-007 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass; its failed end: AR-002 |
+| DS-007 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-008 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
+| DS-009 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -107,6 +109,7 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | `AcpAgentSession` | Pass | Pass | Pass | Pass | Grok's names stay in `B/grok/` |
 | `Agent` | Pass | Pass | Pass | Pass | Same shape as `appendToActiveTurn` |
 | `BackgroundProcessManager` | Pass | Pass | Pass | Pass | |
+| `AgentRunInputAdmissionState` | Pass | Pass | Pass | Pass | The backend offers and answers; it keeps no queue of its own |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
@@ -116,6 +119,7 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | Extension requests on ACP | Pass | Pass | N/A | Pass | `AcpClientConnection.extension` exists |
 | Background tasks, their end and notices | Pass | Pass | N/A | Pass | |
 | Texts | Pass | Pass | Pass | Pass | |
+| Several messages waiting in one turn | Pass | Pass | N/A | Pass | The admission and the intake are extended; no second queue |
 
 ## Ownership Overlap Verdict
 
@@ -127,19 +131,20 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | Command start on Claude | `B/claude/session/claude-background-task-registry.ts:309` | One owner | Pass | None |
 | How a moved command ended | `T/tools/terminal/background-process-manager.ts:175` (`own`), the executor's rest of the call | One owner | Pass | None, because `own()` runs only after the rest of the call |
 | "Moved" on Claude | registry, `ClaudeCommandBackgrounding` | Separate owners | Pass | None |
+| A message waiting in an AutoByteus turn | `S/agent-execution/input/agent-run-input-admission-state.ts:162`, `T/agent/turn-input-intake.ts:31`, the watch | Separate owners | Pass | None. A change that touches only one: the turn takes only one message per request, then only the intake changes |
+| One dispatch at a time | `S/agent-execution/domain/agent-run.ts:380,437,439` | One owner, `claimNextInput` | Pass | None. It also closes a small gap of today: `postUserMessage` doesn't check for a running dispatch |
 
 ## Dependency Graph Verdict
 
-Module graph: `scripts/module-cycles/check.mjs`, base `6abe09c7ae`, type-only imports included, in a throwaway clone with every planned import stubbed. Folder pairs that import each other today: 76 at depth 1, 220 at depth 2, 254 at depth 3. With the plan: 255.
+Module graph: `scripts/module-cycles/check.mjs`, base `af7447b019`, type-only imports included, in a throwaway clone with every import planned in SR-003 stubbed, also `agent-run-input-entry.ts` and `AgentRunBackendInputWaiting`. Folder pairs that import each other: 76, 220 and 254 at depth 1, 2 and 3, the same before and after. 0 new pairs, exit 0.
 
-- New pair: `T/tools` <-> `T/tools/terminal` (exit 1), see AR-005.
-- Internal edges in the existing big server group (430 to 432 files): the new ACP and Grok files join it through `acp-agent-session-profile.ts`, as their neighbors do. No new pair; kept, not extended by a new break.
+- The new ACP and Grok files join the existing big server group (430 to 432 files) through `acp-agent-session-profile.ts`, as their neighbors do. No new break. The implementer will see this as one "review" line of the check; this is its disposition.
 
 The planned graph is explicit: `Pass`. Edges, their steps and the forbidden shortcuts are listed; collaborators come by constructor; `agentInitialized` is set before any turn can exist.
 
 | Common Dependency Break (Principle 11) | The Change Adds Or Extends It? | Evidence (Edge, `path:line`) | Ownership Cause And The Move That Removes It | Verdict |
 | --- | --- | --- | --- | --- |
-| A cycle between modules, directly or through a third | Yes | `T/tools/terminal/background-process-manager.ts` -> `T/tools/foreground-command-control.ts`, against `T/tools/index.ts:26` -> `T/tools/terminal/index.ts` | The manager and the executor get the turn's contract, though they only need to offer the move of one started command. AR-005 | Fail |
+| A cycle between modules, directly or through a third | No | checker run above; the terminal layer imports neither `T/tools/foreground-command-control.ts` nor `T/tools/base-tool.ts` | - | Pass |
 | An edge pointing back against a spine | No | - | - | Pass |
 | A shared, core, or lower-level module depending on a feature or higher-level module | No | the watch imports no runtime | - | Pass |
 | A boundary bypass | No | - | - | Pass |
@@ -158,7 +163,9 @@ Claims about imports (the watch imports no runtime; ACP code has no Grok names; 
 | `AcpAgentSession.joinTurn` | Pass | Pass | Pass | Low | Pass |
 | `Agent.moveRunningCommandsToBackground` | Pass | Pass | Pass | Low | Pass |
 | `ForegroundCommandControl` | Pass | Pass | Pass | Low | Pass |
-| `BackgroundProcessManager.run` outcome | Pass | Pass | Pass | Low | Pass |
+| `BackgroundProcessManager.run` outcome, `onMovable` | Pass | Pass | Pass | Low | Pass |
+| `dispatchUserInput` with `{ settled }` | Pass | Pass | Pass | Low | Pass |
+| `waitsInTurn(claim)`, `awaitsResult(claim)` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass`
 
@@ -166,7 +173,7 @@ Empty indirection check: `Pass`
 
 | Subsystem / Capability Area | Ownership Allocation Is Clear? | Reuse / Extend / Create-New Decision Is Sound? | Supports The Right Spine Owners? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `B/shared`, `B/claude/session`, `B/acp`, `B/grok`, `T/agent`, `T/tools/terminal` | Pass | Pass | Pass | Pass | The watch gets the move function because the three movers are its owners' own work |
+| `S/agent-execution/input`, `B/shared`, `B/claude/session`, `B/acp`, `B/grok`, `T/agent`, `T/tools/terminal` | Pass | Pass | Pass | Pass | The watch gets the move function because the three movers are its owners' own work |
 
 ## Reusable Owned Structures Verdict
 
@@ -190,21 +197,21 @@ Each domain word keeps one meaning: `Pass`
 
 | File | Responsibility Is Singular And Clear? | Responsibility Matches The Intended Owner/Boundary? | Responsibilities Were Re-Tightened After Shared-Structure Extraction? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| New files (`unread-message-watch.ts`, `claude-command-backgrounding.ts`, `acp-running-turn-delivery.ts`, `grok-build-running-turn-messages.ts`, `turn-foreground-commands.ts`, `foreground-command-control.ts`, `running-command-notes.ts`) | Pass | Pass | Pass | Pass | |
-| Changed files | Pass | Pass | Pass | Pass | `claude-session.ts` must not grow; the plan moves the capability check out |
+| New files (`agent-run-input-entry.ts`, `unread-message-watch.ts`, `claude-command-backgrounding.ts`, `acp-running-turn-delivery.ts`, `grok-build-running-turn-messages.ts`, `turn-foreground-commands.ts`, `foreground-command-control.ts`, `running-command-notes.ts`) | Pass | Pass | Pass | Pass | |
+| Changed files | Pass | Pass | Pass | Pass | `claude-session.ts` must not grow. `agent-run.ts` has 481 non-empty lines and the admission 486; the entry's types and view move out first |
 
 ## Subsystem / Folder / File Placement Verdict
 
 | Path / Item | Target Placement Is Clear? | Folder Matches Owning Boundary? | Mixed-Layer Or Over-Split Risk | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| All new files | Pass | Pass | Low | Pass | `foreground-command-control.ts` is right beside `base-tool.ts`; AR-005 is about who imports it |
+| All new files | Pass | Pass | Low | Pass | `foreground-command-control.ts` is right beside `base-tool.ts`; only `run_bash`, `base-tool.ts` and the turn import it |
 
 ## Removal / Decommission Completeness Verdict
 
 | Item / Area | Redundant / Obsolete Piece To Remove Is Named? | Replacement Owner / Structure Is Clear? | Removal / Decommission Scope Is Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `startedByAgent`, `isSendCancelled`, `capabilitiesChecked` | Pass | Pass | Pass | Pass | All uses found by search are in the plan's files |
-| Dead exports in the touched files | Pass | N/A | Pass | Pass | Search of every export of the touched files: none unused |
+| `startedByAgent`, `isSendCancelled`, `capabilitiesChecked`, `isClaimForEntry`, the second dispatch check | Pass | Pass | Pass | Pass | All uses found by search are in the plan's files |
+| Dead code in the touched files | Fail | N/A | Fail | Fail | AR-006. Round 1 searched only exports; this round also class members |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -222,20 +229,24 @@ Each domain word keeps one meaning: `Pass`
 
 | Topic / Area | Example Was Needed? | Example Is Present And Clear? | Bad / Avoided Shape Is Explained When Helpful? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Early return, held back, read or not | Yes | Pass | Pass | Pass | |
+| Early return, held back, read or not, two messages | Yes | Pass | Pass | Pass | |
 
 ## Design Walk Verdict
 
-`Fail`: AR-001, AR-002; AR-003 for the change inventory.
+`Pass`
 
-What I repeated:
+What I repeated for SR-003:
 
-- **UC-013, AutoByteus: fails.** Below, AR-001. Claude: `submitInput` returns after sending, so both messages reach the CLI. Grok: the interjection is answered `queued` at once, and both are delivered after one move (`review-grok-two-taken.log`).
-- **UC-009, Grok:** two waiting messages both settle as `queued_for_next_turn` and start one after the other, so counting them is right. A moved command still ran 6 s after Stop, in two runs (`review-grok-moved-cancel-1.log`, `-2.log`).
-- **UC-012:** the normal miss works. A miss that ends with an error has no decided result: AR-002.
-- **UC-015:** `/compact` in an input turn is declined, `notInto` keeps it queued without a loop, and it runs after the turn.
-- **UC-001 to 006, native hand-over (Guidance 1 to 4):** the synchronous change of listeners, "the end wins", `handles.add` at the move and `own()` after the followed call give exactly one end and no gap. Only the form of the bytes is open: AR-004.
-- **UC-007, 008, 010, 011, 014, a refused interjection, the run's end:** pass.
+- **UC-013, AutoByteus:** m1 is offered and waits, the claim is free, m2 is offered. `TurnInputIntake.take()` gives both to the next request, in order. The two results are applied one after the other in the run's queue, so rows and notices keep the order.
+- **Order after a refusal:** the walk skips only entries that wait in the active turn; an entry of an ended turn stops it, and `notInto` keeps the refused one first. I tried all 24 orders of "m1 refused, m2 refused, the turn ends, m3 arrives" in a model of these rules: always m1, m2, m3 (`probes/review-admission-order.mjs`).
+- **Stop:** no claim while the interrupt is reserved; the closed intake refuses both; m1 starts the next turn after the terminal, m2 joins it. A message that is still being sent when Stop comes meets a closed intake and is refused at once.
+- **A terminal seen before the result:** it stays on the entry. After `taken` it is applied, a new queueing drops it (`requeue`).
+- **Server shutdown, terminate, forced release:** a waiting message is an entry, so `isQuiescent`, `waitForQuiescence` and `isRootShutdownQuiescent` wait for it. The refusal is cancelled under the fence. `tryPrepareIfQuiescent` also refuses, though no dispatch is running.
+- **Runtime failure:** all entries fail; a late result finds none and only settles its notice.
+- **A turn held for a compaction retry:** the waiting entry shows as `held`, as a claimed one does today, because it has the turn's id.
+- **Other backends:** they never answer `{ settled }`, so no entry is ever `waiting_in_turn` and the walk is today's.
+- **UC-012, a failed resent prompt:** its own end signal ends the turn as failed. **UC-004, a cut character:** the log gets the bytes.
+- The other use cases: carried from ARCH-REV-001; nothing they rest on changed.
 
 ## Material Premise Validation (Only When Needed)
 
@@ -249,7 +260,7 @@ What I repeated:
 - Forward current or approved target production caller/event path: `AcpAgentSession.joinTurn` -> interjection -> `steer_settled queued_for_next_turn` -> `prompt_running remote-turn-…` -> the provider answers this prompt with an error (usage limit, network) -> `turn_completed` with an error -> `onPromptCompleted` (`acp-agent-session.ts:394-401`)
 - Lifecycle preconditions and material consequence at the claimed point: the message has no `session/prompt` request of its own, so this signal is the only report of its failure
 - Reachability: `Reachable`. The provider-error path exists and is handled today for Grok's own prompts; I didn't provoke one in a resent prompt.
-- Review consequence / proportionate response: AR-002
+- Review consequence / proportionate response: decided in SR-003 (`AcpTurnPrompts`, DS-007); AR-002 is resolved
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -257,82 +268,30 @@ None.
 
 ## Review Decision
 
-`Fail`. The structure is sound and most of it can stay as it is. Four points need a design revision before implementation, and one small correction goes with them.
+`Fail`, for one small point. All five findings of round 1 are resolved, and the new state in the admission holds. Unused code in the changed files is missing from the removal plan.
 
 ## Findings
 
-### AR-001 — On AutoByteus the second message isn't read in time, and perhaps not in the same turn
+### AR-006 — Unused code in the changed files is missing from the removal plan
 
 - Type: `Design Impact`
-- Severity: `High`; category 11
-- Protects: REQ-001, UC-013
+- Severity: `Medium`; category 10
+- Protects: UC-013 and UC-001, whose files these are; design principle 17 (dead code in touched files is part of the change)
 - Scope status: `Within Approved Scope`
 - Required update changes approved behavior: `No`
-- Affected behavior: two messages while one command runs (the user writes twice, or the user and another agent write)
-- Problem: the second message stays in `AgentRun`'s queue until the first one is taken. It is then offered to the turn just after the request boundary that took the first one, so it waits for the model's whole answer. If the answer calls a tool, the second message is read after it. If the answer is the final text ("42, your command goes on"), the turn ends, the offer is refused, and the message starts the next turn. REQ-001 asks for 6 seconds and the same turn, and names UC-013. AC-008 alone wouldn't show this, because it checks only that both are read, in order, once.
-- Evidence:
-  - `S/agent-execution/input/agent-run-input-admission-state.ts:163`: no new claim while `activeClaim` is set; `S/agent-execution/domain/agent-run.ts:437-439`: no drain while a dispatch is active.
-  - `B/autobyteus/autobyteus-agent-run-backend.ts`, `appendToActiveTurn`: awaits the offer. `T/agent/turn-input-intake.ts:49-55`: the offer resolves only in `settleClaimed`, that is after the boundary (`T/agent/loop/llm-phase.ts:234-251`).
-  - `T/agent/loop/agent-turn-runner.ts`, case `final`: the turn ends without a look at waiting offers; `T/agent/agent-turn.ts:132` closes the intake, which refuses them.
-  - `autobyteus-server-ts/docs/modules/agent_execution.md`: "The dispatch stays claimed while the offer waits, so a second message waits for the first".
-  - The design's walk marks UC-013 `Pass` because "the second message is offered after the first was taken and gets its own 3 s" (L502), and calls the queue "already right for all senders" (L46).
-- Required update: decide how every message that waits for the running AutoByteus turn reaches that turn before its next request boundary, so that `TurnInputIntake.take()` takes them together. Name the owner that drives this and what it does in these cases: the order of messages; an offer refused because the turn ended (each message starts the next turn once, in order); Stop; and the pending state the user sees. This probably touches the input admission, which the design names as its escalation trigger (L26), so review that choice against Codex, Claude and ACP too. Add a test that both messages are in the same model request. If you judge that a later reading of the second message is acceptable, that changes REQ-001 and needs a requirements revision instead.
-- Proportionate because: `TurnInputIntake` already takes any number of offers in order; only the hand-over in front of it is limited to one.
-- Recommended recipient: `/solution_designer`
+- Problem: four getters in files this change modifies are called by nothing in the product. The first one counts the state `queued`, right beside the new state `waiting_in_turn`, so the implementer would have to decide what it counts though nobody asks; the last one takes room in a file that is at its size limit.
+- Evidence (search over `autobyteus-server-ts`, `autobyteus-ts`, `autobyteus-web`):
 
-### AR-002 — How a turn ends when a resent message fails isn't decided
+| Member | Where | Who calls it |
+| --- | --- | --- |
+| `queuedEntryCount` | `S/agent-execution/input/agent-run-input-admission-state.ts:446` | only its unit test (3 places) |
+| `isInterruptRequested` | `B/claude/session/claude-turn-tracker.ts:137` | nothing |
+| `pendingCount` | `B/claude/session/claude-background-task-registry.ts:114` | only unit tests |
+| `processState` | `B/claude/session/claude-session.ts:163` | only unit and E2E tests |
 
-- Type: `Design Impact`
-- Severity: `Medium`; category 11
-- Protects: REQ-007, UC-012, AC-009
-- Scope status: `Within Approved Scope`
-- Required update changes approved behavior: `No`
-- Affected behavior: a Grok turn whose waiting message runs as Grok's next prompt, and that prompt ends with an error (`MP-001`)
-- Problem: today a client prompt reports its failure through its own request, and only a prompt started by the agent reports it through the end signal. `resent_message` is a third kind: the user's message, but with no request. The design says how it starts and that its end ends the turn, not what a failed end does. If `startedByAgent` becomes `startedBy === 'agent'`, the turn ends as completed and the user sees no error for a message that got no answer.
-- Evidence: `B/acp/session/acp-turn-prompts.ts:69-74` (`promptEnded` returns `startedByAgent`) and `:80-82` (`isOver` counts only such a prompt as running); `B/acp/session/acp-agent-session.ts:398-400` (the failure is used only when `promptEnded` is true); `design-spec.md` L174, L231, L501.
-- Required update: state in the ownership of `AcpTurnPrompts` and in DS-007 that the prompt's own end signal decides for `agent` and `resent_message`, failure included, and that a running resent prompt keeps the turn open. State which of the other uses of the old flag (the notice, `nextPrompt`) follow `agent` only. Add the failed miss to the walk and the tests.
-- Proportionate because: it is one rule for a union the design already adds.
-- Recommended recipient: `/solution_designer`
-
-### AR-004 — The output so far is handed over as text, which can damage bytes at the cut
-
-- Type: `Design Impact`
-- Severity: `Medium`; category 2
-- Protects: REQ-003, QR-002, UC-004
-- Scope status: `Within Approved Scope`
-- Required update changes approved behavior: `No`
-- Affected behavior: the output file of a moved AutoByteus command
-- Problem: the moved result carries `stdout` and `stderr`, and the log "gets the output so far". These two fields are decoded strings in today's `ShellCall`, and the background form writes its log from them. A move can come in the middle of a character. The first half then becomes a replacement character in the file, and the second half follows as broken bytes. German, Chinese or box-drawing output is enough. The design says that no byte is lost.
-- Evidence: `T/tools/terminal/command-execution/shell-command-executor.ts:89-90` (`toString('utf8')`); `T/tools/terminal/background-process-manager.ts:106` (`Buffer.from(call.stdout + call.stderr)`); `design-spec.md` L354, L514-515. Decoding `für 你好` cut after 6 bytes and joining it again doesn't give the same bytes. "The decoders are not flushed at the move" is about the marker decoders, not about this.
-- Required update: the hand-over gives the bytes so far to the log and text only to the result. Name both forms in the contract, and add a test with a character split at the move.
-- Proportionate because: the executor already holds buffers (L38).
-- Recommended recipient: `/solution_designer`
-
-### AR-005 — The planned imports add a new folder cycle, which the project's gate refuses
-
-- Type: `Design Impact`
-- Severity: `Medium`; category 6
-- Protects: UC-001 on AutoByteus (DS-003); `TESTING.md` "A nonzero exit blocks acceptance"
-- Scope status: `Within Approved Scope`
-- Required update changes approved behavior: `No`
-- Problem: `background-process-manager.ts` would import `T/tools/foreground-command-control.ts`, and `T/tools/index.ts:26` already exports `T/tools/terminal`. The check then reports the new pair `tools <-> tools/terminal` and exits 1.
-- Evidence: checker run described in the Dependency Graph Verdict. `design-spec.md` L330, L334; the walk says `Dependencies: Pass` (L507).
-- Ownership cause: `ForegroundCommandControl` is the contract between a turn and a tool call. The manager and the executor sit below the tool: they need only to offer the move of one started command, not to know whether the turn holds the next command.
-- Required update: only `run_bash` (in `T/tools/terminal/tools`, which already imports `T/tools`) uses the turn's contract. It passes the manager and the executor a function of the terminal layer for "this command has started and can be moved". Update the dependency table and the contract's list of importers. I ran the check with these two imports removed: 0 new pairs, exit 0.
-- Proportionate because: no file moves, two imports go.
-- Recommended recipient: `/solution_designer`
-
-### AR-003 — One doc that becomes wrong is missing from the change inventory
-
-- Type: `Design Impact`
-- Severity: `Low`; category 11
-- Protects: REQ-010, AC-014
-- Scope status: `Within Approved Scope`
-- Required update changes approved behavior: `No`
-- Problem: `autobyteus-server-ts/docs/modules/skill_update_notices.md:114-115` says how a notice to a busy run is delivered on each runtime. For Grok it says that during an input turn the notice waits for the turn's end. That becomes wrong for Grok 2.
-- Evidence: the file isn't in `design-spec.md` L432. The other docs that name Grok or a busy run (`tool_list_updates.md`, `run_events.md`, `restart_resume.md`, `agent_team_execution.md`, `agent_tools.md`) stay right.
-- Required update: add the file to the docs row and link it to the one table.
-- Proportionate because: one line.
+- Required update: add them to the removal plan. The tests can read what the product reads, for example `pendingSnapshot()` for the queue. If `processState` is to stay because live tests watch the CLI process through it, record that reason instead.
+- Proportionate because: four getters, no change in behavior. The first three have a replacement in the class or need none.
+- My part: `isInterruptRequested`, `pendingCount` and `processState` were already in round 1's files. I searched only exports then and missed them.
 - Recommended recipient: `/solution_designer`
 
 ## Review Scorecard
@@ -340,18 +299,18 @@ None.
 | # | Category | From the verdicts above (Principles) | Score | Open finding IDs |
 | --- | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | Routing Classification, Use Cases And Behavior Basis, Supplemental Artifacts, Task Design Health, Material Premise, Unresolved Gaps (1, 2) | 10 | - |
-| 2 | `Data Contract And Persisted Data` | Data Contract, Persisted-Data Transition (3, 4) | 8 | AR-004 |
+| 2 | `Data Contract And Persisted Data` | Data Contract, Persisted-Data Transition (3, 4) | 10 | - |
 | 3 | `Data-Flow Spines` | Spine Inventory (5, 7) | 10 | - |
 | 4 | `Boundary Encapsulation` | Boundary Encapsulation (6) | 10 | - |
 | 5 | `Ownership Overlap And Reuse` | Existing Capability Reuse, Ownership Overlap (6–10) | 10 | - |
-| 6 | `Dependency Graph` | Dependency Graph (11, 13) | 8 | AR-005 |
+| 6 | `Dependency Graph` | Dependency Graph (11, 13) | 10 | - |
 | 7 | `Interface Boundaries` | Interface Boundary (8, 12) | 10 | - |
 | 8 | `Shared Structures` | Reusable Owned Structures, Shared Structure Tightness (14) | 10 | - |
 | 9 | `Owner-To-File Mapping` | Subsystem Allocation, File Responsibility, Placement (15) | 10 | - |
-| 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 10 | - |
-| 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 7 | AR-001, AR-002, AR-003 |
+| 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 8 | AR-006 |
+| 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 10 | - |
 
-Overall: `9.4` / 10
+Overall: `9.8` / 10. Categories 3, 4, 7, 8 and 9 were checked again for the changed parts and otherwise carried from ARCH-REV-001.
 
 ## Classification
 
@@ -363,8 +322,8 @@ Overall: `9.4` / 10
 
 ## Residual Risks
 
-- Suggestion: say when Claude's "moved" flag is set. The probe sets it in `PostToolUse`, so the next `PreToolUse` can't come before it; setting it on the answer of the move request would leave that open. Say also that it is cleared when the messages are read, as the walk already says for AutoByteus.
-- Suggestion: name in the overlap table a change that touches only one of the two held-back owners (mine is in the Ownership Overlap Verdict).
+- Suggestion: `waitsInTurn(claim)` changes the entry's state but reads like a question beside `awaitsResult(claim)`. A verb such as `keepWaitingInTurn` would be clearer.
+- Suggestion: say at `AcpTurnPrompts` that a running `resent_message` doesn't use up a waiting client prompt (`waitingToRun`, `acp-turn-prompts.ts:51`). It matters only when a `/compact` and a resent message meet in a turn Grok started.
 - On AutoByteus and Grok a quick command that starts after a message has already waited 3 s is moved within a second. The design records this tradeoff.
 - If Grok never settles an interjection, the turn ends through the 300 s idle timeout, and that fails the session. The design names it.
 - Grok's extension methods aren't a public contract (RSK-001). The probes ran against the CLIs, not in the full app (RSK-002). WSL and Antigravity weren't probed.
@@ -373,5 +332,5 @@ Overall: `9.4` / 10
 
 - Review Decision: `Fail`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.4`/10; category 2 `8` (AR-004), category 6 `8` (AR-005), category 11 `7` (AR-001, AR-002, AR-003)
-- Notes: the design's three questions. (1) The native hand-over gives exactly one end and no gap; only the byte form is open (AR-004). (2) Turn membership on Grok holds, also with two messages; only the failed end is open (AR-002). (3) Two owners of the held-back rule are right.
+- Score: overall `9.8`/10; category 10 `8` (AR-006)
+- Notes: the state `waiting_in_turn` holds in every case the Solution Designer named. AR-001 to AR-005 are resolved.

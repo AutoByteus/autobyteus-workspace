@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Approved | UC-001 to 015, REQ-001 to 010 | Approved by the Solution Designer within the direction, user informed |
 | SR-002 | Design | First complete design | N/A | Requirements Approved, no design | Design Ready | REQ-001 to 010 (intent unchanged) | `Large` / `High`; to architecture review |
 | SR-003 | Mixed | Architecture review round 1, ARCH-REV-001 (`design-review-report.md`) | AR-001 to AR-005 | Design Ready, review Fail | Requirements Approved, Design Ready | REQ-008, UC-009, AC-008, AC-010, DEC-007; UC-012, UC-013 | `Large` / `High`; to architecture review, round 2 |
+| SR-004 | Design | Architecture review round 2, ARCH-REV-002 | AR-006 | Design Ready, review Fail | Design Ready | none (intent unchanged) | `Large` / `High`; to architecture review, round 3 |
 
 ## Revision Entries
 
@@ -80,3 +81,24 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001, RSK-002
 - Next action: architecture review, round 2
+
+### SR-004 — Dead code in the changed files
+
+- Phase and classification: `Design Impact`
+- Trigger: `design-review-report.md`, ARCH-REV-002, round 2, Fail
+- Triggering finding IDs: AR-006. AR-001 to AR-005 are resolved
+- Reality check: real; the search was repeated and confirms it
+- Prior authoritative status: requirements Approved (SR-003); design Ready (SR-003), review Fail
+- Current authoritative status: requirements Approved (SR-003, unchanged); design Ready (SR-004)
+- What changed: `queuedEntryCount`, `isInterruptRequested` and `pendingCount` are in the removal plan. `processState` stays, with its reason. The same search over every changed file added `setMcpServers?` to the plan, recorded why `setCachedModuleForTesting` stays, and led to FU-003
+- Suggestions taken over: `waitsInTurn` is now `keepWaitingInTurn`; a sentence at `AcpTurnPrompts` about a waiting client prompt
+- Scenario-basis changes: none
+- Canonical sections changed: `design-spec.md` (Removal Plan, Ownership Map, Interface Boundary Mapping, Design Walk); `follow-ups.md` (FU-003); `investigation-notes.md`; `docs/design-cases.md` (Case 65)
+- Intended behavior changed: `No`
+- Approval: SR-003 stays valid
+- Affected design/review basis: round 2 covered everything else of SR-003, which is unchanged
+- Checks run: the word search; no tests (no product code exists yet)
+- Post-design task-size/risk classification: `Large`, `High` (unchanged)
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001, RSK-002
+- Next action: architecture review, round 3
