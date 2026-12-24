@@ -10,12 +10,16 @@ const TRAILING_UUID = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const nonEmptyString = (value: unknown): string | null =>
   typeof value === "string" && value.trim().length > 0 ? value : null;
 
-/** A client prompt is a bare UUID. Grok can give its own prompt different prefixes in each frame. */
+/**
+ * A client prompt is a bare UUID. Grok can give its own prompt different prefixes in each frame; `remote-turn-` is the
+ * prefix of the prompt it runs for a message that missed the running turn.
+ */
 const identity = (value: unknown) => {
   const name = nonEmptyString(value);
   if (!name) return null;
   const uuid = TRAILING_UUID.exec(name)?.[0];
-  return { promptId: uuid ?? name, startedByAgent: name !== uuid };
+  const startedBy = name === uuid ? "client" : name.startsWith("remote-turn-") ? "resent_message" : "agent";
+  return { promptId: uuid ?? name, startedBy } as const;
 };
 
 /** Keep the reason for waking up, not instructions surrounding a goal or a watched task. */
@@ -43,14 +47,14 @@ const noticeFor = (value: unknown): AcpPromptNotice | null => {
 export const interpretGrokQueueChanged = (params: Record<string, unknown>): AcpSessionEffect | null => {
   const prompt = identity(params.runningPromptId);
   if (!prompt) return null;
-  return { kind: "prompt_running", ...prompt, notice: prompt.startedByAgent ? noticeFor(params.runningText) : null };
+  return { kind: "prompt_running", ...prompt, notice: prompt.startedBy === "agent" ? noticeFor(params.runningText) : null };
 };
 
 /** Grok 2.x sends the note separately. The prompt id belongs to params, not update._meta. */
 export const interpretGrokSessionUpdate = ({ update, _meta }: SessionNotification): AcpSessionEffect[] => {
   if (update.sessionUpdate !== "user_message_chunk" || update.content?.type !== "text") return [];
   const prompt = identity(_meta?.promptId);
-  if (!prompt?.startedByAgent) return [];
+  if (prompt?.startedBy !== "agent") return [];
   const notice = noticeFor(update.content.text);
   return notice ? [{ kind: "prompt_notice", promptId: prompt.promptId, notice }] : [];
 };

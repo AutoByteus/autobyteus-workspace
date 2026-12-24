@@ -19,6 +19,11 @@ import {
 import { grokBuildModelEfforts } from "../../../runtime-management/grok/grok-build-launch-profile.js";
 import { projectGrokToolCall } from "./grok-build-tool-projection.js";
 import {
+  GROK_STEER_SETTLED_METHOD,
+  grokBuildRunningTurnMessages,
+  interpretGrokSteerSettled,
+} from "./grok-build-running-turn-messages.js";
+import {
   GROK_QUEUE_CHANGED_METHOD,
   interpretGrokQueueChanged,
   interpretGrokSessionUpdate,
@@ -33,10 +38,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /**
  * Grok Build session concerns: `_meta.rules` carries the composed AutoByteus prompt into
  * Grok's system prompt, `_meta.yoloMode` mirrors auto-execute, Agent Tools MCP attaches over
- * HTTP, and only usage, context compaction and Grok's prompt signals
- * (the prompt it runs, from `_x.ai/queue/changed`, and its end, `turn_completed`) are read from
- * `_x.ai/*` traffic. The prompt signals let the session show a turn Grok starts itself
- * (a provider-started turn, e.g. after a background command ended; autobyteus-517).
+ * HTTP, and only usage, context compaction, Grok's prompt signals
+ * (the prompt it runs, from `_x.ai/queue/changed`, and its end, `turn_completed`) and what became of a
+ * message sent into a running turn are read from `_x.ai/*` traffic. The prompt signals let the session show a
+ * turn Grok starts itself (a provider-started turn, e.g. after a background command ended; autobyteus-517).
  */
 export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
   sessionMeta: (input: Readonly<{ composedPrompt: string; autoExecuteTools: boolean }>) => ({
@@ -54,6 +59,8 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
 
   isCompactCommand: (text: string) => /^\/compact(?:\s|$)/.test(text),
 
+  runningTurnMessages: grokBuildRunningTurnMessages,
+
   interpretSessionUpdate: interpretGrokSessionUpdate,
 
   interpretExtNotification: (
@@ -63,6 +70,10 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
   ): AcpSessionEffect[] => {
     if (method === GROK_QUEUE_CHANGED_METHOD) {
       const effect = interpretGrokQueueChanged(params);
+      return effect ? [effect] : [];
+    }
+    if (method === GROK_STEER_SETTLED_METHOD) {
+      const effect = interpretGrokSteerSettled(params);
       return effect ? [effect] : [];
     }
     if (method === GROK_SESSION_NOTIFICATION_METHOD && isRecord(params.update)) {

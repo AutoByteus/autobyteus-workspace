@@ -143,7 +143,9 @@ export class AcpSessionLauncher {
     });
     owner.session = session;
     try {
-      const capabilities = AcpAgentCapabilities.fromInitialize(await connection.initialize());
+      const initialized = await connection.initialize();
+      session.agentInitialized(initialized);
+      const capabilities = AcpAgentCapabilities.fromInitialize(initialized);
       capabilities.require(launchProfile.agentLabel,
         AcpAgentCapabilities.requiredFor({ restore: request.mode === "restore", mcp: true }));
       assertAccepting();

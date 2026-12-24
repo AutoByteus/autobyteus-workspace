@@ -1,4 +1,4 @@
-import type { McpServer, SessionConfigOption, SessionNotification } from "@agentclientprotocol/sdk";
+import type { ContentBlock, InitializeResponse, McpServer, SessionConfigOption, SessionNotification } from "@agentclientprotocol/sdk";
 import type { AgentToolMcpDescriptor } from "../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import type { ProviderCallObservation } from "../../../credential-proxy/provider-relays/provider-call-observation.js";
 import type { AgentSegmentType } from "../../domain/agent-segment.js";
@@ -38,6 +38,26 @@ export type AcpCompactionPhase = "started" | "completed" | "failed" | "cancelled
 export type AcpPromptNotice = Readonly<{ content: string; senderId: string }>;
 
 /**
+ * Who started a prompt the agent runs: the client's own request, the agent by itself (e.g. after a background command
+ * ended), or the agent running a message sent into a turn that did not take it in time.
+ */
+export type AcpPromptStartedBy = "client" | "agent" | "resent_message";
+
+export type AcpExtensionRequest = Readonly<{ method: string; params: Record<string, unknown> }>;
+
+/**
+ * How an agent takes a message into a turn it is running (autobyteus-925). The agent later says what became of the
+ * message (`message_settled`).
+ */
+export interface AcpRunningTurnMessages {
+  /** The request that sends `prompt` into the running turn, under the session's own id for the message. */
+  deliver(sessionId: string, messageId: string, prompt: readonly ContentBlock[]): AcpExtensionRequest;
+  /** The request that moves this tool call's running command to the background. */
+  moveToBackground(sessionId: string, toolCallId: string): AcpExtensionRequest;
+  isShellCommand(call: AcpToolCallSnapshot): boolean;
+}
+
+/**
  * Typed outcome of a session update, extension notification or provider call observation.
  * `activity` is turn activity the agent sends no ACP frame for (its model is still streaming).
  * `prompt_running` / `prompt_completed` are the agent's own prompt signals: a prompt it runs (the client's prompt, or
@@ -50,9 +70,11 @@ export type AcpSessionEffect =
   | Readonly<{ kind: "compaction"; phase: AcpCompactionPhase; eventId: string | null; details: Record<string, unknown> }>
   | Readonly<{ kind: "activity" }>
   /** The prompt notice can travel with the running signal or follow it separately. */
-  | Readonly<{ kind: "prompt_running"; promptId: string; startedByAgent: boolean; notice: AcpPromptNotice | null }>
+  | Readonly<{ kind: "prompt_running"; promptId: string; startedBy: AcpPromptStartedBy; notice: AcpPromptNotice | null }>
   | Readonly<{ kind: "prompt_notice"; promptId: string; notice: AcpPromptNotice }>
-  | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string; failure: string | null }>;
+  | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string; failure: string | null }>
+  /** A message sent into the running turn: the turn took it, or the agent runs it next as a prompt of its own. */
+  | Readonly<{ kind: "message_settled"; messageId: string; outcome: "taken" | "runs_next" }>;
 
 /**
  * One COMPACTION_STATUS to build. `operationId` identifies the compaction across its events;
@@ -103,6 +125,11 @@ export interface AcpAgentSessionProfile {
   readonly toolListReadTimeoutMs: number | null;
   projectToolCall(snapshot: AcpToolCallSnapshot): AcpToolCallProjection;
   isCompactCommand?(text: string): boolean;
+  /**
+   * How the agent takes a message into a running turn, decided by its `initialize` answer; null or absent: such a
+   * message waits for the turn's end.
+   */
+  runningTurnMessages?(initialized: InitializeResponse): AcpRunningTurnMessages | null;
   interpretSessionUpdate?(notification: SessionNotification): AcpSessionEffect[];
   interpretExtNotification(
     method: string,
