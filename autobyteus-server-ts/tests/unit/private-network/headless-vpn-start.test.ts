@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
 import { ExtensionError } from "../../../src/extensions/domain/extension-error.js";
+import type { ExtensionManager } from "../../../src/extensions/services/extension-manager.js";
 import { AUTOBYTEUS_VPN_EXTENSION_ID, HeadlessVpnStart } from "../../../src/private-network/headless-vpn-start.js";
+import { CATALOG_URL, describeTestExtension, TEST_PLATFORM, TestCatalogPublisher, TestWeb } from "../../fixtures/extension-packages.js";
 
 /**
  * autobyteus-945, the cloud command's `vpn-start` (contract C7, design DS-6): one look per call, from nothing installed
@@ -160,5 +166,96 @@ describe("HeadlessVpnStart", () => {
     busy.failing.page = new ExtensionError("EXTENSION_BUSY", "busy");
     await expect(ask(busy.start)).resolves.toEqual({ state: "installing" });
     await expect(ask(node({ page: { state: "server", port: "x" } }).start)).resolves.toMatchObject({ error: "FAILED" });
+  });
+});
+
+/** As the VPN's server part does it: until `start` ran, its actions say that the VPN is turned off. */
+const VPN_PART = `
+const steer = () => globalThis.__vpnPartTest;
+let on = false;
+export default {
+  async install() {},
+  async start() { on = true; steer().starts += 1; await steer().gate; if (steer().failure) throw new Error(steer().failure); },
+  async status() { return { ready: false, message: "" }; },
+  async stop() { on = false; },
+  actions: {
+    async page() {
+      if (!on) throw new Error("AutoByteus VPN is turned off on this node.");
+      if (steer().failure) throw new Error(steer().failure);
+      return { state: "server", address: "203.0.113.7", port: 51820, problem: null, domainUpdate: null };
+    },
+    async addComputer() { return { code: "abvpn_test", expiresAt: "2026-12-24T12:30:00.000Z" }; },
+  },
+};
+`;
+
+/**
+ * The start on the node's own Extension Manager, from the moment the node answers it: the control socket opens before the
+ * node listens, and the extensions that are on are started after that.
+ */
+describe("vpn-start on a node that has just started", () => {
+  type Part = { starts: number; gate?: Promise<void>; failure?: string };
+  const part = (): Part => (globalThis as unknown as { __vpnPartTest: Part }).__vpnPartTest;
+  let root: string;
+  let web: TestWeb;
+  let publisher: TestCatalogPublisher;
+  let manager: ExtensionManager;
+  const newManager = () => composeExtensions({
+    dataDir: root, platform: TEST_PLATFORM, isDesktopNode: false, runsInContainer: false,
+    catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
+  });
+  const ask = (start: HeadlessVpnStart) => start.advance({ port: null, address: null });
+  const until = async (check: () => Promise<boolean>) => {
+    const deadline = Date.now() + 5_000;
+    while (!(await check())) {
+      if (Date.now() > deadline) throw new Error("timed out");
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+  };
+
+  beforeEach(async () => {
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "autobyteus-vpn-start-"));
+    web = new TestWeb();
+    publisher = new TestCatalogPublisher(web);
+    publisher.publishCatalog([await publisher.publishPackage(
+      describeTestExtension({ id: ID, name: "AutoByteus VPN", contractVersion: 6, provides: "private-network", ownerRun: true }),
+      { serverSource: VPN_PART },
+    )]);
+    (globalThis as unknown as { __vpnPartTest: Part }).__vpnPartTest = { starts: 0 };
+    // The VPN is installed and on; then the node is restarted.
+    manager = newManager();
+    await manager.install(ID);
+    await until(async () => (await manager.list({ refreshCatalog: false })).extensions.some((item) => item.state === "installed" && !item.starting));
+    await manager.stopAll();
+    part().starts = 0;
+    manager = newManager();
+  });
+
+  afterEach(async () => {
+    await manager.stopAll();
+    await fs.rm(root, { recursive: true, force: true });
+  });
+
+  it("answers \"starting\" until the node has started the VPN, then gives the code", async () => {
+    const start = new HeadlessVpnStart({ extensions: manager });
+    await expect(ask(start)).resolves.toEqual({ state: "starting" });
+    let release!: () => void;
+    part().gate = new Promise((resolve) => { release = resolve; });
+    await manager.startEnabled();
+    await until(async () => part().starts === 1);
+    await expect(ask(start)).resolves.toEqual({ state: "starting" });
+    release();
+    await until(async () => (await manager.list({ refreshCatalog: false })).extensions.every((item) => !item.starting));
+    await expect(ask(start)).resolves.toMatchObject({ state: "running", joinCode: "abvpn_test", port: 51820 });
+    expect(part().starts).toBe(1);
+  });
+
+  it("a start that failed still ends the command with its reason", async () => {
+    part().failure = "The network program did not start within 20 seconds.";
+    const start = new HeadlessVpnStart({ extensions: manager });
+    await expect(ask(start)).resolves.toEqual({ state: "starting" });
+    await manager.startEnabled();
+    await until(async () => (await manager.list({ refreshCatalog: false })).extensions.every((item) => !item.starting));
+    await expect(ask(start)).resolves.toEqual({ error: "FAILED", message: part().failure });
   });
 });

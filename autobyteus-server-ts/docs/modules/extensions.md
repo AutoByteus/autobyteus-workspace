@@ -354,7 +354,9 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
   second provider of a role that another extension provides leaves it Off.
 - **Start and stop:** the extensions that are on start in the background after the node listens; turning one on starts
   it, off stops it (a late `start` result after Off is ignored); all stop with the node (5 s each), and so does a part
-  that is installing (autobyteus-770).
+  that is installing (autobyteus-770). The node answers before it gets to them, so until it has tried, an extension
+  that is on is listed as `starting`: the `vpn` command waits for that instead of asking a part that was never started
+  (`services/extension-starts.ts`, autobyteus-945).
 - **Containment:** an unreadable package, a server part that cannot be loaded, or a `status()` that throws or takes more
   than 5 s shows that extension Failed with the reason, logs a warning naming it, and deletes nothing; the node and
   the other extensions keep working.

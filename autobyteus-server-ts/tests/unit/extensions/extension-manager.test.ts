@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
 import type { ExtensionItem } from "../../../src/extensions/domain/extension-item.js";
 import type { ExtensionManager } from "../../../src/extensions/services/extension-manager.js";
+import { ExtensionStateStore } from "../../../src/extensions/storage/extension-state-store.js";
 import {
   CATALOG_URL,
   describeTestExtension,
@@ -689,6 +690,50 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
       expect(steer("hello").calls).toEqual(["install 1.0.0"]);
       release();
       await until(async () => (await itemOf("hello"))?.state === "installed", "installed");
+    });
+  });
+
+  describe("autobyteus-945: until the node has tried to start it, an extension that is on counts as starting", () => {
+    /** A node with `hello` on and `other` off, restarted: nothing has been started by the new one yet. */
+    const restartedNode = async () => {
+      publisher.publishCatalog([
+        await publisher.publishPackage(describeTestExtension()),
+        await publisher.publishPackage(describeTestExtension({ id: "other", name: "Other" })),
+      ]);
+      await manager.list({ refreshCatalog: true });
+      await installed("hello");
+      await installed("other");
+      await manager.setEnabled("other", false);
+      await manager.stopAll();
+      steer("hello").calls.length = 0;
+      steer("other").calls.length = 0;
+      manager = newManager();
+    };
+    const starting = async (id: string) => (await itemOf(id))?.starting;
+
+    it("before startEnabled(), the one that is on; not the one that is off; no longer once it has started", async () => {
+      await restartedNode();
+      expect([await starting("hello"), await starting("other")]).toEqual([true, false]);
+      expect(steer("hello").calls).toEqual([]);
+      await manager.startEnabled();
+      await until(async () => (await starting("hello")) === false, "hello started");
+      expect(steer("hello").calls).toEqual(["start 1.0.0"]);
+    });
+
+    it("one turned on before startEnabled() is started once", async () => {
+      await restartedNode();
+      await manager.setEnabled("other", true);
+      await until(async () => steer("other").calls.includes("start 1.0.0") && (await starting("other")) === false, "other started");
+      await manager.startEnabled();
+      await until(async () => (await starting("hello")) === false && (await starting("other")) === false, "both started");
+      expect(steer("other").calls).toEqual(["start 1.0.0"]);
+    });
+
+    it("a startEnabled() that fails leaves nothing starting", async () => {
+      await restartedNode();
+      vi.spyOn(ExtensionStateStore.prototype, "packagedIds").mockRejectedValueOnce(new Error("the disk does not answer"));
+      await expect(manager.startEnabled()).rejects.toThrow("the disk does not answer");
+      expect(await starting("hello")).toBe(false);
     });
   });
 
