@@ -31,6 +31,7 @@ import {
   fixtureSessionId,
   makeTestTempDir,
   readFixture,
+  readGrok2Handshake,
   removeTestTempDirs,
   waitFor,
   writeCustomFixture,
@@ -340,6 +341,21 @@ describe("AcpAgentRunBackendFactory", () => {
       expect(error).toBeInstanceOf(RuntimeNotSignedInStartError);
       expect((error as Error).message).toBe("Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node. (Grok Build said: Authentication required.)");
     });
+  });
+
+  it("takes a message into a running turn of an agent that said at initialize it is Grok 2 (autobyteus-925)", async () => {
+    const rows: FixtureRow[] = [...readGrok2Handshake(), { dir: "out", msg: { jsonrpc: "2.0", id: 9, method: "session/prompt" } },
+      { dir: "out", msg: { jsonrpc: "2.0", id: 10, method: "_x.ai/interject" } }, { dir: "in", msg: { jsonrpc: "2.0", id: 10, result: {} } }];
+    const { factory, recorded } = createFactory(writeCustomFixture(rows));
+    const backend = await factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" }).prepare();
+    backends.push(backend as AcpAgentRunBackend);
+    backend.subscribeToSourceEventBatches(() => undefined);
+    expect(backend.inputCapabilities.activeTurnAppend).toBe("unsupported");
+    const { turnId } = await backend.dispatchUserInput({ kind: "start_turn", message: { content: "hi", contextFiles: [] } as never }) as { turnId: string };
+    expect(backend.inputCapabilities.activeTurnAppend).toBe("supported");
+    expect(await backend.dispatchUserInput({ kind: "append_to_active_turn", turnId, message: { content: "and this", contextFiles: [] } as never }))
+      .toMatchObject({ forwarded: true, turnId });
+    expect(recorded().filter((row) => row.method === "_x.ai/interject").map((row) => row.params.text)).toEqual(["and this"]);
   });
 
   it("reports an interrupted turn on terminate and becomes inactive", async () => {
