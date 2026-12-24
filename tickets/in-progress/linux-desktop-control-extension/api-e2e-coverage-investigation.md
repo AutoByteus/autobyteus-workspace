@@ -247,6 +247,7 @@ use them on a real run, or that the agent's name of a real run reaches the exten
 | Case ID | Existing Path / Test | Required Update | Notes |
 | --- | --- | --- | --- |
 | API-D01/D02 | `TEST-CATALOG.md`, group `desktop-control` | Two folder lines and the description | Librarian duty |
+| API-D01 | `tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts` | Round 3, found reading it as a later runner before its review: drop the early build check, whose failure left teardown waiting on a publisher that never started | The server helper already refuses a missing build |
 
 ## Durable Coverage To Remove
 
@@ -291,7 +292,7 @@ None at planning time for round 3.
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No` this round (round 1's tests are unchanged and await their test-code review; the extension's new live cases cover the app id as far as a container can)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Updated` this round, one teardown fix in API-D01's test (round 1's tests otherwise await their test-code review; the extension's new live cases cover the app id as far as a container can)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: —
 - Notes: FU-007 and FU-011 are known; FU-008 and FU-009 are outside this change.

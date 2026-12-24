@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | `/code_reviewer`, `code-review-report.md`, round 1 | SR-003, ARCH-REV-002, IR-001, CRR-001 | N/A | Fail / 81% |
 | API-REV-002 | `/code_reviewer`, `code-review-report.md`, round 2 | SR-004, IR-002, CRR-003 | Fail / 81% | Fail / 78% |
+| API-REV-003 | `/code_reviewer`, `code-review-report.md`, round 3 | SR-005, IR-003, CRR-005 | Fail / 78% | Pass / 95% |
 
 ## Revision Entries
 
@@ -65,3 +66,36 @@ None.
 - Recommended owner: `solution_designer` (`Design Impact`; `Local Fix` if declaring a fixed app id needs no design rule)
 - Remaining risks, blocked evidence, or untested scope: V05 (an app update) and E02 to E05, E07 after the fix; one
   unexplained refusal of a key call (API-P04); AC-007 and AC-010 are the user's to confirm; AC-011 is delivery's
+
+### API-REV-003 — The permission holds across starts, a reboot and a real update
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md`, round 3
+- Triggering finding or case IDs: API-V02 (to recheck first)
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: SR-005,
+  IR-003, CRR-004, CRR-005
+- Why this revision was recorded: completed round 3
+- Coverage decisions or durable test paths changed: no durable test changed. `TESTING.md` gained how to test a real
+  update of a managed install. New surfaces: the app's own installer and updater on the virtual desktop; a headless GNOME
+  of Ubuntu 24.04
+- Cases added, changed, removed, or rechecked: rerun E02 to E05, E07, V01 to V04; new P08, P09, P10, V05, V07; reused R01
+  to R05, D01, D02, P01 to P04, P06, P07, V06, E01, E08, E09; P05 and E06 stay superseded
+- Commands, environment, fixture, or broader-validation delta: the managed install is made by the app's installer, not by
+  script; two builds with a loopback test origin for a real update; scripts in `evidence/API-V-vm-scripts/` and
+  `evidence/API-E-journey-scripts/`
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| API-V02 (AC-002): a start under another systemd scope lost the permission | `Design Impact`, `solution_designer` | Resolved by SR-005 and IR-003: one fixed app id registered in every session. Six starts with three kinds of scope, a reboot and a real update acted with no window | V02, V05 |
+| Round 2's cases left for after the fix | `Next Round` | Run | E02 to E05, E07, V05 |
+
+- Canonical artifacts and sections updated: investigation (round 3 delta, planned cases, reality checks), execution report
+  (rewritten for round 3), progress log, this record, `follow-ups.md` (FU-009 extended, FU-012), `TESTING.md`
+- Prior result and confidence: `Fail`, 78%
+- Current result and confidence: `Pass`, 95%
+- New or remaining failure IDs: none
+- Recommended owner: —
+- Remaining risks, blocked evidence, or untested scope: AC-007, AC-010 and the last part of AC-002 are the user's; AC-011
+  is delivery's; FU-011 (intermittent missing picture, cause unknown); FU-012 (wording of a call cut off by a lock)
+

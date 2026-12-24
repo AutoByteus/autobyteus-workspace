@@ -1,0 +1,19 @@
+API-P09, round 3: screen capture counted on the virtual machine (FU-011) (2026-12-24 22:35)
+Command: python3 p09.py 5 100 in the guest (evidence/API-V-vm-scripts/p09.py): the installed session program; looks mixed with a Shift press; 5 sessions idle, then 5 with the processors busy.
+Commit: extensions 1b917e5. Guest: 6 processors; times are the guest's clock (UTC); load is the guest's 1-minute load.
+Look for: the SUMMARY line.
+
+21:21:22 idle session 0 started, load 0.2
+21:22:34 idle session 1 started, load 1.1
+21:23:53 idle session 2 started, load 0.6
+21:25:07 idle session 3 started, load 0.9
+21:26:23 idle session 4 started, load 0.5
+21:27:54 idle done: 500 calls so far, 0 without success, 0 slower than 1 s, slowest 0.49 s
+21:27:56 loaded session 0 started, load 1.8
+21:29:17 loaded session 1 started, load 9.3
+21:30:36 loaded session 2 started, load 11.4
+21:32:00 loaded session 3 started, load 12.1
+21:33:22 loaded session 4 started, load 12.4
+21:34:36 loaded done: 1000 calls so far, 0 without success, 0 slower than 1 s, slowest 0.49 s
+21:34:36 own permission deleted: {"done": true}
+21:34:36 SUMMARY calls 1000, without success 0, median 0.34 s, slower than 1 s 0
