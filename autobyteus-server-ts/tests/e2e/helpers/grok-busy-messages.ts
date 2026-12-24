@@ -164,6 +164,33 @@ export function busyMessages(fixture: Fixture) {
 
   if (!unified) return;
 
+  it("returns the command's normal result when it ends within 3 s of the message", async () => {
+    await session(async (t) => {
+      const model = fixture.model();
+      const arrivals: number[] = [];
+      const name = t.tag("SHORT");
+      model.steps.push(timed(arrivals, t.job(name, 30)), timed(arrivals, "ANSWER-SHORT"));
+      t.say("Run the short job.");
+      await t.until("job starts", startMark(t.workspace, name));
+      // The job prints for 6 s; the message arrives about 1.5 s before it ends.
+      await pause(4_500);
+      const sentAt = t.say("MSG-SHORT one more thing.");
+      const next = await t.until("next model request", () => model.requests[1], 20_000);
+      const readAfterMs = arrivals[1]! - sentAt;
+      expect(readAfterMs, "read when the command ended").toBeLessThanOrEqual(3_000);
+      expect(count(next, "MSG-SHORT")).toBe(1);
+      await t.until("the turn ends", () => t.ofType("TURN_COMPLETED").length >= 1);
+      await pause(3_000);
+      const result = JSON.stringify(t.ofType("TOOL_EXECUTION_SUCCEEDED").map((frame) => frame.payload.result));
+      expect(result).toContain(name + " DONE");
+      expect(result).not.toContain("background");
+      expect(t.ofType("BACKGROUND_TASK_UPDATED")).toEqual([]);
+      expect(t.ofType("SYSTEM_TASK_NOTIFICATION")).toEqual([]);
+      expect(t.ofType("TURN_STARTED")).toHaveLength(1);
+      report("ends-first", { readAfterMs, result: result.slice(0, 200) });
+    });
+  }, 90_000);
+
   it("reads a message while Grok is still writing, in the same turn, which ends once", async () => {
     await session(async (t) => {
       const model = fixture.model();
