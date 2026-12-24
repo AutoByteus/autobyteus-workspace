@@ -1,7 +1,7 @@
 # Design Spec — autobyteus-945: AutoByteus WireGuard VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-005` (answers ARCH-REV-001). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004), unchanged.
+- Solution revision: `SR-006` (answers ARCH-REV-002). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004), unchanged.
 - Behavior-defining supplements: the Product Team's approved screens, `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` (binding for words, layout and order). Contract: `data-contract.md`.
 - User approval of the design: not required (the architecture review's Pass is enough, `DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
@@ -57,11 +57,11 @@ A third network provider extension whose program is both VPN server and VPN clie
 | D-2 | Extension id `private-network-autobyteus`, program name `autobyteus-vpn`; only the shown name says WireGuard | If the trademark permission is refused, only the shown name changes |
 | D-3 | Both: the server contacts each device at its saved address, and a member checks the server every 3 s | Saved addresses bring phones and files back too. Only the check notices a new address or a server that was off for long |
 | D-4 | The program owns all network facts and answers codes, not sentences; the server part writes the card's sentences, the page its own | One place per fact; two languages without texts in the program |
-| D-5 | One description field, `ownerRun`, drives three things: open the settings while it needs setup, a switch is done at once while it needs setup, visible by default | All three follow from one fact: the owner makes this network himself. A VPN that is set up already gets the switch's rule of today: `joined` within 60 s, or the old provider comes back |
+| D-5 | One description field, `ownerRun`, drives three things: open the settings while it needs setup, a switch is done at once while it needs setup, visible by default | All three follow from one fact: the owner makes this network himself. A VPN that is set up already gets the switch's rule of today: `joined` within 60 s, or the old provider comes back, and the dialog says why (C5) |
 | D-6 | A phone just added gets an ordinary pairing link | No second way to issue credentials; both apps already handle it |
 | D-7 | A phone's 30 minutes live in the node's memory | As today's pairing codes; a restart only means a scan |
 | D-8 | Cloud command: `curl -fsSL https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker/autobyteus-docker.sh \| bash -s -- vpn` | One line, works with or without AutoByteus there, uses the launcher that exists. Needs Docker, as every server without a window today |
-| D-9 | Public address: `https://checkip.amazonaws.com`, then `https://api.ipify.org`, over IPv4, at start and every 60 s | Two independent answers. Only asked while the address is `found` or a name is kept up to date |
+| D-9 | Public address: `https://checkip.amazonaws.com`, then `https://api.ipify.org`, over IPv4, at start and every 60 s | Two independent answers. Asked while the address is `found`, while a name is kept up to date, and while this computer is on another local network than `home`; also once at each saved address. Not otherwise |
 | D-10 | Domain names: the DynDNS2 protocol. Named: STRATO, No-IP, Dynu; "Other" with an https update address | One protocol, no code per provider |
 | D-11 | The phone apps look only when one of the phone's own network interfaces has an address in `10.94.0.0/24` | One rule for both; no permission; a phone on another VPN is not kept waiting. That is what "the phone is on a VPN" in the screens' document means here |
 | D-12 | The way to connect of an added phone is `vpn` | It is the picture's "Connects through your VPN"; the phone does reach the node over the owner's VPN |
@@ -140,7 +140,7 @@ DS-7  tick → public address → changed? → domain update | tell members | "a
 DS-8  ping → no pong → new session (public address, then local) → hello → network → ack
 DS-9  dialog → preview → ProviderSwitch.start → old off → new on
         → ownerRun and needsSetup: done | otherwise: joined within 60 s, or new off and old on again
-        → done: NodeVisibility.resetShared
+        → done: NodeVisibility.resetShared | went back: lastSwitch {reason, cause} → dialog
 ```
 
 ## Ownership Map
@@ -184,12 +184,13 @@ HeadlessVpnStart (src/private-network/headless-vpn-start.ts; planned)
 - Calls: ExtensionManager
 
 PrivateNetworkRole (existing, modified)
-- Now: reads status, machines, relay. After: also range, server, addPhone, phones, namePhone, read strictly
+- Now: reads status, machines, relay. After: also range, server, problem, addPhone, phones, namePhone, read strictly
 
 ProviderSwitch (existing, modified)
 - Now: an overlay target is ready when joined. After: an ownerRun target that needs setup is ready at once;
   one that is set up already waits for `joined` as today. The preview says needsSetup (from the extension list)
-  and names the devices that lose the VPN
+  and names the devices that lose the VPN. When an ownerRun target went back it keeps the cause, read from the
+  role's last status before turning it off
 
 NodeVisibility (existing, modified)
 - Now: one setting for the private network. After: asks whether the provider on is ownerRun and reads or writes that
@@ -252,7 +253,7 @@ AddedNodeFinder (Android and iPhone; planned)
 | Boundary | Hides | Callers use it instead of |
 | --- | --- | --- |
 | program control lines | WireGuard, keys, the state file | reading `network.json` (nobody but the program) |
-| `PrivateNetworkRole` | the extension and its answers' form | `callAction` from other services (exception: `HeadlessVpnStart`, for the page's own actions `start` and `addComputer`) |
+| `PrivateNetworkRole` | the extension and its answers' form | `callAction` from other services (exception: `HeadlessVpnStart`, for the page's own actions `page`, `start`, `setAddress` and `addComputer`. It calls `setAddress` only when a given port or address differs from `page`. With the same address it passes the present `domainUpdate` along, since null would end it; with a new address it passes null, because the update belonged to the old name) |
 | `PrivateNetworkPhones` | the 30 minutes | routes reading the role or pairing service directly |
 | `Tunnel` | wireguard-go and gVisor | importing them in Server or Member |
 
@@ -333,7 +334,7 @@ Every interface has one subject and an explicit identity; ambiguous selector ris
 | --- | --- | --- |
 | `src/extensions/domain/{extension-description,extension-item}.ts` | Modify | version 6, `ownerRun`, `needsSetup`, `removeWarning` |
 | `src/extensions/server-parts/server-part-host.ts`, `services/extension-manager.ts` | Modify | read them; `describesSameExtension` compares `ownerRun` too; `host`, `deviceRemoved` in the context, bound to the calling extension's id |
-| `src/private-network/private-network-role.ts` | Modify | `range`, `server`, phone actions |
+| `src/private-network/private-network-role.ts` | Modify | `range`, `server`, `problem`, phone actions |
 | `src/private-network/private-network-phones.ts` | Add | DS-3, 4, 5 |
 | `src/private-network/headless-vpn-start.ts` | Add | DS-6 |
 | `src/private-network/{provider-switch,node-visibility,node-info-responder,local-network-announcer}.ts` | Modify | as above; async `state()` |
@@ -353,7 +354,7 @@ Every interface has one subject and an explicit identity; ambiguous selector ris
 | `components/settings/phone/VpnPhoneSetup.vue` | Add | the VPN tab: add, renew, joined computer |
 | `components/settings/phone/{PhonesPanel,ConnectedPhones,PhoneWayTab}.vue`, `utils/phoneAccess/phoneConnectionWays.ts` | Modify | the provider's tab and name; its address is ready when the role says `joined`, without a probe (the desktop is not on the VPN itself) |
 | `stores/vpnPhonesStore.ts` | Add | C6 owner routes, asked every 2 s while a code is shown |
-| `components/settings/nodes/{PrivateNetworkCard,ProviderSwitchDialog}.vue`, `stores/{privateNetworkNodesStore,ownVpnStore}.ts` | Modify | texts by provider; `isPrivateNetworkAddress(address, range)` |
+| `components/settings/nodes/{PrivateNetworkCard,ProviderSwitchDialog}.vue`, `stores/{privateNetworkNodesStore,ownVpnStore}.ts` | Modify | texts by provider; `isPrivateNetworkAddress(address, range)`; the sentence for a switch's `cause` |
 | `localization/messages/{en,zh-CN}/` | Modify | the spec's texts |
 | `electron/privateNetwork/privateNetworkProxy.ts` | Keep | it routes by the exact addresses the node lists |
 
@@ -374,6 +375,15 @@ Every interface has one subject and an explicit identity; ambiguous selector ris
 | `scripts/tests/test_public_docker_launcher_vpn.py` | Add |
 
 `vpn` uses the named node, or the only one, or makes one when there is none; with several and no name it lists them and stops. Without `--port` it publishes the saved `VPN_PORT`, or 51820. When the node answers another port (the owner changed it on the page), it saves and publishes that one and asks again. It prints, each on its own line: the join code, the access code, "Allow UDP port 51820 in your provider's firewall."
+
+**The VPN's UDP port on the server.** The launcher owns this check, because only Docker's side sees the port. In `start_node`, so that every command that makes or starts this container has it:
+1. `--port` must be 1024 to 65535; checked before anything else.
+2. The image is pulled, as today.
+3. When `VPN_PORT` is set and the running container does not publish it already, a throwaway container of that image publishes the port and ends at once: `docker run --rm -p PORT:PORT/udp --entrypoint true IMAGE`. Docker itself so answers whether it can have the port, the same on every system. This comes before the present container is started, stopped or removed.
+4. If Docker refuses the port: nothing is changed, not the container and not the saved `VPN_PORT`. "UDP port 51820 is already used on this computer. Quit the program that uses it and run this again, or choose another port with --port." If the throwaway container fails for another reason, Docker's message is shown and nothing is changed either.
+5. If the port is taken in the moment between the check and the start: a bind failure that names the VPN port ends with the same sentence. It never picks a new node port and never repeats. The node's volumes and state are kept, so the next successful command brings it back.
+
+A bind failure of the node's own port is handled as today.
 
 **The owner's guide**: `docs/private_vpn.md` (Add): start, add a computer, add a phone, a new address, REQ-012.
 
@@ -426,12 +436,13 @@ Legacy paths kept: `None`. Backward-compatibility mechanisms:
 | A provider keeps a name's old address for longer than 5 minutes | measured with the user's domain at validation; the page says what to do |
 | An app may not see the VPN's address among the phone's interfaces | first check of step 2. If it can't, Phone Setup's code is the second step (REQ-013) and the rule comes back to the Solution Designer |
 | A phone may not recover from a new address by itself | the page already says: switch off and on |
+| The throwaway container that checks the UDP port was not run: Docker was off on the test Mac | first check of the launcher's step: port free, port taken by a program, port taken by a container; Linux and Docker Desktop |
 | 834 changes its contract before it merges | step 3 starts after the merge and rechecks C5 |
 
 ## Design Walk
 | Walk | Result | What changed |
 | --- | --- | --- |
-| UC-001: clean server; another provider on; port taken; no address; run twice; port changed on the page before | Fixed | `--address` (AR-004); the launcher follows the node's port; an answer never waits for the catalog |
+| UC-001: clean server; another provider on; port taken; no address; run twice; port changed on the page before | Fixed | `--address` (AR-004); the launcher follows the node's port; an answer never waits for the catalog; a port taken on the server is found before the container is touched (AR-011) |
 | UC-002: port in use, no public address, public address on an own interface | Pass | C8 conditions |
 | UC-003: wrong password, provider silent, server elsewhere | Fixed | no update is sent from another network |
 | UC-004: answer lost; both addresses dead; joined before with an ordinary code | Fixed | a computer keeps its key for the same server, so it keeps its row |
@@ -440,9 +451,10 @@ Legacy paths kept: `None`. Backward-compatibility mechanisms:
 | UC-005: on a member; Phone Access off; phone on another VPN | Fixed | `server.here`; 404; no looking (AR-006) |
 | UC-005: new code for a phone that is paired | Pass | no new 30 minutes; ends at `onNetwork` |
 | UC-007: phone paired by the tap or by the usual code; computer | Pass | the phone is revoked; a computer's control or pairing stays, as with other providers; it can't reach them |
-| UC-008: laptop on another network; new address with and without devices | Pass | `home`, `changedFrom` |
+| UC-008: laptop on another network, with a found address, an entered one and a name the router updates; lookup fails there; new address with and without devices | Fixed | asked also while the local network differs (AR-010); `changedFrom` |
 | UC-009: switch from Tailscale to a VPN not set up | Fixed | done at once; visible stays on (AR-003) |
-| UC-009: switch back to a VPN that is set up: fine; port taken; server silent | Fixed | `joined`; else the old provider comes back after 60 s (AR-005) |
+| UC-009: switch back to a VPN that is set up: fine; port taken; server silent | Fixed | `joined`; else the old provider comes back after 60 s (AR-005) and the dialog names the cause and the next step (AR-012) |
+| UC-009: a joined laptop that needs a new code, while Tailscale is on | Fixed | Tailscale off, this on, Join: no 60 s limit (AR-012) |
 | UC-009: switch from this VPN to Tailscale and back | Pass | the shared setting goes off; this VPN's own choice stays |
 | UC-009: from a window that reaches the node through the old provider | Pass | the preview says "needs setup", the dialog has no confirm |
 | Remove, or a switch to it, while it is off | Pass | `last-known.json` answers |

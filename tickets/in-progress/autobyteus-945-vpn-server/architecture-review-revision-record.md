@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, first review | SR-004 | N/A | Fail (Design Impact) | 9.0; 7 (categories 2 and 5) | AR-001 to AR-009 |
+| ARCH-REV-002 | Round 2, answers to round 1 | SR-005 | Fail | Fail (Design Impact) | 9.7; 8 (category 11) | AR-001 to AR-009 resolved; AR-010 to AR-014 new |
 
 ## Revision Entries
 
@@ -27,3 +28,33 @@ None
 - Score change and the resolved or new findings behind it: first score
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: autobyteus-834 is not merged. The module graph was built on 945 at `23c8cce933` merged with 834 at `f4e92880db`; rebuild it when either changes.
+
+### ARCH-REV-002 — Round 1 resolved; three error cases left
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 2, `SR-005`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `handoff-to-architecture-review.md`; AR-001 to AR-009
+- Relevant solution revision IDs: `SR-005`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Fail`, `Design Impact`
+- What changed in the review result or what baseline was established: all nine findings are resolved. The walk of the new rules found three Medium and two Low findings.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open, High | Resolved | SR-005 | C6 and DS-4: the exchange writes the link for both ways; `exchangePairingCode` is where the record is made |
+| AR-002 | Open, High | Resolved | SR-005 | C8, C4, C5 compared with the card lines, problems and texts of the screens and with the strict role states |
+| AR-003 | Open, High | Resolved | SR-005 | `resetShared()` at both present callers of `set({ privateNetwork: false })`; DS-9 |
+| AR-004 | Open, Medium | Resolved | SR-005 | `--address` in launcher, C7 and `start` |
+| AR-005 | Open, Medium | Resolved | SR-005 | one rule in D-5, C5, DS-9 and the Ownership Map. The text that comes with it: AR-012 |
+| AR-006 | Open, Medium | Resolved | SR-005 | D-11, with a first check in step 2 |
+| AR-007 | Open, Medium | Resolved | SR-005 | Dependency Rules; same shape as tried in round 1 |
+| AR-008 | Open, Medium | Resolved | SR-005 | D-12; `GLOSSARY.md` with its entries |
+| AR-009 | Open, Low | Resolved | SR-005 | C6 and security rule 4 name the 404 of `api/rest/private-network.ts:28` |
+
+- New or remaining finding IDs: AR-010, AR-011, AR-012 (Medium); AR-013, AR-014 (Low)
+- Material classification changes: none (`Large`, `High`)
+- Score change and the resolved or new findings behind it: 9.0 to 9.7. Categories 5, 6 and 7 rise to 10 (AR-003, AR-007, AR-008, AR-009); category 2 to 9.5 (AR-001, AR-002 resolved, AR-014 new). Category 4 falls to 9.5 (AR-013). Category 11 stays at 8 (AR-004 to AR-006 resolved, AR-010 to AR-012 new)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: AR-011 was already in SR-004 and missed in round 1. The module graph is carried from round 1, because no source changed on either branch.

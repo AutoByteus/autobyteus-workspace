@@ -7,6 +7,7 @@
 | SR-003 | Requirements | The final design and its open choice | Draft | Draft | UC-005, REQ-013, AC-010, DEC-010 | Design approved; the phone connects with one tap |
 | SR-004 | Requirements approval and architecture | The merged design; the measurements | Draft | Requirements Approved; design Ready | all | Contract, design spec; Large, High |
 | SR-005 | Architecture | ARCH-REV-001, Fail (Design Impact) | Ready, not passed | Ready for review round 2 | AR-001 to AR-009 | Page and program contract added; eight rules corrected |
+| SR-006 | Architecture | ARCH-REV-002, Fail (Design Impact) | Ready, not passed | Ready for review round 3 | AR-010 to AR-014 | Three error cases decided, two lists completed |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -54,3 +55,16 @@ All nine findings accepted. Requirements, approval and classification (Large, Hi
 
 Residual notes taken in: `vpn-start` never waits; `describesSameExtension`; the calling extension's id on `deviceRemoved`; no local network in a container; what Remove can revoke; no domain update from another network; removing the extension does not revoke phones (changed from SR-004, because the dialog does not say it).
 Found while doing it: a computer that joins the same server again keeps its key, and so its row.
+
+## SR-006 — answers to ARCH-REV-002
+All five findings accepted. Requirements, approval and classification (Large, High) unchanged.
+
+| Finding | Answer | Where |
+| --- | --- | --- |
+| AR-010 | The public address is also asked while the local network differs from `home`, and at each saved address. Unknown never means "another network" | D-9; C1; C8 |
+| AR-011 | The launcher owns the check. Docker tries the port with a throwaway container before the node's container is touched; a VPN bind failure never changes the node's port | Launcher |
+| AR-012 | `lastSwitch.cause`, from the new role field `problem`; three sentences in both languages; the way to a new code | C5; DS-9 |
+| AR-013 | Four actions named; `domainUpdate` passed along with the same address, ended with a new one | Boundaries |
+| AR-014 | `noAddress` in C6, `PORT_INVALID` and `ADDRESS_INVALID` in C7 | C6; C7 |
+
+The three sentences of AR-012 are new: the approved screens have no text for a switch that went back.

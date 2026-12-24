@@ -1,4 +1,4 @@
-# Data contract — AutoByteus WireGuard VPN (autobyteus-945, SR-005)
+# Data contract — AutoByteus WireGuard VPN (autobyteus-945, SR-006)
 
 Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C8 were read against the code and the approved screens, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
 
@@ -19,7 +19,7 @@ A server's file:
 | `address` | public IP address or domain name; null = not found yet | codes, the page |
 | `addressSource` | `found` (asked from an outside service) or `entered`; an entered address equal to the found one is `found` | whether to keep checking it |
 | `changedFrom` | the public address before it changed by itself; null when the owner saves an address or no device has an old one | the problem `addressChanged` |
-| `home` | null, or `{networkId, publicAddress}`: the network the port was opened on and its public address, set at Start and at each saved address | the problem `anotherNetwork` |
+| `home` | null, or `{networkId, publicAddress}`: the network the port was opened on and its public address (null = not known), set at Start and at each saved address; the public address is renewed by each lookup made on that network | the problem `anotherNetwork` |
 | `outsidePort` | the port a device from outside was last seen on; null = none yet | the port note |
 | `domainUpdate` | null, or `{provider, updateAddress, user, password, lastSent, refused}` | keeping the name current |
 | `devices[]` | below | who may connect |
@@ -66,6 +66,7 @@ All optional, so an older extension reads as before.
 | 4 `status()` | `removeWarning {text, translations}` (the shape of `turnOffWarning`) | this package | the Remove dialog |
 | 4 role `status` | `range: "10.94.0.0/24"` | this package | which addresses lie on this network |
 | 4 role `status` | `server {name, here, port, devices[]}`; `devices` are the names of devices that have connected before, only when `here` | this package | Phone Setup, the switch dialog |
+| 4 role `status` | `problem: "portInUse" \| "noAnswer" \| null`: why the state is `unreachable` | this package | the switch, to say why it went back |
 | 4 role action | `addPhone {device?}` → `{device, qrText}` or `{refused: "notServer" \| "noAddress"}` | this package | core, for Phone Setup |
 | 4 role action | `phones` → `[{device, name, onNetwork}]`; true once the phone connected with its latest code | this package | core, for Phone Setup |
 | 4 role action | `namePhone {device, name}` | core | this package: the phone's row |
@@ -76,10 +77,21 @@ All optional, so an older extension reads as before.
 
 From autobyteus-834, used as they are: `messageTranslations`, `turnOffWarning`, `statusChanged`, `nodeName`.
 
+### When a switch to an `ownerRun` provider went back
+Today's `lastSwitch` has `reason`, one English text that tells the owner to sign in. For an `ownerRun` target that was not `joined` in time it also gets `cause: {code, server, port}`, taken from the last role status before the provider is turned off. The dialog shows the sentence for the code; without a `cause` it shows `reason` as today. `reason` itself is then only "{to} did not start within 60 s."
+
+| `code` | From | English | 中文 |
+| --- | --- | --- | --- |
+| `noAnswer` | role `problem` | {server} does not answer, so {node} uses {from} again. Check that {server} is on, then switch again. Did its address change, or was this computer removed there? Turn {from} off, turn {to} on, and join with a new code. | {server} 没有响应，因此 {node} 已恢复使用 {from}。请检查 {server} 是否开机，然后重新切换。它的地址变了，或者这台电脑在那里被移除了？请关闭 {from}，打开 {to}，然后用新的加入码加入。 |
+| `portInUse` | role `problem` | Another program uses UDP port {port}, so {node} uses {from} again. Quit that program, then switch again. To change the port instead, turn {from} off and turn {to} on. | 另一个程序占用了 UDP 端口 {port}，因此 {node} 已恢复使用 {from}。请退出该程序，然后重新切换。如果要更改端口，请关闭 {from}，然后打开 {to}。 |
+| `notStarted` | anything else | {to} did not start, so {node} uses {from} again. Switch again. | {to} 没有启动，因此 {node} 已恢复使用 {from}。请重新切换。 |
+
+Turning one provider off and the other on by hand has no 60 s limit, so there is time to enter a code. The approved screens have no text for this case; these keep their words.
+
 ## C6. The node's new routes
 | Route | Who | Answer |
 | --- | --- | --- |
-| `POST /rest/private-network/phones {device?}` | owner | `{device, qrText, expiresAt}`, `no-store`; opens the 30 minutes for that phone, unless it is paired already; 409 when this node is not the server |
+| `POST /rest/private-network/phones {device?}` | owner | `{device, qrText, expiresAt}`, `no-store`; opens the 30 minutes for that phone, unless it is paired already; 409 `{code: "notServer" \| "noAddress"}`. For `noAddress` Phone Setup says "This computer's internet address was not found" with Open {name} |
 | `GET /rest/private-network/phones` | owner | `{server: {name, here, port} \| null, phones: [{device, name, onNetwork, paired}]}` |
 | `GET /rest/remote-access/added-phone` | exempt | `{name}` (this node) for a phone just added; anyone else gets the 404 that `/rest/remote/info` gives when the node is not visible |
 | `POST /rest/remote-access/added-phone` | the same | `{mobileUrl}`: an **ordinary pairing link** at this node's VPN address, way to connect `vpn`, single use, 5 minutes; the phone app then does what it does after a scan today |
@@ -96,9 +108,11 @@ The node takes the phone's identity from the caller line, never from the request
 `vpn-start {"port": 51820 | null, "address": "203.0.113.7" | null}\n` → one JSON line, answered at once; the launcher repeats it every second. `null` keeps what is set, or takes 51820 and the found address. Values given are applied also to a VPN that runs already.
 - `{"state":"installing"}` or `{"state":"starting"}`
 - `{"state":"running","joinCode":"abvpn_…","expiresAt":"…","port":51820,"address":"…"}`
-- `{"error":"PROVIDER_ON" | "MEMBER" | "PORT_IN_USE" | "NO_ADDRESS" | "FAILED","message":"…"}`
+- `{"error":"PROVIDER_ON" | "MEMBER" | "PORT_IN_USE" | "PORT_INVALID" | "ADDRESS_INVALID" | "NO_ADDRESS" | "FAILED","message":"…"}`
 
-After `NO_ADDRESS` the launcher says: run it again with `--address <public address>`.
+After `NO_ADDRESS` the launcher says: run it again with `--address <public address>`; after `ADDRESS_INVALID`: check `--address`. A node that answers `UNKNOWN_REQUEST` is too old: the launcher says to update it, as for access codes.
+
+The program inside a container can't see that the port is taken on the server itself. The launcher finds that out, before it touches the container (`design-spec.md`, Launcher).
 
 ## C8. The page, the server part and the program
 The page calls an action by name; the server part passes it on and gives back the program's answer unchanged. Every answer is data. A refusal is `{refused: "<code>", …}` and changes nothing; the page holds the sentence for each code. The program sends the event `changed` whenever the answer of `page` changes; the page asks again every 2 s while it is open.
@@ -153,7 +167,8 @@ Role `state` answers one question: is this node on its VPN at its address? A ser
 | member, server answers | – | `joined`; its ip | On the VPN of {server}.; yes |
 | member, server silent | – | `unreachable`; none | {server} does not answer.; no |
 
-- `anotherNetwork`: both network ids are known, they differ, and the public address differs from `home.publicAddress`. An unknown id (container, most cloud servers) never means this. While it holds, no domain update is sent and the address is left alone. Saving an address there makes that network the home.
+- Role `problem` is set in the two `unreachable` rows only: `portInUse` for a server, `noAnswer` for a member. While starting it is null.
+- `anotherNetwork`: both network ids are known, they differ, and the present public address differs from `home.publicAddress`. This holds for a found and for an entered address: while the ids differ the program asks for the public address whatever the address is (D-9). An unknown id (container, most cloud servers) never means this; nor does an unknown public address, here or in `home`. A lookup that fails on the same network keeps the last answer. While it holds, no domain update is sent and the address is left alone. Saving an address there makes that network the home.
 - `addressChanged`: `changedFrom` is set and a device has an old address. Without devices the new address is taken silently.
 - An address lookup that fails changes nothing, except that a server that never had an address has `noAddress`.
 
@@ -166,9 +181,9 @@ Role `state` answers one question: is this node on its VPN at its address? A ser
 | `addComputer` | `{device?}` | `{id, code, expiresAt}` | `NO_ADDRESS`, `NO_DEVICE` |
 | `makeFile` | `{name}` or `{device}` | `{fileName, content}` | `NAME_MISSING`, `NO_ADDRESS`, `NO_DEVICE` |
 | `remove` | `{device}` | `page` | `NO_DEVICE` |
-| `setAddress` | `{address, port, domainUpdate: null \| {provider, updateAddress?, user, password?}}` | `page` | `ADDRESS_INVALID`, `PORT_INVALID`, `FIELDS`, `DOMAIN_REFUSED`. No password keeps the stored one, only for the same provider, address and user. A provider that does not answer: saved, problem `domainUnreachable` |
+| `setAddress` | `{address, port, domainUpdate: null \| {provider, updateAddress?, user, password?}}` | `page` | `ADDRESS_INVALID`, `PORT_INVALID`, `FIELDS`, `DOMAIN_REFUSED`. `domainUpdate` needs a domain name as `address`, else `FIELDS`. No password keeps the stored one, only for the same provider, update address and user. A provider that does not answer: saved, problem `domainUnreachable` |
 | `retry` | – | `page` | – (opens the UDP port again) |
-| `localHost` | what `host()` gives | `{}` | from the server part only, at start and when changed; not a page action |
+| `localHost` | what `host()` gives | `{}` | from the server part only: it asks `host()` at start and every 60 s and passes on a change; not a page action |
 
 `provider` is `strato`, `noip`, `dynu` or `other`; only `other` has `updateAddress`. The program knows each provider's address, the page its name.
 
@@ -189,7 +204,7 @@ The phone's `knows` differs from the current port, so its row says "Old address"
 ## Walked against the use cases
 | Use case | Reads and writes | Served? |
 | --- | --- | --- |
-| UC-001 cloud command | C7 → `start`, `addComputer`; no address found → `--address` | Yes: `address` added (AR-004) |
+| UC-001 cloud command | C7 → `start`, `page`, `setAddress`, `addComputer`; no address found → `--address`; port taken on the server → the launcher's check | Yes (AR-004, AR-011) |
 | UC-002 start at home; port taken | `start`, `page.problem`, `retry`, `setAddress` | Yes: C8 |
 | UC-003 domain name, wrong password, provider silent | `setAddress`; `refused` is kept, so a wrong password is not sent again | Yes: C8 |
 | UC-004 join, used, expired, own code, no answer | `join`, `lastCode.joined`; C2, C4 | Yes (join run) |
@@ -198,6 +213,6 @@ The phone's `knows` differs from the current port, so its row says "Old address"
 | UC-006 file | `makeFile`, `saveFile` | Yes |
 | UC-007 remove | `remove` → `deviceRemoved` → `privateNetworkDevice` | Yes |
 | UC-008 restart, new address, laptop elsewhere | `lastEndpoint`, C4 `ping`, `changedFrom`, `home` | Yes (restart run) |
-| UC-009 stop, switch, remove; switch back while set up | the conditions table; `server.devices`; `last-known.json` | Yes: one rule (AR-005) |
+| UC-009 stop, switch, remove; switch back while set up | the conditions table; `server.devices`; `last-known.json` | Yes: one rule (AR-005); the cause of a switch that went back (AR-012) |
 | UC-010 other providers | nothing they lack is required | Yes |
 | UC-011 new address, name or port | `setAddress`, `moving`, `old`, C4 `ack` | Yes (port run) |
