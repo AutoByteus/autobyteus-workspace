@@ -11,6 +11,7 @@ The latest `code-review-report.md` is the authority for the current result.
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail | API-F-001, API-F-002 |
 | CRR-004 | `code-review-report.md` | Implementation Review round 4, IR-003 | Fail | Pass | API-F-001, API-F-002 (both resolved) |
 | CRR-005 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review round 1, API-REV-002 | N/A | Pass | None |
+| CRR-006 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review round 2, API-REV-003 | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -149,3 +150,29 @@ None
 - Material score or classification changes: none; `Large` and `High` unchanged
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: AC-013 is the founder's check; live suites with paid models not run; `origin/personal` not merged
+
+### CRR-006: Outdated gated tests corrected
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; API-41, API-42, API-43
+- Relevant solution revision IDs: SR-024
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: the failed release smoke check in `release-deployment-report.md`
+- Prior authoritative result: `Pass` (CRR-005)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: eleven test files in `8e4290d804` now want the calls that Grok 2.x names, and read single usage reports from the server's record
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; `Large` and `High` unchanged
+- Review gap: source review should have searched the gated tests for readers of the removed event fields and of the call count
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: six corrected suites need an account or a paid key and did not run; the signed-in Grok check is delivery's
