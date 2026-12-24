@@ -259,3 +259,7 @@
 ### SR-033: two cards with one short sentence each
 
 - The user saw the long text on the page: too many words, and it looks like text put on the page. Two cards, one simple sentence each. DEC-027, REQ-001, AC-001 changed. REQ-025 stays.
+
+### SR-034: plain text at the top instead of cards
+
+- The user, to the designer: cards look like something to click, and the text belongs to the top, not right above the field. DEC-027, REQ-001 changed; the words stay. Design `53699648`; pictures 101, 105, 106, 110 checked. No finding.
