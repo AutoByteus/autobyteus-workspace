@@ -1,7 +1,7 @@
 # Design Spec — autobyteus-945: AutoByteus WireGuard VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-007` (adds the release order; the software design is SR-006, passed by ARCH-REV-003). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
+- Solution revision: `SR-009` (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; on SR-006, passed by ARCH-REV-003, with SR-007's release order). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
 - Behavior-defining supplements: the Product Team's approved screens, `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` (binding for words, layout and order). Contract: `data-contract.md`.
 - User approval of the design: not required (the architecture review's Pass is enough, `DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
@@ -61,7 +61,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 | D-6 | A phone just added gets an ordinary pairing link | No second way to issue credentials; both apps already handle it |
 | D-7 | A phone's 30 minutes live in the node's memory | As today's pairing codes; a restart only means a scan |
 | D-8 | Cloud command: `curl -fsSL https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker/autobyteus-docker.sh \| bash -s -- vpn` | One line, works with or without AutoByteus there, uses the launcher that exists. Needs Docker, as every server without a window today |
-| D-9 | Public address: `https://checkip.amazonaws.com`, then `https://api.ipify.org`, over IPv4, at start and every 60 s | Two independent answers. Asked while the address is `found`, while a name is kept up to date, and while this computer is on another local network than `home`; also once at each saved address. Not otherwise |
+| D-9 | Public address: `https://checkip.amazonaws.com`, then `https://api.ipify.org`, over IPv4, on each report of the local network by the server part (every 60 s) | Two independent answers. One clock for both, because a lookup means nothing without the network it was made on (CR-945-02). Asked while the address is `found`, while a name is kept up to date, and while this computer is on another local network than `home`; also once at each saved address. Not otherwise |
 | D-10 | Domain names: the DynDNS2 protocol. Named: STRATO, No-IP, Dynu; "Other" with an https update address | One protocol, no code per provider |
 | D-11 | The phone apps look only when one of the phone's own network interfaces has an address in `10.94.0.0/24` | One rule for both; no permission; a phone on another VPN is not kept waiting. That is what "the phone is on a VPN" in the screens' document means here |
 | D-12 | The way to connect of an added phone is `vpn` | It is the picture's "Connects through your VPN"; the phone does reach the node over the owner's VPN |
@@ -113,7 +113,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 | DS-4 | Primary | 005 | - | app opens → connected | phone app `AddedNodeFinder`, then `NodeConnectionFlow` |
 | DS-5 | Primary | 007 | - | Remove → cut off and revoked | program `Server` |
 | DS-6 | Bounded Local | 001 | DS-1 at `HeadlessVpnStart` | repeated `vpn-start` → running | `HeadlessVpnStart` |
-| DS-7 | Bounded Local | 003, 008, 011 | DS-1 at `Server` | every 60 s: address → name, members | `AddressKeeper` |
+| DS-7 | Bounded Local | 003, 008, 011 | DS-1 at `Server` | each report (60 s): network → address → name, members | `AddressKeeper` |
 | DS-8 | Bounded Local | 008, 011 | DS-2 at `Member` | every 3 s: ping → new session | `Member` |
 | DS-9 | Primary | 009 | - | switch dialog → old off, new on | `ProviderSwitch` (existing) |
 
@@ -136,7 +136,9 @@ DS-4  app to front, VPN on → AddedNodeFinder GET http://10.94.0.1:8000/rest/re
 DS-5  page Remove → server part → Server.remove (key gone from the tunnel, then C1)
         → ctx.privateNetwork.deviceRemoved → PrivateNetworkPhones.removed → PairedDeviceService.revokeDevice
 DS-6  launcher → control socket vpn-start {port, address} → HeadlessVpnStart.advance → install | start | code → launcher repeats
-DS-7  tick → public address → changed? → domain update | tell members | "address changed"
+DS-7  server part: host() every 60 s → localHost (report) → public address, belongs to this report's network
+        → same: nothing | changed: wait for the next report → same network: take it → domain update | tell members | "address changed"
+                                                           → other network: drop it
 DS-8  ping → no pong → new session (public address, then local) → hello → network → ack
 DS-9  dialog → preview → ProviderSwitch.start → old off → new on
         → ownerRun and needsSetup: done | otherwise: joined within 60 s, or new off and old on again
@@ -465,6 +467,8 @@ The shown name is settled before step 2 (DEC-005): the package carries it.
 | UC-005: new code for a phone that is paired | Pass | no new 30 minutes; ends at `onNetwork` |
 | UC-007: phone paired by the tap or by the usual code; computer | Pass | the phone is revoked; a computer's control or pairing stays, as with other providers; it can't reach them |
 | UC-008: laptop on another network, with a found address, an entered one and a name the router updates; lookup fails there; new address with and without devices | Fixed | asked also while the local network differs (AR-010); `changedFrom` |
+| UC-008: laptop server wakes or starts elsewhere; lookup before report, and after | Fixed | one clock; a changed address waits for the next report (CR-945-02). A real change at home is taken within about 2 minutes, inside REQ-008's 5 |
+| UC-004: New code pasted on another computer; two such codes swapped | Fixed | refused by name (CR-945-03) |
 | UC-009: switch from Tailscale to a VPN not set up | Fixed | done at once; visible stays on (AR-003) |
 | UC-009: switch back to a VPN that is set up: fine; port taken; server silent | Fixed | `joined`; else the old provider comes back after 60 s (AR-005) and the dialog names the cause and the next step (AR-012) |
 | UC-009: a joined laptop that needs a new code, while Tailscale is on | Fixed | Tailscale off, this on, Join: no 60 s limit (AR-012) |

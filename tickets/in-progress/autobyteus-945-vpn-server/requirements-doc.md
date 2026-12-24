@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-007 (adds the releases, REQ-016; everything else as approved in SR-004)
+- Current solution revision ID: SR-009 (design only; the requirements are SR-007: SR-004 plus the releases, REQ-016)
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
 - Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24

@@ -1,4 +1,4 @@
-# Data contract — AutoByteus WireGuard VPN (autobyteus-945, SR-006)
+# Data contract — AutoByteus WireGuard VPN (autobyteus-945, SR-009)
 
 Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C8 were read against the code and the approved screens, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
 
@@ -50,7 +50,7 @@ The standard WireGuard configuration text: private key, ip, server public key, `
 ## C4. Server and joined computers (inside the tunnel, `10.94.0.1:8001`)
 One connection per joined computer, kept open, JSON lines:
 - member → server: `join {publicKey, name}` (one-time key only); `hello`; `ping` every 3 s; `ack {port}` when it has taken a new address or port. Only an `ack` updates `knows`
-- server → member: `joined {id, ip}` or `refused {code: used | expired}`; `network {address, port, machines[]}` at `hello` and at each change; `pong`
+- server → member: `joined {id, ip}` or `refused {code: used | expired | otherDevice, name?}`; `network {address, port, machines[]}` at `hello` and at each change; `pong`
 
 A machine is `{id, name, ip, kind: "server" | "computer" | "phone" | "file", online}`. The list holds the server and every device, the receiver included. `online`: a computer while its connection is open, a phone or file while its last handshake is under 3 minutes old, the server always. A member names a caller from this list, so phones are in it; role `machines` gives the node the server and the computers only, without this one.
 
@@ -169,6 +169,11 @@ Role `state` answers one question: is this node on its VPN at its address? A ser
 
 - Role `problem` is set in the two `unreachable` rows only: `portInUse` for a server, `noAnswer` for a member. While starting it is null.
 - `anotherNetwork`: both network ids are known, they differ, and the present public address differs from `home.publicAddress`. This holds for a found and for an entered address: while the ids differ the program asks for the public address whatever the address is (D-9). An unknown id (container, most cloud servers) never means this; nor does an unknown public address, here or in `home`. A lookup that fails on the same network keeps the last answer. While it holds, no domain update is sent and the address is left alone. Saving an address there makes that network the home.
+- **Which network a lookup belongs to.** The program has no clock of its own for lookups: each report starts one, when one is due (D-9). Its result belongs to that report's network.
+  - An address that is the same as before, or the first one ever, counts at once.
+  - A **changed** address counts only when the next report names the same network as the report that started the lookup. If the next report names another network, the result is dropped and that report's own lookup decides.
+  - Only an address that counts, on the home network (`home.networkId`, or no known home network), renews `home.publicAddress`, replaces a `found` address or is sent to the domain provider. `anotherNetwork` may use the present report's lookup at once, because it changes nothing.
+  - After a start nothing is looked up before the first report. So a server that wakes or starts elsewhere keeps its home address in every order of events.
 - `addressChanged`: `changedFrom` is set and a device has an old address. Without devices the new address is taken silently.
 - An address lookup that fails changes nothing, except that a server that never had an address has `noAddress`.
 
@@ -176,16 +181,18 @@ Role `state` answers one question: is this node on its VPN at its address? A ser
 | Action | Input | Answer | Refusals |
 | --- | --- | --- | --- |
 | `start` | `{port?, address?}` | `page` | `PORT_INVALID`, `ADDRESS_INVALID`, `ALREADY_SET_UP` |
-| `join` | `{code}` | `page` | `CODE_WRONG`, `CODE_EXPIRED`, `CODE_USED`, `CODE_OWN`, `NO_ANSWER {server, port}`, `ALREADY_SET_UP` (this computer is a server). Until the new server has answered, the old membership stays |
+| `join` | `{code}` | `page` | `CODE_WRONG`, `CODE_EXPIRED`, `CODE_USED`, `CODE_OWN`, `CODE_OTHER {name}`, `NO_ANSWER {server, port}`, `ALREADY_SET_UP` (this computer is a server). Until the new server has answered, the old membership stays |
 | `leave` | – | `page` | `NOT_MEMBER` |
 | `addComputer` | `{device?}` | `{id, code, expiresAt}` | `NO_ADDRESS`, `NO_DEVICE` |
 | `makeFile` | `{name}` or `{device}` | `{fileName, content}` | `NAME_MISSING`, `NO_ADDRESS`, `NO_DEVICE` |
 | `remove` | `{device}` | `page` | `NO_DEVICE` |
 | `setAddress` | `{address, port, domainUpdate: null \| {provider, updateAddress?, user, password?}}` | `page` | `ADDRESS_INVALID`, `PORT_INVALID`, `FIELDS`, `DOMAIN_REFUSED`. `domainUpdate` needs a domain name as `address`, else `FIELDS`. No password keeps the stored one, only for the same provider, update address and user. A provider that does not answer: saved, problem `domainUnreachable` |
 | `retry` | – | `page` | – (opens the UDP port again) |
-| `localHost` | what `host()` gives | `{}` | from the server part only: it asks `host()` at start and every 60 s and passes on a change; not a page action |
+| `localHost` | what `host()` gives | `{}` | from the server part only, not a page action. A **report**: at start, every 60 s whether changed or not, and right before each `start` and `setAddress` |
 
 `provider` is `strato`, `noip`, `dynu` or `other`; only `other` has `updateAddress`. The program knows each provider's address, the page its name.
+
+**One key, one row.** A code made for a device (New code) is refused with `otherDevice` when the joining computer's key already stands in another row. The code stays unused and nothing changes. Page: "This code is for {name}. Paste it on that computer." / "此加入码是给 {name} 用的。请粘贴到那台电脑上。" (new text; the approved screens don't have this case). A computer the server does not know takes the row, as when a computer was set up again.
 
 On a node that is not a server, an action for servers answers `NOT_SERVER`. Anything unexpected is an error without details; the page says "That did not work. Try again."
 
@@ -207,12 +214,12 @@ The phone's `knows` differs from the current port, so its row says "Old address"
 | UC-001 cloud command | C7 → `start`, `page`, `setAddress`, `addComputer`; no address found → `--address`; port taken on the server → the launcher's check | Yes (AR-004, AR-011) |
 | UC-002 start at home; port taken | `start`, `page.problem`, `retry`, `setAddress` | Yes: C8 |
 | UC-003 domain name, wrong password, provider silent | `setAddress`; `refused` is kept, so a wrong password is not sent again | Yes: C8 |
-| UC-004 join, used, expired, own code, no answer | `join`, `lastCode.joined`; C2, C4 | Yes (join run) |
+| UC-004 join, used, expired, own code, another device's code, no answer | `join`, `lastCode.joined`; C2, C4 | Yes (join run; another device's code: CR-945-03) |
 | UC-005 one scan; later than 30 minutes; an older phone app | `addPhone`, C6; the usual code is linked by the same writer | Yes: writer moved to the exchange (AR-001) |
 | UC-005 on a member | `server.here`, `name` | Yes |
 | UC-006 file | `makeFile`, `saveFile` | Yes |
 | UC-007 remove | `remove` → `deviceRemoved` → `privateNetworkDevice` | Yes |
-| UC-008 restart, new address, laptop elsewhere | `lastEndpoint`, C4 `ping`, `changedFrom`, `home` | Yes (restart run) |
+| UC-008 restart, new address, laptop elsewhere, in both orders of report and lookup | `lastEndpoint`, C4 `ping`, `changedFrom`, `home`; reports | Yes (restart run; elsewhere: CR-945-02) |
 | UC-009 stop, switch, remove; switch back while set up | the conditions table; `server.devices`; `last-known.json` | Yes: one rule (AR-005); the cause of a switch that went back (AR-012) |
 | UC-010 other providers | nothing they lack is required | Yes |
 | UC-011 new address, name or port | `setAddress`, `moving`, `old`, C4 `ack` | Yes (port run) |

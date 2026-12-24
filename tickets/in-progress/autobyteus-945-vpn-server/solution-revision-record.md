@@ -10,6 +10,7 @@
 | SR-006 | Architecture | ARCH-REV-002, Fail (Design Impact) | Ready, not passed | Ready for review round 3 | AR-010 to AR-014 | Three error cases decided, two lists completed |
 | SR-007 | Requirements | The user, 2026-12-24: the ticket includes the releases | Approved; design passed (ARCH-REV-003) | Approved | REQ-016, AC-013, DEC-011 | Release order added; software design unchanged |
 | SR-008 | Evidence | IR-001: built parts done, prerequisite 834 open, iPhone check half run | Approved; design passed | Unchanged; ticket waits for autobyteus-834 | REQ-013 (D-11) | Three decisions on how to go on |
+| SR-009 | Architecture | CRR-001, CR-945-02 (Design Impact), CR-945-03 | Passed (ARCH-REV-003) | Ready for review | CR-945-02, CR-945-03 | One clock for report and lookup; a code for another device is refused |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -82,3 +83,10 @@ Requirements and design unchanged.
 1. **Wait for autobyteus-834.** It was a known prerequisite. The Project Task Manager is asked to say when it is in `personal`; the implementation engineer then rechecks C5 and builds the rest.
 2. **The iPhone check does not hold the rest back.** Apple's documents support both open points (`investigation-notes.md`), and if the app still can't see the address, the way out is designed: Phone Setup's code as the second step (REQ-013). It touches no other part. It runs on the user's iPhone as soon as he agrees, at the latest with the beta.
 3. **The finished parts are reviewed now, while the ticket waits:** the VPN program first, then the launcher and phone apps. The program listens on the internet, depends on nothing in 834, and a finding is cheapest before the node is built on it. This is a review of parts: it does not start API/E2E, and the full review still follows.
+
+## SR-009 — answers to CRR-001
+Requirements and classification (Large, High) unchanged.
+- **CR-945-02.** Cause: two independent clocks, so a lookup could not say on which network it was made. The program's own lookup clock goes; each report starts the lookup, and a changed address counts only when the next report names the same network. Considered and not taken: only waiting for a newer report while both clocks stay (the cause stays, and more orders to test); the program comparing its own interface addresses (two owners of "which network", and it sees nothing useful in a container).
+- **CR-945-03.** Refuse, not clear the other row: clearing would show the wrong name for the computer, and the one that needed the code would stay cut off without a word.
+- CR-945-01 and CR-945-04 are local fixes within the design.
+- Left as it is: a server that looks up its address elsewhere, sleeps before the next report and wakes at home takes the foreign address until the second report after that, then corrects itself.
