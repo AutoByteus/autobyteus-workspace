@@ -1,4 +1,3 @@
-import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 import type { AgentPendingInputDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { AgentActiveTurn } from "../events/processors/lifecycle-status/agent-turn-lifecycle-state.js";
@@ -11,28 +10,7 @@ import type {
   AgentRunInputLifecycleObserver,
   AgentRunInputRejectionCode,
 } from "./agent-run-input-contract.js";
-
-type EntryState = "reserved" | "committed" | "queued" | "claimed" | "forwarded" | "held" | "terminal";
-type InputTerminal =
-  | { kind: "completed"; turnId: string | null }
-  | { kind: "interrupted"; turnId: string | null }
-  | { kind: "failed"; code: string; message: string; turnId: string | null };
-
-type InputEntry = {
-  readonly sequence: number;
-  readonly message: AgentInputUserMessage;
-  readonly observer: AgentRunInputLifecycleObserver | null;
-  /** When the node admitted the input, ISO 8601 (autobyteus-628 D-3): the time the app shows for its message. */
-  readonly acceptedAt: string;
-  state: EntryState;
-  dispatchKind: AgentRunBackendInputDispatch["kind"] | null;
-  associatedTurnId: string | null;
-  observedTurnId: string | null;
-  pendingTerminal: InputTerminal | null;
-  heldTurnId: string | null;
-  /** A turn this entry was proven undeliverable into; it is never appended into it again. */
-  notInto: string | null;
-};
+import { requiredString, toPendingInputDto, type InputEntry, type InputTerminal } from "./agent-run-input-entry.js";
 
 export type AgentRunInputAdmission =
   | Readonly<{ accepted: false; code: AgentRunInputRejectionCode; message: string }>
@@ -52,9 +30,6 @@ export type AgentRunInputSelection = Readonly<{
   hasPendingTurnStart: boolean;
   capabilities: AgentRunBackendInputCapabilities;
 }>;
-
-const requiredString = (value: unknown): string | null =>
-  typeof value === "string" && value.trim().length > 0 ? value : null;
 
 const safeNotify = (
   observer: AgentRunInputLifecycleObserver | null,
@@ -379,19 +354,7 @@ export class AgentRunInputAdmissionState {
   }
 
   pendingSnapshot(): AgentPendingInputDto[] {
-    return this.entries.filter(entry => entry.state !== "reserved" && entry.state !== "terminal").map(entry => ({
-      sequence: entry.sequence, message_id: requiredString(entry.message.metadata.message_id),
-      dedupe_key: requiredString(entry.message.metadata.dedupe_key),
-      turn_id: entry.associatedTurnId ?? entry.observedTurnId,
-      state: entry.heldTurnId ? "held" : entry.state === "forwarded" ? "forwarded" : "queued",
-      content: entry.message.content, sender_type: entry.message.senderType as AgentPendingInputDto["sender_type"],
-      // autobyteus-677 S-7: another node's owner wrote it; the window never shows it as its own person's.
-      sender_peer_node: readPeerOwnerNode(entry.message.metadata),
-      file_attachments: (entry.message.recordingFileAttachments ?? entry.message.contextFiles ?? []).map(file => ({
-        uri: file.uri, file_type: file.fileType, file_name: file.fileName,
-      })),
-      accepted_at: entry.acceptedAt,
-    }));
+    return this.entries.filter(entry => entry.state !== "reserved" && entry.state !== "terminal").map(toPendingInputDto);
   }
 
   private applyHeldProjection(entry: InputEntry): void {
