@@ -21,8 +21,11 @@ extension says.
 - **Whether a share can be used now** asks the extension (2 s). `ok` (own) and `connected` mean usable; every other
   state, and an extension that is off, being updated or does not answer, has one sentence
   (`share-unavailable-text.ts`). An extension that is not installed means there is no share.
-- **GraphQL** `fileShares { computer name path state }` (owner only) feeds the chat's workspace menu, which lists them in
-  a **Shared File System** group (`ChatSharedFolderOptions.vue`). Choosing one selects its path as the workspace.
+- **GraphQL** `fileShares { computer name path state }` (the owner and his phones) feeds the chat's workspace menu, which
+  lists them in a **Shared File System** group (`ChatSharedFolderOptions.vue`). Choosing one selects its path as the
+  workspace. It is empty when the extension is not installed, is off or does not answer. The query is on the phone list
+  because the phone build bundles the chat's menu; no phone screen shows the group (the phone's own folder list shows a
+  share that is already a workspace).
 
 ## A run in a share
 
@@ -69,7 +72,8 @@ The Docker launcher can use any operator-supplied directory through `AUTOBYTEUS_
 settings, sign-ins and memory volumes and installs no storage. A Docker node cannot share a folder or connect one.
 
 AutoByteus does not inject `safe.directory` into Git environments. Explicit operator Git configuration and provider
-authentication remain independent.
+authentication remain independent. Outside a share, a filesystem outage can stall ordinary operations: the bounded waits
+of a share do not apply to other network folders.
 
 ## Known limits
 
@@ -89,4 +93,3 @@ authentication remain independent.
 - A run that was working on a connected computer while the extension there was turned off, updated or disconnected keeps
   the old, dead folder: stop it and write to it again. Update shows no warning.
 - A terminal opened before the folder is there must be opened again.
-- Filesystem outages can stall ordinary operations; bounded outage isolation is not implemented.

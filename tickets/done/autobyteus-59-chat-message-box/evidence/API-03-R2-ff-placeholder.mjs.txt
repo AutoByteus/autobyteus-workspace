@@ -1,0 +1,32 @@
+// Temporary: Firefox, an empty box whose placeholder is longer than one line: what is drawn, on fix, SR-001 and base.
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { panelScript, W, BASE } from './panel.mjs';
+const S = path.dirname(BASE);
+const { firefox } = createRequire(`${S.replace(/\/probes$/, '')}/pw/package.json`)('playwright-core');
+const TREES = { fix: W, sr001: path.join(S, 'sr001-sdk'), base: BASE };
+const scale = process.env.SCALE || '1';
+const browser = await firefox.launch({ headless: false, firefoxUserPrefs: { 'layout.css.devPixelsPerPx': scale, 'ui.useOverlayScrollbars': 0, 'widget.gtk.overlay-scrollbars.enabled': false } });
+for (const [name, tree] of Object.entries(TREES)) {
+  const script = await panelScript(tree);
+  for (const [w, h] of [[1280, 850], [390, 720]]) for (const [label, text] of [['default', null], ['38', 'Ask about your orders and deliveries…'], ['84', 'Ask the agent anything about your documents, orders and schedules, in your own words']]) {
+    const context = await browser.newContext({ viewport: null });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><body style="margin:0"><iframe style="display:block;border:0;width:${w}px;height:${h}px"></iframe>`);
+    const frame = await (await page.$('iframe')).contentFrame();
+    await frame.setContent('<!doctype html><meta name="viewport" content="width=device-width"><style>*{box-sizing:border-box} body{margin:0;font-family:system-ui}</style><body></body>');
+    await frame.addScriptTag({ content: script });
+    const input = frame.locator('[data-testid="agent-chat-input"]');
+    await input.waitFor();
+    if (text) await input.evaluate((b, p) => { b.placeholder = p; }, text);
+    await input.fill('x'); await input.fill(''); // grow() as after deleting a message
+    await page.waitForTimeout(300);
+    const m = await input.evaluate((b) => { const s = getComputedStyle(b); const px = (n) => parseFloat(s[n]);
+      return { h: +b.getBoundingClientRect().height.toFixed(2), inner: +(b.getBoundingClientRect().width - 30).toFixed(0), vbar: +(b.offsetWidth - b.clientWidth - 2).toFixed(1), hbar: +(b.offsetHeight - b.clientHeight - 2).toFixed(1),
+        scroll: `${b.scrollWidth}x${b.scrollHeight}`, client: `${b.clientWidth}x${b.clientHeight}` }; });
+    console.log(name.padEnd(5), w, 'placeholder', label.padEnd(7), JSON.stringify(m));
+    await input.screenshot({ path: `${S.replace(/\/probes$/, '')}/shots/ff-${name}-${w}-${label}.png` });
+    await context.close();
+  }
+}
+await browser.close();

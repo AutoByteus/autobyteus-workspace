@@ -1,0 +1,51 @@
+// The "phone": headless Chrome at a real screen scale, the viewport set over CDP without replacing that scale,
+// scrollbars shown, touch on. The profile is kept, so the pairing holds from script to script.
+import { createRequire } from 'node:module';
+export const S = '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-59-api-e2e';
+const { chromium } = createRequire(`${S}/pw/package.json`)('playwright-core');
+export const SCALE = Number(process.env.SCALE || 2.625);
+export async function phone(width = 390, height = 720) {
+  const context = await chromium.launchPersistentContext(`${S}/phone-chrome`, { headless: true, executablePath: '/usr/bin/google-chrome',
+    viewport: null, hasTouch: true, ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: [`--force-device-scale-factor=${SCALE}`, '--disable-features=IsolateSandboxedIframes', '--touch-events=enabled'] });
+  const page = context.pages()[0] ?? await context.newPage();
+  page.setDefaultTimeout(15000);
+  const cdp = await context.newCDPSession(page);
+  const size = async (w, h) => { await cdp.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 0, mobile: false }); };
+  await size(width, height);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const shot = (name) => page.screenshot({ path: `${S}/shots/${name}.png` });
+  const ids = () => page.evaluate(() => [...document.querySelectorAll('[data-testid]')].filter((e) => e.getClientRects().length).map((e) => e.dataset.testid).join(' '));
+  const text = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 500);
+  return { context, page, cdp, size, shot, ids, text };
+}
+
+export async function openApp(page, name) {
+  const fs = await import('node:fs');
+  const ip = fs.readFileSync(`${S}/logs/r2-lan-ip`, 'utf8').trim();
+  await page.goto(`http://${ip}:39137/mobile/`); await page.waitForTimeout(4000);
+  await page.getByTestId('mobile-menu-button').tap(); await page.waitForTimeout(800);
+  await page.getByTestId('mobile-menu-applications').tap(); await page.waitForTimeout(2000);
+  await page.locator('[data-testid^="mobile-application-row-"]', { hasText: name }).first().tap();
+  return appFrame(page);
+}
+export async function appFrame(page) {
+  for (let i = 0; i < 60; i += 1) {
+    for (const frame of page.frames().filter((f) => f.url().includes('/rest/application-pages/') && !f.isDetached())) {
+      const element = await frame.frameElement().catch(() => null);
+      if (element && await element.isVisible().catch(() => false) && await frame.locator('#bb').isVisible().catch(() => false)) return frame;
+    }
+    await page.waitForTimeout(250);
+  }
+  throw new Error('the application page did not come up');
+}
+export const measure = (frame) => frame.evaluate(() => {
+  const box = document.querySelector('[data-testid="agent-chat-input"]');
+  const s = getComputedStyle(box);
+  const border = parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+  const panel = document.querySelector('[data-testid="agent-chat-panel"]');
+  return { view: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, h: +box.getBoundingClientRect().height.toFixed(2), client: box.clientHeight, scroll: box.scrollHeight,
+    bar: +(box.offsetWidth - box.clientWidth - border).toFixed(2), rows: box.rows, font: s.fontSize, width: +box.getBoundingClientRect().width.toFixed(1),
+    sheet: panel.classList.contains('abc-tall') ? 'tall' : panel.classList.contains('abc-peek') ? 'bar' : 'half', lines: box.value.split('\n').length };
+});
+export const brief = (m) => `h=${m.h} client=${m.client} scroll=${m.scroll} bar=${m.bar} rows=${m.rows} sheet=${m.sheet}`;

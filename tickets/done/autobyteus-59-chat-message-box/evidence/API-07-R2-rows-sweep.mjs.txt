@@ -1,0 +1,68 @@
+// Temporary (round 2): the SDK chat's box at real device scale factors (Chrome's own switch), three exact frame sizes,
+// both page kinds, many text shapes and a long placeholder. Fix, SR-001 and base.  node rows-sweep.mjs [tree...]
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { panelScript, W, BASE } from './panel.mjs';
+import { TEXTS } from './texts.mjs';
+const { chromium } = createRequire(path.join(W, 'autobyteus-web/package.json'))('playwright-core');
+const S = path.dirname(BASE);
+const TREES = { fix: W, sr001: path.join(S, 'sr001-sdk'), base: BASE };
+const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(TREES);
+const scripts = {};
+for (const name of names) scripts[name] = await panelScript(TREES[name]);
+const FACTORS = [0.5, 0.67, 0.75, 0.76, 0.8, 0.83, 0.9, 0.91, 1, 1.1, 1.2, 1.25, 1.31, 1.33, 1.44, 1.5, 1.58, 1.67, 1.73, 1.75, 1.875, 2, 2.25, 2.5, 2.625, 2.75, 3];
+const SIZES = [[1280, 850], [390, 720], [320, 575]];
+const KINDS = [['bb', '*{box-sizing:border-box}'], ['cb', '']];
+const PLACEHOLDER = 'Ask the agent anything about your documents, orders and schedules, in your own words';
+const probe = () => {
+  const box = document.querySelector('[data-testid="agent-chat-input"]');
+  const s = getComputedStyle(box); const px = (n) => parseFloat(s[n]);
+  const side = px('borderLeftWidth') + px('borderRightWidth');
+  const r = box.getBoundingClientRect();
+  const copy = document.createElement('div');
+  Object.assign(copy.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word',
+    font: s.font, lineHeight: s.lineHeight, width: `${r.width - px('paddingLeft') - px('paddingRight') - side}px` });
+  copy.textContent = `${box.value}\u200b`;
+  document.body.append(copy);
+  const content = copy.getBoundingClientRect().height; copy.remove();
+  return { h: r.height, bar: box.offsetWidth - box.clientWidth - side, over: box.scrollHeight - box.clientHeight,
+    full: content + px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth'), rows: box.rows,
+    ratio: devicePixelRatio, width: innerWidth };
+};
+const faults = Object.fromEntries(names.map((n) => [n, []]));
+const counts = Object.fromEntries(names.map((n) => [n, 0]));
+const widths = new Set();
+for (const factor of FACTORS) {
+  const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome', ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: [`--force-device-scale-factor=${factor}`, '--window-size=1280,900'] });
+  for (const name of names) for (const [w, h] of SIZES) for (const [kind, css] of KINDS) {
+    const context = await browser.newContext({ viewport: null });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><body style="margin:0"><iframe style="display:block;border:0;width:${w}px;height:${h}px"></iframe>`);
+    const frame = await (await page.$('iframe')).contentFrame();
+    await frame.setContent(`<!doctype html><meta name="viewport" content="width=device-width"><style>${css} body{margin:0;font-family:system-ui}</style><body></body>`);
+    await frame.addScriptTag({ content: scripts[name] });
+    const input = frame.locator('[data-testid="agent-chat-input"]');
+    await input.waitFor();
+    const one = w >= 900 ? 44 : 45;
+    const states = [...TEXTS, ['long placeholder', null]];
+    for (const [label, text] of states) {
+      if (text === null) { await input.evaluate((b, p) => { b.placeholder = p; }, PLACEHOLDER); await input.fill(''); } else await input.fill(text);
+      const m = await frame.evaluate(probe);
+      counts[name] += 1;
+      widths.add(`${factor}:${w}->${m.width}`);
+      if (Math.abs(m.ratio - factor) > 0.001) throw new Error(`ratio ${m.ratio} at ${factor}`);
+      const why = [];
+      if (m.full <= 168.5) {
+        if (m.bar >= 2) why.push(`scrollbar ${Math.round(m.bar)}px`);
+        if (m.over > 0) why.push(`over ${m.over}px`);
+        if (Math.abs(m.h - Math.max(one, Math.min(168, m.full))) > 1) why.push(`height ${m.h} for text ${m.full.toFixed(2)}`);
+      } else if (Math.abs(m.h - 168) > 0.6) why.push(`height ${m.h}, limit 168`);
+      if (why.length) faults[name].push({ factor, w, kind, label, rows: m.rows, why: why.join(', ') });
+    }
+    await context.close();
+  }
+  await browser.close();
+  console.error(`factor ${factor}: ${names.map((n) => `${n} ${faults[n].filter((f) => f.factor === factor).length}`).join(', ')}`);
+}
+console.log(JSON.stringify({ counts, faults, offWidths: [...widths].filter((x) => { const [a, b] = x.split(':')[1].split('->'); return a !== b; }) }, null, 1));

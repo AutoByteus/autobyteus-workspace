@@ -237,3 +237,90 @@ None at the start.
 - Durable coverage will be added/updated/removed: No
 - Reroute required before execution: No
 - Notes: live Claude runs on DeepSeek's model; the behaviour under test is the agent program and AutoByteus, not the model.
+
+## Round 2 (API-REV-002): after SR-010, IR-005 and the merge of `origin/personal`
+
+- Trigger: source review pass CRR-006 (round 4), from `/code_reviewer`.
+- Code under test: AutoByteus `a2b36d98ca` (merge `36575baa5d`), extensions `445864b`, file server `b8a0b9b`.
+- What changed since round 1 (`7d07dfc871` / `28cffb6` / `d2b23db`): the Mac's mount options (extension), the door repeats an
+  answer for 50 ms on macOS (file server), `fileShares` on the phone's query list and the merged base (AutoByteus). The
+  ticket's own AutoByteus product code is otherwise the same.
+- Requirements now: SR-009 and SR-010. AC-009 names the **edit** (read all, change a line, save all) and a git commit on a
+  Mac that read or looked shortly before another computer's change. DEC-834-21 sets the one allowed window: an edit begun
+  less than 0.05 s after the other's save. QR-002 unchanged: 500 small files within 5 s, 200 MB within 10 s.
+- **What round 1 got wrong:** it marked AC-009 proven with no edit case. An edit on a Mac within about 3 s of another
+  computer's save removed that save (AR-014). Round 1's probes saved over and appended but never read a file, changed it
+  and saved it. Round 2 tests that shape first.
+
+### Independent Group Pick (round 2)
+
+Written from `TEST-CATALOG.md`, the changed requirements and design, and the diffs, before opening the implementation
+handoff, its Test Impact Plan and its merge plan.
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `file-shares` | The feature; `fileShares` is now on the phone's list | — |
+| `phone` | The phone's workspace menu shows shares; base changed what a phone may ask | visible on the phone |
+| `node-access` | NAS-99 to NAS-101 renumbered; base moved the phone list; `node-access-model` e2e resolved by hand | rule 3 |
+| `remote-collaboration` | `extension-channel` and `peer-node-offer-resolver` tests resolved by hand; base changed pairing (944) | — |
+| `extensions` | The private-network test helper (extension description) resolved by hand; GraphQL type changed on both sides | rule 5 |
+| `file-explorer` | `search-content-http` e2e resolved by hand | — |
+| `settings` | `NodeManager.vue` changed on both sides | — |
+| `collaboration`, `user-files` | An integration test of each changed on both sides | — |
+| `others` | Always | — |
+
+Outside this catalog: the extensions repository's test file and the file server's Go tests (both changed).
+
+Union after reading the handoff's Test Impact Plan and merge plan (IMP-41 to IMP-45): no group in my pick lacks a
+recorded run or a planned case. `phone`, `node-access`, `file-shares`, `remote-collaboration`, `extensions` were run by
+the implementation on the merge (IMP-42, 43, 44, 45); what those runs cannot show (the phone's menu rendered, the
+node-access rules between real nodes) is E30 and E31.
+
+### Planned Cases (round 2)
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| R11 | UC-003; AC-009 (the door's rule, CR-009) | No user sequence | file server, `internal/door` | Durable test added | add the reviewer's case to `repeated_test.go`; `go test`, `-race`, `vet`; remove the condition and see it fail | one half of the rule has no test |
+| R06 | AC-001 to 007, 013 | No user sequence | extension | Reused | IMP-40 (`445864b`, same commit) | unchanged since |
+| R07 | AC-008 to 013; the x86-64 builds (E26) | No user sequence | file server | Reused | IMP-39 (`b8a0b9b`, same commit; includes amd64 tests under Rosetta) | product code unchanged since |
+| R12 | merge: typechecks, build, catalog, module cycles, codegen | No user sequence | repository | Reused | IMP-41 (`36575baa5d`; after it only ticket files) | |
+| R02 | server unit and architecture suite | No user sequence | server | Reused | IMP-42 (same) | |
+| R03 | e2e and integration where the merge's sides meet; two-server delegation | No user sequence | built server | Reused | IMP-43, IMP-44 (same) | |
+| R05 | web specs of both sides | No user sequence | web | Reused | IMP-45 (same) | |
+| E00 | production install of the merged server with the new extension and program | UC-002, as written | built server on the VMs | Journey | install from the lockfile; node up; carrier starts | new build inputs from the base |
+| E01 | UC-001, 002; AC-001, 006 | UC-001, as written | page on real joined nodes | Journey | join, share, connect (two Linux, one Mac) on the merged server; mount options as the Mac reports them | base changed pairing; the mount options changed |
+| E27 | UC-003; AC-009 (edit on a Mac), DEC-834-21, AR-016 | Passed | macOS VM connected, Linux VM saving | Temporary Probe | Linux saves (in place, by rename, delete and create, append); the Mac, which read, looked at or listed before, edits after 0 to 3 s; count removed saves and cut reads; evidence 14's saves on the Mac | the defect round 1 missed |
+| E28 | UC-003; AC-009 (git on a Mac beside Linux) | Passed | same | Temporary Probe | Linux commits; the Mac, which looked at the repository just before, commits at once | AC-009 names it |
+| E20 | UC-003; AC-009 (three computers at once, a Mac one of them) | UC-003, as written | Linux 7.0 storage, Linux 6.8, macOS | Temporary Probe | locks (with the Mac winning some), one file by two, save over, append, edits; several rounds | round 1's Mac rounds had no contested lock and no 6.8 with the new program |
+| E03 | UC-003; AC-008, QR-002 on a Mac | UC-003, as written | real mount on the Mac | Temporary Probe | git, 500 small files, rename, exec bit, links, 200 MB also in small pieces, checksums, times, network delay measured | the Mac now asks about every file |
+| E08 | UC-004; AC-010 on a Mac | UC-004, as written | Mac connected, storage away 3 s, 14 s, frozen | Temporary Probe | file calls timed | the Mac's options changed |
+| E09 | UC-004; AC-011 with a Mac connected | UC-004, as written | shared disk pulled at the storage computer | Temporary Probe | disk image on the Linux storage VM; calls on the Mac | same; E22 (Mac as storage) stands, that side is unchanged |
+| E21 | UC-003, 004; AC-021 on macOS | UC-003, as written | Mac node's own calls | Temporary Probe | blocking calls of the node at once, storage frozen, an agent started there | AC-021 names macOS |
+| E29 | UC-002; AC-005, REQ-002 (another account on the Mac) | Passed | macOS, second account | Temporary Probe | the owner looks; the other account asks for the same file at once, repeatedly | the door now answers some questions itself |
+| E30 | UC-003, UC-004; AC-015, AC-022 on the phone | UC-003, as written | paired phone, mobile page, real joined node | Journey | workspace menu shows the share; choose it; a real agent works there; storage away: the chat says why | the phone list changed in the merge |
+| E31 | AC-003; NAS-99 to NAS-101 | No user sequence | real joined nodes | Temporary Probe | own node reaches the routes; a teammate's node, a phone, the owner credential and no credential are refused | run in-process only since the renumbering |
+| E32 | UC-003; AC-009 (an edit and a commit on a Mac), AR-014; the handoff's "to repeat" list | UC-003, as written | real Claude agent on the Mac node, Linux laptop saving and committing | Journey | the agent reads a file, waits, the laptop changes and commits it, the agent edits with its edit tool and commits; both changes and both commits on the storage disk | added during the run: that list asks for it with an agent, E27/E28 use scripts |
+| E33 | design: "Never in a log: tokens, the secret, file names of the user's files" | No user sequence | the three nodes' log files | Temporary Probe | search each node's logs on the node itself for the mounted token, the owner credential, the model key stand-in and names of files used in the share | added during the run: the VMs were about to be deleted and round 1 did not record this |
+
+Round 1's other cases stand: E04 to E07h, E10 to E16, E18, E22 to E26. The product code they exercise did not change
+(the extension's one changed line is the Mac's mount options; the door keeps nothing on Linux), and the merged base did
+not change the private-network pairing that E18 used (`peer-pairing.ts` only orders addresses for an ordinary pairing,
+which E01 covers).
+
+### Reality Checks (round 2)
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| E27 | Two agents, one on a Mac, work on one file in the shared folder; the other saves; the Mac's agent, which read or listed it a moment before, reads it, changes a line and saves | the owner's agents working as a team in one folder (UC-003; AC-009 names it) | one: the Mac's edit begins within about 3 s of the other save | the script starts the edit a chosen time after the save ends; below 0.05 s only to measure DEC-834-21's window | Passed | — |
+| E28 | Two agents commit in one repository in the shared folder, one right after the other, the Mac second | the same | one: within about 3 s | the script starts the Mac's commit at once | Passed | — |
+| E29 | A second person has an account on the owner's Mac; a program of theirs looks at a file in the mounted share while the owner's agent works in it | a shared family or office Mac (REQ-002 names it) | two: a second account in use, and a question within 50 ms of the owner's | the script asks in a tight loop from both accounts | Passed | — |
+| E32 | The owner's agent on a Mac reads a shared file; before it edits it, his agent on another computer saves and commits it; the Mac's agent edits and commits | two agents of one owner on one project (UC-003; AC-009 names it) | one: the other save falls between the read and the edit | the agent is told to run a command that waits, so the laptop's save falls there | Passed | — |
+
+### Changes While Running (round 2)
+
+- E32 and E33 were added (their rows above say why).
+- QR-002: E03 measured 14.2 to 21.0 s for 500 small files on a Mac against "within 5 s". Sent to the Solution Designer as
+  the reviewer asked; SR-011 (`9100e80d33`, DEC-834-23) restates it as 25 s on a Mac, without a design or build change.
+  E03's result is judged against the restated text and was not repeated.
+- E30: the phone app has no "Shared File System" group (its new-run sheet has its own folder list); the plan's "workspace
+  menu shows the share" step does not exist there. No requirement names the phone app.

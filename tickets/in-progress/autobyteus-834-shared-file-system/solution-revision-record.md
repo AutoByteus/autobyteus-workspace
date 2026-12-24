@@ -14,6 +14,8 @@
 | SR-008 | Evidence, Design | CRR-002, CR-007 and its accepted limit on AC-009 | CR-007 | Passed (SR-007), in implementation | Passed (ARCH-REV-006), with S-1 taken | UC-003; AC-009; the opening of a stream | Rule for creates corrected; a mixed file is prevented instead of accepted |
 | SR-009 | Requirements, Evidence | CRR-005 (Requirement Gap) after the API/E2E pass | TR-001 | Passed (SR-008), built, API/E2E passed | Approved; ready for its review | REQ-004, 005; AC-009, 011; DEC-834-10, new 21 and 22 | Three measured limits accepted and named for the user; no technical change |
 | SR-010 | Design, Requirements, Evidence | ARCH-REV-007 (Fail, Design Impact) | AR-014 | Approved (SR-009), review failed | Passed (ARCH-REV-008) | UC-003; REQ-004; AC-009; DEC-834-21; Mac mount options; the door | A Mac asks again about each file; the door repeats an answer for 50 ms |
+| SR-011 | Requirements, Evidence | API/E2E round 2: a question on QR-002 | N/A | Passed (SR-010), built, in API/E2E | Approved | QR-002; AC-008; DEC-834-21, new 23 | The price on a Mac corrected and accepted; no technical change |
+| SR-012 | Requirements | The founder, 2026-12-24 | N/A | Approved (SR-011), API/E2E passed (API-REV-002) | Approved by the founder | REQ-012, AC-024, DEC-834-24, DEC-834-18 | The release is part of the ticket |
 
 ## Revision Entries
 
@@ -174,3 +176,21 @@
 - **To repeat after the build:** AC-009 with edits and commits on a Mac beside Linux; AC-008 and QR-002 on a Mac (500 small files, 200 MB read also in small pieces); AC-010 and AC-011 on a Mac; AC-021 on macOS; evidence 14's save cases on macOS; the extension's test of the mount options; the builds of E26. Linux's options and program behavior do not change.
 - **Next action:** the Architecture Reviewer, round 8, AR-014 only. Then the Implementation Engineer.
 - **Review:** ARCH-REV-008, Pass. Two Low findings, corrected here in words: AR-015 (when the door may keep an answer; one more test) and AR-016 (what a program can read in the 50 ms). The design's choice does not change. The Implementation Engineer has the code change for AR-015 from the reviewer.
+
+### SR-011 — What a fresh file costs on a Mac
+
+- **Phase and classification:** Requirement Gap on one number of my own (QR-002), and evidence.
+- **Trigger:** API/E2E round 2: 500 small files take 14 to 21 s on a connected Mac, QR-002 says 5 s; and an edit saved from a cut text changes the file, which DEC-834-21 denied.
+- **Prior status:** SR-010 passed (ARCH-REV-008), built, in API/E2E. **Current status:** Approved; design and build unchanged.
+- **Decision:** accepted, DEC-834-23. I had measured one way of writing and generalized it. Tried and not taken: a door that learns from the Mac's own saves (evidence 17, FU-834-12).
+- **Intended behavior changed:** one speed limit, for a Mac only. **Approval:** the Solution Designer, whose number it was; the founder told, 2026-12-24.
+- **Classification:** unchanged, Large / High. **Review:** no new architecture review: no technical decision changes, and the new limit is what API/E2E measured on the built product.
+- **Next action:** API/E2E finishes its round.
+
+### SR-012 — The ticket is released
+
+- **Phase and classification:** a user change to the scope of delivery; no behavior, design or code change.
+- **Trigger:** the founder asked whether the ticket says that it must be released. It said only in which order; the Task forbids a release without his word. He gave it (DEC-834-24).
+- **Changed:** REQ-012, AC-024, DEC-834-24; DEC-834-18 names the beta as the signed app for N-1; step 8 of the design.
+- **Approval:** the founder, 2026-12-24. **Classification:** unchanged, Large / High. No review is repeated.
+- **Next action:** the Delivery Engineer delivers and releases by `RELEASE.md` of the three repositories.

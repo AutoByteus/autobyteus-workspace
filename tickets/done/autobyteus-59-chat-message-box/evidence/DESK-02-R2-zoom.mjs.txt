@@ -1,0 +1,66 @@
+// DESK-02, round 2: the desktop app's own zoom (real X key presses). APP=fixed|sr001|before
+// For every level: a fresh load, then typing. After that: zooming with a draft already in the box, nothing typed.
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { openChat, reloadPage, measure } from './lib.mjs';
+const APPS = { fixed: 'Box fixed', sr001: 'Box SR-001', before: 'Box before' };
+export default async ({ page, shot, S }) => {
+  const tag = process.env.APP || 'fixed';
+  const x = (...args) => execFileSync('xdotool', args, { env: { DISPLAY: ':64' } }).toString().trim();
+  const win = x('search', '--onlyvisible', '--name', 'AutoByteus').split('\n').at(-1);
+  const key = async (k) => { x('windowfocus', win); x('key', k); await page.waitForTimeout(1000); };
+  const screen = (file) => execFileSync('python3', ['-I', '-c', `from PIL import ImageGrab; ImageGrab.grab(xdisplay=':64').crop((0,0,1280,850)).save('${S}/shots/${file}.png')`]);
+  await key('ctrl+0');
+  await page.getByText('Applications', { exact: true }).first().click();
+  await page.waitForTimeout(2000);
+  await page.getByRole('button', { name: `Open ${APPS[tag]}` }).click();
+  await page.waitForTimeout(2500);
+  const enter = page.getByTestId('application-page-enter');
+  if (await enter.isVisible()) { await enter.click(); await page.waitForTimeout(5000); }
+  const levels = [['out4', 'ctrl+minus', 4], ['out3', 'ctrl+minus', 3], ['out2', 'ctrl+minus', 2], ['out1', 'ctrl+minus', 1], ['100', '', 0],
+    ['in1', 'ctrl+plus', 1], ['in2', 'ctrl+plus', 2], ['in3', 'ctrl+plus', 3], ['in4', 'ctrl+plus', 4], ['in5', 'ctrl+plus', 5]];
+  const out = { levels: [], draft: [] };
+  const fault = (m) => (m.bar >= 2 && m.h < 167) || (m.scroll > m.client && m.h < 167);
+  const show = (m) => `${m.h}/${m.bar}`;
+  for (const [name, k, presses] of levels) {
+    await key('ctrl+0');
+    for (let i = 0; i < presses; i += 1) await key(k);
+    await reloadPage(page);
+    const frame = await openChat(page);
+    const input = frame.locator('[data-testid="agent-chat-input"]');
+    const row = { name, zoom: +(await page.evaluate(() => devicePixelRatio)).toFixed(3), states: {} };
+    const take = async (state) => { await page.waitForTimeout(120); row.states[state] = await measure(frame); };
+    await take('opened'); screen(`r2z-${tag}-${name}-opened`);
+    await input.click();
+    for (let n = 1; n <= 5; n += 1) {
+      if (n > 1) await page.keyboard.press('Shift+Enter');
+      await page.keyboard.type(`line ${n}`); await take(`${n}L`);
+      if (n === 2) screen(`r2z-${tag}-${name}-2L`);
+    }
+    const clear = async () => { await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace'); };
+    await clear(); await page.keyboard.type('please look at the invented order and tell me what is missing before Friday'); await take('wrapping'); screen(`r2z-${tag}-${name}-wrapping`);
+    await clear(); await page.keyboard.type('订单 42 好了吗 🎉'); await take('cjk+emoji');
+    await clear(); await take('emptied');
+    row.view = row.states.opened.view;
+    out.levels.push(row);
+    const bad = Object.entries(row.states).filter(([, m]) => fault(m)).map(([s, m]) => `${s}:${m.bar}`);
+    console.log(`${tag} ${name.padEnd(4)} zoom=${row.zoom} view=${row.view} | ${Object.entries(row.states).map(([s, m]) => `${s}=${show(m)}`).join(' ')} | fault: ${bad.join(' ') || 'none'}`);
+  }
+  // A draft stands in the box while the user zooms: nothing is typed, so grow() does not run unless the page asks it to.
+  for (const [draftName, draft] of [['3 lines', ['line 1', 'line 2', 'line 3']], ['wrapping', ['please look at the invented order and tell me what is missing']]]) {
+    await key('ctrl+0'); await reloadPage(page);
+    const frame = await openChat(page);
+    const input = frame.locator('[data-testid="agent-chat-input"]');
+    await input.click();
+    for (const [i, line] of draft.entries()) { if (i) await page.keyboard.press('Shift+Enter'); await page.keyboard.type(line); }
+    for (const k of ['', 'ctrl+minus', 'ctrl+minus', 'ctrl+minus', 'ctrl+minus', 'ctrl+0', 'ctrl+plus', 'ctrl+plus', 'ctrl+plus', 'ctrl+plus', 'ctrl+plus', 'ctrl+0']) {
+      if (k) await key(k);
+      const m = await measure(frame);
+      const row = { draft: draftName, key: k || 'typed at 100', zoom: +(await page.evaluate(() => devicePixelRatio)).toFixed(3), ...m };
+      out.draft.push(row);
+      console.log(`${tag} draft ${draftName.padEnd(8)} ${row.key.padEnd(12)} zoom=${row.zoom} view=${m.view} h=${m.h} client=${m.client} scroll=${m.scroll} bar=${m.bar}`);
+    }
+  }
+  await key('ctrl+0');
+  fs.writeFileSync(`${S}/logs/r2-zoom-${tag}.json`, JSON.stringify(out, null, 1));
+};

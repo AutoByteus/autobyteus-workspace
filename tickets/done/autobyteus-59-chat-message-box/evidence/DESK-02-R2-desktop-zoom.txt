@@ -1,0 +1,79 @@
+Case DESK-02: the desktop app's own zoom (Ctrl+minus 1-4, Ctrl+plus 1-5): a fresh load and typing at each level, then zooming with a draft already in the box
+Command: APP=fixed|sr001 node d.mjs r2-zoom.mjs (beside: DESK-02-R2-zoom.mjs.txt)
+Commit: fix = product source of fe159a9ddb (head fefad63c3e changes tickets only); SR-001 = SDK src of 6cbd4cec65; base = SDK src of 3060fe3960
+Environment: AutoByteus 1.5.21-beta.2 AppImage (sha512 checked), isolated instance on private Xvnc, window 1280x850, application page 957x822
+Date: 2026-12-24 11:07
+
+state=height/scrollbar width px; a fault is a scrollbar of 2 px or more, or overflow, while the box is below the limit
+
+== fix
+fixed out4 zoom=0.694 view=1520x1183@0.694 | opened=44.62/0.12 1L=44.62/0.12 2L=66.38/0.12 3L=88.13/0.12 4L=109.89/0.12 5L=131.65/0.12 wrapping=66.38/0.12 cjk+emoji=44.62/0.12 emptied=44.62/0.12 | fault: none
+fixed out3 zoom=0.761 view=1359x1080@0.761 | opened=44.32/0.37 1L=44.32/0.37 2L=66.06/0.37 3L=87.79/0.37 4L=109.52/0.37 5L=131.25/0.37 wrapping=66.06/0.37 cjk+emoji=44.32/0.37 emptied=44.32/0.37 | fault: none
+fixed out2 zoom=0.833 view=1213x986@0.833 | opened=44.14/0.6 1L=44.14/0.6 2L=65.89/0.6 3L=87.64/0.6 4L=109.39/0.6 5L=131.14/0.6 wrapping=65.89/0.6 cjk+emoji=44.14/0.6 emptied=44.14/0.6 | fault: none
+fixed out1 zoom=0.913 view=1079x900@0.913 | opened=43.99/-0.19 1L=43.99/-0.19 2L=65.66/-0.19 3L=87.4/-0.19 4L=109.13/-0.19 5L=130.87/-0.19 wrapping=65.66/-0.19 cjk+emoji=43.99/-0.19 emptied=43.99/-0.19 | fault: none
+fixed 100  zoom=1 view=957x822@1 | opened=44/0 1L=44/0 2L=65.5/0 3L=87.25/0 4L=109/0 5L=130.75/0 wrapping=65.5/0 cjk+emoji=44/0 emptied=44/0 | fault: none
+fixed in1  zoom=1.095 view=845x750@1.095 | opened=45.02/-0.83 1L=45.02/-0.83 2L=68.21/-0.83 3L=91.4/-0.83 4L=114.59/-0.83 5L=137.79/-0.83 wrapping=45.02/-0.83 cjk+emoji=45.02/-0.83 emptied=45.02/-0.83 | fault: none
+fixed in2  zoom=1.2 view=743x685@1.2 | opened=44.87/-0.67 1L=44.87/-0.67 2L=68.07/-0.67 3L=91.28/-0.67 4L=114.48/-0.67 5L=137.68/-0.67 wrapping=44.87/-0.67 cjk+emoji=44.87/-0.67 emptied=44.87/-0.67 | fault: none
+fixed in3  zoom=1.315 view=650x625@1.315 | opened=44.7/-0.52 1L=44.7/-0.52 2L=67.89/-0.52 3L=91.09/-0.52 4L=114.28/-0.52 5L=137.47/-0.52 wrapping=67.89/-0.52 cjk+emoji=44.7/-0.52 emptied=44.7/-0.52 | fault: none
+fixed in4  zoom=1.44 view=566x571@1.44 | opened=44.57/-0.39 1L=44.57/-0.39 2L=67.77/-0.39 3L=90.97/-0.39 4L=114.17/-0.39 5L=137.37/-0.39 wrapping=67.77/-0.39 cjk+emoji=44.57/-0.39 emptied=44.57/-0.39 | fault: none
+fixed in5  zoom=1.577 view=489x521@1.577 | opened=44.45/-0.27 1L=44.45/-0.27 2L=67.63/-0.27 3L=90.82/-0.27 4L=114.01/-0.27 5L=137.2/-0.27 wrapping=67.63/-0.27 cjk+emoji=44.45/-0.27 emptied=44.45/-0.27 | fault: none
+fixed draft 3 lines  typed at 100 zoom=1 view=957x822@1 h=87.25 client=85 scroll=85 bar=0
+fixed draft 3 lines  ctrl+minus   zoom=0.913 view=1079x900@0.913 h=87.4 client=85 scroll=85 bar=-0.19
+fixed draft 3 lines  ctrl+minus   zoom=0.833 view=1213x986@0.833 h=87.64 client=85 scroll=85 bar=0.6
+fixed draft 3 lines  ctrl+minus   zoom=0.761 view=1359x1080@0.761 h=87.79 client=85 scroll=85 bar=0.37
+fixed draft 3 lines  ctrl+minus   zoom=0.694 view=1520x1183@0.694 h=88.13 client=85 scroll=85 bar=0.12
+fixed draft 3 lines  ctrl+0       zoom=1 view=957x822@1 h=87.25 client=85 scroll=85 bar=0
+fixed draft 3 lines  ctrl+plus    zoom=1.095 view=845x750@1.095 h=91.4 client=90 scroll=90 bar=-0.83
+fixed draft 3 lines  ctrl+plus    zoom=1.2 view=743x685@1.2 h=91.28 client=90 scroll=90 bar=-0.67
+fixed draft 3 lines  ctrl+plus    zoom=1.315 view=650x625@1.315 h=91.09 client=90 scroll=90 bar=-0.52
+fixed draft 3 lines  ctrl+plus    zoom=1.44 view=566x571@1.44 h=90.97 client=90 scroll=90 bar=-0.39
+fixed draft 3 lines  ctrl+plus    zoom=1.577 view=489x521@1.577 h=90.82 client=90 scroll=90 bar=-0.27
+fixed draft 3 lines  ctrl+0       zoom=1 view=957x822@1 h=87.25 client=85 scroll=85 bar=0
+fixed draft wrapping typed at 100 zoom=1 view=957x822@1 h=65.5 client=64 scroll=64 bar=0
+fixed draft wrapping ctrl+minus   zoom=0.913 view=1079x900@0.913 h=65.66 client=63 scroll=63 bar=-0.19
+fixed draft wrapping ctrl+minus   zoom=0.833 view=1213x986@0.833 h=65.89 client=63 scroll=63 bar=0.6
+fixed draft wrapping ctrl+minus   zoom=0.761 view=1359x1080@0.761 h=66.06 client=63 scroll=63 bar=0.37
+fixed draft wrapping ctrl+minus   zoom=0.694 view=1520x1183@0.694 h=66.38 client=63 scroll=63 bar=0.12
+fixed draft wrapping ctrl+0       zoom=1 view=957x822@1 h=65.5 client=64 scroll=64 bar=0
+fixed draft wrapping ctrl+plus    zoom=1.095 view=845x750@1.095 h=68.21 client=66 scroll=66 bar=-0.83
+fixed draft wrapping ctrl+plus    zoom=1.2 view=743x685@1.2 h=68.07 client=66 scroll=66 bar=-0.67
+fixed draft wrapping ctrl+plus    zoom=1.315 view=650x625@1.315 h=67.89 client=66 scroll=66 bar=-0.52
+fixed draft wrapping ctrl+plus    zoom=1.44 view=566x571@1.44 h=67.77 client=66 scroll=66 bar=-0.39
+fixed draft wrapping ctrl+plus    zoom=1.577 view=489x521@1.577 h=67.63 client=66 scroll=66 bar=-0.27
+fixed draft wrapping ctrl+0       zoom=1 view=957x822@1 h=65.5 client=64 scroll=64 bar=0
+
+== SR-001 (control)
+sr001 out4 zoom=0.694 view=1520x1183@0.694 | opened=44.98/0.12 1L=44.98/0.12 2L=65.99/0.12 3L=88/0.12 4L=109.98/0.12 5L=131.99/0.12 wrapping=65.99/0.12 cjk+emoji=44.98/0.12 emptied=44.98/0.12 | fault: none
+sr001 out3 zoom=0.761 view=1359x1080@0.761 | opened=44/20.37 1L=44/20.37 2L=64.99/20.37 3L=86.99/20.37 4L=108.98/0.37 5L=130.98/0.37 wrapping=64.99/20.37 cjk+emoji=44/20.37 emptied=44/20.37 | fault: opened:20.37 1L:20.37 2L:20.37 3L:20.37 4L:0.37 5L:0.37 wrapping:20.37 cjk+emoji:20.37 emptied:20.37
+sr001 out2 zoom=0.833 view=1213x986@0.833 | opened=43.99/0.6 1L=43.99/0.6 2L=64.99/18.6 3L=87/0.6 4L=108.99/0.6 5L=130.99/0.6 wrapping=64.99/18.6 cjk+emoji=43.99/0.6 emptied=43.99/0.6 | fault: 2L:18.6 wrapping:18.6
+sr001 out1 zoom=0.913 view=1079x900@0.913 | opened=43.99/-0.19 1L=43.99/-0.19 2L=64.99/16.81 3L=86.99/16.81 4L=109/-0.19 5L=130.99/-0.19 wrapping=64.99/16.81 cjk+emoji=43.99/-0.19 emptied=43.99/-0.19 | fault: 2L:16.81 3L:16.81 wrapping:16.81
+sr001 100  zoom=1 view=957x822@1 | opened=44/0 1L=44/0 2L=66/0 3L=87/0 4L=109/0 5L=131/0 wrapping=66/0 cjk+emoji=44/0 emptied=44/0 | fault: none
+sr001 in1  zoom=1.095 view=845x750@1.095 | opened=44.99/-0.83 1L=44.99/-0.83 2L=67.99/13.17 3L=91.99/-0.83 4L=114.99/-0.83 5L=137.99/-0.83 wrapping=44.99/-0.83 cjk+emoji=44.99/-0.83 emptied=44.99/-0.83 | fault: 2L:13.17
+sr001 in2  zoom=1.2 view=743x685@1.2 | opened=45/-0.67 1L=45/-0.67 2L=67.99/-0.67 3L=91.99/-0.67 4L=115/-0.67 5L=137.99/-0.67 wrapping=45/-0.67 cjk+emoji=45/-0.67 emptied=45/-0.67 | fault: none
+sr001 in3  zoom=1.315 view=650x625@1.315 | opened=44.99/-0.52 1L=44.99/-0.52 2L=67.99/-0.52 3L=91.99/-0.52 4L=114.99/-0.52 5L=137.99/-0.52 wrapping=67.99/-0.52 cjk+emoji=44.99/-0.52 emptied=44.99/-0.52 | fault: none
+sr001 in4  zoom=1.44 view=566x571@1.44 | opened=45/-0.39 1L=45/-0.39 2L=67.99/-0.39 3L=91.99/-0.39 4L=115/-0.39 5L=138/-0.39 wrapping=67.99/-0.39 cjk+emoji=45/-0.39 emptied=45/-0.39 | fault: none
+sr001 in5  zoom=1.577 view=489x521@1.577 | opened=44/9.73 1L=44/9.73 2L=67/9.73 3L=91/-0.27 4L=114/-0.27 5L=137/-0.27 wrapping=67/9.73 cjk+emoji=44/9.73 emptied=44/9.73 | fault: opened:9.73 1L:9.73 2L:9.73 wrapping:9.73 cjk+emoji:9.73 emptied:9.73
+sr001 draft 3 lines  typed at 100 zoom=1 view=957x822@1 h=87 client=85 scroll=85 bar=0
+sr001 draft 3 lines  ctrl+minus   zoom=0.913 view=1079x900@0.913 h=86.99 client=85 scroll=85 bar=16.81
+sr001 draft 3 lines  ctrl+minus   zoom=0.833 view=1213x986@0.833 h=87 client=85 scroll=85 bar=0.6
+sr001 draft 3 lines  ctrl+minus   zoom=0.761 view=1359x1080@0.761 h=86.99 client=84 scroll=85 bar=20.37
+sr001 draft 3 lines  ctrl+minus   zoom=0.694 view=1520x1183@0.694 h=86.99 client=84 scroll=85 bar=22.12
+sr001 draft 3 lines  ctrl+0       zoom=1 view=957x822@1 h=87 client=85 scroll=85 bar=0
+sr001 draft 3 lines  ctrl+plus    zoom=1.095 view=845x750@1.095 h=86.99 client=85 scroll=90 bar=13.17
+sr001 draft 3 lines  ctrl+plus    zoom=1.2 view=743x685@1.2 h=86.99 client=85 scroll=90 bar=12.33
+sr001 draft 3 lines  ctrl+plus    zoom=1.315 view=650x625@1.315 h=87 client=85 scroll=90 bar=10.48
+sr001 draft 3 lines  ctrl+plus    zoom=1.44 view=566x571@1.44 h=86.99 client=86 scroll=90 bar=10.61
+sr001 draft 3 lines  ctrl+plus    zoom=1.577 view=489x521@1.577 h=87 client=86 scroll=90 bar=9.73
+sr001 draft 3 lines  ctrl+0       zoom=1 view=957x822@1 h=87 client=85 scroll=85 bar=0
+sr001 draft wrapping typed at 100 zoom=1 view=957x822@1 h=66 client=64 scroll=64 bar=0
+sr001 draft wrapping ctrl+minus   zoom=0.913 view=1079x900@0.913 h=65.98 client=64 scroll=64 bar=-0.19
+sr001 draft wrapping ctrl+minus   zoom=0.833 view=1213x986@0.833 h=66 client=64 scroll=64 bar=0.6
+sr001 draft wrapping ctrl+minus   zoom=0.761 view=1359x1080@0.761 h=65.99 client=63 scroll=63 bar=0.37
+sr001 draft wrapping ctrl+minus   zoom=0.694 view=1520x1183@0.694 h=65.99 client=63 scroll=63 bar=0.12
+sr001 draft wrapping ctrl+0       zoom=1 view=957x822@1 h=66 client=64 scroll=64 bar=0
+sr001 draft wrapping ctrl+plus    zoom=1.095 view=845x750@1.095 h=66 client=64 scroll=64 bar=-0.83
+sr001 draft wrapping ctrl+plus    zoom=1.2 view=743x685@1.2 h=65.99 client=64 scroll=64 bar=-0.67
+sr001 draft wrapping ctrl+plus    zoom=1.315 view=650x625@1.315 h=65.99 client=64 scroll=64 bar=-0.52
+sr001 draft wrapping ctrl+plus    zoom=1.44 view=566x571@1.44 h=65.99 client=65 scroll=65 bar=-0.39
+sr001 draft wrapping ctrl+plus    zoom=1.577 view=489x521@1.577 h=66 client=65 scroll=66 bar=9.73
+sr001 draft wrapping ctrl+0       zoom=1 view=957x822@1 h=66 client=64 scroll=64 bar=0

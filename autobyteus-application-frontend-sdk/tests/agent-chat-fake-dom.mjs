@@ -130,7 +130,12 @@ export const installFakeDocument = () => {
     head,
     body,
     activeElement: null,
-    defaultView: { matchMedia: () => media, requestAnimationFrame: () => 0 },
+    defaultView: {
+      matchMedia: () => media,
+      requestAnimationFrame: () => 0,
+      // The message box counts its lines from its own padding and line height; the fake has no layout.
+      getComputedStyle: () => ({ paddingTop: '10px', paddingBottom: '10px', lineHeight: '21.75px' }),
+    },
     createElement: (tag) => new FakeElement(tag),
   };
   globalThis.document = doc;
