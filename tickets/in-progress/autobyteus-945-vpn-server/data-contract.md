@@ -1,4 +1,4 @@
-# Data contract — AutoByteus VPN (autobyteus-945, SR-010)
+# Data contract — AutoByteus VPN (autobyteus-945, SR-012)
 
 Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C8 were read against the code and the approved screens, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
 
@@ -70,7 +70,7 @@ All optional, so an older extension reads as before.
 | 4 role action | `addPhone {device?}` → `{device, qrText}` or `{refused: "notServer" \| "noAddress"}` | this package | core, for Phone Setup |
 | 4 role action | `phones` → `[{device, name, onNetwork}]`; true once the phone connected with its latest code | this package | core, for Phone Setup |
 | 4 role action | `namePhone {device, name}` | core | this package: the phone's row |
-| 4 `ctx.privateNetwork` | `host()` → `{name, runsInContainer, localNetwork: {id, address} \| null}`; null in a container or when there is none | core | this package: names, codes, notes |
+| 4 `ctx.privateNetwork` | `host()` → `{name, runsInContainer, inWindowsApp, localNetwork: {id, address} \| null}`; `inWindowsApp`: the node runs in the Windows app's WSL, in either network mode (`wslNetworking` is not null); null in a container or when there is none | core | this package: names, codes, notes |
 | 4 `ctx.privateNetwork` | `deviceRemoved(id)`; the node adds which extension calls | this package | core, to revoke that phone |
 | 5 bridge | `{openPage: "phoneSetup" \| "manageNodes", device?}` | the page | the app |
 | 5 bridge | `{saveFile: {fileName, content}}`: a `.conf` name, at most 64 KB | the page | the app |
@@ -119,7 +119,7 @@ The page calls an action by name; the server part passes it on and gives back th
 
 ### The answer of `page`
 One of four, by `state`:
-- `{"state":"new"}` and `{"state":"starting"}`
+- `{"state":"new","canStart":true}` and `{"state":"starting"}`. `canStart` is false when `host()` says `inWindowsApp`
 - `{"state":"member","server":"Home Mac","port":51820,"ip":"10.94.0.2","answers":true}`
 - a server:
 
@@ -181,7 +181,7 @@ Role `state` answers one question: is this node on its VPN at its address? A ser
 ### Actions
 | Action | Input | Answer | Refusals |
 | --- | --- | --- | --- |
-| `start` | `{port?, address?}` | `page` | `PORT_INVALID`, `ADDRESS_INVALID`, `ALREADY_SET_UP` |
+| `start` | `{port?, address?}` | `page` | `PORT_INVALID`, `ADDRESS_INVALID`, `ALREADY_SET_UP`, `CANNOT_START` (`canStart` is false) |
 | `join` | `{code}` | `page` | `CODE_WRONG`, `CODE_EXPIRED`, `CODE_USED`, `CODE_OWN`, `CODE_OTHER {name}`, `NO_ANSWER {server, port}`, `ALREADY_SET_UP` (this computer is a server). Until the new server has answered, the old membership stays |
 | `leave` | – | `page` | `NOT_MEMBER` |
 | `addComputer` | `{device?}` | `{id, code, expiresAt}` | `NO_ADDRESS`, `NO_DEVICE` |
@@ -192,6 +192,15 @@ Role `state` answers one question: is this node on its VPN at its address? A ser
 | `localHost` | what `host()` gives | `{}` | from the server part only, not a page action. A **report**: at start, every 60 s whether changed or not, and right before each `start` and `setAddress` |
 
 `provider` is `strato`, `noip`, `dynu` or `other`; only `other` has `updateAddress`. The program knows each provider's address, the page its name.
+
+**In the Windows app** (`canStart` false) the page shows, in place of Start and its text (new text; the approved screens don't have this case):
+
+| Key | English | 中文 |
+| --- | --- | --- |
+| `windowsTitle` | Start the VPN on another computer | 请在另一台电脑上启动 VPN |
+| `windowsText` | AutoByteus on Windows can join a VPN, but can't run one yet. Start it on a Mac, a Linux computer or a cloud server, then join it here. | Windows 上的 AutoByteus 可以加入 VPN，但暂时还不能运行 VPN。请在 Mac、Linux 电脑或云服务器上启动，然后在这里加入。 |
+
+"On a cloud server?" and Join stay as they are. `CANNOT_START` shows the same sentence.
 
 **One key, one row.** A code made for a device (New code) is refused with `otherDevice` when the joining computer's key already stands in another row. The code stays unused and nothing changes. Page: "This code is for {name}. Paste it on that computer." / "此加入码是给 {name} 用的。请粘贴到那台电脑上。" (new text; the approved screens don't have this case). A computer the server does not know takes the row, as when a computer was set up again.
 
@@ -214,6 +223,7 @@ The phone's `knows` differs from the current port, so its row says "Old address"
 | --- | --- | --- |
 | UC-001 cloud command | C7 → `start`, `page`, `setAddress`, `addComputer`; no address found → `--address`; port taken on the server → the launcher's check | Yes (AR-004, AR-011) |
 | UC-002 start at home; port taken | `start`, `page.problem`, `retry`, `setAddress` | Yes: C8 |
+| UC-002 on Windows: no Start; join, then a phone reaches it | `host().inWindowsApp` → `page.canStart`; `CANNOT_START` | Yes (DEC-012) |
 | UC-003 domain name, wrong password, provider silent | `setAddress`; `refused` is kept, so a wrong password is not sent again | Yes: C8 |
 | UC-004 join, used, expired, own code, another device's code, no answer | `join`, `lastCode.joined`; C2, C4 | Yes (join run; another device's code: CR-945-03) |
 | UC-005 one scan; later than 30 minutes; an older phone app | `addPhone`, C6; the usual code is linked by the same writer | Yes: writer moved to the exchange (AR-001) |

@@ -1,7 +1,7 @@
 # Design Spec — autobyteus-945: AutoByteus VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-010` (the shown name is "AutoByteus VPN"). Before it, SR-009 (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; passed by ARCH-REV-004). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
+- Solution revision: `SR-012` (Windows, DEC-012). Before it, SR-010 (the shown name) and SR-009 (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; passed by ARCH-REV-004). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
 - Behavior-defining supplements: the Product Team's approved screens, `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` (binding for words, layout and order). Contract: `data-contract.md`.
 - User approval of the design: not required (the architecture review's Pass is enough, `DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
@@ -19,6 +19,7 @@
   - the web app calls an address "private network" by Tailscale's ranges only (`stores/privateNetworkNodesStore.ts:59`; used at 124, 144 and in `ProviderSwitchDialog.vue:107,122`).
 - `ProviderSwitch` waits 60 s for an overlay target to be `joined`, then switches back (`provider-switch.ts`). A VPN that is not set up yet can never pass that. After a switch it also turns "visible" off (`run`, step 5); so does removing a routed provider (`private-network-composition.ts`).
 - Phone Setup's VPN way lists interface addresses only (`phoneConnectionWays.ts`, `NodeNetwork.vpnAddresses`), so it does not see our address.
+- The Windows app's node runs in WSL. `NodeNetworkService` knows it (`wslNetworking`: `nat` or `mirrored`; null elsewhere). In `nat` other computers can't reach the node, and Phone Setup shows the WSL card in place of all tabs (`PhonesPanel.vue`).
 - The phone apps open a pairing link through one path, `NodeConnectionFlow.connect` (Android and iPhone).
 - The Docker launcher publishes TCP only and asks the node through its local control socket (`container-config.sh`, `commands.sh`, `local-control-socket.ts`).
 
@@ -65,6 +66,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 | D-10 | Domain names: the DynDNS2 protocol. Named: STRATO, No-IP, Dynu; "Other" with an https update address | One protocol, no code per provider |
 | D-11 | The phone apps look only when one of the phone's own network interfaces has an address in `10.94.0.0/24` | One rule for both; no permission; a phone on another VPN is not kept waiting. That is what "the phone is on a VPN" in the screens' document means here |
 | D-12 | The way to connect of an added phone is `vpn` | It is the picture's "Connects through your VPN"; the phone does reach the node over the owner's VPN |
+| D-13 | In the Windows app Start is not offered, in either network mode; Join is (DEC-012). The node reports the fact, the program decides, the page says it | One owner for "can this computer be the server"; the refusal holds for every way to start |
 
 ## Use Cases And Production Paths
 | UC | Status | Target path | Spines |
@@ -295,6 +297,8 @@ Page actions answer refusals as data (`{refused: "CODE_EXPIRED"}`), not as error
 
 Every interface has one subject and an explicit identity; ambiguous selector risk is Low. `makeFile` takes a new name or an existing device, never both.
 
+**Phone Setup on a Windows computer** (`PhonesPanel.vue`): while an `ownerRun` provider is on, the VPN's setup (`VpnPhoneSetup`) stands above the WSL card, also in `nat`. On a joined computer it shows the usual code for a phone that is on the VPN: that phone reaches the node through the server, not through Windows' network. Without such a provider the panel is as today.
+
 ## Security rules the code must keep
 1. The program listens on one UDP port and on 127.0.0.1 (relay). Nothing else.
 2. A one-time ip reaches `10.94.0.1:8001` only. Port 8001 accepts `join` from one-time ips and `hello` from computers only.
@@ -458,6 +462,8 @@ The shown name is "AutoByteus VPN" (DEC-005).
 | --- | --- | --- |
 | UC-001: clean server; another provider on; port taken; no address; run twice; port changed on the page before | Fixed | `--address` (AR-004); the launcher follows the node's port; an answer never waits for the catalog; a port taken on the server is found before the container is touched (AR-011) |
 | UC-002: port in use, no public address, public address on an own interface | Pass | C8 conditions |
+| UC-002 on Windows, both network modes; `start` called anyway | Fixed | `inWindowsApp` → `canStart`, `CANNOT_START` (D-13) |
+| UC-004, UC-005 on a joined Windows computer | Fixed | joining needs outgoing connections only; Phone Setup shows the VPN's code above the WSL card |
 | UC-003: wrong password, provider silent, server elsewhere | Fixed | no update is sent from another network |
 | UC-004: answer lost; both addresses dead; joined before with an ordinary code | Fixed | a computer keeps its key for the same server, so it keeps its row |
 | UC-005: tap | Pass | link → exchange over the VPN → `privateNetworkDevice` → `paired` |

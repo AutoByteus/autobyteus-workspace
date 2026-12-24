@@ -13,6 +13,7 @@
 | SR-009 | Architecture | CRR-001, CR-945-02 (Design Impact), CR-945-03 | Passed (ARCH-REV-003) | Ready for review | CR-945-02, CR-945-03 | One clock for report and lookup; a code for another device is refused |
 | SR-010 | Requirements | The user, 2026-12-24, chose the name | Approved; design passed (ARCH-REV-004) | Approved | DEC-005 | Shown name "AutoByteus VPN"; no permission needed |
 | SR-011 | Evidence | The user, 2026-12-24: "the task should be continued, right? But now nobody is working" | Waits for autobyteus-834 | Goes on | none | Build on 834's reviewed branch instead of waiting for its merge |
+| SR-012 | Requirements and architecture | API/E2E's question on Windows | Approved; design passed (ARCH-REV-004) | Approved within the direction; ready for review | UC-002, REQ-017, AC-001, AC-014, DEC-012 | The Windows app joins a VPN, but does not offer to run one |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -105,3 +106,10 @@ Replaces decision 1 of SR-008. Requirements and design unchanged; only the order
 - What it costs: if 834 still changes, this ticket merges the change and rechecks C5.
 - What still waits for 834 in `personal`: this ticket's own merge, every push of its workspace and extensions branches (they hold 834's commits), and its releases.
 - Closed, 2026-12-24: 834 is in `personal` (merge `58d0740f99`, beta v1.5.21-beta.4) and in the extensions repository's `main` (`b3ec7c6`). Both contain the commits this ticket builds on. After them only documents changed and no code or contract (checked with `git diff a2b36d98ca origin/personal`, `git diff 445864b origin/main`). Nothing waits for 834 any more.
+
+## SR-012 — Windows
+- Trigger: the API/E2E engineer: requirements and design never said that the Windows app's node runs in WSL, where other devices usually can't reach it. A gap of the first investigation, passed by every later stage.
+- Decided (DEC-012): no Start in the Windows app; the page says where to start it. Join and Phone Setup work there.
+- Also found: on a joined Windows computer Phone Setup's WSL card would hide the VPN's code.
+- **Evidence decision** (asked for by API/E2E): alternative B. Microsoft's documents are enough to show that the server can't be offered; no Windows run is needed for something that is not offered. AC-014 is proven on a node that is told it runs in the Windows app. Joining from a real Windows PC stays unproven until one is on; accepted until the beta, because it needs outgoing connections only.
+- Approval: Solution Designer, within "Your solution designer, you decide, okay?"; it narrows UC-002, so the user is told at once and can reverse it. Classification unchanged (Large, High).

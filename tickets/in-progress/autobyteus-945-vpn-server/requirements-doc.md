@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-010 (the shown name; otherwise SR-007: SR-004 plus the releases, REQ-016)
+- Current solution revision ID: SR-012 (Windows, REQ-017; before it SR-010, the shown name, and SR-007, the releases)
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
 - Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24
@@ -24,7 +24,7 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 | UC ID | Actor and trigger | Steps and outcome | Errors and refusals |
 | --- | --- | --- | --- |
 | UC-001 | Owner on a cloud server, which has no window: one command installs the extension, starts the VPN and prints a join code and an access code. With a window: Install, Start | The server runs. Its public address is filled in. The page or the command shows the port to allow in the provider's firewall. At home the owner joins with the first code and controls the server with the second | Port in use: retry or choose another port; download failed; no public address found: the owner enters it |
-| UC-002 | Owner at home: Install, Start | As UC-001, plus: which port to open on the router and for which computer; a domain name is optional | Not reachable from outside: said plainly, with what to check |
+| UC-002 | Owner at home, on a Mac or a Linux computer: Install, Start | As UC-001, plus: which port to open on the router and for which computer; a domain name is optional | Not reachable from outside: said plainly, with what to check |
 | UC-003 | Owner enters a domain name with its update password | The owner picks the provider and enters the user name and update password. The node keeps the name on the current public address | Provider refuses the password; provider unreachable |
 | UC-004 | Owner makes a join code; another computer pastes it | That computer is on the VPN and sees the network's nodes; Control and Pair work as with other providers | Code used, expired or wrong; server unreachable |
 | UC-005 | Owner adds a phone | **One scan.** The phone scans one QR code with the WireGuard app and switches the VPN on. When AutoByteus is then opened on the phone, it shows this node by name and connects with one tap, without a second code | Another VPN is active on the phone |
@@ -60,12 +60,13 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 | REQ-014 | The UDP port can be changed (default 51820), because a router may already use it for another computer | 001, 002, 011 | Known |
 | REQ-015 | Connected computers learn a new address, name or port by themselves; for the others a new code replaces the old one without removing the device | 008, 011 | Measured on loopback: back in 3.3 s; exactly the others named (evidence/03) |
 | REQ-012 | How to add a device is written down for the owner | 004–006 | Known |
+| REQ-017 | On Windows the AutoByteus app joins a VPN but does not offer to run one. The page says so and where to start it instead. A joined Windows computer is reached over the VPN like any other, by phones too | 002, 004, 005 | Read: the app's node runs in WSL, whose usual network lets no other computer in (Microsoft); joining only needs outgoing connections. Not run on Windows |
 | REQ-016 | The ticket includes its releases: the extension (its VPN program, its package, its catalog entry) and AutoByteus itself with everything this ticket changes in it | all | Read: the three repositories' release guides; order in `design-spec.md`, Release order |
 
 ## Acceptance Criteria
 | ID | REQ | Observable outcome | Verification intent |
 | --- | --- | --- | --- |
-| AC-001 | 001, 002, 003 | Install and Start on a clean node: the server runs, no password asked, no interface added | Fresh node on macOS, Linux, Windows' Linux |
+| AC-001 | 001, 002, 003 | Install and Start on a clean node: the server runs, no password asked, no interface added | Fresh node on macOS and Linux |
 | AC-002 | 004, 005, 010 | A second computer joins by code and controls and pairs with a node | Two separate nodes |
 | AC-003 | 005 | A used or expired code is refused, and no code or key is in any log | Automated |
 | AC-004 | 006 | A removed device's next request fails; unknown packets get no reply | Automated |
@@ -76,6 +77,7 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 | AC-008 | 011 | A Docker node on Linux hosts; an outside device joins | Throwaway container and server |
 | AC-011 | 014, 015 | With one computer connected and one off, change the port: the first is back by itself, the second is named and back after a new code, still under its name | Automated |
 | AC-012 | 001, 011 | On a server without a window, the command gives a join code and an access code that work from another computer | Throwaway server |
+| AC-014 | 017 | On the Windows app's node: no Start, the sentence instead; a start asked for anyway is refused; Join works; Phone Setup offers the code for a phone that is on the VPN | A node told it runs in the Windows app, in both network modes; joining from behind a NAT. A real Windows PC when one is on |
 | AC-013 | 016 | On a computer with the released AutoByteus, the extension is offered under Extensions, installs and starts; on a clean server the printed command works as printed | The published releases, not local builds |
 | AC-009 | all | "Your VPN" and Tailscale behave as before | Existing tests |
 
@@ -96,6 +98,8 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 | DEC-009 | Smaller choices from the design review | `product-design-review.md` | Solution Designer, user to be informed | Decided |
 | DEC-007 | Who designs the screens | The Product Team (`product-design-request.md`) | User, 2026-12-24 ("Good points. Yeah.") | Decided |
 | DEC-011 | What is released, and how | The extension and AutoByteus, both in this ticket (the user, words above). First AutoByteus as a beta together with the extension, so that he can try it on his own devices; then stable, which he decides after trying it. Reason: a real phone, his router and a cloud server can only be proven there; an AutoByteus older than this one shows "Needs a newer AutoByteus", so nobody else can install it by accident | Scope: user. Beta first: Solution Designer, user informed | Decided |
+
+| DEC-012 | A Windows PC as the VPN's server | Not in this version. Reason: the app's node runs in WSL. In its usual network mode no other computer can reach it; Microsoft's way around that forwards TCP only, and this VPN needs UDP. In the other mode (mirrored) it needs a changed Windows setting, a restart of WSL and a firewall command as administrator, which is the opposite of "just start it", and nobody has tried it. Offering Start there would lead owners into a VPN no device can reach. The user's own plan is a Mac or Linux computer at home, or a cloud server. A follow-up (FU-006) can add it | Solution Designer, user informed; he can reverse it | Decided |
 
 ## Readiness
 Approved. No decision waits for the user before implementation. Later steps that each need his yes:

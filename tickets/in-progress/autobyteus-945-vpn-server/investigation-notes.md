@@ -73,3 +73,10 @@ Not proven: a real phone and the official apps, a path over the internet and the
 - Apple, TN3179 "Understanding local network privacy" (developer.apple.com, read today): "A local network is an IP network associated with a broadcast-capable network interface. Such interfaces include Wi-Fi and Ethernet, but not cellular (WWAN) or VPN." So a request to `10.94.0.1` through the WireGuard app needs no Local Network permission by Apple's own definition.
 - Apple's forum answers call `getifaddrs` the usual way to list interfaces and their addresses, and warn against judging by the interface's name (`utun`). D-11 compares the address only, not the name.
 - Still not run on a real iPhone.
+
+## Windows (API/E2E question, 2026-12-24)
+Missed in the first investigation: the Windows app's node runs inside WSL, not on Windows itself.
+- Microsoft, "Accessing network applications with WSL" (learn.microsoft.com/windows/wsl/networking, read today): WSL uses NAT by default; reaching it from the local network "isn't the default case in WSL 2". The way around it given there is `netsh interface portproxy … v4tov4`; `portproxy` forwards TCP only. Mirrored mode (Windows 11 22H2 and later) lets the local network in, after a Hyper-V firewall rule set in PowerShell "with admin privileges".
+- The app's own card (`WslNetworkSetupCard.vue`) leads to mirrored mode; its firewall command (`wslFirewallCommand.ts`) opens one TCP port.
+- `docker/wsl/layer/autobyteus-wsl-start` sets `AUTOBYTEUS_WSL_NETWORKING`; the node reads it as `wslNetworking`.
+- A node in Docker inside that same WSL can't see where it is. The owner's guide names it.
