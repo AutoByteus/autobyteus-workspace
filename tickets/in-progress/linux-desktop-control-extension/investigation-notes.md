@@ -3,7 +3,7 @@
 - Worktree/branch: `autobyteus-worktrees/autobyteus-60-linux-computer-use`, `codex/autobyteus-60-linux-computer-use`
 - Base and finalization target: `origin/personal` at `3060fe3960`; also affected later: `AutoByteus/autobyteus-extensions`
   (read at `16d283b`) and `AutoByteus/autobyteus-agents` (operator skill, last change `a77bdb2`)
-- Bootstrap: done. SR-003. Authorities read 2026-12-24: requirements-engineering, ticket-scope, finding-the-cause, handoff, reality-check;
+- Bootstrap: done. SR-005. Authorities read 2026-12-24: requirements-engineering, ticket-scope, finding-the-cause, handoff, reality-check;
   design gate: design-principles, design-spec template, project-documents, `DESIGN.md` of this repository and of autobyteus-extensions
 - Status: feasibility proven in a GNOME test desktop; the user's own desktop was only queried (no prompt, picture or input)
 
@@ -37,6 +37,10 @@
 | E-22 | GNOME Shell ended during a session: the session closes and `org.gnome.Shell` has left the bus, which tells it from a stop | Reproduced (SIGTERM, not a real logout) |
 | E-23 | A killed helper's session is gone within 0.5 s; a top-bar stop during a command that then fails is still reported as a stop; a permission store that does not answer fails after 2 s | Reproduced |
 | E-24 | Only standalone runs have a run-catalog row; a live run's `config.agentDefinitionId` covers team members too (`run-events-composition.ts:114`) | Read |
+| E-25 | Cause of API-V02. The portal takes a program's app id from its systemd scope's name, when an app file of that name exists, else it is empty. A permission given as `autobyteus-managed` is refused for a program in another scope or in none. The user's app has had both kinds of scope names | Reproduced from the scope name alone (`evidence/app-id/probe.log`, 0a to 0c); scope names measured on the user's computer, read-only |
+| E-26 | A program can name itself: `org.freedesktop.host.portal.Registry.Register(id, {})` as its first portal call, 2 ms. With a fixed id the permission held from every scope and from none (4 of 4). It needs `<id>.desktop` in an applications folder; a file written right before the call was always found (9 of 9, the folder new in 7 of them), also without `Exec`. The permission window looks the same: it names no app | Reproduced (`probe.log` 1 to 5, `probe2.log`) |
+| E-27 | `Register` fails when the file is missing or its `Exec` names a missing program. A program that goes on after that asks under the wrong id and loses the permission; one that stops keeps it | Reproduced (`probe.log` 3, `probe2.log` 9) |
+| E-28 | `Registry` came with xdg-desktop-portal 1.19.4 (15 February 2025); a race in it was fixed in 1.20.1. The user has 1.21.1 with `Registry` version 1 | Read (`NEWS.md`); measured, read-only |
 
 ## Codebase facts
 - Extension contract (`docs/modules/extensions.md`, `src/extensions/`): a server part with owner-only actions, no way to
@@ -57,12 +61,13 @@
 ## External sources
 - Portal documentation, RemoteDesktop v2: `persist_mode`, single-use `restore_token`
   (https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html). On GNOME 50 the token stayed the same; store what `Start` returns each time.
+- Naming a program to the portal: https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.host.portal.Registry.html; versions: `NEWS.md` of flatpak/xdg-desktop-portal.
 - KDE supports the same tokens, with past bugs (https://bugs.kde.org/show_bug.cgi?id=480235). Not tested.
 
 ## Unknown
-- The portal's app identity on the user's desktop: the app runs in its own systemd scope, so the grant may be bound to it.
+- The fixed app id under real systemd scopes and over a real app update: the test desktop only has scopes we made ourselves (API-V02, API-V05).
 - Several screens: not tested.
 - The check on the user's desktop, and locking (AC-007).
 
 ## Supplements
-`card/` (the card's states; behavior-defining), `evidence/gnome-lab/` (test desktop and probes), `evidence/results/` (outputs; the picture shows only the test desktop).
+`card/` (the card's states; behavior-defining), `evidence/gnome-lab/` (test desktop and probes), `evidence/results/` (outputs; the picture shows only the test desktop), `evidence/app-id/` (E-25 to E-27: probes, their change to the program, logs).

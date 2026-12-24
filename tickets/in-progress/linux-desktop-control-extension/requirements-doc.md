@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Package identifier: linux-desktop-control-extension
 - Request / ticket: autobyteus-60
 - Requested by: `/project_task_manager` for the user
@@ -27,7 +27,7 @@
 | UC-003 | An allowed agent looks, clicks, scrolls, drags, types or presses keys | Control starts without a prompt, also after a restart; it ends by itself after 2 minutes without use | Not allowed yet, stopped, locked, in use by another agent, or not permitted: a clear refusal that says what the user can do | New | Measured (E-04, E-05) |
 | UC-004 | User stops control: GNOME's top-bar button, or Stop on the card | Control ends at once and stays stopped until the user presses Resume on the card | An action in flight fails with "stopped by the user" | New | Top-bar stop measured (E-06) |
 | UC-005 | The screen locks | Control ends. After the user unlocks, agents can use it again | While locked: "the screen is locked" | New | GNOME source read, not run (E-07) |
-| UC-006 | User presses Forget permission, or removes the extension | The remembered permission is revoked; the next use needs the prompt | | New | Measured (E-08) |
+| UC-006 | User presses Forget permission, or removes the extension | The remembered permission is revoked; the next use needs the prompt. Remove leaves nothing of the extension behind | | New | Measured (E-08) |
 | UC-007 | The Computer Use Operator gets a desktop task on this computer | It uses the new tools when available, and its X11 scripts elsewhere | | Changed | Its skill, read |
 
 Rejected: controlling the locked screen or unlocking it (GNOME forbids it, and it is not asked for). Skipping the
@@ -45,7 +45,7 @@ prompt through GNOME's internal interface (possible, E-09, but it goes round the
 | ID | Requirement | UC | Feasibility |
 | --- | --- | --- | --- |
 | REQ-001 | Desktop Control is offered in the signed catalog on `linux-x64` nodes that run directly in a GNOME Wayland session; elsewhere it is not available, with the reason | 001 | Read: Computer Engine |
-| REQ-002 | Only the desktop's own prompt grants control. The grant is remembered until revoked, and later use needs no prompt | 002, 003 | E-04 |
+| REQ-002 | Only the desktop's own prompt grants control. The grant is remembered until revoked, and later use needs no prompt, however AutoByteus was started and after an update of it | 002, 003 | E-04, E-26 |
 | REQ-003 | An allowed agent can look (picture of the screen), click (left, right, double), drag, scroll, press keys and type any text, umlauts and Chinese included, at points it read from the picture, at any display scale. It sees the one screen the user chose in the prompt | 003 | E-04, E-05 |
 | REQ-004 | An action is reported done only after it was sent in a session ready for input; the first action of a session is not lost | 003 | E-05 |
 | REQ-005 | Only agents whose definition lists the tools get them. The Computer Use Operator does. Agents run by an application are always refused | 003, 007 | Read: computer tools |
@@ -53,7 +53,7 @@ prompt through GNOME's internal interface (possible, E-09, but it goes round the
 | REQ-007 | While control is active GNOME's indicator shows it, and the card names the agent. It ends after 2 minutes without use | 003, 004 | E-06 |
 | REQ-008 | After a stop by the user nothing reconnects until he presses Resume, also after a restart of AutoByteus | 004 | E-06 shows this must be built |
 | REQ-009 | Locking ends control; nothing is captured or sent while locked | 005 | Read (E-07) |
-| REQ-010 | Forget, and Remove, revoke the grant in the desktop's permission store and delete the stored token | 006 | E-08 |
+| REQ-010 | Forget, and Remove, revoke the grant in the desktop's permission store and delete the stored token. Remove also deletes the file that names the extension to the desktop (DEC-010) | 006 | E-08 |
 | REQ-011 | The extension's pictures are files only the user's account can read and are deleted after 24 hours, or sooner when the extension is turned off or starts again; pictures, typed text and the token are never written to a log (the conversation itself, tool calls included, is kept in AutoByteus's run history as for every tool). Text the user had on the clipboard is put back after a paste | 003 | E-05 |
 | REQ-012 | The card says in plain words what this allows: an agent sees everything on the shared screen; pictures go to the agent's AI model provider and stay in that conversation; it does not protect against a harmful program running as him | 002 | E-09, E-16 |
 | REQ-013 | The ticket ends with both releases: AutoByteus as a beta that contains this change, then the Desktop Control extension as a public package with its entry in the signed catalog, and the Computer Use Operator's update merged. Each only after every check before it has passed | 001, 007 | DEC-009; the extension cannot run on an AutoByteus without contract version 5 |
@@ -62,13 +62,13 @@ prompt through GNOME's internal interface (possible, E-09, but it goes round the
 | ID | REQ | Expected outcome | Verification |
 | --- | --- | --- | --- |
 | AC-001 | 001 | Install works on this Ubuntu; a missing package is named with its command; a container node shows the reason | Isolated app; container |
-| AC-002 | 002 | One prompt; after a restart of AutoByteus an agent acts without a prompt | GNOME test desktop; once on the user's desktop |
+| AC-002 | 002 | One prompt; after a restart of AutoByteus, also one that starts it another way or as an update does, an agent acts without a prompt | GNOME test desktop; a real login session on a virtual machine (restarts, log out, reboot, a real update); once on the user's desktop |
 | AC-003 | 003, 004 | In a test window: the first click after a new session counts once, and `äöü ß € 你好` arrives exactly | GNOME test desktop |
 | AC-004 | 002 | Interaction, clipboard or remember left off, Cancel, or no answer: the card says so; Allow asks again | GNOME test desktop |
 | AC-005 | 005, 006 | An agent without the tools, an application's agent, and a second run are refused with a reason | Server tests |
 | AC-006 | 007, 008 | Top-bar stop during use: the next action fails with "stopped by the user"; no session opens until Resume, also after a restart | GNOME test desktop |
 | AC-007 | 009 | Lock: control ends, actions say locked; after unlock an action works without a prompt | The user's desktop, with him |
-| AC-008 | 010 | After Forget, a copy of the old token brings the prompt back | GNOME test desktop |
+| AC-008 | 010 | After Forget, a copy of the old token brings the prompt back. After Remove, the extension's naming file is gone too | GNOME test desktop |
 | AC-009 | 011 | File modes, deletion and logs checked; the previous clipboard text is back | GNOME test desktop |
 | AC-010 | 003, 007 | The Computer Use Operator completes a click-and-type task in a test window on the user's desktop | The user's desktop, with him |
 | AC-011 | 013 | The AutoByteus beta is published. The public catalog offers Desktop Control and its package matches the catalog's checksum. A node on the beta installs it from the catalog; a node on an older version shows "Needs a newer AutoByteus" | Delivery, after the releases, on isolated nodes |
@@ -85,8 +85,10 @@ New data only: the remembered token, the stopped state and short-lived pictures.
 | DEC-004 | A smaller step first? | The existing helper (`session.py`) needs a prompt at each start and types only by key codes. A better interim helper would be replaced soon after | No separate interim build | User | Decided as recommended, 2026-12-24 |
 | DEC-005 | Which desktops first? | Only GNOME 50 on Ubuntu 26.04 was tested | GNOME on Wayland; KDE as a follow-up | Solution Designer | Decided |
 | DEC-006 | End control after how long without use? | GNOME's indicator should mean "an agent is using it"; reconnecting took 0.05 s | 2 minutes | Solution Designer | Decided |
-| DEC-008 | May an agent's call ever open the prompt? | The permission is checked first without a window. If the desktop still refuses it (possible after an app update), its window appears for at most 1 s, once; it cannot be prevented through the portal | Accept, and tell the user | Solution Designer, under his delegation of design choices; user informed 2026-12-24 | Decided |
+| DEC-008 | May an agent's call ever open the prompt? | The permission is checked first without a window. The case known when this was decided, a restart or update under another app id, is removed by DEC-010. Should the desktop refuse a permission it still holds for a reason we do not know, its window appears for at most 1 s, once | Accept only as this safety net; no known case opens it | Solution Designer, under his delegation of design choices; user informed 2026-12-24 | Decided; narrowed in SR-005 |
 | DEC-009 | Publish the extension? | The user, 2026-12-24: "this ticket needs to be released for the extension, okay? It's a public extension, just like my other public extensions." This covers the public package and its entry in the signed catalog, once all checks pass, the user's own desktop check included. The package needs an AutoByteus release with contract version 5 first; he approved that too the same day: "you know the best, right? Because you're the solution designer … So this ticket needs to release, do release." He left the kind of release to the Solution Designer | Publish publicly in `AutoByteus/autobyteus-extensions`, in this order: AutoByteus as a **beta** (a new feature that controls the screen meets a smaller group first), package, catalog entry. A stable release is a later decision of his | User; beta chosen by the Solution Designer | Approved: all three, once every check has passed. The Project Task Manager is told before the merge into `origin/personal` |
+| DEC-010 | Under which name does the desktop remember the permission? | GNOME keeps it per app id, and by default takes that id from how the program was started, so an ordinary restart could lose it (API-V02, E-25). The extension can name itself, which needs one small file in the user's applications folder (E-26) | One fixed name of its own, `com.autobyteus.DesktopControl`. The file is hidden from the app grid and deleted on Remove | Solution Designer, under the same delegation; user informed 2026-12-24 | Decided |
+| DEC-011 | What about desktops where a program cannot name itself? | This needs xdg-desktop-portal 1.19.4 (February 2025) or newer. Ubuntu 26.04 has it; Ubuntu 24.04 (1.18) does not, and was never tested (DEC-005) | "Not available on this desktop", whose text already says "or too old", instead of a permission that may be lost. Ubuntu 24.04 is FU-010 | Solution Designer, under the same delegation; user informed 2026-12-24 | Decided |
 | DEC-007 | Implement with which program? | Deferred to design. Every part the probe needed ships with Ubuntu's GNOME desktop | N/A | Solution Designer | Decided: Ubuntu's Python, `design-spec.md` |
 
 ## Readiness Check

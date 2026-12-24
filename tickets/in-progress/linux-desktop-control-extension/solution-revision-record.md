@@ -5,6 +5,7 @@
 | SR-002 | Requirements approval; design | User's answer; contract prototype | SR-001 | Approved; design ready | REQ-003, 011, 012 clarified; DEC-001 to 004 decided | Architecture design complete, Large, High |
 | SR-003 | Design revision | ARCH-REV-001 (Fail, Design Impact), AR-001 to AR-008 | SR-002 | Ready | Data contract, readiness, card states; UC-002, AC-004, REQ-011 wording; DEC-008 | Back to architecture review |
 | SR-004 | Requirements | The user: "write to release like a beta and also the extension in your release in the requirement as well" | SR-003 | Approved | REQ-013, AC-011 added | Delivery scope only; design and implementation unchanged |
+| SR-005 | Design revision | CRR-004, CR-004 (API-V02 failed AC-002) | SR-004 | Ready | One fixed app id; DEC-010, DEC-011 new, DEC-008 narrowed; REQ-002, REQ-010, AC-002, AC-008, UC-006 wording | Back to architecture review |
 
 ## SR-001: feasibility and first requirements
 - Classification: Initial Baseline. Evidence: investigation-notes E-01 to E-11.
@@ -32,3 +33,13 @@
 ## SR-004: the releases are a requirement
 - Classification: requirement added at the user's request, 2026-12-24. It turns DEC-009 into REQ-013 and AC-011. The design already
   has the release order (Change / Refactor Sequence, step 3), so no design, review or implementation work changes.
+
+## SR-005: the permission has a name of its own
+- Classification: Design Impact, within the approved scope. REQ-002 already promised a remembered permission; the design did not keep it.
+- Cause in the design: the desktop stores the permission under an app id that comes from how the node was started. I had that as an
+  open point and a risk "to check with the user" instead of testing it, though scope names can be tested without his desktop.
+- Change: the extension names itself (`com.autobyteus.DesktopControl`) before every session and stops when the desktop does not accept
+  that. This needs one file outside its folder, deleted on Remove (DEC-010). Portals without that call are "not supported" (DEC-011).
+- The app restarting in a scope of its own after an update (CG-12) needs no design of its own: the id no longer depends on the scope.
+- Evidence: E-25 to E-28, `evidence/app-id/`. Card and its texts: unchanged. Core: unchanged. Approval: Solution Designer, under
+  the user's delegation of design choices; user informed 2026-12-24.
