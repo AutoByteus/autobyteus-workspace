@@ -829,3 +829,13 @@ Principle 8 (one owner for coordination policy); see also Case 59.
 - **What it missed:** the helper was shared, but the decision to call it was made again in every operation, and an operation without the line was open. A list of the forgotten ones closes today's gap and leaves the next one. The founder asked whether permissions by kind of client would be the better design.
 - **The fix:** one list says what a phone may use, one check at the endpoint applies it to every operation, and what is not listed is closed. A test compares the list with what the phone page really sends.
 - **Notice it by:** when a rule must hold for every operation, ask what happens to an operation nobody thought about. If the answer is "it is open", the rule belongs at the one entry they all pass, closed by default.
+
+### Case 64: The User Chose A Row, And The Steps Behind It Chose Again (autobyteus-944, SR-001)
+
+Principle 10 (one owner per fact).
+
+- **The design said (autobyteus-661):** a node found on two networks is listed once, under the private network. The access code named one address, the private one first, and one-click Pair took the private network whenever both nodes were on it.
+- **What it missed:** which network to use is the user's choice. He kept the private network on for his phone and wanted his two computers to pair over the local network, and no control let him. Listing the node twice would not have been enough: Control from the local row would still have connected at the code's private address, and Pair would have gone over the private network.
+- **The fix:** each network lists what it finds. The access code names every address other computers reach, and each later step uses the address of the row or entry the user acted on, or refuses with the reason.
+- **Notice it by:** when a screen shows an address or a network, follow it to the last step and check that no step picks another one. A "prefer X" rule below a choice the user can see is a second owner of that choice.
+- **The first fix guessed (architecture review, SR-003):** the page took any private-looking address for "on this node's network", and read the owner's stored answer for "accepted" (Case 62 again). The desktop's list is shared by nodes in different places, so only the node of the window knows. It now answers both, once, for every control.
