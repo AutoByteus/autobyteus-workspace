@@ -25,3 +25,4 @@
 - Design commit `772bdf6d`: the seven points are built. Checked from the specification and the pictures, not by operating it.
 - The phone app connects with one tap instead of by itself (DEC-010).
 - Next: the merge, then the data contract and the architecture.
+- 2026-12-24: `data-contract.md` drafted ahead of the approval; not validated and not approved.
