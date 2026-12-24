@@ -837,6 +837,15 @@ The runnable preflight, root-container and virtual-display recipes are in
 shared setup guidance separate from ticket-specific journeys. Temporary
 ticket-owned automation does not require a new global package command.
 
+## Linux desktop session behaviour
+
+GNOME remembers what a user allowed per app id, and takes the app id from the systemd scope the asking process runs in,
+so it can differ between a start from the app grid and a restart by the app itself. A lock screen, login and reboot
+exist only on a real session. A container or headless test desktop shows none of this. A change that relies on any of
+it is checked with the installed app on a virtual Ubuntu desktop with a login screen (QEMU/KVM, not headless): after a
+restart from the app grid, a restart by the app itself, log out and in, and a reboot. Never on the user's desktop without
+him present and told.
+
 ## Android emulators
 
 The Android commands are in [autobyteus-android/README.md](autobyteus-android/README.md#build); the device checklist
