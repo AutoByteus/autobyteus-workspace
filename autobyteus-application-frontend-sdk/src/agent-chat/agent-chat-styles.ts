@@ -92,7 +92,7 @@ export const AGENT_CHAT_STYLES = `
 
 .abc-composer { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; padding: 10px 12px 12px 16px; border-top: 1px solid var(--agent-chat-border, #e2e8f0); }
 .abc-workbar:not([hidden]) + .abc-composer { border-top: 0; padding-top: 0; }
-.abc-input { flex: 1; min-width: 0; min-height: 44px; max-height: 168px; padding: 11px 14px; border: 1px solid var(--agent-chat-border, #e2e8f0); border-radius: 22px; background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); font: inherit; font-size: 15px; line-height: 1.45; resize: none; }
+.abc-input { box-sizing: border-box; flex: 1; min-width: 0; min-height: 44px; max-height: 168px; padding: 10px 14px; border: 1px solid var(--agent-chat-border, #e2e8f0); border-radius: 22px; background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); font: inherit; font-size: 15px; line-height: 1.45; resize: none; }
 .abc-input:focus { outline: none; border-color: var(--agent-chat-accent, #2563eb); box-shadow: 0 0 0 3px var(--agent-chat-accent-soft, #eff6ff); }
 .abc-input::placeholder { color: var(--agent-chat-muted, #64748b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .abc-send { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--agent-chat-accent, #2563eb); color: #fff; cursor: pointer; }

@@ -37,6 +37,7 @@ export class FakeElement {
     this.scrollTop = 0;
     this.scrollHeight = 0;
     this.clientHeight = 0;
+    this.offsetHeight = 0;
     this.text = '';
   }
 

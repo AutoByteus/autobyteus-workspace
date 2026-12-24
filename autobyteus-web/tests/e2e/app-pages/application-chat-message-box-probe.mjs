@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+// The message box of the application SDK's ready-made agent chat (`@autobyteus/application-frontend-sdk/agent-chat`) in a
+// real browser with visible scrollbars (autobyteus-59; AC-001 and AC-002, and the buttons beside the box).
+// The panel is this checkout's SDK source, bundled and mounted with `mountAgentChat` in a plain page, with a stand-in
+// client and a stand-in voice service so that the microphone shows. No AutoByteus node, no Nuxt server, no network.
+//
+// Headless Chrome hides scrollbars by default; a box that scrolls by mistake then takes no width and the fault is not
+// seen, so the probe drops `--hide-scrollbars`. The phone sizes run without touch emulation for the same reason.
+//
+// Every case runs on a page that styles `* { box-sizing: border-box }` and on one that does not, at 1280x850, 390x720 and
+// 320x575:
+//   MB-01 empty, 1, 2, 3 and 5 lines and a long wrapping line: the box holds its text and no scrollbar takes width
+//   MB-02 one line is 44 px high at 1280 and 45 px on a narrow page; each text is as high on both kinds of page
+//   MB-03 12 lines: 168 px, a scrollbar, and the last line can be reached
+//   MB-04 one line again after deleting the text, and after sending it
+//   MB-05 the microphone and Send stay 44 px, on the same bottom line as the box
+//
+// Prerequisites: `pnpm install` (no build); a Chromium (see --browser-executable).
+// Run: `pnpm -C autobyteus-web test:e2e:application-chat-message-box [--output-dir=<new folder>]
+//   [--browser-executable=<path>]`
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import process from 'node:process';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+const root = path.resolve(arg('root', path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')));
+const webDir = path.join(root, 'autobyteus-web');
+const sdkSource = path.join(root, 'autobyteus-application-frontend-sdk/src');
+const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH) || undefined;
+const { probeOutputDir, prepareOutputDir } = await import(pathToFileURL(path.join(webDir, 'tests/e2e/fixtures/probe-output-dir.mjs')).href);
+const outputDir = prepareOutputDir(probeOutputDir(webDir, 'application-chat-message-box', arg('output-dir')));
+const { chromium } = createRequire(path.join(webDir, 'package.json'))('playwright-core');
+const esbuild = createRequire(path.join(root, 'autobyteus-application-devkit/package.json'))('esbuild');
+
+const SIZES = [{ width: 1280, height: 850 }, { width: 390, height: 720 }, { width: 320, height: 575 }];
+const PAGES = [{ name: 'border-box', css: '*{box-sizing:border-box}' }, { name: 'content-box', css: '' }];
+const TEXTS = [
+  ['empty', ''],
+  ['1 line', 'Hello'],
+  ['2 lines', 'one\ntwo'],
+  ['3 lines', 'one\ntwo\nthree'],
+  ['5 lines', 'one\ntwo\nthree\nfour\nfive'],
+  ['long wrapping line', 'a long line that wraps '.repeat(4)],
+];
+const TWELVE_LINES = Array.from({ length: 12 }, (_, index) => `line ${index + 1}`).join('\n');
+const MAX_HEIGHT = 168;
+/** One line, by the panel's breakpoint: 15 px text on a wide page, 16 px on a narrow one. */
+const oneLine = width => (width >= 900 ? 44 : 45);
+
+const evidence = { startedAt: new Date().toISOString(), result: 'Fail', platform: `${process.platform}-${process.arch}`,
+  node: process.version, browserExecutable: executablePath || 'playwright-default', browserVersion: null, cases: {},
+  browserErrors: [], error: null };
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const near = (a, b) => Math.abs(a - b) < 0.5;
+const runCase = async (id, run) => {
+  const measured = {};
+  try {
+    await run(measured);
+    evidence.cases[id] = { status: 'Pass', measured };
+  } catch (error) {
+    evidence.cases[id] = { status: 'Fail', measured, error: error.message };
+    process.stderr.write(`Fail ${id}: ${error.message}\n`);
+  }
+};
+
+const pageScript = async () => {
+  const bundle = await esbuild.build({
+    stdin: {
+      contents: `
+        import { mountAgentChat } from './agent-chat/index.js';
+        import { offerVoiceInput } from './application-voice-input.js';
+        let heard = () => {};
+        const client = { agentCommunication: {
+          readConversation: async () => ({ entries: [], earlier: null, working: false, ended: true }),
+          connect() { throw new Error('This probe has no live connection.'); },
+        } };
+        offerVoiceInput(client, {
+          request: (request) => { if (request.kind === 'watch') heard({ kind: 'status', available: true, busy: false }); },
+          subscribe: (listener) => { heard = listener; return () => {}; },
+          dispose() {},
+        });
+        mountAgentChat({ client, agentName: 'Helper', placeholder: 'Write a message',
+          conversation: { address: { bindingId: 'probe', memberAddress: null }, send: async () => {} } }).open();`,
+      resolveDir: sdkSource,
+      loader: 'ts',
+    },
+    alias: { '@autobyteus/application-sdk-contracts': path.join(root, 'autobyteus-application-sdk-contracts/src/index.ts') },
+    bundle: true,
+    format: 'iife',
+    logLevel: 'error',
+    write: false,
+  });
+  return bundle.outputFiles[0].text;
+};
+
+const measure = page => page.evaluate(() => {
+  const rect = element => { const { x, y, width, height, bottom } = element.getBoundingClientRect(); return { x, y, width, height, bottom }; };
+  const box = document.querySelector('[data-testid="agent-chat-input"]');
+  const style = getComputedStyle(box);
+  const border = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+  return {
+    height: box.getBoundingClientRect().height,
+    clientHeight: box.clientHeight,
+    scrollHeight: box.scrollHeight,
+    scrollbarWidth: box.offsetWidth - box.clientWidth - border,
+    value: box.value,
+    box: rect(box),
+    microphone: rect(document.querySelector('.abc-mic')),
+    send: rect(document.querySelector('[data-testid="agent-chat-send"]')),
+  };
+});
+
+let browser;
+try {
+  const script = await pageScript();
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage'],
+    ignoreDefaultArgs: ['--hide-scrollbars'] });
+  evidence.browserVersion = browser.version();
+  const heights = {}; // `${width} ${text}` -> the height on each kind of page
+
+  for (const size of SIZES) {
+    for (const kind of PAGES) {
+      const where = `${kind.name} ${size.width}x${size.height}`;
+      const context = await browser.newContext({ viewport: size });
+      const page = await context.newPage();
+      page.on('pageerror', error => evidence.browserErrors.push(`${where}: ${error.message}`));
+      page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`${where} console: ${message.text()}`); });
+      await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width"><style>${kind.css} body{margin:0;font-family:system-ui}</style><body></body>`);
+      await page.addScriptTag({ content: script });
+      const input = page.locator('[data-testid="agent-chat-input"]');
+      await input.waitFor();
+      await page.locator('.abc-mic').waitFor();
+      const shot = name => page.screenshot({ path: path.join(outputDir, `${kind.name}-${size.width}x${size.height}-${name}.png`) });
+      const states = {};
+      for (const [name, text] of TEXTS) {
+        await input.fill(text);
+        states[name] = await measure(page);
+        (heights[`${size.width} ${name}`] ??= {})[kind.name] = states[name].height;
+        if (name === 'empty') await shot('empty');
+      }
+
+      await runCase(`MB-01 ${where}`, async measured => {
+        const wrong = [];
+        for (const [name, state] of Object.entries(states)) {
+          measured[name] = { height: state.height, clientHeight: state.clientHeight, scrollHeight: state.scrollHeight, scrollbarWidth: state.scrollbarWidth };
+          if (state.scrollHeight > state.clientHeight) wrong.push(`${name}: ${state.scrollHeight - state.clientHeight} px higher than the box`);
+          if (state.scrollbarWidth !== 0) wrong.push(`${name}: a scrollbar takes ${state.scrollbarWidth} px`);
+        }
+        assert(states['long wrapping line'].height > states['1 line'].height, 'the long line did not wrap');
+        assert(wrong.length === 0, wrong.join('; '));
+      });
+
+      await runCase(`MB-02 ${where}`, async measured => {
+        Object.assign(measured, Object.fromEntries(Object.entries(states).map(([name, state]) => [name, state.height])));
+        for (const name of ['empty', '1 line']) {
+          assert(near(states[name].height, oneLine(size.width)), `${name}: ${states[name].height} px, expected ${oneLine(size.width)}`);
+        }
+      });
+
+      await runCase(`MB-05 ${where}`, async measured => {
+        const { box, microphone, send } = states.empty;
+        Object.assign(measured, { box, microphone, send });
+        for (const [name, button] of [['microphone', microphone], ['Send', send]]) {
+          assert(near(button.width, 44) && near(button.height, 44), `${name} is ${button.width}x${button.height}`);
+          assert(near(button.bottom, box.bottom), `${name} ends at ${button.bottom}, the box at ${box.bottom}`);
+        }
+      });
+
+      await runCase(`MB-03 ${where}`, async measured => {
+        await input.fill(TWELVE_LINES);
+        const state = await measure(page);
+        const reached = await input.evaluate(box => { box.scrollTop = box.scrollHeight; return box.scrollTop + box.clientHeight >= box.scrollHeight - 1; });
+        Object.assign(measured, { height: state.height, clientHeight: state.clientHeight, scrollHeight: state.scrollHeight, scrollbarWidth: state.scrollbarWidth, reached });
+        await shot('12-lines');
+        assert(near(state.height, MAX_HEIGHT), `${state.height} px, expected ${MAX_HEIGHT}`);
+        assert(state.scrollHeight > state.clientHeight, 'the box does not scroll');
+        assert(reached, 'the last line cannot be reached');
+        // Where scrollbars take no width (macOS overlay scrollbars), only the heights above tell; elsewhere a width
+        // here shows that the measurements of MB-01 can see a scrollbar at all.
+        if (process.platform !== 'darwin') assert(state.scrollbarWidth > 0, 'no scrollbar takes width: are scrollbars hidden?');
+      });
+
+      await runCase(`MB-04 ${where}`, async measured => {
+        await input.fill(TWELVE_LINES);
+        await input.fill('');
+        measured.afterDeleting = (await measure(page)).height;
+        await input.fill('one\ntwo\nthree');
+        await input.press('Enter');
+        const sent = await measure(page);
+        Object.assign(measured, { afterSending: sent.height, valueAfterSending: sent.value });
+        assert(near(measured.afterDeleting, oneLine(size.width)), `${measured.afterDeleting} px after deleting`);
+        assert(sent.value === '', `the box still holds ${JSON.stringify(sent.value)}`);
+        assert(near(sent.height, oneLine(size.width)), `${sent.height} px after sending`);
+      });
+
+      await context.close();
+    }
+  }
+
+  await runCase('MB-02 both kinds of page', async measured => {
+    Object.assign(measured, heights);
+    const wrong = Object.entries(heights).filter(([, both]) => !near(both['border-box'], both['content-box']));
+    assert(wrong.length === 0, wrong.map(([name, both]) => `${name}: ${both['border-box']} and ${both['content-box']}`).join('; '));
+  });
+
+  assert(evidence.browserErrors.length === 0, `browser errors: ${JSON.stringify(evidence.browserErrors)}`);
+  const failed = Object.entries(evidence.cases).filter(([, one]) => one.status !== 'Pass').map(([id]) => id);
+  assert(failed.length === 0, `${failed.length} of ${Object.keys(evidence.cases).length} cases failed`);
+  evidence.result = 'Pass';
+} catch (error) {
+  evidence.error = error?.stack || String(error);
+  process.stderr.write(`${error.message}\n`);
+} finally {
+  if (browser) await browser.close().catch(error => { evidence.error ??= error.message; evidence.result = 'Fail'; });
+  evidence.finishedAt = new Date().toISOString();
+  await fs.writeFile(path.join(outputDir, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);
+  process.stdout.write(`${evidence.result}: ${path.join(outputDir, 'result.json')}\n`);
+  if (evidence.result !== 'Pass') process.exitCode = 1;
+}

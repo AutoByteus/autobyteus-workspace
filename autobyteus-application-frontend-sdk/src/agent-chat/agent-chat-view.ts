@@ -170,7 +170,8 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   };
   const grow = (): void => {
     input.style.height = "auto";
-    input.style.height = `${Math.min(input.scrollHeight, 168)}px`;
+    // `scrollHeight` holds the text and the padding, the box's height also its border.
+    input.style.height = `${Math.min(input.scrollHeight + input.offsetHeight - input.clientHeight, 168)}px`;
     drawSend();
   };
   input.addEventListener("input", grow);
