@@ -163,6 +163,9 @@ A VPN the owner runs (the extension's `ownerRun`; autobyteus-945) is added to a 
   back on the VPN.
 - **On a computer that joined**, phones are added where the VPN runs; a phone already on the VPN gets Phone Setup's
   usual code.
+- **Add a phone** and **New code** on the VPN's own page open Phone Setup on this tab with the code at once (for New
+  code, that phone's). One press makes one code: the panel reads the request once and takes it out of the address, so
+  coming back to the page or reloading it makes no other.
 - The `vpn` way's address is the node's VPN address with port 8000 (`utils/phoneAccess/ownNetworkAddress.ts`). It is
   ready without a probe: the VPN runs inside the node, so this computer is not on it.
 - While no phone can be added (the VPN's program does not run, or this node is not on the VPN yet), the tab says why and

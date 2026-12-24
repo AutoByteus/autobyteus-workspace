@@ -14,16 +14,18 @@ import WslNetworkSetupCard from '../WslNetworkSetupCard.vue';
 const NODE_ID = 'srv_desktop_00000000000000000000000000000000';
 const VPN = 'private-network-autobyteus';
 
-const { apiServiceMock, windowContext, nodeEntries, routeQuery, ownAddress } = vi.hoisted(() => ({
+const { apiServiceMock, windowContext, nodeEntries, routeQuery, routerMock, ownAddress } = vi.hoisted(() => ({
   apiServiceMock: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
   windowContext: { entryId: 'embedded-local', isEmbeddedWindow: true, nodeBaseUrl: 'http://127.0.0.1:29695' },
   nodeEntries: [{ id: 'embedded-local', name: 'Embedded Node', baseUrl: 'http://127.0.0.1:29695', nodeType: 'embedded', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '' }],
   routeQuery: { current: {} as Record<string, string> },
+  routerMock: { replace: vi.fn() },
   ownAddress: { current: 'http://10.94.0.1:8000' as string | null },
 }));
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
   useRoute: () => ({ query: routeQuery.current, hash: '' }),
+  useRouter: () => routerMock,
 }));
 vi.mock('~/services/api', () => ({ default: apiServiceMock }));
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowContext }));
@@ -125,6 +127,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   document.body.innerHTML = '';
   routeQuery.current = {};
+  routerMock.replace.mockImplementation(async (to: { query: Record<string, string> }) => { routeQuery.current = to.query; });
   ownAddress.current = 'http://10.94.0.1:8000';
   phones = { server: { name: 'Home Mac', here: true, port: 51820 }, phones: [] };
   devices = [];
@@ -318,6 +321,87 @@ describe('Phone Setup on a VPN the owner runs', () => {
     phones.phones[0]!.onNetwork = true;
     await later();
     expect(wrapper.get('[data-testid="phone-vpn-renewed"]').text()).toContain('Pixel 9');
+    wrapper.unmount();
+  });
+});
+
+/** "Add a phone" and "New code" on the VPN's page open Phone Setup with the request in the address. */
+describe('A press on the VPN\'s page makes one code', () => {
+  const codes = () => apiServiceMock.post.mock.calls.filter(([url]) => url === '/private-network/phones').map(([, body]) => body);
+  const press = (query: Record<string, string>) => { routeQuery.current = { nodeTab: 'phoneSetup', way: 'vpn', ...query }; };
+  const knownPhone = () => { phones.phones = [{ device: 'dev_old', name: 'Pixel 9', onNetwork: false, paired: true }]; };
+  const tailscaleTabAndBack = async (wrapper: Awaited<ReturnType<typeof mountPanel>>) => {
+    await wrapper.get('[data-testid="phone-tab-tailscale"]').trigger('click');
+    await flushPromises();
+    await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
+    await flushPromises();
+  };
+  /** The Nodes page's own tabs, or a reload: the panel is made anew, with the address as it is then. */
+  const openedAgain = async (wrapper: Awaited<ReturnType<typeof mountPanel>>) => {
+    wrapper.unmount();
+    return mountPanel();
+  };
+
+  it('"New code", the phone is back, then another tab and back, then the panel again: no other code', async () => {
+    press({ renew: 'dev_old' });
+    knownPhone();
+    setProvider();
+    let wrapper = await mountPanel();
+    phones.phones[0]!.onNetwork = true;
+    await later();
+    expect(wrapper.find('[data-testid="phone-vpn-renewed"]').exists()).toBe(true);
+    await tailscaleTabAndBack(wrapper);
+    expect(codes()).toEqual([{ device: 'dev_old' }]);
+    wrapper = await openedAgain(wrapper);
+    expect(codes()).toEqual([{ device: 'dev_old' }]);
+    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('"Add a phone", the phone is connected, then another tab and back, then the panel again: no other code', async () => {
+    press({});
+    setProvider();
+    let wrapper = await mountPanel();
+    phones.phones[0]!.onNetwork = true; phones.phones[0]!.paired = true;
+    devices = [paired('device_new', 'Phone')];
+    await later();
+    expect(wrapper.find('[data-testid="phone-vpn-done"]').exists()).toBe(true);
+    await tailscaleTabAndBack(wrapper);
+    wrapper = await openedAgain(wrapper);
+    expect(codes()).toEqual([{}]);
+    wrapper.unmount();
+  });
+
+  it('takes the request out of the address and keeps the Nodes page\'s tab', async () => {
+    press({ renew: 'dev_old' });
+    knownPhone();
+    setProvider();
+    const wrapper = await mountPanel();
+    expect(routeQuery.current).toEqual({ nodeTab: 'phoneSetup' });
+    wrapper.unmount();
+  });
+
+  it('a later press works, for the same phone too', async () => {
+    knownPhone();
+    setProvider();
+    press({ renew: 'dev_old' });
+    (await mountPanel()).unmount();
+    press({ renew: 'dev_old' });
+    const wrapper = await mountPanel();
+    expect(codes()).toEqual([{ device: 'dev_old' }, { device: 'dev_old' }]);
+    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('a press on a panel that still knows the last visit: one code, and it stays on screen', async () => {
+    knownPhone();
+    setProvider();
+    (await mountPanel()).unmount();
+    expect(codes()).toEqual([]);
+    press({ renew: 'dev_old' });
+    const wrapper = await mountPanel();
+    expect(codes()).toEqual([{ device: 'dev_old' }]);
+    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(true);
     wrapper.unmount();
   });
 });

@@ -41,7 +41,7 @@
       <!-- autobyteus-945: under WSL's NAT other devices cannot reach this node, so there are no tabs. A phone on the
            owner's VPN still can: the VPN's setup stands above the card, under its name. -->
       <template v-else-if="store.wslNetworking === 'nat'">
-        <VpnPhoneSetup v-if="ownVpn" v-bind="vpnSetup" titled />
+        <VpnPhoneSetup v-if="ownVpn" v-bind="vpnSetup" titled @taken="press = null" />
         <WslNetworkSetupCard :port="store.wslPort" :docker-name="store.kind === 'local_container' ? store.nodeName : undefined" @reload="open" />
       </template>
       <template v-else>
@@ -80,7 +80,7 @@
         </div>
 
         <!-- autobyteus-945: with a VPN the owner runs as the node's provider, the VPN tab adds the phone to it. -->
-        <VpnPhoneSetup v-if="ownVpn && store.selectedWay === 'vpn'" v-bind="vpnSetup" />
+        <VpnPhoneSetup v-if="ownVpn && store.selectedWay === 'vpn'" v-bind="vpnSetup" @taken="press = null" />
         <PhoneWayTab v-else :key="store.selectedWay" :way="store.selectedWay" />
       </template>
     </div>
@@ -92,8 +92,8 @@
 <script setup lang="ts">
 import WslNetworkSetupCard from './WslNetworkSetupCard.vue';
 import { Icon } from '@iconify/vue';
-import { computed, nextTick, onBeforeUnmount, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import ConnectedPhones from '~/components/settings/phone/ConnectedPhones.vue';
 import PhoneWayTab from '~/components/settings/phone/PhoneWayTab.vue';
 import VpnPhoneSetup from '~/components/settings/phone/VpnPhoneSetup.vue';
@@ -108,6 +108,18 @@ import { CONNECTION_WAY_TABS } from '~/utils/phoneAccess/phoneConnectionWays';
 const { t, resolvedLocale } = useLocalization();
 const store = usePhoneAccessStore();
 const route = useRoute();
+const router = useRouter();
+/**
+ * autobyteus-945: "Add a phone" and "New code" on the VPN's page arrive in the address. One press makes one code: the
+ * request is read once and taken out of the address, so this page opened again, or reloaded, does not repeat it. `press`
+ * keeps it until a VPN setup that stays takes it (`taken`).
+ */
+const asked = route?.query.way === 'vpn';
+const press = shallowRef(asked ? { renew: typeof route.query.renew === 'string' ? route.query.renew : '' } : null);
+if (asked) {
+  const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== 'way' && key !== 'renew'));
+  void router.replace({ query: rest, hash: route.hash });
+}
 /** autobyteus-945: the node's provider while it is a VPN the owner runs, and on; its tab carries its name. */
 const extensions = useExtensionsStore();
 const ownVpn = computed(() => {
@@ -119,8 +131,7 @@ const ownVpnName = computed(() => (ownVpn.value ? extensionTextOf(ownVpn.value, 
 const vpnSetup = computed(() => ({
   extensionId: ownVpn.value?.id ?? '',
   name: ownVpnName.value,
-  showAtOnce: route?.query.way === 'vpn',
-  renew: typeof route?.query.renew === 'string' ? route.query.renew : '',
+  press: press.value,
 }));
 const recommendedWay = computed(() => (ownVpn.value && store.readiness.vpn.ready ? 'vpn' : store.recommendedWay));
 
@@ -160,7 +171,7 @@ async function open(): Promise<void> {
   await Promise.all([store.load(), extensions.refresh()]);
   // The VPN's tab opens first; "Add a phone" on the VPN's own page asks for it too. Without tabs (WSL's NAT) nothing
   // else selects the way a code is made for, so it is selected whether or not the VPN is ready yet.
-  if (ownVpn.value && (store.wslNetworking === 'nat' || route?.query.way === 'vpn' || store.readiness.vpn.ready)) store.selectWay('vpn');
+  if (ownVpn.value && (store.wslNetworking === 'nat' || asked || store.readiness.vpn.ready)) store.selectWay('vpn');
 }
 
 onMounted(() => { void open(); });

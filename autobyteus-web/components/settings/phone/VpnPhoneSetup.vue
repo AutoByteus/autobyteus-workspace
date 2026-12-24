@@ -92,10 +92,14 @@ import { extensionMessageTextOf } from '~/types/extensions';
 import { formatPhoneAccessRequestError } from '~/utils/phoneAccessRemoteNode';
 
 /**
- * `extensionId`/`name`: the VPN's extension; `showAtOnce`/`renew`: asked for from its own page; `titled`: no tab names
- * it (Windows with WSL's NAT), so it carries the name itself.
+ * `extensionId`/`name`: the VPN's extension; `press`: "Add a phone" or "New code" (`renew`, the phone) pressed on its own
+ * page and not taken yet; `titled`: no tab names it (Windows with WSL's NAT), so it carries the name itself.
  */
-const props = defineProps<{ extensionId: string; name: string; showAtOnce: boolean; renew: string; titled?: boolean }>();
+const props = defineProps<{ extensionId: string; name: string; press: { renew: string } | null; titled?: boolean }>();
+const emit = defineEmits<{ taken: [] }>();
+/** Read once: the panel forgets a press that is taken. */
+const asked = props.press !== null;
+const renew = props.press?.renew ?? '';
 
 /** How often the node is asked while a code is shown, or while no phone can be added yet. */
 const FOLLOW_EVERY_MS = 2000;
@@ -129,8 +133,8 @@ const phone = computed(() => vpn.list?.phones.find((entry) => entry.device === d
 /** The phone that scanned is on the VPN. */
 const onVpn = computed(() => Boolean(qr.value && phone.value?.onNetwork));
 /** A new code for a phone the node knows (the VPN's address or port changed). */
-const renewingName = computed(() => (props.renew ? vpn.list?.phones.find((entry) => entry.device === props.renew)?.name ?? '' : ''));
-const renewed = computed(() => Boolean(renewingName.value && device.value === props.renew && phone.value?.onNetwork));
+const renewingName = computed(() => (renew ? vpn.list?.phones.find((entry) => entry.device === renew)?.name ?? '' : ''));
+const renewed = computed(() => Boolean(renewingName.value && device.value === renew && phone.value?.onNetwork));
 const hasPhone = computed(() => vpn.list?.phones.some((entry) => entry.onNetwork || entry.paired) ?? false);
 const steps = computed(() => (renewingName.value
   ? [t('phoneVpn.renew1', { phone: renewingName.value }), t('phoneVpn.renew2')]
@@ -204,7 +208,7 @@ async function showVpnCode(): Promise<void> {
     if (!store.phoneAccessEnabled) await store.setPhoneAccessEnabled(true);
     await store.discardCode();
     knownPhones = null;
-    const code = await vpn.add(renewingName.value ? props.renew : null);
+    const code = await vpn.add(renewingName.value ? renew : null);
     if ('refused' in code) {
       qr.value = null;
       noAddress.value = code.refused === 'noAddress';
@@ -241,9 +245,11 @@ function another(): void {
 onMounted(async () => {
   await vpn.refresh();
   if (disposed) return;
+  // Only a setup that stays takes the press: one shown for a single render, while the panel starts to load, is gone here.
+  if (asked) emit('taken');
   schedule();
   // "Add a phone" on the VPN's own page was the press: the code is there at once, unless Phone access is off.
-  if (props.showAtOnce && ready.value && store.phoneAccessEnabled && vpn.list?.server?.here) await showVpnCode();
+  if (asked && ready.value && store.phoneAccessEnabled && vpn.list?.server?.here) await showVpnCode();
 });
 onBeforeUnmount(() => {
   disposed = true;
