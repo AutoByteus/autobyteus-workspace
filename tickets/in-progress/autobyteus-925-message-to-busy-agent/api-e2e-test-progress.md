@@ -75,3 +75,5 @@
 | 2026-12-24 17:11:50 | R2-BAM-03P | Started |  | round 1 race probes against the fixed build |
 | 2026-12-24 17:13:35 | R2-BAM-03P | Completed | Pass | end missing from the stop result: 0/60 and 0/40 at load 26-28 (round 1: 46/60, 37/40) |
 | 2026-12-24 17:13:35 | R2-R-07 | Completed | Pass | catalog, licensing, artifact hygiene, module cycles (same one review line) |
+| 2026-12-24 17:15:17 | R2-J-AB | Completed | Pass | as R2-J-AB-04-1 to -3 and R2-J-AB-05 |
+| 2026-12-24 17:15:17 | R2-TYPECHECK | Completed | Pass | narrower check of the two changed test files (load 30): 0 errors |
