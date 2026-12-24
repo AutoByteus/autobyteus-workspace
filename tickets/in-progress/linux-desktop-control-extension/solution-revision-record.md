@@ -4,6 +4,7 @@
 | SR-001 | Requirements | Initial baseline, autobyteus-60 | N/A | Ready for Approval | UC-001 to UC-007, REQ-001 to REQ-012 | Feasibility proven in a test desktop; approval asked |
 | SR-002 | Requirements approval; design | User's answer; contract prototype | SR-001 | Approved; design ready | REQ-003, 011, 012 clarified; DEC-001 to 004 decided | Architecture design complete, Large, High |
 | SR-003 | Design revision | ARCH-REV-001 (Fail, Design Impact), AR-001 to AR-008 | SR-002 | Ready | Data contract, readiness, card states; UC-002, AC-004, REQ-011 wording; DEC-008 | Back to architecture review |
+| SR-004 | Requirements | The user: "write to release like a beta and also the extension in your release in the requirement as well" | SR-003 | Approved | REQ-013, AC-011 added | Delivery scope only; design and implementation unchanged |
 
 ## SR-001: feasibility and first requirements
 - Classification: Initial Baseline. Evidence: investigation-notes E-01 to E-11.
@@ -27,3 +28,7 @@
   now goes through every control the desktop shows and every way a program can end.
 
 **Release decision (2026-12-24, no new solution revision):** the user asked for the extension's public release: DEC-009. Behavior and design are unchanged.
+
+## SR-004: the releases are a requirement
+- Classification: requirement added at the user's request, 2026-12-24. It turns DEC-009 into REQ-013 and AC-011. The design already
+  has the release order (Change / Refactor Sequence, step 3), so no design, review or implementation work changes.

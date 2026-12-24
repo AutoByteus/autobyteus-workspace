@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Package identifier: linux-desktop-control-extension
 - Request / ticket: autobyteus-60
 - Requested by: `/project_task_manager` for the user
@@ -56,6 +56,7 @@ prompt through GNOME's internal interface (possible, E-09, but it goes round the
 | REQ-010 | Forget, and Remove, revoke the grant in the desktop's permission store and delete the stored token | 006 | E-08 |
 | REQ-011 | The extension's pictures are files only the user's account can read and are deleted after 24 hours, or sooner when the extension is turned off or starts again; pictures, typed text and the token are never written to a log (the conversation itself, tool calls included, is kept in AutoByteus's run history as for every tool). Text the user had on the clipboard is put back after a paste | 003 | E-05 |
 | REQ-012 | The card says in plain words what this allows: an agent sees everything on the shared screen; pictures go to the agent's AI model provider and stay in that conversation; it does not protect against a harmful program running as him | 002 | E-09, E-16 |
+| REQ-013 | The ticket ends with both releases: AutoByteus as a beta that contains this change, then the Desktop Control extension as a public package with its entry in the signed catalog, and the Computer Use Operator's update merged. Each only after every check before it has passed | 001, 007 | DEC-009; the extension cannot run on an AutoByteus without contract version 5 |
 
 ## Acceptance Criteria
 | ID | REQ | Expected outcome | Verification |
@@ -70,6 +71,7 @@ prompt through GNOME's internal interface (possible, E-09, but it goes round the
 | AC-008 | 010 | After Forget, a copy of the old token brings the prompt back | GNOME test desktop |
 | AC-009 | 011 | File modes, deletion and logs checked; the previous clipboard text is back | GNOME test desktop |
 | AC-010 | 003, 007 | The Computer Use Operator completes a click-and-type task in a test window on the user's desktop | The user's desktop, with him |
+| AC-011 | 013 | The AutoByteus beta is published. The public catalog offers Desktop Control and its package matches the catalog's checksum. A node on the beta installs it from the catalog; a node on an older version shows "Needs a newer AutoByteus" | Delivery, after the releases, on isolated nodes |
 
 ## Data Continuity
 New data only: the remembered token, the stopped state and short-lived pictures. Nothing existing changes.
