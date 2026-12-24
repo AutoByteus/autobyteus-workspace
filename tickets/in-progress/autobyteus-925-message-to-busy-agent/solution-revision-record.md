@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Approved | UC-001 to 015, REQ-001 to 010 | Approved by the Solution Designer within the direction, user informed |
 | SR-002 | Design | First complete design | N/A | Requirements Approved, no design | Design Ready | REQ-001 to 010 (intent unchanged) | `Large` / `High`; to architecture review |
+| SR-003 | Mixed | Architecture review round 1, ARCH-REV-001 (`design-review-report.md`) | AR-001 to AR-005 | Design Ready, review Fail | Requirements Approved, Design Ready | REQ-008, UC-009, AC-008, AC-010, DEC-007; UC-012, UC-013 | `Large` / `High`; to architecture review, round 2 |
 
 ## Revision Entries
 
@@ -51,3 +52,31 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001, RSK-002
 - Next action: architecture review
+
+### SR-003 — Findings of the first architecture review
+
+- Phase and classification: `Design Impact`, with one correction of the requirements found while solving AR-001
+- Trigger: `design-review-report.md`, ARCH-REV-001, round 1, Fail
+- Triggering finding IDs: AR-001, AR-002, AR-003, AR-004, AR-005
+- Reality check: all five are real and accepted
+- Prior authoritative status: requirements Approved (SR-001); design Ready (SR-002), review Fail
+- Current authoritative status: requirements Approved (SR-003); design Ready (SR-003)
+- What changed in the design:
+  - AR-001: a message that waits in an AutoByteus turn gets its own state in the input admission and frees the claim, so every message reaches the turn at once and one model request takes them all (DS-009)
+  - AR-002: the end signal of a resent prompt decides its end and its failure; what each kind of prompt may do is listed at `AcpTurnPrompts`
+  - AR-004: the output so far goes to the log as bytes, to the result as text; the followed command's output is not collected in memory
+  - AR-005: only `run_bash` uses the turn's contract; the terminal layer has its own option `onMovable`
+  - AR-003: `skill_update_notices.md` in the docs row
+  - Both suggestions of the report: when Claude's "moved" flag is set and cleared; a change that touches only one held-back owner
+- What changed in the requirements: REQ-008, UC-009 and AC-010 said that an unread message ends with a stopped turn on every runtime. On AutoByteus it starts the next turn today, on purpose; that stays (DEC-007). AC-008 now also asks for the same turn, the time of REQ-001 and, on AutoByteus, the same model request
+- Scenario-basis changes: none
+- Canonical sections changed: `requirements-doc.md` (rows above); `design-spec.md` (most sections); `investigation-notes.md` (code facts, probes, inventory); `docs/design-cases.md` (Case 64, Case 60)
+- Intended behavior changed: `Yes`, corrected to what AutoByteus does today; nothing new is built for it
+- Approval: approved by the Solution Designer within the direction, 2026-12-24; reference: the message "Requirements corrected: Stop and a waiting message" in the Solution Designer's conversation
+- Behavior-defining supplements: none
+- Affected design/review basis: round 1 covered SR-002; round 2 is needed for SR-003
+- Checks run: none on code (no product code exists yet); the design was walked again, two waiting messages in every end of a turn included
+- Post-design task-size/risk classification: `Large`, `High`; the escalation trigger on the input admission was met and is part of the design now
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001, RSK-002
+- Next action: architecture review, round 2

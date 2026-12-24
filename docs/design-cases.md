@@ -802,6 +802,7 @@ Principle 11 (dependency direction; list every planned edge).
 - **The fix (SR-004):** the type lives in `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; the sanitizer's model input is a structural type, so it needs no edge to `models.ts`; the design lists every planned import, type-only ones included, and names `pnpm check:module-cycles` as the check.
 - **Notice it by:** when a new low-level folder needs a type, put the type in that folder and let the higher modules import it, not the other way round. List type-only imports in the dependency table: the cycle checker counts them.
 - **Again in autobyteus-940 (AR-001), with a check instead of a type:** a new path check was put in `application-packages/utils/` and imported a limit from `installers/`, which closed `utils -> installers -> listing -> utils`. The fix: the check sits in `services/`, beside its only caller. A rule of one command is not a general helper. Run the checker with stub files that hold the planned imports before handing the design on.
+- **Again in autobyteus-925 (AR-005), with a contract:** the terminal layer was to import the contract between a turn and its tools from `tools/`, which already exports `tools/terminal`. The fix: the terminal layer states what it needs itself, "this command can be moved" (`onMovable`), and only the tool on top knows the turn. The stub check was not run before the hand-over; the reviewer ran it.
 
 ### Case 61: A Version Offered That Nobody Had Run (autobyteus-882, SR-006)
 
@@ -829,3 +830,12 @@ Principle 8 (one owner for coordination policy); see also Case 59.
 - **What it missed:** the helper was shared, but the decision to call it was made again in every operation, and an operation without the line was open. A list of the forgotten ones closes today's gap and leaves the next one. The founder asked whether permissions by kind of client would be the better design.
 - **The fix:** one list says what a phone may use, one check at the endpoint applies it to every operation, and what is not listed is closed. A test compares the list with what the phone page really sends.
 - **Notice it by:** when a rule must hold for every operation, ask what happens to an operation nobody thought about. If the answer is "it is open", the rule belongs at the one entry they all pass, closed by default.
+
+### Case 64: "The Queue Is Right", Checked With One Message (autobyteus-925, ARCH-REV-001 AR-001)
+
+Principle 19 (walk the design against its use cases), Principle 1 (trace the real path); see also Case 56.
+
+- **The design said (SR-002):** the run's input queue is already right for all senders and stays as it is. The walk passed "several messages arrive while the command runs": the second is offered after the first was taken.
+- **What it missed:** on the native runtime a dispatch stays open until the running turn takes the message. The second message was therefore offered just after the model request that took the first one. It waited for the whole answer, or for the next turn, though the requirement gives every message 6 seconds. The turn itself could take any number of messages; the limit was one step before it.
+- **The fix (SR-003):** a message that waits inside a turn has its own state in the input admission and no longer blocks the next one.
+- **Notice it by:** walk a use case that says "several" with two, at the same time, through every step, and write down when the second one passes each step. Compare that with the requirement's time. "One at a time" in a queue means one until what? Name the event that ends it on each runtime.

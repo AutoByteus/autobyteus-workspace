@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: done; no dependencies installed in the worktree
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-001` (requirements), `SR-002` (design)
+- Current solution revision ID: `SR-003` (requirements and design)
 - Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `project-documents.md`, `handoff.md`, repository `DESIGN.md`, `TESTING.md` (2026-12-24)
 - Investigation status: complete
 
@@ -56,7 +56,10 @@
 
 | Path / Component / Contract | Current Responsibility Or Behavior | Requirement Implication | Architecture Question / Design Implication |
 | --- | --- | --- | --- |
-| `input/agent-run-input-admission-state.ts` | One dispatch at a time; append when the backend supports it; `undeliveredRetryAsStart` puts an entry back in its place | Serves all senders alike | No change needed there |
+| `input/agent-run-input-admission-state.ts` | One dispatch at a time; append when the backend supports it; `undeliveredRetryAsStart` puts an entry back in its place | Serves all senders alike | Order and refusals stay; see the next row for several messages |
+| `input/agent-run-input-admission-state.ts` `claimNext`, `applyDispatchResult`; `domain/agent-run.ts` `startInputDispatch`, `drainInputAfterLifecycleChange` | One claim and one provider dispatch at a time. AutoByteus answers a dispatch only when its turn took or refused the message, so a second message is not offered until then | UC-013 fails on AutoByteus | A waiting message must free the claim (SR-003) |
+| `domain/agent-run-termination.ts`, `agent-run-input-row-ledger.ts`, `agent-run-input-preface-dispatch.ts`, the notice services | Termination waits for the entries; rows and notices are keyed by entry sequence; each service has at most one notice on its way and gives none meanwhile | - | Several waiting messages need no change there |
+| `autobyteus-ts` `agent-runtime.ts` L85, `turn-input-intake.ts` | An offer is made in the same step as the call, takes any number, and is refused in order when the turn ends or is stopped | REQ-008 as first written was wrong for AutoByteus: the message starts the next turn (`agent_execution.md` L593 ff, autobyteus-90) | DEC-007 |
 | `backends/claude/session/claude-session.ts` | Session owner. 499 non-empty lines | - | New concern goes into its own file, and something must leave this one |
 | `backends/claude/session/claude-turn-tracker.ts` L70 ff | Owns the uuids of a turn's messages; ignores `command_lifecycle` frames | Those frames say when a message waits and when it is read | Read them in the new owner |
 | `backends/claude/session/claude-background-task-registry.ts` L136 ff | Knows each task's command and tool call; `startedAt` is the moment of the first background frame | The panel must show the command's real start | The hook's `duration_ms` gives it |
@@ -99,6 +102,8 @@
 | Grok `initialize` | Version | No `agentInfo`; `_meta.agentVersion: "2.0.25"`. `steer_settled` exists only in 2.x | Reproduced | DEC-005 | `grok-edge-shape.log` |
 | `probes/native-group.mjs` | Follow a running native command after the call | Its natural end is still reported; `kill -TERM -- -<anchor pid>` stops everything; killing only the shell leaves processes | Reproduced | REQ-003, 005 | `native-group.log` |
 | `probes/dsh-busy.mjs` | Second prompt on DeepSeek Harness 0.3.0-rc.4 | Refused, `-32602` "a prompt is already in flight for this session" | Reproduced | UC-010 | `dsh-second-prompt.log` |
+| `probes/review-grok-two.mjs` (architecture reviewer) | Two waiting messages on Grok 2.0.25: idle, Stop, taken; a moved command and Stop | Each settles and runs once; both are delivered after one move; the moved command still ran 6 s after Stop | Reproduced by the reviewer | UC-009, 013 | `review-grok-*.log` |
+| `scripts/module-cycles/check.mjs` with stubs (architecture reviewer) | The planned imports | One new folder pair, `tools <-> tools/terminal`; none when the terminal layer does not import the turn's contract | Measured by the reviewer | none | `design-review-report.md`, AR-005 |
 | Antigravity `agy` 1.6.4 | - | Not run: it needs Ryan's own sign-in. Its stream-json mode takes one prompt per process; steering exists in its ACP mode only (autobyteus-386) | Read | UC-010, ASM-001 | - |
 
 - Temporary diagnostics: none in the product. Probe scripts are in `probes/`; temporary files under `/tmp/ab925-*` are removed at the end.
@@ -134,6 +139,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `probes/*.mjs` | Solution Designer | Probe scripts | All runtimes | All | Complete | Evidence only |
 | `evidence/*.log` | Solution Designer | Probe logs | All runtimes | All | Complete | Evidence only |
+| `probes/review-grok-two.mjs`, `evidence/review-grok-*.log` | Architecture Reviewer | Probe of two messages and Stop on Grok | Grok 2 | UC-009, 013 | Complete | Evidence only |
 | `follow-ups.md` | Team | Follow-ups | - | - | Open | N/A |
 
 ## Assumptions, Unknowns, And Risks

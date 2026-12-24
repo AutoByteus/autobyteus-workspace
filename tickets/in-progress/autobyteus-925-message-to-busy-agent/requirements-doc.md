@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-003`
 - Package identifier: `autobyteus-925-message-to-busy-agent`
 - Request / ticket: Task autobyteus-925, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: agent `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-24
-- Approved by and reference: `Solution Designer within the direction (user informed)`; reference: the message "Requirements approved: what the agent does with a message that arrives during a command" in the Solution Designer's conversation, 2026-12-24
-- Exact approved requirements baseline / solution revision: this document at `SR-001`
+- Approved by and reference: `Solution Designer within the direction (user informed)`; reference: the message "Requirements approved: what the agent does with a message that arrives during a command" in the Solution Designer's conversation, 2026-12-24. The correction of `SR-003` (Stop on AutoByteus, DEC-007): the message "Requirements corrected: Stop and a waiting message", same place, same day
+- Exact approved requirements baseline / solution revision: this document at `SR-003`
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -43,7 +43,7 @@
 | UC-006 | System | A message arrives, and the command ends within 3 seconds | The command returns its normal result; then the agent reads the message | - | Passing through | The same | Same as current | Supported Normal Scenario: PM's reading |
 | UC-007 | System | The agent asked for several commands in one step; a message arrives during the first | The next command is not started beside the running one before the message is read; the agent is told so | - | Changed | The next command starts when the first ends | REQ-006 | Supported Normal Scenario: agents batch commands routinely; reproduced on Claude |
 | UC-008 | System | Several commands run at the same time (Grok runs a batch in parallel) | All are released from waiting; each is named to the agent | - | Changed | All hold the message | REQ-001, REQ-004 | Supported Normal Scenario: reproduced on Grok |
-| UC-009 | User | The user presses Stop while a message waits, or after the command was moved to the background | The turn ends. A message not yet read ends with the turn. A command already in the background keeps running, as every background task does after Stop | - | Changed | Stop ends the turn and the waiting command | REQ-008 | Supported Normal Scenario: Stop button |
+| UC-009 | User | The user presses Stop while a message waits, or after the command was moved to the background | The turn ends. On Claude and Grok a message already handed to the turn but not read ends with it. On AutoByteus it starts the next turn, as today. A command already in the background keeps running, as every background task does after Stop | - | Changed | Stop ends the turn and the waiting command. A waiting message ends with the turn on Claude, and starts the next turn on AutoByteus and Grok | REQ-008 | Supported Normal Scenario: Stop button |
 | UC-010 | User | A message to a busy agent on Antigravity, DeepSeek Harness or Grok before version 2 | The message waits and is delivered as today | It is never lost and its order is kept | Passing through | Waits for the turn's end | Same as current | Supported Normal Scenario |
 | UC-011 | System | A message arrives while another long tool call runs (web fetch, image generation, a tool of an MCP server) | Codex: read at once. Claude, Grok, AutoByteus: read when the tool ends | - | Passing through | The same (probes) | Same as current | Supported Normal Scenario |
 | UC-012 | User | A message arrives while a Grok agent works without a running command (it writes or uses quick tools) | Read in the same turn at Grok's next step | Grok's own end of turn wins the race: the message runs next, in the same turn as the app shows it | Changed | Waits for the turn's end, unless Grok started the turn itself | REQ-007 | Supported Normal Scenario: needed for UC-001 on Grok; Claude, Codex and AutoByteus already do it |
@@ -103,7 +103,7 @@ None.
 | REQ-005 | The agent can stop the moved command with everything it started, or let it finish and then be told how it ended, exactly as for its other background tasks | UC-004, 005 | Must | The agent's decision must have an effect | `claude-hooks-*.log`, `native-group.log`, `grok-both.log` | Ryan |
 | REQ-006 | While a message is still unread and a command was moved to the background for it, the agent's next command of the same step is not started. The agent is told that it was not started and why | UC-007 | Must | Otherwise a second build starts beside the first, and it holds the message again | Reproduced without the rule (`claude-batch.log`), solved with it (`claude-hooks-batch.log`) | PM's reading |
 | REQ-007 | On Grok 2 or later a message for a busy agent joins the running turn, with or without a running command | UC-001, 012 | Must | Grok holds a queued prompt until the whole turn ends | `grok-edge-late.log`, `grok-both.log` | Task scope |
-| REQ-008 | Stop ends the turn as today. A message the agent has not read ends with the turn. A command already moved to the background stays, as other background tasks do | UC-009 | Must | Stop keeps its meaning | `grok-edge-cancel.log`; Claude's cancel of queued input today | DEC-003 |
+| REQ-008 | Stop ends the turn as today. A message handed to the turn but not read ends with the turn on Claude (as today) and on Grok 2 or later. On AutoByteus it is not lost: it starts the next turn, as today. A command already moved to the background stays, as other background tasks do | UC-009 | Must | Stop keeps its meaning | `grok-edge-cancel.log`; Claude's cancel of queued input today; `agent_execution.md`, input of a running AutoByteus turn (autobyteus-90) | DEC-003, DEC-007 |
 | REQ-009 | The tool card of a moved command shows that it is still running in the background. On Claude and AutoByteus the Background Tasks panel lists it with its command and the time the command started | UC-014 | Should | The user sees what runs | Existing panel | DEC-004 |
 | REQ-010 | Where a runtime cannot do this, the message is delivered as today, never lost, in order. The runtimes documentation names these runtimes and the tool calls that still hold a message | UC-010, 011, 015 | Must | Said plainly, no silent difference | Probes | Task scope |
 
@@ -118,9 +118,9 @@ None.
 | AC-005 | 002 | 006 | A message arrives while a command that ends 1 to 2 s later is running | Normal result, no background task, then the message is read | - | Automated, with a controlled clock per runtime |
 | AC-006 | 006 | 007 | Two commands in one step; a message arrives during the first | The second does not start before the message is read; its result says it was not started | Without a waiting message both run as today | Automated for Claude and AutoByteus; live once on Claude |
 | AC-007 | 001 | 008 | Two commands run in parallel on Grok | Both are moved; the message is read | - | Automated; live once |
-| AC-008 | 001 | 013 | Two messages arrive during one command | Both are read, in order, each once | - | Automated for Claude, Grok, AutoByteus |
+| AC-008 | 001 | 013 | Two messages arrive during one command | Both are read in the same turn, in order, each once, within REQ-001's time. On AutoByteus both are in the same model request | The turn ends before it took them: the first starts the next turn, the second follows in order, each once | Automated for Claude, Grok, AutoByteus |
 | AC-009 | 007 | 012 | A message arrives while Grok writes text | Read in the same turn; the turn ends once, after the answer | Grok's turn ends first: the message is still answered in that turn, once | Automated replay of the recorded frames; live once |
-| AC-010 | 008 | 009 | Stop is pressed (a) while the message waits, (b) after the command was moved | (a) The turn ends as interrupted, the message is not run afterwards. (b) The turn ends; the command stays a running background task | - | Automated for Claude, Grok, AutoByteus; live once on Grok |
+| AC-010 | 008 | 009 | Stop is pressed (a) while the message waits, (b) after the command was moved | (a) The turn ends as interrupted. Claude and Grok: the message is not run afterwards. AutoByteus: it starts the next turn, once. (b) The turn ends; the command stays a running background task | - | Automated for Claude, Grok, AutoByteus; live once on Grok |
 | AC-011 | 009 | 014 | After a move on Claude and AutoByteus | The card shows the "still running" text; the panel lists the command with its real start time | Grok: the card shows Grok's text | In the app |
 | AC-012 | 010 | 010, 015 | A message to a busy agent on Antigravity, DeepSeek Harness, Grok 1.x; `/compact` on Grok 2 | Delivered after the turn, as today | - | Automated (existing and extended tests) |
 | AC-013 | 010 | 011 | A message arrives during a long MCP tool call on Claude, Grok, AutoByteus | Read when the tool ends, as today; nothing else changes | - | Automated |
@@ -174,6 +174,7 @@ None.
 | DEC-004 | Does the command's own time limit still apply after the move? | A limit could kill a command the agent decided to keep | Keep the limit; drop it | It becomes a background task with that task's rules: no `timeout_seconds` on AutoByteus, 2 hours in the background on Claude (its CLI's rule) | Solution Designer | Decided |
 | DEC-005 | Grok before version 2 | It accepts the message but never reports whether it was read | Support it by guessing; keep today's behavior | Keep today's behavior; without the report the app would show a wrong turn end. Updating Grok brings it | Solution Designer | Decided |
 | DEC-006 | Other long tool calls | They hold messages on three runtimes | Build now; follow-up | Follow-up: the CLIs offer no way to release them today, and shell commands are the long ones Ryan met | Solution Designer | Decided |
+| DEC-007 | What does Stop do with a message an AutoByteus turn has not read? | `SR-001` said it ends with the turn on every runtime. The code shows that AutoByteus starts the next turn with it, on purpose, since autobyteus-90 | Change AutoByteus to drop it; keep it | Keep it: the message never reached the model, and nothing asks to drop it. On Claude and Grok 2 the message is already in the CLI's hands, so it ends with the turn. For Grok this is new: until now it waited in the app and ran after Stop. The user still sees it in the conversation and can send it again | Solution Designer | Decided |
 
 ## Traceability
 

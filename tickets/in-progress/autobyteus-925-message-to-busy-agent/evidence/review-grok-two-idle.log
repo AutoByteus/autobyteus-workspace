@@ -1,0 +1,18 @@
+   2.5 >>> interject 9cd60faa Message one: what is 17 + 25?
+   2.5 >>> interject 692ab60a Message two: what is 30 + 3?
+   2.6 _x.ai/session/steer_settled {"interjectionId":"9cd60faa-c37a-4b51-8b29-35bb73231400","state":"queued_for_next_turn","resentText":"Message one: what is 17 + 25?"}
+   2.6 _x.ai/session/interjection {"text":"Message one: what is 17 + 25?","interjectionId":"9cd60faa-c37a-4b51-8b29-35bb73231400"}
+   2.6 answer 9cd60faa {"result":{"status":"queued"}}
+   2.6 _x.ai/session/steer_settled {"interjectionId":"692ab60a-1e50-4d77-9786-1efe9083c7e5","state":"queued_for_next_turn","resentText":"Message two: what is 30 + 3?"}
+   2.6 _x.ai/session/interjection {"text":"Message two: what is 30 + 3?","interjectionId":"692ab60a-1e50-4d77-9786-1efe9083c7e5"}
+   2.6 _x.ai/queue/changed {"entries":[],"runningPromptId":"remote-turn-30b2e399-31b2-4981-97ae-c358e27f1a74","runningKind":"prompt"}
+   2.6 answer 692ab60a {"result":{"status":"queued"}}
+   2.6 _x.ai/queue/changed {"entries":[{"id":"remote-turn-f5c14376-42bb-4786-860a-3d9889237519","version":0,"kind":"prompt","text":"Message two: what is 30 + 3?","position":0}],"runningPromptId":"remote-turn-30b2e399-31b2-4981-97ae-c358e27f1a74","runningKind":"prompt"}
+   6.7 TEXT "42"
+   6.7 _x.ai/queue/changed {"entries":[{"id":"remote-turn-f5c14376-42bb-4786-860a-3d9889237519","version":0,"kind":"prompt","text":"Message two: what is 30 + 3?","position":0}]}
+   6.7 turn_completed remote-turn-30b2e399-31b2-4981-97ae-c358e27f1a74 end_turn
+   6.7 _x.ai/queue/changed {"entries":[]}
+   6.7 _x.ai/queue/changed {"entries":[],"runningPromptId":"remote-turn-f5c14376-42bb-4786-860a-3d9889237519","runningKind":"prompt"}
+   8.1 TEXT "33"
+   8.1 _x.ai/queue/changed {"entries":[]}
+   8.1 turn_completed remote-turn-f5c14376-42bb-4786-860a-3d9889237519 end_turn

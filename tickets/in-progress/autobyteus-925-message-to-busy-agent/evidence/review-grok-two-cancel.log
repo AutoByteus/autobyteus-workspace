@@ -1,0 +1,25 @@
+   2.2 _x.ai/queue/changed {"entries":[],"runningPromptId":"e2de9120-9d47-4fb0-b7ca-9f00c34ed236","runningKind":"prompt"}
+   5.3 TEXT "I'll run `sleep 40` in the foreground and wait up to 120 seconds for it to finish."
+   5.3 tool_call run_terminal_command {"command":"sleep 40","description":"Sleep 40 seconds in foreground"}
+   8.3 >>> interject 3fc74ded Message one: what is 17 + 25?
+   8.3 _x.ai/session/interjection {"text":"Message one: what is 17 + 25?","interjectionId":"3fc74ded-ea00-4557-b4ad-b494d926ad33"}
+   8.3 answer 3fc74ded {"result":{"status":"queued"}}
+   8.8 >>> interject a01ff754 Message two: what is 30 + 3?
+   8.8 _x.ai/session/interjection {"text":"Message two: what is 30 + 3?","interjectionId":"a01ff754-4230-4eb9-9379-07798294aec7"}
+   8.8 answer a01ff754 {"result":{"status":"queued"}}
+  10.3 >>> cancel
+  10.3 _x.ai/session/steer_settled {"interjectionId":"3fc74ded-ea00-4557-b4ad-b494d926ad33","state":"queued_for_next_turn","resentText":"Message one: what is 17 + 25?"}
+  10.3 _x.ai/session/steer_settled {"interjectionId":"a01ff754-4230-4eb9-9379-07798294aec7","state":"queued_for_next_turn","resentText":"Message two: what is 30 + 3?"}
+  10.4 turn_completed e2de9120-9d47-4fb0-b7ca-9f00c34ed236 cancelled
+  10.4 _x.ai/queue/changed {"entries":[]}
+  10.4 _x.ai/queue/changed {"entries":[],"runningPromptId":"remote-turn-ea384cf9-2513-4ea0-8d86-fab1af0a8093","runningKind":"prompt"}
+  10.4 PROMPT returned cancelled
+  10.4 _x.ai/queue/changed {"entries":[{"id":"remote-turn-20e943c1-cbb9-45aa-b21a-087cf0a8c028","version":0,"kind":"prompt","text":"Message two: what is 30 + 3?","position":0}],"runningPromptId":"remote-turn-ea384cf9-2513-4ea0-8d86-fab1af0a8093","runningKind":"prompt"}
+  12.0 TEXT "17 + 25 = 42."
+  12.0 _x.ai/queue/changed {"entries":[{"id":"remote-turn-20e943c1-cbb9-45aa-b21a-087cf0a8c028","version":0,"kind":"prompt","text":"Message two: what is 30 + 3?","position":0}]}
+  12.0 turn_completed remote-turn-ea384cf9-2513-4ea0-8d86-fab1af0a8093 end_turn
+  12.0 _x.ai/queue/changed {"entries":[],"runningPromptId":"remote-turn-20e943c1-cbb9-45aa-b21a-087cf0a8c028","runningText":"Message two: what is 30 + 3?","runningKind":"prompt"}
+  12.0 _x.ai/queue/changed {"entries":[],"runningPromptId":"remote-turn-20e943c1-cbb9-45aa-b21a-087cf0a8c028","runningKind":"prompt"}
+  13.3 TEXT "30 + 3 = 33."
+  13.3 _x.ai/queue/changed {"entries":[]}
+  13.3 turn_completed remote-turn-20e943c1-cbb9-45aa-b21a-087cf0a8c028 end_turn
