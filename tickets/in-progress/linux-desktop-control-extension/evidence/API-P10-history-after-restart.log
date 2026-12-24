@@ -8,6 +8,8 @@ date: 2026-12-24 21:17 (times below are the VM's clock, UTC)
 restart 1 (app grid, ~19:58): Operator conversation (1 turn stored) opens empty, also after leaving and reopening it (FU-009-round3-conversation-empty.png)
 restart 2 (app grid, ~20:06): Operator conversation shows both stored turns; the plain chat (Daily Assistant, no desktop tool) shows its turn (FU-009-round3-plain-chat-shown.png)
 restart 3 (from a terminal, ~20:11): Operator conversation lacks the turn of 20:10:11, stored (FU-009-round3-last-turn-missing.png); the plain chat, unchanged since restart 2, opens empty, also when reopened (FU-009-round3-plain-chat-empty.png)
+restart 4 (after log out and in) and restart 5 (after a reboot): views complete
+restart 6 (app grid, ~20:52): Operator conversation lacks the turn of 20:50:26, stored
 
 stored records, read at 20:17 (all turns present; the 20:15 turn ran after restart 3):
 [19:56:59] run d1ab19d7 user : A window titled TEST WINDOW is open on my desktop. In it, type this German line into the text field, writing the real umlaut, sharp s and e
