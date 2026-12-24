@@ -29,8 +29,8 @@
 
 ## Tested Builds And Environments
 
-Product code is core `62359603f4`, extensions `1b917e5`, agents `f0de009`. Later core commits hold ticket documents and
-`TESTING.md` only. Nothing ran on the user's desktop, against his running application, or against his Docker nodes, and no
+Product code is core `62359603f4`, extensions `1b917e5`, agents `f0de009`. Later core commits hold ticket documents,
+`TESTING.md` and the one test fix (`480003c013`) only. Nothing ran on the user's desktop, against his running application, or against his Docker nodes, and no
 app file was written into his applications folder (checked before and after).
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
