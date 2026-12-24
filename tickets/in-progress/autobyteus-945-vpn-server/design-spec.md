@@ -420,7 +420,7 @@ Legacy paths kept: `None`. Backward-compatibility mechanisms:
 ## Change / Refactor Sequence
 1. **Program** (no need for 834), against C1 to C4 and C8: relay arguments; then `tunnel`, `state`, `codes`, `link`, `server`, `member`, `address`; both programs' tests. First checks here: Linux in a container without rights, Windows, and the published UDP port.
 2. **Phone apps** (no need for 834): first check that both see an interface address in `10.94.0.0/24` (D-11); then the finder and its screens against a fake node.
-3. **Node**, after 834 is in `personal`: contract version 6, role, phones, visibility, switch, routes, control socket.
+3. **Node**, on top of 834's reviewed branch (`a2b36d98ca`; extensions repository `445864b`), not after its merge (SR-011): contract version 6, role, phones, visibility, switch, routes, control socket.
 4. **Extension package**: server part, page. Development runs use a local build of the program, as Tailscale's `AUTOBYTEUS_TAILSCALE_PROGRAM_URL` does.
 5. **Web app**, then the **launcher**.
 6. Documents, then the releases (REQ-016).
@@ -451,7 +451,7 @@ The shown name is "AutoByteus VPN" (DEC-005).
 | An app may not see the VPN's address among the phone's interfaces | first check of step 2. If it can't, Phone Setup's code is the second step (REQ-013) and the rule comes back to the Solution Designer |
 | A phone may not recover from a new address by itself | the page already says: switch off and on |
 | The throwaway container that checks the UDP port was not run: Docker was off on the test Mac | first check of the launcher's step: port free, port taken by a program, port taken by a container; Linux and Docker Desktop |
-| 834 changes its contract before it merges | step 3 starts after the merge and rechecks C5 |
+| 834 changes its contract before it merges | C5 is rechecked at the start of step 3 and again when 834 is in `personal`, before this ticket's full code review ends |
 
 ## Design Walk
 | Walk | Result | What changed |

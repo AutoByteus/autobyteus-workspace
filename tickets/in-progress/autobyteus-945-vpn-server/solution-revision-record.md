@@ -12,6 +12,7 @@
 | SR-008 | Evidence | IR-001: built parts done, prerequisite 834 open, iPhone check half run | Approved; design passed | Unchanged; ticket waits for autobyteus-834 | REQ-013 (D-11) | Three decisions on how to go on |
 | SR-009 | Architecture | CRR-001, CR-945-02 (Design Impact), CR-945-03 | Passed (ARCH-REV-003) | Ready for review | CR-945-02, CR-945-03 | One clock for report and lookup; a code for another device is refused |
 | SR-010 | Requirements | The user, 2026-12-24, chose the name | Approved; design passed (ARCH-REV-004) | Approved | DEC-005 | Shown name "AutoByteus VPN"; no permission needed |
+| SR-011 | Evidence | The user, 2026-12-24: "the task should be continued, right? But now nobody is working" | Waits for autobyteus-834 | Goes on | none | Build on 834's reviewed branch instead of waiting for its merge |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -97,3 +98,9 @@ Requirements and classification (Large, High) unchanged.
 - Changed: DEC-005; the name in the solution documents. Ids, program name, contract and behavior stay. No new architecture review: only a shown text changes, and the approved screens planned for it.
 - Earlier entries, the Product Team's files and the reviewers' reports keep the old name as history.
 - To change in built parts: comments and help texts in the launcher, the phone apps and three READMEs (implementation engineer).
+
+## SR-011 — build on top of 834 now
+Replaces decision 1 of SR-008. Requirements and design unchanged; only the order of work.
+- Why it is safe: 834's code passed its review (its CRR-006, commit `a2b36d98ca`); only its API/E2E run is open. Its extension contract is unchanged since the commit this design was read against (`f4e92880db`). A trial merge of both branches has no conflict (`git merge-tree`, 2026-12-24).
+- What it costs: if 834 still changes, this ticket merges the change and rechecks C5.
+- What still waits for 834 in `personal`: this ticket's own merge, every push of its workspace and extensions branches (they hold 834's commits), and its releases.
