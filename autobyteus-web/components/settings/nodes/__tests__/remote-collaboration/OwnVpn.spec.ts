@@ -121,7 +121,8 @@ describe('Found on your VPN (UIS-004)', () => {
     const wrapper = mount(VpnFoundCard)
     expect(wrapper.get('[data-testid="vpn-found-mac-mini"]').text()).toContain('mac-mini at 10.77.0.3:29695')
     await wrapper.get('[data-testid="vpn-pair-mac-mini"]').trigger('click')
-    expect(requestPair.mock.calls[0]![0]).toEqual({ key: 'srv_mini', address: 'http://10.77.0.3:29695', nodeId: 'srv_mini', name: 'mac-mini' })
+    // autobyteus-944: a found row of a private network: its Pair shows in this row only.
+    expect(requestPair.mock.calls[0]![0]).toEqual({ key: 'private:srv_mini', address: 'http://10.77.0.3:29695', nodeId: 'srv_mini', name: 'mac-mini' })
     await wrapper.get('[data-testid="vpn-control-mac-mini"]').trigger('click')
     expect(wrapper.get('[data-testid="vpn-control-form-mac-mini"]').text()).toContain('Paste the access code made on mac-mini')
     expect(wrapper.find('[data-testid="vpn-look-again"]').exists()).toBe(true)

@@ -2,7 +2,7 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
-import { checkAccessCode } from '~/utils/accessCode'
+import { accessCodeAddressFor, accessCodeAddresses, checkAccessCode } from '~/utils/accessCode'
 import { probeNodeIdentity } from '~/utils/nodeIdentityProbe'
 import { connectRefusalText } from '~/utils/nodeConnectionErrorText'
 
@@ -12,16 +12,17 @@ export type AddWithCodeResult =
   | { ok: false; field: 'duplicate'; existing: string }
 
 const hostOf = (address: string): string => address.replace(/^\[/, '').replace(/\]?:\d+$/, '')
-const typedAddressOf = (text: string): string => text.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase()
 
 /**
  * Adding a node with its access code (autobyteus-661 REQ-021, pairing-contract §6; extensions-ui-516 TR-012, TR-016),
- * shared by Add node and by Control on a node found on the private network:
- * 1. the code is read and checked here (not a code, expired, another node, already listed, another address typed);
- * 2. the node at the code's address must answer as the code's node ("Reaching the node at …");
+ * shared by Add node and by Control on a found node:
+ * 1. the code is read and checked here (not a code, expired, another node, already listed, an address it does not name);
+ * 2. the node at the address asked for (`address`: typed, or a found row's), else at the code's default one, must answer
+ *    as the code's node ("Reaching the node at …"). The setup code goes to no address the code does not name
+ *    (autobyteus-944): a found row's address is announced by anyone on the network;
  * 3. the node is listed, and the setup code inside is exchanged for this AutoByteus's owner credential
  *    ("Connecting to … as its owner…"); a refused exchange (used) removes the entry again.
- * The name is the one typed, else the found node's, else the host the code carries (renamed later at will).
+ * The name is the one typed, else the found node's, else the host of that address (renamed later at will).
  */
 export function useAddWithAccessCode() {
   const { t } = useLocalization()
@@ -33,7 +34,7 @@ export function useAddWithAccessCode() {
     name?: string
     expectNodeId?: string
     expectName?: string
-    typedAddress?: string
+    address?: string
     onStep: (step: string) => void
   }): Promise<AddWithCodeResult> {
     const listedNodeIds = nodeStore.nodes.map((entry) => entry.nodeId).filter((id): id is string => Boolean(id))
@@ -45,18 +46,18 @@ export function useAddWithAccessCode() {
       return { ok: false, field: 'code', message }
     }
     const code = reading.fields
-    const typed = typedAddressOf(options.typedAddress ?? '')
-    if (typed && typed !== code.address.toLowerCase()) {
-      return { ok: false, field: 'address', message: t('nodes.nodeCode.errorAddress', { address: code.address }) }
+    const address = accessCodeAddressFor(code, options.address)
+    if (!address) {
+      return { ok: false, field: 'address', message: t('nodes.nodeCode.errorAddress', { addresses: accessCodeAddresses(code).join(', ') }) }
     }
     if (listedNodeIds.includes(code.nodeId)) {
       const existing = nodeStore.nodes.find((entry) => entry.nodeId === code.nodeId)!
       return { ok: false, field: 'duplicate', existing: existing.name }
     }
-    const name = options.name?.trim() || options.expectName || hostOf(code.address)
-    const baseUrl = `http://${code.address}`
+    const name = options.name?.trim() || options.expectName || hostOf(address)
+    const baseUrl = `http://${address}`
 
-    options.onStep(t('nodes.nodeCode.stepReach', { address: hostOf(code.address) }))
+    options.onStep(t('nodes.nodeCode.stepReach', { address: hostOf(address) }))
     const probe = await probeNodeIdentity(baseUrl)
     if (probe.ok && probe.nodeId !== code.nodeId) {
       return { ok: false, field: 'code', message: t('nodes.nodeCode.errorOtherNode', { name }) }

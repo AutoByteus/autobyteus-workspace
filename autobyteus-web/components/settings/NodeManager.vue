@@ -22,7 +22,7 @@
         <PrivateNetworkCard part="requests" />
         <NodeList @guide="activeTab = 'dockerGuide'" />
         <PrivateNetworkCard part="found" />
-        <!-- private-network-661 (D-6): its own section; a node found on both appears once, under the private network -->
+        <!-- private-network-661 (D-6): its own section; a node found on both networks is in both (autobyteus-944) -->
         <LocalNetworkFoundCard />
         <!-- autobyteus-736 (UI/UX spec own-vpn-736): switching network providers -->
         <ProviderSwitchDialog />

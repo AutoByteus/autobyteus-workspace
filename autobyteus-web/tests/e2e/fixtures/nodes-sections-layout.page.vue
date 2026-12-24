@@ -44,7 +44,7 @@ const seeded = ref(false)
 const noop = async (): Promise<void> => {}
 const stub = (store: Record<string, unknown>, names: string[]) => { for (const name of names) store[name] = noop }
 
-stub(network as never, ['load', 'loadFound', 'loadRequests', 'followWaiting', 'stopFollowing'])
+stub(network as never, ['load', 'loadFound', 'loadRequests', 'followWaiting', 'stopFollowing', 'lookOnLocalNetwork', 'stopLookingOnLocalNetwork'])
 stub(extensions as never, ['refresh'])
 stub(nodeList as never, ['open', 'askAll'])
 stub(access as never, ['refreshControllers', 'refreshCodeAddress'])
@@ -141,8 +141,10 @@ const seed = (mode: keyof typeof MODES) => {
   network.foundOnLocal = [
     { nodeId: 'srv_lan1', name: 'conference-room-mini-pc-second-floor', address: 'http://192.168.2.31:29695' },
     { nodeId: 'srv_lan2', name: 'erin', address: 'http://192.168.2.40:29695' },
+    // autobyteus-944: a node found on both networks is in both Found lists, each row with that network's address.
+    { nodeId: 'srv_linux', name: 'linux-box-in-the-basement-workshop', address: 'http://192.168.2.45:8000' },
   ]
-  network.phases = { ...network.phases, srv_lan2: 'waiting' }
+  network.phases = { ...network.phases, 'local:srv_lan2': 'waiting' }
   if (!asked) {
     asked = true
     void network.pairByAddress('192.168.2.90:29695')

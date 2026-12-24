@@ -517,7 +517,7 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 | `localization/messages/{en,zh-CN}/{token-usage-settings,shell,settings.generated,settings,index}.ts`, `demo/runtime.ts`, `tests/e2e/fixtures/token-meter-tps.page.vue`, `test-support/live-e2e/live-e2e-harness.ts` (repository root) | Modify | | |
 | **Documents** | | | |
 | `autobyteus-server-ts/docs/modules/{token_usage,agent_orgs,standalone_agent_run_root}.md`, `autobyteus-web/docs/token_meter.md` | Modify | The last two of the server name queries that go | |
-| `GLOSSARY.md`, `docs/design-cases.md` (Case 64) | Modify | Written with this design | |
+| `GLOSSARY.md`, `docs/design-cases.md` (Case 65; 64 until the merge with autobyteus-944) | Modify | Written with this design | |
 
 ## Folder Boundary Check
 
