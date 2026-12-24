@@ -521,7 +521,7 @@ Not called by the product, and kept:
 
 - `ClaudeSession.processState`: the unit tests and the live tests check through it that one CLI process stays open across turns, exits or is closed. No product surface shows that, and without the getter the tests would have to reach into the private process.
 - `ClaudeSdkClient.setCachedModuleForTesting`: the tests' only way to put a fake SDK in place of the installed one.
-- `Agent.postInterAgentMessage`, `Agent.postToolExecutionResult`: documented entry points of the `autobyteus-ts` library (`agent_runtime_loop_and_interrupt.md`). Each starts a path of its own through the inbox, the pipeline, the status and their docs, mostly in files this ticket does not touch. Whether the library still needs them is FU-003.
+- `Agent.postInterAgentMessage`, `Agent.postToolExecutionResult`: public methods of the `autobyteus-ts` library's `Agent`. Only the second is documented as an entry point (`agent_runtime_loop_and_interrupt.md`). Each starts a path of its own through the inbox, the pipeline, the status and their docs, mostly in files this ticket does not touch. Whether the library still needs them is FU-003.
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
