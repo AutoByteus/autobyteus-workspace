@@ -1,0 +1,66 @@
+Check: IMP-18, the built parts joined once, from a production install: program, extension package and catalog, node,
+web app, documents' launcher command, Android app. Two container nodes, one WireGuard client standing in for the
+phone's WireGuard app, one Android emulator.
+Command: scripts of the implementer's scratch folder (not committed): a launcher `vpn` run, headless Chrome on the web
+app, adb on the emulator. The steps are below.
+Commit: workspace 8e612adc21 (server package, launcher, Android app; web dev server), with 4793cb8b97 (the two web
+fixes this run found) from step 5 on; autobyteus-extensions feddd17; autobyteus-tailscale (the program) 0c66797.
+Environment: macOS host; a test-owned Docker engine in its own VM (test-engine-host.mjs); Docker network
+203.0.113.0/24; every published port on 127.0.0.1. Both nodes: autobyteus-server:beta with its server package replaced
+by one built from the worktree (buildx target server-package), linux-arm64. Program: CGO_ENABLED=0 release-style build,
+version 0.1.0, served with SHA256SUMS by a file server (AUTOBYTEUS_VPN_PROGRAM_URL). Package and catalog: packed from
+the extensions worktree, catalog signed with a test key (AUTOBYTEUS_EXTENSIONS_CATALOG_URL/_PUBLIC_KEY). The two
+address lookup services resolve to nothing in the containers. Android: AVD android-35 (arm64), the app's debug APK,
+and the test VpnService of probes/phone-check for the phone's VPN interface.
+Date: 2026-12-24
+
+How the stand-ins work
+- Launcher: the launcher ran against the fake Docker of the launcher tests. Only its two `docker exec` questions to the
+  node's control socket were passed, by a shim of the run, to the server container of the test-owned engine. No launcher
+  command reached a Docker daemon (TESTING.md). Its `run` of the server is therefore not covered here.
+- Web app: nuxt dev on 127.0.0.1; the desktop shell is stood in for, as in tests/e2e/extensions/extensions-page-probe.
+  The script signs in to each node with an access code from that node, as "Add node" does.
+- Phone: a container with `ip` + `wg` runs the config the node put in the QR code (wg-quick crashes in that image; the
+  same steps were made by hand). The emulator's traffic to 10.94.0.1:8000 goes through the test VpnService to that
+  container and on through the tunnel.
+
+Steps and results
+1. Launcher `vpn --address 203.0.113.10` (UC-001, server without a window)
+   PASS: printed a join code ("Valid once"), an access code ("It connects to 10.94.0.1:8000.") and
+   "Allow UDP port 51820 in your provider's firewall."; node: joined, server on port 51820, extension installed, On.
+2. Server node, web app, en 1440, zh-CN 1440, en 390 (VIS-007, VIS-041)
+   PASS: card "On", "The VPN runs on this computer."; page "Open UDP port 51820 / In Docker: publish it from the
+   container, as 51820:51820/udp."; Nodes "On AutoByteus VPN · 10.94.0.1." and "Visible on my VPN" On.
+   Picture: IMP-18-server-page.png.
+3. Second node: Extensions → Install, then Add a computer on the server, paste, Join (UC-004)
+   PASS: card "Not installed" → "Not set up" with the settings open → "On", "On the VPN of vpn945-server."; server:
+   "vpn945-office Connected", "✓ vpn945-office joined." Picture: IMP-18-office-joined.png.
+4. Pair over the VPN (UC-004)
+   PASS: the second node lists "vpn945-server at 10.94.0.1:8000" under Found on your VPN; Pair; the server accepts;
+   both show "Paired over AutoByteus VPN".
+   FOUND: the server's request read "vpn945-office, added by , wants to pair". Fixed in 4793cb8b97.
+5. The same request after the fix
+   PASS: "vpn945-office at 10.94.0.2:8000 wants to pair". Picture: IMP-18-pair-request.png.
+6. Phone Setup → AutoByteus VPN → Turn on and show QR code; the phone joins the VPN (UC-005)
+   PASS: "Waiting for the phone…" → "The phone is on your VPN. Waiting for AutoByteus…"; from the phone,
+   GET http://10.94.0.1:8000/rest/health → 200, source 10.94.0.3.
+7. AutoByteus on the emulator, fresh: one tap
+   PASS: "vpn945-server is on your VPN", "Connect to vpn945-server" → the node's page, "Connected"; web:
+   "sdk_gphone64_arm64 is connected to vpn945-server." Pictures: IMP-18-app-offer.png, IMP-18-app-connected.png.
+   FOUND: Connected phones still read "No phones are connected yet." (VIS-055 lists the phone). Fixed in 4793cb8b97.
+8. Remove the phone on the VPN's page
+   PASS: confirm "It is cut off at once and can no longer open this node."; the node's device list is empty; from the
+   phone the health request times out; the app: "Can't reach vpn945-server" (FU-005 on its wording).
+9. A second phone from a new QR code, with the fixed page open
+   PASS: "Connects through your VPN · Last seen now" under Connected phones as soon as the page said connected.
+   Picture: IMP-18-phone-connected.png.
+10. Turn off and on, Remove dialogs, restart, the joined computer's Phone Setup
+   PASS: "The VPN ends for every device: vpn945-office. When you turn it on again, no device needs a new code."; while
+   off the second node reads "vpn945-server does not answer."; on again it rejoins by itself. After
+   `docker restart` of the server node both are joined again and the device list is kept. Phone Setup on the joined
+   node: "To add a phone to the VPN, open Phone Setup on vpn945-server." (VIS-056).
+
+Script errors on the pages: none, once the desktop-shell stand-in answered the registry update call.
+
+Not covered by this run: the iPhone app (a simulator has no VPN); the real WireGuard app; a real router, NAT or cloud
+firewall; a node on macOS or Windows without a container; a domain name; a change of the home address.
