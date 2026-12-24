@@ -30,6 +30,10 @@ No evidence decision was needed and no risk was accepted under a `DEC-*` row.
 - Both computers need this version to find each other in the local list.
 - Only he can check his two computers. The two-computer journeys ran with packaged Linux apps on separate network stacks in a VM, with a stand-in for the private network. The macOS app was built but not driven; no Windows app was built or run.
 
+## Finalization
+
+Merged into `origin/personal` as `6d361c38d9` (ticket tip `3b9b6f9455`). No pipeline ran. Ticket worktree and branches, local and remote, are removed; the user's checkout was fast-forwarded with its uncommitted work unchanged.
+
 ## Release
 
 None. The user's word is needed; a release is available. Release notes for it: `release-notes.md`.

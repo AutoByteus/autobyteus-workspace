@@ -86,33 +86,34 @@ None.
 
 - Bootstrap context source: `solution-handoff.md`
 - Ticket branch: `codex/autobyteus-944-pair-over-local-network`
-- Ticket branch commit result: @@TICKET_COMMIT@@
-- Ticket branch push result: @@TICKET_PUSH@@
+- Ticket branch commit result: `Completed`: `3b9b6f9455` (docs sync, ticket archived) on top of `2b20516ab5`
+- Ticket branch push result: `Completed`: `3b9b6f9455` to `origin/codex/autobyteus-944-pair-over-local-network` (deleted after the merge, see Cleanup)
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: @@TARGET_ADVANCED@@
+- Target advanced after verification / acceptance: `No` (`3060fe3960` at verification, at the merge and just before the push)
 - Delivery-owned edits protected before re-integration: `Not needed`
-- Re-integration before final merge result: @@REINTEGRATION@@
-- Target branch update result: @@TARGET_UPDATE@@
-- Merge into target result: @@MERGE@@
-- Push target branch result: @@TARGET_PUSH@@
-- User's checkout of the target branch: @@USER_CHECKOUT@@
-- Repository finalization status: @@FINAL_STATUS@@
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `Completed`: finalize branch from `origin/personal` `3060fe3960`
+- Merge into target result: `Completed`: `--no-ff` merge `6d361c38d9`, second parent `3b9b6f9455`, tree equal to the ticket branch's; Secret Gate, licensing and hygiene passed on it
+- Push target branch result: `Completed`: `3060fe3960..6d361c38d9`
+- User's checkout of the target branch: `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`: `Updated to 6d361c38d9` by `--ff-only`, its 53 uncommitted entries unchanged; fast-forwarded again after this record commit
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
-- Pipelines triggered and their results: @@PIPELINES@@
+- Pipelines triggered and their results: `None`: `gh run list` showed no run for either pushed commit
 - Release/publication/deployment result: `Not required`
 - Release notes handoff result: `Not required` (kept for a later release)
 
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-944-pair-over-local-network`
-- Worktree cleanup result: @@WORKTREE@@
-- Worktree prune result: @@PRUNE@@
-- Local ticket branch cleanup result: @@LOCAL_BRANCH@@
-- Remote branch cleanup result: @@REMOTE_BRANCH@@
+- Worktree cleanup result: `Completed`
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed`: `codex/autobyteus-944-pair-over-local-network` and `finalize/autobyteus-944-pair-over-local-network`
+- Remote branch cleanup result: `Completed`: `origin/codex/autobyteus-944-pair-over-local-network` (tip `3b9b6f9455`, in `personal`) deleted; `ls-remote` lists no branch of the ticket.
+- Other temporary leftovers: implementation's and code review's scratch for this ticket under `/private/tmp` (`ab944.yXGTEf`, `ab944.scratch`, `cr944-files`, `944-groups.txt`) removed; no process used them
 
 ## Release Notes Summary
 
@@ -141,9 +142,9 @@ Revert the merge on `personal`. No stored shape changed, so an earlier build rea
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: @@DONE_FINAL@@
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: @@DONE_CLEANUP@@
-- Unresolved blocker: @@BLOCKER@@
-- Successful terminal package eligible for return: @@ELIGIBLE@@
-- Terminal package sent to the Solution Designer: @@SENT@@
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: Follows this record
