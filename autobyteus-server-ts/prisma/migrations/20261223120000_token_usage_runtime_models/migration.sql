@@ -29,6 +29,8 @@ CREATE TABLE "token_usage_run_runtime_models" (
   "estimated_api_output_cost" REAL,
   "estimated_api_reasoning_output_cost" REAL,
   "estimated_api_total_cost" REAL,
+  -- Empty: not known how many (earlier usage that had a price only in part).
+  "unpriced_tokens" BIGINT,
   "cache_state" TEXT NOT NULL,
   "pricing_summary_json" TEXT NOT NULL
 );

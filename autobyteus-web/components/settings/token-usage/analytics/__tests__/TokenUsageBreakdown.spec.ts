@@ -46,6 +46,17 @@ describe('the rows of a period', () => {
     expect(openai.findAll('li').map((row) => row.attributes('data-key'))).toEqual(['codex|terra|subscription', 'autobyteus|terra|old']);
   });
 
+  it.each([[259_000, '321K without a price', 'part has no price'], [null, 'part has no price', 'part has no price'], [0, '62K without a price', '']])(
+    'a group adds the counts of its rows, a row says it under its amount: %s of its tokens (AC-002)', (unpricedTokens, words, ofRow) => {
+      const row = analyticsRow(usageRowAnswer({ runtimeModelKey: 'agy|flash|part', runtimeKind: 'antigravity_cli', priceStatus: 'partly_priced', unpricedTokens }));
+      const props = { result: analyticsResult({ figures: { runtimeModels: [row, flash] } }) };
+      const group = mount(TokenUsageBreakdown, { props: { ...props, grouping: 'RUNTIME' } });
+      expect(group.findAll('.usage-list > ul > li')).toHaveLength(1);
+      expect(group.get('[data-testid="usage-unpriced"]').text()).toBe(words);
+      const single = mount(TokenUsageBreakdown, { props: { ...props, grouping: 'RUNTIME_MODEL' } });
+      expect(single.get('[data-key="agy|flash|part"]').text().includes('part has no price')).toBe(ofRow !== '');
+    });
+
   it("orders keys by their provider's cost, and puts what no key paid last (AC-029)", () => {
     expect(rows(list('KEY'))).toEqual(['Anthropic · Home', 'Anthropic · Company', 'OpenAI · removed key', 'Subscription', 'Billing unknown']);
   });

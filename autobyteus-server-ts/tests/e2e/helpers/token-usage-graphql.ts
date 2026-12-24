@@ -19,7 +19,7 @@ export const RUNTIME_MODEL_FIELDS = `${TOKEN_FIELDS}
   runtimeModelKey runtimeKind modelDisplayName billing key { id label state }
   estimatedApiInputCost estimatedApiStandardInputCost estimatedApiCacheReadInputCost estimatedApiCacheCreationInputCost
   estimatedApiCacheCreation5mInputCost estimatedApiCacheCreation1hInputCost estimatedApiOutputCost
-  estimatedApiReasoningOutputCost estimatedApiTotalCost priceStatus missingPriceReasons
+  estimatedApiReasoningOutputCost estimatedApiTotalCost priceStatus unpricedTokens missingPriceReasons
   unitPrices { standardInput ${PRICE} cacheReadInput ${PRICE} cacheCreationInput ${PRICE} cacheCreation5mInput ${PRICE}
     cacheCreation1hInput ${PRICE} output ${PRICE} reasoningOutput ${PRICE} }`;
 

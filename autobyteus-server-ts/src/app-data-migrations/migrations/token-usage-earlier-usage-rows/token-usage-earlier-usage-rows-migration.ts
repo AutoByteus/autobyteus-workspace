@@ -28,6 +28,10 @@ const FIGURE_COLUMNS = [
 ];
 const columns = (names: readonly string[], prefix = ""): Prisma.Sql =>
   Prisma.raw(names.map((name) => `${prefix}"${name}"`).join(", "));
+/** The tokens without a price. A record that had a price only in part says that, not how many: empty. */
+const UNPRICED_TOKENS = Prisma.raw(`CASE "api_cost_status"
+  WHEN 'price_missing' THEN "accounting_input_tokens" + "accounting_output_tokens"
+  WHEN 'estimated' THEN 0 WHEN 'local_no_api_bill' THEN 0 END`);
 /** Tokens or a cost: a record that holds only a context reading has neither. */
 const HAS_USAGE = Prisma.raw(`(${TOKEN_COLUMNS.map((name) => `record."${name}" > 0`).join(" OR ")}
   OR record."accounting_total_tokens" > 0 OR record."estimated_api_total_cost" > 0)`);
@@ -121,8 +125,8 @@ export class TokenUsageEarlierUsageRowsMigration implements AppDataMigrationDefi
     const { row, unreadable } = earlierUsageRowOf(record);
     const names = Object.keys(row) as (keyof typeof row)[];
     await transaction.$executeRaw`INSERT INTO "token_usage_run_runtime_models"
-      ("run_id", ${columns(names)}, "model_call_count", ${columns(FIGURE_COLUMNS)})
-      SELECT "run_id", ${Prisma.join(names.map((name) => row[name]))}, "usage_report_count", ${columns(FIGURE_COLUMNS)}
+      ("run_id", ${columns(names)}, "model_call_count", "unpriced_tokens", ${columns(FIGURE_COLUMNS)})
+      SELECT "run_id", ${Prisma.join(names.map((name) => row[name]))}, "usage_report_count", ${UNPRICED_TOKENS}, ${columns(FIGURE_COLUMNS)}
       FROM "token_usage_run_records" WHERE "run_id" = ${record.run_id}`;
     const days = daysOfUse(record);
     for (let index = 0; index < days.length; index += DAY_INSERT_SIZE) {

@@ -29,6 +29,7 @@ import {
   mergeTokenUsagePricingSummaries,
   pricingSummaryFromPayload,
 } from "./token-usage-pricing-summary.js";
+import { unpricedTokensOf } from "./unpriced-tokens.js";
 
 const nullableDate = (value: string | null): Date | null => {
   if (!value) return null;
@@ -192,6 +193,10 @@ export const addToRuntimeModelRow = (input: {
   const current = input.rows.find((row) => row.runtimeModelKey === key);
   const observedAt = new Date(payload.observed_at);
   const added = pricingSummaryFromPayload(payload);
+  const addedTokens = Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [
+    field, nonNegativeBigInt(payload[field], field),
+  ])) as TokenUsageTokenTotals;
+  const addedUnpriced = unpricedTokensOf(added, addedTokens);
   return {
     runId: input.runId,
     runtimeModelKey: key,
@@ -199,11 +204,14 @@ export const addToRuntimeModelRow = (input: {
     firstObservedAt: current && current.firstObservedAt <= observedAt ? current.firstObservedAt : observedAt,
     modelCallCount: (current?.modelCallCount ?? 0n) + BigInt(modelCallsOf(payload)),
     tokenTotals: Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [
-      field, (current?.tokenTotals[field] ?? 0n) + nonNegativeBigInt(payload[field], field),
+      field, (current?.tokenTotals[field] ?? 0n) + addedTokens[field],
     ])) as TokenUsageTokenTotals,
     costTotals: Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [
       field, addCost(current?.costTotals[field] ?? null, payload[field]),
     ])) as TokenUsageCostTotals,
+    // Counted per call: the row keeps only that it holds calls with and without a price.
+    unpricedTokens: !current ? addedUnpriced
+      : current.unpricedTokens === null || addedUnpriced === null ? null : current.unpricedTokens + addedUnpriced,
     cacheState: current ? summarizeCacheState([current.cacheState, payload.cache_state]) : payload.cache_state,
     pricingSummary: current ? mergeTokenUsagePricingSummaries(current.pricingSummary, added) : added,
   };

@@ -228,7 +228,7 @@ describe("token usage analytics GraphQL E2E", () => {
     });
 
     const result = await analytics("2026-08-01T00:00:00.000Z", "2026-08-04T00:00:00.000Z");
-    expect(result.figures).toMatchObject({ grossInputTokens: 300, outputTokens: 60, billedCost: 0.12, unpricedTokens: 0, modelCallCount: 2 });
+    expect(result.figures).toMatchObject({ grossInputTokens: 300, outputTokens: 60, billedCost: 0.12, unpricedTokens: 240, modelCallCount: 2 });
     expect(result.trendBuckets).toMatchObject([
       { bucketStart: "2026-08-01T00:00:00.000Z", grossInputTokens: 100, billedCost: 0.12, unpricedTokens: 0, modelCallCount: 1 },
       { bucketStart: "2026-08-02T00:00:00.000Z", grossInputTokens: 200, billedCost: null, unpricedTokens: 240, modelCallCount: 1 },
@@ -236,7 +236,7 @@ describe("token usage analytics GraphQL E2E", () => {
     ]);
     // One runtime model, one row; on the day without a price list entry it had no price.
     expect(result.figures.runtimeModels).toMatchObject([
-      { priceStatus: "partly_priced", missingPriceReasons: ["model_not_found"], estimatedApiTotalCost: 0.12 },
+      { priceStatus: "partly_priced", missingPriceReasons: ["model_not_found"], estimatedApiTotalCost: 0.12, unpricedTokens: 240 },
     ]);
   });
 

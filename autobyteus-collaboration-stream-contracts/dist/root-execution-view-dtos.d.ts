@@ -475,7 +475,7 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                     billed_cost: z.ZodNullable<z.ZodNumber>;
                     unbilled_api_price_cost: z.ZodNullable<z.ZodNumber>;
                     other_cost: z.ZodNullable<z.ZodNumber>;
-                    unpriced_tokens: z.ZodNumber;
+                    unpriced_tokens: z.ZodNullable<z.ZodNumber>;
                     runtime_models: z.ZodArray<z.ZodObject<{
                         estimated_api_input_cost: z.ZodNullable<z.ZodNumber>;
                         estimated_api_standard_input_cost: z.ZodNullable<z.ZodNumber>;
@@ -492,6 +492,7 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                             partly_priced: "partly_priced";
                             no_price: "no_price";
                         }>;
+                        unpriced_tokens: z.ZodNullable<z.ZodNumber>;
                         missing_price_reasons: z.ZodArray<z.ZodEnum<{
                             model_not_found: "model_not_found";
                             no_public_price: "no_public_price";
@@ -1375,7 +1376,7 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                         billed_cost: z.ZodNullable<z.ZodNumber>;
                         unbilled_api_price_cost: z.ZodNullable<z.ZodNumber>;
                         other_cost: z.ZodNullable<z.ZodNumber>;
-                        unpriced_tokens: z.ZodNumber;
+                        unpriced_tokens: z.ZodNullable<z.ZodNumber>;
                         runtime_models: z.ZodArray<z.ZodObject<{
                             estimated_api_input_cost: z.ZodNullable<z.ZodNumber>;
                             estimated_api_standard_input_cost: z.ZodNullable<z.ZodNumber>;
@@ -1392,6 +1393,7 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                                 partly_priced: "partly_priced";
                                 no_price: "no_price";
                             }>;
+                            unpriced_tokens: z.ZodNullable<z.ZodNumber>;
                             missing_price_reasons: z.ZodArray<z.ZodEnum<{
                                 model_not_found: "model_not_found";
                                 no_public_price: "no_public_price";

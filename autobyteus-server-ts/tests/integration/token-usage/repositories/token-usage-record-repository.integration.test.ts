@@ -69,6 +69,15 @@ describe("SqlTokenUsageRunRepository current-record integration", () => {
     expect(record!.latestObservation.ordinal).toBe(25n);
   });
 
+  it("keeps how many tokens of a row have no price when its model gets one between two calls (API-F-002)", async () => {
+    const runId = remember("current-repository-price-added");
+    const { accumulator, repository } = createCurrentTokenUsageTestHarness(rootPrismaClient);
+    const call = (totalCost: number | null) => buildCurrentTokenUsagePayload({ runId, inputTokens: 250_000, outputTokens: 9_000, totalCost });
+    await accumulator.recordObservation(call(null));
+    await accumulator.recordObservation(call(0.4));
+    expect((await stored(repository, runId)).rows).toMatchObject([{ unpricedTokens: 259_000n, costTotals: { estimated_api_total_cost: 0.4 } }]);
+  });
+
   it("reconciles cumulative advancement, suppresses exact replay, and records non-subtracting regression", async () => {
     const runId = remember("current-repository-cumulative");
     const { accumulator, repository } = createCurrentTokenUsageTestHarness(rootPrismaClient);

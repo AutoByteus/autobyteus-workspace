@@ -32,8 +32,8 @@ export interface UsageMoneyFigures {
   unbilled_api_price_cost: number | null;
   /** Usage whose billing is unknown. */
   other_cost: number | null;
-  /** Tokens of the rows without a price. */
-  unpriced_tokens: number;
+  /** How many of all tokens have no price; null when that is not known of some of them. */
+  unpriced_tokens: number | null;
 }
 
 /** One runtime model's figures. Its costs are null where there is no price, and for a local model. */
@@ -41,6 +41,8 @@ export interface RuntimeModelFigures extends UsageTokenFigures, TokenUsageCostTo
   runtime_model_key: string;
   identity: RuntimeModelIdentity;
   price_status: UsagePriceStatus;
+  /** How many of the row's tokens have no price; null when that is not known. */
+  unpriced_tokens: number | null;
   missing_price_reasons: MissingPriceReason[];
   unit_prices: TokenUsageUnitPrices;
 }

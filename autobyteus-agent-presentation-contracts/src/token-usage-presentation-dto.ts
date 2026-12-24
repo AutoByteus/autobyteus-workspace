@@ -47,6 +47,8 @@ const runtimeModelUsageSchema = z.object({
   estimated_api_reasoning_output_cost: cost,
   estimated_api_total_cost: cost,
   price_status: z.enum(["priced", "partly_priced", "no_price", "local"]),
+  /** How many of the row's tokens have no price; null when that is not known. */
+  unpriced_tokens: count.nullable(),
   missing_price_reasons: z.array(z.enum(["model_not_found", "no_public_price"])),
   unit_prices: z.object({
     standard_input: unitPrice,
@@ -68,7 +70,8 @@ export const agentTokenUsageRunSummarySchema = z.object({
   billed_cost: cost,
   unbilled_api_price_cost: cost,
   other_cost: cost,
-  unpriced_tokens: count,
+  /** How many of all tokens have no price; null when that is not known of some of them. */
+  unpriced_tokens: count.nullable(),
   /** In the order of their first use. */
   runtime_models: z.array(runtimeModelUsageSchema),
   latest_prompt_tokens: count.nullable(),

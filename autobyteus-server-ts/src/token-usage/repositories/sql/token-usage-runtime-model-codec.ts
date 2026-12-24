@@ -19,6 +19,7 @@ export const toPrismaRuntimeModelRow = (
   modelCallCount: row.modelCallCount,
   ...Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [toPrismaField(field), row.tokenTotals[field]])),
   ...Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [toPrismaField(field), row.costTotals[field]])),
+  unpricedTokens: row.unpricedTokens,
   cacheState: row.cacheState,
   pricingSummaryJson: JSON.stringify(row.pricingSummary),
 });
@@ -45,6 +46,7 @@ export const fromPrismaRuntimeModelRow = (row: TokenUsageRunRuntimeModel): Token
     costTotals: Object.fromEntries(
       TOKEN_USAGE_COST_FIELDS.map((field) => [field, valueOf(field) as number | null]),
     ) as TokenUsageCostTotals,
+    unpricedTokens: row.unpricedTokens,
     cacheState: isCacheState(row.cacheState) ? row.cacheState : "unknown",
     pricingSummary: decodeTokenUsagePricingSummary(row.pricingSummaryJson),
   };

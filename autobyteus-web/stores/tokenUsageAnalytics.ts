@@ -58,7 +58,7 @@ const toResult = (answer: GetTokenUsageAnalyticsQuery['tokenUsageAnalytics']): T
     billedCost: bucket.billedCost ?? null,
     unbilledApiPriceCost: bucket.unbilledApiPriceCost ?? null,
     otherCost: bucket.otherCost ?? null,
-    unpricedTokens: bucket.unpricedTokens,
+    unpricedTokens: bucket.unpricedTokens ?? null,
   })),
   filterOptions: answer.filterOptions,
 });

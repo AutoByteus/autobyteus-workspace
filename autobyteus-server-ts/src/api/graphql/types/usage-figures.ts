@@ -146,6 +146,10 @@ export class RuntimeModelUsageGraphql extends UsageTokenFieldsGraphql {
   @Field(() => String)
   priceStatus!: string;
 
+  /** How many of the row's tokens have no price; null when that is not known. */
+  @Field(() => GraphQLSafeInt, { nullable: true })
+  unpricedTokens!: number | null;
+
   @Field(() => [String])
   missingPriceReasons!: string[];
 
@@ -165,8 +169,9 @@ export class UsageTotalsGraphql extends UsageTokenFieldsGraphql {
   @Field(() => Float, { nullable: true })
   otherCost!: number | null;
 
-  @Field(() => GraphQLSafeInt)
-  unpricedTokens!: number;
+  /** Null when it is not known of some of the usage. */
+  @Field(() => GraphQLSafeInt, { nullable: true })
+  unpricedTokens!: number | null;
 }
 
 @ObjectType()

@@ -94,6 +94,36 @@ describe("a run's usage", () => {
     });
   });
 
+  describe('an amount for a part of the tokens (AC-002, DEC-030)', () => {
+    const partly = (unpricedTokens: number | null) => usageRowAnswer({ priceStatus: 'partly_priced', unpricedTokens });
+    const remarks = (wrapper: Awaited<ReturnType<typeof openRun>>) => wrapper.findAll('[data-testid="usage-unpriced"]').map((line) => line.text());
+
+    it.each([[259_000, ['259K tokens have no price']], [null, ['part has no price']], [0, []]])(
+      "says it under the amount of a run's only model: %s without a price", async (unpricedTokens, words) => {
+        const wrapper = await openRun({ unpricedTokens, runtimeModels: rows(partly(unpricedTokens)) });
+        expect(remarks(wrapper)).toEqual(words);
+        expect(wrapper.get('[data-testid="usage-money"]').text()).toContain('$0.51');
+      });
+
+    it('with several models the row says which one it is, and the total only a known count', async () => {
+      const unknown = await openRun({ unpricedTokens: null, runtimeModels: rows(partly(null), codexRowAnswer()) });
+      expect(remarks(unknown)).toEqual([]);
+      const list = unknown.findAll('[data-testid="usage-runtime-models"] li');
+      expect(list.map((row) => row.text().includes('part has no price'))).toEqual([true, false]);
+      unknown.unmount();
+      setActivePinia(createPinia());
+      useRunStatusStore().hold = (() => () => undefined) as never;
+      const known = await openRun({ unpricedTokens: 259_000, runtimeModels: rows(partly(259_000), codexRowAnswer()) });
+      expect(remarks(known)).toEqual(['259K tokens have no price']);
+      expect(known.findAll('[data-testid="usage-runtime-models"] li').map((row) => row.text().includes('part has no price'))).toEqual([true, false]);
+    });
+
+    it('without any amount it says only that there is no price, also when the count is not known', async () => {
+      const wrapper = await openRun({ billedCost: null, unpricedTokens: null, runtimeModels: rows(localRowAnswer({ unpricedTokens: null })) });
+      expect(wrapper.get('[data-testid="usage-money"]').text()).toBe('No price');
+    });
+  });
+
   it('shows the parts of the only model at once, and the assumption about its cache writes', async () => {
     const wrapper = await openRun({ hasCacheWriteRateAssumption: true, latestRuntimeKind: 'claude_agent_sdk',
       runtimeModels: rows(usageRowAnswer({ runtimeKind: 'claude_agent_sdk' })) });
@@ -251,6 +281,18 @@ describe('a Team', () => {
     await flushPromises();
     expect(wrapper.get('[data-testid="run-usage"]').text()).toContain('Input 120K');
     expect(wrapper.findAll('[data-testid="group-member"]').map((row) => row.attributes('data-focused'))).toEqual(['false', 'true']);
+  });
+
+  it('says under the amount of a member and of the Team that a part has no price (AC-002)', async () => {
+    const member = (runId: string, unpricedTokens: number | null) => runSummaryAnswer({ runId, unpricedTokens, runtimeModels: rows(usageRowAnswer({ unpricedTokens })) });
+    const team = async (lead: number | null, reviewer: number | null, total: number | null) => {
+      setActivePinia(createPinia());
+      useRunStatusStore().hold = (() => () => undefined) as never;
+      const wrapper = await openTeam({ total: runSummaryAnswer({ runId: 'team-1', unpricedTokens: total }), agents: [member('lead-run', lead), member('reviewer-run', reviewer)] });
+      return [...wrapper.findAll('[data-testid="group-member"]'), wrapper.get('[data-testid="group-total"]')].map((row) => cells(row).at(-1));
+    };
+    expect(await team(259_000, 0, 259_000)).toEqual(['$0.51API cost259K without a price', '$0.51API cost', '$0.51API cost259K without a price']);
+    expect(await team(null, 259_000, null)).toEqual(['$0.51API costpart has no price', '$0.51API cost259K without a price', '$0.51API costpart has no price']);
   });
 
   it('says for each member and the total that they could not be loaded', async () => {

@@ -7,6 +7,7 @@ import {
   type TokenUsageTokenTotals,
 } from "../../domain/token-usage-accounting-summary.js";
 import type { TokenUsageAnalyticsDailyFacet } from "../../domain/token-usage-analytics.js";
+import { unpricedTokensOf } from "../../projections/unpriced-tokens.js";
 import { decodeTokenUsagePricingSummary } from "./token-usage-run-summary-codec.js";
 
 export type TokenUsageAnalyticsFacetRow = Record<string, unknown> & {
@@ -55,6 +56,10 @@ export const fromTokenUsageAnalyticsFacetRow = (row: TokenUsageAnalyticsFacetRow
     billing: isBilling(row.billing) ? row.billing : "unknown",
     keyId: row.key_id,
   };
+  const tokenTotals = Object.fromEntries(
+    TOKEN_USAGE_TOKEN_FIELDS.map((field) => [field, bigint(row[field], field)]),
+  ) as TokenUsageTokenTotals;
+  const pricingSummary = decodeTokenUsagePricingSummary(row.pricing_summary_json);
   return {
     bucketStart,
     facetKey: row.facet_key,
@@ -65,9 +70,11 @@ export const fromTokenUsageAnalyticsFacetRow = (row: TokenUsageAnalyticsFacetRow
     identity,
     firstObservedAt: bucketStart,
     modelCallCount: bigint(row.usage_report_count, "usage_report_count"),
-    tokenTotals: Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [field, bigint(row[field], field)])) as TokenUsageTokenTotals,
+    tokenTotals,
     costTotals: Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [field, nullableCost(row[field], field)])) as TokenUsageCostTotals,
     cacheState: row.cache_state,
-    pricingSummary: decodeTokenUsagePricingSummary(row.pricing_summary_json),
+    // Its identity contains its price status and what has no price, so all its calls lack the same prices.
+    unpricedTokens: unpricedTokensOf(pricingSummary, tokenTotals),
+    pricingSummary,
   };
 };

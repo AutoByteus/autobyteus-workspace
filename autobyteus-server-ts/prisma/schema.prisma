@@ -296,6 +296,7 @@ model TokenUsageRunRuntimeModel {
   estimatedApiOutputCost               Float?   @map("estimated_api_output_cost")
   estimatedApiReasoningOutputCost      Float?   @map("estimated_api_reasoning_output_cost")
   estimatedApiTotalCost                Float?   @map("estimated_api_total_cost")
+  unpricedTokens                       BigInt?  @map("unpriced_tokens")
   cacheState                           String   @map("cache_state")
   pricingSummaryJson                   String   @map("pricing_summary_json")
 

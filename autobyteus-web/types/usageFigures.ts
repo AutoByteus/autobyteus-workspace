@@ -32,6 +32,8 @@ export interface RuntimeModelUsage {
   parts: Partial<Record<UsagePart, UsagePartFigures>>;
   cost: number | null;
   priceStatus: UsagePriceStatus;
+  /** How many of the row's tokens have no price; null when that is not known (only usage from before it was counted). */
+  unpricedTokens: number | null;
   missingPriceReasons: ('model_not_found' | 'no_public_price')[];
 }
 
@@ -40,7 +42,8 @@ export interface UsageMoney {
   billedCost: number | null;
   unbilledApiPriceCost: number | null;
   otherCost: number | null;
-  unpricedTokens: number;
+  /** How many of all tokens have no price; null when that is not known of some of them. */
+  unpricedTokens: number | null;
 }
 
 /** What any set of usage adds up to. */

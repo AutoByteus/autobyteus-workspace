@@ -76,7 +76,7 @@ const runtimeModel = (overrides = {}) => {
     estimated_api_cache_creation_input_cost: 0, estimated_api_cache_creation_5m_input_cost: null,
     estimated_api_cache_creation_1h_input_cost: 0, estimated_api_output_cost: 0.001,
     estimated_api_reasoning_output_cost: null, estimated_api_total_cost: 0.002,
-    price_status: "priced", missing_price_reasons: [],
+    price_status: "priced", unpriced_tokens: 0, missing_price_reasons: [],
     unit_prices: { standard_input: price, cache_read_input: price, cache_creation_input: price,
       cache_creation_5m_input: price, cache_creation_1h_input: price, output: price, reasoning_output: price },
     ...overrides,
@@ -112,12 +112,14 @@ test("the live token event carries the run's whole summary and no figures of its
 test("a run summary keeps its costs on its runtime models and refuses what it does not know", () => {
   const summary = (overrides) => tokenMessage({ run_summary_after_event: runSummary(overrides) }).payload.run_summary_after_event;
   // Earlier usage of several runtimes and models: no name, no key.
-  const earlier = runtimeModel({ runtime_kind: null, model_display_name: null, billing: "unknown", key: null, price_status: "partly_priced" });
+  const earlier = runtimeModel({ runtime_kind: null, model_display_name: null, billing: "unknown", key: null, price_status: "partly_priced", unpriced_tokens: null });
+  assert.equal(summary({ unpriced_tokens: null, runtime_models: [earlier] }).unpriced_tokens, null);
   assert.equal(summary({ runtime_models: [earlier] }).runtime_models[0].model_display_name, null);
   assert.deepEqual(summary({ runtime_models: [] }).runtime_models, []);
   for (const invalid of [{ revision: undefined }, { revision: -1 }, { model_call_count: Number.MAX_SAFE_INTEGER + 1 },
     { context_compaction_threshold_tokens: 1.5 }, { currency: "USD" },
     { runtime_models: [runtimeModel({ billing: "free" })] }, { runtime_models: [runtimeModel({ price_status: "mixed" })] },
+    { unpriced_tokens: undefined }, { runtime_models: [runtimeModel({ unpriced_tokens: undefined })] },
     { runtime_models: [runtimeModel({ missing_price_reasons: ["other"] })] }]) {
     assert.throws(() => summary(invalid), JSON.stringify(Object.keys(invalid)));
   }

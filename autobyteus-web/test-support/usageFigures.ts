@@ -20,7 +20,7 @@ export const usageRowAnswer = (overrides: Partial<RowAnswer> = {}): RowAnswer =>
   cacheReadInputTokenRate: 0.625, cacheState: 'positive', estimatedApiStandardInputCost: 0.2,
   estimatedApiCacheReadInputCost: 0.05, estimatedApiCacheCreationInputCost: 0.19, estimatedApiCacheCreation5mInputCost: 0.1,
   estimatedApiCacheCreation1hInputCost: 0.09, estimatedApiOutputCost: 0.07, estimatedApiReasoningOutputCost: 0.02,
-  estimatedApiTotalCost: 0.51, priceStatus: 'priced', missingPriceReasons: [],
+  estimatedApiTotalCost: 0.51, priceStatus: 'priced', unpricedTokens: 0, missingPriceReasons: [],
   unitPrices: { standardInput: single(2), cacheReadInput: single(0.2), cacheCreationInput: { status: 'mixed', pricePerMillion: null },
     cacheCreation5mInput: single(2.5), cacheCreation1hInput: single(9), output: single(10), reasoningOutput: single(10) },
   ...overrides,
@@ -45,7 +45,7 @@ export const unpricedRowAnswer = (overrides: Partial<RowAnswer> = {}): RowAnswer
   runtimeModelKey: 'agy|flash|unknown', runtimeKind: 'antigravity_cli', modelDisplayName: 'Gemini 3.7 Flash', billing: 'unknown',
   modelCallCount: 2, grossInputTokens: 60_000, standardInputTokens: 60_000, cacheReadInputTokens: 0, outputTokens: 2_000,
   cacheReadInputTokenRate: null, cacheState: 'not_reported', estimatedApiStandardInputCost: null, estimatedApiCacheReadInputCost: null,
-  estimatedApiOutputCost: null, estimatedApiTotalCost: null, priceStatus: 'no_price', missingPriceReasons: ['no_public_price'],
+  estimatedApiOutputCost: null, estimatedApiTotalCost: null, priceStatus: 'no_price', unpricedTokens: 62_000, missingPriceReasons: ['no_public_price'],
   unitPrices: { standardInput: missing, cacheReadInput: none, cacheCreationInput: none, cacheCreation5mInput: none,
     cacheCreation1hInput: none, output: missing, reasoningOutput: none },
   ...overrides,
@@ -56,7 +56,7 @@ export const localRowAnswer = (overrides: Partial<RowAnswer> = {}): RowAnswer =>
   const local = { status: 'local_no_api_bill', pricePerMillion: null } as const;
   return unpricedRowAnswer({
     runtimeModelKey: 'autobyteus|qwen|local', runtimeKind: 'autobyteus', modelDisplayName: 'Qwen 3.5', billing: 'local',
-    cacheState: 'unsupported_or_local', priceStatus: 'local', missingPriceReasons: [],
+    cacheState: 'unsupported_or_local', priceStatus: 'local', unpricedTokens: 0, missingPriceReasons: [],
     unitPrices: { standardInput: local, cacheReadInput: none, cacheCreationInput: none, cacheCreation5mInput: none,
       cacheCreation1hInput: none, output: local, reasoningOutput: none },
     ...overrides,

@@ -13,6 +13,7 @@ import {
   FIRST_USE, insertInto, insertReleasedDailyRow, insertReleasedRecord, noCosts, none, one, releasedIdentity, releasedPricing,
   releasedSchema, RUNTIME_MODELS_SQL_MIGRATION, several, sqlMigration,
 } from "../../fixtures/released-token-usage-records.js";
+import { buildCurrentTokenUsagePayload, createCurrentTokenUsageTestHarness } from "../../helpers/token-usage-run-record-fixtures.js";
 
 // M-1 of autobyteus-687 (design spec, shape inventory 1 to 14), on made-up records of the released shape.
 const HOUR = 3_600_000;
@@ -62,7 +63,7 @@ describe("earlier usage as one row of its run (autobyteus-687 M-1)", () => {
     expect(row).toMatchObject({
       identity: { runtimeKind: "autobyteus", modelProvider: "OPENAI", providerName: "OpenAI", modelIdentifier: "gpt-5.5",
         modelValue: "gpt-5.5", billing: "unknown", keyId: null },
-      firstObservedAt: new Date(FIRST_USE), modelCallCount: 6n, cacheState: "positive",
+      firstObservedAt: new Date(FIRST_USE), modelCallCount: 6n, unpricedTokens: 0n, cacheState: "positive",
       tokenTotals: { accounting_input_tokens: 1_000n, standard_input_tokens: 300n, cache_read_input_tokens: 600n,
         cache_creation_input_tokens: 100n, cache_creation_5m_input_tokens: 60n, cache_creation_1h_input_tokens: 40n,
         accounting_output_tokens: 90n, reasoning_output_tokens: 20n },
@@ -84,7 +85,7 @@ describe("earlier usage as one row of its run (autobyteus-687 M-1)", () => {
     expect(row.identity).toEqual({ runtimeKind: null, modelProvider: null, providerName: null, modelIdentifier: null, modelValue: null,
       billing: "unknown", keyId: null });
     expect(row.cacheState).toBe("unknown");
-    expect(figures).toMatchObject({ price_status: "partly_priced", estimated_api_total_cost: 1.01, cache_read_input_token_rate: null });
+    expect(figures).toMatchObject({ price_status: "partly_priced", estimated_api_total_cost: 1.01, unpriced_tokens: null, cache_read_input_token_rate: null });
     // None of them reported cache use: that stays known.
     const unreported = await migratedRow({ cache_state: "not_reported", identity_summary_json: identity({ modelIdentifiers: several }) });
     expect(unreported.row.cacheState).toBe("not_reported");
@@ -96,17 +97,28 @@ describe("earlier usage as one row of its run (autobyteus-687 M-1)", () => {
       pricing_summary_json: JSON.stringify(releasedPricing(one("local_no_api_bill"), { status: "local_no_api_bill", price_per_million: null })),
       identity_summary_json: identity({ modelProviders: one("OLLAMA"), providerNames: one("Ollama"), modelIdentifiers: one("qwen:7b") }) });
     expect(row.identity).toMatchObject({ billing: "local", modelIdentifier: "qwen:7b" });
-    expect(figures).toMatchObject({ price_status: "local", estimated_api_total_cost: null });
+    expect(figures).toMatchObject({ price_status: "local", unpriced_tokens: 0, estimated_api_total_cost: null });
   });
 
   it("shape 4: no price at all is no_price; a part without a price is partly_priced", async () => {
     const missing = { status: "missing", price_per_million: null };
     const no = await migratedRow({ ...noCosts(), api_cost_status: "price_missing",
       pricing_summary_json: JSON.stringify(releasedPricing(one("price_missing"), missing, ["provider_price"])) });
-    expect(no.figures).toMatchObject({ price_status: "no_price", missing_price_reasons: ["model_not_found"], estimated_api_total_cost: null });
+    expect(no.figures).toMatchObject({ price_status: "no_price", unpriced_tokens: 1_090, missing_price_reasons: ["model_not_found"], estimated_api_total_cost: null });
     const part = await migratedRow({ estimated_api_output_cost: null, api_cost_status: "partial_price_missing",
       pricing_summary_json: JSON.stringify(releasedPricing(one("partial_price_missing"), missing)) });
-    expect(part.figures).toMatchObject({ price_status: "partly_priced", estimated_api_output_cost: null });
+    expect(part.figures).toMatchObject({ price_status: "partly_priced", unpriced_tokens: null, estimated_api_output_cost: null });
+  });
+
+  it("a new call on usage that had a price only in part: how many tokens have none stays unknown, the amounts add up", async () => {
+    const node = await upgraded(withRecord({ api_cost_status: "partial_price_missing",
+      pricing_summary_json: JSON.stringify(releasedPricing(one("partial_price_missing"))) }));
+    await node.migrate();
+    await createCurrentTokenUsageTestHarness(node.client).accumulator.recordObservation(buildCurrentTokenUsagePayload({
+      runId: "run", providerName: "OpenAI", modelIdentifier: "gpt-5.5", modelValue: "gpt-5.5", billing: "unknown", inputTokens: 100, outputTokens: 10, totalCost: 0.5 }));
+    const { rows } = await node.runOf("run");
+    expect(rows).toMatchObject([{ modelCallCount: 7n, unpricedTokens: null }]);
+    expect(buildUsageFigures(rows)).toMatchObject({ gross_input_tokens: 1_100, unpriced_tokens: null, other_cost: 1.51 });
   });
 
   it("shape 5: a custom provider keeps the name that was stored with the usage", async () => {

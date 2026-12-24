@@ -494,7 +494,16 @@ Every cost is in US dollars. A sum keeps the kinds of money apart, because they
 do not mean the same: `billed_cost` (`per_token` rows), `unbilled_api_price_cost`
 (what `subscription` rows would cost at list prices) and `other_cost` (billing
 unknown). They are never added to each other; null means that there is none of a
-kind. `unpriced_tokens` counts the tokens of the `no_price` rows.
+kind.
+
+`unpriced_tokens`, on every row and every sum, counts all tokens without a price.
+A model can get its price between two calls, so a row can hold calls with and
+without one. The fold therefore counts per call and the row stores the sum; it
+could not be made from the row afterwards. A daily row needs no column: its
+identity contains the price status and the missing parts. Which tokens of a call
+count is decided in one place, `projections/unpriced-tokens.ts`. The count is
+null when it is not known (earlier usage that had a price only in part), and so
+is every sum with such a row.
 
 Constructor/default-zero prices are not trusted free prices. Each row carries
 its component `unitPrices`, so the UI can explain a cost without recalculating it.
@@ -751,8 +760,9 @@ day tables and the billing columns. The app-data migration
 usage and no row one **earlier usage** row, with its figures copied unchanged, and
 the UTC days between its first and its last use. The row names a runtime, provider
 and model only when the record had exactly one of each; usage of several cannot be
-split afterwards. Its billing is `local` or `unknown`, and it has no key. The
-migration only adds, a repeated run changes nothing, and it holds back
+split afterwards. Its billing is `local` or `unknown`, and it has no key. Its
+`unpriced_tokens` is empty when the record had a price only in part, also after
+new calls. The migration only adds, a repeated run changes nothing, and it holds back
 `token_usage_history` like the consolidation before it.
 
 ## GraphQL And Statistics

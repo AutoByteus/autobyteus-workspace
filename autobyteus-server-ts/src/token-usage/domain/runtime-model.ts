@@ -28,6 +28,8 @@ export interface RuntimeModelUsage {
   modelCallCount: bigint;
   tokenTotals: TokenUsageTokenTotals;
   costTotals: TokenUsageCostTotals;
+  /** How many of the tokens have no price; null when that is not known (only earlier usage). */
+  unpricedTokens: bigint | null;
   cacheState: CacheState;
   pricingSummary: TokenUsagePricingSummary;
 }

@@ -28,6 +28,7 @@ export const RUNTIME_MODEL_USAGE_FIELDS = gql`
     estimatedApiReasoningOutputCost
     estimatedApiTotalCost
     priceStatus
+    unpricedTokens
     missingPriceReasons
     unitPrices {
       standardInput { status pricePerMillion }

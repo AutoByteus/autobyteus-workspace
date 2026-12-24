@@ -30,6 +30,7 @@ export const GET_TOKEN_USAGE_ANALYTICS = gql`
     estimatedApiReasoningOutputCost
     estimatedApiTotalCost
     priceStatus
+    unpricedTokens
     missingPriceReasons
     unitPrices {
       standardInput { status pricePerMillion }

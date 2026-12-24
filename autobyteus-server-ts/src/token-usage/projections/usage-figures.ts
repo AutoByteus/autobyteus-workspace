@@ -45,6 +45,13 @@ const sumTokens = (usages: readonly RuntimeModelUsage[]): TokenUsageTokenTotals 
   TOKEN_USAGE_TOKEN_FIELDS.map((field) => [field, usages.reduce((sum, usage) => sum + usage.tokenTotals[field], 0n)]),
 ) as TokenUsageTokenTotals;
 
+/** Null when one count is not known: a number that is too small would be false. */
+const sumUnpricedTokens = (usages: readonly RuntimeModelUsage[]): number | null => {
+  const sum = usages.reduce<bigint | null>((total, { unpricedTokens }) =>
+    total === null || unpricedTokens === null ? null : total + unpricedTokens, 0n);
+  return sum === null ? null : tokenUsageSafeNumber(sum, "unpriced_tokens");
+};
+
 const cacheReadRate = (usages: readonly RuntimeModelUsage[]): number | null => {
   const reporting = sumTokens(usages.filter(({ cacheState }) => cacheState === "positive" || cacheState === "zero_reported"));
   return reporting.accounting_input_tokens > 0n
@@ -99,6 +106,7 @@ const runtimeModelFigures = (usages: readonly RuntimeModelUsage[]): RuntimeModel
     ...tokenFigures(usages),
     ...costs,
     price_status: status,
+    unpriced_tokens: sumUnpricedTokens(usages),
     missing_price_reasons: missingPriceReasonsOf(pricing, status),
     unit_prices: pricing.unitPrices,
   };
@@ -120,8 +128,7 @@ export const buildUsageFigures = (usages: readonly RuntimeModelUsage[]): UsageFi
     billed_cost: costOf("per_token"),
     unbilled_api_price_cost: costOf("subscription"),
     other_cost: costOf("unknown"),
-    unpriced_tokens: rows.filter((row) => row.price_status === "no_price")
-      .reduce((sum, row) => sum + row.gross_input_tokens + row.output_tokens, 0),
+    unpriced_tokens: sumUnpricedTokens(usages),
     runtime_models: rows,
   };
 };

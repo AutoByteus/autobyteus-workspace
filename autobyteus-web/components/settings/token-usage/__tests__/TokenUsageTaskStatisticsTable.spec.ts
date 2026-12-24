@@ -52,6 +52,12 @@ describe('the runs of a period', () => {
     expect(wrapper.findAll('thead th')[2]!.attributes('aria-sort')).toBe('ascending');
   });
 
+  it.each([[259_000, '$0.51API cost259K without a price'], [null, '$0.51API costpart has no price'], [0, '$0.51API cost']])(
+    'says under the amount of a run that a part has no price: %s tokens (AC-002)', (unpricedTokens, words) => {
+      const wrapper = mount(TokenUsageTaskStatisticsTable, { props: { rows: [row({ figures: figures({ unpricedTokens }) })] } });
+      expect(wrapper.get('tbody [data-testid="usage-money"]').findAll('p').map((line) => line.text()).join('')).toBe(words);
+    });
+
   describe('ordered by cost', () => {
     const money = (name: string, amounts: Partial<Record<'billedCost' | 'unbilledApiPriceCost' | 'otherCost', number>>) => row({
       rowId: `agent:${name}`, runId: name, displayName: name, summary: null, figures: figures({ billedCost: null, unbilledApiPriceCost: null, otherCost: null, ...amounts }),

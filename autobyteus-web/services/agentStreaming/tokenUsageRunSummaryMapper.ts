@@ -50,6 +50,7 @@ export const toRuntimeModelUsage = (row: Omit<RuntimeModelUsageFieldsFragment, '
   parts: partsOf(row),
   cost: row.estimatedApiTotalCost ?? null,
   priceStatus: row.priceStatus as RuntimeModelUsage['priceStatus'],
+  unpricedTokens: row.unpricedTokens ?? null,
   missingPriceReasons: row.missingPriceReasons as RuntimeModelUsage['missingPriceReasons'],
 });
 
@@ -61,7 +62,7 @@ export const toUsageTotals = (totals: Omit<UsageFiguresFieldsFragment, 'runtimeM
   billedCost: totals.billedCost ?? null,
   unbilledApiPriceCost: totals.unbilledApiPriceCost ?? null,
   otherCost: totals.otherCost ?? null,
-  unpricedTokens: totals.unpricedTokens,
+  unpricedTokens: totals.unpricedTokens ?? null,
 });
 
 export const toUsageFigures = (figures: Omit<UsageFiguresFieldsFragment, '__typename'>): UsageFigures =>

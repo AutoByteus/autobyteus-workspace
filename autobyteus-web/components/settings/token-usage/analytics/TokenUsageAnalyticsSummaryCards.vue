@@ -9,8 +9,8 @@
         <dd class="mt-1 text-xs text-slate-500">{{ figure.note }}</dd>
       </div>
     </dl>
-    <p v-if="result.figures.unpricedTokens" class="mt-4 text-sm text-amber-700" data-testid="summary-unpriced">{{ t('usage.unpricedTokens', { tokens: short(result.figures.unpricedTokens) }) }}</p>
-    <p v-if="since" class="text-sm text-slate-500" :class="result.figures.unpricedTokens ? 'mt-1' : 'mt-4'" data-testid="summary-since">{{ t('usage.stats.billingSince', { date: since }) }}</p>
+    <p v-if="withoutPrice" class="mt-4 text-sm text-amber-700" data-testid="summary-unpriced">{{ withoutPrice }}</p>
+    <p v-if="since" class="text-sm text-slate-500" :class="withoutPrice ? 'mt-1' : 'mt-4'" data-testid="summary-since">{{ t('usage.stats.billingSince', { date: since }) }}</p>
   </section>
 </template>
 
@@ -21,9 +21,10 @@ import { billedWithoutPrice, spendRecorded, useCoverageText } from './coverageTe
 import type { TokenUsageAnalyticsResult } from '~/types/tokenUsageAnalytics';
 
 const props = defineProps<{ result: TokenUsageAnalyticsResult }>();
-const { t, number, short, percent, money, day } = useUsageFormat();
+const { t, number, short, percent, money, day, unpriced } = useUsageFormat();
 const coverageText = useCoverageText();
 interface SummaryFigure { id: string; label: string; value: string; note: string; title?: string; muted?: boolean }
+const withoutPrice = computed(() => unpriced(props.result.figures.unpricedTokens, 'long'));
 const recorded = computed(() => spendRecorded(props.result));
 const figures = computed<SummaryFigure[]>(() => {
   const { figures: all } = props.result;

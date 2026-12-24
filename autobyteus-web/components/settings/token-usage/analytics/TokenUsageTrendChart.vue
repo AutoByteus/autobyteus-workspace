@@ -82,7 +82,7 @@
               <td class="whitespace-nowrap px-3 py-2">{{ bucketLabel(bucket.bucketStart, bucket.bucketEndExclusive) }}</td>
               <td class="px-3 py-2 text-right tabular-nums">{{ number(bucket.tokens) }}</td>
               <td v-for="kind in kinds" :key="kind" class="px-3 py-2 text-right tabular-nums">{{ kind !== 'unknown' && !recorded(bucket) ? t('usage.stats.notRecorded') : bucket[MONEY[kind]] === null ? '—' : money(bucket[MONEY[kind]]!) }}</td>
-              <td v-if="anyUnpriced" class="px-3 py-2 text-right tabular-nums">{{ number(bucket.unpricedTokens) }}</td>
+              <td v-if="anyUnpriced" class="px-3 py-2 text-right tabular-nums">{{ bucket.unpricedTokens === null ? t('usage.partlyPriced') : number(bucket.unpricedTokens) }}</td>
             </tr>
           </tbody>
         </table>
@@ -104,7 +104,7 @@ const { t, resolvedLocale } = useLocalization();
 const { number, short, money } = useUsageFormat();
 const MONEY = { billed: 'billedCost', subscription: 'unbilledApiPriceCost', unknown: 'otherCost' } as const;
 const kinds = computed(() => (Object.keys(MONEY) as MoneyKind[]).filter((kind) => props.result.figures[MONEY[kind]] !== null));
-const anyUnpriced = computed(() => props.result.figures.unpricedTokens > 0);
+const anyUnpriced = computed(() => props.result.figures.unpricedTokens !== 0);
 const metrics = computed<Array<{ value: TokenUsageAnalyticsMetric; label: string }>>(() => [
   { value: 'TOKENS', label: t('settings.components.settings.TokenUsageAnalytics.tokens') },
   { value: 'SPEND', label: t('usage.money.billed') },

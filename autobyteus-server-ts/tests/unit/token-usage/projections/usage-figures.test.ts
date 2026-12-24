@@ -44,7 +44,7 @@ describe("usage figures (C-5): the sum of runtime models", () => {
 
   it("a row whose calls had a price only in part keeps the cost that is known and says so", () => {
     expect(buildUsageFigures(rowsOf(SONNET, { ...SONNET, totalCost: null })).runtime_models)
-      .toMatchObject([{ price_status: "partly_priced", estimated_api_total_cost: 2, missing_price_reasons: [] }]);
+      .toMatchObject([{ price_status: "partly_priced", estimated_api_total_cost: 2, unpriced_tokens: 110, missing_price_reasons: [] }]);
   });
 
   it("says why a row has no price: not in the price list, or none published", () => {

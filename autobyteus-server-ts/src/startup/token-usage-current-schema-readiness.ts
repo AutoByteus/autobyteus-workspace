@@ -19,7 +19,8 @@ const RUNTIME_MODEL_COLUMNS = new Set([
   "cache_creation_1h_input_tokens", "accounting_output_tokens", "reasoning_output_tokens", "estimated_api_input_cost",
   "estimated_api_standard_input_cost", "estimated_api_cache_read_input_cost", "estimated_api_cache_creation_input_cost",
   "estimated_api_cache_creation_5m_input_cost", "estimated_api_cache_creation_1h_input_cost", "estimated_api_output_cost",
-  "estimated_api_reasoning_output_cost", "estimated_api_total_cost", "cache_state", "pricing_summary_json",
+  "estimated_api_reasoning_output_cost", "estimated_api_total_cost", "unpriced_tokens", "cache_state",
+  "pricing_summary_json",
 ]);
 const ANALYTICS_COLUMNS = new Set([
   "id", "bucket_start", "facet_key", "identity_key", "provider_key", "model_key", "runtime_kind",

@@ -35,7 +35,7 @@ export const groupFigures = (rows: readonly RuntimeModelUsage[]): UsageTotals =>
   const reported = rows.filter((row) => row.cacheReadRate !== null);
   return {
     billedCost: cost('per_token'), unbilledApiPriceCost: cost('subscription'), otherCost: cost('unknown'),
-    unpricedTokens: sum(rows.filter((row) => row.priceStatus === 'no_price'), (row) => row.inputTokens + row.outputTokens),
+    unpricedTokens: rows.some((row) => row.unpricedTokens === null) ? null : sum(rows, (row) => row.unpricedTokens!),
     inputTokens: sum(rows, (row) => row.inputTokens), outputTokens: sum(rows, (row) => row.outputTokens),
     cacheReadRate: reported.length ? sum(reported, (row) => row.parts.cacheRead?.tokens ?? 0) / (sum(reported, (row) => row.inputTokens) || 1) : null, cacheState: reported[0]?.cacheState ?? rows[0]?.cacheState ?? 'unknown',
   };
@@ -72,8 +72,11 @@ export const useUsageFormat = () => {
   const cost = (row: RuntimeModelUsage): { text: string; note: string; muted: boolean } => {
     if (row.priceStatus === 'local') return { text: t('usage.noBill'), note: '', muted: true };
     if (row.cost === null) return { text: t('usage.noPrice'), note: '', muted: true };
-    return { text: money(row.cost), muted: row.billing !== 'per_token', note: row.priceStatus === 'partly_priced' ? t('usage.partlyPriced') : '' };
+    return { text: money(row.cost), muted: row.billing !== 'per_token', note: row.unpricedTokens === 0 ? '' : t('usage.partlyPriced') };
   };
+  /** What stands under an amount that is not for all tokens: how many have no price, or only that a part has none. */
+  const unpriced = (tokens: number | null, words: 'long' | 'short') => (tokens === 0 ? '' : tokens === null ? t('usage.partlyPriced')
+    : t(words === 'long' ? 'usage.unpricedTokens' : 'usage.unpricedTokensShort', { tokens: short(tokens) }));
   /** Without a report of the cache nobody knows that input was not cached. A summed old row can have reported hits: then this is the rest. */
   const inputLabel = (row: RuntimeModelUsage) => t(row.cacheReadRate !== null ? 'usage.part.uncachedInput' : row.parts.cacheRead ? 'usage.part.otherInput' : 'usage.input');
   const parts = (row: RuntimeModelUsage) => PARTS.flatMap((part) => {
@@ -89,5 +92,5 @@ export const useUsageFormat = () => {
   });
   /** What the figures include beside the run or the members. */
   const included = (delegated: number) => (delegated ? t(delegated === 1 ? 'usage.includesOne' : 'usage.includes', { count: number(delegated) }) : '');
-  return { t, locale, number, short, percent, money, price, day, isEarlier, modelName, paidBy, source, cacheHit, cost, parts, included };
+  return { t, locale, number, short, percent, money, price, day, isEarlier, modelName, paidBy, source, cacheHit, cost, unpriced, parts, included };
 };

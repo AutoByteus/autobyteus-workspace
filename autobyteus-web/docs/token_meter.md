@@ -11,7 +11,10 @@ delegated copy) and open the workspace's **Token** tab. From top to bottom:
    and one row for each runtime and model with who paid. Amounts of different
    kinds (API cost, API-equivalent cost of a subscription, cost with unknown
    billing) are shown apart and never added. A row opens to its tokens, unit
-   prices and costs.
+   prices and costs. An amount for a part of the tokens never stands alone: under
+   it is how many have no price, or "part has no price" when the node does not
+   know how many (some usage from before the update). With several rows the
+   card leaves out the second remark, because the row right below has it.
 4. For a Team or an Org: a table of the members that the view shows, each with
    what it delegated, and the total. A former member has no row; its usage stays
    in the total. A run delegated in a Team or an Org is shown by itself, without

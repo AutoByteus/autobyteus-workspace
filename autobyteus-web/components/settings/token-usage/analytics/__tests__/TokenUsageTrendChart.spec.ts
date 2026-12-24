@@ -36,6 +36,13 @@ describe('TokenUsageTrendChart', () => {
     expect(wrapper.findAll('tbody tr')[1]!.findAll('td').map((cell) => cell.text())).toEqual(['Aug 2, 2026', '10', '—', '—', '0']);
   });
 
+  it('gives the tokens without a price their column when only one of the days has some', () => {
+    const buckets = [bucket('2026-08-01', '2026-08-02', { billedCost: null, unpricedTokens: 518_000 }), bucket('2026-08-02', '2026-08-03')];
+    const wrapper = chartOf(analyticsResult({ trendBuckets: buckets, figures: { unpricedTokens: 518_000 } }));
+    expect(wrapper.findAll('thead th').at(-1)!.text()).toBe('Tokens without a price');
+    expect(wrapper.findAll('tbody tr').map((row) => row.findAll('td').at(-1)!.text())).toEqual(['518,000', '0']);
+  });
+
   it('starts the line of the cost where it was first recorded who paid', () => {
     const wrapper = chartOf(analyticsResult({ trendBuckets: days, countsFrom: '2026-08-02T00:00:00.000Z' }), 'SPEND');
     expect(wrapper.findAll('[data-point-marker]')).toHaveLength(2);

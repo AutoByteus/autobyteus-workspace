@@ -34,8 +34,8 @@ export interface TokenUsageAnalyticsDailyFacet extends RuntimeModelUsage {
   modelKey: string;
 }
 
-/** What one call adds to its daily facet. */
-export interface TokenUsageAnalyticsFacetIncrement extends TokenUsageAnalyticsDailyFacet {
+/** What one call adds to its daily facet. A facet stores no count of tokens without a price: it follows from its price. */
+export interface TokenUsageAnalyticsFacetIncrement extends Omit<TokenUsageAnalyticsDailyFacet, "unpricedTokens"> {
   latestObservedAt: Date;
 }
 

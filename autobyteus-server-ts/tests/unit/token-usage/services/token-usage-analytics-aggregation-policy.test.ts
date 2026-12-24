@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { TokenUsageAnalyticsDailyFacet } from "../../../../src/token-usage/domain/token-usage-analytics.js";
-import { projectTokenUsageAnalyticsContribution } from "../../../../src/token-usage/projections/token-usage-analytics-contribution.js";
 import { buildUsageFigures } from "../../../../src/token-usage/projections/usage-figures.js";
 import {
   buildTokenUsageAnalyticsBuckets,
   tokenUsageAnalyticsCoverageFor,
 } from "../../../../src/token-usage/services/token-usage-analytics-aggregation-policy.js";
+import { dailyFacetsOf } from "../../../helpers/token-usage-daily-facets.js";
 import { buildCurrentTokenUsagePayload } from "../../../helpers/token-usage-run-record-fixtures.js";
 
 const facet = (overrides: Record<string, unknown> = {}): TokenUsageAnalyticsDailyFacet =>
-  projectTokenUsageAnalyticsContribution({
+  dailyFacetsOf({
     ...buildCurrentTokenUsagePayload({
       inputTokens: 10,
       outputTokens: 2,
@@ -20,7 +20,7 @@ const facet = (overrides: Record<string, unknown> = {}): TokenUsageAnalyticsDail
       currency: "USD",
     }),
     ...overrides,
-  });
+  })[0]!;
 
 describe("token usage analytics aggregation policy", () => {
   it("classifies exact coverage boundary instants without treating unavailable history as zero", () => {
