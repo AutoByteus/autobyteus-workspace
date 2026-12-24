@@ -37,12 +37,6 @@ export type AcpCompactionPhase = "started" | "completed" | "failed" | "cancelled
 /** The system notice that says what woke the agent for a prompt it started itself (`SYSTEM_TASK_NOTIFICATION`). */
 export type AcpPromptNotice = Readonly<{ content: string; senderId: string }>;
 
-/**
- * Who started a prompt the agent runs: the client's own request, the agent by itself (e.g. after a background command
- * ended), or the agent running a message sent into a turn that did not take it in time.
- */
-export type AcpPromptStartedBy = "client" | "agent" | "resent_message";
-
 export type AcpExtensionRequest = Readonly<{ method: string; params: Record<string, unknown> }>;
 
 /**
@@ -70,9 +64,13 @@ export type AcpSessionEffect =
   | Readonly<{ kind: "compaction"; phase: AcpCompactionPhase; eventId: string | null; details: Record<string, unknown> }>
   | Readonly<{ kind: "activity" }>
   /** The prompt notice can travel with the running signal or follow it separately. */
-  | Readonly<{ kind: "prompt_running"; promptId: string; startedBy: AcpPromptStartedBy; notice: AcpPromptNotice | null }>
+  | Readonly<{ kind: "prompt_running"; promptId: string; startedByAgent: boolean; notice: AcpPromptNotice | null }>
   | Readonly<{ kind: "prompt_notice"; promptId: string; notice: AcpPromptNotice }>
-  | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string; failure: string | null }>
+  /**
+   * `mayBeResentMessage`: the prompt ended without a name that says what started it, so it can be a message that missed
+   * its turn. Also true for a wake of the agent's own that did nothing.
+   */
+  | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string; failure: string | null; mayBeResentMessage: boolean }>
   /** A message sent into the running turn: the turn took it, or the agent runs it next as a prompt of its own. */
   | Readonly<{ kind: "message_settled"; messageId: string; outcome: "taken" | "runs_next" }>;
 

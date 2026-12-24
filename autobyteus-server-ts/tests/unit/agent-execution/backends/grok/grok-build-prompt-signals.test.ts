@@ -39,6 +39,19 @@ describe("Grok prompt identity and notes (AC-022)", () => {
       update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "answer" } } })).toEqual([]);
   });
 
+  it("marks only an end that kept the name remote-turn- as possibly a resent message (autobyteus-925)", () => {
+    const end = (prompt_id: string) => interpretGrokTurnCompleted({ sessionUpdate: "turn_completed", prompt_id, stop_reason: "end_turn" });
+    expect(end("remote-turn-" + uuid)).toMatchObject({ mayBeResentMessage: true });
+    for (const name of [uuid, "task-completed-call_x#" + uuid, "notifications-goal-" + uuid]) {
+      expect(end(name), name).toMatchObject({ mayBeResentMessage: false });
+    }
+  });
+
+  it("takes no note from the text of a remote-turn- announcement: it can be the user's own message (autobyteus-925)", () => {
+    expect(interpretGrokQueueChanged({ runningPromptId: "remote-turn-" + uuid, runningText: "Missed 2" }))
+      .toMatchObject({ promptId: uuid, startedByAgent: true, notice: null });
+  });
+
   it.each([
     ["  ordinary  ", "ordinary"],
     ["<system-reminder>\nDone\n</system-reminder>", "Done"],

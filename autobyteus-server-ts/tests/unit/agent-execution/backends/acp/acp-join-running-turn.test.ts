@@ -129,3 +129,117 @@ describe("a message into a running Grok 2 turn (autobyteus-925)", () => {
     expect(sent("_x.ai/interject")).toEqual([]);
   });
 });
+
+/**
+ * Messages that missed the running turn, and Grok's own wakes beside them. Reduced Grok 2.0.25 sequences in the order of
+ * the ticket's recordings (autobyteus-925 `grok-names-*.log`), with synthetic ids and texts.
+ */
+const uuid = (n: number) => "3734785a-d01e-4f53-8ad5-" + String(n).padStart(12, "0");
+/** Every prompt Grok starts itself is announced under this name, a resent message and a wake alike. */
+const remote = (n: number) => "remote-turn-" + uuid(n);
+const goal = (n: number) => "notifications-goal-" + uuid(n);
+const command = (n: number) => "task-completed-call_fake#" + uuid(n);
+const running = (runningPromptId: string, runningText?: string) =>
+  frame("_x.ai/queue/changed", { entries: [], runningPromptId, runningText, runningKind: "prompt" });
+const chunk = (promptId: string, sessionUpdate: string, text: string) =>
+  frame("session/update", { _meta: { promptId }, update: { sessionUpdate, content: { type: "text", text } } });
+const says = (promptId: string, text: string) => chunk(promptId, "agent_message_chunk", text);
+const note = (promptId: string, text: string) => chunk(promptId, "user_message_chunk", text);
+const end = (prompt_id: string, stop_reason = "end_turn", more: Record<string, unknown> = {}) =>
+  frame("_x.ai/session_notification", { update: { sessionUpdate: "turn_completed", prompt_id, stop_reason, ...more } });
+const goalNote = '<system_notification source="goal"><objective>finish the job</objective></system_notification>';
+const goalText = "Continuing the goal: finish the job";
+const commandNote = "<system-reminder>\nBackground task done\n</system-reminder>";
+/** The input prompt says `STARTED`; a message is sent while it still runs. */
+const inputPrompt = [request(1), running(uuid(1)), says(uuid(1), "STARTED")];
+const inputEnds = [end(uuid(1)), answer(1)];
+/** Grok runs the message, or its wake, as prompt `n` under the unnamed id. */
+const resent = (n: number, text: string) => [running(remote(n)), says(remote(n), text), end(remote(n))];
+const wake = (n: number, name: string, why: string, text: string) => [running(remote(n)), note(name, why), says(name, text), end(name)];
+
+const turnsOf = (h: SessionHarness) => h.events.filter((event) => event.eventType === E.TURN_STARTED).map((started) => {
+  const events = h.events.filter((event) => event.payload.turn_id === started.payload.turn_id);
+  return {
+    said: events.filter((event) => event.eventType === E.SEGMENT_CONTENT).map((event) => event.payload.delta),
+    notes: events.filter((event) => event.eventType === E.SYSTEM_TASK_NOTIFICATION).map((event) => event.payload.content),
+    end: events.at(-1)?.eventType,
+  };
+});
+const turn = (said: string[], notes: string[] = [], end: E = E.TURN_COMPLETED) => ({ said, notes, end });
+/** Every scripted frame has arrived once a following prompt, which the script answers last, has ended. */
+const settledTurns = async (h: SessionHarness, expected: ReturnType<typeof turn>[]) => {
+  await waitFor(() => h.session.state === "ready" && turnsOf(h).length >= expected.length);
+  h.events.push(...h.session.startTurn("following", hello));
+  await waitFor(() => h.session.state === "ready");
+  expect(turnsOf(h)).toEqual([...expected, turn([])]);
+  expect(h.failures).toEqual([]);
+};
+
+describe("a message Grok runs next (autobyteus-925, recorded frames)", () => {
+  it("runs it in the same turn, which ends once with its answer and no note", async () => {
+    const { h } = await start([
+      ...inputPrompt, ...interject, ...inputEnds, settled(2, "queued_for_next_turn"), ...resent(3, "ANSWER"),
+    ]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    await settledTurns(h, [turn(["STARTED", "ANSWER"])]);
+  });
+
+  it("fails the turn once when the resent message fails", async () => {
+    const { h } = await start([
+      ...inputPrompt, ...interject, ...inputEnds, settled(2, "queued_for_next_turn"),
+      running(remote(3)), end(remote(3), "error", { agent_result: "API error (status 400 Bad Request)" }),
+    ]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    await settledTurns(h, [turn(["STARTED"], [], E.ERROR)]);
+    expect(h.events.filter((event) => event.eventType === E.ERROR)).toMatchObject([{ payload: { code: "ACP_PROMPT_FAILED" } }]);
+  });
+
+  it("keeps a goal's wake that runs first in the turn, with its note, and waits on for the message", async () => {
+    const { h } = await start([
+      ...inputPrompt, ...interject, ...inputEnds, settled(2, "queued_for_next_turn"),
+      ...wake(3, goal(3), goalNote, "A"), ...resent(4, "B"),
+      ...wake(5, goal(5), goalNote, "C"),
+    ]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    await settledTurns(h, [turn(["STARTED", "A", "B"], [goalText]), turn(["C"], [goalText])]);
+  });
+
+  it("runs two missed messages in the turn, then gives a finished command's wake its own turn", async () => {
+    const { h } = await start([
+      ...inputPrompt, ...interject, out("_x.ai/interject", 3), result(3, { result: { status: "queued" } }), ...inputEnds,
+      settled(2, "queued_for_next_turn"), settled(3, "queued_for_next_turn"),
+      running(remote(4)), running(remote(4)), says(remote(4), "ANSWER 1"), end(remote(4)),
+      // Grok can give the message's own text as the announcement's running text: it is no note.
+      running(remote(5), "Missed 2"), running(remote(5)), says(remote(5), "ANSWER 2"), end(remote(5)),
+      ...wake(6, command(6), commandNote, "NEXT"),
+    ]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    expect(await h.session.joinTurn("input", [{ type: "text", text: "Missed 2" }])).toBe(true);
+    await settledTurns(h, [turn(["STARTED", "ANSWER 1", "ANSWER 2"]), turn(["NEXT"], ["Background task done"])]);
+  });
+
+  it("keeps one turn when the message arrives during an empty wake, until the message has run (AR-008)", async () => {
+    const { h } = await start([
+      request(1), says(uuid(1), "STARTED"), ...inputEnds, ...barrier(3),
+      running(remote(5)), ...interject, end(remote(5)), settled(2, "queued_for_next_turn"), ...resent(7, "D"),
+      ...wake(8, goal(8), goalNote, "E"),
+    ]);
+    await waitFor(() => h.session.state === "ready");
+    await advance(h);
+    await waitFor(() => h.session.state === "prompting" && h.session.activeTurnId !== "input");
+    expect(await h.session.joinTurn(h.session.activeTurnId!, message)).toBe(true);
+    await settledTurns(h, [turn(["STARTED"]), turn(["D"]), turn(["E"], [goalText])]);
+  });
+
+  it("stops the waiting message's prompt with the turn; a command's wake afterwards opens its own turn", async () => {
+    const cancel = out("session/cancel");
+    const { h } = await start([
+      ...inputPrompt, ...interject, cancel, settled(2, "queued_for_next_turn"), end(uuid(1), "cancelled"),
+      running(remote(3)), result(1, { stopReason: "cancelled" }), cancel, end(remote(3), "cancelled"),
+      ...wake(4, command(4), commandNote, "B"),
+    ]);
+    expect(await h.session.joinTurn("input", message)).toBe(true);
+    expect(await h.session.cancel("input")).toBe(true);
+    await settledTurns(h, [turn(["STARTED"], [], E.TURN_INTERRUPTED), turn(["B"], ["Background task done"])]);
+  });
+});

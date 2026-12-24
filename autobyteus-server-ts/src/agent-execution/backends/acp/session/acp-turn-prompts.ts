@@ -1,13 +1,14 @@
-import type { AcpPromptNotice, AcpPromptStartedBy } from "../acp-agent-session-profile.js";
+import type { AcpPromptNotice } from "../acp-agent-session-profile.js";
 
 export type AcpPromptSignal = Readonly<{ promptId: string; notice: AcpPromptNotice | null }>;
-type RunningPrompt = AcpPromptSignal & { startedBy: AcpPromptStartedBy; compactCommand: boolean; ended: boolean };
+type RunningPrompt = AcpPromptSignal & { startedByAgent: boolean; compactCommand: boolean; ended: boolean };
 
 /**
  * One turn's messages and the agent's prompts that precede them. Starts are FIFO, but an
  * answer (including refusal before a start) belongs to its particular session/prompt request.
  * A message sent into the running turn keeps the turn open until the agent settles it, and,
- * when the agent runs it as a prompt of its own, until that prompt ends.
+ * when the agent runs it as a prompt of its own, until that prompt ends. While one is expected,
+ * the prompts the agent starts run in this turn: at its start a resent message looks like a wake.
  */
 export class AcpTurnPrompts {
   readonly origin: "input" | "provider";
@@ -18,12 +19,12 @@ export class AcpTurnPrompts {
   private nextPrompt: AcpPromptSignal | null = null;
   /** Messages sent into the running turn that the agent has not settled. */
   private readonly undecided = new Set<string>();
-  /** Settled messages the agent runs as prompts of its own that have not started. */
-  private resentToRun = 0;
+  /** Messages settled to run as prompts of the agent's own that have not ended. */
+  private resentToEnd = 0;
 
   constructor(opener?: AcpPromptSignal) {
     this.origin = opener ? "provider" : "input";
-    if (opener) this.running = { ...opener, startedBy: "agent", compactCommand: false, ended: false };
+    if (opener) this.running = { ...opener, startedByAgent: true, compactCommand: false, ended: false };
   }
 
   /** A join before the last answer brings an already-announced next prompt into this turn. */
@@ -46,7 +47,7 @@ export class AcpTurnPrompts {
   }
 
   messageSettled(messageId: string, outcome: "taken" | "runs_next"): void {
-    if (this.undecided.delete(messageId) && outcome === "runs_next") this.resentToRun++;
+    if (this.undecided.delete(messageId) && outcome === "runs_next") this.resentToEnd++;
   }
 
   messageAnswered(request: number): void {
@@ -55,19 +56,18 @@ export class AcpTurnPrompts {
   }
 
   /** True only for a newly running prompt of this turn, not repeats or a hand-over. */
-  promptRuns(prompt: AcpPromptSignal, startedBy: AcpPromptStartedBy): boolean {
+  promptRuns(prompt: AcpPromptSignal, startedByAgent: boolean): boolean {
     const current = this.running;
     if (this.nextPrompt || current?.promptId === prompt.promptId || (current && !current.ended)) return false;
     const first = this.waitingToRun.entries().next();
     // The agent's own prompt belongs to a later turn, unless this one still waits for a message.
-    if (startedBy === "agent" && first.done && !this.awaitsMessage) {
+    if (startedByAgent && first.done && !this.awaitsMessage) {
       this.nextPrompt = prompt;
       return false;
     }
-    const compactCommand = startedBy === "client" && !first.done && first.value[1];
-    if (startedBy === "client" && !first.done) this.waitingToRun.delete(first.value[0]);
-    if (startedBy === "resent_message" && this.resentToRun > 0) this.resentToRun--;
-    this.running = { ...prompt, startedBy, compactCommand, ended: false };
+    const compactCommand = !startedByAgent && !first.done && first.value[1];
+    if (!startedByAgent && !first.done) this.waitingToRun.delete(first.value[0]);
+    this.running = { ...prompt, startedByAgent, compactCommand, ended: false };
     return true;
   }
 
@@ -78,17 +78,20 @@ export class AcpTurnPrompts {
       return false;
     }
     const current = this.running;
-    if (current?.startedBy !== "agent" || current.ended || current.promptId !== promptId || current.notice) return false;
+    if (!current?.startedByAgent || current.ended || current.promptId !== promptId || current.notice) return false;
     this.running = { ...current, notice };
     return true;
   }
 
-  /** True only when this signal ends a running prompt that has no client request to report it. */
-  promptEnded(promptId: string): boolean {
+  /** True only when this signal ends the agent's own running prompt, not a client's request. */
+  promptEnded(promptId: string, mayBeResentMessage: boolean): boolean {
     if (this.nextPrompt?.promptId === promptId) this.nextPrompt = null;
     if (this.running?.promptId !== promptId || this.running.ended) return false;
     this.running.ended = true;
-    return this.running.startedBy !== "client";
+    // Only a settled message is used up: an undecided one waits for its settlement, and with none settled the
+    // prompt was a wake that did nothing.
+    if (mayBeResentMessage && this.resentToEnd > 0) this.resentToEnd--;
+    return this.running.startedByAgent;
   }
 
   get compactCommand(): boolean | null {
@@ -96,19 +99,18 @@ export class AcpTurnPrompts {
   }
 
   get isOver(): boolean {
-    const runsOwnPrompt = this.running !== null && this.running.startedBy !== "client" && !this.running.ended;
-    return this.unanswered === 0 && !this.awaitsMessage && !runsOwnPrompt;
+    return this.unanswered === 0 && !this.awaitsMessage && !(this.running?.startedByAgent && !this.running.ended);
   }
 
   get next(): AcpPromptSignal | null { return this.nextPrompt; }
 
-  private get awaitsMessage(): boolean { return this.undecided.size > 0 || this.resentToRun > 0; }
+  private get awaitsMessage(): boolean { return this.undecided.size > 0 || this.resentToEnd > 0; }
 
   /** An announced next prompt runs in this turn once a message joins it. */
   private adoptNextPrompt(): AcpPromptNotice | null {
     const next = this.nextPrompt;
     if (!next) return null;
-    this.running = { ...next, startedBy: "agent", compactCommand: false, ended: false };
+    this.running = { ...next, startedByAgent: true, compactCommand: false, ended: false };
     this.nextPrompt = null;
     return next.notice;
   }

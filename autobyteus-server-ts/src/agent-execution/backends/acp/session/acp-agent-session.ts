@@ -23,7 +23,6 @@ import type {
   AcpConfigSelection,
   AcpSessionOpenAnswer,
   AcpPromptNotice,
-  AcpPromptStartedBy,
   AcpSessionEffect,
 } from "../acp-agent-session-profile.js";
 import { AcpSessionUpdateConverter } from "../events/acp-session-update-converter.js";
@@ -343,9 +342,9 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     let active = false;
     for (const effect of effects) {
       if (effect.kind === "prompt_running") {
-        this.onPromptRunning({ promptId: effect.promptId, notice: effect.notice }, effect.startedBy);
+        this.onPromptRunning({ promptId: effect.promptId, notice: effect.notice }, effect.startedByAgent);
       } else if (effect.kind === "prompt_completed") {
-        this.onPromptCompleted(effect.promptId, effect.stopReason, effect.failure);
+        this.onPromptCompleted(effect);
       } else if (!this.isInTurn()) {
         continue;
       } else if (effect.kind === "prompt_notice") {
@@ -430,21 +429,21 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     this.options.emit(this.converter.notice(notice.content, notice.senderId));
   }
 
-  private onPromptRunning(prompt: AcpPromptSignal, startedBy: AcpPromptStartedBy): void {
+  private onPromptRunning(prompt: AcpPromptSignal, startedByAgent: boolean): void {
     if (this.currentState === "ready") {
-      if (startedBy === "agent") this.options.emit(this.openProviderTurn(prompt));
+      if (startedByAgent) this.options.emit(this.openProviderTurn(prompt));
       return;
     }
-    if (!this.isInTurn() || !this.prompts?.promptRuns(prompt, startedBy)) return;
-    if (startedBy === "agent" && prompt.notice) this.emitNotice(prompt.notice);
+    if (!this.isInTurn() || !this.prompts?.promptRuns(prompt, startedByAgent)) return;
+    if (startedByAgent && prompt.notice) this.emitNotice(prompt.notice);
     // The agent cancels only the prompt it runs: a turn being stopped stops its next prompt too.
     if (this.currentState === "cancelling" && this.id) this.options.connection.cancel(this.id).catch(() => undefined);
   }
 
-  private onPromptCompleted(promptId: string, stopReason: string, failure: string | null): void {
+  private onPromptCompleted({ promptId, stopReason, failure, mayBeResentMessage }: Extract<AcpSessionEffect, { kind: "prompt_completed" }>): void {
     const turnId = this.activeTurnId;
     if (!this.isInTurn() || !this.prompts || !turnId) return;
-    if (this.prompts.promptEnded(promptId) && failure) {
+    if (this.prompts.promptEnded(promptId, mayBeResentMessage) && failure) {
       this.turnFailure ??= () => this.converter.failTurn("ACP_PROMPT_FAILED", failure);
     }
     this.settle(turnId, () => this.endTurnFor(stopReason));

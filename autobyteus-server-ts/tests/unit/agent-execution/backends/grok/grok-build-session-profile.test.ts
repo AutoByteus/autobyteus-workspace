@@ -23,7 +23,8 @@ describe("grokBuildSessionProfile", () => {
     // The client prompt's own signals (autobyteus-517): the session takes them as the input prompt's id and its end.
     expect(all.map((effect) => effect.kind)).toEqual(["prompt_running", "usage", "usage", "prompt_completed"]);
     expect(all[0]).toMatchObject({ kind: "prompt_running", startedByAgent: false, promptId: "17b384a6-9ff9-4855-adb3-6071c8ae08d1" });
-    expect(all[3]).toEqual({ kind: "prompt_completed", promptId: "17b384a6-9ff9-4855-adb3-6071c8ae08d1", stopReason: "end_turn", failure: null });
+    expect(all[3]).toEqual({ kind: "prompt_completed", promptId: "17b384a6-9ff9-4855-adb3-6071c8ae08d1", stopReason: "end_turn", failure: null,
+      mayBeResentMessage: false });
     const effects = all.filter((effect) => effect.kind === "usage");
     expect(effects[0]).toEqual({ kind: "usage", payload: expect.objectContaining({
       idempotency_key: "grok_build:s-1:t-1:3", call_sequence: 3, usage_scope: "per_call", input_token_semantic: "base_excludes_cache",
@@ -101,8 +102,9 @@ describe("grokBuildSessionProfile", () => {
     it("reads turn_completed as the prompt's end, cancelled included, and ignores one without prompt id or stop reason", () => {
       const completed = (update: Record<string, unknown>) => grokBuildSessionProfile.interpretExtNotification("_x.ai/session_notification",
         { sessionId: "s-1", update: { sessionUpdate: "turn_completed", ...update } }, context);
-      expect(completed({ prompt_id: "task-completed-f60f", stop_reason: "cancelled" }))
-        .toEqual([{ kind: "prompt_completed", promptId: "task-completed-f60f", stopReason: "cancelled", failure: null }]);
+      expect(completed({ prompt_id: "task-completed-f60f", stop_reason: "cancelled" })).toEqual([
+        { kind: "prompt_completed", promptId: "task-completed-f60f", stopReason: "cancelled", failure: null, mayBeResentMessage: false },
+      ]);
       expect(completed({ stop_reason: "end_turn" })).toEqual([]);
       expect(completed({ prompt_id: "p-1" })).toEqual([]);
     });

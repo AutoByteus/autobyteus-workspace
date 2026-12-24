@@ -10,17 +10,20 @@ const TRAILING_UUID = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const nonEmptyString = (value: unknown): string | null =>
   typeof value === "string" && value.trim().length > 0 ? value : null;
 
-/**
- * A client prompt is a bare UUID. Grok can give its own prompt different prefixes in each frame; `remote-turn-` is the
- * prefix of the prompt it runs for a message that missed the running turn.
- */
+/** A client prompt is a bare UUID. Grok can give its own prompt different prefixes in each frame. */
 const identity = (value: unknown) => {
   const name = nonEmptyString(value);
   if (!name) return null;
   const uuid = TRAILING_UUID.exec(name)?.[0];
-  const startedBy = name === uuid ? "client" : name.startsWith("remote-turn-") ? "resent_message" : "agent";
-  return { promptId: uuid ?? name, startedBy } as const;
+  return { promptId: uuid ?? name, startedByAgent: name !== uuid };
 };
+
+/**
+ * Grok announces every prompt it starts itself as `remote-turn-<uuid>`, its own wake-ups too. A wake gets its real name
+ * later, in its note and its end; a message that missed its turn keeps this one to its end, as does a wake that did
+ * nothing (autobyteus-925).
+ */
+const hasNoRealName = (value: unknown): boolean => nonEmptyString(value)?.startsWith("remote-turn-") === true;
 
 /** Keep the reason for waking up, not instructions surrounding a goal or a watched task. */
 const noticeText = (text: string): string => {
@@ -47,14 +50,16 @@ const noticeFor = (value: unknown): AcpPromptNotice | null => {
 export const interpretGrokQueueChanged = (params: Record<string, unknown>): AcpSessionEffect | null => {
   const prompt = identity(params.runningPromptId);
   if (!prompt) return null;
-  return { kind: "prompt_running", ...prompt, notice: prompt.startedBy === "agent" ? noticeFor(params.runningText) : null };
+  // The text of a `remote-turn-` announcement is no note: it can be the user's own message, and a wake's note follows.
+  const hasNote = prompt.startedByAgent && !hasNoRealName(params.runningPromptId);
+  return { kind: "prompt_running", ...prompt, notice: hasNote ? noticeFor(params.runningText) : null };
 };
 
 /** Grok 2.x sends the note separately. The prompt id belongs to params, not update._meta. */
 export const interpretGrokSessionUpdate = ({ update, _meta }: SessionNotification): AcpSessionEffect[] => {
   if (update.sessionUpdate !== "user_message_chunk" || update.content?.type !== "text") return [];
   const prompt = identity(_meta?.promptId);
-  if (prompt?.startedBy !== "agent") return [];
+  if (!prompt?.startedByAgent) return [];
   const notice = noticeFor(update.content.text);
   return notice ? [{ kind: "prompt_notice", promptId: prompt.promptId, notice }] : [];
 };
@@ -77,5 +82,6 @@ export const interpretGrokTurnCompleted = (update: Record<string, unknown>): Ext
   return {
     kind: "prompt_completed", promptId: prompt.promptId, stopReason,
     failure: stopReason === "error" ? failureText(update) : null,
+    mayBeResentMessage: hasNoRealName(update.prompt_id),
   };
 };

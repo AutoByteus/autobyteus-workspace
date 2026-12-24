@@ -11,9 +11,9 @@ describe("AcpTurnPrompts (AC-022)", () => {
     const turn = new AcpTurnPrompts(own);
     const { request } = turn.messageSent({ compactCommand: false });
     turn.messageAnswered(request);
-    turn.promptEnded("unrelated");
+    turn.promptEnded("unrelated", false);
     expect(turn.isOver).toBe(false);
-    turn.promptEnded("own");
+    turn.promptEnded("own", false);
     expect(turn.isOver).toBe(true);
   });
 
@@ -23,7 +23,7 @@ describe("AcpTurnPrompts (AC-022)", () => {
     expect(turn.promptRuns(own, true)).toBe(true);
     turn.messageAnswered(request);
     expect(turn.isOver).toBe(false);
-    turn.promptEnded("own");
+    turn.promptEnded("own", false);
     expect(turn.isOver).toBe(true);
   });
 
@@ -31,10 +31,10 @@ describe("AcpTurnPrompts (AC-022)", () => {
     const turn = new AcpTurnPrompts(own);
     const first = turn.messageSent({ compactCommand: false });
     const refused = turn.messageSent({ compactCommand: false });
-    turn.promptEnded("own");
+    turn.promptEnded("own", false);
     turn.promptRuns(client, false);
     turn.messageAnswered(refused.request);
-    turn.promptEnded("client");
+    turn.promptEnded("client", false);
     expect(turn.isOver).toBe(false);
     expect(turn.promptRuns(next, true)).toBe(false);
     turn.messageAnswered(first.request);
@@ -46,14 +46,14 @@ describe("AcpTurnPrompts (AC-022)", () => {
     const turn = new AcpTurnPrompts(own);
     const first = turn.messageSent({ compactCommand: false });
     const second = turn.messageSent({ compactCommand: false });
-    turn.promptEnded("own");
+    turn.promptEnded("own", false);
     expect(turn.promptRuns(client, false)).toBe(true);
     expect(turn.promptRuns(client, false)).toBe(false);
-    turn.promptEnded("client");
+    turn.promptEnded("client", false);
     turn.messageAnswered(first.request);
     expect(turn.promptRuns(next, true)).toBe(true);
     expect(turn.next).toBeNull();
-    turn.promptEnded("next");
+    turn.promptEnded("next", false);
     expect(turn.isOver).toBe(false);
     turn.messageAnswered(second.request);
     expect(turn.isOver).toBe(true);
@@ -62,9 +62,9 @@ describe("AcpTurnPrompts (AC-022)", () => {
   const handOver = () => {
     const turn = new AcpTurnPrompts(own);
     const first = turn.messageSent({ compactCommand: false });
-    turn.promptEnded("own");
+    turn.promptEnded("own", false);
     turn.promptRuns(client, false);
-    turn.promptEnded("client");
+    turn.promptEnded("client", false);
     expect(turn.promptRuns(next, true)).toBe(false);
     return { turn, first };
   };
@@ -91,7 +91,7 @@ describe("AcpTurnPrompts (AC-022)", () => {
     turn.messageAnswered(first.request);
     turn.messageAnswered(joined.request);
     expect(turn.isOver).toBe(false);
-    turn.promptEnded("next");
+    turn.promptEnded("next", false);
     expect(turn.isOver).toBe(true);
   });
 
@@ -101,5 +101,67 @@ describe("AcpTurnPrompts (AC-022)", () => {
     expect(turn.isOver).toBe(false);
     turn.messageAnswered(request);
     expect(turn.isOver).toBe(true);
+  });
+});
+
+/** A message sent into the running turn (autobyteus-925). A prompt that ends without a real name can be that message. */
+describe("AcpTurnPrompts with a message in the running turn", () => {
+  const wake = { promptId: "wake", notice };
+  const resent = { promptId: "resent", notice: null };
+  /** An input turn whose own prompt has run and been answered while one message is undecided. */
+  const waiting = (messageIds = ["m-1"]) => {
+    const turn = new AcpTurnPrompts();
+    const { request } = turn.messageSent({ compactCommand: false });
+    turn.promptRuns(client, false);
+    for (const messageId of messageIds) turn.messageJoining(messageId);
+    turn.promptEnded("client", false);
+    turn.messageAnswered(request);
+    expect(turn.isOver).toBe(false);
+    return turn;
+  };
+  const runAndEnd = (turn: AcpTurnPrompts, prompt: typeof wake | typeof resent, mayBeResentMessage: boolean) => {
+    expect(turn.promptRuns(prompt, true)).toBe(true);
+    expect(turn.isOver).toBe(false);
+    turn.promptEnded(prompt.promptId, mayBeResentMessage);
+  };
+
+  it("is over when the turn takes the message, or the message never reached the agent", () => {
+    const taken = waiting();
+    taken.messageSettled("m-1", "taken");
+    expect(taken.isOver).toBe(true);
+    const withdrawn = waiting();
+    withdrawn.messageWithdrawn("m-1");
+    expect(withdrawn.isOver).toBe(true);
+  });
+
+  it("waits for a resent message through a wake with a real name, and ends with the message's prompt", () => {
+    const turn = waiting();
+    turn.messageSettled("m-1", "runs_next");
+    runAndEnd(turn, wake, false);
+    expect(turn.isOver).toBe(false);
+    runAndEnd(turn, resent, true);
+    expect(turn.isOver).toBe(true);
+  });
+
+  it("never uses up an undecided message by a prompt's end: an empty wake can run first (AR-008)", () => {
+    const turn = waiting();
+    runAndEnd(turn, wake, true);
+    expect(turn.isOver).toBe(false);
+    turn.messageSettled("m-1", "runs_next");
+    expect(turn.isOver).toBe(false);
+    runAndEnd(turn, resent, true);
+    expect(turn.isOver).toBe(true);
+  });
+
+  it("runs two resent messages one after the other, whichever was settled first", () => {
+    const turn = waiting(["m-1", "m-2"]);
+    turn.messageSettled("m-2", "runs_next");
+    turn.messageSettled("m-1", "runs_next");
+    runAndEnd(turn, resent, true);
+    expect(turn.isOver).toBe(false);
+    runAndEnd(turn, { promptId: "resent-2", notice: null }, true);
+    expect(turn.isOver).toBe(true);
+    expect(turn.promptRuns(wake, true)).toBe(false);
+    expect(turn.next).toEqual(wake);
   });
 });
