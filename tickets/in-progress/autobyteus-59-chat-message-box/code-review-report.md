@@ -66,7 +66,7 @@ These are facts for the decision, not a chosen fix.
 - The design rejected hiding because of a panel that narrows. That objection is right. Measured with a draft at scale 1: from 720 to 390 px wide the box stays 68 px high while its text needs 138 px; the box as it is now shows a scrollbar, with hiding the lower half of the draft is out of sight. Hiding alone would exchange one fault for a worse one, so it needs a new measurement when the box's width or font size changes.
 - The case is narrower than it sounds: the docked panel keeps its width (1280 to 1000: nothing changes). It arises when the page crosses 900 px, or changes width below that, such as a rotated phone.
 - The box is not measured again after narrowing today either. If the new design hides overflow, DESK-03 becomes part of this ticket. If not, it stays a follow-up, as the coverage investigation says.
-- AC-001 would be easier to check if it named the scales and zoom steps, and AC-002 if it said that its heights are for 100 %: at real scales one line is already 43 to 45 px.
+- AC-001 would be easier to check if it named the scales and zoom steps, and AC-002 if it said that its heights are for 100 %: at a real scale of 175 %, `grow()` writes 44 px for one line on a narrow page, not 45 (`API-04-real-screen-scale.txt`).
 
 ## Classification And Routing
 
