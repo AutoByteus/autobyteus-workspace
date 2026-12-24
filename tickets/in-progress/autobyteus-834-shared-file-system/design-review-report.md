@@ -1,22 +1,22 @@
 # Design Review Report — autobyteus-834: the Shared File System extension
 
-**Decision: Pass, ARCH-REV-009, round 9, 10 / 10.** SR-013, this difference only: after macOS's "Don't Allow" a folder is still taken away, and a folder on a network drive is refused in its own words. Both fit the code. No findings. AR-015 and AR-016 are corrected in the design.
+**Decision: Pass, ARCH-REV-010, round 10, 10 / 10.** SR-015, this difference only: on a Mac that refuses the folder, a connection ends with the unmount, a refused mount says so, and every connected row has its button. It fits the code, and evidence 19 shows it in the signed app. No findings; three small notes for the build.
 
 ## Review Round Meta
 
 - Upstream Requirements Doc: `requirements-doc.md` (Approved: SR-001, DEC-834-19; REQ-011, AC-022, AC-023, DEC-834-20 added in SR-005)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-013 at `b257d7632e`, difference to `674938a23c`; the parts it does not change keep their earlier verdict)
-- Supplemental Task Artifacts Reviewed: `follow-ups.md`, `docs/design-cases.md` Case 64; from earlier rounds `ui-ux-spec.md` @ `0c0a91d7`, evidence 09 to 13, the prototypes; new: evidence 14, `probes/look-again/`, the file server's `DESIGN.md`; round 7: `api-e2e-test-review-report.md` (TR-001), evidence 15, `probes/mac-cache-options/`, the logs E09, E19 and E20; round 8: evidence 16, `probes/mac-cache-options/door-answers.patch`, Case 65; round 9: evidence 18, `probes/mac-refused/`, `release-deployment-report.md` (N1-A, N1-B)
-- Relevant Solution Revision IDs: SR-001 to SR-013 (SR-011 and SR-012 were not sent for review; read only as context)
+- Reviewed Design Spec: `design-spec.md` (SR-015 at `8deaaa039e`; the parts it does not change keep their earlier verdict)
+- Supplemental Task Artifacts Reviewed: `follow-ups.md`, `docs/design-cases.md` Case 64; from earlier rounds `ui-ux-spec.md` @ `0c0a91d7`, evidence 09 to 13, the prototypes; new: evidence 14, `probes/look-again/`, the file server's `DESIGN.md`; round 7: `api-e2e-test-review-report.md` (TR-001), evidence 15, `probes/mac-cache-options/`, the logs E09, E19 and E20; round 8: evidence 16, `probes/mac-cache-options/door-answers.patch`, Case 65; round 9: evidence 18, `probes/mac-refused/`, `release-deployment-report.md` (N1-A, N1-B); round 10: evidence 19, `probes/mac-signed-app/`, `code-review-report.md` (CR-012 to CR-014), Case 68
+- Relevant Solution Revision IDs: SR-001 to SR-015 (SR-011, SR-012 and SR-014 were not sent for review; read only as context)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-009`
-- Current Review Round: 9
-- Trigger: SR-013, after delivery's check with the signed app
-- Prior Review Round Reviewed: 8 (ARCH-REV-008, Pass, 9.9)
-- Latest Authoritative Round: 9
-- Current-State Evidence Basis: worktree at `0b243f0d3e`. Up to round 5 `origin/personal` was ahead by autobyteus-923 and a version number; neither touches a file of this design. It is now 47 commits ahead of the build's branch; I did not check them, because SR-008 concerns the file server and the extension only. Own check: `review-evidence/arch-rev-004/module-cycles.txt`. Round 6: file server at `7c37859`; server worktree at `7eb48ac1a2`, in implementation; own test `review-evidence/arch-rev-006/results.txt`. Round 7: worktree at `7535593b78`, file server at `d2b23db`, extensions at `28cffb6`; own test `review-evidence/arch-rev-007/results.txt`. Round 8: file server at `d2b23db` with the prototype; own tests `review-evidence/arch-rev-008/results.txt`. Round 9: file server at `dc633cd`, extensions at `445864b`, by reading; evidence 18 is the designer's, nothing run again
+- Current Architecture Review Revision ID: `ARCH-REV-010`
+- Current Review Round: 10
+- Trigger: SR-015, after CRR-010 (SR-013 did not hold in the signed app)
+- Prior Review Round Reviewed: 9 (ARCH-REV-009, Pass, 10)
+- Latest Authoritative Round: 10
+- Current-State Evidence Basis: worktree at `0b243f0d3e`. Up to round 5 `origin/personal` was ahead by autobyteus-923 and a version number; neither touches a file of this design. It is now 47 commits ahead of the build's branch; I did not check them, because SR-008 concerns the file server and the extension only. Own check: `review-evidence/arch-rev-004/module-cycles.txt`. Round 6: file server at `7c37859`; server worktree at `7eb48ac1a2`, in implementation; own test `review-evidence/arch-rev-006/results.txt`. Round 7: worktree at `7535593b78`, file server at `d2b23db`, extensions at `28cffb6`; own test `review-evidence/arch-rev-007/results.txt`. Round 8: file server at `d2b23db` with the prototype; own tests `review-evidence/arch-rev-008/results.txt`. Round 9: file server at `dc633cd`, extensions at `445864b`, by reading; evidence 18 is the designer's, nothing run again. Round 10: extensions at `b56bb72`, by reading; evidence 19 is the designer's, nothing run again
 
 Paths: `S:` = `autobyteus-server-ts/src/`, `E:` and `F:` as in the design spec.
 
@@ -24,7 +24,7 @@ Paths: `S:` = `autobyteus-server-ts/src/`, `E:` and `F:` as in the design spec.
 
 - Task size: Large. Architectural risk: High. Unchanged and right.
 - Independent Architecture Review required by the classification: `Yes`
-- Correction required: none. The founder approved the design at SR-003 (2026-12-23). SR-005 adds only his own request of that day; his words are recorded with DEC-834-20. SR-006 and SR-007 change no behavior. SR-008 keeps what AC-009 already promised ("no text of another is lost") and names the case in it; no new approval is needed. SR-009 was approved, and the founder agreed to it, on the statement that no work is lost; for edits on a Mac that was not so (AR-014). SR-010 restores what was approved first, and he has been told. SR-013 adds one refusal to REQ-001; the Solution Designer decided it within the direction (DEC-834-25) and records that the founder was told.
+- Correction required: none. The founder approved the design at SR-003 (2026-12-23). SR-005 adds only his own request of that day; his words are recorded with DEC-834-20. SR-006 and SR-007 change no behavior. SR-008 keeps what AC-009 already promised ("no text of another is lost") and names the case in it; no new approval is needed. SR-009 was approved, and the founder agreed to it, on the statement that no work is lost; for edits on a Mac that was not so (AR-014). SR-010 restores what was approved first, and he has been told. SR-013 adds one refusal to REQ-001; the Solution Designer decided it within the direction (DEC-834-25) and records that the founder was told. SR-015 keeps the intended behavior and names what macOS does to it (DEC-834-27); the founder was told.
 
 ## Use Cases And Behavior Basis
 
@@ -206,7 +206,17 @@ Derived consumers listed: `Pass`. One word, one meaning: `Pass`
 
 ## Design Walk Verdict
 
-**Pass.** Round 9, SR-013, walked through `server/index.mjs` and `internal/folder`:
+**Pass.** Round 10, SR-015, on a Mac after "Don't Allow", walked through `server/index.mjs` and `ui/page.js`:
+
+- *Disconnect, Dismiss.* The record and the row go right after the unmount. A refused removal of the folder is only logged, so the dead end of CR-012 is gone. The same helps when the shared location itself is missing.
+- *First Connect, and macOS refuses the mount.* `mount` marks its error, `keep` releases the door, sets `notAllowedHere` and remembers the connection. That answers the page's Connect, and the loop goes on every 5 s. The row has Disconnect from then on. This is the same result as a mounted folder that is refused.
+- *Allowed later.* The next try mounts, `look` says yes: "Connected".
+- *Both ways to unmount fail.* The stream, the door and the mount are still there, so the row is "Not allowed by macOS" at once. The new loop opens a stream, which replaces the old one at the door, and asks again whether the folder is allowed. A later "allow" is seen, and a second Disconnect works.
+- *Turn off, Update, Remove.* `stop` returns after 4.5 s, and the disk service, a process of its own, finishes. The next start clears what is left; its `clear` does not touch folders with a record.
+- *Connect again at once under the same name.* `mount` uses the folder that stayed.
+- *Linux.* No refused mount and no `denied`. Only one thing changes: a folder that cannot be removed no longer holds up Disconnect.
+
+Round 9, SR-013, walked through `server/index.mjs` and `internal/folder`:
 
 - *Don't Allow, then Disconnect.* `look` has set `denied`, so the folder goes before the stream. `drop` stops the connection's loop first, and nothing else ends the stream in between. The record and the empty folder go after it.
 - *Don't Allow, then Turn off, Remove or quit.* The same `release`, about 0.2 s, inside the 4.5 s of `stop`.
@@ -227,7 +237,7 @@ Round 6, UC-003 with AC-009: a program on this computer looks for a file, anothe
 
 ## Material Premise Validation
 
-SR-013 rests on ordinary use: "Don't Allow" is macOS's highlighted button, and sharing a folder on a network drive is an ordinary try. MP-1 to MP-6 are answered by SR-004 and SR-005. AR-014 rested on ordinary use and one coincidence, both working on the same file within about 3 seconds. AR-015 needs several at once (an own save under way, another program looking, answers that overtake each other, a read within 50 ms) and was not seen in about 720 saves on a real mount, so it does not block. AR-016 needs another computer's save in the 50 ms between a look and a read: the coincidence DEC-834-21 already accepts. SR-008 rests on ordinary use: several agents in one folder, and one coincidence (the other computer makes the file between the look and the save), which on Linux 6.8 has no time limit. DS-013 and DS-014 rest on ordinary use (restart, a sleeping storage computer), so their machinery is justified.
+SR-013 and SR-015 rest on ordinary use: "Don't Allow" is macOS's highlighted button, and sharing a folder on a network drive is an ordinary try. MP-1 to MP-6 are answered by SR-004 and SR-005. AR-014 rested on ordinary use and one coincidence, both working on the same file within about 3 seconds. AR-015 needs several at once (an own save under way, another program looking, answers that overtake each other, a read within 50 ms) and was not seen in about 720 saves on a real mount, so it does not block. AR-016 needs another computer's save in the 50 ms between a look and a read: the coincidence DEC-834-21 already accepts. SR-008 rests on ordinary use: several agents in one folder, and one coincidence (the other computer makes the file between the look and the save), which on Linux 6.8 has no time limit. DS-013 and DS-014 rest on ordinary use (restart, a sleeping storage computer), so their machinery is justified.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -254,6 +264,10 @@ None.
 | AR-014 High | Resolved in SR-010 | Files are asked again at each open. Evidence 16: 0 of 90 edits lost, 0 of 40 commits refused, storage away and frozen right; costs stated. The three texts are right |
 | AR-015 Low | Resolved | The design has the corrected rule and its reason |
 | AR-016 Low | Resolved | AC-009, DEC-834-21 and the tradeoff say it as it is |
+
+| N1-A, CR-012 to CR-014 (delivery, source review) | Resolved in the design, SR-015 | Evidence 19, rows 1 to 12, in the signed app |
+
+**My own part:** I passed SR-013 by reading and took the test app's one step for the whole action. I walked the unmount, but not whether macOS also refuses the removal after it.
 
 ### New findings
 
@@ -289,11 +303,16 @@ Overall: **10 / 10**. Pass bar: 9.5 in every category.
 
 - N-1, N-4, N-5, N-6, N-8 and N-9 stay as the design plans them. DS-014 is by reading; AC-012 proves it.
 - Accepted limit: an agent on a connected computer keeps a dead folder after Off, Update or Disconnect there, until it is stopped and written to again. Off warns before; Update does not. SR-006 names it where Update is described.
+- **Round 10, notes for the build, no findings (each rare, each one line of code):**
+  - Take a connection up again only if it has a record that has not ended *and* is still the one in `live`. An unmount can take 15 s; if the user turns the extension off meanwhile, `stop` has emptied `live`, and no new loop may start.
+  - `remember` now also runs in the `catch` of `keep`. An error there must not leave the loop, else the user's Connect never gets its answer.
+  - If the old loop is still waiting for a stream when the connection is taken up again, its late `release` hits the new one. It repairs itself with the next try.
+- Not run in the signed app, as the design says: Remove, and both ways to unmount failing.
 - **Round 9, notes for the build, no findings:**
   - `networkDrive` also needs its entry in `FOLDER_REFUSALS` (`ui/page.js`), else the page says "It didn't work" as before. The list of refusals in the file server's `README.md` gets the network drive.
   - "Cannot hold it up" is true for the new check only: `Check` follows the path's links first and can wait there for a drive that does not answer. Rare; as today.
   - Rare: Windows drives inside WSL count as `9p`, a network drive.
-- Not tested, as the design says: the signed app with the fix, and macOS's question for a real external disk.
+- Not tested, as the design says: macOS's question for a real external disk.
 - SR-010 was tested in one VM with 1 ms each way. A real network, a real USB disk and the node's own calls remain for the list "To repeat after the build".
 - **S-1 (taken in SR-008), tested:** let the mark also name the file (its number, as tested; with its birth time, as in the handle, a reused number cannot pass either), not only the opening and the name. Today's words let one case through: within 10 s after such a save, the other computer deletes the file and makes it again, this computer has looked in between, and it saves again. The text is then mixed on Linux 6.8 and macOS. With the file in the mark the case is right on all three systems, and all other cases stay right. No finding, because it needs the same race twice within 10 s.
 - For the implementation: decide "there and not empty" where the create itself finds the file (`Share.Create`), not by a lookup before it, as the prototype does; a file made between the two would be missed. The answer per system belongs to `nfs`.
@@ -308,4 +327,4 @@ Overall: **10 / 10**. Pass bar: 9.5 in every category.
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: 10 / 10. No category below 10
-- Scope of round 9: SR-013 only. The verdicts of the earlier rounds stay for the rest of the design.
+- Scope of round 10: SR-015 only. The verdicts of the earlier rounds stay for the rest of the design.

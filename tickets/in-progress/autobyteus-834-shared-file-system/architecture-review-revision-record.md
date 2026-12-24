@@ -13,6 +13,7 @@
 | ARCH-REV-007 | Round 7, SR-009 | SR-009 | Pass | Fail | 9.7; 7 (Use Cases) | AR-014 |
 | ARCH-REV-008 | Round 8, SR-010 | SR-010 | Fail | Pass | 9.9; 9.5 (Use Cases, Data Contract) | AR-014, AR-015, AR-016 |
 | ARCH-REV-009 | Round 9, SR-013 | SR-013 | Pass | Pass | 10; 10 | AR-015, AR-016 |
+| ARCH-REV-010 | Round 10, SR-015 | SR-015 | Pass | Pass | 10; 10 | none |
 
 ## Revision Entries
 
@@ -217,3 +218,22 @@ None open. Of TR-001: the pulled disk and the letter case are rightly accepted; 
 - Score change: 9.9 → 10
 - Recommended recipient: `/implementation_engineer`, with a notice to `/solution_designer`
 - Remaining risks or uncertainty: the signed app with the fix; macOS's question for a real external disk (DEC-834-25)
+
+### ARCH-REV-010 — A connection ends with the unmount
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 10, SR-015 at `8deaaa039e`, this difference only
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review.md`; it answers the Code Reviewer's CR-012 to CR-014 (CRR-010)
+- Relevant solution revision IDs: SR-015
+- Prior authoritative decision: Pass (ARCH-REV-009)
+- Current authoritative decision: Pass
+
+#### Prior Finding Resolution
+
+None open. SR-013, which I had passed, did not hold in the signed app; SR-015 corrects it.
+
+- New or remaining finding IDs: none; three notes for the build
+- Material classification changes: none (Large, High)
+- Score change: 10 → 10
+- Recommended recipient: `/implementation_engineer`, with a notice to `/solution_designer`
+- Remaining risks or uncertainty: Remove, and both ways to unmount failing, were not run in the signed app
