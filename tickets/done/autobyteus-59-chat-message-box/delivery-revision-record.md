@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | API/E2E pass (API-REV-002) | N/A | Integrated, verified, docs synced; merge held for clearance | docs sync report, handoff summary, release report, release notes |
+| DR-002 | Merge cleared by the Project Task Manager | Merge held | Finalized, released, cleaned up | release report, handoff summary, follow-ups, `evidence/DEL-01-release-smoke.txt` |
 
 ## Revision Entries
 
@@ -22,4 +23,20 @@
 - Terminal return to the Solution Designer: `Not yet eligible`
 - Why recorded: baseline before the merge
 - Next recipient/action: the Project Task Manager, merge plan
+- Remaining untested scope: physical scaled screen, macOS, Windows, real iPhone
+
+### DR-002 — Finalized and released
+
+- Delivery round and trigger: second round; the merge was cleared
+- Triggering upstream evidence: the clearance; API-REV-002 unchanged
+- Prior authoritative result: DR-001, merge held
+- Current authoritative result: complete
+- Docs sync report: `docs-sync-report.md` (plus the SDK 0.6.1 compatibility row at the release)
+- Handoff summary: `handoff-summary.md`
+- Release report: `release-deployment-report.md`
+- Integration and post-integration verification: merge 654a286e18 of `origin/personal` 090d049444; gates passed
+- Verification and finalization state: merged as d25d9db4d3 and 28945f94a9; `v1.5.21-beta.5` and `application-sdk-v0.6.1` released
+- Terminal return to the Solution Designer: eligible
+- Why recorded: finalization, release and cleanup results
+- Next recipient/action: the Solution Designer, `Delivery Completed`
 - Remaining untested scope: physical scaled screen, macOS, Windows, real iPhone

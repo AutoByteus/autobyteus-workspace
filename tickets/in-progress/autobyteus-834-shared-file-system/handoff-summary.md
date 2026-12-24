@@ -2,12 +2,18 @@
 
 ## Status
 
-In delivery. Finalization and the release of REQ-012 are under way; the outcome of each step is in
-`release-deployment-report.md`.
+**Blocked, partial release.** Finalized in all three repositories and released as AutoByteus `v1.5.21-beta.4`. The
+check of step 2 (signed `v1.5.21-beta.5`) found two failures, so the file server `v0.3.0` and the extension were **not**
+released. Details: `release-deployment-report.md`.
+
+- N1-A: after "Don't Allow" on macOS's question, Disconnect fails and the connection stays stuck.
+- N1-B: a folder on a network volume cannot be shared, and the page only says "It didn't work".
+- The network question and a later "allow" without restart are as designed. The external-disk question is unverified.
 
 - `task_size=Large`, `architectural_risk=High`, reviewed route (architecture review, code review, test-code review)
 - Repositories and targets: AutoByteus → `origin/personal`; file server `AutoByteus/autobyteus-nfs` → `main`;
   extensions `AutoByteus/autobyteus-extensions` → `main`
+- Finalized: AutoByteus merge `58d0740f99`; extensions `main` `b3ec7c6`; file server `main` `80d22c0`
 - Integration: `origin/personal` `cb88731622` merged into the ticket branch (`d22c1200ad`). The new base commits are
   another ticket's records only, so no earlier result is reached and nothing was rerun. The other two repositories
   already contain their targets.

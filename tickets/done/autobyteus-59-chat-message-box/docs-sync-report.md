@@ -23,7 +23,7 @@
 | `DESIGN.md` | Whether sizing by rows is a project rule | `No change` | The change is local to one box; no rule of the project's structure changed |
 | `RELEASE.md` | Releases follow this merge | `No change` | Its steps cover the release and the SDK publish |
 | `autobyteus-application-frontend-sdk/README.md` | Describes the chat panel | `No change` | Does not describe how the box is sized |
-| `docs/custom-application-development.md` | SDK versions | `No change` now | The 0.6.1 row is added by the SDK release step |
+| `docs/custom-application-development.md` | SDK versions | `Updated` at the SDK release | The 0.6.1 compatibility row (e3d3f8d92f) |
 
 ## Docs Updated
 
@@ -49,5 +49,5 @@ The reason for sizing by rows is written beside the code in `agent-chat-view.ts`
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: the Project Task Manager's clearance for the merge into `origin/personal`
+- Next delivery action: none; finalized and released (`release-deployment-report.md`)
 - Notes: none

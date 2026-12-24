@@ -1,0 +1,35 @@
+Release smoke and signed-in Grok turn before tagging v1.5.21-beta.5 (delivery, 2026-12-24).
+
+== Release smoke, passing run on d25d9db4d3
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    d25d9db4d39c687d06893f8c4e66314b830c6650
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 166s, antigravity 70s, autobyteus 49s, grok-versions 401s
+result    PASS
+
+== Signed-in Grok 2.x turn (verdict only)
+GROK_RELEASE_TURN 2.0.25 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+
+== Earlier smoke runs, not product faults (rows that failed)
+run 1, shell umask 002:
+Grok 1.x    real CLI + local model, tool call                             FAIL    skipped: tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts: SECRET_VAULT_UNAVAILABLE
+Grok 2.x    real CLI + local model, tool call                             FAIL    skipped: tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts: SECRET_VAULT_UNAVAILABLE
+run 2, slow installer download:
+Grok 2.x    real CLI + local model, tool call                             FAIL    skipped: Error: Command failed: bash install.sh
