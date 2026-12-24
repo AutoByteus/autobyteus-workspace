@@ -16,6 +16,7 @@
 | SR-010 | Design, Requirements, Evidence | ARCH-REV-007 (Fail, Design Impact) | AR-014 | Approved (SR-009), review failed | Passed (ARCH-REV-008) | UC-003; REQ-004; AC-009; DEC-834-21; Mac mount options; the door | A Mac asks again about each file; the door repeats an answer for 50 ms |
 | SR-011 | Requirements, Evidence | API/E2E round 2: a question on QR-002 | N/A | Passed (SR-010), built, in API/E2E | Approved | QR-002; AC-008; DEC-834-21, new 23 | The price on a Mac corrected and accepted; no technical change |
 | SR-012 | Requirements | The founder, 2026-12-24 | N/A | Approved (SR-011), API/E2E passed (API-REV-002) | Approved by the founder | REQ-012, AC-024, DEC-834-24, DEC-834-18 | The release is part of the ticket |
+| SR-013 | Requirements, Design, Evidence | Delivery DR-001: Blocked, partial release | N1-A, N1-B | Approved (SR-012), beta released | Revised; ready for its review | REQ-001; AC-001, 013; DS-007; DEC-834-25 | Unmount also when macOS refuses; a network drive is refused in words |
 
 ## Revision Entries
 
@@ -194,3 +195,16 @@
 - **Changed:** REQ-012, AC-024, DEC-834-24; DEC-834-18 names the beta as the signed app for N-1; step 8 of the design.
 - **Approval:** the founder, 2026-12-24. **Classification:** unchanged, Large / High. No review is repeated.
 - **Next action:** the Delivery Engineer delivers and releases by `RELEASE.md` of the three repositories.
+
+### SR-013 — What the signed app showed
+
+- **Phase and classification:** Design Impact (N1-A), Requirement Gap (N1-B), and an evidence decision.
+- **Trigger:** the Delivery Engineer's check with the signed beta (DR-001). He stopped before the file server release.
+- **Prior status:** SR-012; AutoByteus merged and in beta. **Current status:** revised; ready for its review.
+- **N1-A:** "Don't Allow" is macOS's highlighted button, so this is ordinary use. The disk service unmounts what `umount` may not. Tested in a refused test app with macOS's protection on (evidence 18).
+- **N1-B:** refused in plain words; the reasons are in DEC-834-25.
+- **External disk question:** cannot be tested here; accepted (DEC-834-25).
+- **Changed code:** the extension (`server/index.mjs`, the page's words) and the file server (`internal/folder`). AutoByteus itself does not change, so no new beta is needed.
+- **Intended behavior changed:** one more refusal in REQ-001. **Approval:** the Solution Designer within the direction; the founder told, 2026-12-24. **Classification:** unchanged, Large / High.
+- **To repeat after the build:** Disconnect, Turn off and Remove after "Don't Allow" with the signed app and macOS's protection on; Disconnect on a Mac with access and on Linux once; a folder on a network drive on both systems.
+- **Next action:** the Architecture Reviewer, this difference only; then implementation, source review, API/E2E, and delivery goes on at step 3.

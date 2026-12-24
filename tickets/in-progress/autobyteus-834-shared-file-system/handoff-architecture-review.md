@@ -1,23 +1,20 @@
 # Handoff to the architecture review — autobyteus-834
 
-**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High. **Revision:** SR-010. **For:** round 8, AR-014 only (ARCH-REV-007, Fail).
+**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High (the whole solution; this difference is small). **Revision:** SR-013. **For:** a review of this difference, after ARCH-REV-008 (Pass).
 
-The founder approved the design at SR-003 on 2026-12-23. SR-010 restores what was approved first ("no text of another is lost"); he is told that "nothing is lost" in SR-009 was wrong for edits.
+AutoByteus is merged and in beta (v1.5.21-beta.4). The file server and the extension are not released: delivery stopped before them, because its check with the signed app found two failures (`release-deployment-report.md`, N1-A and N1-B).
 
-**Changed since round 7 (SR-010):**
-- The Mac's mount options: files not remembered, folders 3 s, as you recommended, and `nonegnamecache`.
-- One rule of the door, new: on macOS it repeats a successful GETATTR answer for 50 ms. Without it a 200 MB file read 8 KB at a time takes 111 s instead of 3.
-- REQ-004, AC-009, DEC-834-21; the tradeoffs; the texts for three documents (with your wording on ejecting the disk); a row of the walk; Case 65.
-- Read: SR-010 in `solution-revision-record.md`; in the design "Mount options" and "The door repeats an answer"; note P-16; `evidence/16-files-not-remembered-on-a-mac.txt`; `probes/mac-cache-options/door-answers.patch` (the prototype).
-- To judge: can the door's 50 ms give a Mac wrong data in a way that evidence 16 does not show, above all after its own changes?
+**Changed (SR-013):**
+- After "Don't Allow", macOS can block `umount`: `unmount` then uses macOS's disk service (`diskutil unmount force`); a refused connection is unmounted before its stream ends.
+- A folder on a network drive is refused with its own sentence (`networkDrive`).
+- "Files & Folders" as macOS writes it. macOS's question for an external disk stays untested (DEC-834-25).
+- Read: SR-013; in the design "When macOS refuses the folder", "A folder on a network drive", DS-007; REQ-001, AC-013, DEC-834-25; note P-18; `evidence/18-unmount-when-macos-refuses.txt`.
 
-**After a Pass, for the Implementation Engineer** (one round):
-1. The mount options in the extension (`shared-file-system/server/index.mjs`, `macMountOptions`) with its test, and the door's rule in the file server with the tests the design names.
-2. The three texts into the file server's `README.md`, `autobyteus-server-ts/docs/modules/file_shares.md` and the extensions repository's `README.md`; the file server's `DESIGN.md` gets the door's rule.
-3. The merge with `origin/personal` as `code-review-report.md`, "Integration With The Target", describes: four conflicts (one is `docs/design-cases.md`; number Case 65 again if it is taken), and `fileShares` in `PHONE_QUERIES` (`autobyteus-server-ts/src/api/security/phone-permissions.ts`), else a phone shows no shared folders.
-4. Then the source review, and API/E2E: what SR-010 names under "To repeat after the build", the phone's workspace menu, and the node-access cases not run yet.
+**After a Pass, for the Implementation Engineer:** the extension (`/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system`) and the file server (`/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system`), with the tests the design names. Both worktrees first take their `main` (delivery's merge). AutoByteus's code does not change. Then the source review, and API/E2E: what SR-013 names under "To repeat after the build". Delivery then goes on at step 3 of REQ-012, which the founder has approved.
 
 ## Earlier rounds
+
+**SR-010 to SR-012:** a Mac asks again about each file, with the door's repeated answer (passed, ARCH-REV-008); the speed limit for a Mac; the release as part of the ticket.
 
 **Changed in SR-009:** three measured limits after TR-001. The pulled disk (DEC-834-10) and the letter case (DEC-834-22) were accepted in round 7; the git limit was not, see SR-010.
 
@@ -46,9 +43,9 @@ The founder wants one computer (another Mac with a big disk, or a Linux machine 
 
 | File | |
 | --- | --- |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/requirements-doc.md` | Approved, SR-010 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/requirements-doc.md` | Approved, SR-013 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/design-spec.md` | To review |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/investigation-notes.md` | Facts C-1 to C-28, results P-1 to P-16, unproven N-1 to N-9 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/investigation-notes.md` | Facts C-1 to C-28, results P-1 to P-18, unproven N-1 to N-9 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/solution-revision-record.md` | |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/follow-ups.md` | FU-834-01 to 11; 09 is resolved by SR-009 and SR-010 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/10*`, `11*`, `12*`, `13*` and `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/probes/` | Results and prototypes |
