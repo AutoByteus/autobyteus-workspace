@@ -82,6 +82,11 @@ documents only. Nothing ran on the user's desktop, against his running applicati
 
 Also only checkable later by the user: DEC-008 (the permission after a real app update; no second release exists).
 
+Correction after the round (2026-12-24): a full virtual machine was **not tried**. This computer has KVM and QEMU, so a
+virtual Ubuntu desktop (not headless, with a real login and lock screen, running the built app) may prove AC-007, the last
+part of AC-002, AC-010 and possibly DEC-008. The user asked to be involved only if needed. The next round tries the virtual
+machine first; until then these rows mean "not yet proven", and none of them should go to the user on this report alone.
+
 ## Validation Confidence Scorecard (Mandatory)
 
 Post-repository means after R01 to R05, D01, D02 and the probes P01 to P05.
