@@ -2,7 +2,7 @@
 
 ## Release / Publication / Deployment Scope
 
-Finalization into `origin/personal`. No release or deployment is asked for.
+Finalization into `origin/personal` and one beta release. No stable release and no deployment.
 
 ## Project Release Guide
 
@@ -13,7 +13,7 @@ Finalization into `origin/personal`. No release or deployment is asked for.
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`, `Updated`
-- Delivery revision record: `delivery-revision-record.md`, `DR-001`
+- Delivery revision record: `delivery-revision-record.md`, `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -41,6 +41,7 @@ Finalization into `origin/personal`. No release or deployment is asked for.
 - Post-integration verification result: `Passed`
 - Delivery edits started only after integrated state was current: `Yes`
 - Handoff state current with latest tracked remote base: `Yes`
+- Second refresh, after the founder's word: `674938a23c`, 4 commits (application SDK 0.6.1 version numbers, delivery records), merged in `de3c4eae7c`. No file is changed by both sides, and nothing that this ticket changes reads those numbers. Rerun plan: step 1 only. Frozen install, licensing, hygiene, test catalog, contract dist, module cycles and the Secret Gate: all exit 0. The results above stand
 
 ## Verification
 
@@ -56,22 +57,23 @@ Finalization into `origin/personal`. No release or deployment is asked for.
 | AC-006 | API-14; recordings in API-01, API-12 | Each billing kind; for the real programs from recordings | `Proven` |
 | AC-007, AC-008, AC-012, AC-028 | API-01, API-11, API-12 | Runs recorded in the handoff; their tests passed again after the merge | `Proven` |
 | AC-009, AC-010, AC-011 | API-13, API-20-4, API-22 | Order by cost right both ways; English and Chinese numbers only, in a German browser | `Proven` |
-| AC-013 | - | The criterion is the founder's own word | `User Check` |
+| AC-013 | - | Closed by the founder's acceptance, 2026-12-24. He did not say that he looked at the app himself | `Accepted by the founder` |
 | AC-014, AC-015 | API-21 log | Each call once; after the cut connection the page showed the missed usage in 0.2 s | `Proven` |
 | AC-016 | API-03, web reruns | Component tests | `Proven` |
 | AC-027 | API-23 | 0 key values found; the control finds 9 files | `Proven` |
 | AC-029 | API-14 | Two keys apart; renamed, then removed, figures unchanged | `Proven` |
 
 - More evidence requested: None
-- User check needed: `Yes`. He asked to check it himself (AC-013)
-- What he looks at: the desktop app built from the merged code, with made-up runs. Before asking I opened it: `evidence/delivery/founder-check-run.png`, `founder-check-team-live.png`, `founder-check-analytics.png`. $6.96 + $3.60 = $10.56 API cost, and one message raised the Team live. The Claude and Codex rows were written into the sample's database; the Antigravity rows come from a scripted program
-- User check reference: open
-- Re-verification after later re-integration: Not needed so far
+- User check needed: `Yes`: AC-013 was his to confirm
+- What was prepared for him: the desktop app built from the merged code, with made-up runs. Before asking I opened it: `evidence/delivery/founder-check-run.png`, `founder-check-team-live.png`, `founder-check-analytics.png`. $6.96 + $3.60 = $10.56 API cost, and one message raised the Team live. The Claude and Codex rows were written into the sample's database; the Antigravity rows come from a scripted program
+- User check reference: his word to the Solution Designer, recorded in the requirements doc (Document Status, AC-013) and in SR-024
+- Re-verification after later re-integration: not needed; the second refresh reached nothing of this ticket
 
 ## Release Decision
 
-- Decision: `No release`
-- Decided by: the release guide's default. Nobody asked for a release
+- Decision: `Beta`, one release; no stable release
+- Decided by: the founder, 2026-12-24, relayed by the Solution Designer (DEC-031)
+- Hold of autobyteus-834 ("held before the file server release"): does not reach this beta. Its AutoByteus part has been out since 1.5.21-beta.4; what is held is the file server program and the extension, which are released from other repositories
 
 ## Docs Sync Result
 
@@ -79,17 +81,17 @@ Finalization into `origin/personal`. No release or deployment is asked for.
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/token-area-per-provider`: `No`, after the check
+- Ticket moved to `tickets/done/token-area-per-provider`: `Yes`
 
 ## Repository Finalization
 
-- Ticket branch: `codex/token-area-per-provider`, local, not pushed
+- Ticket branch: `codex/token-area-per-provider`
 - Finalization target: `origin`, `personal`
-- Repository finalization status: open, waits for AC-013
+- Repository finalization status: recorded after the merge
 
 ## Release / Publication / Deployment
 
-- Applicable: `No`
+- Applicable: `Yes`. The result is recorded after the release
 
 ## Post-Finalization Cleanup
 
@@ -116,9 +118,9 @@ Revert the merge on `personal`. A user can go back: I started 1.5.21-beta.3 on a
 
 ## Final Status
 
-- Verification complete: `No`, AC-013 is open
+- Verification complete: `Yes`
 - Repository finalization complete: `No`
-- Applicable release/deployment/rollout complete or not required: `Yes`
+- Applicable release/deployment/rollout complete or not required: `No`
 - Applicable safe cleanup complete or not required: `No`
-- Unresolved blocker: the founder's check
+- Unresolved blocker: `None`
 - Successful terminal package eligible for return: `No`

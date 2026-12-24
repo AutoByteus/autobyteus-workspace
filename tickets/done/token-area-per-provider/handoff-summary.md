@@ -15,11 +15,11 @@ A run's usage is recorded for each agent runtime and model with who paid it, and
 
 ## Integrated state
 
-`origin/personal` `480382a1bb` (autobyteus-834, autobyteus-59, 1.5.21-beta.5) is merged. One conflict, `docs/design-cases.md`: a number both sides had used. The rerun plan and its results are in the release/deployment report; all pass.
+`origin/personal` `674938a23c` is merged, in two steps: `480382a1bb` (autobyteus-834, autobyteus-59, 1.5.21-beta.5), then the application SDK 0.6.1 and records. One conflict, `docs/design-cases.md`: a number both sides had used. The rerun plan and its results are in the release/deployment report; all pass.
 
 ## Verification
 
-From the evidence every criterion is proven except AC-013, which is the founder's own check. It is **open**.
+From the evidence every criterion is proven except AC-013, which was the founder's to confirm. He closed it on 2026-12-24 by asking for the beta release (requirements doc, Document Status and DEC-031). He did not say that he looked at the test copy himself.
 
 ## What the user should know
 
@@ -30,11 +30,11 @@ From the evidence every criterion is proven except AC-013, which is the founder'
 
 ## Finalization
 
-Not done: waits for AC-013.
+Merged into `origin/personal`; commits are in `release-deployment-report.md`.
 
 ## Release
 
-None. It needs his word. Notes for it: `release-notes.md`.
+One beta, on the founder's word (DEC-031). No stable release. The result is in `release-deployment-report.md`.
 
 ## Open items
 
