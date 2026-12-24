@@ -2,19 +2,36 @@
 
 The plan. Results are in `api-e2e-execution-coverage-report.md`.
 
+## Round 2: What Is Planned
+
+Trigger: CRR-004 (pass) on IR-003, which corrects API-F-001 and API-F-002. Basis: SR-023, DEC-030. Commit under test: `5233050c71` (code `200e79806a`); base unchanged, no merge since round 1.
+
+What changed: a run's row stores how many of its tokens have no price; a daily row works it out; the page shows the count, or "part has no price" where nobody knows it. The SQL step, the migration, figures, GraphQL, live message, Token tab and Token Statistics are touched.
+
+| Case ID | In Round 2 | Why |
+| --- | --- | --- |
+| API-20 | Run again first, on new data from the released app | It failed. Its data folder of round 1 lacks the new column |
+| API-24 | New: earlier usage of a run whose model was changed, then more calls | DEC-030, seen in a running app; the review names the run card as not seen |
+| API-15, API-16 | Run: the engineer wrote these tests with the fix (paths below); I run them and check that they fail without it | They guard the two findings |
+| API-11, API-12, API-14 | Run again | They go through the changed fold, migration and figures |
+| API-40 | Run again | `prisma/**`, `generated/**` and contract packages changed |
+| API-13 | Run again | Its seed and its checks changed |
+| API-01, API-02, API-03 | Reused, with the engineer's results of IR-003 | They ran on the code of `200e79806a` or on `7b70bd37af`, after which only tests changed |
+| API-10, API-21, API-22, API-23 | Round 1 results stay | The change adds one figure; server stop, reconnect, notices, number formats and keys are not touched. New calls that reach an open page are seen again in API-20 |
+
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-022); data contract: `data-contract.md`
+- Requirements Doc: `requirements-doc.md` (SR-023); data contract: `data-contract.md`
 - Investigation Notes: `investigation-notes.md`; Solution Revision Record: `solution-revision-record.md`
-- Design Spec: `design-spec.md` (SR-022)
+- Design Spec: `design-spec.md` (SR-023)
 - Supplemental Task Artifacts: UI design, `/Users/normy/autobyteus_org/autobyteus-web-design`, commit `6d1adf32`, `tickets/done/token-area-687/`
-- Design Review Report: `design-review-report.md` (ARCH-REV-003); record: `architecture-review-revision-record.md`
-- Implementation Handoff / Record: `implementation-handoff.md`, `implementation-revision-record.md` (IR-002)
-- Code Review Report / Record: `code-review-report.md`, `code-review-revision-record.md` (CRR-002, pass)
+- Design Review Report: `design-review-report.md` (ARCH-REV-004); record: `architecture-review-revision-record.md`
+- Implementation Handoff / Record: `implementation-handoff.md`, `implementation-revision-record.md` (IR-003)
+- Code Review Report / Record: `code-review-report.md`, `code-review-revision-record.md` (CRR-004, pass)
 - Delivery Revision Record: `N/A`
-- API/E2E Revision Record: `api-e2e-revision-record.md`; current ID `API-REV-001`
-- Current Investigation Round: 1. Trigger: CRR-002. Prior Investigation: none
-- Commit under test: `cbac7983b4` (code `5932b76a2f`), base merged `13324d3376`
+- API/E2E Revision Record: `api-e2e-revision-record.md`; current ID `API-REV-002`
+- Current Investigation Round: 2. Trigger: CRR-004. Prior: round 1 (CRR-002), this document
+- Commit under test: `5233050c71` (code `200e79806a`), base merged `13324d3376`. Round 1: `cbac7983b4`
 
 ## Current Requirement And Design Basis
 
@@ -142,9 +159,10 @@ I had already read the handoff when I made this pick, so it is less independent 
 | API-12 | AC-003, 005, 006, 028 | No user sequence | Changed e2e files without a recorded run | `Existing Test` | Five files of the inventory | Changed and never run |
 | API-13 | UC-005, AC-009 to 011 | UC-005, as written | Browser, real server | `Durable` | Statistics probe, with Est. cost sorted in both directions over runs of every kind of money | Named open by the review |
 | API-14 | UC-001 to 003; AC-001, 002, 004 to 006, 029 | Passed | Real server, sockets, Key Vault | `Durable` | New e2e: a Team told of its usage, a delegated copy on another runtime, a run that changes keys and runtimes | No test joins these parts |
-| API-15 | UC-001, 003; AC-002 | As API-20 | Web component | `Durable`, `Next Round` | Spec: one row whose price covers only a part, in `RunUsageFigures` and in an opened run of Run details, says "part has no price" | Guards API-F-001; written with the fix |
-| API-16 | UC-001, 002, 005; AC-002, 004 | As API-20 | Server figures, GraphQL | `Durable`, `Next Round` | Two runs on one runtime model, one priced and one without a price: the count of tokens without a price. Expected number after the decision on API-F-002 | Guards API-F-002; waits for that decision |
+| API-15 | UC-001, 003; AC-002 | As API-20 | Web component | `Existing Test` | `TokenUsageMeterPanel.spec`, `TokenUsageTaskStatisticsTable.spec`, `TokenUsageBreakdown.spec`, `TokenUsageTrendChart.spec`, `operationDocuments.spec`; again without the fix | Guards API-F-001; written by the engineer with the fix |
+| API-16 | UC-001, 002, 005; AC-002, 004 | As API-20 | Server figures | `Existing Test` | `unit/token-usage/projections/unpriced-tokens`, `usage-figures`, migration test, repository integration; again without the fix | Guards API-F-002; written by the engineer with the fix |
 | API-20 | UC-001, 003, 005; AC-002, 003, 009, 011, 013 in part | Passed | Packaged desktop app | `Journey` | Work in the released app, update to this build, open the old run and the old Team, sort Run details, work on | A packaged app and its update cannot be a repository test |
+| API-24 | UC-001 to 003, 005; AC-002, 003; DEC-030 | Passed | Packaged app | `Journey` | In the released app one run works on a model without a price and then on one with a price; a Team member too. Update; look at the run card, the Team table, both pages of Token Statistics; go on in each; go on in another run on a second model | The only everyday way to a count that nobody knows |
 | API-21 | UC-002, 007, 008; AC-004, 005, 014, 015 | Passed | Browser, real server | `Temporary Probe` | Team's Token tab open while a copy works; the connection is cut while the Team works and comes back | It needs a cut connection and a scripted Team; the rules have unit tests |
 | API-22 | AC-011 | UC-005, as written | Browser | `Temporary Probe` | English app on a computer set to German: numbers of both pages | The specs cover the formatter |
 | API-23 | AC-027 | No user sequence | Database, logs, answers | `Temporary Probe` | Search every output of API-14, 20 and 21 for the made-up key values, with a positive control | One-time scan |
@@ -158,6 +176,7 @@ I had already read the handoff when I made this pick, so it is less independent 
 | --- | --- | --- | --- | --- | --- | --- |
 | API-14 | A person works with a Team; a member delegates a Task to an agent on another runtime. Later he stops a run, chooses another key, continues, renames the old key and removes it | Somebody who moves from a company key to a private one; AC-029 names it | None | The models' answers are scripted. Nothing is held | `Passed` | - |
 | API-20 | A person used the app before the update, updates, wants to know which run was expensive, and goes on in an old conversation | Everybody who updates | None | Agents' answers are scripted | `Passed` | - |
+| API-24 | A person works with an agent on one model, stops it, chooses another model and goes on. Later he updates the app, opens the conversation and goes on | Everybody who tries a better or a cheaper model in a conversation; the app has a control for it | None: the first model had no price in the old version, as every Antigravity name with its effort | Agents' answers are scripted | `Passed` | - |
 | API-21 | A person watches a Team's Token tab; the connection drops for some seconds while the Team works, and comes back | Laptop sleep, a node on another computer, a changed network | 1: the drop during work. AC-015 names it | The proxy keeps the connection cut for about 10 s, as a short sleep does | `Passed` | - |
 
 ## Durable Coverage To Add
@@ -165,8 +184,6 @@ I had already read the handoff when I made this pick, so it is less independent 
 | Case ID | Planned Test Path | Why |
 | --- | --- | --- |
 | API-14 | `autobyteus-server-ts/tests/e2e/token-usage/run-usage-notice-and-keys.e2e.test.ts` | The notice, the sums and the key names meet only in a real server |
-| API-15 | With the fix, beside the component | `Next Round` |
-| API-16 | With the decision, beside the figures' tests | `Next Round` |
 
 ## Durable Coverage To Update
 
@@ -194,10 +211,10 @@ None.
 
 ## Ambiguities Or Reroute Triggers
 
-- **API-F-002, `Design Impact`:** REQ-003 asks for "the tokens without a price stated as a count". The data contract (C-5) counts only the tokens of rows that have no price at all. When one runtime model has usage with and without a price, the count leaves the unpriced part out. Which of the two holds is the Solution Designer's decision; the failure-origin review comes first.
+- **API-F-002, `Design Impact`, round 1; decided and corrected in SR-023:** REQ-003 asks for "the tokens without a price stated as a count". The data contract (C-5) counts only the tokens of rows that have no price at all. When one runtime model has usage with and without a price, the count leaves the unpriced part out. DEC-030 decides it.
 
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
 - Durable Coverage Will Be Added / Updated / Removed: `Yes`
-- Reroute Required: `Yes`, through failure-origin review (API-F-001, API-F-002; found in execution)
+- Reroute Required: `No` (round 1: `Yes`, API-F-001 and API-F-002)

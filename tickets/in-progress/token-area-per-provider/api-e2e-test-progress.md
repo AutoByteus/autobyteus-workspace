@@ -22,3 +22,17 @@
 | 2026-12-24 15:02 | API-20 | Completed | Fail | Update and sort pass; earlier Team: API-F-001 and API-F-002 |
 | 2026-12-24 15:06 | API-14 | Checkpoint | | Consumer suite of the changed helper, typecheck and a last run of the final file: Pass |
 | 2026-12-24 15:07 | API-20 | Checkpoint | | Stored tokens without a price recorded beside what the pages said |
+
+## Round 2
+
+| Time | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 2026-12-24 16:29 | API-40 | Started | | Background, log `/private/tmp/api687/logs/API-40-fresh-build.log` |
+| 2026-12-24 16:31 | API-20, API-24 | Started | | Earlier runs made in the released app 1.5.21-beta.3 while the build runs |
+| 2026-12-24 16:37 | API-40 | Completed | Pass | First try; app, dmg, zip; verify steps passed |
+| 2026-12-24 16:43 | API-20, API-24 | Completed | Pass | Counts in Token tab, Team table and Token Statistics equal the database; same after a restart |
+| 2026-12-24 16:42 | API-11, API-12, API-14 | Started | | One run, two workers |
+| 2026-12-24 16:48 | API-11, API-12, API-14 | Completed | Pass | 21 files, 71 tests, 4m18s |
+| 2026-12-24 16:48 | API-15, API-16 | Started | | With and without the fix |
+| 2026-12-24 16:50 | API-15, API-16 | Completed | Pass | Both fail without the fix |
+| 2026-12-24 16:52 | API-13 | Completed | Pass | Two tries failed to start: my empty home has no browser; Chrome named by its option |
