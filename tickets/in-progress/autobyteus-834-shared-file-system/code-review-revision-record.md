@@ -14,6 +14,8 @@
 | CRR-008 | `code-review-report.md` | Implementation Review; IR-006 | Pass | Fail, `Design Impact` | CR-010 resolved; CR-011 new (High) |
 | CRR-009 | `code-review-report.md` | Addendum after the Solution Designer's decision; SR-014 | Fail, `Design Impact` | Pass | CR-011 resolved |
 | CRR-010 | `code-review-report.md` | API/E2E Failure-Origin Review; API-REV-003 | Pass | Fail, `Design Impact` | CR-012, CR-013, CR-014 new (High) |
+| CRR-011 | `code-review-report.md` | Implementation Review; IR-007 | Fail, `Design Impact` | Pass | CR-012, CR-013, CR-014 resolved |
+| CRR-012 | `api-e2e-test-review-report.md` | Test-code review; API-REV-004 | Pass | Not Applicable (no test changed) | None |
 
 ## Revision Entries
 
@@ -299,3 +301,58 @@ None was open.
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: why macOS refuses only some unmounts; a quit in which it refuses; how long it refuses the next mount
 - Evidence: `evidence/api-e2e/R3-*`
+
+### CRR-011 — A connection ends with the unmount
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-012 to CR-014
+- Relevant solution revision IDs: SR-015 (DEC-834-27)
+- Relevant architecture-review revision IDs: ARCH-REV-010
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-003 (before this change)
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Fail, `Design Impact` (CRR-010)
+- Current authoritative result: Pass
+- What changed in the review result and why: SR-015 is built as designed, with the three notes of ARCH-REV-010. The implementer also fixed an unmount that took a newer mount for its own.
+- Supported product scenario / material-premise basis changes: UC-005 is confirmed again; candidates C-29 to C-31, all rejected
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-012 | Open, High | Resolved | SR-015, IR-007, `fc0bbf5` | `drop`, `takeUp`; mutations 1 to 4; IMP-53, steps 2, 6 and 7 |
+| CR-013 | Open, High | Resolved | SR-015, IR-007, `fc0bbf5` | `mount`, `keep`, `shareRow`; mutations 5 to 8, 13 and 14; IMP-53, steps 3 to 5; IMP-55 |
+| CR-014 | Open, High | Resolved by a requirement decision | SR-015, DEC-834-27 | AC-013 read; 5.26 s in IMP-53, step 5 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: 9.7 → 10; category 1 at 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: this build in the signed app with macOS's protection on; Remove there
+- Evidence: evidence 19, IMP-53 to IMP-55
+
+### CRR-012 — The signed app on a refusing Mac passes
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 3
+- Review scope: whether a durable test changed; the round's evidence read against its report
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; E35 to E43, E47, E48
+- Relevant solution revision IDs: SR-015
+- Relevant architecture-review revision IDs: ARCH-REV-010
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass (CRR-011)
+- Current authoritative result: Not Applicable
+- What changed in the review result and why: no durable test changed. CRR-011's main open point, this build in the signed app with macOS's protection on and Remove there, is now proven.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: both ways to unmount failing, seen only with stand-ins; a mount held over 30 s, not seen; Update while refused; a real external disk's question (DEC-834-25); a real NAS; Intel Mac and x86 Linux in this round
