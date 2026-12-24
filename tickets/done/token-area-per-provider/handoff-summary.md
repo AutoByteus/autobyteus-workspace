@@ -34,7 +34,7 @@ Merged into `origin/personal`; commits are in `release-deployment-report.md`.
 
 ## Release
 
-One beta, on the founder's word (DEC-031). No stable release. The result is in `release-deployment-report.md`.
+One beta, on the founder's word (DEC-031). No stable release. It is not out yet: a check before the tag failed on outdated Grok 2.x tests (`release-deployment-report.md`).
 
 ## Open items
 
