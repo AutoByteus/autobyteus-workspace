@@ -11,6 +11,7 @@
 | CRR-005 | `api-e2e-test-review-report.md` | Test-code review; API-REV-001 | Pass | Not Applicable for test code; `Requirement Gap` | TR-001 new |
 | CRR-006 | `code-review-report.md` | Implementation Review; IR-005 | Pass (CRR-004); TR-001 open (CRR-005) | Pass | TR-001 resolved; CR-009, CR-010 new (Low) |
 | CRR-007 | `api-e2e-test-review-report.md` | Test-code review; API-REV-002 | Pass | Pass | CR-009 resolved; CR-010 open (Low) |
+| CRR-008 | `code-review-report.md` | Implementation Review; IR-006 | Pass | Fail, `Design Impact` | CR-010 resolved; CR-011 new (High) |
 
 ## Revision Entries
 
@@ -213,3 +214,31 @@ None open.
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: N-1 blocks the release; restart and force-kill were not repeated with the new Mac mount options; the user-only checks in the execution report
 - Evidence: `evidence/api-e2e/R11-door-test.log`
+
+### CRR-008 — Unmounting when macOS refuses, and network drives
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; N1-A, N1-B (`release-deployment-report.md`)
+- Relevant solution revision IDs: SR-012, SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-002 (before this change)
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass (CRR-006, CRR-007)
+- Current authoritative result: Fail, `Design Impact`
+- What changed in the review result and why: SR-013 is built as designed. Its fast order needs the stream, and "Stop sharing" on the other computer ends the stream first: a refused Mac then keeps the folder for 5.2 s, over AC-013's 5 s.
+- Supported product scenario / material-premise basis changes: S-7 added; candidates C-25 to C-28; C-26 (macOS's question still open) is held for evidence
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-010 | Open, Low | Resolved | DR-001, documents update | `file_shares.md`: "the owner and his phones" |
+
+- New or remaining finding IDs: CR-011 (High)
+- Material score or classification changes: 9.9 → 9.7; category 1 at 7; categories 10 and 11 at 10
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: the signed app with macOS's protection on; C-26; one unmount over 15 s without a known cause
+- Evidence: `review-evidence/crr-008/`, evidence 18, IMP-48 to IMP-52

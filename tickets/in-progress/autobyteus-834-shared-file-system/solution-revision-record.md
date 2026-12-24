@@ -17,6 +17,7 @@
 | SR-011 | Requirements, Evidence | API/E2E round 2: a question on QR-002 | N/A | Passed (SR-010), built, in API/E2E | Approved | QR-002; AC-008; DEC-834-21, new 23 | The price on a Mac corrected and accepted; no technical change |
 | SR-012 | Requirements | The founder, 2026-12-24 | N/A | Approved (SR-011), API/E2E passed (API-REV-002) | Approved by the founder | REQ-012, AC-024, DEC-834-24, DEC-834-18 | The release is part of the ticket |
 | SR-013 | Requirements, Design, Evidence | Delivery DR-001: Blocked, partial release | N1-A, N1-B | Approved (SR-012), beta released | Passed (ARCH-REV-009) | REQ-001; AC-001, 013; DS-007; DEC-834-25 | Unmount also when macOS refuses; a network drive is refused in words |
+| SR-014 | Requirements | CRR-008 (Fail, Design Impact) | CR-011 | Passed (SR-013), built (IR-006) | Approved | AC-013; DEC-834-26 | About 5 s accepted for one rare case; no technical change |
 
 ## Revision Entries
 
@@ -208,3 +209,11 @@
 - **Intended behavior changed:** one more refusal in REQ-001. **Approval:** the Solution Designer within the direction; the founder told, 2026-12-24. **Classification:** unchanged, Large / High.
 - **To repeat after the build:** Disconnect, Turn off and Remove after "Don't Allow" with the signed app and macOS's protection on; Disconnect on a Mac with access and on Linux once; a folder on a network drive on both systems.
 - **Next action:** the Architecture Reviewer, this difference only; then implementation, source review, API/E2E, and delivery goes on at step 3.
+
+### SR-014 — 5.2 seconds instead of 5
+
+- **Phase and classification:** Requirement Gap on one limit of my own (AC-013).
+- **Trigger:** the Code Reviewer's CRR-008, CR-011. **Prior status:** SR-013 built (IR-006). **Current status:** Approved; design and code unchanged.
+- **Decision:** the limit is adjusted for this case, DEC-834-26. The related case C-26 (the user presses Disconnect while macOS's question is open) falls under the same limit; no evidence is needed for it.
+- **Approval:** the Solution Designer, by the founder's guidance of the same day. **Classification:** unchanged, Large / High. **Review:** no new architecture review: no technical decision changes.
+- **Next action:** the Code Reviewer closes CR-011; then API/E2E as SR-013 names it.
