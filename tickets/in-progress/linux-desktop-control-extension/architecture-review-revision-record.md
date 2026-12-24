@@ -6,6 +6,7 @@
 | ARCH-REV-001 | 1 / Architecture Design Complete | SR-002 | N/A | Fail (Design Impact) | 9.0; 7 | AR-001 to AR-008 |
 | ARCH-REV-002 | 2 / revised design | SR-003 | Fail | Pass | 9.9; 9.5 | AR-001 to AR-008 resolved; AR-009, AR-010 new |
 | ARCH-REV-003 | 3 / design revision for CR-004 | SR-004, SR-005 | Pass | Pass | 9.9; 9.5 | AR-009, AR-010 resolved; AR-011 new |
+| ARCH-REV-004 | 4 / design revision for DR-001 | SR-006 | Pass | Pass | 10; 10 | AR-011 resolved; none new |
 
 ## Revision Entries
 
@@ -75,3 +76,24 @@ None
 - Score change: overall 9.9 as before. Category 2 rose to 10; category 1 stays 9.5, now for AR-011
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: the fixed id under real systemd scopes and over a real update (API-V02, API-V05)
+
+### ARCH-REV-004: contract version 6, Pass
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 4, design revision SR-006 (`f69a29b059`) after delivery's DR-001
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; DR-001
+- Relevant solution revision IDs: SR-006
+- Prior authoritative decision: Pass
+- Current authoritative decision: Pass
+- What changed in the review result: the contract was compared with autobyteus-834 and autobyteus-945 field by field ("What else could clash"); the module graph was run again on the moved base
+- Own checks: R-12 to R-14
+
+#### Prior Finding Resolution
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-011 | Open, Low | Resolved | IR-003 | `TEXT.notSupported` in `index.mjs` says "it is not GNOME on Wayland, or it is too old"; `README.md` names portal 1.19.4 |
+
+- New or remaining finding IDs: None
+- Material classification changes: None (Large, High)
+- Score change: 9.9 to 10; category 1 rose with AR-011
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: the merged code is not built yet; the number can move to 7
