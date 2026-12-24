@@ -9,6 +9,7 @@
 | SR-005 | Architecture | ARCH-REV-001, Fail (Design Impact) | Ready, not passed | Ready for review round 2 | AR-001 to AR-009 | Page and program contract added; eight rules corrected |
 | SR-006 | Architecture | ARCH-REV-002, Fail (Design Impact) | Ready, not passed | Ready for review round 3 | AR-010 to AR-014 | Three error cases decided, two lists completed |
 | SR-007 | Requirements | The user, 2026-12-24: the ticket includes the releases | Approved; design passed (ARCH-REV-003) | Approved | REQ-016, AC-013, DEC-011 | Release order added; software design unchanged |
+| SR-008 | Evidence | IR-001: built parts done, prerequisite 834 open, iPhone check half run | Approved; design passed | Unchanged; ticket waits for autobyteus-834 | REQ-013 (D-11) | Three decisions on how to go on |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -75,3 +76,9 @@ The three sentences of AR-012 are new: the approved screens have no text for a s
 - Added: REQ-016, AC-013, DEC-011; design, "Release order" (from the existing release guides).
 - Not changed: product behavior, contract, owners, files. No new architecture review: ARCH-REV-003 still covers the software design. Classification unchanged (Large, High).
 - Effect on permissions: his word for the extension's release and the AutoByteus beta is given. Stable waits until he has tried the beta. His own router, domain, phone and servers still need his yes each time.
+
+## SR-008 — decisions after IR-001
+Requirements and design unchanged.
+1. **Wait for autobyteus-834.** It was a known prerequisite. The Project Task Manager is asked to say when it is in `personal`; the implementation engineer then rechecks C5 and builds the rest.
+2. **The iPhone check does not hold the rest back.** Apple's documents support both open points (`investigation-notes.md`), and if the app still can't see the address, the way out is designed: Phone Setup's code as the second step (REQ-013). It touches no other part. It runs on the user's iPhone as soon as he agrees, at the latest with the beta.
+3. **The finished parts are reviewed now, while the ticket waits:** the VPN program first, then the launcher and phone apps. The program listens on the internet, depends on nothing in 834, and a finding is cheapest before the node is built on it. This is a review of parts: it does not start API/E2E, and the full review still follows.

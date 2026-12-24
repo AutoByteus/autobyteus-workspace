@@ -68,3 +68,8 @@ Not proven: a real phone and the official apps, a path over the internet and the
 | `product-design-request.md`, `product-design-review.md` | done; history |
 | `probes/hub-probe`, `evidence/01` to `05` | evidence |
 | `follow-ups.md` | FU-001, FU-002 |
+
+## iPhone and the VPN's address (after IR-001, 2026-12-24)
+- Apple, TN3179 "Understanding local network privacy" (developer.apple.com, read today): "A local network is an IP network associated with a broadcast-capable network interface. Such interfaces include Wi-Fi and Ethernet, but not cellular (WWAN) or VPN." So a request to `10.94.0.1` through the WireGuard app needs no Local Network permission by Apple's own definition.
+- Apple's forum answers call `getifaddrs` the usual way to list interfaces and their addresses, and warn against judging by the interface's name (`utun`). D-11 compares the address only, not the name.
+- Still not run on a real iPhone.
