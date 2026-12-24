@@ -137,10 +137,10 @@ On the implementation's one looser check: MB-06 lets the frame's width come out 
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
-| Isolated instance `iso-43329-ddfd` | Yes | `isolated-app stop` | see revision record |
-| Xvnc `:64` | Yes | stopped | see revision record |
-| AppImage, its unpacked copy, Playwright browsers, libraries, phone profiles, fixtures, source copies | Yes | deleted | see revision record |
-| Untracked SDK `dist/` folders in the worktree (my build) | Yes | deleted | see revision record |
+| Isolated instance `iso-43329-ddfd` | Yes | `isolated-app stop` | stopped, data removed, `list` empty |
+| Xvnc `:64` | Yes | stopped | done |
+| AppImage, its unpacked copy, Playwright browsers, libraries, phone profiles, fixtures, source copies | Yes | deleted | done |
+| Untracked SDK `dist/` folders in the worktree (my build) | Yes | deleted | done |
 | Probe scripts and logs | Yes | kept in `scratch-59-api-e2e` | kept |
 
 ## Preliminary Classification

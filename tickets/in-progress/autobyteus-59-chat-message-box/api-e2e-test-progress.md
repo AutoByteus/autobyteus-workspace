@@ -30,3 +30,4 @@
 | 2026-12-24 11:03 | API-05 | Started | | voice-input probe with VI-16, released ref application-sdk-v0.5.0 |
 | 2026-12-24 11:08 | API-05 | Completed | Pass | 16 of 16 with the v0.5.0 released ref; VI-16 heights 44, 130.75, 44 |
 | 2026-12-24 11:08 | DESK-03 | Completed | Not Tested | outside the ticket by SR-002 (FU-004) |
+| 2026-12-24 11:09 | API-06 | Completed | Pass | gates and secret gate at 2b5068aad7; cleanup done |
