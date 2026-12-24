@@ -848,3 +848,12 @@ Principle 17 (no dead code).
 - **What it missed:** four getters of changed classes that nothing in the product calls. One counted the state `queued`, right beside the new state, so the implementer would have had to decide what it counts although nobody asks.
 - **The fix (SR-004):** every member and export of every changed file was searched. What is dead is in the removal plan. What only tests or a documented library entry point use is listed with the reason it stays.
 - **Notice it by:** before handing a design on, search each class member and type field of the changed files, not only the exports. Unused-export checkers do not see them.
+
+### Case 66: A Name Read As One Thing, From Recordings Of That Thing Only (autobyteus-925, IMP-DI1)
+
+Principle 1 (trace the real path through the real dependency); see also Case 61.
+
+- **The design said (SR-002 to SR-004):** Grok runs a message that missed its turn as prompt `remote-turn-<uuid>`, so a prompt with that name is such a message. It opens no turn and shows no note.
+- **What it missed:** Grok announces every prompt it starts itself with that name, its own wake-ups too. Their real name comes only later. All probes for the rule had missed messages and no wake-up; one log of the same ticket and the committed recordings of autobyteus-882 showed the other kind. Three architecture reviews passed it. The replay tests of the existing behavior found it, 13 of 22.
+- **The fix (SR-005):** the start says only what it can say, and the prompt's end, which carries the real name, decides. Seven cases were recorded on the real program first, both kinds mixed.
+- **Notice it by:** when a rule reads a kind from a name, a prefix or a field of a dependency, ask who else gets that name. Search all recordings of the repository for it, and record the other kinds on purpose, before the rule goes into the design.

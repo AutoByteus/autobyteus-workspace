@@ -8,6 +8,7 @@
 | SR-002 | Design | First complete design | N/A | Requirements Approved, no design | Design Ready | REQ-001 to 010 (intent unchanged) | `Large` / `High`; to architecture review |
 | SR-003 | Mixed | Architecture review round 1, ARCH-REV-001 (`design-review-report.md`) | AR-001 to AR-005 | Design Ready, review Fail | Requirements Approved, Design Ready | REQ-008, UC-009, AC-008, AC-010, DEC-007; UC-012, UC-013 | `Large` / `High`; to architecture review, round 2 |
 | SR-004 | Design | Architecture review round 2, ARCH-REV-002 | AR-006 | Design Ready, review Fail | Design Ready | none (intent unchanged) | `Large` / `High`; to architecture review, round 3 |
+| SR-005 | Design | Implementation, `Design Impact` IR-001 (`implementation-handoff.md`) | IMP-DI1 | Design Ready (Pass, ARCH-REV-003), step 4 blocked | Design Ready | UC-009, UC-012 on Grok (intent unchanged) | `Large` / `High`; to architecture review, round 4 |
 
 ## Revision Entries
 
@@ -103,3 +104,25 @@
 - Remaining gaps: ASM-001, RSK-001, RSK-002
 - Next action: architecture review, round 3
 - Review result (added 2026-12-24): Pass, ARCH-REV-003, round 3 (`design-review-report.md`); the reviewer handed the package to `/implementation_engineer`. Its open Low finding AR-007 is a wrong reference and is corrected in `design-spec.md` (Removal Plan) and `follow-ups.md` (FU-003); no design change
+
+### SR-005 — A resent message is known at its end, not at its start
+
+- Phase and classification: `Design Impact`
+- Trigger: `implementation-handoff.md`, IR-001; `evidence/IMP-DI1-grok-remote-turn-ids.log`
+- Triggering finding IDs: IMP-DI1
+- Reality check: real. Grok's own wake-ups happen in daily use (a background command ends), and the old rule would have shown them in no turn
+- Prior authoritative status: requirements Approved (SR-003); design Ready (SR-004), review Pass (ARCH-REV-003)
+- Current authoritative status: requirements Approved (SR-003, unchanged); design Ready (SR-005)
+- Cause: the rule "`remote-turn-` means a resent message" came from recordings in which only messages missed their turn. The recordings of autobyteus-882 and this ticket's `grok-both.log` already showed the same name on Grok's own wakes
+- What changed: `prompt_running` keeps `startedByAgent`; the union `startedBy` is dropped. `prompt_completed` gains `mayBeResentMessage`, and `AcpTurnPrompts` uses up an expected message there. This is the implementer's option A. Its text comparison (`resentText`) is not needed: a `remote-turn-` announcement simply gives no notice
+- New evidence: `probes/grok-prompt-names.mjs`, `evidence/grok-names-*.log`, seven cases on the real Grok 2.0.25
+- Scenario-basis changes: none
+- Canonical sections changed: `design-spec.md` (Data Contract, Ownership Map, DS-007, file mapping, Removal Plan, Risks, Design Walk, Guidance 9); `investigation-notes.md`; `docs/design-cases.md` (Case 66)
+- Intended behavior changed: `No`
+- Approval: SR-003 stays valid
+- Affected design/review basis: ARCH-REV-003 covers everything except the Grok turn rule; steps 1 to 3 of the implementation are not affected
+- Checks run: the seven probe cases; no repository tests
+- Post-design task-size/risk classification: `Large`, `High` (unchanged)
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001, RSK-002; the empty wake before a settled message (design spec, Risks)
+- Next action: architecture review, round 4, of the changed rule; then step 4 of the implementation

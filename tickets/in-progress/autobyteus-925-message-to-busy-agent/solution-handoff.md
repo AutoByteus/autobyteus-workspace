@@ -1,8 +1,8 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-- Result: `Architecture Design Complete`, `SR-004` (revised for ARCH-REV-002, finding AR-006; AR-001 to AR-005 were resolved in SR-003)
+- Result: `Architecture Design Complete`, `SR-005` (one rule revised for the implementer's Design Impact IMP-DI1; everything else passed as SR-004, ARCH-REV-003)
 - Classification: `task_size=Large`, `architectural_risk=High` (evidence: `design-spec.md`, Task Size And Architectural Risk)
-- Route: independent architecture review, round 3 -> `/architecture_reviewer`
+- Route: independent architecture review, round 4 -> `/architecture_reviewer`
 - Original request: Task autobyteus-925 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, from `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`). Ryan wants a message to a busy agent read at once in the same turn; the agent, not the app, decides about its running command.
 - Goal: verified in the app with a real long command on every runtime that can; merged into `personal`; cleaned up. **No release without Ryan's word.**
 
@@ -10,7 +10,7 @@
 
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent`
 - Branch: `codex/autobyteus-925-message-to-busy-agent`, base `origin/personal` @ `3060fe3960571960ca11cdd7a35c0d3f3a362fa5`; finalization target `origin/personal`
-- Ticket folder: `tickets/in-progress/autobyteus-925-message-to-busy-agent/` in the worktree. No product code changed; no dependencies installed.
+- Ticket folder: `tickets/in-progress/autobyteus-925-message-to-busy-agent/` in the worktree. Steps 1 to 3 of the implementation are committed (shared admission, AutoByteus, Claude); step 4 (ACP and Grok) is committed as work in progress and waits for this revision.
 
 ## Approval
 
@@ -19,6 +19,13 @@ Requirements approved at `SR-003` by the Solution Designer within the direction,
 ## The solution in short
 
 When a message has waited 3 seconds unread, the running shell commands are moved to the background, and again every second until it is read. One shared watch holds that rule; Claude, Grok (version 2 or later) and AutoByteus each supply their own way to move a command and to say that the message was read. One text tells the agent what still runs and how to stop it. The next command of the same step is held back until the message is read. On AutoByteus every waiting message now reaches the turn at once, so one model request takes them all. Codex already does it. Antigravity, DeepSeek Harness and Grok 1 stay as today and are named.
+
+## What changed in SR-005
+
+- **Wrong rule:** a prompt that Grok announces as `remote-turn-…` was to be a resent message. Grok announces its own wake-ups with the same name, so they would have opened no turn and shown no note.
+- **New rule:** the start says only "client or agent", as today. While the turn expects a message, a prompt Grok starts runs in this turn. Its end tells what it was: with a real wake name it uses up nothing; ending as `remote-turn-` (`mayBeResentMessage`) it uses up one expected message. A `remote-turn-` announcement gives no notice.
+- **Evidence:** seven cases on the real Grok 2.0.25 with a scripted model, `evidence/grok-names-*.log`, `probes/grok-prompt-names.mjs`.
+- **Accepted rare case:** a goal's empty wake between a settled message and its prompt; see Risks in `design-spec.md`.
 
 ## The finding of round 2
 
@@ -37,8 +44,8 @@ AR-006: `queuedEntryCount`, `isInterruptRequested` and `pendingCount` are in the
 
 ## Look closely at
 
-1. What the Removal Plan removes and what it keeps, with the reasons.
-2. Whether FU-003 is rightly outside this ticket.
+1. The rule in `AcpTurnPrompts` (Ownership Map, DS-007) against `grok-names-*.log`.
+2. The accepted rare case, and why the exact alternative is worse.
 
 ## Evidence and open points
 
@@ -49,4 +56,4 @@ AR-006: `queuedEntryCount`, `isInterruptRequested` and `pendingCount` are in the
 
 ## Expected next
 
-Architecture review, round 3, against `requirements-doc.md` and `design-spec.md`.
+Architecture review, round 4, of the changed Grok turn rule against `requirements-doc.md` and `design-spec.md`.

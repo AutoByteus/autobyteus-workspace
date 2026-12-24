@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-005`
 - Approved requirements baseline: `requirements-doc.md` at `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -30,7 +30,8 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | Source / Probe | Reference | Observation | Design Decision Supported | Remaining Uncertainty |
 | --- | --- | --- | --- | --- |
 | Claude hooks probe | `evidence/claude-hooks-*.log` | Move by id, own text, exact time, next command held back | Claude part as a whole | Full app (RSK-002) |
-| Grok probes | `evidence/grok-both.log`, `grok-edge-*.log` | Interjection, move, settlement, `remote-turn-…` | ACP turn rules | Grok updates (RSK-001) |
+| Grok probes | `evidence/grok-both.log`, `grok-edge-*.log` | Interjection, move, settlement | ACP turn rules | Grok updates (RSK-001) |
+| Grok's prompt names | `evidence/grok-names-*.log` (real Grok 2.0.25, scripted model), `IMP-DI1-grok-remote-turn-ids.log` | Grok announces every prompt it starts itself as `remote-turn-<uuid>`. Its own wake gets its real name afterwards, in its note, its output and its end. A resent message keeps `remote-turn-` to the end, also when it fails, and gets no note. An empty wake also ends as `remote-turn-`, without output. A wake can run before a resent message | DS-007: decide at the end, not at the start | None known for 2.0.25; RSK-001 for updates |
 | Native group probe | `evidence/native-group.log` | End still reported after the call; group kill | Native part | WSL not probed: same anchor protocol, its anchor also ignores TERM |
 | `B/acp/session/acp-agent-session.ts` L384 ff, `acp-turn-prompts.ts` | code | Stop cancels the turn's next prompt; `isOver` decides the end | Stop needs no new path | none |
 | Reviewer's Grok probes | `evidence/review-grok-*.log` | Two messages settle and run one by one; a moved command survives Stop | DS-002, DS-007 | none |
@@ -45,7 +46,7 @@ One rule: when a message has waited 3 seconds unread, the running shell commands
 ## Change Scope (Mandatory)
 
 - In scope: UC-001 to 005, 007 to 009, 012 to 014 (changed). Areas: the run's input admission (one state), a shared watch, the Claude session, the shared ACP session with Grok's profile, the native turn and terminal layer, docs and glossary.
-- Derived consumers: `BackgroundTaskStart` gains one optional field; readers are the background task notice (uses it) and the native task reporter (does not need it). `prompt_running.startedByAgent` becomes `startedBy`; readers are the ACP session and `AcpTurnPrompts`, producer the Grok signals. `AgentRunBackend.dispatchUserInput` may answer `{ settled }`; its only caller is `AgentRun`, its only producer the AutoByteus backend.
+- Derived consumers: `BackgroundTaskStart` gains one optional field; readers are the background task notice (uses it) and the native task reporter (does not need it). `prompt_running` stays as it is. `prompt_completed` gains `mayBeResentMessage`; reader is `AcpTurnPrompts` through the ACP session, producer the Grok signals. `AgentRunBackend.dispatchUserInput` may answer `{ settled }`; its only caller is `AgentRun`, its only producer the AutoByteus backend.
 - Deliberately left alone: the queue's order, reservations and rules for a refused message; Codex; Antigravity; DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the web app (shows results and tasks as given); pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
 - Follow-ups: FU-001, FU-002, FU-003.
 
@@ -88,7 +89,7 @@ One rule: when a message has waited 3 seconds unread, the running shell commands
   - Same policy in several places (3 s, retry, until read): fires; one owner, `UnreadMessageWatch`.
   - Same text in two packages: fires; one owner in `T/tools/terminal/`.
   - File size: `B/claude/session/claude-session.ts` has 499 non-empty lines (limit 500): fires; the new concern gets its own file, and the check of the CLI's `cancel_queued` capability moves to `ClaudeSessionProcess`, which already owns `capabilities`.
-  - A flag growing a third meaning (`startedByAgent`): fires; becomes a closed union `startedBy`.
+  - A flag growing a third meaning (`startedByAgent`): does not fire. Grok does not say at the start which kind it is, so there is no third kind to name there (SR-005).
   - File size: `S/agent-execution/input/agent-run-input-admission-state.ts` has 486: fires; the entry's types and its view for the window move to `agent-run-input-entry.ts` first. `S/agent-execution/domain/agent-run.ts` has 481 and must stay at or below 500.
   - New port or registry: ruled out. The watch gets one function; no process-wide state.
 - Deliberate deviations: none
@@ -115,7 +116,8 @@ One rule: when a message has waited 3 seconds unread, the running shell commands
 | `BackgroundTaskStart` | process manager -> notice | `stopCommand?` | Set only when `kill <pid>` does not stop the task: `kill -- -<pid>` | process manager | notice builder, note |
 | Claude Bash result | hook -> CLI | `updatedToolOutput` | The native result object with our text as `stdout`, without the three background fields | Claude owner | agent, card |
 | `AcpSessionEffect` `message_settled` | Grok profile -> ACP session | `messageId`, `outcome: 'taken' \| 'runs_next'` | What became of a message sent into the running turn | Grok signals | ACP session |
-| `prompt_running` | the same | `startedBy: 'client' \| 'agent' \| 'resent_message'` | Replaces `startedByAgent` | Grok signals | ACP session |
+| `prompt_completed` | the same | `mayBeResentMessage: boolean` | The prompt ended without a name of the agent's own wakes. True for a resent message, and for a wake that did nothing | Grok signals: the end id starts with `remote-turn-` | ACP session -> `AcpTurnPrompts` |
+| `prompt_running` | the same | `notice` | Null for an id that starts with `remote-turn-`: a text there is the user's own message, and a wake's note follows separately | Grok signals | ACP session |
 | `AgentRunBackendInputWaiting` | backend -> `AgentRun` | `settled: Promise<AgentRunBackendInputDispatchResult>` | The running turn holds the message; the result comes later. Never rejects | AutoByteus backend | `AgentRun` |
 | `MovedShellCall` | executor -> process manager | `handle`, `startedAtMs` | The command | executor | process manager |
 | | | `outputSoFar: { stdout: Buffer; stderr: Buffer }` | The bytes read until the move, undecoded | | log (as bytes), result (decoded) |
@@ -143,8 +145,9 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 | UC-005 | Stop | `note`; later, after a compaction, the notice's "Still running" line | - | `No` at first: that line gave only the pid, and `kill <pid>` does nothing for a moved command. Added `stopCommand` |
 | UC-004 | The log of a moved command | `outputSoFar`, `followOutput` | log | `No` at first with text (AR-004): a character cut by the move was damaged. The log now gets bytes |
 | UC-007 | Next command | `not_started` | - | Yes |
-| UC-009 | Stop with a waiting message on Grok | `message_settled: runs_next`, `resent_message` | - | Yes |
-| UC-012 | Miss | the same | - | `No` at first with `startedByAgent: true`: it would have opened a turn of Grok's own. Changed to `startedBy` |
+| UC-009 | Stop with a waiting message on Grok | `message_settled: runs_next`, `mayBeResentMessage` | - | Yes |
+| UC-012 | Miss | the same | - | `No` until SR-005: the start was to say `resent_message`, but Grok's own wakes start with the same name (IMP-DI1). Now the turn waits for an expected message and decides at the prompt's end |
+| UC-012 | A wake of Grok's own runs before the resent message | the wake's end carries its real name | - | Yes: it runs in this turn and is not counted (`grok-names-goal-end.log`) |
 | UC-012 | The resent prompt fails | the prompt's own end signal | - | Yes: it is the only report of that failure (AR-002) |
 | UC-013 | Two messages wait in one turn | `settled`, one per message | entry state | Yes |
 
@@ -186,7 +189,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 
 - DS-008, parent `UnreadMessageWatch`, attached at DS-001 to 003 "message waits": `messageWaiting(id) -> timer at arrival + 3 s -> move() -> still unread? -> again 1 s after that try ended -> messageRead(id) / clear()`. A try never overlaps the previous one. After the first message is read, a second one is due 3 s after its own arrival, and no earlier than 1 s after the last try.
 - DS-005: `command moved for an unread message -> next command asks -> held back while messages are unread -> messages taken -> normal again`.
-- DS-007, parent `AcpAgentSession`, attached at DS-002 "message settled": `sent (turn stays open) -> taken: nothing more | runs_next: the turn waits for that prompt -> it runs in this turn -> its end ends the turn, with its failure if it has one`. The end signal of the prompt itself decides, because a resent message has no request of its own that could report it.
+- DS-007, parent `AcpAgentSession`, attached at DS-002 "message settled": `sent (turn stays open) -> taken: nothing more | runs_next: the turn waits for that prompt -> it runs in this turn -> its end ends the turn, with its failure if it has one`. The end signal of the prompt itself decides, because a resent message has no request of its own that could report it. Which prompt was the message is known at its end: until then a wake of Grok's own looks the same.
 - DS-009, parent `AgentRunInputAdmissionState`, attached at DS-003 "offer": `claimed -> waiting_in_turn (the claim is free, so the next message is claimed and offered) -> taken: forwarded into the turn | refused: queued again at its place, never into this turn | refused during a root shutdown: cancelled | the runtime failed: failed`.
 
 ## Spine Narratives (Mandatory)
@@ -262,13 +265,13 @@ AcpRunningTurnDelivery (B/acp/session/acp-running-turn-delivery.ts; planned)
 
 AcpTurnPrompts (existing, modified)
 - After: also Holds: messages Grok has not decided on, and how many it will run as prompts; `isOver` is false while either is non-empty
-- Decides per `startedBy`:
-  client:         its request's answer reports end and failure (as today)
-  agent:          its own end signal reports both and keeps the turn open until then (as today); it alone has a notice, can
-                  become `nextPrompt`, and opens a turn when none is running
-  resent_message: its own end signal reports both and keeps the turn open until then, like `agent`; no notice, never
-                  `nextPrompt`, opens no turn. It does not use up a waiting client prompt (`waitingToRun`): a `/compact` sent
-                  into a turn Grok started still waits for its own start
+- Decides:
+  - A prompt the agent starts while this turn expects a message (undecided, or settled as `runs_next`) runs in this turn.
+    Otherwise it is the agent's next turn, as today
+  - Every such prompt reports its own end and failure and keeps the turn open until then, as today. This covers a resent
+    message, which has no request of its own (AR-002)
+  - A prompt that ends with `mayBeResentMessage` uses up one expected message. A wake with its real name uses up none
+  - A prompt the agent starts does not use up a waiting client prompt (`waitingToRun`), as today
 
 AcpAgentSession (existing, modified)
 - After: `joinTurn` is async and works in both kinds of turn when the agent takes messages into a running turn; `acceptsJoin` says so
@@ -380,7 +383,7 @@ The watch knows ids and time only. Runtime owners know commands. The session cla
 | `ForegroundCommandControl` | `T/tools/foreground-command-control.ts` | `base-tool.ts`, `run-bash.ts`, `turn-foreground-commands.ts` | DS-003, 005 |
 | `onMovable` (option of `CommandRunOptions` and `ShellCallOptions`) | `T/tools/terminal/background-process-manager.ts`, `command-execution/shell-command-executor.ts` | none new | DS-003 |
 | `AgentRunBackendInputWaiting` | `S/agent-execution/input/agent-run-input-contract.ts` | `agent-run-backend.ts`, `agent-run.ts`, `autobyteus-agent-run-backend.ts` | DS-003, 009 |
-| `AcpRunningTurnMessages`, `message_settled`, `startedBy` | `B/acp/acp-agent-session-profile.ts` | ACP session files, `B/grok/*` | DS-002, 007 |
+| `AcpRunningTurnMessages`, `message_settled`, `mayBeResentMessage` | `B/acp/acp-agent-session-profile.ts` | ACP session files, `B/grok/*` | DS-002, 007 |
 | Claude hooks | SDK `HookCallbackMatcher` | `claude-command-backgrounding.ts`, options builder | DS-001, 005 |
 
 Collaborators come through constructors. One fact arrives after construction: `AcpAgentSession.agentInitialized(result)`, called by the launcher right after `initialize` and before the session opens; before it no turn can exist, so no message can meet a missing value. No process-wide state is added.
@@ -440,7 +443,7 @@ The draft did not change; the responsibilities are in the Ownership Map and in T
 | Shared Structure | One Clear Meaning Per Field? | Redundant Attributes Removed? | Parallel Representation Risk | Corrective Action |
 | --- | --- | --- | --- | --- |
 | `BackgroundTaskStart.stopCommand?` | Yes: set only when `kill <pid>` does not stop the task | Yes | Low | Documented at the field |
-| `prompt_running.startedBy` | Yes | `startedByAgent` removed | Low | - |
+| `prompt_completed.mayBeResentMessage` | Yes: says what the name allows, not more | Yes | Low | Documented at the field, with the empty wake |
 
 ## Applied Patterns
 
@@ -462,7 +465,7 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `B/claude/session/claude-turn-tracker.ts` | File | Modify | Tracker | `isOpenInput` | - | `isSendCancelled` removed |
 | `B/claude/session/claude-background-task-registry.ts` | File | Modify | Registry | Foreground shell commands; real start | - | - |
 | `S/runtime-management/claude/client/claude-sdk-streaming-session.ts`, `claude-sdk-client.ts` | File | Modify | SDK adapter | `moveCommandToBackground`; `hooks` option | - | - |
-| `B/acp/acp-agent-session-profile.ts` | File | Modify | Contract | `runningTurnMessages`, `message_settled`, `startedBy` | Grok names | - |
+| `B/acp/acp-agent-session-profile.ts` | File | Modify | Contract | `runningTurnMessages`, `message_settled`, `mayBeResentMessage` | Grok names | - |
 | `B/acp/session/acp-running-turn-delivery.ts` | File | Add | Delivery | Send, watch, move | Turn membership | - |
 | `B/acp/session/acp-turn-prompts.ts` | File | Modify | Turn prompts | Undecided and resent messages | Timing | - |
 | `B/acp/session/acp-agent-session.ts` | File | Modify | Session | `agentInitialized`, `joinTurn`, `acceptsJoin`, effects | - | - |
@@ -470,7 +473,7 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `B/acp/backend/acp-agent-run-backend.ts` | File | Modify | Backend | `inputCapabilities` from `acceptsJoin`; awaits `joinTurn` | - | - |
 | `B/acp/events/acp-session-update-converter.ts` | File | Modify | Converter | `openToolCalls()` | - | - |
 | `B/grok/grok-build-running-turn-messages.ts` | File | Add | Grok profile | Version, methods, shell call, `steer_settled` | - | - |
-| `B/grok/grok-build-session-profile.ts`, `grok-build-prompt-signals.ts` | File | Modify | Grok profile | Wire the above; `startedBy` with `remote-turn-` as `resent_message`, without a notice | - | - |
+| `B/grok/grok-build-session-profile.ts`, `grok-build-prompt-signals.ts` | File | Modify | Grok profile | Wire the above; `mayBeResentMessage` from the end id; no notice from the text of a `remote-turn-` announcement | - | - |
 | `B/autobyteus/autobyteus-agent-run-backend.ts` | File | Modify | Backend | An append offers and answers `{ settled }`; watch around each offer; clears it at Stop | Order of messages | - |
 | `S/background-task-notices/services/background-task-notice-builder.ts` | File | Modify | Notice text | "Still running" names `stopCommand` when set | - | - |
 | `T/tools/foreground-command-control.ts` | File | Add | Contract | The interface | Logic | - |
@@ -500,14 +503,13 @@ None beyond the existing profile (strategy) of the ACP layer.
 
 ## Legacy Removal Policy (Mandatory)
 
-- Obsolete paths in this scope: `startedByAgent`, `isSendCancelled`, `isClaimForEntry`
+- Obsolete paths in this scope: `isSendCancelled`, `isClaimForEntry`
 - Compatibility wrappers kept: `None`. Sending a second `session/prompt` into a turn the agent started stays: it is the standard ACP path of agents without `runningTurnMessages`, and of `/compact`.
 
 ## Removal / Decommission Plan (Mandatory)
 
 | Item | Why It Becomes Unnecessary | Replaced By | Notes |
 | --- | --- | --- | --- |
-| `prompt_running.startedByAgent` | Three kinds of prompt | `startedBy` | All uses in one change |
 | `ClaudeTurnTracker.isSendCancelled` | Its opposite is needed too | `isOpenInput` | One caller and its tests |
 | `AgentRunInputAdmissionState.isClaimForEntry` | A result can also belong to a waiting entry | `awaitsResult` | One caller |
 | The second `activeInputDispatch` check in `drainInputAfterLifecycleChange` | `claimNextInput` has it for both callers | `claimNextInput` | - |
@@ -528,7 +530,7 @@ Not called by the product, and kept:
 | Candidate | Why Considered | Decision | Clean-Cut Replacement |
 | --- | --- | --- | --- |
 | Interjection on Grok 1.x with a guessed settlement | More users covered | Rejected | Grok 1.x has no `runningTurnMessages`; as today |
-| Keep `startedByAgent` beside a new flag | Smaller diff | Rejected | Union |
+| Decide at the start that a prompt is a resent message, by its name or by its order | The turn would know it sooner | Rejected | Grok's wakes start with the same name, and a wake can come first |
 | AutoByteus answers "forwarded" at the offer, as Claude does | No change in the admission | Rejected | A refused message would be lost or need a way back; today it starts the next turn (autobyteus-90) |
 | The backend collects messages and hands them over together | No change in the admission | Rejected | A second queue with its own order and refusals |
 
@@ -546,7 +548,7 @@ Not called by the product, and kept:
 1. The input admission: entry file moved out without a change in behavior, then `waiting_in_turn`, then `AgentRun` and the AutoByteus backend's `{ settled }`. `UnreadMessageWatch` and the texts with their tests.
 2. Native: contract, turn, executor, manager, `run_bash`, `Agent`, backend, notice line.
 3. Claude: capability check moved, `isOpenInput`, registry, SDK adapter, new owner, session.
-4. ACP: `startedBy`, `AcpTurnPrompts`, delivery, session, backend; then Grok's profile.
+4. ACP: `AcpTurnPrompts`, `mayBeResentMessage`, delivery, session, backend; then Grok's profile.
 5. Docs and glossary.
 
 ## Key Tradeoffs
@@ -562,6 +564,7 @@ Not called by the product, and kept:
 - Grok changes its extension methods: the interjection is refused with an error, and the message waits for the turn's end; a missing settlement ends in the existing idle timeout of the turn.
 - A Claude CLI with background tasks disabled: warned once per process; as today.
 - An agent ignores the text and starts a conflicting command: the text forbids it, and the next command of the same step is held back. More would be the app deciding.
+- A goal's empty wake that Grok runs before a resent message, after having settled it, is taken for that message. The turn then ends early, and the message is answered in the turn Grok opens next. Nothing is lost or repeated. In the probes the settlement came after the empty wake (`grok-names-goal-empty.log`), so this case was not seen. Telling the two apart by their output would be exact, but a resent message that ends without output would then keep the turn open until the 300 s idle timeout, which fails the session.
 
 ## Design Walk (Mandatory)
 
@@ -577,8 +580,12 @@ Not called by the product, and kept:
 | UC-009 | Fixed | Stop clears the watch first. On Grok the undecided message keeps the turn open until its resent prompt, which the existing code cancels, has ended. On AutoByteus the offers are refused in order: the first starts the next turn, the second is offered to that turn, each once (DEC-007) |
 | UC-010 | Pass | No `runningTurnMessages`: `acceptsJoin` only for a turn the agent started, as today |
 | UC-011 | Pass | Tries find nothing to move |
-| UC-012, a miss | Fixed | `startedBy: resent_message` stays in the turn and shows no notice. A wake prompt of Grok's own that runs in between also stays in the turn, as it does today while a message waits |
-| UC-012, the resent prompt fails | Fixed (AR-002) | Its end signal carries the failure: the turn ends as failed, once, and the user sees the error. The answer given before stays |
+| UC-012, a miss | Fixed (IMP-DI1) | The turn expects the message, so the next prompt Grok starts runs in it; its end as `remote-turn-` uses the expected message up, and the turn ends once. No notice: the text of such an announcement is the user's own message |
+| UC-012, a goal's wake runs before the message | Pass | The wake runs in this turn, shows its note and ends with its real name; the turn stays open for the message (`grok-names-goal-end.log`) |
+| UC-013, two missed messages, and a command that ends meanwhile | Pass | Both messages run in this turn, one after the other; the command's wake comes after them and opens the next turn (`grok-names-two-and-wake.log`) |
+| Grok's own wakes without a waiting message | Pass | Nothing is expected, so they open their own turn with their note, as today; the 22 replay tests of autobyteus-882 and 884 stay as they are |
+| UC-009, Stop with a waiting message and a running background command | Pass | The message's prompt is cancelled in this turn; the command's wake afterwards opens its own turn (`grok-names-stop-and-wake.log`) |
+| UC-012, the resent prompt fails (`grok-names-error.log`) | Fixed (AR-002) | Its end signal carries the failure: the turn ends as failed, once, and the user sees the error. The answer given before stays |
 | UC-013 Claude, Grok | Pass | Both messages are with the CLI at once; Grok's are counted one by one (`review-grok-two-*.log`) |
 | UC-013 AutoByteus, both during the command | Fixed (AR-001) | m1 offered and waiting, claim free, m2 offered; the move comes 3 s after m1; one boundary takes both, in order; rows and notices appear in that order |
 | UC-013, the turn ends first | Fixed | Both are refused in order. m1 goes back to its place and starts the next turn. m2, still waiting in the old turn or queued again, stops the walk until then and joins that turn |
@@ -608,6 +615,6 @@ Not called by the product, and kept:
 6. **Claude frames.** Act only on uuids the tracker calls open; the CLI also queues its own items.
 7. **ACP order.** Register the message in `AcpTurnPrompts` and the watch before sending; take it back when the request fails, then check whether the turn is over with the last prompt's end. The settlement can arrive before the request's answer.
 8. **Grok.** Version = major of `_meta.agentVersion`, 2 or more; missing or unreadable means no. `text` is required; `content` (all blocks) only when the message has more than text. The background request takes the full tool call id in `terminalId`.
-9. **Tests.** Fake timers for the 3 s and 1 s rule in one place (the watch); runtime tests check what is moved, read and held back, not the numbers again. Replay the recorded Grok frames for UC-009 and UC-012. Native: a real command that is moved, keeps writing, ends by itself and by `kill -- -<pid>`; output complete. Move a command in the middle of a multi-byte character and compare the log with the bytes written. Replay a failed resent prompt: the turn ends as failed, once. Admission and `AgentRun`: two waiting messages taken together, refused together, at Stop, at a root shutdown, and after a runtime failure; the published pending state in each. AutoByteus end to end with a scripted model: both messages in the same model request. Live tests follow `TESTING.md`.
+9. **Tests.** Fake timers for the 3 s and 1 s rule in one place (the watch); runtime tests check what is moved, read and held back, not the numbers again. Replay the recorded Grok frames for UC-009 and UC-012, with those of `grok-names-*.log`: failed message, wake before the message, two messages and a wake, empty wake. The existing replay tests stay unchanged. Native: a real command that is moved, keeps writing, ends by itself and by `kill -- -<pid>`; output complete. Move a command in the middle of a multi-byte character and compare the log with the bytes written. Replay a failed resent prompt: the turn ends as failed, once. Admission and `AgentRun`: two waiting messages taken together, refused together, at Stop, at a root shutdown, and after a runtime failure; the published pending state in each. AutoByteus end to end with a scripted model: both messages in the same model request. Live tests follow `TESTING.md`.
 10. `claude-session.ts` must end at or below its present size; `agent-run.ts` and `agent-run-input-admission-state.ts` at or below 500 non-empty lines.
 11. **Waiting in the turn.** The backend offers synchronously and answers at once, also when the offer is refused straight away. `AgentRun` puts the entry into `waiting_in_turn` in its dispatch queue before it listens to `settled`, so a result can never come before the state. The window shows a waiting message as `queued`, as today. `UnreadMessageWatch` gets one id per offer and drops it at `settled`, whatever the result.
