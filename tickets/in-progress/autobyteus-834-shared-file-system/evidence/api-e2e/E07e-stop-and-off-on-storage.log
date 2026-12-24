@@ -1,0 +1,33 @@
+# Case: E07e
+# Command: node tools/e07.mjs (Stop sharing, Turn off on the storage computer)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:56:39 --- Stop sharing on office
+21:56:44 asked first: Stop sharing projects? | laptop is disconnected. Agents working in it get errors. The files stay in /home/admin/j/real-projects. | Stop sharing | Cancel
+21:56:53 office page after: Shared from other computers | No other computer shares a folder yet. | To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If that computer isn’t paired with this one yet, pair them under Nodes first. | Shared from this computer | Name 
+21:56:55 laptop mount gone 1.3s after the press | program inside: 0 calls after, errors 0 first none | longest call 0.00 s
+21:56:55 laptop folder: dr-xr-xr-x root | 0 | Permission denied | 0
+21:56:56 study mount gone -5.0s after the press | program inside: 0 calls after, errors 0 first none | longest call 0.00 s
+21:56:56 study folder: stat: cannot statx '/Volumes/autobyteus-files/projects': No such file or directory | 1 | No such file or directory | 0
+21:56:59 laptop page reads: card[ Shared File System 1.0.0 On Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for t ] page[ Shared from other computers | projectsNo longer shared | office · agents working in it get errors | Dismiss | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Browse… | Share | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins. ]
+21:57:01 study fileShares [] | laptop [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}]
+21:57:01 files on the storage disk: before bb588d219d314cac entries 4727 after bb588d219d314cac entries 4727 | office path: ls: cannot access '/Volumes/autobyteus-files/projects': No such file or directory | 0
+21:57:12 shared again; a step was asked: false
+21:57:25 laptop after sharing again: ["projects available used=true"]
+21:57:25 study after sharing again: ["projects available used=false"]
+21:57:25 --- Turn off on office (the storage computer)
+21:57:29 asked first: Turn off Shared File System? | Embedded Node stops sharing projects. Agents working in that folder get errors until you turn it on again. The files stay where they are. | Cancel | Turn off
+21:57:37 office card after: Shared File System 1.0.0 Off Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer. While it is off, nothing is shared or connected. S
+21:57:39 laptop mount gone -3.3s after the press | program inside: 18 calls after, errors 0 first none | longest call 0.01 s
+21:57:39 laptop folder: dr-xr-xr-x root | 0 | Permission denied | 0
+21:57:40 study mount gone -3.3s after the press | program inside: 0 calls after, errors 0 first none | longest call 0.00 s
+21:57:40 study folder: stat: cannot statx '/Volumes/autobyteus-files/projects': No such file or directory | 1 | No such file or directory | 0
+21:57:43 laptop page reads: card[ Shared File System 1.0.0 On Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for t ] page[ Shared from other computers | projectsNo longer shared | office · agents working in it get errors | Dismiss | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Browse… | Share | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins. ]
+21:57:45 study fileShares [] | laptop [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}]
+21:57:45 files on the storage disk: before bb588d219d314cac entries 4727 after bb588d219d314cac entries 4727
+21:57:49 office share after on: ok
+21:58:49 laptop office turned on: NOT connected after 60 s: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}]
+21:59:50 study office turned on: NOT connected after 60 s: []
+21:59:51 page errors: []

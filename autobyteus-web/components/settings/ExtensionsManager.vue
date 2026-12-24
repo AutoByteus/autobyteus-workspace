@@ -132,7 +132,7 @@ const windowsEngineCardFallback = computed<ExtensionItem | null>(() => {
     id: 'computer-engine', provides: 'computer-engine', ...text, translations: { [resolvedLocale.value]: text },
     state: 'notAvailableHere', platforms: [], notAvailableReason: null, networkKind: null,
     catalogVersion: null, installedVersion: null, enabled: null, ready: null, starting: false,
-    progress: null, message: null, failureMessage: null, update: null, updateFailure: null,
+    progress: null, message: null, messageTranslations: null, turnOffWarning: null, failureMessage: null, update: null, updateFailure: null,
   };
 });
 const otherItems = computed(() => {

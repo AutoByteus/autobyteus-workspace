@@ -31,7 +31,7 @@ describe("unavailableReason", () => {
   });
 
   it("newerAutoByteus comes first, then container, then platform", () => {
-    expect(unavailableReason(entry({ contractVersion: 5, platforms: ["other-os"] }), CONTAINER)).toBe("newerAutoByteus");
+    expect(unavailableReason(entry({ contractVersion: 6, platforms: ["other-os"] }), CONTAINER)).toBe("newerAutoByteus");
     expect(unavailableReason(entry({ platforms: ["other-os"] }), CONTAINER)).toBe("container");
     expect(unavailableReason(entry({ platforms: ["other-os"] }), MAC)).toBe("platform");
   });
@@ -57,7 +57,23 @@ describe("the Computer Engine's contract version (autobyteus-808 SR-027, C-2)", 
     expect(read(2).provides).toBeNull();
   });
 
-  it("version 5 needs a newer AutoByteus", () => {
-    expect(unavailableReason(read(5), MAC)).toBe("newerAutoByteus");
+  it("version 6 needs a newer AutoByteus", () => {
+    expect(unavailableReason(read(6), MAC)).toBe("newerAutoByteus");
+  });
+});
+
+describe("the Shared File System's role (autobyteus-834, contract 5)", () => {
+  const read = (contractVersion: number): ExtensionCatalogEntry =>
+    readExtensionCatalogEntry({ ...entry(), provides: "shared-file-system", contractVersion });
+
+  it("a version-5 description provides the role; a version-4 one naming it provides none", () => {
+    expect(read(5).provides).toBe("shared-file-system");
+    expect(unavailableReason(read(5), MAC)).toBeNull();
+    expect(read(4).provides).toBeNull();
+  });
+
+  it("needs this computer itself: not available in a container", () => {
+    expect(roleUnavailableReason("shared-file-system", CONTAINER)).toBe("container");
+    expect(unavailableReason(read(5), CONTAINER)).toBe("container");
   });
 });

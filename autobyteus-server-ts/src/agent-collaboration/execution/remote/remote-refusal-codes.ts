@@ -40,6 +40,8 @@ export const REMOTE_REFUSAL = Object.freeze({
   NODE_MISMATCH: "NODE_MISMATCH",
   /** autobyteus-587 CR-587-03: the run's node is no longer a paired peer, so there is no node to pass. */
   NODE_NOT_PAIRED: "NODE_NOT_PAIRED",
+  /** autobyteus-834: only the owner's own computers may reach an extension here or name a file in a shared folder. */
+  NOT_AN_OWN_NODE: "NOT_AN_OWN_NODE",
 } as const);
 
 /** Texts of refusals a root decides before anything is sent, and of its results for remote runs. */

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { WorkspaceSkillMaterializer } from "../../../../../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
 import type { WorkspaceCollisionPolicy } from "../../../../../../src/agent-execution/backends/shared/workspace-skill-collision-policy.js";
 import { Skill } from "../../../../../../src/skills/domain/models.js";
+import { processFileShares } from "../../../../../../src/file-shares/file-shares.js";
 
 // D-15 Rule 1 (kept by D-19): ALL_INSTALLED runs prefer a user-owned workspace entry; configured runs fail.
 const tempRoots: string[] = [];
@@ -59,7 +60,7 @@ describe("WorkspaceSkillMaterializer workspace collision policy", () => {
       if (kind === "directory") await fs.mkdir(owned);
       if (kind === "foreign-symlink") await fs.symlink(other.rootPath, owned, "dir");
       const warn = vi.fn();
-      const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn } });
+      const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn } });
 
       await expect(acquire(materializer, workspace, installed, "prefer_workspace", "chat-1")).resolves.toEqual([]);
       expect(dispositions(warn)).toEqual(["skipped-workspace-owned"]);
@@ -72,7 +73,7 @@ describe("WorkspaceSkillMaterializer workspace collision policy", () => {
       const configured = await makeSkill(await tempDir("skill-policy-sources-"), "configured");
       const workspace = await tempDir("skill-policy-ws-");
       await fs.mkdir(linkPath(workspace, configured.name), { recursive: true });
-      const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn: vi.fn() } });
+      const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn: vi.fn() } });
 
       await expect(acquire(materializer, workspace, configured, "fail", "agent-1")).rejects.toThrow(/already exists as a directory/);
     });
@@ -82,7 +83,7 @@ describe("WorkspaceSkillMaterializer workspace collision policy", () => {
       const workspace = await tempDir("skill-policy-ws-");
       await fs.mkdir(linkPath(workspace, installed.name), { recursive: true });
       const gate = deferred();
-      const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn: vi.fn() }, fileSystem: {
+      const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn: vi.fn() }, fileSystem: {
         stat: async (...args: Parameters<typeof fs.stat>) => { await gate.promise; return fs.stat(...args); },
       } });
 
@@ -99,7 +100,7 @@ describe("WorkspaceSkillMaterializer workspace collision policy", () => {
       const catalogCopy = await makeSkill(await tempDir("skill-policy-sources-"), "desk-helper");
       const workspace = await tempDir("skill-policy-ws-");
       const warn = vi.fn();
-      const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn } });
+      const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn } });
 
       const chat = await acquire(materializer, workspace, catalogCopy, "prefer_workspace", "daily-assistant");
       const lead = await acquire(materializer, workspace, catalogCopy, "fail", "desk-lead");
@@ -118,7 +119,7 @@ describe("WorkspaceSkillMaterializer workspace collision policy", () => {
       const before = await makeSkill(sources, "before");
       const after = await makeSkill(sources, "after");
       const workspace = await tempDir("skill-policy-ws-");
-      const materializer = new WorkspaceSkillMaterializer(profile, { logger: { warn: vi.fn() } });
+      const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares, logger: { warn: vi.fn() } });
       await acquire(materializer, workspace, before, "prefer_workspace", "chat-1");
 
       await expect(acquire(materializer, workspace, after, policy, "agent-1"))

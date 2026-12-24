@@ -1,0 +1,133 @@
+# Case: E19
+# Command: node tools/e19a.mjs to e19f.mjs, e19loss.mjs; e19-work.sh
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:53:47 card: Shared File System 1.0.0 On Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for t
+22:53:53 page: Shared from other computers | projects | office · 9 GB free | Connect | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Browse… | Share | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins.
+22:54:02 page after Connect: Shared from other computers | projects | office · 9 GB free | One step first on this Mac | Shared folders go in /Volumes/autobyteus-files, the same place on all your computers. Making it needs the administrator password, once. macOS asks for it in its own window; AutoByteus never sees it. | Waiting for the password in the macOS window… | Cancel | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Browse… | Share | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, t
+22:54:03 osascript running in the VM: 765 /usr/bin/osascript -e do shell script "/bin/mkdir -p /Volumes/autobyteus-files/.skills && /usr/sbin/chown 501:20 /Volumes/autobyteus-files /Volumes/autobyteus-files/.skills && /bin/chmod 755 /Volumes/autobyteus-files
+22:54:28 after Cancel: windows 0 | location: ls: /Volumes/autobyteus-files: No such file or directory | mac list: [] | page: Shared from other computers | projects | office · 9 GB free | One step first on this Mac | Shared folders go in /Volumes/autobyteus-files, the same place on all your computers. Making it needs the administrator password, once. macOS asks for it in its own window; AutoByteus never sees it. | The password window was closed. Nothin
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="extension-page-shared-file-system"] iframe').contentFrame().locator('button:visible').filter({ hasText: /^Connect$/ }).first()
+
+    at press (/Users/normy/.cache/e834-api/tools/e19b.mjs:22:114)
+    at /Users/normy/.cache/e834-api/tools/e19b.mjs:23:7 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.1
+22:55:33 Connect again: windows 1
+22:55:39 after the password: location dr-xr-xr-x  4 admin  staff  128 Dec 23 22:55 /Volumes/autoby | mac list: ["projects:connected"] | page: Shared from other computers | projectsConnected | /Volumes/autobyteus-files/projects | office · 9 GB free | Copy path | Disconnect | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Browse… | Share | Best on the same network: over the internet, git and many small files ar
+22:55:39 mount: 127.0.0.1:/<token> on /Volumes/autobyteus-files/projects (nfs, nodev, nosuid, mounted by admin)
+22:55:39 reads: from-office- | page errors: []
+22:56:36 the node itself lists the share: [".claude",".codex","before.txt","claude-a.txt"]
+the work in the share took 4.5 s
+macOS 26.6.2 | output local vs share: same
+ M a.txt|merged moved side two one |0|0|500|ran|600 755 |file 4|file 5|more|2|save refused|kept|fil|removed|ünï|
+tree and contents: DIFFERENT
+506c506
+< soft l 0o755 many/f4
+---
+> soft l 0o777 many/f4
+._ files macOS made in the share: 0
+200 MB written in 2.6 s
+500 small files written in 4.6 s
+200 MB checksum: same; 500 files: same
+f349a5bf051a502b
+22:57:00 on the storage disk (office): big f349a5bf051a502b | entries 1071
+22:57:13 office clock differs from this computer by 0.1 s
+22:57:13 mac clock differs from this computer by 0.1 s
+22:57:25 --- away 3 s: lost
+22:57:28 --- away 3 s: back after 3.1s
+22:57:48 mac state connected
+22:58:00 --- away 14 s: lost
+22:58:14 --- away 14 s: back after 14.1s
+22:58:35 mac state connected
+22:58:35 frozen processes:    4858 /home/admin/n/bin/node dist/app.js --host 0.0.0.0 --port 8000  |    4933 /home/admin/j/data/extensions/shared-file-system/data/program/ |    4968 /home/admin/n/bin/claude --output-format stream-json --verbose |    4969 /home/admin/n/bin/claude --output-format stream-json --verbose |    4989 /home/admin/n/bin/node /home/admin/j/ab/autobyteus-server-ts/d |    5059 /home/admin/j/data/extensions/private-network-tailscale/data/p
+22:58:47 --- frozen 30 s: lost
+22:59:17 --- frozen 30 s: back after 30.1s
+22:59:37 mac state connected
+22:59:40 mac save calls 444 errors 85 longest 11.52 s
+22:59:40     away 3 s    longest call 3.03 s | errors 0 first none | last error ended - | first good call after the return 0.3s
+22:59:40     away 14 s   longest call 11.52 s | errors 11 first 11.5s after the loss (EIO) | last error ended -0.0s after the return | first good call after the return 0.3s
+22:59:40     frozen 30 s longest call 10.98 s | errors 74 first 11.1s after the loss (EIO) | last error ended -0.1s after the return | first good call after the return 0.1s
+22:59:40 mac saves reported done: 359 | missing or wrong on the storage disk: 0 []
+22:59:40 mac look calls 452 errors 85 longest 11.45 s
+22:59:40     away 3 s    longest call 3.04 s | errors 0 first none | last error ended - | first good call after the return 0.3s
+22:59:40     away 14 s   longest call 11.45 s | errors 11 first 11.5s after the loss (EIO) | last error ended -0.0s after the return | first good call after the return 0.3s
+22:59:40     frozen 30 s longest call 10.98 s | errors 74 first 11.1s after the loss (EIO) | last error ended -0.1s after the return | first good call after the return 0.1s
+23:00:04 --- Disconnect with a program inside
+23:00:05 mount gone 0.4 s after Disconnect | folder: ls: /Volumes entries        1 | list: []
+23:01:15    program inside, new-file  calls after 138 | results ["ENOENT"] | longest 0.0 s
+23:01:15    program inside, held-read calls after 138 | results ["EIO"] | longest 0.0 s
+23:01:15    program inside, here      calls after 138 | results ["ENOENT"] | longest 0.0 s
+23:01:15 storage files identical: true
+23:01:15 --- Connect again
+23:01:15 connected; password windows: 0
+23:01:15 --- restart AutoByteus (the server is stopped and started)
+23:01:18 while stopped: mounts 0 | folder: dr-xr-xr-x   entries        0
+23:01:23 after the start: connected by itself; password windows: 0 | reads: from-office-
+23:01:23 --- restart the Mac
+23:02:04 after the reboot: folder dr-xr-xr-x   | .skills projects | mounts 0
+23:02:11 AutoByteus started: connected by itself; password windows: 0 | reads: from-office-
+23:02:28 share from the Mac: {}
+23:02:28 mac list: ["macwork@here:ok","projects@office:connected"] | password windows: 0
+file:///Users/normy/.cache/e834-api/tools/vm.mjs:28
+  if (run.code !== 0) throw new Error(`${node} ${url}: curl ${run.code} ${run.err}`)
+                            ^
+
+Error: office /rest/extensions/shared-file-system/actions/connect: curl 2 VM "e834-a" is not running
+    at call (file:///Users/normy/.cache/e834-api/tools/vm.mjs:28:29)
+    at act (file:///Users/normy/.cache/e834-api/tools/vm.mjs:38:28)
+    at file:///Users/normy/.cache/e834-api/tools/e19e.mjs:12:29
+
+Node.js v22.23.1
+23:02:55 the office VM stopped on its own (host vsock device fault, as twice before: my harness's tart exec); booted again, driven over SSH
+23:04:32 after the storage VM stopped and started again: office ["projects:ok"] | mac ["macwork@here:ok","projects@office:connected"] | mac reads: from-office- | 500 files still on the office disk: 498 | small: 500
+23:04:33 mac list: ["macwork@here:ok","projects@office:connected"] | password windows: 0
+23:05:04 connect from office: {}
+23:05:04 office reads: made on the mac
+office kernel 7.0.0-44-generic
+output local vs share: same
+ M a.txt
+merged moved side two one 
+0
+500
+ran
+600 775 
+file 4
+file 5
+more
+2
+save refused
+kept
+fil
+removed
+tree and contents: DIFFERENT
+1c1
+< . d 700 
+---
+> . d 775 
+200 MB written in 1.552 s
+500 small files written in 3.858 s
+200 MB checksum: same; 500 files: same
+23:05:24 names that differ only in letter case, made from office: exit 0 | Readme.txt | lower || on the Mac: Readme.txt | lower
+23:05:24 on the Mac: ._ files in the share: 0
+23:05:25 --- Stop sharing on the Mac while office is connected
+23:05:27 office folder: dr-xr-xr-x 2 root root 4096 Dec 23 23:05 /Volumes/ | office list: ["projects:ok","macwork:ended"] | Mac folder intact: made on the mac | Mac location: projects
+23:05:50 lock file made on the Mac: made | office, same name, exclusive create: refused
+23:05:50 two programs on the Mac lock one file: second refused
+23:05:50 git with a stale lock file behaves as on a disk: fatal: Unable to create '/Volumes/autobyteus-files/projects/ | ok
+23:05:55 Turn off asked first: Turn off Shared File System? | Embedded Node disconnects from projects. Agents working in that folder get errors until you turn it on again. The files stay where they are. | Cancel | Turn off
+23:05:55 mount gone 0.2 s after the press | folder: dr-xr-xr-x  2 admin  staff  64 Dec 23 23 entries        0
+23:06:01 card: Shared File System 1.0.0 Off Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is
+23:06:01 program inside saw errors: 13 | cat: repo/b.txt: No such file or directory
+23:06:02 turned on: connected by itself; password windows: 0 | reads: from-office- | page errors: []
+23:06:03 log check: the file server’s token or the secret in the Mac node’s logs? j/server.log:0

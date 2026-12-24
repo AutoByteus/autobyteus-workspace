@@ -17,11 +17,12 @@ import type { RunOwnAgentsReader } from "../run-history/store/run-own-agents-rea
 import { runningRunRecordPath } from "../restart-resume/running-run-record.js";
 import { RunningRunRecorder } from "../restart-resume/running-run-recorder.js";
 import { RunningRunRestorer } from "../restart-resume/running-run-restorer.js";
+import { RunsBackAfterRestart, type RunsBackDependencies } from "../restart-resume/runs-back-after-restart.js";
 
 /** autobyteus-638: the running-run record's writer and the restorer that takes it at startup and brings the runs back. */
 type RunningRunsRestart = Readonly<{ recorder: RunningRunRecorder; restorer: RunningRunRestorer }>;
 
-export type RestartResume = Readonly<{ recorder: BusyRunRecorder; resumer: RestartResumer; runningRuns: RunningRunsRestart }>;
+export type RestartResume = Readonly<{ recorder: BusyRunRecorder; resumer: RestartResumer; runningRuns: RunningRunsRestart; runsBack: RunsBackAfterRestart }>;
 
 type HistoryRow = Readonly<{ terminatedAt?: string | null; archivedAt?: string | null }> | null;
 
@@ -33,6 +34,7 @@ type HistoryRow = Readonly<{ terminatedAt?: string | null; archivedAt?: string |
  * delivers through the reminder service.
  * Also the running runs (autobyteus-638): the restorer is built first, then the recorder, which asks it for the runs it
  * has taken and not handled yet (`pending`); both use the same `rootHistory`.
+ * `runsBack` decides when the two bring their runs back: those in a file share wait for it (autobyteus-834).
  */
 export const composeRestartResume = (input: Readonly<{
   appDataDir: string;
@@ -46,8 +48,10 @@ export const composeRestartResume = (input: Readonly<{
   reminders: RestartReminderService;
   /** autobyteus-638: which agents run, in which live root (the process `RunningAgents`). */
   running: Pick<RunningAgents, "liveRoots" | "statusesOf" | "teamCoordinatorOf" | "rootOf" | "isOutsideCollaboration">;
-  /** autobyteus-638: whether a person started a run, from its own file. */
-  runFiles: Pick<RunOwnAgentsReader, "listingFactsOf">;
+  /** autobyteus-638: whether a person started a run, from its own file; autobyteus-834: the folders its agents work in. */
+  runFiles: Pick<RunOwnAgentsReader, "listingFactsOf" | "foldersOf">;
+  /** autobyteus-834: whether a run could work in a folder now (the file shares). */
+  availability: RunsBackDependencies["availability"];
 }>): RestartResume => {
   const recordPath = busyRunRecordPath(input.appDataDir);
   const liveRuns = AgentRunManager.getInstance();
@@ -63,12 +67,14 @@ export const composeRestartResume = (input: Readonly<{
   const restorer = new RunningRunRestorer({ recordPath: runningRunPath, rootHistory, runFiles: input.runFiles, running: input.running,
     rootResolver: input.rootResolver });
   const runningRecorder = new RunningRunRecorder({ running: input.running, runFiles: input.runFiles, pending: restorer, recordPath: runningRunPath });
+  const resumer = new RestartResumer({
+    recordPath, version: readReleaseIdentity, liveRuns, rootHistory, rootResolver: input.rootResolver, tree: input.tree, closedTasks: input.closedTasks,
+    reminders: input.reminders,
+  });
   return Object.freeze({
     runningRuns: Object.freeze({ recorder: runningRecorder, restorer }),
     recorder: new BusyRunRecorder({ liveRuns, roots: getActiveCollaborationRootDirectory(), running: input.running, recordPath, version: readReleaseIdentity }),
-    resumer: new RestartResumer({
-      recordPath, version: readReleaseIdentity, liveRuns, rootHistory, rootResolver: input.rootResolver, tree: input.tree, closedTasks: input.closedTasks,
-      reminders: input.reminders,
-    }),
+    resumer,
+    runsBack: new RunsBackAfterRestart({ foldersOf: (root) => input.runFiles.foldersOf(root), availability: input.availability, resumer, restorer }),
   });
 };

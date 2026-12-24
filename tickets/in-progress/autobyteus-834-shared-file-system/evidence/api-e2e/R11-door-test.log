@@ -1,0 +1,22 @@
+# R11: file server internal/door with the added test; 2026-12-24T13:24:38Z; head b8a0b9b + uncommitted test; go version go1.27.4 darwin/arm64
+$ gofmt -l .
+$ go vet ./...
+ok
+$ go test -count=1 ./...
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	1.950s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	5.413s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	0.385s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	2.534s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	0.684s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	1.494s
+$ go test -count=3 -race ./internal/door
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	11.352s
+# mutation in a scratch copy: the condition 'a.changes != r.changes' removed from repeated.answered
+75:	if a.question == "" || !xdr.Succeeded(reply) {
+--- FAIL: TestAnAnswerAskedBeforeAChangeIsNotRepeated (1.00s)
+    repeated_test.go:134: call 3 was answered by the door
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-file-server/internal/door	4.524s
+FAIL
+exit 1

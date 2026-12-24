@@ -1,0 +1,21 @@
+Darwin 25.6.0
+development
+git version 2.54.0 (Apple Git-157)
+== edits, control
+  written over, longer, looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, longer, not looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, same length, looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, same length, not looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  replaced by rename, looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  replaced by rename, not looked before: of 5: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+== edits on the mount
+  written over, longer, looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 1/1/0, 1.0 s: 0/0/0, 2.0 s: 1/1/0
+  written over, longer, not looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, same length, looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+  written over, same length, not looked before: of 12: old text read / the other’s change lost / own change lost, by seconds after the other’s save: 0.0 s: 0/0/0, 1.0 s: 0/0/0, 2.0 s: 0/0/0
+Traceback (most recent call last):
+  File "/Users/admin/r7/edit-shapes.py", line 28, in <module>
+    save(f'{mounted}/{f}', seen.replace('line one', 'line 1')); time.sleep(.1)
+  File "/Users/admin/r7/edit-shapes.py", line 12, in save
+    with open(p, 'w') as h: h.write(t)
+OSError: [Errno 70] Stale NFS file handle: '/Volumes/autobyteus-files/projects/e1798094487312703000/replaced-49-True-0.0-2'
