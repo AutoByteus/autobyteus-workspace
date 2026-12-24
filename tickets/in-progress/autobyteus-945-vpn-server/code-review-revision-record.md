@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | Implementation Review of the two fixes, IR-005 | Fail | Pass | CR-945-05, CR-945-06 resolved |
 | CRR-005 | `code-review-report.md` | Implementation Review of the Windows addition, IR-006 | Pass | Pass | None |
 | CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail | CR-945-07, CR-945-08, CR-945-09, RG-1 |
+| CRR-007 | `code-review-report.md` | Implementation Review of the fixes and D-14 to D-16, IR-007 | Fail | Pass | CR-945-07, CR-945-08, CR-945-09, RG-1 resolved |
 
 ## Revision Entries
 
@@ -172,3 +173,33 @@ None open.
 - Material score or classification changes: the 10 for categories 1 and 11 no longer stands. CR-945-07 and CR-945-08 are `Local Fix`, CR-945-09 is `Design Impact`, RG-1 is `Requirement Gap`
 - Recommended recipient: `/solution_designer`, with the request to pass the two code fixes on at once
 - Remaining risks or uncertainty: a signed VPN program, "Deny", and the macOS question after an update were not tried
+
+### CRR-007 — The two bugs are fixed and the design's three answers are built; the ticket passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Targeted Delta Review`: workspace `7f1805a58d..9040f2c0ea` without `tickets/`, program `69d9606..316b242`, extensions `9e0ff5c..209cd1f`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-945-07, CR-945-08
+- Relevant solution revision IDs: SR-014, SR-015, SR-016
+- Relevant architecture-review revision IDs: ARCH-REV-007, ARCH-REV-008
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, no scores (CRR-006)
+- Current authoritative result: Pass, 10 / 10
+- What changed in the review result and why: all four points of CRR-006 are resolved. The two points beyond the findings' words are accepted. The race check and the PowerShell launcher, which IR-007 had not run, were run here and pass
+- Supported product scenario / material-premise basis changes: None. CAND-28 to CAND-31 were looked at and rejected
+
+#### Prior Finding Resolution
+
+| Finding | Previous status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-945-07 | Open, High | Resolved | `extension-starts.ts`; IMP-33: five restarts, `starting` then `running` |
+| CR-945-08 | Open, High | Resolved | `PhonesPanel.vue`, `VpnPhoneSetup.vue`; IMP-34 |
+| CR-945-09 | Open, Medium | Resolved | D-14: `onMac`, `portMac`, `helpMac`; IMP-36 |
+| RG-1 | Open | Resolved | REQ-015, D-15: `lastAnswered`; IMP-35 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: categories 1 and 11 are 10 again
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: `--hostname` on a real Docker, a real Mac firewall and a real router
