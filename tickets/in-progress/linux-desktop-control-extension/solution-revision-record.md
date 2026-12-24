@@ -25,3 +25,5 @@
 - New from our own runs: `screenGone` (E-21), and a logout is not a stop (E-22, the reviewer's open point MP-5).
 - Cause: the first walk followed the prompt's one switch we knew, and named success and refusals but no failures. The walk
   now goes through every control the desktop shows and every way a program can end.
+
+**Release decision (2026-12-24, no new solution revision):** the user asked for the extension's public release: DEC-009. Behavior and design are unchanged.
