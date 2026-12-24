@@ -10,6 +10,7 @@ The latest `code-review-report.md` is the authority for the current result.
 | CRR-002 | `code-review-report.md` | Implementation Review round 2, IR-002 | Fail | Pass | CR-687-001, CR-687-002 (both resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail | API-F-001, API-F-002 |
 | CRR-004 | `code-review-report.md` | Implementation Review round 4, IR-003 | Fail | Pass | API-F-001, API-F-002 (both resolved) |
+| CRR-005 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review round 1, API-REV-002 | N/A | Pass | None |
 
 ## Revision Entries
 
@@ -121,3 +122,30 @@ None
 - Review gap: 10 Org migration tests were red since step 1, and I had passed the test plan twice without comparing its groups with the folders of the recorded runs. This time I did, and ran what was missing: 55 tests, all pass
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: as in the report; the run card was not seen in a running app, today's target is not merged, live suites with paid models not run
+
+### CRR-005: The tests that API/E2E added
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; API-13, API-14
+- Relevant solution revision IDs: SR-023
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001 (the tests), API-REV-002 (the pass)
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `N/A` for the tests; source review CRR-004 `Pass`
+- Current authoritative result: `Pass`
+- What changed in the review result and why: first review of the four test files in `d281288fca`
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| API-F-001, API-F-002 | Resolved | Resolved | API-REV-002 | Now also seen in the packaged app on data of the released app: API-20, API-24 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; `Large` and `High` unchanged
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-013 is the founder's check; live suites with paid models not run; `origin/personal` not merged
