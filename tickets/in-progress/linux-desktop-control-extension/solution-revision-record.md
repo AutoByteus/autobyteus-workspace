@@ -6,6 +6,7 @@
 | SR-003 | Design revision | ARCH-REV-001 (Fail, Design Impact), AR-001 to AR-008 | SR-002 | Ready | Data contract, readiness, card states; UC-002, AC-004, REQ-011 wording; DEC-008 | Back to architecture review |
 | SR-004 | Requirements | The user: "write to release like a beta and also the extension in your release in the requirement as well" | SR-003 | Approved | REQ-013, AC-011 added | Delivery scope only; design and implementation unchanged |
 | SR-005 | Design revision | CRR-004, CR-004 (API-V02 failed AC-002) | SR-004 | Ready | One fixed app id; DEC-010, DEC-011 new, DEC-008 narrowed; REQ-002, REQ-010, AC-002, AC-008, UC-006 wording | Back to architecture review |
+| SR-006 | Design revision | DR-001 (delivery: contract version 5 is taken) | SR-005 | Ready | Contract version 6; DEC-012 new; Chinese status line | Back to architecture review |
 
 ## SR-001: feasibility and first requirements
 - Classification: Initial Baseline. Evidence: investigation-notes E-01 to E-11.
@@ -43,3 +44,10 @@
 - The app restarting in a scope of its own after an update (CG-12) needs no design of its own: the id no longer depends on the scope.
 - Evidence: E-25 to E-28, `evidence/app-id/`. Card and its texts: unchanged. Core: unchanged. Approval: Solution Designer, under
   the user's delegation of design choices; user informed 2026-12-24.
+
+## SR-006: the contract version moved
+- Classification: Design Impact, within the approved scope. Two tickets took the same next number; the other one was merged and released first.
+- Change: version 6 for the role, for `stop(ctx, { removing })` and for the packer's "all of `server/`", so that version 5 keeps the
+  meaning it was released with. If autobyteus-945 is merged before us we take 7, without a new design round. Checked at both merges.
+- Added in passing: Desktop Control's own status line in Chinese. FU-006 left it out because the contract had no field for it; version 5 brought one.
+- Evidence: E-29, E-30. Behavior, card page, session program and tools: unchanged. Approval: Solution Designer, under the user's delegation.

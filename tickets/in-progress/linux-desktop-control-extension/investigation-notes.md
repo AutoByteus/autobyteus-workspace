@@ -3,7 +3,7 @@
 - Worktree/branch: `autobyteus-worktrees/autobyteus-60-linux-computer-use`, `codex/autobyteus-60-linux-computer-use`
 - Base and finalization target: `origin/personal` at `3060fe3960`; also affected later: `AutoByteus/autobyteus-extensions`
   (read at `16d283b`) and `AutoByteus/autobyteus-agents` (operator skill, last change `a77bdb2`)
-- Bootstrap: done. SR-005. Authorities read 2026-12-24: requirements-engineering, ticket-scope, finding-the-cause, handoff, reality-check;
+- Bootstrap: done. SR-006. Authorities read 2026-12-24: requirements-engineering, ticket-scope, finding-the-cause, handoff, reality-check;
   design gate: design-principles, design-spec template, project-documents, `DESIGN.md` of this repository and of autobyteus-extensions
 - Status: feasibility proven in a GNOME test desktop; the user's own desktop was only queried (no prompt, picture or input)
 
@@ -41,8 +41,10 @@
 | E-26 | A program can name itself: `org.freedesktop.host.portal.Registry.Register(id, {})` as its first portal call, 2 ms. With a fixed id the permission held from every scope and from none (4 of 4). It needs `<id>.desktop` in an applications folder; a file written right before the call was always found (9 of 9, the folder new in 7 of them), also without `Exec`. The permission window looks the same: it names no app | Reproduced (`probe.log` 1 to 5, `probe2.log`) |
 | E-27 | `Register` fails when the file is missing or its `Exec` names a missing program. A program that goes on after that asks under the wrong id and loses the permission; one that stops keeps it | Reproduced (`probe.log` 3, `probe2.log` 9) |
 | E-28 | `Registry` came with xdg-desktop-portal 1.19.4 (15 February 2025); a race in it was fixed in 1.20.1. The user has 1.21.1 with `Registry` version 1 | Read (`NEWS.md`); measured, read-only |
+| E-29 | `origin/personal` `674938a23c`, beta.4 and beta.5: contract version 5 is autobyteus-834's (role `shared-file-system`, `messageTranslations`, `turnOffWarning`). The released parser reads our package at version 5 as supported with no role | Reproduced by delivery (`evidence/delivery/DR-001-contract-version-probe.log`); code read |
+| E-30 | Of all pushed branches and the local ones here, only `origin/codex/autobyteus-945-vpn-server` also uses 6 (`ownerRun`, status fields, page messages, for `private-network` only). It shares no field with ours, so either order works | Read, 2026-12-24 |
 
-## Codebase facts
+## Codebase facts (base `3060fe3960`; changes since then: E-29, E-30)
 - Extension contract (`docs/modules/extensions.md`, `src/extensions/`): a server part with owner-only actions, no way to
   give agents tools or skills. Confirmed in code.
 - Precedent: `provides: "computer-engine"` is a role; core owns the opt-in tools (`src/agent-tools/computers/`) and calls

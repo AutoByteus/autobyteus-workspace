@@ -1,44 +1,42 @@
-# Handoff: Desktop Control (autobyteus-60), design revision SR-005
-- Classification: **Architecture Design Complete**. Task size **Large**, architectural risk **High**. Solution revision SR-005,
-  answering CRR-004 / CR-004 (High, Design Impact; API-V02 failed AC-002).
+# Handoff: Desktop Control (autobyteus-60), design revision SR-006
+- Classification: **Architecture Design Complete**. Task size **Large**, architectural risk **High**. Solution revision SR-006,
+  answering delivery's DR-001 (Blocked, Design Impact).
 - From: Solution Designer (`solution_designer_d3747dc0655144d19969d6c3eff1a2ec`). Task: autobyteus-60, from `/project_task_manager`.
 - Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use`, branch
-  `codex/autobyteus-60-linux-computer-use`, base and target `origin/personal` at `3060fe3960`. Ticket folder:
-  `tickets/in-progress/linux-desktop-control-extension/`. Extension: worktree `autobyteus-60-extensions`, `5d7fb8b`.
-- State: SR-003 was reviewed (ARCH-REV-002), implemented and code-reviewed. Only CR-004 is open. Nothing is released.
+  `codex/autobyteus-60-linux-computer-use`. Ticket folder: `tickets/in-progress/linux-desktop-control-extension/`.
+  Other worktrees beside it: `autobyteus-60-extensions` (`1b917e5`), `autobyteus-60-agents` (`f0de009`).
+- State: SR-005 was reviewed, built, code-reviewed and validated (ARCH-REV-003, CRR-006, API-REV-003). Nothing is merged, pushed or released.
 
 ## What was wrong
-GNOME keeps the remembered permission per app id, and takes that id from how the program was started. An ordinary restart can change
-it. The agent's call was then refused and the permission deleted. Reproduced from the scope name alone (E-25).
+autobyteus-834 was merged and released (beta.4, beta.5) with contract version 5, the number this ticket planned. On those betas our package
+would install and show On, and no agent would have the tools (E-29). AC-011 wants "Needs a newer AutoByteus".
 
-## What changes
-1. The extension has one fixed app id, `com.autobyteus.DesktopControl`, and names itself to the portal first in every session.
-2. This needs one small app file in the user's applications folder: written before a session when it is not there, deleted on Remove (DEC-010).
-3. When the desktop does not accept the name, the call fails and the permission stays. It never goes on under another id.
-4. A portal without that call (older than 1.19.4, so Ubuntu 24.04) is "Not available on this desktop" (DEC-011; FU-010).
-5. DEC-008 shrinks to a safety net: no known case opens the window on an agent's call.
+## Decisions
+1. Desktop Control takes contract version **6** (DEC-012). If autobyteus-945, which also uses 6 on its branch, reaches
+   `origin/personal` first, we take **7**: the same places change and no new design round is needed. The Project Task Manager is told.
+2. The packer's rule "pack all of `server/`" moves with the number, so version 5 packages pack byte for byte as before.
+3. Added in passing: `status(ctx)` gives its line in Chinese through `messageTranslations`, which version 5 brought (part of FU-006).
 
-In `design-spec.md`: "The app id" and the record "App file" (Data Contract), readiness rule 3, Ownership Map (App identity),
-Rejection Log, Risks, Design Walk UC-003 and UC-006, Guidance. Core, card, texts and the operator are unchanged.
-In `requirements-doc.md`: wording of UC-006, REQ-002, REQ-010, AC-002, AC-008; DEC-008, DEC-010, DEC-011. No approved behavior changed;
-decided by the Solution Designer under the user's delegation, user informed.
+In `design-spec.md`: "The contract version" and the status table (Data Contract), file mapping, Rejection Log, Risks, UC-001 in the
+Design Walk, Guidance. Behavior, card page, session program and tools are unchanged.
+
+## For implementation
+- Merge first: core `origin/personal` (`674938a23c`, 8 files conflict), extensions `origin/main` (`b3ec7c6`, 2 files conflict); agents'
+  base is unchanged. Fetch again before merging. If 6 is taken on `origin/personal` by then, use 7.
+- `release-deployment-report.md` has the conflict list, how to resolve them, every place that says 5, and the four-group rerun plan.
+- Prove with the released beta.5 parser that the new package reads as not supported, and that `shared-file-system` packs as before.
+
+## For delivery
+Right before the merge into `origin/personal`, fetch and check that the number is still free, and tell the Project Task Manager.
 
 ## Please look hardest at
-1. Whether anything is left that ties the permission to how the node was started.
-2. The app file: one writer, before each session, deleted on Remove, also with two nodes of one user.
-3. "Not supported" instead of a fallback on older portals.
-
-## Evidence
-`evidence/app-id/`: `probe.log`, `probe2.log`, the probes and their change to the program (`probe-changes.diff`), a picture of the
-permission window in the test desktop. Run in the Docker test desktop with GNOME 50 on extensions `5d7fb8b`.
+Whether anything besides the number clashes with what autobyteus-834 brought or autobyteus-945 will bring.
 
 ## Not proven
-- Real systemd scopes, log out, reboot and a real app update with the fixed id: API-V02 and API-V05 on the virtual machine.
-- The user's own desktop: AC-007, AC-010 and his part of AC-002 wait for him; they do not block building.
+The merged tree: nothing was built from it yet. The user's own checks (AC-007, AC-010, his part of AC-002) come on the final build.
 
 ## Rules for everyone after this
 - This is the user's real desktop. Test only in the Docker test desktop or the virtual machine; nothing may open a prompt, take a
   picture, send input or write an app file on his desktop without him present and told. Only he answers the prompt.
 - The repositories are public: no picture of a real desktop, no private data.
-- Tell the Project Task Manager before any merge into `origin/personal`. Releases (REQ-013: AutoByteus beta, package, catalog entry)
-  only after every check has passed.
+- Releases (REQ-013: AutoByteus beta, package, catalog entry) only after every check has passed.
