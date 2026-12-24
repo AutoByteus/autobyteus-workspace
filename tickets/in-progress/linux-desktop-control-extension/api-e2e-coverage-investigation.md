@@ -16,7 +16,7 @@
 - Delivery Revision Record: `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created with the first result)
-- Current API/E2E Revision ID: `N/A`
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: 1
 - Trigger: `/code_reviewer`, source review CRR-001 Pass
 - Prior Investigation Reviewed: `N/A`
@@ -187,8 +187,8 @@ use them on a real run, or that the agent's name of a real run reaches the exten
 
 | Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
 | --- | --- | --- | --- | --- | --- | --- |
-| API-P01 | An agent has just used the desktop; within the 2 minutes a session is held, the user connects a second monitor or projector, or changes the display scale in Settings | The user, to show something or to read more comfortably; a monitor that is switched off also disconnects on DisplayPort | One: it happens while a session is held (that is the ordinary time an agent works) | Nothing held; the change is made with `gdctl`, which is what Settings does | Passed | |
-| API-P02 | A laptop user with an external screen shares the external one, the agent works there; later he undocks | Laptop users, daily | None | Nothing | Passed | |
+| API-P01 | An agent has just used the desktop; within the 2 minutes a session is held, the user connects a second monitor or projector, or changes the display scale or orientation in Settings; the agent goes on (looks, or clicks a point from its last picture) | The user, to show something or to read more comfortably; a monitor that is switched off also disconnects on DisplayPort | One: the change falls while an agent is at work, which is when a session is held. The wrong click also needs the change between a look and the next action | Nothing held; the change is made with `gdctl`, which is what Settings does; the agent's calls are sent by the probe to the real server part, about 1 s apart, the first one a look or a click | Passed | |
+| API-P02 | A laptop user with an external screen shares the external one, the agent works there; while it works he undocks; the agent goes on (looks, or clicks a point from its last picture) | Laptop users, daily | One: he undocks while the agent is at work. The press on the unshared screen needs the undock between a look and the next action | The second screen is a virtual monitor the probe removes; the agent's calls are sent by the probe to the real server part, about 6 s after the screen goes | Passed | |
 | API-P03 | The agent types into an application that runs on XWayland | Many desktop applications still do; the user has had WeChat operated on this desktop | None | Nothing | Passed | |
 | API-E04 | The user stops control from the top bar, quits and reopens AutoByteus, later presses Resume | The user, because he wants the desktop back | None | The node is restarted by the test | Passed | |
 

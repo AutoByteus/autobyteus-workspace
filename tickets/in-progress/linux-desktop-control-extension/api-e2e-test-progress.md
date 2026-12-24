@@ -48,3 +48,4 @@
 | 2026-12-24 14:12 | API-E06 | Completed | Pass | real Codex Operator did the click-and-type task in 41 s through the desktop tools and opened the pictures; pictures deleted at restart; evidence/API-E06-* |
 | 2026-12-24 14:12 | API-E09 | Started | | missing system package named with its command; Check again; Chinese card |
 | 2026-12-24 14:14 | API-E09 | Completed | Pass | missing package named with its command (en, zh-CN), Check again returns to Allowed; evidence/API-E09-* |
+| 2026-12-24 14:18 | round 1 | Completed | Fail | API-P01, API-P02 fail; all other cases pass; report and API-REV-001 written; containers, image and scratch data removed |
