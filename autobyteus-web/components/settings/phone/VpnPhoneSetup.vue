@@ -2,7 +2,8 @@
   <!-- autobyteus-945 (UC-005, REQ-013): a phone on a VPN the owner runs, with one scan: the WireGuard app scans the code,
        its switch goes on, and AutoByteus connects with one tap when it is opened. "AutoByteus asks for a code?" shows Phone
        Setup's own code instead: never two codes at once. -->
-  <div id="phone-panel-vpn" role="tabpanel" aria-labelledby="phone-tab-vpn" class="mt-4 rounded-xl border border-slate-200 p-5" data-testid="phone-panel-vpn">
+  <div id="phone-panel-vpn" :role="titled ? 'region' : 'tabpanel'" :aria-labelledby="titled ? 'phone-vpn-title' : 'phone-tab-vpn'" class="mt-4 rounded-xl border border-slate-200 p-5" data-testid="phone-panel-vpn">
+    <h4 v-if="titled" id="phone-vpn-title" class="mb-3 text-base font-semibold leading-6 text-slate-900">{{ name }}</h4>
     <p v-if="!vpn.list && !vpn.failure" class="text-sm text-slate-500" role="status">{{ t('settings.components.settings.phone.panel.loading') }}</p>
 
     <div v-else-if="!ready || noAddress || !vpn.list" class="flex flex-col items-start gap-3" data-testid="phone-vpn-not-ready">
@@ -90,10 +91,13 @@ import { useVpnPhonesStore } from '~/stores/vpnPhonesStore';
 import { extensionMessageTextOf } from '~/types/extensions';
 import { formatPhoneAccessRequestError } from '~/utils/phoneAccessRemoteNode';
 
-/** `extensionId`/`name`: the VPN's extension; `showAtOnce`/`renew`: asked for from its own page. */
-const props = defineProps<{ extensionId: string; name: string; showAtOnce: boolean; renew: string }>();
+/**
+ * `extensionId`/`name`: the VPN's extension; `showAtOnce`/`renew`: asked for from its own page; `titled`: no tab names
+ * it (Windows with WSL's NAT), so it carries the name itself.
+ */
+const props = defineProps<{ extensionId: string; name: string; showAtOnce: boolean; renew: string; titled?: boolean }>();
 
-/** How often the node is asked while a code is shown. */
+/** How often the node is asked while a code is shown, or while no phone can be added yet. */
 const FOLLOW_EVERY_MS = 2000;
 const PRIMARY = 'inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-60';
 const SECONDARY = 'inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
@@ -144,8 +148,6 @@ const notReady = computed(() => {
 });
 
 let disposed = false;
-/** The node could not list the phones, and no phone can be added yet since. */
-let recovering = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function finish(name: string): void {
@@ -157,20 +159,18 @@ function finish(name: string): void {
 }
 
 /**
- * The node could not list the phones (the VPN's program does not run): asks until it can and a phone can be added. The
- * extension's line, and the ways a phone can use once this node is on the VPN, are read again: it may just be back.
+ * No phone can be added yet (the VPN's program does not run, or this node is not on the VPN): asks again. The extension's
+ * line, and the ways a phone can use once the node is on the VPN, are read anew: it may just be back.
  */
 async function recover(): Promise<void> {
-  recovering = true;
   await Promise.all([vpn.refresh(), extensions.refresh()]);
   if (disposed || vpn.failure || !vpn.list?.server) return;
   await store.checkAgain('vpn');
-  recovering = !ready.value;
 }
 
 /** Looks for what the phone did, while a code is shown. */
 async function follow(): Promise<void> {
-  if (recovering || vpn.failure) return recover();
+  if (!ready.value || vpn.failure) return recover();
   if (!qr.value && store.codePhase !== 'shown') return;
   await vpn.refresh();
   if (disposed) return;

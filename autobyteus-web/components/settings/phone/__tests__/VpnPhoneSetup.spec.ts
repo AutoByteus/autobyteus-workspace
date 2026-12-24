@@ -5,6 +5,7 @@ import type { PairedDeviceSummary } from '~/types/remoteAccess';
 import type { VpnPhones } from '~/stores/vpnPhonesStore';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import PhonesPanel from '../PhonesPanel.vue';
+import WslNetworkSetupCard from '../WslNetworkSetupCard.vue';
 
 /**
  * autobyteus-945 (UC-005, REQ-013): Phone Setup on a VPN the owner runs. Synthetic node, addresses, phones and codes;
@@ -36,6 +37,8 @@ vi.mock('~/utils/phoneAccess/ownNetworkAddress', () => ({ readOwnNetworkAddress:
 let phones: VpnPhones;
 let devices: PairedDeviceSummary[];
 let phoneAccessEnabled: boolean;
+/** Set on the Windows app's node, which runs in WSL. */
+let wslNetworking: 'nat' | 'mirrored' | null;
 
 const paired = (id: string, name: string): PairedDeviceSummary => ({
   deviceId: id, displayName: name, clientFacingBaseUrl: 'http://10.94.0.1:8000', connectionWay: 'vpn',
@@ -49,7 +52,7 @@ const serve = () => {
     if (url === '/remote-access/status') return { data: { phoneAccessEnabled: true, pairingAvailable: true, nodeId: NODE_ID } };
     if (url === '/remote-access/network/tailscale-serve') return { data: { tailscaleServe: { status: 'unreadable' } } };
     if (url === '/remote-access/network') {
-      return { data: { network: { computerName: 'Home Mac', wslNetworking: null, runsInContainer: false, configuredBaseUrl: null, tailscale: null, vpnAddresses: [], localNetwork: { networkId: 'gw_0123456789abcdef', addresses: [], allowed: false } } } };
+      return { data: { network: { computerName: 'Home Mac', wslNetworking, runsInContainer: false, configuredBaseUrl: null, tailscale: null, vpnAddresses: [], localNetwork: { networkId: 'gw_0123456789abcdef', addresses: [], allowed: false } } } };
     }
     if (url === '/remote-access/devices') return { data: { devices } };
     if (url === '/remote-access/devices/revoked') return { data: { devices: [] } };
@@ -126,6 +129,7 @@ beforeEach(() => {
   phones = { server: { name: 'Home Mac', here: true, port: 51820 }, phones: [] };
   devices = [];
   phoneAccessEnabled = true;
+  wslNetworking = null;
   serve();
 });
 afterEach(() => {
@@ -314,6 +318,107 @@ describe('Phone Setup on a VPN the owner runs', () => {
     phones.phones[0]!.onNetwork = true;
     await later();
     expect(wrapper.get('[data-testid="phone-vpn-renewed"]').text()).toContain('Pixel 9');
+    wrapper.unmount();
+  });
+});
+
+/** autobyteus-945 AC-014 (D-13): the Windows app's node runs in WSL. It only joins a VPN, so its phones are on it already. */
+describe('Phone Setup on a Windows computer that joined a VPN', () => {
+  const VPN_ADDRESS = 'http://10.94.0.2:8000';
+  beforeEach(() => {
+    wslNetworking = 'nat';
+    phones = { server: { name: 'Office PC', here: false, port: 51820 }, phones: [] };
+    ownAddress.current = VPN_ADDRESS;
+  });
+  const codeForTheVpn = async (wrapper: Awaited<ReturnType<typeof mountPanel>>) => {
+    await wrapper.get('[data-testid="phone-show-qr"]').trigger('click');
+    await flushPromises();
+    expect(apiServiceMock.post).toHaveBeenCalledWith('/remote-access/pairing-sessions', expect.objectContaining({ serverBaseUrl: VPN_ADDRESS, connectionWay: 'vpn' }));
+    expect(wrapper.find('[data-testid="phone-qr-image"]').exists()).toBe(true);
+  };
+  const reload = async (wrapper: Awaited<ReturnType<typeof mountPanel>>) => {
+    wrapper.findComponent(WslNetworkSetupCard).vm.$emit('reload');
+    await flushPromises();
+  };
+  /** The node is not on the VPN yet: its program does not run, or it runs and is still joining. */
+  const notYet = (how: 'the program does not run' | 'the VPN is still starting') => {
+    ownAddress.current = null;
+    setProvider({ ready: false, message: 'Starting…' });
+    if (how === 'the program does not run') return listFails('The network program stopped (exit 3).');
+    const server = phones.server;
+    phones.server = null;
+    return { answer: () => { phones.server = server; } };
+  };
+  const becomesReady = async (node: { answer: () => void }) => {
+    node.answer();
+    providerBecomes();
+    ownAddress.current = VPN_ADDRESS;
+    await later();
+  };
+
+  it('with NAT networking the VPN stands above the card for other devices, under its name, with the usual code', async () => {
+    setProvider();
+    const wrapper = await mountPanel();
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
+    const block = wrapper.get('[data-testid="phone-panel-vpn"]');
+    const title = wrapper.get(`#${block.attributes('aria-labelledby')}`);
+    expect(title.text()).toBe('AutoByteus VPN');
+    expect(title.element.tagName).toBe('H4');
+    expect(block.attributes('role')).toBe('region');
+    const card = wrapper.get('[data-testid="wsl-setup-card"]');
+    expect(block.element.compareDocumentPosition(card.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(wrapper.get('[data-testid="phone-vpn-elsewhere"]').text()).toContain('Office PC');
+    await codeForTheVpn(wrapper);
+    wrapper.unmount();
+  });
+
+  it.each(['the program does not run', 'the VPN is still starting'] as const)('when %s as the panel opens, the code is for the VPN once it is ready', async (how) => {
+    const node = notYet(how);
+    const wrapper = await mountPanel();
+    expect(wrapper.find('[data-testid="phone-show-qr"]').exists()).toBe(false);
+    await becomesReady(node);
+    await codeForTheVpn(wrapper);
+    wrapper.unmount();
+  });
+
+  it.each(['the program does not run', 'the VPN is still starting'] as const)('when %s as the card reloads the panel, the VPN is selected again', async (how) => {
+    setProvider();
+    const wrapper = await mountPanel();
+    const node = notYet(how);
+    providerBecomes({ ready: false, message: 'Starting…' });
+    await reload(wrapper);
+    await becomesReady(node);
+    await codeForTheVpn(wrapper);
+    wrapper.unmount();
+  });
+
+  it('not on a VPN yet: says so above the card; without a VPN the card stands alone', async () => {
+    ownAddress.current = null;
+    phones = { server: null, phones: [] };
+    setProvider({ ready: false, needsSetup: true });
+    const wrapper = await mountPanel();
+    expect(wrapper.get('[data-testid="phone-vpn-not-ready"]').text()).toContain('This node is not on the VPN yet.');
+    expect(wrapper.find('[data-testid="wsl-setup-card"]').exists()).toBe(true);
+    wrapper.unmount();
+
+    setProvider({ enabled: false });
+    const without = await mountPanel();
+    expect(without.find('[data-testid="phone-panel-vpn"]').exists()).toBe(false);
+    expect(without.find('[data-testid="wsl-setup-card"]').exists()).toBe(true);
+    without.unmount();
+  });
+
+  it('with mirrored networking the tabs are as elsewhere and the VPN opens first', async () => {
+    wslNetworking = 'mirrored';
+    setProvider();
+    const wrapper = await mountPanel();
+    expect(wrapper.find('[data-testid="wsl-setup-card"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="phone-tab-vpn"]').attributes('aria-selected')).toBe('true');
+    const block = wrapper.get('[data-testid="phone-panel-vpn"]');
+    expect(block.attributes('role')).toBe('tabpanel');
+    expect(block.attributes('aria-labelledby')).toBe('phone-tab-vpn');
+    expect(block.find('h4').exists()).toBe(false);
+    await codeForTheVpn(wrapper);
     wrapper.unmount();
   });
 });

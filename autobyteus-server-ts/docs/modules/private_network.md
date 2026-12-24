@@ -148,6 +148,9 @@ overlay provider like Tailscale (caller socket, relay, port 8000, pairing by `ma
   `ctx.privateNetwork.host()` and reports it to the program. The program looks up the public address while it keeps that
   address, or a domain name, current, and while the computer is on another local network than its home (where the address
   was set). It takes over a changed address, and updates the domain name, only at home.
+- **The Windows app.** Its node runs in WSL, which other devices usually cannot reach, so `host()` says `inWindowsApp`
+  and the program offers no Start there: it joins a VPN only (`page.canStart`, refusal `CANNOT_START`). A phone on the
+  VPN still reaches it, through the server.
 - **A phone** (`PrivateNetworkPhones`, DS-4). "Show QR code" on the server makes a WireGuard configuration for a new
   device (`POST /rest/private-network/phones`). For 30 minutes, kept in memory, and until it has paired, that device,
   and no other, may ask over the network who this node is (`GET /rest/remote-access/added-phone`) and get an ordinary

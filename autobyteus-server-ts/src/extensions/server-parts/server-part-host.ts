@@ -14,11 +14,13 @@ export const SERVER_PART_STOP_TIMEOUT_MS = 5_000;
 export type ServerPartActionInput = Readonly<{ json: unknown; bytes: Uint8Array | null }>;
 
 /**
- * The computer a network provider runs on (contract 6): its name, whether the node is in a container, and its local
- * network (`id` empty when the network cannot be told apart from another; `null` in a container or without one).
+ * The computer a network provider runs on (contract 6): its name, whether the node is in a container, whether it runs in
+ * the Windows app (in WSL, in either network mode), and its local network (`id` empty when the network cannot be told
+ * apart from another; `null` in a container or without one).
  */
 export type PrivateNetworkHost = Readonly<{
-  name: string; runsInContainer: boolean; localNetwork: Readonly<{ id: string; address: string }> | null;
+  name: string; runsInContainer: boolean; inWindowsApp: boolean;
+  localNetwork: Readonly<{ id: string; address: string }> | null;
 }>;
 
 /**

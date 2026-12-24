@@ -8,7 +8,8 @@ Use one private network per node: AutoByteus VPN, Tailscale or Your VPN. Turning
 
 ## Start the VPN
 
-Choose a computer that stays on. While it is off or asleep, no device can connect.
+Choose a computer that stays on: a Mac, a Linux computer or a cloud server ([not Windows](#windows)). While it is off
+or asleep, no device can connect.
 
 1. Open **Settings → Extensions** on that node and install **AutoByteus VPN** (about 5 MB). Its settings open.
 2. Press **Start**.
@@ -33,6 +34,15 @@ autobyteus-docker vpn
 It prints a join code for your own computer, the node's access code and the UDP port to allow. `--port` chooses another
 port, and `--address` gives the public address or domain name when the node cannot find it. See the launcher's commands in
 `autobyteus-server-ts/docker/README.md`.
+
+## Windows
+
+AutoByteus on Windows joins a VPN like any other computer, and phones on the VPN reach it. It does not offer to run one:
+its node runs in WSL, where other devices usually cannot reach it. Start the VPN on a Mac, a Linux computer or a cloud
+server, then join it from Windows.
+
+A node in Docker on a Windows computer cannot tell where it runs, so it still offers **Start**. Do not run the VPN
+there either: other devices may not reach it.
 
 ## Add a computer
 

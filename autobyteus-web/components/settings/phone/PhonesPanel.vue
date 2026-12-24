@@ -38,7 +38,12 @@
       <p v-if="store.loadError" class="mt-4 text-sm text-red-600" role="alert" data-testid="phones-load-error">{{ store.loadError }}</p>
 
       <p v-if="store.isLoading" class="mt-5 text-sm text-slate-500" role="status" data-testid="phones-loading">{{ t('settings.components.settings.phone.panel.loading') }}</p>
-      <WslNetworkSetupCard v-else-if="store.wslNetworking === 'nat'" :port="store.wslPort" :docker-name="store.kind === 'local_container' ? store.nodeName : undefined" @reload="store.load()" />
+      <!-- autobyteus-945: under WSL's NAT other devices cannot reach this node, so there are no tabs. A phone on the
+           owner's VPN still can: the VPN's setup stands above the card, under its name. -->
+      <template v-else-if="store.wslNetworking === 'nat'">
+        <VpnPhoneSetup v-if="ownVpn" v-bind="vpnSetup" titled />
+        <WslNetworkSetupCard :port="store.wslPort" :docker-name="store.kind === 'local_container' ? store.nodeName : undefined" @reload="open" />
+      </template>
       <template v-else>
         <p v-if="blockedMessage" class="mt-4 flex max-w-2xl items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-6 text-slate-700" role="status" data-testid="phones-blocked">
           <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" aria-hidden="true" />
@@ -75,13 +80,7 @@
         </div>
 
         <!-- autobyteus-945: with a VPN the owner runs as the node's provider, the VPN tab adds the phone to it. -->
-        <VpnPhoneSetup
-          v-if="ownVpn && store.selectedWay === 'vpn'"
-          :extension-id="ownVpn.id"
-          :name="ownVpnName"
-          :show-at-once="route?.query.way === 'vpn'"
-          :renew="typeof route?.query.renew === 'string' ? route.query.renew : ''"
-        />
+        <VpnPhoneSetup v-if="ownVpn && store.selectedWay === 'vpn'" v-bind="vpnSetup" />
         <PhoneWayTab v-else :key="store.selectedWay" :way="store.selectedWay" />
       </template>
     </div>
@@ -116,6 +115,13 @@ const ownVpn = computed(() => {
   return item?.ownerRun && item.state === 'installed' && item.enabled ? item : null;
 });
 const ownVpnName = computed(() => (ownVpn.value ? extensionTextOf(ownVpn.value, String(resolvedLocale.value ?? 'en')).name : ''));
+/** What the VPN's setup is given, wherever it stands. */
+const vpnSetup = computed(() => ({
+  extensionId: ownVpn.value?.id ?? '',
+  name: ownVpnName.value,
+  showAtOnce: route?.query.way === 'vpn',
+  renew: typeof route?.query.renew === 'string' ? route.query.renew : '',
+}));
 const recommendedWay = computed(() => (ownVpn.value && store.readiness.vpn.ready ? 'vpn' : store.recommendedWay));
 
 const NAME_MARK = '⁣';
@@ -149,11 +155,15 @@ function onTabKey(event: KeyboardEvent, way: ConnectionWay): void {
   void nextTick(() => document.getElementById(`phone-tab-${nextWay}`)?.focus());
 }
 
-onMounted(async () => {
+/** Reads the node's provider and the ways: at the start, and again after the WSL card restarted the node. */
+async function open(): Promise<void> {
   await Promise.all([store.load(), extensions.refresh()]);
-  // Its tab opens first; "Add a phone" on the VPN's own page asks for it too.
-  if (ownVpn.value && (route?.query.way === 'vpn' || store.readiness.vpn.ready)) store.selectWay('vpn');
-});
+  // The VPN's tab opens first; "Add a phone" on the VPN's own page asks for it too. Without tabs (WSL's NAT) nothing
+  // else selects the way a code is made for, so it is selected whether or not the VPN is ready yet.
+  if (ownVpn.value && (store.wslNetworking === 'nat' || route?.query.way === 'vpn' || store.readiness.vpn.ready)) store.selectWay('vpn');
+}
+
+onMounted(() => { void open(); });
 
 // Leaving the page discards the shown code (REQ-015).
 onBeforeUnmount(() => {

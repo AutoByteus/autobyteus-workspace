@@ -57,6 +57,8 @@ const readPrivateNetworkHost = async (): Promise<PrivateNetworkHost> => {
   return Object.freeze({
     name: network.computerName,
     runsInContainer: network.runsInContainer,
+    // Only the Windows app's node runs in WSL; other devices usually cannot reach it there.
+    inWindowsApp: network.wslNetworking !== null,
     // A network that cannot be told apart from another (its gateway could not be read) is unknown, never "this computer".
     localNetwork: local && address
       ? Object.freeze({ id: local.networkId === THIS_COMPUTER_NETWORK_ID ? "" : local.networkId, address }) : null,

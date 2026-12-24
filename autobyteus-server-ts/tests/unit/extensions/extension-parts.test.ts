@@ -281,7 +281,7 @@ describe("ServerPartHost (contract §4)", () => {
 
   it("autobyteus-945: ctx.privateNetwork gives this computer's facts, and takes a removed device under the extension's own id", async () => {
     const removed: Array<[string, string]> = [];
-    const facts = { name: "Home Mac", runsInContainer: false, localNetwork: { id: "net-1", address: "192.168.1.20" } };
+    const facts = { name: "Home Mac", runsInContainer: false, inWindowsApp: false, localNetwork: { id: "net-1", address: "192.168.1.20" } };
     const host = new ServerPartHost({ platform: "p", log: () => undefined, privateNetwork: () => ({ callerSocketPath: "/tmp/x.sock", nodePort: 8000,
       host: async () => facts, deviceRemoved: async (provider, device) => { removed.push([provider, device]); } }) });
     await writePart(path.join(root, "h"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"

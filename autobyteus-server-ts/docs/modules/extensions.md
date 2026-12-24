@@ -120,7 +120,7 @@ type Context = { dir: string; platform: string; log(line: string): void; private
   shortDir?: string; ownNodes?: OwnNodesContext; sharesChanged?(): Promise<void> };
 type InstallContext = Context & { progress(p: { message: string; percent: number | null }): void };
 type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null;
-  host(): Promise<{ name: string; runsInContainer: boolean;                          // version 6
+  host(): Promise<{ name: string; runsInContainer: boolean; inWindowsApp: boolean;   // version 6
     localNetwork: { id: string; address: string } | null }>;
   deviceRemoved(id: string): Promise<void> };                                       // version 6
 type HostNetworkContext = { vpns(): Promise<HostVpn[]>; changed(): void };   // version 2, a routed provider only
@@ -172,8 +172,8 @@ Its role actions, beside `status`, `machines` and `relay`:
 - `namePhone {device, name}`.
 
 `ctx.privateNetwork.host()` is what the node knows about the computer: its name, whether the node runs in a container,
-and the local network it is on (`id`, empty when it cannot be told, and this computer's `address` there; `null` in a
-container or without one). `deviceRemoved(id)` tells the node that the owner removed the device `id` from the network:
+whether it runs in the Windows app (in WSL, in either network mode), and the local network it is on (`id`, empty when
+it cannot be told, and this computer's `address` there; `null` in a container or without one). `deviceRemoved(id)` tells the node that the owner removed the device `id` from the network:
 a phone paired over it loses its access. Both are for the extension's own network only.
 
 A visible owner-run network is one only the owner's devices are on, so "Visible on my private network" has its own
