@@ -8,6 +8,7 @@
 | IR-002 | `code_reviewer`, `code-review-report.md`, CRR-001 (Fail) | CR-001 to CR-005 | `Local Fix` | `CRR-001`, `SR-007`, `ARCH-REV-005` | Fixed; ready for source review |
 | IR-003 | `code_reviewer`, `code-review-report.md`, CRR-002 (Fail) | CR-006 | `Local Fix` | `CRR-002`, `CRR-003`, `SR-007`, `ARCH-REV-005` | CR-006 fixed; CR-008 waits for SR-008 |
 | IR-004 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-006 (SR-008 passed); `code_reviewer`, CRR-003 | CR-008 | `Design Impact` (design revised: SR-008) | `SR-008`, `ARCH-REV-006`, `CRR-003` | CR-008 built; CR-006 and CR-008 ready for source review |
+| IR-005 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-008 (SR-010 passed) | AR-014, AR-015 (AR-016: no code) | `Design Impact` (design revised: SR-010) | `SR-009`, `SR-010`, `ARCH-REV-007`, `ARCH-REV-008`, `CRR-004`, `API-REV-001` | SR-010 built and `origin/personal` merged; ready for source review |
 
 ## Revision Entries
 
@@ -140,3 +141,36 @@
 - Next recipient or routing: source review of CR-006 and CR-008 together.
 - Remaining limitations or risks: a current Linux appends to a read-only file it has not looked at; the open items of
   IR-001 and IR-002.
+
+### IR-005 — SR-010: a Mac asks about a file at each open; the target is merged
+
+- Triggering role, report path, and round: `architecture_reviewer`, `design-review-report.md`, ARCH-REV-008 (SR-010
+  passed, 9.9), with AR-015 to build as the reviewer words it and AR-016 to pass on. SR-010 answers AR-014
+  (ARCH-REV-007): an edit on a Mac within 3 s of another computer's save removed that save.
+- Triggering finding IDs: AR-014, AR-015; CRR-004's "Integration With The Target".
+- Classification: `Design Impact`, resolved upstream by SR-010 (SR-009 accepts three limits); implemented here
+- Prior authoritative result: IR-004; passed source review (CRR-004) and API/E2E (API-REV-001).
+- Current authoritative result: SR-010 built and committed (file server `b8a0b9b`, extensions `445864b`), target merged
+  (AutoByteus `36575baa5d`); `Large` / `High` unchanged.
+- Related solution revision IDs: `SR-009`, `SR-010`
+- Related architecture-review revision IDs: `ARCH-REV-007`, `ARCH-REV-008`
+- Related code-review revision IDs: `CRR-004`
+- Related API/E2E revision IDs: `API-REV-001`
+- Related delivery revision IDs: N/A
+- Why this change is recorded: the Mac's mount options and the door's behavior changed; the branch took 125 commits.
+- Approved behavior or requirement IDs affected: REQ-004, AC-009, DEC-834-21, QR-002; node access (phone list).
+- Implementation delta:
+  - File server: the door gives the storage computer's successful answer to GETATTR again for 50 ms on macOS, to the same
+    account only (`internal/door/repeated.go`); every call that may change something empties what is kept, and a
+    question is remembered only when no change is without an answer (AR-015). `door.New` takes the duration. `DESIGN.md`
+    gets the rule, `README.md` the three limits.
+  - Extensions: the Mac mount options of SR-010 (`acregmin=0,acregmax=0,…,nonegnamecache`); the limits in `README.md`.
+  - AutoByteus: the limits in `file_shares.md`; `origin/personal` `13324d3376` merged (five conflicts; this ticket's
+    NAS rows are 99 to 101 and its design cases 65 to 67); `fileShares` on the phone's list; one incoming test given the
+    file composition's new input.
+- Changed files or areas: as above.
+- Local validation and result: IMP-39 to IMP-47 in the handoff. All pass. The first Mac run was paused by this
+  computer's idle sleep; its unrecorded parts were run again.
+- Next recipient or routing: source review.
+- Remaining limitations or risks: AR-016; the built AutoByteus nodes were not joined on two machines again; the items of
+  the handoff's "Not run".
