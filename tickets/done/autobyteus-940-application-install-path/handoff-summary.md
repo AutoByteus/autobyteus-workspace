@@ -24,9 +24,12 @@ beta release itself and is recorded in `release-deployment-report.md`. No user c
 - A file on one's own computer must first be on the node's machine (DEC-001).
 - Not run: Windows and Linux desktop apps (no shell code changed). The Windows path in the release note comes from
   `autobyteus-web/docs/electron_packaging.md` (Shared folders), not from a run.
-- Follow-ups FU-001 (devkit sends no credential) and FU-002 (an open application keeps its old page after Replace or
-  Reload): not urgent; the Solution Designer sends them.
+- Follow-ups FU-001 (devkit sends no credential), FU-002 (an open application keeps its old page after Replace or
+  Reload) and FU-003 (Lead Radar and Proofline still name the removed upload; one Lead Radar test posts to it): not
+  urgent; the Solution Designer sends them.
 
 ## Release Decision
 
 Beta, asked for by Ryan in this ticket (REQ-008, DEC-006). No stable release.
+
+Done: `v1.5.21-beta.2` published (release commit `7f29ff0217`); all four release workflows succeeded.

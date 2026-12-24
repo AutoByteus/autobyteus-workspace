@@ -1,0 +1,1 @@
+GROK_RELEASE_TURN 2.0.25 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
