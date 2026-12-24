@@ -1,4 +1,4 @@
-# The VPN a node runs (AutoByteus WireGuard VPN, autobyteus-945): the UDP port the node's container publishes for it, and
+# The VPN a node runs (AutoByteus VPN, autobyteus-945): the UDP port the node's container publishes for it, and
 # the `vpn` command for a computer without a window. Only Docker's side sees this computer's ports, so the launcher checks
 # the port itself, before it touches the node's container.
 #

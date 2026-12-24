@@ -31,7 +31,7 @@ Commands:
   access-code [--name <node>]
                      Print a one-time access code to add a node in the desktop app (valid 30 minutes)
   vpn [--name <node>] [--port <port>] [--address <address>]
-                     Start a VPN on a computer without a window (AutoByteus WireGuard VPN): print the join code, the
+                     Start a VPN on a computer without a window (AutoByteus VPN): print the join code, the
                      access code and the UDP port to allow. Uses your only node, or makes one
   upgrade --all      Upgrade all managed Docker nodes using their saved image refs
   destroy --all      Remove all managed Docker nodes, keeping named volumes

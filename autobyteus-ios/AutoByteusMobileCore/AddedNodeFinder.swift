@@ -15,7 +15,7 @@ public protocol AddedNodeSource: Sendable {
 /// in the VPN's network, so a phone without it never waits (design D-11). Android's `AddedNodeFinder`.
 public final class AddedNodeFinder: AddedNodeSource {
     public static let nodeOrigin = "http://10.94.0.1:8000"
-    /// 10.94.0.0/24, the network of every AutoByteus WireGuard VPN.
+    /// 10.94.0.0/24, the network of every AutoByteus VPN.
     private static let networkPrefix = "10.94.0."
 
     private struct Answer: Decodable {

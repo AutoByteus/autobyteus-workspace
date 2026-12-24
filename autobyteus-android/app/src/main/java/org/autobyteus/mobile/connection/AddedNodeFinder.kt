@@ -58,7 +58,7 @@ class AddedNodeFinder(
     }.getOrNull()
 
     private companion object {
-        /** 10.94.0.0/24, the network of every AutoByteus WireGuard VPN. */
+        /** 10.94.0.0/24, the network of every AutoByteus VPN. */
         fun isInVpnNetwork(address: InetAddress): Boolean {
             if (address !is Inet4Address) return false
             val bytes = address.address

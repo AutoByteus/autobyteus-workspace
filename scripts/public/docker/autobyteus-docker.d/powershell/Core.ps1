@@ -29,7 +29,7 @@ Commands:
   new-container [--allow-local-network]
                      Create a new Docker node with automatic indexed name and ports, and print its access code
   vpn [--name <node>] [--port <port>] [--address <address>]
-                     Start a VPN on a computer without a window (AutoByteus WireGuard VPN): print the join code, the
+                     Start a VPN on a computer without a window (AutoByteus VPN): print the join code, the
                      access code and the UDP port to allow. Uses your only node, or makes one
   access-code [--name <node>]
                      Print a one-time access code to add a node in the desktop app (valid 30 minutes)
