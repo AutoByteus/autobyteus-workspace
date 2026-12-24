@@ -1,6 +1,6 @@
 # Design Review Report: AutoByteus VPN (autobyteus-945)
 
-**Result: Fail (Design Impact), 9.8 / 10.** The sentence for the Mac's firewall and the server's name hold. `lastAnswered` heals a wrong name, but not a wrong name together with a new port: the old address is then tried at the old port only, and the computer stays cut off (AR-019, Medium, measured). One more try closes it.
+**Result: Pass, 10 / 10.** AR-019 is resolved: a joined computer now also tries the last answered address at the present port, so a wrong name together with a new port no longer cuts it off. No finding is open.
 
 ## Review Round Meta
 
@@ -9,14 +9,14 @@
 - Upstream Solution Revision Record: `solution-revision-record.md`
 - Reviewed Design Spec: `design-spec.md`
 - Supplemental Task Artifacts Reviewed: `data-contract.md`, `product-design-review.md`, `follow-ups.md`, `evidence/01` to `05`, `probes/hub-probe/contract.go`, the Product Team's `ui-ux-spec.md` (`autobyteus-web-design/tickets/done/autobyteus-vpn-945/`)
-- Relevant Solution Revision IDs: `SR-014`, `SR-013`, `SR-012`, `SR-011`, `SR-010`, `SR-009`, `SR-007`, `SR-006`, `SR-005`, `SR-004`
+- Relevant Solution Revision IDs: `SR-015`, `SR-014`, `SR-013`, `SR-012`, `SR-011`, `SR-010`, `SR-009`, `SR-007`, `SR-006`, `SR-005`, `SR-004`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-007`
-- Current Review Round: `7`
-- Trigger: `SR-014`, the answers to CRR-006 (failure origin of API/E2E round 1)
-- Prior Review Round Reviewed: `6` (`ARCH-REV-006`)
-- Latest Authoritative Round: `7`
-- Current-State Evidence Basis: documents at `4030050484`. Read in this round: the program at `69d9606` (`member/{join,member}.go`, `server/{address,view,watch}.go`, `state/state.go`); the page's address form and port note (`ui/page.js`); the launcher's `vpn.sh` and `container-config.sh`; `computer-name.ts` and its readers; `evidence/API-24`, `API-32`, `code-review-report.md` (CRR-006). Run in this round: a probe of `lastAnswered` in a throwaway copy of the program, on 127.0.0.1 only (`evidence/ARCH-REV-007-probes.txt`). Not run: Docker (off on this Mac), a Mac with its firewall on, a real router. The unchanged parts keep the basis of the earlier rounds.
+- Current Architecture Review Revision ID: `ARCH-REV-008`
+- Current Review Round: `8`
+- Trigger: `SR-015`, the answers to ARCH-REV-007
+- Prior Review Round Reviewed: `7` (`ARCH-REV-007`)
+- Latest Authoritative Round: `8`
+- Current-State Evidence Basis: documents at `907267e8fa`. Read in rounds 7 and 8: the program at `69d9606` (`member/{join,member}.go`, `server/{address,view,watch}.go`, `state/state.go`); the page's address form and port note (`ui/page.js`); the launcher's `vpn.sh` and `container-config.sh`; `computer-name.ts` and its readers; `evidence/API-24`, `API-32`, `code-review-report.md` (CRR-006). Run in round 7: a probe of `lastAnswered` in a throwaway copy of the program, on 127.0.0.1 only (`evidence/ARCH-REV-007-probes.txt`). Not run: Docker (off on this Mac), a Mac with its firewall on, a real router. The unchanged parts keep the basis of the earlier rounds.
 
 Paths below are under `autobyteus-server-ts/src/` unless another package is named.
 
@@ -35,11 +35,11 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 | `lastAnswered`: a wrong name, then corrected | Holds, measured: the computer comes back over the old address and takes the correction |
 | A new name that works, or whose record comes later | Holds. The computer stays on the old address while that answers; after the next loss it tries the new name first |
 | A new port with a right address | Holds, 0.5 s as before |
-| A wrong name and a new port, in one Save or one after the other | **Does not hold: AR-019** |
+| A wrong name and a new port, in one Save or one after the other | Holds since SR-015: the old address is tried at the present port too; the probe's variant B came back in 4.1 s (AR-019, resolved) |
 | A restart in between | Holds for the server, measured. For the computer by the file: `lastAnswered` is saved |
-| The return after a server restart (REQ-007, 30 s) | Holds. A lost session is taken up at the same address first. With three addresses one round takes about 9 to 12 s |
+| The return after a server restart (REQ-007, 30 s) | Holds. A lost session is taken up at the same address first. With four entries one round takes about 12 to 15 s |
 | Does it loop? | No. Over the old address the server tells the same new address again, which is no change for the computer |
-| `--hostname`: does something in the container mind a stable name? | Nothing found. The only reader is `readComputerName`: the node's name for phones, members, the Nodes page and shared keys, which all want this name. Chromium's profile lock holds the host name, and the browser image clears it at each start. The option is added only with `VPN_PORT`, so no other container changes. Not run: Docker is off here |
+| `--hostname`: does something in the container mind a stable name? | Nothing found. The only reader is `readComputerName`: the node's name for phones, members, the Nodes page and shared keys, which all want this name. Chromium's profile lock holds the host name, and the browser image clears it at each start. The option is added only with `VPN_PORT`, so no other container changes. Where the name can't be read or is `localhost`, the launcher's node name is used; it is made of a-z, 0-9 and "-" and so is a valid host name. Not run: Docker is off here |
 | The firewall sentence | Holds. It stands exactly while the port is unproven, on the Mac itself only (a container there is Linux), and names what the dialog says |
 
 ## Use Cases And Behavior Basis
@@ -64,7 +64,7 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 | UC-006 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-007 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-008 | New | Pass | Pass | Pass | Confirmed | None |
-| UC-011 | New | Pass | Pass | Fail: a wrong name together with a new port | Confirmed | AR-019 |
+| UC-011 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-009 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-010 | Passing through | Pass | Pass | Pass | Confirmed | None |
 
@@ -244,13 +244,14 @@ Derived consumers of a changed structure: `Pass`. Domain words keep one meaning:
 
 ## Design Walk Verdict
 
-`Fail` for one path (AR-019). Walked in this round, with a probe behind a home router:
+`Pass`. The answers to CRR-006, walked in rounds 7 and 8, with a probe behind a home router:
 
 | Path | Result |
 | --- | --- |
 | UC-011: wrong name; corrected; server restart in between | Pass |
-| UC-011: wrong name and new port in one Save, then corrected | Fail: AR-019 |
-| UC-011: wrong name, computer back over the old address, then a new port | Fail: AR-019 |
+| UC-011: wrong name and new port in one Save, then corrected | Pass: old address at the new port |
+| UC-011: wrong name, computer back over the old address, then a new port | Pass: the same |
+| UC-011: new port alone | Pass: the third entry equals the first and is left out; the old port stays last until the new one answers |
 | UC-011: new port that is not open yet, then back to the old one while the computer is away | Pass: `lastAnswered` has the old port |
 | UC-002, UC-004 on a Mac with its firewall on: Start, first join, "A device doesn't connect?" | Pass by the texts; the event itself is measured in API-24 |
 | UC-001, UC-005 after `vpn`: a new node, an existing node, a new port, an update | Pass: each makes the container anew with the name |
@@ -343,7 +344,7 @@ The other walks are carried from ARCH-REV-004.
 - Forward path: `setAddress` → `tell` {name, new port} over the old address → the computer saves both and confirms → the server moves to the new port → the computer tries name:new, local:new, old address:old port. The server is at old address:new port
 - Lifecycle preconditions and material consequence: the computer is outside the server's local network. It stays cut off, also after the owner corrects the name, until it gets a new code or comes back into that network. One typing mistake is enough; nothing else has to coincide
 - Reachability: `Reachable`; measured
-- Review consequence: AR-019
+- Review consequence: AR-019, resolved in SR-015
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -351,25 +352,11 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-AR-001 to AR-018 are resolved; see the revision record. One is open.
-
-### AR-019 — The old address is tried at the old port only
-- Type: `Design Impact`, `Within Approved Scope`
-- Severity and category: `Medium`, 11 Design Walk
-- Protects: REQ-015 and AC-016; REQ-014; UC-011
-- Problem: `lastAnswered` keeps address and port as one pair. When the owner saves a new name and a new port, the server is reached at the old address and the **new** port. That combination is never tried. If the computer can't resolve the name, it is cut off for good, which is what the rule was made to prevent.
-- Evidence: `data-contract.md` C1 ("The computer tries `address`, then `localAddress`, then `lastAnswered`"); `design-spec.md` D-15 and the Design Walk, which walks the wrong name and the new port only apart; `ui/page.js` `addressForm`; `evidence/ARCH-REV-007-probes.txt`: no answer within 60 s in three cases, back after 4.1 s with the added try; MP-009
-- Ownership cause: none; the member owns the list of addresses to try. A rule is missing in it.
-- Required update:
-  1. C1, the order to try: `address`, `localAddress` and the last answered address at the present `port`; then `lastAnswered` with its own port, when that differs. The last one stays useful when a new port is taken back.
-  2. C1, when it is written: at every answer over a public address, before the new address that this answer may bring is taken. An answer over the local address leaves it as it is.
-  3. Design Walk and AC-016's test: a wrong name and a new port in one Save, corrected afterwards. **The test must drop packets from an address and port the computer has not sent to**, as a home router does. Without that, the server's own packets from the new port repair the connection and the test passes on loopback although the rule is missing. The probe file has such a socket (`natBind`).
-- Proportionate because: one more address in a list, no new field
-- Recommended recipient: `/solution_designer`
+None. AR-001 to AR-019 are resolved; see the revision record.
 
 ## Review Scorecard
 
@@ -385,25 +372,23 @@ AR-001 to AR-018 are resolved; see the revision record. One is open.
 | 8 | `Shared Structures` | 10 (carried from ARCH-REV-001) | None |
 | 9 | `Owner-To-File Mapping` | 10 | None |
 | 10 | `Removal And Legacy` | 10 (carried from ARCH-REV-001) | None |
-| 11 | `Design Walk` | 8 | AR-019 |
+| 11 | `Design Walk` | 10 | None |
 
-Overall: 9.8 / 10. Pass bar: 9.5 in every category.
+Overall: 10 / 10. Pass bar: 9.5 in every category.
 
 ## Classification
 
-`Design Impact`, within the approved scope. No decision by the user is needed.
+`N/A`: the design passes.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`; then `/solution_designer` for information.
 
 ## Residual Risks
 
 Not findings; for implementation and validation to keep in mind.
 
-- **What can already be built:** D-14 (the Mac's sentences) and D-16 (the server's name) have no open finding.
-- **macOS may ask again after an update of the program.** The binary is unsigned and is replaced. By then the port is proven, so the note and its help are gone, and every device is cut off without a word on the page. Not known whether it happens; worth one try on the test Mac before the release: replace the program by another build and connect again. If it asks, the design needs a place for the sentence.
-- **The server's name:** a suggestion. Some small Linux servers have no `hostname` command, and some are simply called `localhost`. The option left out gives the container ID again; `localhost` says nothing to the owner. In both cases the launcher's own node name would be stable and readable.
+- **macOS may ask again after an update of the program.** The binary is unsigned and is replaced, and by then the note is gone. API/E2E tries it once before the release; if it asks and devices stay away, it comes back as a design question. The guide mentions it.
 - **A laptop that has only ever connected inside the server's network** has no `lastAnswered` (some routers don't let it use the public address from inside). A wrong name then cuts it off when it leaves, until it is back home. It never had a public address that worked, so REQ-015 is not broken.
 - **No real Windows computer** has run any of this. Joining, the desktop's way to the VPN through WSL and a phone's way in are read from the code only. The evidence decision in SR-012 accepts that until the beta.
 - **A server that is silent while Phone Setup is open:** the block does not ask again by itself then, on every system, because the list of phones still answers. Older than this change and seen while walking it; the owner opens the panel again.
@@ -411,7 +396,7 @@ Not findings; for implementation and validation to keep in mind.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8 / 10; category 11: 8 (AR-019)
-- Notes: next is the Solution Designer: the order of addresses to try, and its test.
+- Score: overall 10 / 10; no category below 10
+- Notes: next is implementation of SR-014 with SR-015, then the code review together with CR-945-07 and CR-945-08, then API/E2E.

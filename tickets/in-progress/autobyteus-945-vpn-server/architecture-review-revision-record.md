@@ -11,6 +11,7 @@
 | ARCH-REV-005 | Round 5, Windows | SR-012 (and SR-010, SR-011) | Pass | Fail (Design Impact) | 9.8; 8 (category 11) | AR-016 resolved; AR-017 new (Medium); AR-018 new (Low) |
 | ARCH-REV-006 | Round 6, answers to round 5 | SR-013 | Fail | Pass | 10; 10 | AR-017, AR-018 resolved |
 | ARCH-REV-007 | Round 7, answers to CRR-006 | SR-014 | Pass | Fail (Design Impact) | 9.8; 8 (category 11) | AR-019 new (Medium) |
+| ARCH-REV-008 | Round 8, answers to round 7 | SR-015 | Fail | Pass | 10; 10 | AR-019 resolved |
 
 ## Revision Entries
 
@@ -175,4 +176,26 @@ None was open.
 - Material classification changes: none (`Large`, `High`)
 - Score change and the resolved or new findings behind it: overall 10 to 9.8; category 11 falls to 8 (AR-019)
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: whether macOS asks again after an update of the program; `--hostname` was not run.
+
+### ARCH-REV-008 — Pass: the old address is tried at the present port too
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 8, `SR-015`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `handoff-to-architecture-review.md`; AR-019
+- Relevant solution revision IDs: `SR-015`, `SR-014`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: the order to try and the moment of writing `lastAnswered` are exact. Both suggestions of round 7 were taken.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-019 | Open, Medium | Resolved | SR-015 | `data-contract.md` C1, "Order to try" and "Written"; the combined case in the Design Walk; AC-016 asks for a network that drops packets as a home router does. The same addresses came back in 4.1 s in `evidence/ARCH-REV-007-probes.txt` (variant B) |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Large`, `High`)
+- Score change and the resolved or new findings behind it: overall 9.8 to 10; category 11 rises to 10 (AR-019)
+- Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: whether macOS asks again after an update of the program; `--hostname` was not run.

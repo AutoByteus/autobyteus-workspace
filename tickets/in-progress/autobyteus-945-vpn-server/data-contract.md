@@ -60,6 +60,7 @@ A machine is `{id, name, ip, kind: "server" | "computer" | "phone" | "file", onl
 This one connection serves three needs: the machine list, learning a new address or port, and noticing quickly that the server does not answer.
 
 ## C5. Additions to the extension contract (version 6, on top of autobyteus-834's version 5)
+The number is 7 if autobyteus-60 merges first (design-spec, Release order, step 3).
 All optional, so an older extension reads as before.
 
 | Part | Addition | Written by | Read by |

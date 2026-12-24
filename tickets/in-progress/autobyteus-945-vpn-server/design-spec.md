@@ -442,11 +442,12 @@ Legacy paths kept: `None`. Backward-compatibility mechanisms:
 Delivery follows the three release guides (`RELEASE.md` here, `ext:RELEASE.md`, and `RELEASE.md`'s section on the Tailscale program for `ts:`). In this ticket the order is:
 1. **Program**: release `vpn-v…` from the `ts:` repository. Its release job must not touch Tailscale's own `v…` releases.
 2. **Pins**: the program's SHA-256 per platform into the extension's server part. No package goes out with a placeholder.
-3. **AutoByteus beta**: merge, then tag. The merge alone publishes the launcher's `vpn` command; until the beta's image exists it answers that the node is too old. So the tag follows in the same session.
-4. **Package**, then its **catalog entry** and the catalog. It needs contract version 6, so an older AutoByteus shows "Needs a newer AutoByteus".
-5. **Check the published parts** (AC-013). On a server the beta needs `vpn --tag beta`, because without `--tag` the launcher takes `latest`, the newest stable.
-6. **The user tries it** on his devices, each step with his yes (AC-007, AC-010, AC-012).
-7. **AutoByteus stable**, on his word. From then on the command works as the page prints it.
+3. **Contract number**: autobyteus-60 also plans contract version 6. The ticket that merges into `personal` first takes 6, the other takes 7. Right before the merge, fetch `origin/personal` and read `SUPPORTED_CONTRACT_VERSIONS` (`autobyteus-server-ts/src/extensions/domain/extension-description.ts`). If it holds 6 already, the implementation engineer changes ours to 7 before the merge, in both repositories: `extension-description.ts` (the list and `OWNER_RUN_CONTRACT_VERSION`), `docs/modules/extensions.md`, the test fixture's comment, `private-network-autobyteus/extension.json`, `scripts/lib/extension-package.mjs` and its tests, `ext:README.md`. Then read "7" wherever these documents say "version 6". A released number never changes its meaning.
+4. **AutoByteus beta**: merge, then tag. The merge alone publishes the launcher's `vpn` command; until the beta's image exists it answers that the node is too old. So the tag follows in the same session.
+5. **Package**, then its **catalog entry** and the catalog. It needs contract version 6, so an older AutoByteus shows "Needs a newer AutoByteus".
+6. **Check the published parts** (AC-013). On a server the beta needs `vpn --tag beta`, because without `--tag` the launcher takes `latest`, the newest stable.
+7. **The user tries it** on his devices, each step with his yes (AC-007, AC-010, AC-012).
+8. **AutoByteus stable**, on his word. From then on the command works as the page prints it.
 
 The iPhone app goes to TestFlight and the Android app onto the GitHub release, as with every tag; the App Store step stays outside this ticket.
 The shown name is "AutoByteus VPN" (DEC-005).
