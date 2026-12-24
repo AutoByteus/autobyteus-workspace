@@ -110,10 +110,7 @@ Do not rely on a skill that is no longer available.
 - The header line is fixed: the web labels the card "Skill updated" by it (or by the sender).
 
 **Busy run** (status `running`):
-- The notice is posted now through `AgentRun.postUserMessage` as a SYSTEM input (`sender_id: "system.skill_update_notifier"`, `suppress_system_task_notification: true`). It is the same `AgentRun` input admission agent-to-agent messages reach (teammate delivery holds the slot with `reserveUserMessage` and commits it once the message is saved), so delivery follows each runtime's agent-message semantics:
-  - **inside the current turn** on Codex, Claude and native AutoByteus (`activeTurnAppend: supported`; native AutoByteus takes it at the turn's next model request, or starts the next turn with it when the turn ends first);
-  - **on Grok**, inside a turn Grok started itself; during an input turn the notice waits for its end, then joins a provider turn or starts a new turn;
-  - **as the next turn** on Antigravity and DeepSeek Harness.
+- The notice is posted now through `AgentRun.postUserMessage` as a SYSTEM input (`sender_id: "system.skill_update_notifier"`, `suppress_system_task_notification: true`). It is the same `AgentRun` input admission agent-to-agent messages reach (teammate delivery holds the slot with `reserveUserMessage` and commits it once the message is saved), so delivery follows each runtime's agent-message semantics. Which runtimes take it inside the current turn, and when the agent reads it: [When A Busy Agent Reads A Message](./agent_execution.md#when-a-busy-agent-reads-a-message).
 - Once forwarded, the notice is published as a `SYSTEM_TASK_NOTIFICATION` event and its versions are recorded as seen.
 - A failed, cancelled or unaccepted post leaves the notice pending.
 

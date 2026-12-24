@@ -611,16 +611,57 @@ terminal or failure seen while a message waits is applied once it is known to
 have been taken, and a runtime failure fails every waiting message. Termination
 waits for waiting messages as for any other input.
 
-Grok Build accepts an append only during a turn Grok started itself. The ACP
-backend reads the session's active origin on each claim. An input turn holds
-later messages until it ends; DeepSeek Harness has only input turns.
+Grok Build 2 or later accepts an append in any turn: the ACP backend interjects
+the message into the running turn and `AgentRun` takes that as forwarded once
+Grok confirms the request. Grok Build 1 accepts an append only during a turn
+Grok started itself, as another prompt; its input turn holds later messages
+until it ends. DeepSeek Harness has only input turns and takes none. The ACP
+backend reads the session's answer (`acceptsJoin`) on each claim.
 If a claimed `start_turn` meets a provider turn before sending, the backend
 refuses it as undelivered (`undeliveredRetryAsStart`). An entry that saw no
 input start of its own keeps its FIFO place. The next claim reconciles with
 the live snapshot, so the message can join that turn immediately even before
 its start event arrives. If the targeted turn ends or is stopping before
 `joinTurn` sends the message, the append is undelivered and is not retried
-into that same turn. See [Grok Build Runtime](./grok_build_runtime.md#turns-grok-starts-itself).
+into that same turn. See [Grok Build Runtime](./grok_build_runtime.md#messages-into-a-running-turn).
+
+### When A Busy Agent Reads A Message
+
+This holds for every sender: the user, another agent and the platform share one
+queue.
+
+| Runtime | While a shell command runs | While another long tool runs (web fetch, image generation, a tool of an MCP server) |
+| --- | --- | --- |
+| Codex | At once, in the same turn | At once, in the same turn |
+| Claude | In the same turn, 3 to 6 seconds later: the command moves to the background | When the tool ends |
+| Grok Build 2 or later | In the same turn, 3 to 6 seconds later: the command moves to the background | When the tool ends |
+| Native AutoByteus | In the same turn, 3 to 6 seconds later: the command moves to the background | When the tool ends |
+| Antigravity | After the turn ends | After the turn ends |
+| DeepSeek Harness | After the turn ends | After the turn ends |
+| Grok Build 1 | After the turn ends; a turn Grok started itself takes it, and Grok runs it after its current prompt | The same |
+
+A move never stops the command. The command's result tells the agent that it
+still runs, where its output goes and how to stop it, and the agent decides. A
+command that ends within three seconds of the message returns its normal result.
+The moved command is a background task: it is listed in Background Tasks
+(Claude and AutoByteus) and its end is reported to the agent.
+
+- **Who counts the three seconds.** One `UnreadMessageWatch`
+  (`backends/shared/unread-message-watch.ts`) per owner: the Claude session, the
+  ACP session and the AutoByteus backend. It tries again every second while a
+  message is unread.
+- **What is moved.** Claude: the main agent's `Bash` calls, not a subagent's
+  (`ClaudeCommandBackgrounding`; a CLI with background tasks disabled refuses,
+  and the message waits for the command). Grok: every running
+  `run_terminal_command` call. AutoByteus: running `run_bash` commands
+  ([Terminal Tools](../../../autobyteus-ts/docs/terminal_tools.md#a-message-moves-the-running-command)).
+- **Held back.** Claude and AutoByteus do not start the agent's next command of
+  the same step while the message is unread, and say so in its result.
+- **`/compact`** to a busy Grok agent is not interjected. It runs as a prompt of
+  its own.
+- **Stop.** A message handed to the turn but not read ends with the turn on
+  Claude and Grok; on AutoByteus it starts the next turn. A command already in
+  the background keeps running, like every background task.
 
 The `turnId` returned by `postUserMessage` for an append is only a claim-time hint;
 consumers observe input lifecycle facts instead. Provider I/O stays outside
@@ -1157,7 +1198,8 @@ Bash the CLI lists the task in `background_tasks_changed` before its
 `task_started`, so the first snapshot usually has `command: null` and an updated
 snapshot with the command follows at once. When the CLI moves a running
 foreground Bash to the background (auto-background, e.g.
-`CLAUDE_AUTO_BACKGROUND_TASKS=1`), the order is `task_started` (foreground, with
+`CLAUDE_AUTO_BACKGROUND_TASKS=1`, or the platform's move for an unread message),
+the order is `task_started` (foreground, with
 `tool_use_id`) → `background_tasks_changed` → `task_updated`
 (`is_backgrounded`), so the command is present from the first snapshot (CLI
 2.1.283). Once known, the command stays on every later snapshot of the task,
@@ -1194,8 +1236,9 @@ never changes run status), and it is not persisted in memory or run history.
 ### Native background task notices
 
 A native run's background tasks are the commands its agent started with
-`run_bash(run_in_background: true)` and the `&` jobs of a foreground `run_bash`
-call still running when the call's foreground part ended (see
+`run_bash(run_in_background: true)`, the `&` jobs of a foreground `run_bash`
+call still running when the call's foreground part ended, and the foreground
+commands moved to the background for an unread message (see
 [Terminal Tools](../../../autobyteus-ts/docs/terminal_tools.md#run_bash)). The
 agent's `BackgroundProcessManager` (autobyteus-ts) is their one owner: start,
 end (exit code, signal, or an unknown end) and whether the end was reported.

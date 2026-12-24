@@ -204,7 +204,8 @@ Sending requires typed text (or a skill tag): composers keep Send disabled for
 a draft with only context files, and run input admission rejects empty
 content on every runtime. Without context files the content is sent unchanged, so
 delegated tasks and inter-agent messages keep their own `Reference files:`
-text. The displayed and stored user message is not changed. The opt-in live
+text. A message to a busy AGY agent waits for the turn to end (see
+[When A Busy Agent Reads A Message](./agent_execution.md#when-a-busy-agent-reads-a-message)). The displayed and stored user message is not changed. The opt-in live
 check is `AGY_LIVE=1 pnpm -C autobyteus-server-ts exec vitest run
 tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts --no-watch`.
 It runs on the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: `gemini-4-hydrogen-medium`,

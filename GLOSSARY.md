@@ -925,10 +925,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   autobyteus-473): a Claude `run_in_background` task, an Antigravity daemon step, or, on
   the AutoByteus runtime, a command started with `run_bash(run_in_background: true)`
   or an `&` job of a foreground `run_bash` call still running when the call's
-  foreground part ended. Processes that detach themselves (`nohup`, `setsid`,
-  `disown`) are not background tasks. Its id on AutoByteus is its pid.
+  foreground part ended. A command moved to the background for an unread message is
+  one too. Processes that detach themselves (`nohup`, `setsid`, `disown`) are not
+  background tasks. Its id on AutoByteus is its pid.
 - **Background process:** the AutoByteus terminal layer's word for the OS process
   group of a background task (`BackgroundProcessManager`); not used outside it.
+- **Unread message:** a message handed to a running turn that its agent has not
+  read yet. The runtimes that can move a command count three seconds from it
+  (server docs, Agent Execution, "When A Busy Agent Reads A Message").
+- **Move to the background:** the platform's hand-over of a running foreground
+  shell command to a background task, so that the agent can read an unread
+  message. The command is not stopped; the agent decides whether to keep it.
 - **Background task notice:** the platform notice telling an AutoByteus run, in
   one batch, that background tasks it started have ended
   (`system.background_task_notifier`). Each end is reported once: in the agent's
