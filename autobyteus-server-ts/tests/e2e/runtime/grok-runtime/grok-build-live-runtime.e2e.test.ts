@@ -370,7 +370,7 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       kind: "system_task_notification", senderId: "system.grok_provider_turn" })]));
   }, 600_000);
 
-  it("answers two joined messages in order within Grok's own turn (AC-022)", async () => {
+  it("takes two joined messages into Grok's own turn, in order, and answers them there (AC-022)", async () => {
     const tag = `GRK695_${randomUUID().slice(0, 8)}`;
     const workspace = await fs.mkdtemp(path.join(dataDir, "provider-turn-input-ws-"));
     await fs.writeFile(path.join(workspace, "job.sh"), `sleep 8\necho ${tag}_JOB\n`);
@@ -394,7 +394,8 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     const providerStart = await waitFor(messages, 0, (m) => m.type === "TURN_STARTED" && m.payload.turn_id !== inputTurnId,
       "Grok's own TURN_STARTED");
     const turnId = providerStart.payload.turn_id;
-    // Two messages the moment Grok runs its own turn: they join it, in order.
+    // Two messages the moment Grok runs its own turn: they join it, in order. Grok 2 takes both into the running
+    // prompt (autobyteus-925), so a model may answer them together or only the last; neither may start another turn.
     const providerStartIndex = messages.indexOf(providerStart);
     sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `Reply with exactly ${tag}_ONE and nothing else.` });
     sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `Reply with exactly ${tag}_TWO and nothing else.` });
@@ -414,8 +415,11 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     expect(messages.filter((m) => m.type === "ERROR").map((m) => m.payload)).toEqual([]);
     expect(failed.map((m) => m.type)).toEqual([]);
     expect(startsAfter).toEqual([]);
-    expect(text()).toContain(tag + "_ONE");
-    expect(text().indexOf(tag + "_TWO")).toBeGreaterThan(text().indexOf(tag + "_ONE"));
+    const joined = messages.filter((m) => m.type === "USER_MESSAGE" && m.payload.turn_id === turnId)
+      .map((m) => JSON.stringify(m.payload).match(new RegExp(`${tag}_(ONE|TWO)`))?.[1]);
+    expect(joined).toEqual(["ONE", "TWO"]);
+    expect(text()).toContain(tag + "_TWO");
+    if (text().includes(tag + "_ONE")) expect(text().indexOf(tag + "_TWO")).toBeGreaterThan(text().indexOf(tag + "_ONE"));
   }, 600_000);
 
   it("answers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)", async () => {
