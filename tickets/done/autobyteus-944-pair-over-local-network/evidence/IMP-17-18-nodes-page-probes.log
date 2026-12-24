@@ -1,0 +1,27 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-17-remote-nodes-page.log
+# check: IMP-17
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.TocPhm COREPACK_HOME=<home>/.cache/node/corepack node tests/e2e/remote-collaboration/remote-nodes-page-probe.mjs --output-dir=/private/tmp/ab944.yXGTEf/probe-remote-nodes-2)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:22 CET, load 11.18 8.35 8.00
+[probe] MN-01 Pass
+[probe] MN-02 Pass
+[probe] MN-03 Pass
+[probe] MN-04 Pass
+[probe] MN-05 Pass
+[probe] MN-E3-2 Pass
+[probe] MN-06 Pass
+[probe] MN-07 Pass
+[probe] MN-08 Pass
+[probe] MN-P Pass
+[probe] MN-C2 Pass
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-18-layout-probe.log
+# check: IMP-18
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.TocPhm COREPACK_HOME=<home>/.cache/node/corepack node tests/e2e/remote-collaboration/nodes-sections-layout-probe.mjs --output-dir=/private/tmp/ab944.yXGTEf/probe-layout-2)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:26 CET, load 5.38 7.24 7.65
+ "result": "Pass",
+exit 0

@@ -1,5 +1,7 @@
+import { isIP } from "node:net";
 import os from "node:os";
 import { appConfigProvider } from "../config/app-config-provider.js";
+import { createIpNetworkSet, parseIpNetwork } from "../node-access/domain/ip-network.js";
 import {
   isIpv4LinkLocal,
   isIpv4Private,
@@ -64,6 +66,28 @@ const tryNormalize = (value: string | null | undefined): string | null => {
   }
 };
 
+const hostOfUrl = (baseUrl: string): string | null => {
+  try {
+    const host = new URL(baseUrl).hostname.toLowerCase();
+    return host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
+  } catch {
+    return null;
+  }
+};
+
+/** This computer's addresses whose subnet holds the host of `toward`; none for a host name. */
+const addressesOnNetworkOf = (toward: string): ReadonlySet<string> => {
+  const host = hostOfUrl(toward);
+  const family = host ? isIP(host) : 0;
+  if (!host || !family) return new Set();
+  return new Set(Object.values(os.networkInterfaces()).flatMap((addresses) => addresses ?? [])
+    .filter((info) => {
+      const subnet = info.internal || !info.cidr ? null : parseIpNetwork(info.cidr);
+      return subnet !== null && createIpNetworkSet([subnet]).contains(host, family === 4 ? "ipv4" : "ipv6");
+    })
+    .map((info) => info.address.toLowerCase()));
+};
+
 const hasLoopbackHost = (baseUrl: string): boolean => {
   try {
     const host = new URL(baseUrl).hostname.toLowerCase();
@@ -77,6 +101,8 @@ export class ServerAddressCandidateService {
   listCandidates(input: {
     currentNodeBaseUrl?: string | null;
     manualBaseUrl?: string | null;
+    /** Another node's URL (autobyteus-944): the addresses on its network come first. */
+    toward?: string | null;
   } = {}): ServerAddressCandidate[] {
     const configuredBase = tryNormalize(appConfigProvider.config.getBaseUrl());
     const candidates: ServerAddressCandidate[] = [];
@@ -151,7 +177,11 @@ export class ServerAddressCandidateService {
       });
     }
 
-    return uniqueCandidates(candidates);
+    const unique = uniqueCandidates(candidates);
+    if (!input.toward) return unique;
+    const near = addressesOnNetworkOf(input.toward);
+    const isNear = (candidate: ServerAddressCandidate) => near.has(hostOfUrl(candidate.baseUrl) ?? "");
+    return [...unique.filter(isNear), ...unique.filter((candidate) => !isNear(candidate))];
   }
 }
 

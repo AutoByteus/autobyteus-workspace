@@ -34,15 +34,15 @@
             <p class="min-w-0 break-words text-sm leading-6 text-slate-500"><span class="font-semibold text-slate-900">{{ node.name }}</span> {{ t('nodes.localNetwork.at') }} <span class="font-mono text-xs">{{ plain(node.address) }}</span></p>
           </div>
           <div class="vf-actions flex flex-shrink-0 items-center gap-2">
-            <template v-if="network.phases[node.nodeId] === 'waiting'">
+            <template v-if="phaseOf(node) === 'waiting'">
               <span class="text-sm text-slate-600" role="status">{{ t('nodes.privateNetwork.found.waitingUnknown') }}</span>
-              <button type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`vpn-cancel-${node.name}`" @click="network.cancel(node.nodeId)">{{ t('nodes.privateNetwork.found.cancel') }}</button>
+              <button type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`vpn-cancel-${node.name}`" @click="network.cancel(keyOf(node))">{{ t('nodes.privateNetwork.found.cancel') }}</button>
             </template>
-            <span v-else-if="network.phases[node.nodeId] === 'reaching'" class="inline-flex items-center gap-2 text-sm text-slate-600" role="status"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.found.pairing') }}</span>
+            <span v-else-if="phaseOf(node) === 'reaching'" class="inline-flex items-center gap-2 text-sm text-slate-600" role="status"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.found.pairing') }}</span>
             <template v-else-if="controlOpen !== node.nodeId">
-              <span v-if="network.phases[node.nodeId] === 'declined'" class="text-sm text-slate-600" role="status">{{ t('nodes.privateNetwork.found.declinedUnknown') }}</span>
+              <span v-if="phaseOf(node) === 'declined'" class="text-sm text-slate-600" role="status">{{ t('nodes.privateNetwork.found.declinedUnknown') }}</span>
               <button type="button" :class="BUTTON" :data-testid="`vpn-control-${node.name}`" @click="openControl(node)">{{ t('nodes.sections.control') }}</button>
-              <button type="button" :class="BUTTON" :data-testid="`vpn-pair-${node.name}`" @click="pair(node)">{{ network.phases[node.nodeId] === 'declined' ? t('nodes.privateNetwork.found.pairAgain') : t('nodes.privateNetwork.found.pair') }}</button>
+              <button type="button" :class="BUTTON" :data-testid="`vpn-pair-${node.name}`" :disabled="askingOnLocal(node)" @click="pair(node)">{{ phaseOf(node) === 'declined' ? t('nodes.privateNetwork.found.pairAgain') : t('nodes.privateNetwork.found.pair') }}</button>
             </template>
           </div>
         </div>
@@ -84,14 +84,14 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useOwnVpnStore, type FoundOnVpn } from '~/stores/ownVpnStore'
-import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
+import { foundPairKey, usePrivateNetworkNodesStore, type PairPhase } from '~/stores/privateNetworkNodesStore'
 
 const { t } = useLocalization()
 const vpn = useOwnVpnStore()
 const network = usePrivateNetworkNodesStore()
 const nodeStore = useNodeStore()
 const list = useNodeListStore()
-const BUTTON = 'h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
+const BUTTON = 'h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60'
 const plain = (url: string | null | undefined): string => String(url ?? '').replace(/^https?:\/\//i, '').replace(/\/+$/, '')
 const range = computed(() => vpn.status?.vpn?.range ?? '')
 /** Minus the nodes this app controls and the nodes this node is paired with. */
@@ -99,11 +99,15 @@ const shown = computed(() => vpn.found.filter((node) => !nodeStore.nodes.some((e
   && !list.rows.some((row) => row.nodeId === node.nodeId
     || [row.windowAddress, row.peer?.address].some((url) => url && plain(url) === plain(node.address)))))
 
+const keyOf = (node: FoundOnVpn): string => foundPairKey('private', node.nodeId)
+const phaseOf = (node: FoundOnVpn): PairPhase | undefined => network.phases[keyOf(node)]
+/** The node's row under Found on your local network is asking right now: one request per node at a time (autobyteus-944). */
+const askingOnLocal = (node: FoundOnVpn): boolean => network.phases[foundPairKey('local', node.nodeId)] === 'reaching'
 const pairError = reactive<Record<string, string>>({})
 async function pair(node: FoundOnVpn): Promise<void> {
   delete pairError[node.nodeId]
   try {
-    await network.requestPair({ key: node.nodeId, address: node.address, nodeId: node.nodeId, name: node.name }, () => list.askAll())
+    await network.requestPair({ key: keyOf(node), address: node.address, nodeId: node.nodeId, name: node.name }, () => list.askAll())
   } catch (error) {
     pairError[node.nodeId] = error instanceof Error ? error.message : String(error)
   }
