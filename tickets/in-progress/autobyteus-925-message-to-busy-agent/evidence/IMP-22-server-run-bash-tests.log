@@ -1,0 +1,23 @@
+Check: IMP-22
+Command: bash /tmp/ab925-server.sh
+Commit: 8fbe5f2553 (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  16.25 24.48 26.63 
+Date: 2026-12-24
+----
+files:
+tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts
+tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts
+tests/integration/agent-execution/autobyteus-runtime/autobyteus-active-turn-append.integration.test.ts
+tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.integration.test.ts
+tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts
+tests/integration/background-task-notices/background-task-notice-service.integration.test.ts
+tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts
+tests/unit/agent-execution/backends/autobyteus/autobyteus-background-tasks.test.ts
+tests/unit/agent-execution/backends/autobyteus/autobyteus-integration-shell-environment.test.ts
+tests/unit/agent-execution/backends/autobyteus/native-workspace-resolution.test.ts
+tests/unit/agent-execution/background-tasks/agent-run-background-task-status.test.ts
+tests/unit/compositions/native-command-shutdown.test.ts
+ Test Files  11 passed | 1 skipped (12)
+      Tests  48 passed | 4 skipped (52)
+vitest exit 0
+---- exit 0 after 35 s

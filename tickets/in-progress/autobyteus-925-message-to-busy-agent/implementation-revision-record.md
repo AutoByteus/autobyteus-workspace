@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md`, round 3 (Pass) | `N/A` | `Design Impact` | `SR-004`, `ARCH-REV-003` | Steps 1 to 3 built; step 4 blocked; returned to the Solution Designer |
 | IR-002 | Architecture reviewer, `design-review-report.md`, round 5 (Pass on SR-006) | `IMP-DI1`, `AR-008` | `Initial implementation completed after Design Impact` | `SR-005`, `SR-006`, `ARCH-REV-005` | Implementation complete; to source review |
+| IR-003 | Code reviewer, `code-review-report.md`, round 2 (failure origin of API/E2E round 1) | `CR-002`, `CR-001` | `Local Fix` | `CRR-002`, `CRR-001`, `API-REV-001` | Fix complete; to source review |
 
 ## Revision Entries
 
@@ -49,3 +50,26 @@
 - Module-cycle disposition: the check passes (no new reciprocal folder pair) with one "review" line: the existing server cyclic group grows from 430 to 433 files. The three are this ticket's new files (`acp-running-turn-delivery.ts`, `claude-command-backgrounding.ts`, `grok-build-running-turn-messages.ts`), which join as their neighbors do. The design review predicted the two ACP and Grok files (432); the third is Claude's, added the same way. No new break.
 - Next recipient or routing: Code Reviewer.
 - Remaining limitations or risks: no app, live Claude or AutoByteus, or WSL check; see "Known Risks" in the handoff.
+
+### IR-003 — The call that stops a moved command reports its end
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, round 2 (failure origin of API/E2E round 1, `api-e2e-execution-coverage-report.md`).
+- Triggering finding IDs: `CR-002` (High; case `BAM-03`, also `BAM-03Q`, `J-AB-04`), `CR-001` (Low, from round 1).
+- Classification: `Local Fix`
+- Prior authoritative result: CRR-001 Pass on IR-002; then API/E2E Fail (API-REV-001) and CRR-002 Fail.
+- Current authoritative result: fix complete. See `implementation-handoff.md`.
+- Related solution revision IDs: `N/A` (no design change)
+- Related architecture-review revision IDs: `N/A`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-001`, `CRR-002`, `API-REV-001`
+- Why this revision is recorded: on AutoByteus the stop call usually lacked the command's end, and a notice started a second turn.
+- Cause: the design promised the end in the stop call; the collection waited only for a process already gone, and a moved command's shell usually still exists then. My test stopped the command from outside and never read a `run_bash` result, so it could not see this.
+- Approved behavior or requirement IDs affected: `UC-005`, `REQ-005`.
+- Implementation delta:
+  - `takeEndsSince(mark, command)` waits for a moved command's end when the call names its process group (not as a `kill -0` probe) or its shell has exited: at most 1 s for the exit, then the executor's own deadlines.
+  - Four new cases in `moved-command.test.ts`. Two stop the command through `run_bash` and read its result (repeated; one with a process-table read slower than 300 ms). Two call the manager: a call that leaves the command running does not wait, and a stop the command ignores returns with no end.
+  - `terminal_tools.md` says what the stop call reports and when it cannot.
+  - CR-001: the Test Impact Plan now picks `skills`, `server-lifecycle` and `runtime-management` and lists their four files.
+- Changed files or areas: commits `8fbe5f2553`, `c59a10fcf9` (`autobyteus-ts/src/tools/terminal/`, its tests and doc).
+- Local validation and result: reproduced first (`IMP-18`: 2 of 30, BAM-03 fails); after the fix the probe with the command gives 30 of 30, the BAM file 11 of 11, and the checks the change reaches pass apart from FU-004 (`IMP-22` to `IMP-27`).
+- Next recipient or routing: Code Reviewer; API/E2E runs again after it.
+- Remaining limitations or risks: a stop that does not name the group (`pkill`, a variable) can still leave the end to a notice; see "Known Risks" in the handoff. WSL not tested.
