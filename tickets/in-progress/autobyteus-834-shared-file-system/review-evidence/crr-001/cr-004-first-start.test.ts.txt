@@ -1,0 +1,27 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { WorkspaceManager } from "../../../src/workspaces/workspace-manager.js";
+
+let dir: string;
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "crr834-"));
+  vi.spyOn(appConfigProvider.config, "getAppDataDir").mockReturnValue(dir);
+  (WorkspaceManager as unknown as { instance: WorkspaceManager | null }).instance = null;
+});
+afterEach(() => { vi.restoreAllMocks(); fs.rmSync(dir, { recursive: true, force: true }); });
+
+it("CR-004: the first start in a share that cannot be used (folder not yet registered) is refused with the sentence", async () => {
+  const manager = WorkspaceManager.getInstance();
+  const sentence = "“projects” on desktop can’t be reached. Check that it is on and connected, then try again.";
+  const unavailable = vi.fn(async (): Promise<string | null> => sentence);
+  manager.useRunFolderCheck({ unavailable });
+  const start = async () => {
+    const workspace = await manager.ensureWorkspaceByRootPath(path.join(dir, "shared"));
+    return manager.getOrCreateRunWorkspace(workspace.workspaceId);
+  };
+  await expect(start()).rejects.toThrow(sentence);
+  expect(unavailable).toHaveBeenCalled();
+});

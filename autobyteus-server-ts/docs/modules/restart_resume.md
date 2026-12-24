@@ -27,6 +27,10 @@ extending autobyteus-285).
 Separately, every run a person started that was **running** at the stop comes back running, idle, without any input
 (autobyteus-638, [Running runs come back](#running-runs-come-back)).
 
+**Runs in a file share wait for it** (autobyteus-834, [File shares](./file_shares.md)). Where a run's agents work in a
+shared folder, both the wake and the running-run restore wait until every such share can be used
+([below](#runs-that-wait-for-a-file-share)).
+
 Out of scope: showing the user a run that could not resume (FU-002 of autobyteus-285), a failed Docker trial that
 restores a data copy (FU-003 of autobyteus-285), per-node settings (autobyteus-286), showing an agent with a running
 background task as such (part 2 of autobyteus-448).
@@ -56,6 +60,8 @@ background task as such (part 2 of autobyteus-448).
 - `src/restart-resume/running-run-record.ts`, `running-run-recorder.ts`, `running-run-restorer.ts` — the running-run
   record, its only writer and its restorer (autobyteus-638, below); `concurrency-limiter.ts` — the 3-slot limiter the
   resumer and the restorer share.
+- `src/restart-resume/runs-back-after-restart.ts` — `RunsBackAfterRestart`: when the previous session's runs come back
+  (autobyteus-834, below).
 - `src/compositions/restart-resume-composition.ts` — composes the recorder and resumer around the process's run
   services, and the running-run restorer (first) and recorder (with the restorer's `pending`). `build-studio-server.ts` creates the reminder service first and passes it to the notice slot
   (`AgentRunPlatformNotices`: runtime hand-over, then the restart reminder, then tool list, skill and background task
@@ -65,12 +71,21 @@ background task as such (part 2 of autobyteus-448).
 - `ActiveCollaborationRootDirectory.placeOf(agentRunId)` — the active root holding a run and its place (`host` or
   `member`), from each root's `hasAgentExecution`. When several roots claim a run, it logs and prefers the host.
 
+## Runs that wait for a file share
+
+`RunsBackAfterRestart` groups the runs to wake and the running runs to restore by the shared folders their agents work
+in (`RunOwnAgentsReader.foldersOf`, then `FileShares.availability`). Runs in no share come back at once. A group of runs
+in shares is asked about every 5 s, as long as the node runs; when every share is usable the woken runs go first and then
+the idle ones, so a reminder is not lost. A share that is no longer known ends the wait: its runs are left as stopped
+(`its folder is no longer shared`), with their reminder for their next message. A node that stops while runs wait keeps
+them in the running-run record and keeps their reminders.
+
 ## The startup order (`server-runtime.ts`)
 
 `buildStudioServer` → `takePreviousSession()` → `runningRunRestorer.take()` → `recorder.startSession()` and
 `runningRunRecorder.startSession()` → cleanup becomes `record(); runningRunRecorder.record(); app.close()` → … listen →
-`recoverAfterListen` → `resumeAfterRestart(previous).then(() => runningRunRestorer.restore())` (in the background) →
-background tasks.
+`recoverAfterListen` → `runsBack.run(previous)` (in the background: `resumeAfterRestart`, then
+`runningRunRestorer.restore()`, for the runs that wait for no share at once) → background tasks.
 
 The previous session's record is taken before this session records anything, so it is never overwritten; a start that
 fails before the take leaves it for the next start.

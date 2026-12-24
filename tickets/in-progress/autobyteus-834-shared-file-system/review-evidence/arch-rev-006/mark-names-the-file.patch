@@ -1,0 +1,29 @@
+diff --git a/internal/nfs/changing.go b/internal/nfs/changing.go
+index c7c4c91..025bb8b 100644
+--- a/internal/nfs/changing.go
++++ b/internal/nfs/changing.go
+@@ -1,6 +1,7 @@
+ package nfs
+ 
+ import (
++	"fmt"
+ 	"syscall"
+ 
+ 	"github.com/AutoByteus/autobyteus-file-server/internal/share"
+@@ -106,6 +107,16 @@ func (r *request) create() {
+ 	}
+ 	var node share.Node
+ 	if err == nil {
++		trace("CREATE", name, how, changes.Size != nil)
++		if how == share.Unchecked && changes.Size == nil {
++			if there, lookErr := r.server.share.Lookup(folder, name); lookErr == nil && there.Info.Mode().IsRegular() && there.Info.Size() > 0 {
++				if again := lookAgain(r.opening.Token + "/" + folder.Path + "/" + name + "/" + fmt.Sprint(there.ID)); again != nil {
++					trace("  again", name)
++					r.made(folder, node, again)
++					return
++				}
++			}
++		}
+ 		node, err = r.server.share.Create(folder, name, int(how), changes, verifier)
+ 	}
+ 	r.made(folder, node, err)

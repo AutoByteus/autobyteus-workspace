@@ -1,0 +1,24 @@
+// Temporary (round 2): text shapes a person types into the message box.
+const lines = (word, n) => Array.from({ length: n }, (_, i) => `${word} ${i + 1}`).join('\n');
+const list = [['empty', '']];
+for (let n = 1; n <= 7; n += 1) list.push([`latin ${n}`, lines('line', n)]);
+list.push(['trailing newline', 'one\n'], ['two trailing newlines', 'one\n\n'], ['long wrapping line', 'a long line that wraps '.repeat(4)]);
+for (let i = 0; i < 14; i += 1) list.push([`words ${i}`, 'words '.repeat(6 + i * 2).trim()]);
+list.push(['unbroken word', 'x'.repeat(130)], ['word and more', 'word and more '.repeat(9).trim()]);
+const scripts = {
+  emoji: 'Great 🎉 see you 👋 😀 ❤️ 👨‍👩‍👧‍👦 🇩🇪',
+  cjk: '请帮我整理一下这份文件的内容',
+  japanese: 'この資料の内容をまとめてください',
+  korean: '이 문서의 내용을 정리해 주세요',
+  thai: 'ที่นี่ผู้ใหญ่ปู่ย่าตาเฒ่า',
+  hindi: 'नमस्ते दुनिया कृपया मदद करें',
+  arabic: 'مرحبا بالعالم من فضلك ساعدني',
+  vietnamese: 'Tiếng Việt ở đây, hỡi những người bạn',
+  symbols: '∑∫√≈≠≤≥→⇒✓✗★☂⌘⎋',
+  mixed: 'Order 订单 42 🚚 ready ✓',
+};
+for (const [name, text] of Object.entries(scripts)) {
+  for (const n of [1, 2, 3, 6]) list.push([`${name} ${n}`, Array.from({ length: n }, () => text.slice(0, 18)).join('\n')]);
+  list.push([`${name} wrapping`, `${text} `.repeat(3).trim()]);
+}
+export const TEXTS = list;

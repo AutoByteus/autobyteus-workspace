@@ -94,7 +94,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   it("shows notAvailableHere for another platform or a newer contract, and refuses their install", async () => {
     publisher.publishCatalog([
       await publisher.publishPackage(describeTestExtension({ id: "elsewhere", platforms: ["other-os-x64"] })),
-      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 5 })),
+      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 6 })),
     ]);
     const list = await manager.list({ refreshCatalog: true });
     expect(list.extensions.map((item) => [item.id, item.state, item.notAvailableReason])).toEqual([
@@ -361,7 +361,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("shows 'needs a newer AutoByteus' for a newer version with a newer contract (V13-05)", async () => {
     await installed();
-    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 5 }))]);
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 6 }))]);
     expect(await itemOf("hello", true)).toMatchObject({ state: "installed", update: "needsNewerAutoByteus", catalogVersion: "2.0.0" });
     await expect(manager.update("hello")).rejects.toMatchObject({ code: "EXTENSION_NOT_AVAILABLE" });
   });
@@ -726,6 +726,10 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     await expect(manager.enabledProvider("private-network")).resolves.toBeNull();
     await expect(manager.setEnabled("network-b", true)).resolves.toMatchObject({ enabled: true });
     await expect(manager.enabledProvider("private-network")).resolves.toBe("network-b");
+    // autobyteus-834: off is still installed, unlike absent.
+    await manager.setEnabled("network-b", false);
+    await expect(manager.installedProvider("private-network")).resolves.not.toBeNull();
+    await expect(manager.installedProvider("shared-file-system")).resolves.toBeNull();
   });
 
   it("autobyteus-737: each item names the role it provides, from the catalog entry before install and the package after", async () => {

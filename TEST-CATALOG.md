@@ -670,6 +670,15 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/__tests__/workspaces/`
   - `autobyteus-web/utils/workspace/`
 
+### `file-shares`: Shared File System
+- Proves: One computer's chosen folder used by the owner's other nodes at the same path: what a node knows about the file shares, what it says when one can't be used, how it reads the file server's answers, the query the chat's workspace menu reads, and the menu's Shared File System group.
+- Needed when: Changes to file shares or to the chat's workspace menu. A change to files by reference, to skills in a shared workspace or to the start or return of a run in a share also needs `collaboration`, `skills`, `restart-resume`.
+- Code: `autobyteus-server-ts/src/file-shares`; `autobyteus-server-ts/src/compositions/file-shares-composition.ts`; `autobyteus-server-ts/src/api/graphql/types/file-shares.ts`; `autobyteus-web/stores/fileSharesStore.ts`; `autobyteus-web/components/chat/ChatSharedFolderOptions.vue`
+- Folders:
+  - `autobyteus-server-ts/tests/unit/api/graphql/file-shares/`
+  - `autobyteus-server-ts/tests/unit/file-shares/`
+  - `autobyteus-web/components/chat/__tests__/file-shares/`
+
 ### `terminal`: Terminal
 - Proves: The terminal: sessions, transport.
 - Needed when: Changes to the terminal.
@@ -748,9 +757,9 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/app-config/`
 
 ### `app-pages`: Applications: pages and windows
-- Proves: Application pages, the Applications page, full mode, links, running applications, the desktop application window.
+- Proves: Application pages, the Applications page, full mode, links, running applications, the desktop application window, and how the application SDK's ready-made chat looks and dictates in a page.
 - Needed when: Changes to how applications appear to the user.
-- Code: autobyteus-web/{components,services,composables,utils,stores}/ named application, applications, links, runningapplications
+- Code: autobyteus-web/{components,services,composables,utils,stores}/ named application, applications, links, runningapplications; `autobyteus-application-frontend-sdk/src/agent-chat/`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/applications/app-pages/`
   - `autobyteus-server-ts/tests/e2e/runtime/app-pages/`

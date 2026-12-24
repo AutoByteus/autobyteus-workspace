@@ -1,0 +1,163 @@
+diff --git a/internal/door/repeated.go b/internal/door/repeated.go
+index 5fe473a..7b2e165 100644
+--- a/internal/door/repeated.go
++++ b/internal/door/repeated.go
+@@ -1,6 +1,8 @@
+ package door
+ 
+ import (
++	"fmt"
++	"os"
+ 	"time"
+ 
+ 	"github.com/AutoByteus/autobyteus-file-server/internal/xdr"
+@@ -22,8 +24,11 @@ const mostAnswers = 1024
+ type repeated struct {
+ 	keep     time.Duration // how long an answer is given again; 0: nothing is kept
+ 	answers  map[string]answer
+-	changes  uint64 // changes sent so far
+-	changing int    // changes without an answer
++	changes  uint64            // changes sent so far
++	changing int               // changes without an answer
++	names    map[string]answer // names that were not found
++	made     uint64            // calls sent so far that can make a name
++	making   int               // of these, without an answer
+ }
+ 
+ type answer struct {
+@@ -33,20 +38,30 @@ type answer struct {
+ 
+ // asked is what is remembered about a call while it is on its way.
+ type asked struct {
+-	change   bool
+-	question string // the call without its number; empty if its answer is not to be kept
+-	changes  uint64 // changes sent before it
++	change    bool
++	question  string // the call without its number; empty if its answer is not to be kept
++	changes   uint64 // changes sent before it
++	making    bool
++	name      string // a LOOKUP, whose "not found" may be given again
++	made      uint64
++	about     []byte // of a change: the header of the question about the file it changes
++	handle    []byte
++	procedure uint32
+ }
+ 
+ // find gives the reply to a call, under that call's number, if the same account asked the same just now.
+ func (r *repeated) find(header xdr.Call, record []byte) []byte {
+-	if r.keep == 0 || !isQuestion(header) {
++	if r.keep == 0 || !isQuestion(header) && !(learn && header.Procedure == 3 && header.Program == xdr.ProgramNFS) {
+ 		return nil
+ 	}
+ 	a, ok := r.answers[string(record[4:])]
++	if header.Procedure == 3 {
++		a, ok = r.names[string(record[4:])]
++	}
+ 	if !ok || !time.Now().Before(a.until) {
+ 		return nil
+ 	}
++	count(header.Procedure, "door")
+ 	reply := append([]byte(nil), a.reply...)
+ 	xdr.SetXID(reply, header.XID)
+ 	return reply
+@@ -54,11 +69,33 @@ func (r *repeated) find(header xdr.Call, record []byte) []byte {
+ 
+ // sent notes a call that goes to the storage computer.
+ func (r *repeated) sent(header xdr.Call, record []byte) asked {
++	count(header.Procedure, "sent")
+ 	if mayChange(header) {
+ 		r.changes++
+ 		r.changing++
+ 		clear(r.answers)
+-		return asked{change: true}
++		a := asked{change: true, changes: r.changes, procedure: header.Procedure}
++		if learn {
++			switch header.Procedure {
++			case 2, 7, 8: // SETATTR, WRITE, CREATE
++				a.about = append(a.about, record[4:len(record)-len(header.Args)]...)
++				a.about[16], a.about[17], a.about[18], a.about[19] = 0, 0, 0, 1
++				if header.Procedure != 8 {
++					a.handle = append(a.handle, xdr.NewReader(header.Args).Opaque(64)...)
++				}
++			}
++			switch header.Procedure {
++			case 8, 9, 10, 11, 14, 15: // CREATE, MKDIR, SYMLINK, MKNOD, RENAME, LINK
++				r.made++
++				r.making++
++				a.making = true
++				clear(r.names)
++			}
++		}
++		return a
++	}
++	if learn && r.keep > 0 && header.Program == xdr.ProgramNFS && header.Procedure == 3 && r.making == 0 {
++		return asked{name: string(record[4:]), made: r.made}
+ 	}
+ 	if r.keep == 0 || !isQuestion(header) || r.changing > 0 {
+ 		return asked{}
+@@ -70,6 +107,21 @@ func (r *repeated) sent(header xdr.Call, record []byte) asked {
+ func (r *repeated) answered(a asked, reply []byte) {
+ 	if a.change {
+ 		r.changing--
++		if a.making {
++			r.making--
++		}
++		if a.about != nil && r.changing == 0 && a.changes == r.changes && xdr.Succeeded(reply) {
++			r.learn(a, reply)
++		}
++		return
++	}
++	if a.name != "" {
++		if a.made == r.made && len(reply) >= 28 && xdr.NewReader(reply[24:28]).Uint32() == 2 {
++			if r.names == nil || len(r.names) >= mostAnswers {
++				r.names = map[string]answer{}
++			}
++			r.names[a.name] = answer{append([]byte(nil), reply...), time.Now().Add(r.keep)}
++		}
+ 		return
+ 	}
+ 	if a.question == "" || a.changes != r.changes || !xdr.Succeeded(reply) {
+@@ -95,3 +147,43 @@ func isQuestion(header xdr.Call) bool {
+ 	const procedureGetAttributes = 1
+ 	return header.Program == xdr.ProgramNFS && header.Procedure == procedureGetAttributes
+ }
++
++var learn = os.Getenv("PROBE_LEARN") != ""
++
++// learn takes what a file is like after this computer's own change from the answer of that change.
++func (r *repeated) learn(a asked, reply []byte) {
++	in := xdr.NewReader(reply[28:])
++	handle := a.handle
++	if a.procedure == 8 {
++		if !in.Bool() {
++			return
++		}
++		handle = in.Opaque(64)
++	} else if in.Bool() {
++		in.Fixed(24)
++	}
++	if !in.Bool() {
++		return
++	}
++	attributes := in.Fixed(84)
++	if !in.OK() || len(handle) == 0 {
++		return
++	}
++	w := &xdr.Writer{}
++	question := string(a.about) + string(w.Opaque(handle).Bytes())
++	r.answers[question] = answer{append(append([]byte(nil), reply[:28]...), attributes...), time.Now().Add(r.keep)}
++}
++
++var counts = map[string]int{}
++var written time.Time
++
++func count(procedure uint32, what string) {
++	if os.Getenv("PROBE_STATS") == "" {
++		return
++	}
++	counts[fmt.Sprintf("%d %s", procedure, what)]++
++	if time.Since(written) > 300*time.Millisecond {
++		written = time.Now()
++		os.WriteFile(os.Getenv("PROBE_STATS"), []byte(fmt.Sprint(counts)), 0o600)
++	}
++}

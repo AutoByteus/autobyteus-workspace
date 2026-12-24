@@ -1,0 +1,42 @@
+Case API-04: real screen scale (Chrome started with --force-device-scale-factor)
+Command: node autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs --browser-executable=/usr/bin/google-chrome --output-dir=<new>  (MB-06 of this round); node forced-scale.mjs; node forced-detail.mjs (beside this file)
+Commit: fix = 85ae6c2ea5 product source (as 6cbd4cec65); old SDK = SDK src of 3060fe3960
+Environment: Linux x64, Node v22.23.2, Chrome 151 headless with scrollbars
+Date: 2026-12-24 09:37
+
+FIXED source: result: Fail; 61 cases, 18 fail; MB-06 18 of 30 fail
+    MB-06 border-box 1280x850 at 1.5 - 3 lines: a scrollbar takes 15 px; 4 lines: a scrollbar takes 15 px
+    MB-06 border-box 390x720 at 1.75 - empty: a scrollbar takes 15 px; 1 lines: a scrollbar takes 15 px; 2 lines: a scrollbar takes 15 px; 6 lines: a scrollbar takes 15 px
+    MB-06 border-box 320x575 at 1.75 - empty: a scrollbar takes 15 px; 1 lines: a scrollbar takes 15 px; 2 lines: a scrollbar takes 15 px; 6 lines: a scrollbar takes 15 px
+    MB-06 border-box 1280x850 at 2 - 3 lines: a scrollbar takes 15 px
+    MB-06 border-box 390x720 at 2 - 2 lines: a scrollbar takes 15 px
+    MB-06 border-box 320x575 at 2 - 2 lines: a scrollbar takes 15 px
+    MB-06 border-box 1280x850 at 3 - 3 lines: a scrollbar takes 15 px
+    MB-06 border-box 390x720 at 3 - empty: a scrollbar takes 15 px; 1 lines: a scrollbar takes 15 px; 2 lines: a scrollbar takes 15 px; 6 lines: a scrollbar takes 15 px
+    MB-06 border-box 320x575 at 3 - empty: a scrollbar takes 15 px; 1 lines: a scrollbar takes 15 px; 2 lines: a scrollbar takes 15 px; 6 lines: a scrollbar takes 15 px
+    (the content-box runs fail the same way)
+OLD source: result: Fail; 61 cases, 28 fail; MB-06 15 of 30 fail
+throwaway control, not committed: grow() also sets overflow-y hidden below 168 px: result: Pass; 61 cases, 0 fail; MB-06 0 of 30 fail
+
+== forced-scale.mjs
+factor 1 (last window 500@1): old scrollbar in 14/28; fix scrollbar in 0/28 
+factor 1.1 (last window 500@1.100000023841858): old scrollbar in 14/28; fix scrollbar in 2/28 1280/bb/6L 1280/cb/6L
+factor 1.25 (last window 502@1.25): old scrollbar in 14/28; fix scrollbar in 0/28 
+factor 1.5 (last window 500@1.5): old scrollbar in 14/28; fix scrollbar in 4/28 1280/bb/3L 1280/bb/4L 1280/cb/3L 1280/cb/4L
+factor 1.75 (last window 502@1.75): old scrollbar in 14/28; fix scrollbar in 8/28 390/bb/0L 390/bb/1L 390/bb/2L 390/bb/6L 390/cb/0L 390/cb/1L 390/cb/2L 390/cb/6L
+factor 2 (last window 500@2): old scrollbar in 14/28; fix scrollbar in 4/28 1280/bb/3L 1280/cb/3L 390/bb/2L 390/cb/2L
+factor 2.625 (last window 502@2.625): old scrollbar in 14/28; fix scrollbar in 0/28 
+factor 2.75 (last window 502@2.75): old scrollbar in 14/28; fix scrollbar in 4/28 1280/bb/3L 1280/bb/4L 1280/cb/3L 1280/cb/4L
+factor 3 (last window 500@3): old scrollbar in 14/28; fix scrollbar in 10/28 1280/bb/3L 1280/cb/3L 390/bb/0L 390/bb/1L 390/bb/2L 390/bb/6L 390/cb/0L 390/cb/1L 390/cb/2L 390/cb/6L
+factor 3.5 (last window 501@3.5): old scrollbar in 14/28; fix scrollbar in 0/28 
+
+== forced-detail.mjs (integers grow() adds; other sums applied in the page)
+1.5/wide/3L {"h":86,"client":85,"scroll":85,"bar":14.67,"parts":{"scroll":85,"offset":44,"client":43,"border":1.333}}
+1.75/narrow/0L {"h":44,"client":43,"scroll":43,"bar":14.86,"parts":{"scroll":43,"offset":44,"client":43,"border":1.143}}
+2/wide/3L {"h":87,"client":85,"scroll":85,"bar":15,"parts":{"scroll":85,"offset":44,"client":42,"border":2}}
+2/narrow/2L {"h":68,"client":66,"scroll":66,"bar":15,"parts":{"scroll":66,"offset":45,"client":43,"border":2}}
+3/narrow/0L {"h":45,"client":43,"scroll":43,"bar":15,"parts":{"scroll":43,"offset":45,"client":43,"border":2}}
+current              scrollbar in 16 of 140 (factor x width x 0..6 lines): 1.1/wide/6L 1.5/wide/3L 1.5/wide/4L 1.75/narrow/0L 1.75/narrow/1L 1.75/narrow/2L 1.75/narrow/6L 2/wide/3L 2/narrow/2L 2.75/wide/3L 2.75/wide/4L 3/wide/3L 3/narrow/0L 3/narrow/1L 3/narrow/2L 3/narrow/6L
+ceilComputedBorder   scrollbar in 8 of 140 (factor x width x 0..6 lines): 1.1/wide/6L 2/wide/3L 2/narrow/2L 3/wide/3L 3/narrow/0L 3/narrow/1L 3/narrow/2L 3/narrow/6L
+currentPlus1         scrollbar in 0 of 140 (factor x width x 0..6 lines): 
+hiddenBelowLimit     scrollbar in 0 of 140 (factor x width x 0..6 lines): 

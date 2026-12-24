@@ -1,0 +1,66 @@
+Case API-03: Firefox and WebKit, 14 scales, three sizes, both page kinds, the text shapes of API-07
+Command: node rows-engines.mjs firefox|webkit ; node ff-placeholder.mjs ; node ff-default.mjs   (rows-engines and ff-placeholder beside this file)
+Commit: fix = product source of fe159a9ddb (head fefad63c3e changes tickets only); SR-001 = SDK src of 6cbd4cec65; base = SDK src of 3060fe3960
+Environment: Linux x64, Node v22.23.2, Playwright 1.66.1: WebKit 27.2 headless (emulated scale; its scrollbars take no width, so overflow is read from scrollHeight and from how far the box scrolls); Firefox 162.0.1 headed on a private Xvnc with scrollbars that take width, real scale by layout.css.devPixelsPerPx
+Date: 2026-12-24 11:07
+
+== webkit 27.2: 6552 measurements per source; fix: furthest a fitting box scrolls 0 px
+  fix: 0 faults {}
+  sr001: 150 faults {'text states': 148, 'long placeholder': 2}
+      e.g. scale 0.75 1280 bb empty: over 1px, scrolls 1.00px
+      e.g. scale 0.75 1280 bb latin 1: over 1px, scrolls 1.00px
+      e.g. scale 0.75 1280 bb latin 2: over 1px, scrolls 1.00px
+  base: 6230 faults {'text states': 6146, 'long placeholder': 84}
+      e.g. scale 0.5 1280 bb empty: over 4px, scrolls 4.00px, height 44.00 for text 47.75
+      e.g. scale 0.5 1280 bb latin 1: over 4px, scrolls 4.00px, height 44.00 for text 47.75
+      e.g. scale 0.5 1280 bb latin 2: over 4px, scrolls 4.00px, height 66.00 for text 69.50
+
+== firefox 162.0.1: 6552 measurements per source; fix: furthest a fitting box scrolls 12.5 px
+  fix: 84 faults {'long placeholder': 84}
+      e.g. scale 0.5 1280 bb long placeholder: over 12px, scrolls 12.00px
+      e.g. scale 0.5 1280 cb long placeholder: over 12px, scrolls 12.00px
+      e.g. scale 0.5 390 bb long placeholder: over 12px, scrolls 12.00px
+  sr001: 1333 faults {'text states': 1249, 'long placeholder': 84}
+      e.g. scale 0.5 1280 bb words 2: height 89.00 for text 67.50
+      e.g. scale 0.5 1280 bb words 4: height 111.00 for text 89.25
+      e.g. scale 0.5 1280 bb words 6: height 133.00 for text 111.00
+  base: 6230 faults {'text states': 6146, 'long placeholder': 84}
+      e.g. scale 0.5 1280 bb empty: over 4px, scrollbar 12px, scrolls 3.75px, height 44.00 for text 47.75
+      e.g. scale 0.5 1280 bb latin 1: over 4px, scrollbar 12px, scrolls 3.75px, height 44.00 for text 47.75
+      e.g. scale 0.5 1280 bb latin 2: over 4px, scrollbar 12px, scrolls 3.50px, height 66.00 for text 69.50
+
+Control: SR-001 fails in both engines, the base in both.
+
+== Firefox, an empty box, after typing and deleting; hbar/vbar = height/width a drawn scrollbar takes (picture: API-03-R2-firefox-placeholder.png)
+fix   1280 placeholder default {"h":44,"inner":237,"vbar":0,"hbar":0,"scroll":"265x42","client":"265x42"}
+fix   1280 placeholder 38      {"h":44,"inner":237,"vbar":0,"hbar":12,"scroll":"284x42","client":"265x30"}
+fix   1280 placeholder 84      {"h":44,"inner":237,"vbar":0,"hbar":12,"scroll":"638x42","client":"265x30"}
+fix   390 placeholder default {"h":45.2,"inner":228,"vbar":0,"hbar":0,"scroll":"256x43","client":"256x43"}
+fix   390 placeholder 38      {"h":45.2,"inner":228,"vbar":0,"hbar":12,"scroll":"302x43","client":"256x31"}
+fix   390 placeholder 84      {"h":45.2,"inner":228,"vbar":0,"hbar":12,"scroll":"680x43","client":"256x31"}
+sr001 1280 placeholder default {"h":44,"inner":237,"vbar":0,"hbar":0,"scroll":"265x42","client":"265x42"}
+sr001 1280 placeholder 38      {"h":56,"inner":237,"vbar":0,"hbar":12,"scroll":"284x42","client":"265x42"}
+sr001 1280 placeholder 84      {"h":56,"inner":237,"vbar":0,"hbar":12,"scroll":"638x42","client":"265x42"}
+sr001 390 placeholder default {"h":45,"inner":228,"vbar":0,"hbar":0,"scroll":"256x43","client":"256x43"}
+sr001 390 placeholder 38      {"h":57,"inner":228,"vbar":0,"hbar":12,"scroll":"302x43","client":"256x43"}
+sr001 390 placeholder 84      {"h":57,"inner":228,"vbar":0,"hbar":12,"scroll":"680x43","client":"256x43"}
+base  1280 placeholder default {"h":44,"inner":237,"vbar":12,"hbar":0,"scroll":"253x44","client":"253x42"}
+base  1280 placeholder 38      {"h":44,"inner":237,"vbar":0,"hbar":12,"scroll":"284x44","client":"265x30"}
+base  1280 placeholder 84      {"h":44,"inner":237,"vbar":0,"hbar":12,"scroll":"638x44","client":"265x30"}
+base  390 placeholder default {"h":45,"inner":228,"vbar":12,"hbar":0,"scroll":"244x45","client":"244x43"}
+base  390 placeholder 38      {"h":45,"inner":228,"vbar":0,"hbar":12,"scroll":"302x45","client":"256x31"}
+base  390 placeholder 84      {"h":45,"inner":228,"vbar":0,"hbar":12,"scroll":"680x45","client":"256x31"}
+
+== Firefox, the SDK's own default placeholder "Message the agent"
+fix   1280 placeholder sdk-default {"h":44,"inner":237,"vbar":0,"hbar":0,"scroll":"265x42","client":"265x42"}
+fix   390 placeholder sdk-default {"h":45.2,"inner":228,"vbar":0,"hbar":0,"scroll":"256x43","client":"256x43"}
+fix   360 placeholder sdk-default {"h":45.2,"inner":198,"vbar":0,"hbar":0,"scroll":"226x43","client":"226x43"}
+fix   320 placeholder sdk-default {"h":45.2,"inner":158,"vbar":0,"hbar":0,"scroll":"186x43","client":"186x43"}
+sr001 1280 placeholder sdk-default {"h":44,"inner":237,"vbar":0,"hbar":0,"scroll":"265x42","client":"265x42"}
+sr001 390 placeholder sdk-default {"h":45,"inner":228,"vbar":0,"hbar":0,"scroll":"256x43","client":"256x43"}
+sr001 360 placeholder sdk-default {"h":45,"inner":198,"vbar":0,"hbar":0,"scroll":"226x43","client":"226x43"}
+sr001 320 placeholder sdk-default {"h":45,"inner":158,"vbar":0,"hbar":0,"scroll":"186x43","client":"186x43"}
+base  1280 placeholder sdk-default {"h":44,"inner":237,"vbar":12,"hbar":0,"scroll":"253x44","client":"253x42"}
+base  390 placeholder sdk-default {"h":45,"inner":228,"vbar":12,"hbar":0,"scroll":"244x45","client":"244x43"}
+base  360 placeholder sdk-default {"h":45,"inner":198,"vbar":12,"hbar":0,"scroll":"214x45","client":"214x43"}
+base  320 placeholder sdk-default {"h":45,"inner":158,"vbar":12,"hbar":0,"scroll":"174x45","client":"174x43"}

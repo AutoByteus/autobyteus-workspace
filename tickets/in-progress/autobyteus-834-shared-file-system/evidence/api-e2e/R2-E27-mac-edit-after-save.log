@@ -1,0 +1,68 @@
+# R2 E27: the Mac edits a file another computer has just saved; 2026-12-24T13:46:14Z; script tools/e27.py (copy: E27-mac-edit-script.py)
+# Editor: macOS 26.6 VM through the share. Saver: (a) Linux 6.8 VM through the share, (b) the storage computer in its real folder.
+# 4 ways of saving x 3 things the Mac did before x 2 ways of saving the edit x 8 waits = 192 rounds per saver. Judge: the storage computer's real folder.
+## (a) saver = Linux laptop
+{"role": "writer", "rounds": 192, "errors": []}
+rounds 192; waits asked [0, 0.02, 0.05, 0.1, 0.5, 1.0, 2.0, 2.9]
+other computer's line removed: 16  by wait: {'0': 8, '0.02': 8, '0.05': 0, '0.1': 0, '0.5': 0, '1.0': 0, '2.0': 0, '2.9': 0}
+Mac read something else than the current text: 17  by wait: {'0': 9, '0.02': 8, '0.05': 0, '0.1': 0, '0.5': 0, '1.0': 0, '2.0': 0, '2.9': 0}
+errors on the Mac: 1; Mac's own line missing: 1; next read differs from what was written: 0; files that are neither both lines nor the Mac's alone: 15
+   {"r": 0, "save": "inplace", "prior": "read", "edit": "inplace", "delay": 0, "waited": 0.0, "read": "old", "again": "as written"}
+   {"r": 1, "save": "inplace", "prior": "read", "edit": "inplace", "delay": 0.02, "waited": 0.03, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 8, "save": "inplace", "prior": "read", "edit": "rename", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 16, "save": "inplace", "prior": "looked", "edit": "inplace", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 17, "save": "inplace", "prior": "looked", "edit": "inplace", "delay": 0.02, "waited": 0.028, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 24, "save": "inplace", "prior": "looked", "edit": "rename", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 25, "save": "inplace", "prior": "looked", "edit": "rename", "delay": 0.02, "waited": 0.0238, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 48, "save": "rename", "prior": "read", "edit": "inplace", "delay": 0, "waited": 0.0, "read": "old", "error": 70}
+   {"r": 57, "save": "rename", "prior": "read", "edit": "rename", "delay": 0.02, "waited": 0.0244, "read": "old", "again": "as written"}
+   {"r": 144, "save": "append", "prior": "read", "edit": "inplace", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 145, "save": "append", "prior": "read", "edit": "inplace", "delay": 0.02, "waited": 0.0351, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 152, "save": "append", "prior": "read", "edit": "rename", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+## (b) saver = storage computer
+{"role": "writer", "rounds": 192, "errors": []}
+rounds 192; waits asked [0, 0.02, 0.05, 0.1, 0.5, 1.0, 2.0, 2.9]
+other computer's line removed: 17  by wait: {'0': 8, '0.02': 9, '0.05': 0, '0.1': 0, '0.5': 0, '1.0': 0, '2.0': 0, '2.9': 0}
+Mac read something else than the current text: 17  by wait: {'0': 8, '0.02': 9, '0.05': 0, '0.1': 0, '0.5': 0, '1.0': 0, '2.0': 0, '2.9': 0}
+errors on the Mac: 0; Mac's own line missing: 0; next read differs from what was written: 0; files that are neither both lines nor the Mac's alone: 15
+   {"r": 0, "save": "inplace", "prior": "read", "edit": "inplace", "delay": 0, "waited": 0.0, "read": "old", "again": "as written"}
+   {"r": 1, "save": "inplace", "prior": "read", "edit": "inplace", "delay": 0.02, "waited": 0.0315, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 8, "save": "inplace", "prior": "read", "edit": "rename", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 9, "save": "inplace", "prior": "read", "edit": "rename", "delay": 0.02, "waited": 0.0343, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 16, "save": "inplace", "prior": "looked", "edit": "inplace", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 17, "save": "inplace", "prior": "looked", "edit": "inplace", "delay": 0.02, "waited": 0.0258, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 24, "save": "inplace", "prior": "looked", "edit": "rename", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 25, "save": "inplace", "prior": "looked", "edit": "rename", "delay": 0.02, "waited": 0.0281, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 57, "save": "rename", "prior": "read", "edit": "rename", "delay": 0.02, "waited": 0.029, "read": "old", "again": "as written"}
+   {"r": 144, "save": "append", "prior": "read", "edit": "inplace", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 145, "save": "append", "prior": "read", "edit": "inplace", "delay": 0.02, "waited": 0.0352, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+   {"r": 152, "save": "append", "prior": "read", "edit": "rename", "delay": 0, "waited": 0.0, "read": "other", "nul": true, "len": 3721, "again": "as written"}
+## the end of some files on the storage computer, after the rounds of (a): r001, r008, r144 (wait under 0.05 s), r000, r057
+r001 3748 b' file as it was\nline 119 of the file as it was\n\x00edited on the Mac, round 1\n'
+r008 3748 b' file as it was\nline 119 of the file as it was\n\x00edited on the Mac, round 8\n'
+r144 3750 b'ile as it was\nline 119 of the file as it was\n\x00edited on the Mac, round 144\n'
+r000 3747 b'e file as it was\nline 119 of the file as it was\nedited on the Mac, round 0\n'
+r057 3748 b' file as it was\nline 119 of the file as it was\nedited on the Mac, round 57\n'
+## all rounds of (a) and (b) with an anomaly, with the Mac's error if any
+l1 192 rounds; 17 not current; waits [0, 0.02] ; with NUL 14 ; old text 3 ; errors [(48, 'rename', 'read', 0, 70)] ; before: ['looked', 'read']
+o1 192 rounds; 17 not current; waits [0, 0.02] ; with NUL 15 ; old text 2 ; errors [] ; before: ['looked', 'read']
+## control, 2026-12-24T13:47:49Z: the same probe (saver = laptop, waits 0.05, 0.5, 2.0) with the Mac's OLD options (actimeo=3) put into the installed extension, then restored
+{"role": "writer", "rounds": 72, "errors": []}
+rounds 72; waits asked [0.05, 0.5, 2.0]
+other computer's line removed: 4  by wait: {'0.05': 1, '0.5': 1, '2.0': 2}
+Mac read something else than the current text: 6  by wait: {'0.05': 3, '0.5': 1, '2.0': 2}
+errors on the Mac: 2; Mac's own line missing: 2; next read differs from what was written: 0; files that are neither both lines nor the Mac's alone: 2
+   {"r": 0, "save": "inplace", "prior": "read", "edit": "inplace", "delay": 0.05, "waited": 0.0613, "read": "old", "again": "as written"}
+   {"r": 1, "save": "inplace", "prior": "read", "edit": "inplace", "delay": 0.5, "waited": 0.5082, "read": "old", "again": "as written"}
+   {"r": 5, "save": "inplace", "prior": "read", "edit": "rename", "delay": 2.0, "waited": 2.011, "read": "old", "again": "as written"}
+   {"r": 30, "save": "rename", "prior": "listed", "edit": "inplace", "delay": 0.05, "waited": 0.0699, "error": 70}
+   {"r": 48, "save": "recreate", "prior": "listed", "edit": "inplace", "delay": 0.05, "waited": 0.0687, "error": 70}
+   {"r": 59, "save": "append", "prior": "read", "edit": "rename", "delay": 2.0, "waited": 2.0189, "read": "old", "again": "as written"}
+   {"r": 0, "save": "inplace", "prior": "read", "edit": "inplace", "delay": 0.05, "waited": 0.0613, "read": "old", "again": "as written"}
+   {"r": 1, "save": "inplace", "prior": "read", "edit": "inplace", "delay": 0.5, "waited": 0.5082, "read": "old", "again": "as written"}
+   {"r": 5, "save": "inplace", "prior": "read", "edit": "rename", "delay": 2.0, "waited": 2.011, "read": "old", "again": "as written"}
+   {"r": 59, "save": "append", "prior": "read", "edit": "rename", "delay": 2.0, "waited": 2.0189, "read": "old", "again": "as written"}
+   {"r": 30, "save": "rename", "prior": "listed", "edit": "inplace", "delay": 0.05, "waited": 0.0699, "error": 70, "bytes": 3758}
+   {"r": 48, "save": "recreate", "prior": "listed", "edit": "inplace", "delay": 0.05, "waited": 0.0687, "error": 70, "bytes": 3758}
+## restored, the mount then reports: b25738da52f5
+nonegnamecache acregmin=0 acregmax=0 acdirmin=3 acdirmax=3 acrootdirmin=3 acrootdirmax=3 accesscache=3 

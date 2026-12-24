@@ -963,27 +963,19 @@ Nothing in that repository is released without the founder's word.
   now: add no `LICENSE`. `scripts/check_licensing.py` covers this repository
   only.
 
-### AutoByteus NFS assets
+### AutoByteus file server
 
-AutoByteus NFS source, installer and distribution are maintained in the independent
-[AutoByteus NFS repository](https://github.com/AutoByteus/autobyteus-nfs).
-Its NFS-owned tags/workflow are separate from desktop version/tag publication;
-see its [release policy](https://github.com/AutoByteus/autobyteus-nfs/blob/main/packaging/RELEASE.md).
-The application uses ordinary filesystem paths and APIs. It contains no NFS
-launcher/descriptor protocol, paired service fixture pin, mount/UUID admission or
-automatic Git trust injection. Operators provision storage and configure generic
-directory mappings outside the application; an existing directory is not proof
-that its mount is present.
+The program the Shared File System extension (`shared-file-system`) runs is maintained in the independent
+`AutoByteus/autobyteus-file-server` repository (named `AutoByteus/autobyteus-nfs` until its first release under the new
+name; never give a new repository the old name, or GitHub's redirect of the old download links breaks), with its own
+workflow and versions (`RELEASE.md` there). `v0.2.1` and earlier are the previous NFS tool; their releases stay as they
+are. The app does not ship the program: the extension downloads the release its package pins. Nothing in that
+repository is released, and it is not renamed, without the founder's word.
 
-The frontend [NFS Guide](autobyteus-web/docs/nfs_guide.md) is copy-only documentation
-for the standalone tool and ordinary filesystem paths, not application NFS
-management. Its static v0.1.0 descriptor supplies published Mac/Linux installer
-commands, a pinned installer checksum and the public installed-tool reference.
-The install commands end with `version` and do not configure storage. Invalid or
-unavailable descriptor data still disables the affected installer surface.
-
-Distribution availability is not filesystem/host qualification. Physical-host,
-shared-filesystem, independent-client and user testing remains deferred under the
-independent service's postpublication plan; it is not an application release gate.
-NFS signing, publication and future release approval remain independently owned.
-Desktop publication does not publish NFS artifacts or couple release versions.
+- **Order, each step on the founder's word:** the AutoByteus app that reads extension contract version 5 → the file
+  server (`v<version>`; the repository rename goes with its first release) → fill each platform's archive SHA-256 from
+  its `SHA256SUMS` into the extension package (`PROGRAM_SHA256`) → release the package (`shared-file-system-v<version>`)
+  → its catalog entry and the catalog. A package whose `PROGRAM_SHA256` still holds placeholders is never released, and
+  until the catalog lists `shared-file-system` it is not offered under Settings → Extensions.
+- **Before the first release:** what macOS asks, and when, must have been seen with the signed app and the extension on
+  a Mac (two sentences of the extension's page depend on it).

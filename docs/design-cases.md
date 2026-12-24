@@ -840,7 +840,37 @@ Principle 10 (one owner per fact).
 - **Notice it by:** when a screen shows an address or a network, follow it to the last step and check that no step picks another one. A "prefer X" rule below a choice the user can see is a second owner of that choice.
 - **The first fix guessed (architecture review, SR-003):** the page took any private-looking address for "on this node's network", and read the owner's stored answer for "accepted" (Case 62 again). The desktop's list is shared by nodes in different places, so only the node of the window knows. It now answers both, once, for every control.
 
-### Case 65: One Seen-Set For Two Readers Of The Same Event (autobyteus-880 F-004, autobyteus-687)
+### Case 65: The Thread That Waits Is The Thread That Would Answer (autobyteus-834, ARCH-REV-001 AR-001)
+
+Principles 2 (trace the real production path) and 19 (the design walk).
+
+- **The design said:** a connected computer mounts a shared folder; each file call goes through the operating system to a local program, and from there over an encrypted stream that the node's main thread carries. Prototypes had measured it: git, big copies and lost connections all passed.
+- **What it missed:** the node uses that folder too. It checks the workspace and starts agents in it with calls that block its main thread. Such a call waits for an answer that only the blocked thread could carry. Measured with a healthy storage computer: the whole node stood still for 62 to 125 s, at the first step of the feature's main use.
+- **Why the tests missed it:** every test did its file work in another process (git, `dd`, scripts).
+- **The fix adopted:** the stream runs in a child process of the node on both computers, and the extension contract gives a part no stream, only a connection it can end. The same calls take milliseconds, also when two computers use each other's folder at once.
+- **How to notice it:** when a process provides something the operating system then offers to everybody (a mounted folder, a proxy, a DNS server, a socket), ask whether that same process, or a thread it blocks, is also a user of it. Then test it from inside that process, with its real calls.
+
+### Case 66: Every Agent's Start Asked An Optional Extension (autobyteus-834, ARCH-REV-002 AR-009, AR-010)
+
+Principles 2 (preserved behavior) and 19 (the design walk).
+
+- **The design said:** core keeps no copy of which folders are shared; at each agent's start it asks the extension that provides them. Without an answer the start fails, because a wrong skill link in a shared folder breaks other computers.
+- **What it missed:** core cannot tell an ordinary folder from a shared one without that answer. So while the extension was updated, or when it could not be loaded, no agent with a skill could start in any folder. And after a restart the node brings its agents back before any extension has started: in a shared folder they would have started in the empty place of a mount that comes later, and never seen its files.
+- **Why the walk missed it:** each use case was walked with everything else running, never next to an update or a restart.
+- **The fix adopted:** core keeps the names and paths of the shares itself (never their state), told by the extension at every change and every start. Only a start inside a share asks the extension, and it waits for the folder or says why it cannot start.
+- **How to notice it:** when a path that everything uses gets a question to an optional part, ask what the answer "nobody there" does to the users who have nothing to do with that part. Walk it during that part's update, its failure and the node's start.
+
+### Case 67: A Delay That Was Also A Lost Edit (autobyteus-834, ARCH-REV-007 AR-014)
+
+Principle 19 (the design walk); see also Case 65.
+
+- **The design said:** on a connected Mac another computer's change shows up to 3 s late, because the system's file client remembers files for that time. It stood under the tradeoffs as a delay, and two reviews and the tests took it as one.
+- **What it missed:** a program does not only look at the old text, it writes with it. An editing tool reads the whole file, changes one line and saves the whole file. Within the 3 s it started from the old text, so its save removed the other computer's change, and nobody was told: 49 of 90 edits.
+- **How it was found:** a refused git commit was about to be accepted as a limit because "nothing is lost". That had been tested with one way of committing. The reviewer tested the sentence itself, with other commands and with ordinary edits.
+- **The fix adopted:** a file is asked about again at each open; folders are still remembered. The local program repeats an answer for 50 ms, because macOS otherwise asks at every small read.
+- **How to notice it:** for every cache or delay ask what a program does next with the old value. If it writes something derived from it, the delay is a lost update. And before "nothing is lost" goes into a document, test it with each ordinary way of changing data, not with the one that raised the question.
+
+### Case 68: One Seen-Set For Two Readers Of The Same Event (autobyteus-880 F-004, autobyteus-687)
 
 Principle 10 (one owner per fact); see also Case 6.
 

@@ -1004,6 +1004,15 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     raised above every real release (`tests/helpers/raised-minimum.mjs` says how a test builds an
     installation).
 
+16. **Prove a fit of pixels at a real scale, not an emulated one.** A check that turns on how the
+    layout rounds (a stray scrollbar, a box as high as its text, a 1 px gap or wrap) passes under
+    Playwright's `deviceScaleFactor`, which does not round as a screen's scaling or a zoom does. Start
+    the browser at the scale (Chrome: `--force-device-scale-factor=<n>` with `viewport: null`, an
+    `iframe` giving the exact page size), or use the desktop app's own zoom. Keep scrollbars drawn
+    (Chrome: `ignoreDefaultArgs: ['--hide-scrollbars']`) and assert their width, not only
+    `scrollHeight <= clientHeight`: both are whole numbers and can be equal while a fraction of a
+    pixel is missing.
+
 ## Evidence and cleanup
 
 - Keep test artifacts (screenshots, recordings, logs) in the ticket or a test output folder,

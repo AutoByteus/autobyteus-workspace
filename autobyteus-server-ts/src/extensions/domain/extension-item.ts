@@ -17,6 +17,12 @@ export type ExtensionUpdate = "available" | "needsNewerAutoByteus" | "none";
 /** Install or update progress, as the extension's `ctx.progress` reports it: a percent only when it knows one. */
 export type ExtensionProgress = Readonly<{ message: string; percent: number | null }>;
 
+/** A text of a part's `status()` in other languages: `{ "<locale>": text }` (contract 5). */
+export type ExtensionTextTranslations = Readonly<Record<string, string>>;
+
+/** What stops when the extension is turned off (contract 5); `{node}` in a text stands for the node's name. */
+export type ExtensionTurnOffWarning = Readonly<{ text: string; translations: ExtensionTextTranslations | null }>;
+
 /** This extension's last failed Update (autobyteus-808 C-J): the version it tried, and the error's own text. */
 export type ExtensionUpdateFailure = Readonly<{ version: string; message: string }>;
 
@@ -46,6 +52,10 @@ export type ExtensionItem = Readonly<{
   ready: boolean | null;
   /** "Update to x failed: …", else "Could not start: …", else `status().message` (installed only). */
   message: string | null;
+  /** `message` in other languages, when it is the server part's own (contract 5). */
+  messageTranslations: ExtensionTextTranslations | null;
+  /** The server part's warning for turning it off; `null` when nothing stops. */
+  turnOffWarning: ExtensionTurnOffWarning | null;
   /** The last failed Update, until an Update starts or the extension is removed (installed only; C-J). */
   updateFailure: ExtensionUpdateFailure | null;
   /** The server part's `start()` is running now. */

@@ -1,0 +1,46 @@
+# Case: R10
+# Command: the three web browser probes (pnpm test:e2e:...)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: this Mac, own clones, env -i, headless Chrome
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+R10, AutoByteus 7d07dfc871 and extensions 28cffb6, own clones, env -i with a scratch HOME, headless Chrome.
+
+== pnpm test:e2e:chat-composer-menus-open-upward
+U01 Pass Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003)
+U02 Pass @ and / open above the composer card at four wide viewports; scroll, keyboard, choose, Escape, outside click (AC-001, AC-004, AC-005)
+U03 Pass Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004)
+U04 Pass Very short window, page scrolled: menus still open above and stay on screen; a Thinking menu taller than its limit scrolls (REQ-003)
+U05 Pass Narrow 390x844: @, /, Workspace, Model and Thinking are the unchanged bottom sheet (AC-005)
+U06 Pass Running conversation at 1512x952: / opens the skill menu above the run composer, placement policy unchanged (AC-005)
+
+== pnpm test:e2e:remote-nodes-page
+[probe] MN-01 Pass
+[probe] MN-02 Pass
+[probe] MN-03 Pass
+[probe] MN-04 Pass
+[probe] MN-05 Pass
+[probe] MN-E3-2 Pass
+[probe] MN-06 Pass
+[probe] MN-07 Pass
+[probe] MN-08 Pass
+[probe] MN-P Pass
+[probe] MN-C2 Pass
+remote-nodes-page probe: Pass
+
+== pnpm test:e2e:extensions-page --extensions-repo=<clone>
+First run, unmodified: R1, R2 passed; R3 hung (the press on Download did not reach the node; stopped by me after 10 minutes, the step's own limit is 30).
+Then a temporary copy that differs only at that press (waits, logs, and presses again until setProvider reaches the node):
+Pass R1 This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)
+Pass R2 Install leaves Voice Input unconfigured, with no prepared model
+E834 six seconds after choosing Built-in: select = "" | Download button visible = false
+E834 press 1 reached the node
+Pass R3 Packaged settings: download built-in, wait for Ready, save language
+Pass R4 Microphone panel and Test: records the fake microphone and transcribes with this computer's Voice Input (V8-01…V8-04, AC-007)
+Pass R5 A voice surface shows the microphone button: Memory search (V5-01)
+Pass R6 View log, then Off hides the microphone in another page, and On again (V11-01, V4, AR-001)
+Pass R7 Chinese app: translated card and page texts (VIS-L-01, VIS-L-02); phone width layout (VIS-N-01, N-02)
+Pass U1 Update from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)
+Pass U2 A broken release: update failure shown, Update still offered, previous version still On and dictating (AC-003 failure outcome)
+Pass E1 A key refused mid-dictation is explained in the desktop toast and saved provider settings
+Pass R8 Remove: confirmation, Removing, Not installed; the folder is gone (V10-01…V10-03)

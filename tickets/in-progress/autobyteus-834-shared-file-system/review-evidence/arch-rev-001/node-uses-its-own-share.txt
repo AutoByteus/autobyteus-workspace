@@ -1,0 +1,26 @@
+What happens when the node uses a connected share itself? 2026-12-23, architecture review ARCH-REV-001 (AR-001).
+
+Where: a throwaway clone of the kept Linux VM `linux-c` (Ubuntu 24.04, kernel 7.0.0-44, 4 CPUs), deleted afterwards. Nothing was mounted
+on the host; `linux-c` and `mac-c` were not started or changed. Run as the ordinary user "tom" with the installed helper and its mount options.
+
+Setup, arranged as the design has it: the prototype's file server, storage node, stream and door, unchanged; the door is its own process
+(doorproc.mjs), joined by a Unix socket to the process that carries the encrypted stream (nodeproc.mjs = "the AutoByteus node").
+That node process then uses the mounted folder as the server does today. The storage computer is healthy the whole time.
+Before each call: 4.5 s of quiet, so the client's 3 s memory (actimeo=3) is over. "Event loop stopped" is the longest gap of a 50 ms timer.
+
+A. The stream is in the node's process (the design)                                   took        result       event loop stopped
+   async fs.promises.stat(share)                                                      1-9 ms      ok           4-6 ms
+   async write + read a file                                                          6-9 ms      ok           1-8 ms
+   SYNC  fs.statSync(share)             claude-sdk-client.ts:102, execution-cwd.ts:35 62,332 ms   EIO          62,282 ms
+   SYNC  fs.existsSync(share/new file)  workspace-path-utils.ts:22 (read/write_file)  121,466 ms  false        121,416 ms
+   spawn a child with cwd = share       claude-sdk-process-owner.ts:86                125,538 ms  EIO          125,489 ms
+   async stat afterwards                                                              1-3 ms      ok           3-9 ms
+
+B. Control: the same calls, only the stream moved to another process (streamproc.mjs, control.mjs)
+   SYNC  fs.statSync(share)                                                           1 ms        true         11 ms
+   SYNC  fs.existsSync(share/new file)                                                2 ms        false        3 ms
+   spawn a child with cwd = share                                                     3 ms        exit 0       4 ms
+
+Meaning: the call waits for an answer that only the blocked event loop could deliver. It ends when the kernel's own limit ends it (timeo=600).
+Not run: macOS (other limits, the same arrangement); node-pty.
+Scripts: run.sh (A), runc.sh (B); they need the prototype files in ~/p of that VM. Module graph for the dependency check: graph.mjs.

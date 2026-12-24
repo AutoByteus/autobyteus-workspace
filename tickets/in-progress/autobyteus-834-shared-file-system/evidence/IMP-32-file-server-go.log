@@ -1,0 +1,34 @@
+IMP-32: autobyteus-file-server d2b23db, 2026-12-23 16:29. macOS host: gofmt -l .; go vet ./...; go test -race -count=1 ./... ; the look-again tests by name. Then nfs.test (go test -c) in the VM linux-c
+vet: ok
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	2.573s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	4.171s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	1.867s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	3.750s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	1.477s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	1.953s
+exit 0
+--- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile (0.00s)
+    --- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile/darwin (0.00s)
+    --- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile/linux (0.00s)
+--- PASS: TestACreateWithoutASizeOfANewOrEmptyFileGetsItAtOnce (0.00s)
+--- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile (0.05s)
+    --- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile/apfs (0.02s)
+    --- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile/exfat (0.02s)
+--- PASS: TestTheMarkToLookAgainIsForgotten (1.00s)
+--- PASS: TestAnOpeningNamesItsSystem (0.00s)
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	1.264s
+== VM linux-c
+7.0.0-44-generic
+--- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile (0.00s)
+    --- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile/linux (0.00s)
+    --- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile/darwin (0.00s)
+--- PASS: TestACreateWithoutASizeOfANewOrEmptyFileGetsItAtOnce (0.00s)
+--- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile (0.05s)
+    --- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile/apfs (0.02s)
+    --- PASS: TestTheMarkToLookAgainIsOfOneMountAndOneFile/exfat (0.02s)
+--- PASS: TestTheMarkToLookAgainIsForgotten (1.00s)
+--- PASS: TestAnOpeningNamesItsSystem (0.00s)
+PASS
+PASS
+exit 0

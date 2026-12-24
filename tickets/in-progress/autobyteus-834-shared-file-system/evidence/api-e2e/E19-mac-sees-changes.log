@@ -1,0 +1,18 @@
+# Case: E20
+# Command: E19-mac-sees-changes-script.py
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each, and e834-b (6.8)
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+--- reader: mac | writer: 192.168.64.23 (the other connected computer)
+saved over in place: seen at once in 0 of 12, longest 2.5 s
+replaced by rename, as git does a ref: seen at once in 0 of 12, longest 2.5 s
+looked for, then made elsewhere, opened to change it: there at once in 0 of 12, longest 3.0 s
+--- reader: mac | writer: 192.168.64.22 (the storage computer)
+saved over in place: seen at once in 0 of 12, longest 3.0 s
+replaced by rename, as git does a ref: seen at once in 0 of 12, longest 2.5 s
+looked for, then made elsewhere, opened to change it: there at once in 0 of 12, longest 3.1 s
+--- reader: laptop | writer: 192.168.64.22 (the storage computer)
+saved over in place: seen at once in 12 of 12, longest 0.0 s
+replaced by rename, as git does a ref: seen at once in 12 of 12, longest 0.0 s
+looked for, then made elsewhere, opened to change it: there at once in 12 of 12, longest 0.0 s

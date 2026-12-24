@@ -1,0 +1,27 @@
+== A through the relay, no delay
+   mounted
+   100 small files: 0.11s rc=0
+   git init+commit: 0.27s rc=0
+   git errors: ae8fb54 c 
+   git status:      0.03s rc=0
+   read 5 MB:       0.03s rc=0
+== B through the relay, 50 ms each way (~100 ms round trip)
+   mounted
+   100 small files: 34.91s rc=0
+   git init+commit: 72.39s rc=0
+   git errors: a6a38ee c 
+   git status:      5.89s rc=0
+   read 5 MB:       1.33s rc=0
+== C the connection drops for 10 s (relay killed), then comes back
+   read while down: 1.13s rc=1
+   read after it is back (same mount, no remount): 0.01s rc=1
+   write after it is back: 0.01s rc=1 content_on_storage=cat: /Users/runner/work/_temp/share-src/after-reconnect.txt: No such file or directory
+   read 30 s later, same mount: 0.44s rc=0
+head: illegal line count -- 0
+sed: stdout: Broken pipe
+   the extension's reattach (force unmount + mount again, as the user): 0.10s rc=0 ; mounted=0 read: 0.43s rc=0
+== D the file server restarts (the storage node restarts), the mount stays
+   read after server restart: 0.01s rc=0 err=
+   ls after server restart: A-big A-f$i 
+   git status in the old repo: 
+== server log (errors):

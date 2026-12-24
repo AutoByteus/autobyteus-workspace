@@ -1,0 +1,78 @@
+// Temporary (round 2): the SDK chat's box in Firefox and WebKit (and Chrome), many text shapes, both page kinds, three
+// sizes. Firefox gets a real device scale (layout.css.devPixelsPerPx); WebKit and Chrome the emulated factor.
+// Headless Firefox and WebKit draw scrollbars of no width: overflow is scrollHeight > clientHeight.  node rows-engines.mjs <engine>
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { panelScript, W, BASE } from './panel.mjs';
+import { TEXTS } from './texts.mjs';
+const S = path.dirname(BASE);
+const playwright = createRequire(`${S.replace(/\/probes$/, '')}/pw/package.json`)('playwright-core');
+const engine = process.argv[2];
+const TREES = { fix: W, sr001: path.join(S, 'sr001-sdk'), base: BASE };
+const scripts = {};
+for (const [name, tree] of Object.entries(TREES)) scripts[name] = await panelScript(tree);
+const FACTORS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.33, 1.5, 1.75, 2, 2.5, 3];
+const SIZES = [[1280, 850], [390, 720], [320, 575]];
+const KINDS = [['bb', '*{box-sizing:border-box}'], ['cb', '']];
+const PLACEHOLDER = 'Ask the agent anything about your documents, orders and schedules, in your own words';
+const probe = () => {
+  const box = document.querySelector('[data-testid="agent-chat-input"]');
+  const s = getComputedStyle(box); const px = (n) => parseFloat(s[n]);
+  const side = px('borderLeftWidth') + px('borderRightWidth');
+  const r = box.getBoundingClientRect();
+  const copy = document.createElement('div');
+  Object.assign(copy.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word',
+    fontFamily: s.fontFamily, fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight,
+    width: `${r.width - px('paddingLeft') - px('paddingRight') - side}px` });
+  copy.textContent = `${box.value}\u200b`;
+  document.body.append(copy);
+  const content = copy.getBoundingClientRect().height; copy.remove();
+  const side2 = box.offsetWidth - box.clientWidth - side;
+  box.scrollTop = 1e6; const reach = box.scrollTop; box.scrollTop = 0; // a fraction of a pixel shows here, not in scrollHeight
+  return { h: r.height, bar: side2, reach, over: box.scrollHeight - box.clientHeight, rows: box.rows, ratio: devicePixelRatio, lineHeight: s.lineHeight,
+    full: content + px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') };
+};
+const faults = Object.fromEntries(Object.keys(TREES).map((n) => [n, []]));
+let count = 0; let version = ''; const fractions = { reach: 0, barStates: 0 }; const ratios = new Set(); const lineHeights = new Set(); const errors = [];
+for (const factor of FACTORS) {
+  const browser = await playwright[engine].launch({ headless: true,
+    ...(engine === 'chromium' ? { executablePath: '/usr/bin/google-chrome' } : {}),
+    // Headed on our own X display for Firefox: only so does it draw scrollbars that take width.
+    ...(engine === 'firefox' ? { headless: false, firefoxUserPrefs: { 'layout.css.devPixelsPerPx': String(factor),
+      'ui.useOverlayScrollbars': 0, 'widget.gtk.overlay-scrollbars.enabled': false } } : {}) });
+  version = browser.version();
+  for (const [name, script] of Object.entries(scripts)) for (const [w, h] of SIZES) for (const [kind, css] of KINDS) {
+    const context = await browser.newContext(engine === 'firefox' ? { viewport: null } : { viewport: { width: w, height: h }, deviceScaleFactor: factor });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(`${name} ${factor}: ${e.message}`));
+    let frame = page;
+    if (engine === 'firefox') {
+      await page.setContent(`<!doctype html><body style="margin:0"><iframe style="display:block;border:0;width:${w}px;height:${h}px"></iframe>`);
+      frame = await (await page.$('iframe')).contentFrame();
+    }
+    await frame.setContent(`<!doctype html><meta name="viewport" content="width=device-width"><style>${css} body{margin:0;font-family:system-ui}</style><body></body>`);
+    await frame.addScriptTag({ content: script });
+    const input = frame.locator('[data-testid="agent-chat-input"]');
+    await input.waitFor();
+    const one = w >= 900 ? 44 : 45;
+    for (const [label, text] of [...TEXTS, ['long placeholder', null]]) {
+      if (text === null) { await input.evaluate((b, p) => { b.placeholder = p; }, PLACEHOLDER); await input.fill(''); } else await input.fill(text);
+      const m = await frame.evaluate(probe);
+      if (name === 'fix') { count += 1; if (m.full > 168.5 && m.bar >= 2) fractions.barStates += 1; }
+      ratios.add(`${factor}->${+m.ratio.toFixed(3)}`); lineHeights.add(m.lineHeight);
+      const why = [];
+      if (m.full <= 168.5) {
+        if (m.over > 0) why.push(`over ${m.over}px`);
+        if (m.bar >= 2) why.push(`scrollbar ${Math.round(m.bar)}px`);
+        if (m.reach >= 0.5) why.push(`scrolls ${m.reach.toFixed(2)}px`);
+        if (name === 'fix') { fractions.reach = Math.max(fractions.reach, m.reach); }
+        if (Math.abs(m.h - Math.max(one, Math.min(168, m.full))) > 1.5) why.push(`height ${m.h.toFixed(2)} for text ${m.full.toFixed(2)}`);
+      } else if (Math.abs(m.h - 168) > 1) why.push(`height ${m.h.toFixed(2)}, limit 168`);
+      if (why.length) faults[name].push({ factor, w, kind, label, rows: m.rows, why: why.join(', ') });
+    }
+    await context.close();
+  }
+  await browser.close();
+  console.error(`${engine} factor ${factor}: ${Object.keys(TREES).map((n) => `${n} ${faults[n].filter((f) => f.factor === factor).length}`).join(', ')}`);
+}
+console.log(JSON.stringify({ engine, version, measurementsPerSource: count, fixMaxReach: fractions.reach, fixBarsPastTheLimit: fractions.barStates, ratios: [...ratios], lineHeights: [...lineHeights], errors: errors.slice(0, 5), faults }, null, 1));

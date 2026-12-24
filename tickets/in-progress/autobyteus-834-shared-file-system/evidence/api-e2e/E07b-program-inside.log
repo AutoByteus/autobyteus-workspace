@@ -1,0 +1,17 @@
+# Case: E07b
+# Command: node tools/e07b.mjs (a program inside at Disconnect)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:47:44 before the press: statdot ok 0.000 | listdot ok 0.001 | statabs ok 0.000 | readfd ok 0.000 | writefd ok 0.004
+21:47:47 --- disconnect pressed; watching 200s on study
+21:47:55 connections on study after 8 s: []
+21:51:08 statdot  calls after the press: 3 | +1s ok in 0.0s, +2s ok in 0.0s, +3s EIO in 120.4s | longest 120.4
+21:51:08 listdot  calls after the press: 1 | +1s EIO in 180.5s | longest 180.5
+21:51:08 statabs  calls after the press: 201 | +1s ENOENT in 0.0s, +2s ENOENT in 0.0s, +3s ENOENT in 0.0s, +4s ENOENT in 0.0s, +5s ENOENT in 0.0s, +6s ENOENT in 0.0s | longest 0.0
+21:51:08 readfd   calls after the press: 4 | +1s ok in 0.0s, +2s EIO in 60.2s, +63s EIO in 60.2s, +124s EIO in 60.2s | longest 60.2
+21:51:08 writefd  calls after the press: 3 | +1s EIO in 60.1s, +62s EIO in 60.2s, +123s EIO in 60.2s | longest 60.2
+21:51:08 still running: D:rpc_wait_bit_killable:statdot D:rpc_wait_bit_killable:listdot S:hrtimer_nanosleep:statabs D:rpc_wait_bit_killable:readfd D:rpc_wait_bit_killable:writefd
+21:51:09 at the path now: stat: cannot statx '/Volumes/autobyteus-files/projects': No such file or directory | in .001643066s
+21:51:09 page errors: []

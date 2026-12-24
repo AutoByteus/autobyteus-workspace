@@ -17,6 +17,7 @@ import {
 import { WorkspaceSkillMaterializer } from "../../../../../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
 import type { ConfiguredAgentSkillBinding } from "../../../../../../src/skills/domain/configured-agent-skill-binding.js";
 import { Skill } from "../../../../../../src/skills/domain/models.js";
+import { processFileShares } from "../../../../../../src/file-shares/file-shares.js";
 
 const PROFILE = { runtimeLabel: "Test runtime", workspaceSkillsRootSegments: [".test", "skills"] };
 
@@ -58,7 +59,7 @@ const createMaterializer = () => {
   let release: (() => void) | null = null;
   let gate: Promise<void> | null = null;
   const waiting = vi.fn();
-  const materializer = new WorkspaceSkillMaterializer(PROFILE, {
+  const materializer = new WorkspaceSkillMaterializer(PROFILE, { fileShares: processFileShares,
     logger: { warn: () => undefined },
     fileSystem: {
       symlink: async (...args: Parameters<typeof fs.symlink>) => {
@@ -197,7 +198,7 @@ describe("RunWorkspaceSkills", () => {
     let gate: Promise<void> | null = null;
     let openGate!: () => void;
     const checking = vi.fn();
-    const materializer = new WorkspaceSkillMaterializer(PROFILE, {
+    const materializer = new WorkspaceSkillMaterializer(PROFILE, { fileShares: processFileShares,
       logger: { warn: () => undefined },
       resolveManagedSkill: (sourceId, name) => (sourceId === "github:source" && name === "github-integration" ? managed : null),
       fileSystem: {

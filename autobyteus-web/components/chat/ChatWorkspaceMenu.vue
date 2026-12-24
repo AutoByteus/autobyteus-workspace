@@ -139,6 +139,8 @@
           <Icon icon="heroicons:check" class="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600" aria-hidden="true" />
         </button>
 
+        <ChatSharedFolderOptions :shares="sharedFolders" @choose="chooseSharedFolder" />
+
         <p v-if="noMatches" class="px-3 py-3 text-center text-[0.8125rem] text-gray-500" data-test="chat-workspace-search-empty">
           {{ $t('chat.workspace.noMatch', { query: query.trim() }) }}
         </p>
@@ -214,6 +216,8 @@ import { isAbsoluteFolderPath } from '~/utils/chat/chatDefaults'
 import { useLocalization } from '~/composables/useLocalization'
 import { filterWorkspaceOptions } from '~/utils/chat/chatComposerMenus'
 import ChatProjectOptions from '~/components/chat/ChatProjectOptions.vue'
+import ChatSharedFolderOptions from '~/components/chat/ChatSharedFolderOptions.vue'
+import { useFileSharesStore } from '~/stores/fileSharesStore'
 import ConfirmationModal from '~/components/common/ConfirmationModal.vue'
 import { useToasts } from '~/composables/useToasts'
 import { useWorkspaceHistoryWorkspaceRemoval } from '~/composables/useWorkspaceHistoryWorkspaceRemoval'
@@ -286,7 +290,20 @@ const filteredUserWorkspaces = computed(() => filterWorkspaceOptions(
   query.value,
 ).map((option) => option.workspace))
 const pendingVisible = computed(() => !!pendingFolder.value && matches([{ name: folderName(pendingFolder.value), path: pendingFolder.value }]))
-const noMatches = computed(() => !tempVisible.value && !filteredUserWorkspaces.value.length && !pendingVisible.value)
+// autobyteus-834: a shared folder is offered until it is one of the workspaces (or the one chosen).
+const fileShares = useFileSharesStore()
+const sharedFolders = computed(() => {
+  const taken = new Set([pendingFolder.value, ...userWorkspaces.value.map((workspace) => workspace.absolutePath)]
+    .map((folder) => (folder ?? '').replace(/[/\\]+$/, '')))
+  return filterWorkspaceOptions(
+    fileShares.shares.filter((share) => !taken.has(share.path))
+      .map((share) => ({ name: share.name, path: share.path, share }))
+      .sort((left, right) => left.name.localeCompare(right.name)),
+    query.value,
+  ).map((option) => option.share)
+})
+const noMatches = computed(() => !tempVisible.value && !filteredUserWorkspaces.value.length && !pendingVisible.value
+  && !sharedFolders.value.length)
 const isSelected = (workspaceId: string) => props.workspace.kind === 'existing' && props.workspace.workspaceId === workspaceId
 const selectedName = computed(() => {
   if (props.workspace.kind === 'folder') return folderName(props.workspace.rootPath)
@@ -328,7 +345,11 @@ const chooseProject = (next: string | null) => {
 
 const toggle = async () => {
   adding.value = false
-  if (!popover.open.value) { query.value = ''; view.value = selectedProject.value ? 'projects' : 'workspaces' }
+  if (!popover.open.value) {
+    query.value = ''
+    view.value = selectedProject.value ? 'projects' : 'workspaces'
+    void fileShares.refresh()
+  }
   await popover.toggle()
   if (popover.open.value) await showView(view.value)
 }
@@ -361,6 +382,12 @@ const askToRemove = (workspace: WorkspaceInfo) => {
 
 const chooseExisting = (workspaceId: string) => {
   emit('select', { kind: 'existing', workspaceId })
+  popover.close(true)
+}
+
+/** As "Open another folder…" does with a folder that is no workspace yet. */
+const chooseSharedFolder = (rootPath: string) => {
+  emit('select', { kind: 'folder', rootPath })
   popover.close(true)
 }
 

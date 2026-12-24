@@ -1,0 +1,31 @@
+######## job 152577615628 probe (ubuntu-24.04)
+== A through the relay, no delay
+   mounted
+   100 small files: 0.08s rc=0
+   git init+commit: 0.13s rc=0
+   git status:      0.06s rc=0
+   read 5 MB:       0.11s rc=0
+== B through the relay, 50 ms each way (~100 ms round trip)
+   mounted
+   100 small files: 30.50s rc=0
+   git init+commit: 49.18s rc=0
+   git status:      4.88s rc=0
+   read 5 MB:       0.57s rc=0
+== C the connection drops for 10 s (relay killed), then comes back
+   read while down: 3.06s rc=1
+   read after it is back (same mount, no remount): 0.41s rc=0
+   write after it is back: 0.21s rc=0 content_on_storage=after
+== D the file server restarts (the storage node restarts), the mount stays
+   read after server restart: 0.21s rc=1 err=cat: /home/runner/autobyteus-shared-probe/existing.txt: Stale file handle
+   ls after server restart: ls: cannot access '/home/runner/autobyteus-shared-probe': Stale file handle 
+   git status in the old repo: .github/probe-834/run.sh: line 40: cd: /home/runner/autobyteus-shared-probe/B-repo: Stale file handle
+== server log (errors):
+     35 2026/12/15 13:46:40 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+      1 2026/12/15 13:47:14 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+      1 2026/12/15 13:47:15 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+      2 2026/12/15 13:47:16 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+      2 2026/12/15 13:47:17 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+      2 2026/12/15 13:47:18 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+      2 2026/12/15 13:47:19 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+      2 2026/12/15 13:47:20 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+######## job 152577616181 probe (macos-15)

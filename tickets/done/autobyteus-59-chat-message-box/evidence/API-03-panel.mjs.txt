@@ -1,0 +1,32 @@
+// Temporary: bundle the SDK's ready-made chat (a given source tree) with a stand-in client, as the repository probe does.
+import path from 'node:path';
+import { createRequire } from 'node:module';
+export const W = '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-59-chat-message-box';
+export const BASE = '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-59-api-e2e/probes/base-sdk';
+const esbuild = createRequire(path.join(W, 'autobyteus-application-devkit/package.json'))('esbuild');
+export async function panelScript(tree) {
+  const sdk = path.join(tree, 'autobyteus-application-frontend-sdk/src');
+  const out = await esbuild.build({
+    stdin: { resolveDir: sdk, loader: 'ts', contents: `
+      import { mountAgentChat } from './agent-chat/index.js';
+      import { offerVoiceInput } from './application-voice-input.js';
+      let heard = () => {};
+      const client = { agentCommunication: {
+        readConversation: async () => ({ entries: [], earlier: null, working: false, ended: true }),
+        connect() { throw new Error('no live connection'); } } };
+      offerVoiceInput(client, { request: (r) => { if (r.kind === 'watch') heard({ kind: 'status', available: true, busy: false }); },
+        subscribe: (l) => { heard = l; return () => {}; }, dispose() {} });
+      mountAgentChat({ client, agentName: 'Helper', placeholder: 'Write a message',
+        conversation: { address: { bindingId: 'probe', memberAddress: null }, send: async () => {} } }).open();` },
+    alias: { '@autobyteus/application-sdk-contracts': path.join(tree, 'autobyteus-application-sdk-contracts/src/index.ts') },
+    bundle: true, format: 'iife', logLevel: 'error', write: false,
+  });
+  return out.outputFiles[0].text;
+}
+export const measure = (page) => page.evaluate(() => {
+  const box = document.querySelector('[data-testid="agent-chat-input"]');
+  const s = getComputedStyle(box);
+  const border = parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+  return { h: box.getBoundingClientRect().height, client: box.clientHeight, scroll: box.scrollHeight,
+    bar: box.offsetWidth - box.clientWidth - border, border: parseFloat(s.borderTopWidth), styleH: box.style.height };
+});

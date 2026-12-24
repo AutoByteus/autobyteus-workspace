@@ -51,8 +51,8 @@ export type PeerRunMessageInput = Readonly<{
   messageType?: string | null;
   /** The sender's own paths (its log keeps them, RF-9). */
   referenceFiles?: readonly string[] | null;
-  /** autobyteus-587: those files as the other node already holds them (uploaded first, SR-010 R1). */
-  files: readonly import("../remote/transferred-files.js").TransferredFile[];
+  /** autobyteus-587: those files as the other node has them: uploaded first (SR-010 R1), or shared (834). */
+  files: readonly import("../remote/transferred-files.js").SentFile[];
 }>
 
 /** Where a live agent run sits in its own root: a standalone run's agent, or a Team or Org member (autobyteus-461 DS-9). */

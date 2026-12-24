@@ -1,0 +1,31 @@
+# IMP-01 (SR-002): the probe on older and altered SDK source (each must fail)
+Command: node autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs --browser-executable=/usr/bin/google-chrome --output-dir=<new> --root=<copy with that source>
+Commit: probe of fe159a9ddb
+Environment: Linux x64, Node v22.23.2, Google Chrome 151.0.7922.173, headless with visible scrollbars
+Date: 2026-12-24
+
+== base 3060fe3960 (before this ticket)
+result: Fail; 97 cases, 46 fail; browser errors: 0
+  failing of each: MB-01 3/6, MB-02 4/7, MB-03 3/6, MB-04 3/6, MB-05 0/6, MB-06 27/54, MB-07 6/6, MB-08 0/6
+  first MB-01 failure: MB-01 border-box 1280x850: empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a scrollbar takes 15 px; 2 lines: 2 px higher than the box; 2 lines: a scrollbar takes 15 px; 3 lines: 2 px higher than the box; 3 li
+  first MB-07 failure: MB-07 border-box 1280x850: text 1, 2 lines: 66 px, expected 67.5; text 1: a scrollbar takes 15 px; text 2, 2 lines: 66 px, expected 67.5; text 2: a scrollbar takes 15 px; text 3, 2 lines: 87 px, expected 67.5; text 3: a scrollbar takes 15 px; text 4, 3 lines: 87 px, 
+  first MB-02 failure: MB-02 content-box 1280x850: empty: 90 px, expected 44
+  first MB-03 failure: MB-03 content-box 1280x850: 192 px, expected 168
+  first MB-04 failure: MB-04 content-box 1280x850: 90 px after deleting
+  first MB-06 failure: MB-06 border-box 1280x850 at 0.76: empty: 3 px higher than the box; empty: a scrollbar takes 14 px; 1 lines: 3 px higher than the box; 1 lines: a scrollbar takes 14 px; 2 lines: 3 px higher than the box; 2 lines: a scrollbar takes 14 px; 3 lines: 3 px higher than the box; 3 
+
+== SR-001, 6cbd4cec65 (height put together from rounded numbers)
+result: Fail; 97 cases, 32 fail; browser errors: 0
+  failing of each: MB-01 0/6, MB-02 0/7, MB-03 0/6, MB-04 0/6, MB-05 0/6, MB-06 26/54, MB-07 6/6, MB-08 0/6
+  first MB-07 failure: MB-07 border-box 1280x850: text 1, 2 lines: 66 px, expected 65.5; text 2, 2 lines: 66 px, expected 65.5; text 3, 2 lines: 87 px, expected 65.5; text 5, 3 lines: 109 px, expected 87.25; text 7, 4 lines: 131 px, expected 109; text 8, 4 lines: 131 px, expected 109; text
+  first MB-06 failure: MB-06 border-box 1280x850 at 0.76: empty: 1 px higher than the box; empty: a scrollbar takes 14 px; 1 lines: 1 px higher than the box; 1 lines: a scrollbar takes 14 px; 2 lines: 1 px higher than the box; 2 lines: a scrollbar takes 14 px; 3 lines: 1 px higher than the box; 3 
+
+== fe159a9ddb without the line that hides the scrollbar while counting
+result: Fail; 97 cases, 6 fail; browser errors: 0
+  failing of each: MB-01 0/6, MB-02 0/7, MB-03 0/6, MB-04 0/6, MB-05 0/6, MB-06 0/54, MB-07 6/6, MB-08 0/6
+  first MB-07 failure: MB-07 border-box 1280x850: text 3, 2 lines: 87.25 px, expected 65.5; text 5, 3 lines: 109 px, expected 87.25; text 7, 4 lines: 130.75 px, expected 109; text 8, 4 lines: 130.75 px, expected 109; text 9, 5 lines: 152.5 px, expected 130.75; text 10, 5 lines: 152.5 px, e
+
+== fe159a9ddb without `height: auto` in .abc-input
+result: Fail; 97 cases, 6 fail; browser errors: 0
+  failing of each: MB-01 0/6, MB-02 0/7, MB-03 0/6, MB-04 0/6, MB-05 0/6, MB-06 0/54, MB-07 0/6, MB-08 6/6
+  first MB-08 failure: MB-08 border-box 1280x850: empty: 120 px, 44 without it; 1 line: 120 px, 44 without it; 3 lines: 120 px, 87.25 without it

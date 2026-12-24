@@ -263,7 +263,7 @@ In the web code `nodeId` always means a node's ID; windows, registry changes and
 session refer to an entry by `entryId`.
 
 Nodes -> Manage Nodes (`components/settings/NodeManager.vue`, tabs Manage Nodes, Memory Sync,
-Phone Setup, Docker Guide, NFS Guide) is where the owner sees every node once, controls a node
+Phone Setup, Docker Guide) is where the owner sees every node once, controls a node
 with its access code, and pairs nodes so their agents work together (one-nodes-tab; since
 autobyteus-661 the approved structure of the design repository's
 `tickets/done/extensions-ui-516/ui-ux-spec.md` and `tickets/done/private-network-661/ui-ux-spec.md`).
@@ -511,6 +511,14 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
 - **Extensions → Network providers** (`ExtensionCard.vue`): one provider is on per node, so turning a
   second one on opens the switch dialog above. On a node in a container, Your VPN is "Not available on
   this node": the container cannot see the computer's VPN.
+- **Extensions → Shared File System** (`ExtensionCard.vue`, autobyteus-834; not in a group): one folder of one computer,
+  used at the same path on the owner's other computers (macOS and Linux; not on Windows or a node in a container). The
+  card holds the extension's own page (`ExtensionPageFrame.vue`), where the owner shares a folder, connects to one, stops
+  sharing or disconnects; each computer asks for its administrator password once. **Turn off** asks first when the
+  extension says what will stop, and **Remove** says that the files stay on the computer that shares them
+  (`ExtensionDialogs.vue`). Server side:
+  [extensions.md](../../autobyteus-server-ts/docs/modules/extensions.md#shared-file-system-shared-file-system) and
+  [file_shares.md](../../autobyteus-server-ts/docs/modules/file_shares.md).
 - **Extensions → Computer Engine** (`ExtensionCard.vue`, autobyteus-770; not in a group, like Voice Input): the
   extension agents' computers run in, a small virtual machine on this computer with Docker inside (server side:
   [computers.md](../../autobyteus-server-ts/docs/modules/computers.md#the-computer-engine)). Its card states what
