@@ -1,7 +1,7 @@
 # Implementation Handoff: token-area-per-provider (autobyteus-687)
 
-Status: **Ready for code review** (IR-001). Task size `Large`, architectural risk `High`, both unchanged.
-Branch `codex/token-area-per-provider` (local, not pushed), code at `0cff88fece`, base merged: `origin/personal` `13324d3376`.
+Status: **Ready for targeted code review** (IR-002, after CRR-001). Task size `Large`, architectural risk `High`, both unchanged.
+Branch `codex/token-area-per-provider` (local, not pushed), code at `5932b76a2f`, base merged: `origin/personal` `13324d3376`.
 
 ## Upstream Artifact Package
 
@@ -26,6 +26,7 @@ A run's usage is kept per runtime model with who paid. The server makes every su
 | `c48b0a6d57` | 6 Dead partial-stream path, module docs (R-2 and R-5 were done in 1 and 2) |
 | `6881d5f0e1` | Merge of `origin/personal` |
 | `e61f3bd83e`, `0cff88fece` | No new folder cycle; two files back under 500 lines. No behavior change |
+| `5932b76a2f` | CR-687-001: Run details sorts by every kind of cost it shows (`compareMoney` beside `moneyFigures`) |
 
 ## Reviewed Behavior Implementation Trace
 
@@ -119,12 +120,17 @@ Written 2026-12-24 at `a70408d7f9` (base merged, 0 behind), before the rest of t
 | `migrations` | New SQL step and app-data migration; lists of migrations and of columns |
 | `codex-runtime`, `claude-runtime`, `grok-runtime`, `antigravity-runtime`, `acp-runtime`, `deepseek-runtime`, `autobyteus-runtime` | What each reports about a call: billing, name, calls in a total, cache writes |
 | `runtime-management` | Codex account type |
-| `llm-providers` | Price list, price-only models |
+| `llm-providers`, `ts-llm` | Price list, price-only models |
 | `collaboration`, `teams`, `orgs`, `agent-runs`, `run-history`, `streaming` | `AgentRunActivity`, `RunStatusService`, root directory, `DelegationIndex`, reader of delegated agents, usage event shape, member summaries that go |
 | `app-runtime` | Standalone application host records usage without a coverage record |
-| Key Vault groups (`tests/unit/secret-management`, `autobyteus-ts/tests/unit/secrets`) | `heldKeyIdOf`, `keyNames`, `heldList` |
+| `node-access`, `ts-other` (`autobyteus-ts/tests/unit/secrets`) | Key Vault: `heldKeyIdOf`, `keyNames`, `heldList` |
+| `stream-contracts` | Usage summary, Team member frames, run-status notice, runtime names |
+| `server-lifecycle` | Readiness of `token_usage_history`, Prisma import, compositions |
+| `compaction` | Two live suites read the summary's shape |
 | `phone`, `settings`, `web-shell` (demo) | Token tab on the phone, Token Statistics, demo answers of changed operations |
 | `others` | Always |
+
+Corrected 2026-12-24 after CR-687-002: `server-lifecycle`, `compaction` and `stream-contracts` were missing, and `ts-llm`, `node-access` and `ts-other` were not named by their catalog IDs. Every changed test file was then matched to its group with the folder lines of `TEST-CATALOG.md`; none is outside the groups above. Shared helpers and fixtures belong to no group.
 
 Not picked: projects, user files, context files, terminal, applications' packages, skills, remote access, updater, Android and iOS shells: none reads usage, and the shared types they use do not change.
 
@@ -142,6 +148,9 @@ Not picked: projects, user files, context files, terminal, applications' package
 | Notice | `run-status-service`, `run-status-dtos`, `runStatusFeed`, `active-root-place-of` | Update; add `run-usage-feed` with the real directory and tree |
 | Page | `tokenUsageMeterStore`, `useTokenUsageWorkspaceScope`, `TokenUsageMeterPanel`, statistics specs, `demo*`, `mobileBuildChecks` | Update; page sums' cases replaced by "highest revision" (four orders of AC-014) |
 | Prices | `token-price-config-provider`, `token-cost-calculator`, `token-pricing-schedule-selector` | Update; add price-only models, Grok step, Codex cache writes |
+| Server start and readiness (`server-lifecycle`) | `prisma-import-lifecycle`, `app-data-capability-readiness`, `token-usage-current-schema-readiness` | Update: the new tables and migration; the rest of the group is kept |
+| Contract packages (`stream-contracts`) | `token-usage-run-summary-dto`, `team-member-frames`, `run-status-dtos`, `agent-presentation-contracts` | Update: the new shapes; the rest of the group is kept |
+| Compaction (`compaction`) | `autobyteus-compaction-cache-reuse-live`, `autobyteus-compaction-token-reading-live` | Update: they read the new summary. **Changed and not run**: they call a paid model. The rest of the group is kept |
 | Live suites with a paid model | gated | Keep, not run: no billed call without approval |
 
 ## Local Implementation Checks Run
@@ -156,7 +165,12 @@ Not picked: projects, user files, context files, terminal, applications' package
 | Start of a server on old data (`token-usage-earlier-usage-startup.e2e`) | `e61f3bd83e` | Pass |
 | Web: stores, composables, settings, workspace, usage, streaming, run status, team execution, localization, GraphQL, architecture, `mobileBuildChecks` | `e61f3bd83e` | 414 files, 3,695 passed |
 | `autobyteus-ts` `tests/unit/llm` | `e61f3bd83e` | 682 passed, 1 failed: FU-005, not from this ticket |
-| Contract packages | `46f0de5a71` | 33, 9 and 41 passed |
+| Contract packages | `46f0de5a71`; again in the tree of `5932b76a2f` | 33, 9 and 41 passed |
+| **IR-002:** settings, usage, compaction and token stores of the web, with the new sort cases (they fail without the fix) | tree of `5932b76a2f` | 88 files, 755 passed |
+| **IR-002:** `server-lifecycle` unit and integration (with all of `tests/unit/config`), `tests/unit/agent-execution/compaction` | tree of `5932b76a2f` | 50 files, 297 passed; 2 tests skipped, one file of them whole (`download-utils.integration`) |
+| **IR-002:** `tests/unit/secret-management`; `autobyteus-ts` `tests/unit/secrets` | tree of `5932b76a2f` | 186 and 42 passed |
+| **IR-002:** web typecheck, web boundary, localization boundary and literals, `check:test-catalog` | tree of `5932b76a2f` | Pass, 0 production errors, 84 test errors at the baseline |
+| **IR-002:** `check:module-cycles --ticket` | `5932b76a2f` | Exit 0, 0 new pairs, the same 8 review notes as before |
 
 **Merge and reruns** (TESTING.md). Merge `6881d5f0e1`; validated before it: `c48b0a6d57`. In both sets: `demo/graphql/unreachable-operations.json`, `generated/graphql.ts`, `GLOSSARY.md`, `docs/design-cases.md`. One conflict, in `docs/design-cases.md`: autobyteus-944 has Case 64, so this ticket's is Case 65. The generated types were made again from the merged schema. The runs above at `6881d5f0e1` and later are after the merge. No lockfile, Prisma or test-setup change came in.
 
@@ -178,6 +192,6 @@ Not picked: projects, user files, context files, terminal, applications' package
 
 ## API / E2E / Executable Coverage Still Required
 
-- Adapted to the new shapes but not run, because they call paid models or real CLIs: `grok-build-live`, `token-usage-runtime-graphql`, `codex-compaction`, `compaction-*-live`, `anthropic-prompt-caching-live`, `claude-5-5-live`. `grok-build-real-versions` was not run either. They need the founder's approval.
+- Adapted to the new shapes but not run, because they call paid models or real CLIs: `grok-build-live`, `token-usage-runtime-graphql`, `codex-compaction`, `autobyteus-compaction-cache-reuse-live`, `autobyteus-compaction-token-reading-live`, `anthropic-prompt-caching-live`, `claude-5-5-live`. `grok-build-real-versions` was not run either. They need the founder's approval.
 - Whole suites were not run.
 - AC-013, the founder's own check in the desktop app.
