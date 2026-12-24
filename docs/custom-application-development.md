@@ -218,10 +218,11 @@ application from a repository URL.
    listing entry for step 3, with `<publisher>` and `packageUrl` for you to fill in. A version that is not `x.y.z`, a
    type error or a failed check leaves no file. `release` publishes nothing: upload the file where anyone can download
    it without signing in, for example as a release asset of your repository, and that address is the `packageUrl`.
-2. **Share the file.** Send the `.tar.gz` to a person. They install it on the **Applications** page with **Install from file or
-   folder → From a file**: AutoByteus warns that it has not checked the application, then runs the package checks
-   (everything except the listing's checksum). A second file of the same application asks to replace the first and keeps the
-   application's data and configuration.
+2. **Share the file.** Send the `.tar.gz` to a person. They save it on the computer their AutoByteus node runs on and
+   install it on the **Applications** page with **Install from file or folder**, entering the file's absolute path:
+   AutoByteus warns that it has not checked the application, then runs the package checks (everything except the
+   listing's checksum). A second file of the same application asks to replace the first and keeps the application's data
+   and configuration.
 3. **Ask for a listing entry.** Applications in AutoByteus's signed list appear as cards on the Applications page, with
    one-step Install and Update. Open a pull request on `AutoByteus/autobyteus-applications` that adds the entry
    `release` printed (`id` as `<publisher>/<app-id>`, `version`, `icon`, `requires`, `packageUrl`, `sha256`; the fields are in
@@ -231,8 +232,8 @@ application from a repository URL.
 
 To try an entry before it is released, point a development node at a listing you signed with your own key
 (`AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY`, read at start); the repository's
-README shows how. To install your own build on a node you control, use **From a folder** with the path of
-`dist/importable-package`.
+README shows how. To install your own build on a node you control, use **Install from file or folder** with the absolute
+path of `dist/importable-package` on that node.
 
 ## Develop in either real host
 
@@ -315,7 +316,7 @@ In GitHub Actions, `gh` has no credential unless the step passes one, and `gh re
 
 ## Import into AutoByteus
 
-In AutoByteus, open the **Applications** page, choose **Install from file or folder**, enter the absolute path of `dist/importable-package` under **From a folder**, and choose **Install**. Install the generated package root, never the source project. After a rebuild, choose **Reload** in the application's ⋯ menu.
+In AutoByteus, open the **Applications** page, choose **Install from file or folder**, enter the absolute path of `dist/importable-package`, and choose **Install**. Install the generated package root, never the source project. After a rebuild, choose **Reload** in the application's ⋯ menu.
 
 ## Portable launch defaults
 

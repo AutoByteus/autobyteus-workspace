@@ -1,0 +1,14 @@
+case E2E-04 | 2026-12-24 00:21:57 | commit 9327c18eec | node evidence/api-e2e/probes/e2e-04-folder.mjs
+environment: macOS 26.7.5 arm64; desktop app built from the worktree, isolated instance iso-63458-ca88 (own data and ports); Node 22.23.1; node: Linux arm64 container from the server image of the same commit (runs as root, no host folder mounted), added by access code as 'Linux box'
+  ok: a folder asks no question
+  ok: the card says From a folder
+  ok: the folder is linked where it is
+  screenshot: E2E-04-folder-installed.png
+  ok: the folder application opens
+folder rebuilt on the node
+  screenshot: E2E-04-reloaded.png
+entering again after the package Reload shows: Folder build one
+  ok: the application shows the rebuilt page (Folder build two)
+  screenshot: E2E-04-rebuilt-open.png
+E2E-04 | Pass
+exit 0

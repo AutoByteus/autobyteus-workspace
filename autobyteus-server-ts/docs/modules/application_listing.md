@@ -66,7 +66,7 @@ empty.
 A gzip tar whose root is an importable package root: exactly one folder under `applications/`
 (`applications/<app id>/…`, valid by the bundle validation of [`applications.md`](./applications.md)), optionally plain
 files at the root (the devkit writes a README). Only files and folders: no links, devices, absolute or `..` paths.
-Nothing in it runs at install. At most 100 MiB (download and upload). Produced by `autobyteus-app release`
+Nothing in it runs at install. At most 100 MiB (downloaded, or given by its path on the node). Produced by `autobyteus-app release`
 (autobyteus-810), which archives the `pack` output as `dist/<id>-<version>.tar.gz` (version from `package.json`), checks
 these rules, and prints the file's sha256 and a listing entry to complete.
 
@@ -82,16 +82,19 @@ shared signed list, checked download, safe unpack and release versions), compose
 | --- | --- |
 | GraphQL `applicationListing(refresh: Boolean!)` | `{ status: VERIFIED \| UNVERIFIED \| UNREACHABLE, items }`; item: `listingId, name, description, publisher, version` (null when the verified listing does not hold it), `icon, translations, minimumAutoByteus, needsNewerAutoByteus, madeForOlderAutoByteus, installedPackageId, installedVersion, updateAvailable, busy`. Items: every verified entry, plus every installed `LISTING` application the verified listing does not hold (its name from the record; they stay installed and removable) |
 | GraphQL `installListedApplication(listingId)`, `updateListedApplication(listingId)`, `reinstallListedApplication(listingId)` | fetch the listing now and refuse unless it verifies; return the new view |
-| GraphQL `applicationPackages`, `applicationPackageDetails(packageId)`, `importApplicationPackage(input: { sourceKind: LOCAL_PATH, source })`, `reloadApplicationPackage(packageId)`, `removeApplicationPackage(packageId)` | the packages of this node (`sourceKind` `BUILT_IN`, `LOCAL_PATH`, `LISTING`, `FILE`; `fileName` for a file install), and the folder install, reload and remove. There is no install from a repository link any more |
-| `POST /rest/application-package-files?fileName=<name>&replace=<true\|false>` | Install from a file: the body is the package file (`application/octet-stream`, at most 100 MiB). `200 { packageId, applicationName, replaced }`; `409 APPLICATION_ALREADY_INSTALLED` (with `applicationName`) when a file install of that application exists and `replace` is not `true`; `409 APPLICATION_BUSY`; `400 APPLICATION_PACKAGE_REFUSED` with the reason; `413` too large |
+| GraphQL `applicationPackages`, `applicationPackageDetails(packageId)`, `reloadApplicationPackage(packageId)`, `removeApplicationPackage(packageId)` | the packages of this node (`sourceKind` `BUILT_IN`, `LOCAL_PATH`, `LISTING`, `FILE`; `fileName` for a file install), reload and remove |
+| GraphQL `importApplicationPackage(input: { sourceKind: LOCAL_PATH, source, acceptUncheckedFile, replace })` | Install from a path on the node: `source` is the absolute path of an application folder (linked where it is) or of a `.tar.gz`/`.tgz` package file (at most 100 MiB, installed as a copy). The two answers are for a file and mean "no" when missing. There is no upload of a file and no install from a repository link |
 
-Every operation refuses a phone credential with `NODE_ROUTE_NOT_PERMITTED`: neither the GraphQL operations nor the upload
-route is on the phone list (`phone-permissions.ts`; [`node_access_model.md`](../design/node_access_model.md), NA-7).
+Every operation refuses a phone credential with `NODE_ROUTE_NOT_PERMITTED`: none of them is on the phone list
+(`phone-permissions.ts`; [`node_access_model.md`](../design/node_access_model.md), NA-7).
 
 Error codes the client acts on: `APPLICATION_LISTING_NOT_VERIFIED`, `APPLICATION_NOT_LISTED`,
 `APPLICATION_NEEDS_NEWER_AUTOBYTEUS`, `APPLICATION_ALREADY_INSTALLED`, `APPLICATION_NOT_INSTALLED`, `APPLICATION_BUSY`,
-`APPLICATION_PACKAGE_REFUSED` (every refusal of a package's bytes, with the reason: a checksum that does not match, two
-applications in a file, a link, a version that is already installed).
+`APPLICATION_FILE_NOT_CHECKED`, `APPLICATION_PACKAGE_REFUSED` (every other refusal, with the reason: a path that cannot
+be installed, a checksum that does not match, two applications in a file, a link, a version that is already installed).
+From a package file, two of them are questions and nothing is installed: `APPLICATION_FILE_NOT_CHECKED` (send
+`acceptUncheckedFile`) and `APPLICATION_ALREADY_INSTALLED` with `extensions.application { packageId, name }` (send
+`replace`).
 
 ### Who does what
 
@@ -106,11 +109,13 @@ applications in a file, a link, a version that is already installed).
   install alike, then stages, validates, commits through the one catalog transition owner and rolls back. It is the only
   caller of `ApplicationCatalogTransitionService` for packages (kinds `import`, `update`, `reload`, `remove`; `update`
   swaps the files under the same package ID, so the application keeps its identity, data and saved configuration; a
-  failure swaps the previous files back).
+  failure swaps the previous files back). For an import it first has the path checked
+  (`services/application-import-path.ts`: a folder, or a package file the node may read, or the refusal that says what
+  is wrong with the path), then asks the file's questions; it reads the file only after they are answered.
 - `ApplicationPackageArchiveInstaller` only turns bytes into a checked staged folder: SHA-256 against the entry (a
   listing install), safe unpack (files and folders only, inside the target), exactly one application, named like the
   entry's app part. It does not check the size: the 100 MiB limit is `downloadChecked`'s `maxBytes` for a listed package
-  and the upload route's `bodyLimit` (413) for a file.
+  and the path check's for a file.
 - `src/distribution/` holds what Extensions and the listing share, each with one owner: `SignedList`,
   `readSignedListSource` (the built-in or overriding url and public key, trimmed), `downloadChecked`,
   `unpackPackageArchive(bytes, targetDir)` (owns the temporary archive file for both installers) and
@@ -132,8 +137,10 @@ is two installs, each with its own card or row.
   Install, Update and Reinstall. Every other read uses the copy in memory. Installed applications work whatever the listing's state.
   Nothing is fetched at start.
 - **Install from a file** has no signature: the node runs the package checks only (no checksum), after the owner's
-  warning. A second file of the same application replaces the first after the owner's confirmation (`replace=true`),
-  keeping its identity, data and configuration.
+  warning (`acceptUncheckedFile`). A second file of the same application replaces the first after the owner's
+  confirmation (`replace`), keeping its identity, data and configuration. The path is one on the node, so for a node on
+  another machine or in a container the file has to be there; the install is a copy, so the original may be moved or
+  deleted afterwards.
 - **Remove** removes the application's secrets from the vault and keeps its data; a folder install's folder is never
   changed.
 - **Developer override:** `AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY` (a PEM),

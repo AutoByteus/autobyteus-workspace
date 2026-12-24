@@ -147,7 +147,7 @@ how to apply them; they do not replace user-approved product requirements.
    They grow only by optional fields; a reader ignores fields it does not know,
    and an entry whose `requires` names a key or value this AutoByteus does not
    support shows as "Needs a newer AutoByteus". The node's own API for the
-   listing (GraphQL, the package file upload, `registry.json`) is one release
+   listing (GraphQL, `registry.json`) is one release
    with the app and stays a clean cut.
 
    Every other contract stays a clean cut.

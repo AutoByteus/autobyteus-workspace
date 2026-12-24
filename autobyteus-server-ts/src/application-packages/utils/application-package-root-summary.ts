@@ -26,30 +26,12 @@ const countDefinitionsInDir = (directoryPath: string, fileName: string): number 
   return count;
 };
 
-export const validateApplicationPackageRoot = (packageRoot: string): string => {
-  if (!path.isAbsolute(packageRoot)) {
-    throw new Error("Application package path must be absolute.");
+/** An application package folder holds its applications under `applications/`. */
+export const validateApplicationPackageRoot = (packageRoot: string): void => {
+  const applicationsDir = path.join(packageRoot, "applications");
+  if (!fs.existsSync(applicationsDir) || !fs.statSync(applicationsDir).isDirectory()) {
+    throw new Error("This folder is not an application package: it has no 'applications' folder.");
   }
-
-  const resolved = path.resolve(packageRoot);
-  if (!fs.existsSync(resolved)) {
-    throw new Error(`Application package directory not found: ${resolved}`);
-  }
-  if (!fs.statSync(resolved).isDirectory()) {
-    throw new Error(`Application package path is not a directory: ${resolved}`);
-  }
-
-  const applicationsDir = path.join(resolved, "applications");
-  const hasApplications =
-    fs.existsSync(applicationsDir) && fs.statSync(applicationsDir).isDirectory();
-
-  if (!hasApplications) {
-    throw new Error(
-      "Application package must contain an 'applications' directory.",
-    );
-  }
-
-  return resolved;
 };
 
 export const buildApplicationPackageSummary = (

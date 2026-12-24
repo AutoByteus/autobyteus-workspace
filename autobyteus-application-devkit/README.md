@@ -30,7 +30,7 @@ The starter has a `.gitignore` and a `pnpm-workspace.yaml` that approves esbuild
 
 The devkit config is `autobyteus-app.config.ts` (the starter's) or `autobyteus-app.config.mjs`; a project with both is refused.
 
-The generated source project uses editable `src/frontend` and `src/backend` inputs. Generated runnable package output is written under `dist/importable-package/applications/<app-id>/` with the existing AutoByteus runtime `ui/` and `backend/` folders. Install `dist/importable-package` in AutoByteus (Applications page → Install from file or folder → From a folder).
+The generated source project uses editable `src/frontend` and `src/backend` inputs. Generated runnable package output is written under `dist/importable-package/applications/<app-id>/` with the existing AutoByteus runtime `ui/` and `backend/` folders. Install `dist/importable-package` in AutoByteus (Applications page → Install from file or folder, with the folder's absolute path).
 
 ## Commands
 

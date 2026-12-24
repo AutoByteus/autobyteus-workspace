@@ -6,7 +6,7 @@ import { unpackPackageArchive } from "../../distribution/package-archive.js";
 import { ApplicationPackageError, errorMessage } from "../application-package-error.js";
 import { applicationIdOf, type ApplicationListingEntry } from "../listing/application-listing-entry.js";
 
-/** A package file (download or upload) larger than this is refused (design-spec C-2). */
+/** A package file (downloaded, or given by its path on the node) larger than this is refused (design-spec C-2). */
 export const APPLICATION_PACKAGE_MAX_BYTES = 100 * 1024 * 1024;
 
 /** A package download is refused when it takes longer than this. */
@@ -67,7 +67,7 @@ export class ApplicationPackageArchiveInstaller {
     return this.stage(bytes, applicationIdOf(entry.id));
   }
 
-  /** Stages the bytes of a package file someone sent. */
+  /** Stages the bytes of a package file that is not from the listing. */
   stageFile(bytes: Buffer): Promise<StagedApplicationPackage> {
     return this.stage(bytes, null);
   }

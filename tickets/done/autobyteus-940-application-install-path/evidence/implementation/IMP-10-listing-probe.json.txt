@@ -1,0 +1,96 @@
+# check: IMP-10
+# command: pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<fresh>
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, built server + nuxt dev + headless Chrome, env -i with PATH HOME TMPDIR
+# date: 2026-12-23
+{
+ "result": "Pass",
+ "browserVersion": "159.0.8154.113",
+ "unexpectedBrowserErrors": [],
+ "productFindings": [],
+ "cleanup": {
+  "firstBackend": "terminated:92658",
+  "frontend": "terminated:93356",
+  "backend": "terminated:97470",
+  "tempRoot": "removed"
+ },
+ "cases": {
+  "P01": {
+   "title": "Start: the retired line is removed, writing it is refused, no application process, no list fetch (AC-008, AC-010)",
+   "result": "Pass"
+  },
+  "P02": {
+   "title": "Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010)",
+   "result": "Pass"
+  },
+  "P03": {
+   "title": "Install from the list: Installed, Open goes to its page; Info (AC-002)",
+   "result": "Pass"
+  },
+  "P04": {
+   "title": "Update to x: the new version, saved configuration kept; a failed update keeps the version (AC-003)",
+   "result": "Pass"
+  },
+  "P05": {
+   "title": "The list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003)",
+   "result": "Pass"
+  },
+  "P06": {
+   "title": "The list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001)",
+   "result": "Pass"
+  },
+  "P07": {
+   "title": "Remove… asks first, then the app leaves and its data folder stays (AC-004)",
+   "result": "Pass"
+  },
+  "P08": {
+   "title": "A file by its path: one field; the warning, Cancel, Install, the same app → Replace; a refused file shows the reason",
+   "result": "Pass",
+   "label": "Absolute path on Embedded Node",
+   "warning": "Not checked by AutoByteus file-v1.tar.gz is not from the list. Install it only if you trust who sent it. Cancel Install",
+   "replace": "Replace File Probe? File Probe is already installed from a file. Its data and settings are kept. Cancel Replace",
+   "replacedMark": true,
+   "refused": "The package could not be unpacked: TAR_BAD_ARCHIVE: Unrecognized archive format",
+   "focusAtWarning": {
+    "tag": "SECTION",
+    "testid": "application-install-dialog",
+    "insideDialog": true
+   },
+   "focusAfterRefusal": {
+    "tag": "INPUT",
+    "testid": "application-path-input",
+    "insideDialog": true
+   },
+   "escClosed": true
+  },
+  "P09": {
+   "title": "A folder by its path: a missing path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed",
+   "result": "Pass",
+   "badPath": "There is no file or folder at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-page-probe-zl3xcc/no-such-folder on this node.",
+   "dialog": "Remove Folder Probe? Folder Probe and its saved secrets leave this node. Its data is kept. Your folder is not changed. Cancel Remove"
+  },
+  "P10": {
+   "title": "Settings: no Applications section; ?section=applications opens the default; Show application runs switches (AC-009)",
+   "result": "Pass"
+  },
+  "P11": {
+   "title": "A phone's credential in a browser: installed apps open, the owner note, no owner controls (AC-007)",
+   "result": "Pass"
+  },
+  "P12": {
+   "title": "A desktop window bound to a node that needs connecting: the owner note names the node, no owner request (AC-007, DS-001)",
+   "result": "Pass"
+  },
+  "P13": {
+   "title": "zh-CN: the page reads in Chinese with no raw message keys",
+   "result": "Pass",
+   "sample": "应用程序 从文件或文件夹安装 刷新 已安装 FP File Probe 来自文件 Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret. 打开 可安装 Listed Pro",
+   "dialog": "从文件或文件夹安装 用于不在列表中的应用程序。 Embedded Node 上的绝对路径 安装 文件夹就地使用。重新构建后，请在应用程序的 ⋯ 菜单中选择“重新加载”。",
+   "placeholder": "/路径/app.tar.gz 或 /路径/文件夹"
+  },
+  "P14": {
+   "title": "A restart with ENABLE_APPLICATIONS=true in .env: the line is removed, the page opens (AC-008)",
+   "result": "Pass"
+  }
+ }
+}
