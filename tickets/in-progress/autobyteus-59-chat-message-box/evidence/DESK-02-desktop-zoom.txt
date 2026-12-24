@@ -1,0 +1,37 @@
+Case DESK-02: the desktop app's own zoom (Ctrl+minus / Ctrl+plus), page reloaded at each step so every height is measured fresh
+Command: node d.mjs s11.mjs (APP=fixed, APP=before); node d.mjs s12.mjs (other sums applied in the page over grow()); DESK-02-zoom-*.mjs.txt beside this file
+Commit: fix = 85ae6c2ea5 product source (as 6cbd4cec65); old SDK = SDK src of 3060fe3960
+Environment: as DESK-01
+Date: 2026-12-24 09:37
+
+states with a scrollbar (width px), by zoom factor; states: opened (empty), 1L..5L typed, emptied
+== OLD SDK
+  zoom 1      opened:15 1L:15 2L:15 3L:15 4L:15 5L:15 emptied:15
+  zoom 0.913  opened:17 1L:17 2L:17 3L:17 4L:17 5L:17 emptied:17
+  zoom 0.833  opened:19 1L:19 2L:19 3L:19 4L:19 5L:19 emptied:19
+  zoom 0.761  opened:20 1L:20 2L:20 3L:20 4L:20 5L:20 emptied:20
+  zoom 0.694  opened:22 1L:22 2L:22 3L:22 4L:22 5L:22 emptied:22
+  zoom 1.095  opened:13 1L:13 2L:13 3L:13 4L:13 5L:13 emptied:13
+  zoom 1.2    opened:12 1L:12 2L:12 3L:12 4L:12 5L:12 emptied:12
+  zoom 1.315  opened:10 1L:10 2L:10 3L:10 4L:10 5L:10 emptied:10
+  zoom 1.44   opened:11 1L:11 2L:11 3L:11 4L:11 5L:11 emptied:11
+  zoom 1.577  opened:10 1L:10 2L:10 3L:10 4L:10 5L:10 emptied:10
+== FIXED
+  zoom 1      none
+  zoom 0.913  2L:17 3L:17
+  zoom 0.833  2L:19
+  zoom 0.761  opened:20 1L:20 2L:20 3L:20 emptied:20
+  zoom 0.694  none
+  zoom 1.095  2L:13
+  zoom 1.2    none
+  zoom 1.315  none
+  zoom 1.44   none
+  zoom 1.577  opened:10 1L:10 2L:10 emptied:10
+
+== other sums, fixed SDK, 10 zoom steps x 0..6 lines = 70 states
+  current              scrollbar in 12: 0.913/2L 0.913/3L 0.833/2L 0.761/0L 0.761/1L 0.761/2L 0.761/3L 1.095/2L 1.577/0L 1.577/1L 1.577/2L 1.577/6L | heights at 100 % (0..3 lines) [44, 44, 66, 87]
+  ceilComputedBorder   scrollbar in 1: 1.095/2L | heights at 100 % (0..3 lines) [44, 44, 66, 87]
+  currentPlus1         scrollbar in 0:  | heights at 100 % (0..3 lines) [45, 45, 67, 88]
+  hiddenBelowLimit     scrollbar in 0:  | heights at 100 % (0..3 lines) [44, 44, 66, 87]
+
+A sixth step, 1.728, was measured without a reload (the reload menu is not shown at that size): 9 px scrollbar with 1 typed line.

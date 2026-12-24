@@ -10,3 +10,9 @@
 | 2026-12-24 09:11 | API-04 | Completed | Pass | fix 43 of 43; old source: MB-06 fails on the border-box page |
 | 2026-12-24 09:12 | API-05 | Started | | voice-input probe with VI-16 |
 | 2026-12-24 09:19 | API-05 | Completed | Pass | 16 of 16 with the v0.5.0 released ref; default ref fails at VI-13 (FU-003, pre-existing); VI-16 fails on the old SDK |
+| 2026-12-24 09:37 | DESK-01 | Completed | Pass | released desktop 1.5.21-beta.2, 100 %: fixed right in every state; old SDK shows the user's scrollbar |
+| 2026-12-24 09:37 | DESK-02 | Completed | Fail | desktop zoom: scrollbar with the fix at 0.761, 0.833, 0.913, 1.095, 1.577 |
+| 2026-12-24 09:37 | API-04 | Completed | Fail | withdraws the earlier Pass: emulated scaling does not round like a real scale. MB-06 with --force-device-scale-factor fails on the fix (1.5, 1.75, 2, 3) |
+| 2026-12-24 09:37 | PHONE-01 | Completed | Not Tested | next round: waits for a new grow() |
+| 2026-12-24 09:37 | PHONE-02 | Completed | Not Tested | next round: waits for a new grow() |
+| 2026-12-24 09:37 | DESK-03 | Completed | Not Tested | next round: waits for a new grow() |

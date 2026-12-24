@@ -1,0 +1,37 @@
+Case DESK-01: released desktop app, application page with the chat, real keys: empty, typed lines, delete, paste to 12, send, close and reopen with a draft
+Command: node d.mjs s07.mjs (APP=fixed and APP=before; fixture pages from build-apps.mjs)
+Commit: fix = 85ae6c2ea5 product source (as 6cbd4cec65); old SDK = SDK src of 3060fe3960
+Environment: AutoByteus 1.5.21-beta.2 AppImage (sha512 checked), isolated instance on private Xvnc 1280x850 window, app frame 957x822, 100 % zoom
+Date: 2026-12-24 09:37
+
+height px / clientHeight / scrollHeight / scrollbar px
+page        state                       OLD SDK               FIXED
+border-box  empty                       44/42/44/15           44/42/42/0
+border-box  1 typed lines               44/42/44/15           44/42/42/0
+border-box  2 typed lines               66/64/66/15           66/64/64/0
+border-box  3 typed lines               87/85/87/15           87/85/85/0
+border-box  5 typed lines               131/129/131/15        131/129/129/0
+border-box  after deleting              44/42/44/15           44/42/42/0
+border-box  pasted to 12 lines          168/166/283/15        168/166/281/15
+border-box  after sending 3 lines       44/42/44/15           44/42/42/0
+border-box  reopened with 3-line draft  87/85/87/15           87/85/85/0
+content-box empty                       90/88/88/0            44/42/42/0
+content-box 1 typed lines               90/88/88/0            44/42/42/0
+content-box 2 typed lines               90/88/88/0            66/64/64/0
+content-box 3 typed lines               111/109/109/0         87/85/85/0
+content-box 5 typed lines               155/153/153/0         131/129/129/0
+content-box after deleting              90/88/88/0            44/42/42/0
+content-box pasted to 12 lines          192/190/283/15        168/166/281/15
+content-box after sending 3 lines       90/88/88/0            44/42/42/0
+content-box reopened with 3-line draft  111/109/109/0         87/85/85/0
+
+AC-003, border-box page, box and Send (x, y, w, h) old then fixed:
+  empty SAME
+  1 typed lines SAME
+  2 typed lines SAME
+  3 typed lines SAME
+  5 typed lines SAME
+  after deleting SAME
+  pasted to 12 lines SAME
+  after sending 3 lines SAME
+  reopened with 3-line draft SAME

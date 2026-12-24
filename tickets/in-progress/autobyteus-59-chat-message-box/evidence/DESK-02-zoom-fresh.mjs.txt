@@ -1,0 +1,44 @@
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { openChat, reloadPage, measure, parts } from './lib.mjs';
+export default async ({ page, shot, S }) => {
+  const app = process.env.APP === 'before' ? 'Box before' : 'Box fixed';
+  const x = (...args) => execFileSync('xdotool', args, { env: { DISPLAY: ':64' } }).toString().trim();
+  const win = x('search', '--onlyvisible', '--name', 'AutoByteus').split('\n').at(-1);
+  const key = async (k) => { x('windowfocus', win); x('key', k); await page.waitForTimeout(1000); };
+  await key('ctrl+0');
+  await page.getByText(app, { exact: true }).first().click();
+  await page.waitForTimeout(2000);
+  const out = [];
+  // The window as the X server shows it: what the user sees, zoom included.
+  const screen = (file) => execFileSync('python3', ['-I', '-c', `from PIL import ImageGrab; ImageGrab.grab(xdisplay=':64').crop((0,0,1280,850)).save('${S}/shots/${file}.png')`]);
+  // Ctrl+0 and then n presses, so that every level is reached the same way.
+  for (const [name, presses] of [['100', []], ['out1', 1], ['out2', 2], ['out3', 3], ['out4', 4], ['in1', 1], ['in2', 2], ['in3', 3], ['in4', 4], ['in5', 5]].map(([n, c]) => [n, Array.isArray(c) ? [] : Array(c).fill(n.startsWith('out') ? 'ctrl+minus' : 'ctrl+plus')])) {
+    await key('ctrl+0');
+    for (const k of presses) await key(k);
+    await reloadPage(page);
+    const frame = await openChat(page);
+    const input = frame.locator('[data-testid="agent-chat-input"]');
+    const zoom = await page.evaluate(() => +devicePixelRatio.toFixed(3));
+    const row = { app, name, zoom, states: {} };
+    row.states.opened = await measure(frame);
+    screen(`11-${process.env.APP || 'fixed'}-${name}-opened`);
+    row.partsEmpty = await parts(frame);
+    await input.click();
+    for (let n = 1; n <= 5; n += 1) {
+      if (n > 1) await page.keyboard.press('Shift+Enter');
+      await page.keyboard.type(`line ${n}`);
+      await page.waitForTimeout(120);
+      row.states[`${n}L`] = await measure(frame);
+      if (n === 1) row.parts1L = await parts(frame);
+      if (n === 2) screen(`11-${process.env.APP || 'fixed'}-${name}-2L`);
+    }
+    await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace'); await page.waitForTimeout(150);
+    row.states.emptied = await measure(frame);
+    out.push(row);
+    const bars = Object.entries(row.states).filter(([, m]) => m.bar >= 2).map(([k, m]) => `${k}:${m.bar}`);
+    console.log(`${app} ${name.padEnd(5)} zoom=${zoom} | scrollbar in: ${bars.join(' ') || 'none'} | empty ${JSON.stringify(row.partsEmpty)} | 1L ${JSON.stringify(row.parts1L)}`);
+  }
+  await key('ctrl+0');
+  fs.writeFileSync(`${S}/logs/desk-zoom-fresh-${process.env.APP || 'fixed'}.json`, JSON.stringify(out, null, 1));
+};
