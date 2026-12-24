@@ -230,8 +230,7 @@ describe.skipIf(IN_CONTAINER)("the desktop tools on a real node (built server, s
   };
 
   beforeAll(async () => {
-    await fs.promises.access(path.join(SERVER_DIR, "dist", "app.js"));
-    folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "desktop-tools-e2e-")));
+    folder =fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "desktop-tools-e2e-")));
     record = path.join(folder, "record.jsonl");
     toolLog = path.join(folder, "mcp-calls.jsonl");
     fs.writeFileSync(record, "");
