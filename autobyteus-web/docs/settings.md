@@ -494,7 +494,10 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   Pair again. A machine of your own account that this AutoByteus does not control is flagged
   ("You did not add this node…") and comes under control only with its access code (Control, the
   code inline). A node found on both networks is in both lists, each row with that network's address:
-  the row clicked says which network Pair and Control use (autobyteus-944). On a local-network row,
+  the row clicked says which network Pair and Control use (autobyteus-944). The row's address is the
+  one saved, and nothing switches it to the other network later: a node controlled or paired from its
+  local-network row is reached only where that address works, so take the private-network row for a
+  node to be reached away from this network. On a local-network row,
   Control needs a code that names that address, and Pair asks first to allow the local network while
   this node does not accept it. The two lists are looked for apart, neither waiting for the other.
   When the local card appears, and at its arrow, it asks this node 5 times, one after another (each
