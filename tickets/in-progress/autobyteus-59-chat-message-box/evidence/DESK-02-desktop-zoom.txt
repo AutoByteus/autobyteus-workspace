@@ -35,3 +35,15 @@ states with a scrollbar (width px), by zoom factor; states: opened (empty), 1L..
   hiddenBelowLimit     scrollbar in 0:  | heights at 100 % (0..3 lines) [44, 44, 66, 87]
 
 A sixth step, 1.728, was measured without a reload (the reload menu is not shown at that size): 9 px scrollbar with 1 typed line.
+
+== partsEmpty, fixed SDK: what grow() adds (scroll + offset - client = written) beside the height the box needs (autoHeight) and its real border
+  zoom 1      scroll 42 offset 44 client 42 -> written 44 | needed 44 | border 2
+  zoom 0.913  scroll 42 offset 44 client 42 -> written 44 | needed 43.989 | border 2.191
+  zoom 0.833  scroll 42 offset 44 client 42 -> written 44 | needed 44.138 | border 2.4
+  zoom 0.761  scroll 42 offset 44 client 42 -> written 44 | needed 44.324 | border 2.629
+  zoom 0.694  scroll 42 offset 45 client 42 -> written 45 | needed 44.618 | border 2.88
+  zoom 1.095  scroll 43 offset 45 client 43 -> written 45 | needed 45.016 | border 1.826
+  zoom 1.2    scroll 43 offset 45 client 43 -> written 45 | needed 44.87 | border 1.667
+  zoom 1.315  scroll 43 offset 45 client 43 -> written 45 | needed 44.705 | border 1.521
+  zoom 1.44   scroll 43 offset 45 client 43 -> written 45 | needed 44.575 | border 1.389
+  zoom 1.577  scroll 43 offset 44 client 43 -> written 44 | needed 44.445 | border 1.268

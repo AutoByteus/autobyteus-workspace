@@ -16,3 +16,4 @@
 | 2026-12-24 09:37 | PHONE-01 | Completed | Not Tested | next round: waits for a new grow() |
 | 2026-12-24 09:37 | PHONE-02 | Completed | Not Tested | next round: waits for a new grow() |
 | 2026-12-24 09:37 | DESK-03 | Completed | Not Tested | next round: waits for a new grow() |
+| 2026-12-24 09:39 | API-06 | Completed | Pass | gates and secret gate at dfb7a788d4; cleanup done |

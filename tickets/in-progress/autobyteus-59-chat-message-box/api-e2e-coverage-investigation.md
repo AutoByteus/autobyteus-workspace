@@ -117,7 +117,7 @@ The search over all tests (`abc-input`, `agent-chat`, `mountAgentChat`) also hit
 | API-01 | UC-001; AC-001, AC-002 | `UC-001, as written` | SDK panel, Chrome | `Reused` | IMP-01, IMP-02 | identical source and probe files |
 | API-02 | UC-002; AC-003 | `UC-002, as written` | SDK tests, typechecks, gates | `Reused` | IMP-03 to IMP-06 | identical files |
 | API-03 | UC-001; REQ-001, REQ-003 | `Passed` | SDK panel in Chrome, Firefox, WebKit at 22 zoom factors, old source as control | `Temporary Probe` | `zoom-sweep.mjs` | 3168 engine runs; engines are not installed for repository probes |
-| API-04 | UC-001; AC-001 | `Passed` | screen scaling 125/150/175 % | `Durable` | new MB-06 in the message-box probe | a common Windows setting; protects the rounding |
+| API-04 | UC-001; AC-001, REQ-001 | `Passed` | real screen scales 125 to 300 % at the three AC sizes | `Durable` | MB-06 in the message-box probe, Chrome started with `--force-device-scale-factor` | first planned with emulated scaling, which passed and missed the fault |
 | API-05 | UC-001 (dictates); AC-001, AC-002 | `UC-001, as written` | real application page, web renderer, real node | `Durable` | VI-16 in the voice probe; run the whole probe | dictation grows the box in the real page |
 | DESK-01 | UC-001, UC-002; AC-001..003 | `UC-001, as written` | released desktop app, application page | `Journey` | empty, lines, 12 lines, delete, send, close and reopen with a draft; both page box models; old SDK as control | the user saw the fault here |
 | DESK-02 | UC-001; REQ-001 | `Passed` | the desktop app's own zoom | `Temporary Probe` | Ctrl+plus / Ctrl+minus steps, measure | real zoom, not emulated |
@@ -186,4 +186,4 @@ None.
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (two additions)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
-- Notes: API-03 was run while this plan was being written (it is a throwaway probe and changes nothing in the repository).
+- Notes: API-03 was run while this plan was being written (it is a throwaway probe and changes nothing in the repository). What the run changed in the plan: emulated scale factors (API-03, first API-04) do not round layout as real zoom or screen scaling does. After DESK-02 and API-04 failed, DESK-03, PHONE-01 and PHONE-02 were left for the next round, because a new `grow()` changes what they measure.
