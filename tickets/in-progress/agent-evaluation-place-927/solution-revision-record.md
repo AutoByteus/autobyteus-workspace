@@ -248,3 +248,8 @@
 ### SR-031: a short instruction on the page
 
 - The user wants the page to say what it does and how: describe a task for a new agent; drag an agent or team in and start, with a comment if one likes. DEC-027 new, REQ-001 and AC-001 changed. With the designer.
+
+### SR-032: the text explains it to people who do not know agents
+
+- The user: a normal user asks why there is another chat, and does not know what an agent or "optimizing" is. The text says for create and improve what he does and what he gets. DEC-027, REQ-001, AC-001 changed.
+- He describes improving as looking at how the agent or team worked in the past. The builder does that today only when asked: REQ-025, AC-020 new, a change of its skill.
