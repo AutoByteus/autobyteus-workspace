@@ -30,7 +30,7 @@ describe("desktop control composition (autobyteus-60)", () => {
   let release: (() => void) | null = null;
   const extensions = {
     enabledProvider: vi.fn(async () => "desktop-control"),
-    callAction: vi.fn(async (_id: string, name: string) => (name === "view"
+    callAction: vi.fn(async (_id: string, name: string, _input: { json: { run: unknown } }) => (name === "view"
       ? { outcome: "done", picture: { path: "/node/pictures/one.png", width: 1280, height: 800 } }
       : { outcome: "done" })),
   };
@@ -84,7 +84,7 @@ describe("desktop control composition (autobyteus-60)", () => {
     await expect(tool("view_desktop").execute({}, USER_RUN)).resolves.toEqual({ path: "/node/pictures/one.png", width: 1280, height: 800 });
     await expect(tool("press_keys_on_desktop").execute({ keys: "enter" }, USER_RUN)).resolves.toEqual({ done: true });
     expect(extensions.enabledProvider).toHaveBeenCalledWith("desktop-control");
-    expect(extensions.callAction.mock.calls.map(([id, name, input]) => [id, name, (input as unknown as { json: { run: unknown } }).json.run])).toEqual([
+    expect(extensions.callAction.mock.calls.map(([id, name, input]) => [id, name, input.json.run])).toEqual([
       ["desktop-control", "view", { id: USER_RUN, agentName: "Computer Use Operator" }],
       ["desktop-control", "act", { id: USER_RUN, agentName: "Computer Use Operator" }],
     ]);
