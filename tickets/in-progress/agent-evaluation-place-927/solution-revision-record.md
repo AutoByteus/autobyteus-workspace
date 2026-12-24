@@ -267,3 +267,8 @@
 ### SR-035: the text at the top, the title back in the middle, an info button
 
 - The user, to the designer, about `53699648`: only the two lines belong above, the title stays where it was, the text must not be grey, and an info button is possible. DEC-027, REQ-001 changed. Design `d2cf3f19`; pictures 101, 104, 110, 122 checked. No finding. Not yet seen by the user.
+
+### SR-036: Create and Improve as two small diagrams
+
+- The user, to the designer, about `d2cf3f19`: a more stylish font that catches the eye, or a drawn picture like an infographic. DEC-027, REQ-001 changed. Design `8e098f77`; pictures 101, 106, 110, 118 checked. No finding. Not yet seen by the user.
+- For the architecture: the first font file in the app (Bricolage Grotesque, Open Font License, 41 KB) ships with its licence text; nothing is loaded from the network.
