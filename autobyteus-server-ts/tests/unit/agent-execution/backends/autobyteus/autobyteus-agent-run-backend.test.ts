@@ -10,6 +10,13 @@ import { AgentRunInterruptState } from "../../../../../src/agent-execution/domai
 import { userInterruptOutcome } from "../../../../../src/services/agent-streaming/user-interrupt-outcome.js";
 import { stubAutoByteusRunTools } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 
+/** An append answers at once; the running turn says later whether it took the message. */
+const settledOf = async (dispatched: ReturnType<AutoByteusAgentRunBackend["dispatchUserInput"]>) => {
+  const answer = await dispatched;
+  if (!("settled" in answer)) throw new Error("Expected the running turn to hold the message.");
+  return answer.settled;
+};
+
 const createBackend = (overrides: {
   agent?: Partial<ConstructorParameters<typeof AutoByteusAgentRunBackend>[1]>;
   isActive?: () => boolean;
@@ -135,11 +142,11 @@ describe("AutoByteusAgentRunBackend", () => {
     });
     backend.subscribeToSourceEventBatches(async () => { order.push("event"); });
 
-    const result = await backend.dispatchUserInput({
+    const result = await settledOf(backend.dispatchUserInput({
       kind: "append_to_active_turn",
       turnId: "turn-1",
       message: new AgentInputUserMessage("hello running turn"),
-    });
+    }));
 
     expect(backend.inputCapabilities).toEqual({ activeTurnAppend: "supported" });
     expect(appendToActiveTurn).toHaveBeenCalledWith("turn-1", expect.objectContaining({ content: "hello running turn" }));
@@ -155,11 +162,11 @@ describe("AutoByteusAgentRunBackend", () => {
         agent: { appendToActiveTurn: vi.fn().mockResolvedValue({ kind: "refused", reason }) },
       });
 
-      const result = await backend.dispatchUserInput({
+      const result = await settledOf(backend.dispatchUserInput({
         kind: "append_to_active_turn",
         turnId: "turn_0021",
         message: new AgentInputUserMessage("too late"),
-      });
+      }));
 
       expect(result).toEqual({
         forwarded: false,
@@ -170,6 +177,65 @@ describe("AutoByteusAgentRunBackend", () => {
       });
     },
   );
+
+  it("moves the turn's running commands while a message waits in it, and stops once the turn takes it", async () => {
+    vi.useFakeTimers();
+    let take!: () => void;
+    const moveRunningCommandsToBackground = vi.fn();
+    const { backend } = createBackend({
+      agent: {
+        moveRunningCommandsToBackground,
+        appendToActiveTurn: vi.fn(() => new Promise<{ kind: "taken"; turnId: string }>((resolve) => {
+          take = () => resolve({ kind: "taken", turnId: "turn-1" });
+        })),
+      },
+    });
+    const answer = await backend.dispatchUserInput({
+      kind: "append_to_active_turn", turnId: "turn-1", message: new AgentInputUserMessage("still busy?"),
+    });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(moveRunningCommandsToBackground).toHaveBeenCalledWith("turn-1");
+
+    take();
+    await expect((answer as { settled: Promise<unknown> }).settled).resolves.toMatchObject({ forwarded: true });
+    moveRunningCommandsToBackground.mockClear();
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(moveRunningCommandsToBackground).not.toHaveBeenCalled();
+  });
+
+  it("moves nothing once a Stop is asked, though the message still waits", async () => {
+    vi.useFakeTimers();
+    const moveRunningCommandsToBackground = vi.fn();
+    const { backend } = createBackend({
+      agent: { moveRunningCommandsToBackground, appendToActiveTurn: vi.fn(() => new Promise<never>(() => {})) },
+    });
+    await backend.dispatchUserInput({
+      kind: "append_to_active_turn", turnId: "turn-1", message: new AgentInputUserMessage("stop that"),
+    });
+
+    await backend.interrupt("turn-1");
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(moveRunningCommandsToBackground).not.toHaveBeenCalled();
+  });
+
+  it("answers an offer the runtime failed as a failed dispatch, never as a rejection", async () => {
+    const { backend } = createBackend({
+      agent: { appendToActiveTurn: vi.fn().mockRejectedValue(new Error("intake broke")) },
+    });
+
+    const result = await settledOf(backend.dispatchUserInput({
+      kind: "append_to_active_turn", turnId: "turn-1", message: new AgentInputUserMessage("hello"),
+    }));
+
+    expect(result).toEqual({
+      forwarded: false,
+      code: "RUNTIME_COMMAND_FAILED",
+      message: "Failed to send user input: Error: intake broke",
+      turnId: null,
+    });
+  });
 
   it("interrupts the active native run through native interrupt()", async () => {
     const { backend, agent } = createBackend({

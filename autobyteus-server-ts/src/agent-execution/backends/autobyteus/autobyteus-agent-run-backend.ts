@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { CompactionRetryRequest, CompactionRecoveryBlock } from "autobyteus-ts/memory/compaction/compaction-recovery.js";
 import { AgentEventStream, getBackgroundManager, type BackgroundProcessManager } from "autobyteus-ts";
 import type { AgentContext } from "autobyteus-ts/agent/context/agent-context.js";
@@ -20,12 +21,14 @@ import { isSameToolNameSet } from "../shared/runtime-session-reopen.js";
 import type {
   AgentRunBackendInputDispatch,
   AgentRunBackendInputDispatchResult,
+  AgentRunBackendInputWaiting,
 } from "../../input/agent-run-input-contract.js";
 import type { AgentRunEvent } from "../../domain/agent-run-event.js";
 import { AutoByteusStreamEventConverter } from "./events/autobyteus-stream-event-converter.js";
 import { projectAutoByteusAgentLifecycleSnapshot } from "./events/autobyteus-status-projector.js";
 import type { SystemInstructionTraceRecord } from "autobyteus-ts";
 import { PendingSystemInstructionEvent } from "../../events/pending-system-instruction-event.js";
+import { UnreadMessageWatch } from "../shared/unread-message-watch.js";
 import { AutoByteusBackgroundTaskReporter } from "./autobyteus-background-task-reporter.js";
 
 export type AutoByteusAgentLike = {
@@ -36,6 +39,7 @@ export type AutoByteusAgentLike = {
   currentStatus?: string;
   postUserMessage?: (message: AgentInputUserMessage) => Promise<void>;
   appendToActiveTurn?: (turnId: string, message: AgentInputUserMessage) => Promise<ActiveTurnAppendResult>;
+  moveRunningCommandsToBackground?: (turnId: string) => void;
   postToolExecutionApproval?: (
     toolInvocationId: string,
     isApproved: boolean,
@@ -106,6 +110,13 @@ const buildCommandFailure = (operation: string, error: unknown): AgentOperationR
   message: `Failed to ${operation}: ${String(error)}`,
 });
 
+const buildDispatchFailure = (result: AgentOperationResult): AgentRunBackendInputDispatchResult => ({
+  forwarded: false,
+  code: result.code,
+  message: result.message,
+  turnId: null,
+});
+
 export class AutoByteusAgentRunBackend implements AgentRunBackend {
   processAccount() { return null; }
   /** Native background tasks stream as `BACKGROUND_TASK_UPDATED` events (see the reporter); `current()` lists them now. */
@@ -136,6 +147,11 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
   private readonly pendingSystemInstructionEvent: PendingSystemInstructionEvent;
   private readonly backgroundProcesses: BackgroundProcessManager | null;
   private readonly backgroundTaskReporter: AutoByteusBackgroundTaskReporter | null;
+  /** The turn the messages of `unreadMessages` wait in. */
+  private waitingTurnId: string | null = null;
+  private readonly unreadMessages = new UnreadMessageWatch(async () => {
+    if (this.waitingTurnId) this.agent.moveRunningCommandsToBackground?.(this.waitingTurnId);
+  });
 
   constructor(
     context: AgentRunContext<RuntimeAgentRunContext>,
@@ -217,20 +233,12 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
 
   async dispatchUserInput(
     dispatch: AgentRunBackendInputDispatch,
-  ): Promise<AgentRunBackendInputDispatchResult> {
+  ): Promise<AgentRunBackendInputDispatchResult | AgentRunBackendInputWaiting> {
     const delivers = Boolean(dispatch.kind === "start_turn" ? this.agent.postUserMessage : this.agent.appendToActiveTurn);
-    if (!delivers || !this.isActive()) {
-      const result = buildRunNotFoundResult(this.runId);
-      return {
-        forwarded: false,
-        code: result.code,
-        message: result.message,
-        turnId: null,
-      };
-    }
+    if (!delivers || !this.isActive()) return buildDispatchFailure(buildRunNotFoundResult(this.runId));
     try {
       await this.pendingSystemInstructionEvent.publishOnce(this.runId, this.sourceListeners);
-      if (dispatch.kind === "append_to_active_turn") return await this.appendToActiveTurn(dispatch.turnId, dispatch.message);
+      if (dispatch.kind === "append_to_active_turn") return this.appendToActiveTurn(dispatch.turnId, dispatch.message);
       await this.agent.postUserMessage!(dispatch.message);
       return {
         forwarded: true,
@@ -238,35 +246,33 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
         platformAgentRunId: this.getPlatformAgentRunId(),
       };
     } catch (error) {
-      const result = buildCommandFailure("send user input", error);
-      return {
-        forwarded: false,
-        code: result.code,
-        message: result.message,
-        turnId: null,
-      };
+      return buildDispatchFailure(buildCommandFailure("send user input", error));
     }
   }
 
   /**
-   * DS-006: the running turn takes the message at its next request boundary, or refuses it when it
-   * ends (or the runtime stops) first. A refused message was never recorded or sent, so AgentRun
-   * requeues it for the next turn.
+   * The running turn holds the message until its next request boundary, or refuses it when it ends (or the runtime
+   * stops) first; `settled` says which. A refused message was never recorded or sent, so AgentRun requeues it for the
+   * next turn. While the message waits, the turn's running shell commands are moved to the background.
    */
-  private async appendToActiveTurn(
-    turnId: string,
-    message: AgentInputUserMessage,
-  ): Promise<AgentRunBackendInputDispatchResult> {
-    const result = await this.agent.appendToActiveTurn!(turnId, message);
-    if (result.kind === "taken") {
-      return { forwarded: true, turnId: result.turnId, platformAgentRunId: this.getPlatformAgentRunId() };
-    }
+  private appendToActiveTurn(turnId: string, message: AgentInputUserMessage): AgentRunBackendInputWaiting {
+    const offer = randomUUID();
+    const offered = this.agent.appendToActiveTurn!(turnId, message);
+    this.waitingTurnId = turnId;
+    this.unreadMessages.messageWaiting(offer);
+    const settled = offered.then((result): AgentRunBackendInputDispatchResult => result.kind === "taken"
+      ? { forwarded: true, turnId: result.turnId, platformAgentRunId: this.getPlatformAgentRunId() }
+      : {
+          forwarded: false,
+          code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT",
+          message: `Turn '${turnId}' ended before it took this message.`,
+          turnId: null,
+          undeliveredRetryAsStart: true,
+        });
     return {
-      forwarded: false,
-      code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT",
-      message: `Turn '${turnId}' ended before it took this message.`,
-      turnId: null,
-      undeliveredRetryAsStart: true,
+      settled: settled
+        .catch((error) => buildDispatchFailure(buildCommandFailure("send user input", error)))
+        .finally(() => this.unreadMessages.messageRead(offer)),
     };
   }
 
@@ -302,6 +308,7 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
         message: "Native Autobyteus agent does not expose interrupt().",
       };
     }
+    this.unreadMessages.clear(); // nothing is moved while stopping
     try {
       const result = await this.agent.interrupt({
         turnId,
@@ -332,6 +339,7 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
     }
 
     this.lifecycleState = "terminating";
+    this.unreadMessages.clear();
     const session = this.session;
     const deadline = Date.now() + 10_000;
     const expired = Symbol("shutdown deadline");

@@ -180,7 +180,7 @@ describe("AgentRunInputAdmissionState definitely-undelivered append (AC-016)", (
     admit("B");
 
     expect(kinds("A")).toEqual(["admitted"]);
-    expect(state.queuedEntryCount).toBe(2);
+    expect(state.pendingSnapshot().map((entry) => [entry.content, entry.state])).toEqual([["A", "queued"], ["B", "queued"]]);
     expect(state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!.dispatch.message.content).toBe("A");
   });
 });
@@ -199,7 +199,7 @@ describe("AgentRunInputAdmissionState undelivered input under a root shutdown (a
 
     expect(state.applyDispatchResult(claimB, undelivered)).toEqual({ forwarded: false });
     expect(facts.get("B")!.at(-1)).toEqual({ kind: "cancelled", code: "AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD" });
-    expect(state.queuedEntryCount).toBe(0);
+    expect(state.pendingSnapshot()).toEqual([]);
     expect(state.isQuiescentNow).toBe(true);
     await expect(state.waitForQuiescence()).resolves.toBeUndefined();
   });
@@ -225,7 +225,7 @@ describe("AgentRunInputAdmissionState undelivered input under a root shutdown (a
     state.applyDispatchResult(claimB, undelivered);
 
     expect(kinds("B")).toEqual(["admitted"]);
-    expect(state.queuedEntryCount).toBe(1);
+    expect(state.pendingSnapshot().map((entry) => [entry.content, entry.state])).toEqual([["A", "forwarded"], ["B", "queued"]]);
   });
 });
 
@@ -296,5 +296,139 @@ describe("AgentRunInputAdmissionState turn origin and refused starts (autobyteus
     state.applyDispatchResult(claim, refused);
     expect(facts.get("A")!.at(-1)).toMatchObject({ kind: "failed", code: "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
       message: "Provider rejected input after publishing a canonical turn start.", turnId: "turn-A" });
+  });
+});
+
+describe("AgentRunInputAdmissionState messages waiting in the running turn (autobyteus-925)", () => {
+  const running = { activeTurn: turn("turn-A"), hasPendingTurnStart: false, capabilities: SUPPORTED };
+  const idle = { activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED };
+  const taken = { forwarded: true, turnId: "turn-A" } as const;
+  const refused = { forwarded: false, code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT", message: "ended",
+    turnId: null, undeliveredRetryAsStart: true as const };
+
+  /** A runs turn-A; B and C are offered to it and wait there. */
+  const twoWaiting = () => {
+    const harness = createState();
+    harness.startTurn("A", "turn-A");
+    harness.admit("B");
+    harness.admit("C");
+    const offer = () => {
+      const claim = harness.state.claimNext(running)!;
+      expect(harness.state.keepWaitingInTurn(claim)).toBe(true);
+      return claim;
+    };
+    const claimB = offer();
+    const claimC = offer();
+    const pending = () => harness.state.pendingSnapshot().map((entry) => [entry.content, entry.state]);
+    return { ...harness, claimB, claimC, pending };
+  };
+
+  it("frees the claim, so the next message is offered to the same turn; both show as queued", () => {
+    const { state, claimB, claimC, pending } = twoWaiting();
+
+    expect([claimB.dispatch.message.content, claimC.dispatch.message.content]).toEqual(["B", "C"]);
+    expect(claimC.dispatch.kind).toBe("append_to_active_turn");
+    expect(pending()).toEqual([["A", "forwarded"], ["B", "queued"], ["C", "queued"]]);
+    expect([state.awaitsResult(claimB), state.awaitsResult(claimC)]).toEqual([true, true]);
+    expect(state.claimNext(running)).toBeNull(); // nothing left to offer
+  });
+
+  it("finishes each taken message once at the turn's terminal", () => {
+    const { state, claimB, claimC, kinds } = twoWaiting();
+
+    state.applyDispatchResult(claimB, taken);
+    state.applyDispatchResult(claimC, taken);
+    state.observeTurnTerminal({ kind: "completed", turnId: "turn-A" });
+
+    for (const content of ["B", "C"]) {
+      expect(kinds(content)).toEqual(["admitted", "forwarded", "turn_associated", "completed"]);
+    }
+    expect([state.awaitsResult(claimB), state.awaitsResult(claimC)]).toEqual([false, false]);
+    expect(state.isQuiescentNow).toBe(true);
+  });
+
+  it("gives a message taken before the turn ended its end, though the result comes after the terminal", () => {
+    const { state, claimB, claimC, kinds } = twoWaiting();
+
+    state.observeTurnTerminal({ kind: "completed", turnId: "turn-A" });
+    expect(kinds("B")).toEqual(["admitted"]);
+    state.applyDispatchResult(claimB, taken);
+    state.applyDispatchResult(claimC, taken);
+
+    expect(kinds("B")).toEqual(["admitted", "forwarded", "turn_associated", "completed"]);
+    expect(kinds("C")).toEqual(["admitted", "forwarded", "turn_associated", "completed"]);
+  });
+
+  it("queues refused messages again in their order, whichever answer comes first, and drops the old turn's terminal", () => {
+    const { state, claimB, claimC, kinds, pending } = twoWaiting();
+    state.observeTurnTerminal({ kind: "interrupted", turnId: "turn-A" });
+
+    state.applyDispatchResult(claimC, refused);
+    state.applyDispatchResult(claimB, refused);
+
+    expect(pending()).toEqual([["B", "queued"], ["C", "queued"]]);
+    expect([kinds("B"), kinds("C")]).toEqual([["admitted"], ["admitted"]]);
+    const restart = state.claimNext(idle)!;
+    expect(restart.dispatch.kind).toBe("start_turn");
+    expect(restart.dispatch.message.content).toBe("B");
+  });
+
+  it("fails a taken message of a turn that failed while it waited, and queues a refused one again", () => {
+    const { state, claimB, claimC, facts, kinds } = twoWaiting();
+    state.observeTurnFailure({ turnId: "turn-A", code: "TURN_FAILED", message: "boom" });
+    expect([kinds("B"), kinds("C")]).toEqual([["admitted"], ["admitted"]]);
+
+    state.applyDispatchResult(claimB, taken);
+    state.applyDispatchResult(claimC, refused);
+
+    expect(facts.get("B")!.at(-1)).toMatchObject({ kind: "failed", code: "TURN_FAILED" });
+    expect(state.pendingSnapshot().map((entry) => entry.content)).toEqual(["C"]);
+  });
+
+  it("fails a waiting message whose dispatch failed", () => {
+    const { state, claimB, facts } = twoWaiting();
+
+    state.applyDispatchFailure(claimB, new Error("intake broke"));
+
+    expect(facts.get("B")!.at(-1)).toMatchObject({ kind: "failed", code: "RUNTIME_COMMAND_FAILED" });
+  });
+
+  it("fails every waiting message at a runtime failure and ignores the later answers", () => {
+    const { state, claimB, claimC, facts, kinds } = twoWaiting();
+
+    state.observeRuntimeFailure({ code: "RUNTIME_GONE", message: "gone" });
+
+    for (const content of ["B", "C"]) expect(facts.get(content)!.at(-1)).toMatchObject({ kind: "failed", code: "RUNTIME_GONE" });
+    expect([state.awaitsResult(claimB), state.awaitsResult(claimC)]).toEqual([false, false]);
+    expect(state.keepWaitingInTurn(claimB)).toBe(false);
+    expect(state.applyDispatchResult(claimB, taken)).toEqual({ forwarded: false });
+    expect(kinds("B")).toEqual(["admitted", "failed"]);
+    expect(state.isQuiescentNow).toBe(true);
+  });
+
+  it("keeps waiting messages through a root shutdown fence and cancels the refused ones", async () => {
+    const { state, claimB, claimC, facts } = twoWaiting();
+    state.fenceForRootShutdown();
+    state.observeTurnTerminal({ kind: "interrupted", turnId: "turn-A" });
+    expect(state.isQuiescentNow).toBe(false);
+
+    state.applyDispatchResult(claimB, refused);
+    state.applyDispatchResult(claimC, refused);
+
+    for (const content of ["B", "C"]) {
+      expect(facts.get(content)!.at(-1)).toEqual({ kind: "cancelled", code: "AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD" });
+    }
+    await expect(state.waitForQuiescence()).resolves.toBeUndefined();
+  });
+
+  it("is not quiescent while a message waits in a turn", () => {
+    const { state, claimB, claimC } = twoWaiting();
+    state.observeTurnTerminal({ kind: "completed", turnId: "turn-A" });
+
+    expect(state.tryQuiesceIfAlreadyQuiescent()).toBe(false);
+    state.applyDispatchResult(claimB, taken);
+    expect(state.isQuiescentNow).toBe(false);
+    state.applyDispatchResult(claimC, taken);
+    expect(state.tryQuiesceIfAlreadyQuiescent()).toBe(true);
   });
 });

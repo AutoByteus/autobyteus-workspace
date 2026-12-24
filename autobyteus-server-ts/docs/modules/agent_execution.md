@@ -554,10 +554,10 @@ return `turnId: null` and gain their identified turn through canonical lifecycle
 observation.
 
 Claim rule: the FIFO is walked in order. Entries already forwarded into the
-active IDENTIFIED turn are skipped, because they finish at that turn's terminal.
-The first queued entry is the candidate; any other non-queued entry ahead
-(reserved, committed, claimed, or forwarded into a different or unknown turn)
-stops the walk. With no active turn the candidate becomes `start_turn`. With an
+active IDENTIFIED turn are skipped, because they finish at that turn's terminal,
+and so are entries waiting in it (`waiting_in_turn`, below). The first queued
+entry is the candidate; any other non-queued entry ahead (reserved, committed,
+claimed, or in a different or unknown turn) stops the walk. With no active turn the candidate becomes `start_turn`. With an
 IDENTIFIED active turn and `activeTurnAppend: "supported"` it becomes
 `append_to_active_turn(T)`. Otherwise it waits.
 
@@ -598,9 +598,18 @@ as forwarded into T. A turn that ends, is stopped, or whose runtime stops before
 taking the message refuses it, and the backend reports it undelivered
 (`AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT`, "Turn 'T' ended before it took this
 message.", `undeliveredRetryAsStart`): nothing of it was recorded or sent, so
-the entry returns to its FIFO place and starts the next turn. The dispatch stays
-claimed while the offer waits, so a second message waits for the first, as for
-every backend.
+the entry returns to its FIFO place and starts the next turn.
+
+A message the running turn holds does not block the next one. Such an append
+answers `{ settled }` at once (only AutoByteus does), and `AgentRun` marks the
+entry `waiting_in_turn`, still shown as `queued`: the claim is free, so the next
+message is offered to the same turn too, and one request boundary takes all that
+wait. `settled` never rejects; its result is applied by the rules of a direct
+one. A taken message is forwarded into T. A refused one returns to its place,
+never to be appended into T again, or is cancelled under a root shutdown. A turn
+terminal or failure seen while a message waits is applied once it is known to
+have been taken, and a runtime failure fails every waiting message. Termination
+waits for waiting messages as for any other input.
 
 Grok Build accepts an append only during a turn Grok started itself. The ACP
 backend reads the session's active origin on each claim. An input turn holds

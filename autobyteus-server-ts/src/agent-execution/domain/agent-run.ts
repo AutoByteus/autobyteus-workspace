@@ -19,6 +19,7 @@ import { AgentRunInputAdmissionState, type AgentRunInputDispatchClaim } from "..
 import type {
   AgentRunInputReservationResult,
   AgentRunBackendInputDispatchResult,
+  AgentRunBackendInputWaiting,
   AgentRunInputOptions,
 } from "../input/agent-run-input-contract.js";
 import { createAgentRunInputReservation } from "../input/agent-run-input-reservation.js";
@@ -356,6 +357,7 @@ export class AgentRun {
   private claimNextInput(): ClaimedInputDispatch | null {
     // Events arriving after closure must not drain queued work back into a provider.
     try { this.executionAdmissionFence.assertOpen(); } catch { return null; }
+    if (this.activeInputDispatch) return null; // one provider dispatch at a time
     this.reconcileRecovery();
     if (!this.compactionRecovery.canDispatch()) return null;
     if (this.interruptState.hasActiveReservation) return null;
@@ -391,7 +393,7 @@ export class AgentRun {
   }
 
   private async executeInputDispatch(input: ClaimedInputDispatch): Promise<void> {
-    let result: AgentRunBackendInputDispatchResult | null = null;
+    let result: AgentRunBackendInputDispatchResult | AgentRunBackendInputWaiting | null = null;
     let failure: unknown = null;
     try {
       this.executionAdmissionFence.assertOpen();
@@ -404,12 +406,27 @@ export class AgentRun {
     } catch (error) {
       failure = error;
     }
+    if (!result || !("settled" in result)) return this.settleInputDispatch(input, result, failure);
 
+    // The running turn holds the message: this dispatch ends here, and its result is settled when it comes.
+    await this.dispatchQueue.enqueue(this.runId, () => { this.inputAdmissionState.keepWaitingInTurn(input.claim); });
+    // Listened to only now, so a result never comes before the state. `settled` never rejects.
+    void result.settled
+      .then(async (settled) => {
+        await this.settleInputDispatch(input, settled, null);
+        await this.drainInputAfterLifecycleChange();
+      })
+      .catch((error) => logger.warn(`[AgentRun] failed to settle a waiting input of run '${this.runId}': ${String(error)}`));
+  }
+
+  private async settleInputDispatch(
+    input: ClaimedInputDispatch,
+    result: AgentRunBackendInputDispatchResult | null,
+    failure: unknown,
+  ): Promise<void> {
     this.settlePreface(input, result?.forwarded === true ? result.turnId : undefined);
     await this.dispatchQueue.enqueue(this.runId, () => {
-      if (!this.inputAdmissionState.isClaimForEntry(input.claim, input.claim.entrySequence)) {
-        return;
-      }
+      if (!this.inputAdmissionState.awaitsResult(input.claim)) return;
       if (result) {
         const application = this.inputAdmissionState.applyDispatchResult(input.claim, result);
         // C-3: an input entering a turn already started shows its row at its forward (not awaited: this is the queue).
@@ -436,7 +453,6 @@ export class AgentRun {
   private async drainInputAfterLifecycleChange(): Promise<void> {
     if (this.activeInputDispatch) return;
     await this.dispatchQueue.enqueue(this.runId, () => {
-      if (this.activeInputDispatch) return;
       const next = this.claimNextInput();
       if (next) this.startInputDispatch(next);
     });

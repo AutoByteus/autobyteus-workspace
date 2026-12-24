@@ -1,4 +1,4 @@
-import type { BackgroundTaskEnd, BackgroundTaskStart } from "autobyteus-ts";
+import { formatTaskDuration as duration, type BackgroundTaskEnd, type BackgroundTaskStart } from "autobyteus-ts";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
@@ -6,14 +6,6 @@ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { BACKGROUND_TASK_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 
 export const BACKGROUND_TASK_NOTICE_HEADER = "[Platform notice — background tasks finished]";
-
-const duration = (ms: number): string => {
-  const seconds = Math.round(ms / 1000);
-  if (seconds < 60) return `${seconds}s`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ${seconds % 60}s`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-};
 
 const howItEnded = (end: BackgroundTaskEnd): string => {
   const { outcome } = end;

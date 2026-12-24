@@ -12,6 +12,7 @@ import type {
   AgentRunBackendInputCapabilities,
   AgentRunBackendInputDispatch,
   AgentRunBackendInputDispatchResult,
+  AgentRunBackendInputWaiting,
 } from "../input/agent-run-input-contract.js";
 
 export type AgentRunSourceEventBatchListener = (
@@ -69,9 +70,10 @@ export interface AgentRunBackend {
   subscribeToSourceEventBatches(
     listener: AgentRunSourceEventBatchListener,
   ): AgentRunSourceEventBatchUnsubscribe;
+  /** One message. `{ settled }` only for an append the running turn holds (the next message is then dispatched). */
   dispatchUserInput(
     dispatch: AgentRunBackendInputDispatch,
-  ): Promise<AgentRunBackendInputDispatchResult>;
+  ): Promise<AgentRunBackendInputDispatchResult | AgentRunBackendInputWaiting>;
   approveToolInvocation(
     invocationId: string,
     approved: boolean,

@@ -34,6 +34,11 @@ export type AgentRunBackendInputDispatchResult = Readonly<{
   undeliveredRetryAsStart?: true;
 }>;
 
+/** The running turn holds an appended message and says later whether it took it. `settled` never rejects. */
+export type AgentRunBackendInputWaiting = Readonly<{
+  settled: Promise<AgentRunBackendInputDispatchResult>;
+}>;
+
 export type AgentRunInputRejectionCode =
   | "AGENT_RUN_INPUT_INVALID"
   | "AGENT_RUN_NOT_ACCEPTING_INPUT"

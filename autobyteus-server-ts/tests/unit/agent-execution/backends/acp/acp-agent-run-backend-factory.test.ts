@@ -348,7 +348,7 @@ describe("AcpAgentRunBackendFactory", () => {
     const backend = await factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" }).prepare();
     const events: AgentRunEvent[] = [];
     backend.subscribeToSourceEventBatches((batch) => { events.push(...batch); });
-    const { turnId } = await backend.dispatchUserInput({ kind: "start_turn", message: { content: "hi", contextFiles: [] } as never });
+    const { turnId } = await backend.dispatchUserInput({ kind: "start_turn", message: { content: "hi", contextFiles: [] } as never }) as { turnId: string };
     expect(await backend.dispatchUserInput({ kind: "start_turn", message: { content: "again", contextFiles: [] } as never }))
       .toMatchObject({ forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT" });
     await backend.terminate();

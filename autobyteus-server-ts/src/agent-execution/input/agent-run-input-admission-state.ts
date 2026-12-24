@@ -131,8 +131,9 @@ export class AgentRunInputAdmissionState {
 
   /**
    * Claims the next input in FIFO order. Entries already forwarded into the active
-   * IDENTIFIED turn are skipped (they finish at that turn's terminal); any other
-   * non-queued entry ahead stops the walk, which preserves order and reservations.
+   * IDENTIFIED turn are skipped (they finish at that turn's terminal), and so are
+   * entries waiting in it; any other non-queued entry ahead stops the walk, which
+   * preserves order and reservations.
    */
   claimNext(selection: AgentRunInputSelection): AgentRunInputDispatchClaim | null {
     if (this.activeClaim || selection.hasPendingTurnStart) return null;
@@ -140,9 +141,8 @@ export class AgentRunInputAdmissionState {
     let entry: InputEntry | null = null;
     for (const candidate of this.entries) {
       if (candidate.state === "terminal") continue;
-      if ((candidate.state === "forwarded" || candidate.state === "held") && activeTurnId !== null && candidate.associatedTurnId === activeTurnId) {
-        continue;
-      }
+      const inTurn = candidate.state === "forwarded" || candidate.state === "held" || candidate.state === "waiting_in_turn";
+      if (inTurn && activeTurnId !== null && candidate.associatedTurnId === activeTurnId) continue;
       if (candidate.state === "queued") entry = candidate;
       break;
     }
@@ -172,16 +172,25 @@ export class AgentRunInputAdmissionState {
     return { entrySequence: entry.sequence, dispatch };
   }
 
-  isClaimForEntry(claim: AgentRunInputDispatchClaim, entrySequence: number): boolean {
-    return claim.entrySequence === entrySequence &&
-      this.activeClaim?.sequence === entrySequence;
+  /** The running turn holds the claimed message: the claim is free for the next one, and the result comes later. */
+  keepWaitingInTurn(claim: AgentRunInputDispatchClaim): boolean {
+    const entry = this.getActiveClaim(claim);
+    if (!entry) return false;
+    entry.state = "waiting_in_turn";
+    this.activeClaim = null;
+    return true;
+  }
+
+  /** True while the result of this claim's dispatch is still to be applied. */
+  awaitsResult(claim: AgentRunInputDispatchClaim): boolean {
+    return this.awaitingEntry(claim) !== null;
   }
 
   applyDispatchResult(
     claim: AgentRunInputDispatchClaim,
     result: AgentRunBackendInputDispatchResult,
   ): AgentRunInputDispatchApplication {
-    const entry = this.getActiveClaim(claim);
+    const entry = this.awaitingEntry(claim);
     if (!entry) return { forwarded: false };
 
     // The backend proved nothing reached the provider: keep the entry at its FIFO position.
@@ -253,7 +262,7 @@ export class AgentRunInputAdmissionState {
   }
 
   applyDispatchFailure(claim: AgentRunInputDispatchClaim, error: unknown): void {
-    const entry = this.getActiveClaim(claim);
+    const entry = this.awaitingEntry(claim);
     if (!entry) return;
     this.failEntry(entry, {
       code: entry.observedTurnId
@@ -305,24 +314,20 @@ export class AgentRunInputAdmissionState {
   }
 
   observeTurnTerminal(terminal: Exclude<InputTerminal, { kind: "failed" }>): void {
-    const claim = this.activeClaim;
-    if (claim && this.terminalMatchesEntry(claim, terminal.turnId)) {
-      claim.pendingTerminal = terminal;
-    }
     for (const entry of [...this.entries]) {
-      if ((entry.state === "forwarded" || entry.state === "held") && this.terminalMatchesEntry(entry, terminal.turnId)) {
-        this.finishEntry(entry, terminal);
-      }
+      if (!this.terminalMatchesEntry(entry, terminal.turnId)) continue;
+      // An input still to be answered keeps the terminal until its result is applied.
+      if (this.isUnanswered(entry)) entry.pendingTerminal = terminal;
+      else if (entry.state === "forwarded" || entry.state === "held") this.finishEntry(entry, terminal);
     }
   }
 
   observeTurnFailure(input: { turnId: string; code: string; message: string }): void {
     const terminal: InputTerminal = { kind: "failed", ...input };
-    if (this.activeClaim && this.terminalMatchesEntry(this.activeClaim, input.turnId)) {
-      this.activeClaim.pendingTerminal = terminal;
-    }
     for (const entry of [...this.entries]) {
-      if ((entry.state === "forwarded" || entry.state === "held") && entry.associatedTurnId === input.turnId) {
+      if (this.isUnanswered(entry)) {
+        if (this.terminalMatchesEntry(entry, input.turnId)) entry.pendingTerminal = terminal;
+      } else if ((entry.state === "forwarded" || entry.state === "held") && entry.associatedTurnId === input.turnId) {
         this.failEntry(entry, terminal);
       }
     }
@@ -406,10 +411,6 @@ export class AgentRunInputAdmissionState {
     return new Promise((resolve) => this.quiescenceWaiters.add(resolve));
   }
 
-  get queuedEntryCount(): number {
-    return this.entries.filter((entry) => entry.state === "queued").length;
-  }
-
   get isQuiescentNow(): boolean { return this.isQuiescent(); }
 
   /** Back to `queued` at its FIFO place, undelivered. */
@@ -426,6 +427,17 @@ export class AgentRunInputAdmissionState {
 
   private getActiveClaim(claim: AgentRunInputDispatchClaim): InputEntry | null {
     return this.activeClaim?.sequence === claim.entrySequence ? this.activeClaim : null;
+  }
+
+  /** The entry a claim's result is for: the claim itself, or the entry now waiting in the turn. */
+  private awaitingEntry(claim: AgentRunInputDispatchClaim): InputEntry | null {
+    return this.getActiveClaim(claim) ?? this.entries.find(
+      (entry) => entry.sequence === claim.entrySequence && entry.state === "waiting_in_turn") ?? null;
+  }
+
+  /** Claimed or waiting in the turn: its dispatch has no result yet. */
+  private isUnanswered(entry: InputEntry): boolean {
+    return entry === this.activeClaim || entry.state === "waiting_in_turn";
   }
 
   private clearClaim(entry: InputEntry): void {
