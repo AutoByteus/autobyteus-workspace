@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1 / IR-002 | N/A | Pass | CR-001 |
 | CRR-002 | `code-review-report.md` | API/E2E failure origin, round 2 / API-REV-001 | Pass | Fail | CR-002, CR-001 |
+| CRR-003 | `code-review-report.md` | Implementation review, round 3 / IR-003 | Fail | Pass | CR-002, CR-001 |
 
 ## Revision Entries
 
@@ -60,3 +61,31 @@ None
 - Material score or classification changes: category 1 from 10 to 7; overall 9.7. `Large` / `High` unchanged
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: WSL not run; DEC-009 open
+
+### CRR-003 — The stop call reports the end; the review passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: implementation review, round 3
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-002, CR-001
+- Relevant solution revision IDs: SR-006 (design), SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-002)
+- Current authoritative result: `Pass`, 10.0 / 10
+- What changed in the review result and why: a stop call that names the moved command's group now waits for its recorded end and returns it. The three limits the implementer named are accepted (candidates C-07 to C-09).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-002 | Open (High) | Resolved | IR-003, `8fbe5f2553`, `c59a10fcf9` | Code read; `evidence/review-stop-forms.log` (20 of 20); `IMP-26` (30 of 30, BAM-03 passes); the new cases fail on the unfixed source (`IMP-18b`) |
+| CR-001 | Open (Low) | Resolved | IR-003, `a0efb2853b` | Test Impact Plan and Coverage decisions in `implementation-handoff.md` |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10, category 11 from 9.5 to 10. `Large` / `High` unchanged
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: WSL not run (round 2's WSL remark is corrected in the report); DEC-009 open; new case numbers in `docs/design-cases.md` at the merge
