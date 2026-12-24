@@ -9,6 +9,7 @@
 | IR-003 | code reviewer, `code-review-report.md`, round 1 (`CRR-001`) | CR-945-01 to 04, AR-016 | `Local Fix` (01, 03, 04); `Design Impact`, answered by `SR-009` (02) | `SR-009`, `ARCH-REV-004`, `CRR-001` | The four findings fixed in the VPN program; back to code review as parts |
 | IR-004 | Solution Designer, `solution-revision-record.md`, SR-011; code reviewer, `CRR-002` | None | `Initial Baseline` of the complete implementation | `SR-010`, `SR-011`, `ARCH-REV-004`, `CRR-002` | Complete; to the full code review |
 | IR-005 | code reviewer, `code-review-report.md`, round 3 (`CRR-003`) | CR-945-05, CR-945-06 | `Local Fix` | `CRR-003` | Both fixed; to a targeted code review |
+| IR-006 | architecture reviewer, `design-review-report.md`, `ARCH-REV-006` (the Windows addition) | None open (AR-017, AR-018 resolved in the design) | `Approved Addition` | `SR-012`, `SR-013`, `ARCH-REV-006`, `CRR-004` | Built; to code review of the change |
 
 ## Revision Entries
 
@@ -118,3 +119,26 @@
 - Local validation and result: IMP-25 to IMP-27 pass
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: `FU-006` to `FU-008`; no real phone, WireGuard app, router or domain
+
+### IR-006 — In the Windows app: Join, and no Start
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, `ARCH-REV-006` (Pass on
+  `SR-012`, `SR-013`)
+- Triggering finding IDs: `N/A` (`AR-017`, `AR-018` were resolved in the design)
+- Classification: an approved addition to the requirements and design; not rework of a finding
+- Prior authoritative result: `CRR-004` Pass on `IR-005`; API/E2E running on `cc20fff3ef`
+- Current authoritative result: the addition built; to code review
+- Related solution revision IDs: `SR-012`, `SR-013`
+- Related architecture-review revision IDs: `ARCH-REV-005`, `ARCH-REV-006`
+- Related code-review revision IDs: `CRR-004`. API/E2E, delivery: `N/A`
+- Why this revision is recorded: new approved behavior after the implementation passed review
+- Approved behavior or requirement IDs affected: REQ-017, AC-014, DEC-012; UC-002, UC-004, UC-005 on Windows
+- Implementation delta: workspace `07d7736d79` (`host().inWindowsApp`; Phone Setup in `nat` shows the VPN above the WSL
+  card and selects it after every load; documents), `873982349d` (the block takes the card's width); extensions
+  `9e0ff5c` (the page's Windows state); program `69d9606` (`canStart`, `CANNOT_START`). Beyond the design's words: the
+  block asks again while no phone can be added, in place of `IR-005`'s `recovering` flag
+- Changed files or areas: `implementation-handoff.md`, "This Round" and "What To Review, And From Which Base"
+- Local validation and result: IMP-28 to IMP-32 pass. Found by the render check and fixed: the block's width
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: no real Windows computer, WSL or phone; the WSL card's "only this PC" lead under the
+  VPN block; `FU-009`, `FU-010`

@@ -1,0 +1,65 @@
+Check IMP-28: the tests for the Windows addition (AC-014), before and after the change (IR-006)
+Before = the new tests with the changed source files taken from the base of the round; after = the committed source.
+Commits: workspace 873982349d (before: sources of cc20fff3ef); program 69d9606 (before: sources of 0c66797)
+Environment: macOS (Darwin 25.6.0), Node 22.23.1, loopback only
+Date: 2026-12-24
+
+== server, before: npx vitest run tests/unit/private-network/private-network-host.test.ts
+     × names the local network and this computer's address on it 11ms
+     × says the node runs in the Windows app, WSL networking nat 3ms
+     × says the node runs in the Windows app, WSL networking mirrored 2ms
+     × tells of no local network from inside a container 2ms
+ FAIL  tests/unit/private-network/private-network-host.test.ts > The computer as the network provider hears of it > names the local network and this computer's address on it
+ FAIL  tests/unit/private-network/private-network-host.test.ts > The computer as the network provider hears of it > says the node runs in the Windows app, WSL networking nat
+ FAIL  tests/unit/private-network/private-network-host.test.ts > The computer as the network provider hears of it > says the node runs in the Windows app, WSL networking mirrored
+ FAIL  tests/unit/private-network/private-network-host.test.ts > The computer as the network provider hears of it > tells of no local network from inside a container
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+
+== server, after
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+== program, before: go test ./internal/vpnprogram/ -run "TestAComputerInTheWindowsApp|TestDescribeAndStop|TestPage|TestLeave|TestStart|TestJoin" -count=1
+--- FAIL: TestAComputerInTheWindowsApp (0.02s)
+    program_test.go:95: got "{\"state\":\"new\"}", want "{\"state\":\"new\",\"canStart\":false}"
+--- FAIL: TestJoiningAndReachingEachOther (9.49s)
+    program_test.go:223: got "{\"state\":\"new\"}", want "{\"state\":\"new\",\"canStart\":true}"
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	9.924s
+FAIL
+
+== program, after: the whole suite, in IMP-29
+
+== web, before: vitest run components/settings/phone/__tests__/VpnPhoneSetup.spec.ts (PhonesPanel.vue and VpnPhoneSetup.vue of cc20fff3ef)
+   × Phone Setup on a Windows computer that joined a VPN > with NAT networking the VPN stands above the card for other devices, under its name, with the usual code 22ms
+   × Phone Setup on a Windows computer that joined a VPN > when the program does not run as the panel opens, the code is for the VPN once it is ready 8ms
+   × Phone Setup on a Windows computer that joined a VPN > when the VPN is still starting as the panel opens, the code is for the VPN once it is ready 7ms
+   × Phone Setup on a Windows computer that joined a VPN > when the program does not run as the card reloads the panel, the VPN is selected again 14ms
+   × Phone Setup on a Windows computer that joined a VPN > when the VPN is still starting as the card reloads the panel, the VPN is selected again 10ms
+   × Phone Setup on a Windows computer that joined a VPN > not on a VPN yet: says so above the card; without a VPN the card stands alone 9ms
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a Windows computer that joined a VPN > with NAT networking the VPN stands above the card for other devices, under its name, with the usual code
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a Windows computer that joined a VPN > when the program does not run as the panel opens, the code is for the VPN once it is ready
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a Windows computer that joined a VPN > when the VPN is still starting as the panel opens, the code is for the VPN once it is ready
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a Windows computer that joined a VPN > when the program does not run as the card reloads the panel, the VPN is selected again
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a Windows computer that joined a VPN > when the VPN is still starting as the card reloads the panel, the VPN is selected again
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a Windows computer that joined a VPN > not on a VPN yet: says so above the card; without a VPN the card stands alone
+ Test Files  1 failed (1)
+      Tests  6 failed | 12 passed (18)
+
+== web, the committed source without the re-check while not ready (follow(): "if (vpn.failure)" only)
+   × Phone Setup on a VPN the owner runs > the VPN's program does not run: says why, asks again, and can add a phone once the VPN is back 14ms
+   × Phone Setup on a Windows computer that joined a VPN > when the VPN is still starting as the panel opens, the code is for the VPN once it is ready 13ms
+   × Phone Setup on a Windows computer that joined a VPN > when the VPN is still starting as the card reloads the panel, the VPN is selected again 11ms
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a VPN the owner runs > the VPN's program does not run: says why, asks again, and can add a phone once the VPN is back
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a Windows computer that joined a VPN > when the VPN is still starting as the panel opens, the code is for the VPN once it is ready
+ FAIL  components/settings/phone/__tests__/VpnPhoneSetup.spec.ts > Phone Setup on a Windows computer that joined a VPN > when the VPN is still starting as the card reloads the panel, the VPN is selected again
+ Test Files  1 failed (1)
+      Tests  3 failed | 15 passed (18)
+
+== web, after: vitest run components/settings/phone
+ ✓ components/settings/phone/__tests__/ConnectedPhones.spec.ts (2 tests) 44ms
+ ✓ components/settings/phone/__tests__/PhonesPanel.spec.ts (13 tests) 183ms
+ ✓ components/settings/phone/__tests__/VpnPhoneSetup.spec.ts (18 tests) 223ms
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
