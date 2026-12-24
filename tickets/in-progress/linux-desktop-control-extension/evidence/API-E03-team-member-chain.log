@@ -1,0 +1,45 @@
+# case: API-E03
+# command: scratch journey/e03.mjs (team over GraphQL, message over the team socket, scripted LM Studio-compatible model in the container)
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4, agents f0de009
+# environment: built node in the GNOME test desktop; native runtime; member = the real Computer Use Operator definition
+# date: 2026-12-24 14:04
+# what to look for: seven steps answered; 'presses' one on the entry and one on the button; 'last text' exactly 'Grüße: äöü ß € 你好'; card 'Computer Use Operator is using the screen' with Stop; pictures mode 600
+# note: 你好 shows as two boxes in the screenshots because the container has no CJK font; the window's own log holds the exact text.
+team {
+  teamRunId: 'journey_team_15264_d598068059a04234ae4f8daa8d4b4d1c',
+  operatorRunId: 'computer_use_operator_671516a9c11f4fefa0ee79d68ec5fe69',
+  operatorDefinitionId: 'computer-use-operator',
+  operatorTools: [
+    'view_desktop',
+    'click_on_desktop',
+    'drag_on_desktop',
+    'scroll_on_desktop',
+    'type_on_desktop',
+    'press_keys_on_desktop'
+  ],
+  model: 'scripted-desktop-model:lmstudio@127.0.0.1:8782'
+}
+step 1 {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/9e2013fb-91a9-45bb-ae98-a90a7f7d82ca.png","width":1280,"height":800}
+step 2 {"uri":"/home/tester/node-data/extensions/desktop-control/data/pictures/9e2013fb-91a9-45bb-ae98-a90a7f7d82ca.png","fileType":"image","fileName":"9e2013fb-91a9-45bb-ae98-a90a7f7d82ca.png","metadata":{}
+step 3 {"done":true}
+step 4 {"done":true}
+step 5 {"done":true}
+step 6 {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/b0a06993-c528-4175-8572-c62d1c998553.png","width":1280,"height":800}
+step 7 {"uri":"/home/tester/node-data/extensions/desktop-control/data/pictures/b0a06993-c528-4175-8572-c62d1c998553.png","fileType":"image","fileName":"b0a06993-c528-4175-8572-c62d1c998553.png","metadata":{}
+presses [{"t":1798117417.16,"event":"press","button":1,"count":1,"x":640,"y":164},{"t":1798117418.97,"event":"press","button":1,"count":1,"x":640,"y":79}]
+last text {"t":1798117417.97,"event":"text","value":"Grüße: äöü ß € 你好"}
+image given to the model: 98222
+sessions 1
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Allowed. An agent is using the screen. Hide settings View log Remove
+PAGE: Computer Use Operator is using the screen It can look, click and type until you stop it or it finishes. Stop
+pictures: 600 95789 /home/tester/node-data/extensions/desktop-control/data/pictures/9e2013fb-91a9-45bb-ae98-a90a7f7d82ca.png
+600 98222 /home/tester/node-data/extensions/desktop-control/data/pictures/b0a06993-c528-4175-8572-c62d1c998553.png
+
+--- what each tool answered
+{"step":1,"t":"2026-12-24T13:03:36.956Z","result":"{\"path\":\"/home/tester/node-data/extensions/desktop-control/data/pictures/9e2013fb-91a9-45bb-ae98-a90a7f7d82ca.png\",\"width\":1280,\"height\":800}"}
+{"step":2,"t":"2026-12-24T13:03:37.035Z","result":"{\"uri\":\"/home/tester/node-data/extensions/desktop-control/data/pictures/9e2013fb-91a9-45bb-ae98-a90a7f7d82ca.png\",\"fileType\":\"image\",\"fileName\":\"9e2013fb-91a9-45bb-ae98-a90a7f7d82ca.png\",\"metadata\":{}}"}
+{"step":3,"t":"2026-12-24T13:03:37.591Z","result":"{\"done\":true}"}
+{"step":4,"t":"2026-12-24T13:03:38.842Z","result":"{\"done\":true}"}
+{"step":5,"t":"2026-12-24T13:03:39.419Z","result":"{\"done\":true}"}
+{"step":6,"t":"2026-12-24T13:03:39.553Z","result":"{\"path\":\"/home/tester/node-data/extensions/desktop-control/data/pictures/b0a06993-c528-4175-8572-c62d1c998553.png\",\"width\":1280,\"height\":800}"}
+{"step":7,"t":"2026-12-24T13:03:39.622Z","result":"{\"uri\":\"/home/tester/node-data/extensions/desktop-control/data/pictures/b0a06993-c528-4175-8572-c62d1c998553.png\",\"fileType\":\"image\",\"fileName\":\"b0a06993-c528-4175-8572-c62d1c998553.png\",\"metadata\":{}}"}

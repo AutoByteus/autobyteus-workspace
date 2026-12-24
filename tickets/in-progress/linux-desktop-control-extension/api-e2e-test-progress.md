@@ -1,0 +1,50 @@
+# API/E2E Test Progress
+
+- Execution coverage report: `api-e2e-execution-coverage-report.md`
+- Planned cases: `api-e2e-coverage-investigation.md`, Planned Cases
+- Scratch (mine): `/home/ryan-ai/hdd_drive/autobyteus_org/scratch-60-api-e2e/`; containers and images I create are named `ab60-e2e*`
+- Lesson to apply: begin every message that calls a tool with one sentence; times written by command.
+
+| Time | Case ID | Event (`Started`/`Checkpoint`/`Completed`) | Result (`Pass`/`Fail`/`Blocked`/`Not Tested`) | Note (what is running and where, what to do next) |
+| --- | --- | --- | --- | --- |
+| 2026-12-24 12:53 | API-R01 | Completed | Pass | IMP-01..08 reused; core code unchanged since 833b79e6de, extensions at b1a03e4 |
+| 2026-12-24 12:53 | API-R02 | Started | | server integration: agent-tools/mcp and studio server http contract |
+| 2026-12-24 12:55 | API-R02 | Completed | Pass | 4 files, 22 tests; evidence/API-R02-integration.log |
+| 2026-12-24 12:55 | API-R03 | Started | | /home/ryan-ai/hdd_drive/autobyteus_org/scratch-60-api-e2e/r03.sh in background; log evidence/API-R03-server-e2e.log ('ALL DONE' at end) |
+| 2026-12-24 12:56 | API-P01 | Started | | evidence/API-P01-display-change-probe.mjs in the Docker test desktop (2560x1600); R03 still running in background |
+| 2026-12-24 13:04 | API-P01 | Completed | Fail | scale/rotate of the shared screen during a held session: next look fails once, next click lands elsewhere and answers done; monitor plug/unplug (other screen) is fine; evidence/API-P01-*.log |
+| 2026-12-24 13:04 | API-P02 | Started | | two screens in the test desktop, share the second, pull it out |
+| 2026-12-24 13:09 | API-P02 | Completed | Fail | share second screen, pull it out while held: next click answers done and presses on the unshared screen; look path and idle path give screenGone correctly; evidence/API-P02-*.log |
+| 2026-12-24 13:13 | API-R03 | Completed | Pass | 9 files, 24 tests, CEL-01 in a container (path length); two runner mistakes of mine (scripted-CLI variable missing, script edited while running), both rerun; evidence/API-R03-*.log |
+| 2026-12-24 13:14 | API-P03 | Started | | with API-P04 in one test desktop (ab60-e2e:run) |
+| 2026-12-24 13:21 | API-P03 | Completed | Pass | X11 window: exact text, 10890 characters |
+| 2026-12-24 13:21 | API-P04 | Completed | Pass | Ptyxis: exact lines with terminal true; refused not_pasted without it; evidence/API-P03-P04-apps.log |
+| 2026-12-24 13:21 | API-P05 | Started | | GNOME's own lock screen in ab60-e2e:run with a stand-in display manager |
+| 2026-12-24 13:35 | API-P05 | Completed | Pass | real GNOME lock path: 20 animated and 3 idle locks ended as locked; about 0.87 s of a 1 s window; headless GNOME does not end sessions on lock (noted); evidence/API-P05-*.log |
+| 2026-12-24 13:37 | API-D01 | Started | | writing and running tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts |
+| 2026-12-24 13:47 | API-D01 | Completed | Pass | 6/6; evidence/API-D01-* |
+| 2026-12-24 13:47 | API-D02 | Started | | tests/integration/desktop-control/desktop-control-composition.integration.test.ts |
+| 2026-12-24 13:50 | API-D02 | Completed | Pass | 2/2, mutation run fails as it must; evidence/API-D02-composition-integration.log |
+| 2026-12-24 13:50 | API-R05 | Started | | server typecheck in background; module cycles, hygiene, licensing, web guards here |
+| 2026-12-24 13:50 | API-R04 | Started | | fresh clone of the extensions commit |
+| 2026-12-24 13:51 | API-R04 | Completed | Pass | 184/184, packed; evidence/API-R04-extensions-fresh-start.log |
+| 2026-12-24 13:55 | API-R05 | Completed | Pass | typecheck PASS at baseline (first run found a type error in my new test, fixed); module cycles, hygiene, licensing, catalog, web guards pass; evidence/API-R05-* |
+| 2026-12-24 13:57 | API-E01 | Started | | node with /.dockerenv inside the test desktop container; card and install refusal |
+| 2026-12-24 13:58 | API-E01 | Completed | Pass | container reason on the card, no install button, install refused EXTENSION_NOT_AVAILABLE; evidence/API-E01-* |
+| 2026-12-24 13:58 | API-E02 | Started | | node restarted without /.dockerenv; install from the catalog, Allow on the card, real GNOME prompt |
+| 2026-12-24 13:59 | API-E02 | Completed | Pass | unmodified package installed from catalog, real prompt answered, record 600, allowed after restart with no window; evidence/API-E02-* |
+| 2026-12-24 14:00 | API-E03 | Started | | native scripted model; the real Computer Use Operator definition as a team member: look, read, click, type, click, look |
+| 2026-12-24 14:04 | API-E03 | Completed | Pass | one press each, exact text, picture reached the model, card names the Operator with Stop; evidence/API-E03-* |
+| 2026-12-24 14:04 | API-E04 | Started | | top-bar stop during use, refused, node restart, still stopped, Resume on the card |
+| 2026-12-24 14:04 | API-E04 | Completed | Pass | top-bar stop ends the session, refused until Resume also after a restart, no prompt after Resume; evidence/API-E04-* |
+| 2026-12-24 14:05 | API-E07 | Started | | Stop on the card while an agent holds the screen |
+| 2026-12-24 14:05 | API-E07 | Completed | Pass | card Stop ends the session, refused until Resume, no prompt; evidence/API-E07-* |
+| 2026-12-24 14:05 | API-E05 | Started | | clipboard, file modes, logs, work journal; then Forget, Off, Remove |
+| 2026-12-24 14:08 | API-E05 | Checkpoint | | idle end 120 s, Forget and old-token checks done; Off and Remove follow after API-E08 |
+| 2026-12-24 14:08 | API-E08 | Started | | Cancel, interaction off, then Allow from the card |
+| 2026-12-24 14:09 | API-E08 | Completed | Pass | card says Cancel / incomplete, nothing stored, Allow asks again; evidence/API-E08-* |
+| 2026-12-24 14:09 | API-E05 | Completed | Pass | clipboard, modes, logs, journal, idle end, Forget, old token, Off, Remove; evidence/API-E05-* |
+| 2026-12-24 14:10 | API-E06 | Started | | real Codex run (gpt-6.1-terra, medium) of the Computer Use Operator in a fresh container |
+| 2026-12-24 14:12 | API-E06 | Completed | Pass | real Codex Operator did the click-and-type task in 41 s through the desktop tools and opened the pictures; pictures deleted at restart; evidence/API-E06-* |
+| 2026-12-24 14:12 | API-E09 | Started | | missing system package named with its command; Check again; Chinese card |
+| 2026-12-24 14:14 | API-E09 | Completed | Pass | missing package named with its command (en, zh-CN), Check again returns to Allowed; evidence/API-E09-* |

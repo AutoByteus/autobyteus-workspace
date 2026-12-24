@@ -1,0 +1,88 @@
+case: API-P01
+command: env -i PATH HOME=<temp> node API-P01-display-change-probe.mjs <extensions> monitor-plugged monitor-unplugged
+commit: extensions b1a03e4
+environment: headless GNOME 50 in the desktop-control-live container, virtual monitor 2560x1600, second monitor 1920x1080 by API-P01-second-monitor.py
+date: 2026-12-24 13:00
+
+=== change: monitor-plugged; the agent's first call after it: view
+12:00:55 before: monitors: Meta-0
+12:00:56 before: view: {"picture":"1568x980"}
+12:00:57 before: click: {"outcome":"done"}
+12:00:57 change: second monitor plugged in
+12:01:02 after: monitors: Meta-0 Meta-1
+12:01:02 monitors after the change: Monitors: | ├──Monitor Meta-0 (MetaVendor) | │  ├──Product: MetaVirtualMonitor | └──Monitor Meta-1 (MetaVendor) | ├──Product: Virtual remote monitor | Logical monitors: | ├──Logical monitor #1 | │  ├──Scale: 1.0 | │  ├──Transform: normal | │  └──Monitors: (1) | │      └──Meta-0 (MetaVendor) | └──Logical monitor #2 | ├──Scale: 1.0 | ├──Transform: normal | └──Monitors: (1) | └──Meta-1 (MetaVendor)
+12:01:02    card: {"state":"allowed","inUse":true,"notice":null}
+12:01:02    record.stopped / portal sessions: false / 1
+12:01:02    extension log since the change: []
+12:01:03 1st call after the change (view): {"picture":"1568x980"}
+12:01:04    reached the window: []
+12:01:04    card: {"state":"allowed","inUse":true,"notice":null}
+12:01:04    record.stopped / portal sessions: false / 1
+12:01:04    extension log since the change: []
+12:01:04 2nd call: view: {"picture":"1568x980"}
+12:01:04 3rd call: click: {"outcome":"done"}
+12:01:06    reached the window: [{"t":1798113664.59,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+12:01:06 restore: second monitor pulled out
+
+=== change: monitor-plugged; the agent's first call after it: click
+12:01:12 before: monitors: Meta-0
+12:01:14 before: view: {"picture":"1568x980"}
+12:01:14 before: click: {"outcome":"done"}
+12:01:14 change: second monitor plugged in
+12:01:19 after: monitors: Meta-0 Meta-1
+12:01:19 monitors after the change: Monitors: | ├──Monitor Meta-0 (MetaVendor) | │  ├──Product: MetaVirtualMonitor | └──Monitor Meta-1 (MetaVendor) | ├──Product: Virtual remote monitor | Logical monitors: | ├──Logical monitor #1 | │  ├──Scale: 1.0 | │  ├──Transform: normal | │  └──Monitors: (1) | │      └──Meta-0 (MetaVendor) | └──Logical monitor #2 | ├──Scale: 1.0 | ├──Transform: normal | └──Monitors: (1) | └──Meta-1 (MetaVendor)
+12:01:19    card: {"state":"allowed","inUse":true,"notice":null}
+12:01:20    record.stopped / portal sessions: false / 1
+12:01:20    extension log since the change: []
+12:01:20 1st call after the change (click): {"outcome":"done"}
+12:01:21    reached the window: [{"t":1798113680.2,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+12:01:21    card: {"state":"allowed","inUse":true,"notice":null}
+12:01:21    record.stopped / portal sessions: false / 1
+12:01:21    extension log since the change: []
+12:01:21 2nd call: view: {"picture":"1568x980"}
+12:01:22 3rd call: click: {"outcome":"done"}
+12:01:23    reached the window: [{"t":1798113682.08,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+12:01:23 restore: second monitor pulled out
+
+=== change: monitor-unplugged; the agent's first call after it: view
+12:01:30 prepare: second monitor plugged in
+12:01:35 before: monitors: Meta-0 Meta-1
+12:01:36 before: view: {"picture":"1568x980"}
+12:01:36 before: click: {"outcome":"done"}
+12:01:37 change: second monitor pulled out
+12:01:42 after: monitors: Meta-0
+12:01:42 monitors after the change: Monitors: | └──Monitor Meta-0 (MetaVendor) | ├──Product: MetaVirtualMonitor | Logical monitors: | └──Logical monitor #1 | ├──Scale: 1.0 | ├──Transform: normal | └──Monitors: (1) | └──Meta-0 (MetaVendor)
+12:01:42    card: {"state":"allowed","inUse":true,"notice":null}
+12:01:42    record.stopped / portal sessions: false / 1
+12:01:42    extension log since the change: []
+12:01:42 1st call after the change (view): {"picture":"1568x980"}
+12:01:43    reached the window: []
+12:01:43    card: {"state":"allowed","inUse":true,"notice":null}
+12:01:43    record.stopped / portal sessions: false / 1
+12:01:43    extension log since the change: []
+12:01:44 2nd call: view: {"picture":"1568x980"}
+12:01:44 3rd call: click: {"outcome":"done"}
+12:01:45    reached the window: [{"t":1798113704.31,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+12:01:45 restore: second monitor pulled out
+
+=== change: monitor-unplugged; the agent's first call after it: click
+12:01:52 prepare: second monitor plugged in
+12:01:57 before: monitors: Meta-0 Meta-1
+12:01:58 before: view: {"picture":"1568x980"}
+12:01:59 before: click: {"outcome":"done"}
+12:01:59 change: second monitor pulled out
+12:02:04 after: monitors: Meta-0
+12:02:04 monitors after the change: Monitors: | └──Monitor Meta-0 (MetaVendor) | ├──Product: MetaVirtualMonitor | Logical monitors: | └──Logical monitor #1 | ├──Scale: 1.0 | ├──Transform: normal | └──Monitors: (1) | └──Meta-0 (MetaVendor)
+12:02:04    card: {"state":"allowed","inUse":true,"notice":null}
+12:02:04    record.stopped / portal sessions: false / 1
+12:02:04    extension log since the change: []
+12:02:05 1st call after the change (click): {"outcome":"done"}
+12:02:06    reached the window: [{"t":1798113724.96,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+12:02:06    card: {"state":"allowed","inUse":true,"notice":null}
+12:02:06    record.stopped / portal sessions: false / 1
+12:02:06    extension log since the change: []
+12:02:06 2nd call: view: {"picture":"1568x980"}
+12:02:07 3rd call: click: {"outcome":"done"}
+12:02:08    reached the window: [{"t":1798113726.84,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+12:02:08 restore: second monitor pulled out
+exit=0

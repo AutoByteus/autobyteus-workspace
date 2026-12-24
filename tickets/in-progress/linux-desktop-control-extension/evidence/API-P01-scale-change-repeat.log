@@ -1,0 +1,49 @@
+case: API-P01
+command: env -i PATH HOME=<temp> node API-P01-display-change-probe.mjs <extensions> scale
+commit: extensions b1a03e4
+environment: headless GNOME 50 in the desktop-control-live container, virtual monitor 2560x1600
+what to look for: the same click lands at x=1280,y=768 before the scale change and elsewhere after it, answered done
+date: 2026-12-24 13:03
+
+=== change: scale; the agent's first call after it: view
+12:03:37 before: monitors: Meta-0
+12:03:38 before: view: {"picture":"1568x980"}
+12:03:38 before: click: {"outcome":"done"}
+12:03:39    reached the window: [{"t":1798113818.39,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+12:03:40 change: (applied, no output)
+12:03:45 after: monitors: Meta-0
+12:03:45 monitors after the change: Monitors: | └──Monitor Meta-0 (MetaVendor) | ├──Product: MetaVirtualMonitor | Logical monitors: | └──Logical monitor #1 | ├──Scale: 2.0 | ├──Transform: normal | └──Monitors: (1) | └──Meta-0 (MetaVendor)
+12:03:45    card: {"state":"allowed","inUse":true,"notice":null}
+12:03:45    record.stopped / portal sessions: false / 1
+12:03:45    extension log since the change: []
+12:03:45 1st call after the change (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+12:03:46    reached the window: []
+12:03:46    card: {"state":"allowed","inUse":false,"notice":null}
+12:03:46    record.stopped / portal sessions: false / 0
+12:03:46    extension log since the change: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+12:03:47 2nd call: view: {"picture":"1568x980"}
+12:03:48 3rd call: click: {"outcome":"done"}
+12:03:49    reached the window: [{"t":1798113828.01,"event":"press","button":1,"count":1,"x":640,"y":368}]
+12:03:49 restore: (applied)
+
+=== change: scale; the agent's first call after it: click
+12:03:56 before: monitors: Meta-0
+12:03:57 before: view: {"picture":"1568x980"}
+12:03:57 before: click: {"outcome":"done"}
+12:03:59    reached the window: [{"t":1798113837.6,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+12:03:59 change: (applied, no output)
+12:04:04 after: monitors: Meta-0
+12:04:04 monitors after the change: Monitors: | └──Monitor Meta-0 (MetaVendor) | ├──Product: MetaVirtualMonitor | Logical monitors: | └──Logical monitor #1 | ├──Scale: 2.0 | ├──Transform: normal | └──Monitors: (1) | └──Meta-0 (MetaVendor)
+12:04:04    card: {"state":"allowed","inUse":true,"notice":null}
+12:04:04    record.stopped / portal sessions: false / 1
+12:04:04    extension log since the change: []
+12:04:05 1st call after the change (click): {"outcome":"done"}
+12:04:06    reached the window: [{"t":1798113844.77,"event":"press","button":1,"count":1,"x":1279,"y":767},{"t":1798113844.77,"event":"vscroll","value":3026}]
+12:04:06    card: {"state":"allowed","inUse":true,"notice":null}
+12:04:06    record.stopped / portal sessions: false / 1
+12:04:06    extension log since the change: []
+12:04:06 2nd call: view: {"threw":"no picture of the screen arrived: stream error: target not found"}
+12:04:07 3rd call: click: {"outcome":"done"}
+12:04:08    reached the window: [{"t":1798113846.82,"event":"key","key":"Shift_L","mods":[]},{"t":1798113847.53,"event":"press","button":1,"count":1,"x":640,"y":368}]
+12:04:09 restore: (applied)
+exit=0

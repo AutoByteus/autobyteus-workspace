@@ -1,0 +1,20 @@
+# case: API-E07
+# command: scratch journey/e07.mjs (Stop button on the card while the agent's session is held)
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4
+# environment: built node in the GNOME test desktop
+# date: 2026-12-24 14:05
+# what to look for: 'sessions 0' after Stop, B refused reason stopped with 0 presses, after Resume C clicks once with no portal window
+A step 1 {"path":"…/9d572a5b-d293-4747-bc4a-fe55639cca87.png","width":1280,"height":800}
+A step 2 {"done":true}
+presses added 1 | sessions 1
+PAGE: Computer Use Operator is using the screen It can look, click and type until you stop it or it finishes. Stop
+after Stop on the card: sessions 0 | PAGE: Stopped by you No agent can use the screen until you press Resume. Resume Forget permission
+B step 1 Error: Error executing tool 'click_on_desktop' (ID: call-65c3cbca-aaf): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to pr
+presses added while stopped 0 | sessions 0
+C step 1 {"path":"…/e9f6bb55-ce48-4b1d-b371-f3eaf1e7ce0f.png","width":1280,"height":800}
+C step 2 {"done":true}
+after Resume: presses added 1 | portal windows (true, '0')
+2026-12-24T13:04:27.642Z resume
+2026-12-24T13:05:13.543Z stop: the user stopped control
+2026-12-24T13:05:17.502Z resume
+
