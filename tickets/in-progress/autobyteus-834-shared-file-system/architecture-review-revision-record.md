@@ -11,6 +11,7 @@
 | ARCH-REV-005 | Round 5, SR-007 | SR-007 | Fail | Pass | 10; 10 | AR-013 |
 | ARCH-REV-006 | Round 6, SR-008 | SR-008 | Pass | Pass | 10; 10 | none |
 | ARCH-REV-007 | Round 7, SR-009 | SR-009 | Pass | Fail | 9.7; 7 (Use Cases) | AR-014 |
+| ARCH-REV-008 | Round 8, SR-010 | SR-010 | Fail | Pass | 9.9; 9.5 (Use Cases, Data Contract) | AR-014, AR-015, AR-016 |
 
 ## Revision Entries
 
@@ -171,3 +172,25 @@ None open. Of TR-001: the pulled disk and the letter case are rightly accepted; 
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the recommended mount options were tested in one VM with 1 ms delay only
 - Evidence: `review-evidence/arch-rev-007/`
+
+### ARCH-REV-008 — A Mac asks again about each file; the door's 50 ms
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 8, SR-010 at `f4e92880db`
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review.md`, AR-014
+- Relevant solution revision IDs: SR-010
+- Prior authoritative decision: Fail (ARCH-REV-007)
+- Current authoritative decision: Pass
+
+#### Prior Finding Resolution
+
+| Finding | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| AR-014 | Open, High | Resolved | Mount options of SR-010; evidence 16 |
+
+- New or remaining finding IDs: AR-015 (Low), AR-016 (Low): one condition in the door's rule, and the words of the accepted 50 ms
+- Material classification changes: none (Large, High)
+- Score change: 9.7 → 9.9
+- Recommended recipient: `/implementation_engineer`, with a notice to `/solution_designer`
+- Remaining risks or uncertainty: a real network, a real USB disk, the node's own calls (SR-010, "To repeat after the build")
+- Evidence: `review-evidence/arch-rev-008/`
