@@ -54,6 +54,9 @@ const REACHED_WITHOUT_A_ROUTE_PERMISSION = new Set([
   "/rest/health",
   "/rest/remote-access/status",
   "/rest/remote-access/pairing-exchanges",
+  // autobyteus-945 C-6: the phone just added to the owner's VPN asks before it holds a credential; everyone else, a
+  // paired phone included, is answered as by a server without the route (private-network/added-phone-routes).
+  "/rest/remote-access/added-phone",
   "/rest/node-access/setup-exchanges",
   "/rest/remote/pair",
   "/rest/remote/pair-accepted",
