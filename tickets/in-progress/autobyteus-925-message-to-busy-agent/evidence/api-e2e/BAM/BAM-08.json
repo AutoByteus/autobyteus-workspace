@@ -1,0 +1,5 @@
+{
+  "latencyMs": 7077,
+  "toolMs": 8030,
+  "result": "{\"agents\":[{\"name\":\"Daily Assistant\",\"kind\":\"agent\",\"address\":\"/daily_assistant\",\"description\":\"General-purpose agent for practical tasks, with awareness of available specialist agents and teams.\"},{\"name\":\"busy-worker-369943d6\",\"kind\":\"agent\",\"address\":\"/busy_worker_369943d6\",\"description\":\"Live na"
+}

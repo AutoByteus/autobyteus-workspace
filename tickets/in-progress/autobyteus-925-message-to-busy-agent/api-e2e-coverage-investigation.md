@@ -1,0 +1,327 @@
+# API/E2E Coverage Investigation
+
+## Investigation Meta
+
+All paths are in this folder unless stated.
+
+- Requirements Doc: `requirements-doc.md` (`SR-003`, approved)
+- Investigation Notes: `investigation-notes.md`
+- Solution Revision Record: `solution-revision-record.md`
+- Design Spec: `design-spec.md` (`SR-006`)
+- Supplemental Task Artifacts: `probes/`, `evidence/` (design probes and implementation checks)
+- Design Review Report: `design-review-report.md`
+- Architecture Review Revision Record: `architecture-review-revision-record.md`
+- Implementation Handoff: `implementation-handoff.md` (`IR-002`)
+- Implementation Revision Record: `implementation-revision-record.md`
+- Code Review Report: `code-review-report.md` (Pass, `CRR-001`; one finding, `CR-001`, Low)
+- Code Review Revision Record: `code-review-revision-record.md`
+- Delivery Revision Record: `N/A` · Relevant Delivery Revision IDs: `N/A`
+- API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first result)
+- Current API/E2E Revision ID: `N/A`
+- Current Investigation Round: 1
+- Trigger: code review pass from `/code_reviewer`; `task_size=Large`, `architectural_risk=High`
+- Prior Investigation Reviewed: `None`
+- Latest Authoritative Investigation: this file
+
+## Current Requirement And Design Basis
+
+A message that waits 3 s for an agent whose shell command is running moves the command to the background (tried again
+every 1 s until read). The agent reads the message in the same turn within 6 s (`REQ-001`, `QR-001`), the command keeps
+running with all its output (`REQ-003`, `QR-002`), and the command's result tells the agent what happened and how to
+stop it (`REQ-004`). A command that ends within the 3 s returns its normal result (`REQ-002`). A second command of the
+same step is not started while the message is unread (`REQ-006`). Stop keeps its meaning (`REQ-008`). Runtimes: Claude,
+Grok 2 or later, AutoByteus (new); Codex (already). Antigravity, DeepSeek Harness, Grok 1.x: unchanged (`REQ-010`).
+Design: one `UnreadMessageWatch` per runtime session; Claude by SDK hooks plus `backgroundTasks(toolUseId)` and
+`command_lifecycle` frames; Grok by `_x.ai/interject`, `_x.ai/terminal/background`, `steer_settled`; AutoByteus by a new
+`waiting_in_turn` admission state and a moved `run_bash` process.
+
+## Supported Scenarios And Real Usage
+
+- Designer use cases covered: `UC-001` to `UC-015`.
+- Real-use scenarios added from the implemented behavior:
+  - `X-01` (preserved, `UC-001` boundary): approval mode. The change adds hooks to every Claude session; a message
+    arrives while a command waits for approval. Approval must work as before, and the approved command is then moved.
+  - `X-02` (preserved, "background tasks work as today"): the user ends a run whose command was moved; the command's
+    processes must not survive it.
+- Scenarios that fit no listed use case: `None`.
+- Rejected by the designer, not tested: the app stops the command itself; a message releases a call that waits for
+  approval (`X-01` checks only that nothing changes there).
+
+## Changed Behavior Summary
+
+| UC ID / Boundary | Status | Upstream Evidence | Coverage Consequence |
+| --- | --- | --- | --- |
+| UC-001, 002 user or agent message during a command | Changed | AC-001, 002 | Real processes per runtime; live in the app |
+| UC-003 platform message during a command | Changed | requirements note under Traceability | A platform notice posted to the run (a delegation notice) is read during a foreground command like any message |
+| UC-004 let the command finish | Changed | AC-004 | Agent is told and can report the last line |
+| UC-005 stop and rerun | Changed | AC-003 | The stop command from the note really ends the processes |
+| UC-006 command ends within 3 s | Passing through | AC-005 | Normal result, no task |
+| UC-007 second command of the step | Changed | AC-006 | Its process never starts |
+| UC-008 parallel commands (Grok) | Changed | AC-007 | Both moved on a real CLI |
+| UC-009 Stop | Changed | AC-010 | (a) waiting, (b) after the move |
+| UC-010 runtimes that cannot | Passing through | AC-012 | Existing tests; Grok 1.x real CLI |
+| UC-011 other long tool call | Passing through | AC-013 | A slow non-shell tool: nothing moved, read after |
+| UC-012 Grok writes text | Changed | AC-009 | Real CLI, same turn, one end |
+| UC-013 several messages | Changed | AC-008 | Order, once; AutoByteus one model request |
+| UC-014 user looks at the agent | Changed | AC-011 | Tool card and panel in the app |
+| UC-015 `/compact` on busy Grok | Passing through | AC-012 | Existing tests |
+| Runtimes documentation | Changed | AC-014 | Reading |
+
+## Changed Surface And Boundary Classification
+
+| Surface / Boundary | Affected? | Actual Changed Boundary | Repository Evidence Available | Material Risk Not Exercised By That Evidence | Candidate Broader Validation Mode |
+| --- | --- | --- | --- | --- | --- |
+| Domain / backend logic | Yes | Input admission, `AgentRun`, watch, three runtime sessions, native turn | Unit and integration (IMP-11, 12, 14) | Mocked SDK, fake ACP, fake timers | Server E2E with real processes |
+| API / transport / contract | Yes | WebSocket turn and tool events, `BACKGROUND_TASK_UPDATED`, Claude SDK and Grok ACP contracts | Replays of recorded frames; IMP-08 (Grok session, not the server) | Claude CLI and Grok CLI behind the server | Server E2E with real CLIs, scripted models |
+| Frontend component / state | No | No web file changes | — | Cards and panel show new text | App journey |
+| Browser integration / user journey | Yes | What the user sees while a command runs | None | All of it | App journey |
+| Authentication / session / permissions | Yes | Claude `PreToolUse`/`PostToolUse` hooks on every session | Unit with fake SDK | Approval mode on the real CLI | Real CLI (`X-01`) |
+| Desktop renderer / web-equivalent UI | Yes | Same as user journey | None | Same | App journey |
+| Desktop shell / Electron-specific | No | — | — | — | — |
+| Process / lifecycle | Yes | A command outlives its call; stop, run end, output hand-over | Native unit with real processes | CLI-owned processes; run end | Server E2E |
+| Persisted-data transition | No | No stored shape | — | — | — |
+| Worker / queue / distributed | Yes | Per-run message queue, several messages in one turn | Unit, integration | Real timing | Server E2E |
+| External integration | Yes | Claude Code 2.1.357, Grok 2.0.25, model providers | IMP-08; design probes | Real models' reaction to the note | Live suites, app journeys |
+
+## Project Execution Discovery
+
+- Assigned task worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent`
+- Stack: pnpm monorepo; Node 22 server (`autobyteus-server-ts`), agent library (`autobyteus-ts`), Nuxt/Electron app
+  (`autobyteus-web`).
+- Testing guideline: `TESTING.md` (root) with `TEST-CATALOG.md`; `docs/isolated-app-instances.md`;
+  `skills/autobyteus-isolated-app/SKILL.md`.
+- Conflicting, missing, or unclear instructions: none that affects this run.
+- Changed build-input paths: `None` (checked `git diff --name-only origin/personal...HEAD` against TESTING.md's
+  list: no manifest, lock, tsconfig, script, contract, Prisma, Docker, SDK, workflow or Android path). No fresh-start
+  build case.
+- Required secrets available: `Yes` (the test vault's access key file exists; Claude, Codex and Grok CLIs are signed
+  in on this computer). The Anthropic key in the test vault is over its usage limit until 2027-01-01.
+
+| Instruction / Configuration Path | Authority / Purpose | Commands, Setup, Or Constraints Learned |
+| --- | --- | --- |
+| `TESTING.md` | Project testing rules | E2E under `env -i` with a temporary HOME; live CLI suites with real HOME; real CLI agent launch before merging a change to how agents run; one heavy run at a time, `--maxWorkers=2`; never the user's app or `~/.autobyteus` |
+| `TEST-CATALOG.md` | Groups and folders | E2E per runtime under `tests/e2e/runtime/<group>/`; `pnpm check:test-catalog` |
+| `tests/helpers/outside-request-guard.ts` | Scripted gates | A new scripted gate is listed in `SCRIPTED_GATES` |
+| `scripts/release_smoke.py` | Release smoke | A failing or skipped case in the Grok versions suite fails the smoke |
+
+| Component / Dependency | Working Directory | Start / Setup Command | Runtime / Resource Notes | Readiness Check | Stop / Cleanup Method |
+| --- | --- | --- | --- | --- | --- |
+| Shared packages and server build | worktree | `pnpm -C autobyteus-server-ts test:integration:prepare`, `pnpm -C autobyteus-server-ts build` | Leaves untracked `dist/`; not committed | Build exit 0 | — |
+| Test sharing node | `~/.autobyteus-test` | `env -i … ~/.autobyteus-test/start-sharing-node.sh` | Loopback `:29780`, only for app journeys that need a provider key | Port listens, `pnpm test-vault status` | Kill the listener PID I started |
+| Isolated desktop app | worktree | `AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 pnpm --silent isolated-app start --build` | Own data and ports; several minutes to build | JSON `ok: true` | `isolated-app stop <id>` |
+
+| Data / Fixture / Identity Need | Existing Project Mechanism Or Creation Method | Environment / Data-Safety Notes | Cleanup / Retention |
+| --- | --- | --- | --- |
+| Server E2E nodes | `startStudioE2eRuntimeServer`, `NativeRuntimeLiveHarness`, session-restore server | Temporary HOME and data folders | Removed by the suites |
+| Claude without an account | Real CLI + scripted Anthropic SSE server on loopback, disposable `CLAUDE_CONFIG_DIR` | No key leaves the machine | Removed by the suite |
+| Grok without an account | `tests/support/grok-local-model.ts` | Disposable HOME | Removed by the suite |
+| App agents and team | Created in the isolated instance | Only that instance's data | Instance stop deletes its data root |
+
+## Independent Group Pick
+
+Written 2026-12-24 at HEAD `3d220edb44`, from `requirements-doc.md` (SR-003), `design-spec.md` (SR-006),
+`TEST-CATALOG.md` and the names in `git diff --name-status origin/personal...HEAD`, before opening
+`implementation-handoff.md`. (The code reviewer's message had already named three groups its CR-001 is about.)
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `agent-runs` | Input admission gets a new state; `AgentRun` offers several messages; new `backends/shared/unread-message-watch` | #4 turn ends, Stop |
+| `claude-runtime` | Hooks on every Claude session, move of running commands, new frame reading, capability check moved | #4 |
+| `acp-runtime` | Join a running turn, resent message stays in the turn, Stop | #4 |
+| `grok-runtime` | Interjection, background request, version check | #4 |
+| `autobyteus-runtime` | `appendToActiveTurn` answers `{ settled }`; moved `run_bash`; held-back command | #4 |
+| `codex-runtime` | Shares the input queue; preserved behavior (reads at once already) | #4 |
+| `antigravity-runtime` | UC-010 preserved: still delivered after the turn | #4 |
+| `deepseek-runtime` | UC-010 preserved: shared ACP path without the new profile hook | #4 |
+| `background-tasks` | A moved command becomes a background task; notice gets `stopCommand`; panel start time | — |
+| `runtime-management` | `runtime-management/claude/client` passes hooks and adds `backgroundTasks` | — |
+| `agent-tools` | Its live suite proves long-command time limits, which now have an early return beside them | #3 |
+| `skills` | A test file in it is changed; its live suites run `run_bash` | #3 |
+| `teams`, `orgs`, `collaboration` | Member runs take messages through the same queue; the busy-teammate path is UC-002 | #4 |
+| `streaming`, `conversation-view`, `run-history`, `phone`, `app-runtime` | Named for turn ends and Stop; they assert what a run streams and stores | #4 |
+| `server-lifecycle` | A moved command is owned by the run and must be stopped at run end and server stop | #9 (shutdown) |
+| `ts-tools`, `ts-agent` | `run_bash`, shell executor, process manager; turn, LLM phase, tool phase, runtime | #3 |
+| `others` | Every ticket | — |
+
+Not picked, one line each: `runtime-switch` (no switch path or handover changes), `compaction` (no compaction code;
+the held-input rules in admission are covered in `agent-runs`), `token-usage`, `mcp-and-tool-lists` (no tool-list or
+MCP change), `memory*`, `work-journal` (stored shapes unchanged: tool results are stored as returned),
+`agent-definitions`, `agent-packages`, `composer`, `run-settings` (no web change), `restart-resume`, `context-files`,
+`user-files`, `file-explorer`, `workspaces`, `terminal` (the user's terminal, not the agent's shell), `projects`,
+`app-*`, `computers` (computer tools run elsewhere than `run_bash`), `node-access`, `remote-*`, `extensions`,
+`llm-providers`, `settings`, `updates`, `migrations`, app wrappers, `web-shell`, `message-gateway`, other `ts-*`,
+`stream-contracts`, `build-release`, `desktop-shell`.
+
+Union, after reading the Test Impact Plan:
+
+| Group | In Which Pick | What API/E2E Does With It |
+| --- | --- | --- |
+| `agent-runs`, `claude-runtime`, `acp-runtime`, `grok-runtime`, `autobyteus-runtime`, `background-tasks`, `ts-agent`, `ts-tools` | Both | Reuse unit and integration runs; new and live E2E cases |
+| `codex-runtime`, `antigravity-runtime`, `deepseek-runtime`, `teams`, `orgs`, `collaboration`, `streaming`, `conversation-view`, `run-history`, `phone`, `app-runtime`, `others` | Both | Reuse suite runs; ungated and scripted E2E; busy-teammate live test |
+| `ts-other` | Implementation only | Public exports; covered by IMP-10, 13 (typecheck and unit). No E2E |
+| `runtime-management`, `agent-tools`, `skills`, `server-lifecycle` | API/E2E only (`CR-001` names `skills`, `server-lifecycle`, `runtime-management`) | Run their ungated E2E files; `server-lifecycle` also the standalone shutdown suite and `X-02`. `agent-tools` live time-limit suite not run (35-minute jobs; no time limit changed) |
+
+The difference is a finding for the handoff's plan only: the implementation edited test files in three groups it
+calls unaffected (`CR-001`). No product gap follows from it.
+
+## Existing Durable Coverage Inventory
+
+Paths under `autobyteus-server-ts/tests/` unless stated.
+
+| Path / Test | Current Assertion Or Intent | Related Requirement / Design | Validity Decision | Evidence | Action |
+| --- | --- | --- | --- | --- | --- |
+| Unit and integration suites of server and `autobyteus-ts`, incl. the files the implementation added or changed | Admission, watch, Claude, ACP, Grok, native behavior | All REQ | Still Valid | IMP-11, 12, 14; CRR-001 | Reuse |
+| `e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts` (live Claude, Codex) | Teammate message read in the busy member's turn; the final reply holds `WORK_DONE` and the word | REQ-001, AC-002 | **Needs Update** (done) | Two reasons. It assumed the command ends inside the turn. And it could not run at all on the base: it waited for the member's tool frames on the team stream, which since `809acffadb` (688 C-6) carries only status and usage | Read the worker's own stream (`memberStreamPath`); assert the answer arrives within 15 s while the command still runs, one turn, the command runs to its end; Codex worker on `TESTING.md`'s live model (`gpt-6.1-terra`, medium) |
+| `e2e/runtime/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts`, LT90-E2E-004 | Two messages are offered one at a time: `[[0,0],[1,0],[1,1]]` | AC-008, design UC-013 | **Needs Update** | AC-008: both in the same model request | Rewrite assertion and title |
+| Same file, LT90-E2E-002 | Request sequence while a note arrives during `sleep` commands | REQ-001 | **Needs Update** | `sleep 20` and `sleep 6` are now moved; end notices can shift counts | Re-check against the new behavior |
+| `e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts` | Real CLI contract for 1.x and 2.x | REQ-007, 010 | Still Valid; misses the new contract | No case sends a message to a busy Grok | Add `G-01` |
+| `e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts` | Two joined messages answered in order within Grok's turn, etc. | AC-008, 009 | **Needs Update** (AC-022 case, Next Round); **Unclear/base** (four others) | Run on Grok 2.0.25 (L-02). AC-022: Grok got both messages together and answered only the last, as REQ-007's joining allows. `list_dir` and notice cases: Grok's own tool and watch choice (`FU-008`). Team and Org cases: wait for member frames on the root stream (`FU-007`) | AC-022 joins G-04; the rest are follow-ups |
+| `e2e/runtime/grok-runtime/grok-build-runtime-replay`, `…compaction-replay` | Recorded Grok frames | AC-009, 012 | Still Valid | IMP-16 | Reuse |
+| `e2e/runtime/background-tasks/*`, `claude-runtime/claude-monitor-tool`, `claude-agent-websocket-interrupt-resume`, `agent-run/*stop*` | Background tasks, Stop | AC-010 | Still Valid | IMP-16 | Reuse |
+| `e2e/runtime/claude-runtime/claude-self-turn-input`, `claude-agent-background-task`, `claude-team-member-background-task`, `claude-agent-streaming-session-lifecycle` (live) | Messages during Claude's own turns; background tasks; session life | Preserved behavior beside the new hooks and frames | Unclear until run | Real CLI | Run |
+| `e2e/runtime/agent-tools/long-command-time-limits-live` | 30-minute commands keep their limits | Preserved limits | Out Of Scope to run | No time-limit code changed; executor unit tests cover timeouts | None |
+| AGY fake-CLI, DeepSeek scripted, standalone shutdown, turn-failure, restart reminder, Claude restore loopback suites | Turn ends, Stop, delivery on unchanged runtimes | AC-012 | Still Valid | Not yet run | Run |
+
+## Planned Cases
+
+`env -i` = the clean environment of `TESTING.md`. Each E2E file runs in its own Vitest run (`FU-005`).
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| R-01 | All | No user sequence | Server and web typecheck | Reused | IMP-09, IMP-10 | Code unchanged since `d6b036befd` |
+| R-02 | All | No user sequence | Server unit and architecture | Reused | IMP-11 | Same |
+| R-03 | All | No user sequence | Server integration | Reused | IMP-12, IMP-12b | Same |
+| R-04 | QR-002, AC-006, 008 | No user sequence | `autobyteus-ts` unit and integration | Reused | IMP-13, IMP-14 | Same; the one red is on the base (`FU-004`) |
+| R-05 | UC-001 | No user sequence | Built server, conversation order | Reused | IMP-15 | Same |
+| R-06 | AC-010, 012 | No user sequence | Nine credential-free E2E files | Reused | IMP-16 | Same |
+| R-07 | — | No user sequence | Repository guards | Existing Test | Rerun after my test changes | My files change what they check |
+| R-08 | AC-007, 009 | No user sequence | ACP session on real Grok | Reused | IMP-08 | Same |
+| E-01 | AC-012, preserved | No user sequence | Ungated E2E files of the union groups not in IMP-16 | Existing Test | one Vitest run per file under `env -i` | Not yet run by anyone |
+| E-02 | AC-010, 012, preserved | No user sequence | Scripted gated suites (row above) | Existing Test | one run per file with its gate | Same |
+| BAM-01 | UC-001, 004 / AC-001, 004, 011, QR-001, 002 | UC-001, as written | AutoByteus: server, real processes, scripted model | Durable | new suite, gate `RUN_NATIVE_BUSY_MESSAGE_E2E` | Real boundary without credits |
+| BAM-02 | UC-002 / AC-002 | UC-002, as written | Same; sender is another agent with `send_message_to` | Durable | same suite | |
+| BAM-03 | UC-005 / AC-003, REQ-005 | UC-005, as written | Same; the model runs the stop command from the note, then the adjusted command after 1.5 s (a real model takes seconds); three rounds | Durable | same suite | Asserts the design's promise: the end is in the stop's own result, one turn, no notice |
+| BAM-03Q | UC-005 / REQ-005 | Passed | Same; the model runs the stop command and then only answers; eight rounds | Temporary Probe | temporary case in the same suite, removed after | Shows what a user sees when the end is missed |
+| BAM-03P | REQ-005 | No user sequence | `run_bash` function: how often a stop's result lacks the end, moved against `run_in_background`, and why | Temporary Probe | two Node scripts against the built `autobyteus-ts` | Measurement, to tell a ticket defect from earlier behaviour |
+| BAM-04 | UC-006 / AC-005 | UC-006, as written | Same | Durable | same suite | |
+| BAM-05 | UC-007 / AC-006 | UC-007, as written | Same | Durable | same suite | |
+| BAM-06 | UC-013 / AC-008 | UC-013, as written | Same; both in one model request | Durable | same suite | |
+| BAM-07 | UC-009 / AC-010 a, b | UC-009, as written | Same; Stop over the WebSocket | Durable | same suite | |
+| BAM-08 | UC-011 / AC-013 | UC-011, as written | Same; a slow non-shell tool | Durable | same suite | |
+| BAM-09 | UC-003 | UC-003, as written | Same; the platform's own delegation notice, built and posted by `DelegationNotices`, arrives during a foreground command | Durable | same suite | No app criterion covers system messages |
+| BAM-10 | X-02 / REQ-005 | Passed | Same; the run is terminated after a move | Durable | same suite | |
+| BCM-01 | UC-001, 004 / AC-001, 004, 011, QR-001, 002 | UC-001, as written | Server + real Claude CLI + scripted model | Durable | new suite, gate `RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK` | Real hooks, move and frames without an account. If the CLI cannot move under an API key, these cases go to the live CLI |
+| BCM-02 | UC-007, 013 / AC-006, 008 | Passed | Same | Durable | same suite | |
+| BCM-03 | UC-005 / AC-003 | UC-005, as written | Same; `TaskStop` with the id from the note | Durable | same suite | |
+| BCM-04 | UC-006 / AC-005 | UC-006, as written | Same | Durable | same suite | |
+| BCM-05 | UC-009 / AC-010 a, b | UC-009, as written | Same | Durable | same suite | |
+| BCM-06 | UC-011 / AC-013 | UC-011, as written | Same; a slow MCP tool | Durable | same suite | |
+| BCM-07 | X-01 | Passed | Same; approval mode | Durable | same suite | |
+| BCM-08 | X-02 / REQ-005 | Passed | Same | Durable | same suite | |
+| G-01 | UC-001, 004, 008, 012 / AC-001, 004, 007, 009; UC-010 / AC-012 | UC-001, as written | Server + real Grok 1.x and 2.x + local model | Durable | new case in the versions suite | A Grok update that breaks the contract fails the release smoke |
+| G-02 | UC-009 / AC-010 a, b; UC-013 / AC-008; UC-011 / AC-013 | UC-009, as written | Same, 2.x | Durable | same suite | |
+| G-04 | UC-002, UC-012, UC-013 / AC-008, REQ-007 | No user sequence | Four existing 2.x provider-turn cases (`tests/e2e/helpers/grok-provider-turns.ts`) that the ticket's change made untrue | Existing Test | rewrite to the behaviour observed in `G-04-*.log`, after the BAM-03 fix | Release-gating: the release smoke fails on any failed Grok-suite case |
+| G-03P | UC-009 / REQ-008 | Passed | Grok 2.x: Stop after the agent's background command has already finished, with and without a message waiting | Temporary Probe | temporary case in the versions suite, removed after | The Stop variant of the hand-over case showed no completion note afterwards |
+| U-01 | UC-013 / AC-008 | No user sequence | Rewritten LT90-E2E-002 and 004 | Temporary Probe | built server with a scripted Anthropic stand-in for the live model | The vault's Anthropic key is over its limit; the stand-in is not kept |
+| L-01 | UC-002 / AC-002 | UC-002, as written | Team member busy, real Claude and Codex | Existing Test | updated busy-teammate suite, `RUN_CLAUDE_E2E=1 RUN_CODEX_E2E=1` | Real models read the note |
+| L-02 | AC-008, 009 | No user sequence | Real Grok model | Existing Test | Grok live suite, `RUN_GROK_E2E=1` | |
+| L-03 | AC-007, 009, 012 | No user sequence | Both real Grok lines, whole file | Existing Test | versions suite, `RUN_GROK_VERSIONS_E2E=1` | |
+| L-04 | Preserved | No user sequence | Claude live suites listed above | Existing Test | `RUN_CLAUDE_E2E=1` with each suite's gate | |
+| D-01 | AC-014 | No user sequence | Documentation | Temporary Probe | read the runtimes documentation against REQ-010 | A reading criterion |
+| J-CL | UC-001, 002, 004, 005, 007, 014 / AC-001, 002, 003, 004, 006, 011 | UC-001, as written | Isolated app, Claude | Journey | user message 10 s into a 2-minute command; then from a teammate; then changed input; two commands in one step | In-app criteria |
+| J-CX | UC-001, 002, 005 / AC-001, 002, 003 | UC-001, as written | Isolated app, Codex | Journey | same without AC-004, 006, 011 | |
+| J-GK | UC-001, 002, 004, 005, 008, 009, 012, 014 / AC-001, 002, 003, 004, 007, 009, 010, 011 | UC-001, as written | Isolated app, Grok 2 | Journey | same, plus two parallel commands, a message while writing, Stop | Live once: AC-007, 009, 010 |
+| J-AB | UC-001, 002, 004, 005, 014 / AC-001, 002, 003, 004, 011 | UC-001, as written | Isolated app, AutoByteus with a test-vault model | Journey | same | |
+| G-05 (added during the run) | UC-006 / AC-005 | UC-006, as written | Server + real Grok 2.x + local model | Durable | a case in `grok-busy-messages.ts`: the command ends 1.5 s after the message | No Grok run proved `AC-005` |
+| J-GK-C (added during the run) | Control for `J-GK-03` | No user sequence | Grok's own background task killed, no message | Temporary Probe | same instance | To tell Grok's notice from this change |
+
+`J-CL-01` is the first step of `J-CL` as written: the user types into the message box while the command runs.
+
+- Test progress log needed: `Yes`
+
+### Reality Checks
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| BAM-10, BCM-08 | A command is moved because a message came; the user then ends the run | A user who is done with the agent, or ends it instead of waiting | None | The command sleeps minutes, as builds and test runs do | Passed | |
+| BCM-02 | The model asks for two commands in one step; two messages arrive during the first | Agents batch commands routinely; a user adds a second sentence right after the first | None: two messages in a row is everyday use | The model is scripted to ask for two commands; the second message follows within a second | Passed | |
+| BCM-07 | With approval on, a command waits for the user; a message arrives; the user then approves | Another agent reports while the user has not yet looked at the approval | One: the message arrives during the wait for approval | The test approves some seconds later; a user takes longer | Passed | |
+| BAM-09, first form | A background command of the agent ends while a foreground command runs, and its notice reaches the waiting agent | No one: the notice service holds every notice until the run is idle (`background-task-notice-service.ts`: a busy run waits for its turn to end) | The notice would have to be posted during a turn, which the product does not do | None | Drop | True observation: notices wait for idle, so this sequence does not exist. Replaced before it was built |
+| BAM-03Q | The agent reads a message that says to stop the command, stops it with the note's command and answers | A user or teammate who no longer needs the running build or search | None | The model is scripted to stop and answer; nothing is held | Passed | |
+| G-03P | The agent's background command finishes while Grok is answering; the user presses Stop, with or without having sent a message just before | A user who stops a turn he no longer wants | One: the command finishes while that answer is being generated | The model's answer is held so that Stop falls after the command's end; real answers take seconds to tens of seconds | Passed | |
+
+## Durable Coverage To Add
+
+| Case ID | Planned Test Path | Why Durable Coverage Is Needed |
+| --- | --- | --- |
+| BAM-01 to BAM-10 | `autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts` | No test drives the change from the WebSocket to real processes |
+| BCM-01 to BCM-08 | `autobyteus-server-ts/tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts` | Unit tests use a fake SDK; the hooks, the move and the frames exist only in the CLI |
+| G-01, G-02 | cases in `…/grok-runtime/grok-build-real-versions.e2e.test.ts`; `tests/support/grok-local-model.ts` learns parallel tool calls | Grok's extension methods are not a public contract (RSK-001) |
+
+## Durable Coverage To Update
+
+| Case ID | Existing Path / Test | Required Update | Notes |
+| --- | --- | --- | --- |
+| G-04 | `…/e2e/helpers/grok-provider-turns.ts`: "answers a message joining a command wake", "answers/stops a message waiting at command hand-over", "answers two joined messages before continuing a goal" | Next round: one usage report per prompt for a joined message; a message sent during a user turn joins that turn and the command's note follows in its own turn; two messages may share one model request | Waits for the BAM-03 fix |
+| G-04 | `…/grok-runtime/grok-build-live-runtime.e2e.test.ts`, "answers two joined messages in order within Grok's own turn (AC-022)" | Next round: both messages reach Grok in order; do not require one reply for each | Waits for the BAM-03 fix |
+| L-01 | `…/teams/team-busy-member-mid-turn-delivery.e2e.test.ts` | Read the member's own stream; assert the answer arrives while the command runs and the command's end; Codex worker on `gpt-6.1-terra` | |
+| U-01 | `…/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts` | LT90-E2E-004 (and 002) to the new request sequence | Real-model run waits for the key limit |
+| — | `autobyteus-server-ts/tests/helpers/outside-request-guard.ts` | List the two new scripted gates | |
+
+## Durable Coverage To Remove
+
+| Existing Path / Test | Obsolete Assertion And Why | Requirement Evidence | Replacement Or Rationale |
+| --- | --- | --- | --- |
+| None | | | |
+
+## Desktop Application Validation Plan
+
+- Shell: Electron (`autobyteus-web`), with its own server.
+- Instructions used: `TESTING.md`, `docs/isolated-app-instances.md`, `skills/autobyteus-isolated-app/SKILL.md`.
+- Web-equivalent behavior: the conversation, the tool card, the Background Tasks panel, Stop.
+- Shell-specific behavior: none changed.
+- Approach: one isolated instance built from this worktree, driven over its own CDP port. The guideline names it as
+  the way to test a source build in the real app.
+- Setup: `AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 pnpm --silent isolated-app start --build`.
+- Not disturbing the running app: own data root and free ports; I never touch `~/.autobyteus` or stop an instance I
+  did not start.
+
+## Live Environment And Fixture Plan
+
+- Order: sharing node, then the isolated app.
+- Choices: Claude `sonnet`; Codex `gpt-6.1-terra` medium; Grok default; AutoByteus a test-vault model
+  (`gpt-5.4-mini`). The CLIs use this computer's sign-ins.
+- Readiness: the instance answers `ok: true` and each runtime is offered.
+- Data: a temporary workspace with a long job script that prints numbered lines; agents and one team per runtime,
+  created in the instance.
+- Evidence: screenshots, DOM text, the conversation's events, the process list, the instance log.
+- Cleanup: stop my instance and sharing node; delete the temporary workspace.
+
+## Not Tested / Infeasible / Deferred
+
+| Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up |
+| --- | --- | --- | --- | --- |
+| Linux, Windows, WSL | No such machine used for this run | The native move on WSL is untried (design: same anchor protocol) | No | Report it; CI runs no live suites |
+| Live Antigravity | Unchanged path; the fake-CLI suites cover delivery after the turn | Low | No | None |
+| Grok 1.x in the app | The versions suite runs the real 1.x | Low | No | None |
+| LT90 with a live Anthropic model | Vault key over its usage limit until 2027-01-01 | The rewritten assertions are proven only with a stand-in | No | Run when the limit resets |
+| Android, iOS | Not affected | — | — | — |
+
+## Ambiguities Or Reroute Triggers
+
+Found while running; the plan above was written without them.
+
+| Finding | Classification | Sent To | Answer |
+| --- | --- | --- | --- |
+| The app's message box cannot send while an agent works: the only button is Stop, and Enter stops the run even with text typed (`J-CL-01`) | `Requirement Gap` (`UC-001` starts with this send) | `solution_designer` | Confirmed; `DEC-009` is open with Ryan (`SR-007`: `UC-016`, `REQ-011`, `AC-015` proposed). Meanwhile: send over the app's own connection, and report the user's send as `Not Proven` |
+| `AC-011` read as if the desktop panel should show the start time; it renders none | `Unclear` | `solution_designer` | `DEC-010`/`SR-008`: the recorded start time counts; the phone's Activity page shows it; no web change |
+| On Codex a command that outlives its turn keeps an `executing` card (`J-CX-01`) | Follow-up, not this ticket | `FU-011` | — |
+
+## Investigation Decision
+
+- Proceed To API/E2E Execution: `Yes`
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes`
+- Reroute Required Before Validation Execution: `No`
+- Recommended Owner If Reroute Required: `N/A`
+- Notes: the Claude loopback suite depends on the CLI accepting a background move with an API key; the first run
+  shows it.

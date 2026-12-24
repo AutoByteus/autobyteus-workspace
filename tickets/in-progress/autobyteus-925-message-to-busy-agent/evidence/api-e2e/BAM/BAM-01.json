@@ -1,0 +1,21 @@
+{
+  "latencyMs": 3038,
+  "startOffsetMs": -31,
+  "note": "This command is still running in the background (pid 91429, started 15:25:34 UTC, 4s ago). Its output: /private/tmp/api925/h.zl8O9B/autobyteus-background-tasks/busy_worker_369943d6_e418e61deb75444bbd0321130e7031a9/call-1798125938236-91429.log. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with `kill -- -91429` and run it again. Do not start another command that uses the same files while it runs.",
+  "outputLines": 61,
+  "task": {
+    "task_id": "91429",
+    "kind": "shell",
+    "description": "'/Users/normy/.hermes/node/bin/node' job.cjs BAM01-d9bd366a 60 200",
+    "command": "'/Users/normy/.hermes/node/bin/node' job.cjs BAM01-d9bd366a 60 200",
+    "status": "running",
+    "summary": null,
+    "end_reason": null,
+    "exit_code": null,
+    "started_at": "2026-12-24T15:25:34.158Z"
+  },
+  "noticeMessage": {
+    "role": "user",
+    "content": "[Platform notice — background tasks finished]\n\n- pid 91429 `'/Users/normy/.hermes/node/bin/node' job.cjs BAM01-d9bd366a 60 200`: exit code 0 after 12s. Output: /private/tmp/api925/h.zl8O9B/autobyteus-background-tasks/busy_worker_369943d6_e418e61deb75444bbd0321130e7031a9/call-1798125938236-91429.log. Last lines:\n    BAM01-d9bd366a line 42\n    BAM01-d9bd366a line 43\n    BAM01-d9bd366a line 44\n    BAM01-d9bd366a line 45\n    BAM01-d9bd366a line 46\n    BAM01-d9bd366a line 47\n    BAM01-d9bd366a line 48\n    BAM01-d9bd366a line 49\n    BAM01-d9bd366a line 50\n    BAM01-d9bd366a line 51\n    BAM01-d9bd366a line 52\n    BAM01-d9bd366a line 53\n    BAM01-d9bd366a line 54\n    BAM01-d9bd366a line 55\n    BAM01-d9bd366a line 56\n    BAM01-d9bd366a line 57\n    BAM01-d9bd366a line 58\n    BAM01-d9bd366a line 59\n    BAM01-d9bd366a line 60\n    BAM01-d9bd366a DONE"
+  }
+}

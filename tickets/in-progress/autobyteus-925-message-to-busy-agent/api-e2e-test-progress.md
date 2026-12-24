@@ -1,0 +1,56 @@
+# API/E2E Test Progress
+
+- Execution coverage report: `api-e2e-execution-coverage-report.md`
+- Planned cases: the coverage investigation's Planned Cases (same case IDs)
+
+| Time | Case ID | Event (`Started`/`Checkpoint`/`Completed`) | Result (`Pass`/`Fail`/`Blocked`/`Not Tested`) | Note (what is running and where, what to do next) |
+| --- | --- | --- | --- | --- |
+| 2026-12-24 12:15:55 | BUILD | Started |  | test:integration:prepare + server build in the worktree |
+| 2026-12-24 12:17:07 | BUILD | Completed | Pass | evidence/api-e2e/BUILD-server.log |
+| 2026-12-24 12:17:07 | E-01 | Started |  | 29 ungated E2E files, one per run, log evidence/api-e2e/E-01-ungated-e2e.log |
+| 2026-12-24 12:26:02 | D-01 | Completed | Pass | evidence/api-e2e/D-01-runtimes-documentation.md |
+| 2026-12-24 12:30:38 | E-01 | Completed | Pass | 29 ungated files, one per run: 181 passed, 0 failed, 0 skipped |
+| 2026-12-24 12:32:03 | BAM | Started | native suite, first run |  |
+| 2026-12-24 12:51:04 | BAM | Completed | Fail | first run 9 of 11; BAM-06 was my index assertion (fixed, passes); BAM-03 is a product failure: a stopped moved command's end is missing from the stop's result and starts a second turn |
+| 2026-12-24 12:51:04 | BAM-03P | Completed | Pass (measurement) | moved: end missing from the stop result 49/60, 46/60; run_in_background: 0/60, 0/60; cause: shell pid still exists at the single check in takeEndsSince |
+| 2026-12-24 12:51:04 | BAM-03Q | Completed | Fail | stop then answer only, 8 rounds through the server: 7 missed, each got a platform notice and a second turn |
+| 2026-12-24 12:51:04 | BAM-03 | Completed | Fail | rewritten case with 1.5 s model latency: 3 of 3 rounds end not in stop result, 1 notice, 2 turns (expected 0 and 1) |
+| 2026-12-24 12:51:04 | BCM | Started | Claude loopback suite, first run |  |
+| 2026-12-24 12:54:26 | BCM | Completed | Pass | first run 8 of 9; BCM-01 failed on two errors of my test (judged the first task snapshot, did not allow the CLI's footer in its output file); rerun passes; final full run to follow |
+| 2026-12-24 12:54:26 | G-01 | Started | Grok versions suite, real 1.x and 2.x with the local model |  |
+| 2026-12-24 13:16:51 | G-01 | Completed | Pass for the new cases | all new busy-message cases pass on 1.0.116 and 2.0.25, twice; the file has 54 of 58: four older 2.x provider-turn cases now expect the old behaviour (G-04) |
+| 2026-12-24 13:16:51 | G-03P | Completed | Pass (observation) | no note turn after Stop when the command had already ended, with and without a message: Grok's own behaviour, not this change |
+| 2026-12-24 13:16:51 | G-04 | Completed | Next Round | behaviour observed and correct under REQ-007; rewrite waits for the BAM-03 fix |
+| 2026-12-24 13:16:57 | E-02 | Started | 16 scripted gated suites, one per run |  |
+| 2026-12-24 13:18:13 | E-02 | Started | restarted: the app restart at 13:17 UTC stopped the first run after 1 of 16 files (that file passed) |  |
+| 2026-12-24 13:34:40 | E-02 | Completed | Pass | 16 of 16 files: 105 passed, 9 skipped (live-gated or browser parts), 0 failed |
+| 2026-12-24 13:34:40 | U-01 | Started | LT90-E2E-002 and 004 with a temporary Anthropic stand-in |  |
+| 2026-12-24 13:37:03 | U-01 | Completed | Pass | with the stand-in: 002 and 004 pass; first run failed because 004 counted the other case's notice request (test fixed) |
+| 2026-12-24 13:37:21 | L-01 | Started | live suites: busy teammate, Grok live, five Claude suites |  |
+| 2026-12-24 14:34:11 | L-01 | Completed | Pass | teammate path: Claude Haiku and Codex terra read and answered in the running turn; test now reads the member's own stream; luna and one Haiku refusal recorded as FU-009/010 |
+| 2026-12-24 14:34:11 | L-02 | Completed | Fail | grok live 1 passed 5 failed: AC-022 expectation untrue (Next Round, G-04); list_dir and notice are Grok 2.0.25 behaviour (FU-008); team and Org base-broken (FU-007) |
+| 2026-12-24 14:34:11 | L-04 | Completed | Pass | claude self-turn input 9, interrupt-resume 9, background task 12 pass; team member background task base-broken (FU-007); streaming lifecycle skipped (vault Anthropic key over limit) |
+| 2026-12-24 14:49:01 | J-CL-02 | Completed | Pass | AC-001 (server path) and AC-004 on Claude in app: answer 4.5 s, same turn, command ran on; AC-011 card text shown, live panel shows no start time |
+| 2026-12-24 14:54:19 | J-CL-03 | Completed | Pass | AC-002 Claude in app: agent message answered 5.0 s, same turn, command ran on |
+| 2026-12-24 14:54:19 | J-CL-04 | Completed | Pass | AC-003 Claude (server path): TaskStop, count-to-5 run, processes gone, one turn; AC-011 phone page shows real start 02:50 PM |
+| 2026-12-24 14:55:26 | J-CL-05 | Completed | Pass | AC-006 live on Claude: second call 'Not started', answer 5.8 s, ran only after |
+| 2026-12-24 15:04:02 | J-CX-01 | Completed | Pass | AC-001 Codex (server path): 1.05 s, same turn, command ran on; card stays executing after end (FU-011) |
+| 2026-12-24 15:04:02 | J-CX-02 | Completed | Fail | AC-002 Codex at low effort: message in context at once, never answered (model behaviour, FU-009) |
+| 2026-12-24 15:04:02 | J-CX-03 | Completed | Pass | AC-002 Codex at medium: reply in 3.6 s, same turn, command ran on |
+| 2026-12-24 15:04:02 | J-CX-04 | Completed | Pass | AC-003 Codex (server path): acted 2.4 s, first command exit 130, count-to-5 ran, one turn |
+| 2026-12-24 15:08:26 | J-GK-01 | Completed | Pass | AC-001 (server path), AC-004, AC-011 card on Grok: moved 3.1 s, answer 15.5 s, same turn |
+| 2026-12-24 15:08:26 | J-GK-02 | Completed | Pass | AC-002 Grok: moved 3.0 s, reply 8.9 s, same turn |
+| 2026-12-24 15:12:08 | J-GK-03 | Completed | Pass | AC-003 Grok (server path): moved 3.1 s, old process killed, count-to-5 ran; Grok's own SIGTERM notice as for any task (control J-GK-C) |
+| 2026-12-24 15:12:08 | J-GK-C | Completed | Pass | control: Grok announces its own killed background task the same way |
+| 2026-12-24 15:12:44 | J-GK-04 | Completed | Pass | AC-007 live on Grok: both moved 3.0 s, answer 8.2 s, both finished |
+| 2026-12-24 15:13:45 | J-GK-05 | Completed | Pass | AC-009 live on Grok: read in same turn after the writing step, turn ended once |
+| 2026-12-24 15:16:04 | J-GK-06 | Completed | Pass | AC-010 live on Grok: (a) interrupted, message not run; (b) turn ended, command kept running |
+| 2026-12-24 15:24:53 | J-AB-01 | Completed | Pass | AC-001 (server path), AC-004, AC-011 on AutoByteus: moved 3.0 s, answer 6.2 s, panel+card+real start |
+| 2026-12-24 15:24:53 | J-AB-02 | Completed | Pass | AC-002 AutoByteus: answer 4.4 s, same turn, command ran on |
+| 2026-12-24 15:24:53 | J-AB-03 | Completed | Fail | AC-003 AutoByteus gpt-5.4-mini: model ran the new command without stopping the old one |
+| 2026-12-24 15:24:53 | J-AB-04 | Completed | Fail | AC-003 met with gpt-6.1-terra, but the stop causes a second turn with a killed notice (BAM-03 in app) |
+| 2026-12-24 15:36:53 | BAM | Completed | Fail | final full run: 10 pass, BAM-03 fails as before (BAM-suite.log) |
+| 2026-12-24 15:36:53 | BCM | Completed | Pass | final full run: 9 of 9 (BCM-suite.log) |
+| 2026-12-24 15:36:53 | TYPECHECK | Completed | Pass | server and web, production 0, test errors at baseline |
+| 2026-12-24 15:36:53 | G-05 | Completed | Pass | Grok 2: command ending 1.5 s after a message returns its normal result (AC-005) |
+| 2026-12-24 15:36:53 | R-07 | Completed | Pass | catalog, licensing, artifact hygiene (after committing the helper), module cycles |
