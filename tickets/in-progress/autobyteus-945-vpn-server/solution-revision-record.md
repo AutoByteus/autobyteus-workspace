@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | The user's direction of 2026-12-24 | N/A | Draft | all | First coherent baseline |
 | SR-002 | Requirements | Review of the Product Team's design | Draft | Draft | UC-001, 003, 007, 008, 011; REQ-005, 013, 014, 015; AC-011, 012; DEC-009 | Port can be changed; cloud start by command; new codes without removing devices |
+| SR-003 | Requirements | The final design and its open choice | Draft | Draft | UC-005, REQ-013, AC-010, DEC-010 | Design approved; the phone connects with one tap |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -19,3 +20,8 @@
 - Cause: the design showed a fixed port, no way to start on a server without a window, and an address change that made the owner remove every device.
 - Result: `product-design-review.md`. The main path of the design is approved; the final pictures are pending.
 - Next: the final design, then the data contract and the architecture.
+
+## SR-003 — final design approved
+- Design commit `772bdf6d`: the seven points are built. Checked from the specification and the pictures, not by operating it.
+- The phone app connects with one tap instead of by itself (DEC-010).
+- Next: the merge, then the data contract and the architecture.
