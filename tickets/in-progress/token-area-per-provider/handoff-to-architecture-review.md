@@ -1,21 +1,27 @@
 # Handoff To Architecture Review: Token Usage Per Runtime And Model (autobyteus-687)
 
-- Result: requirements `Approved`, design `Ready`, solution revision SR-022
+- Result: requirements `Approved`, design `Ready`, solution revision SR-023
 - Classification: task size `Large`, architectural risk `High` (new stored source of truth for usage, a startup migration over every user's records, a changed live event contract between server and web), so architecture review is selected
 - Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider`
 - Worktree and branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider`, `codex/token-area-per-provider` (local, not pushed); base and finalization target `origin/personal`
 - UI design: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/token-area-687/` (branch `personal`, commit `6d1adf32`)
 
-## Round 3: What Changed Since ARCH-REV-002
+## Round 4: What Changed Since ARCH-REV-003
 
-AR-006, AR-008 and AR-009 are accepted, and both suggestions are taken. `solution-revision-record.md`, entry SR-022, has one line for each.
+You passed SR-022. It was built (IR-002) and passed source review (CRR-002). API/E2E round 1 then failed AC-002, and the code reviewer sent me the cause (CRR-003): **the contract counted tokens without a price wrongly** (API-F-002). A second finding (API-F-001) is in the page and is corrected with it. Everything else passed API/E2E.
 
-- **AR-008**: C-5b "Which agents" and `ownAgentRunIds` in the design spec's interface table now have one rule for Team and Org.
-- **AR-006**: DS-005 in "Bounded Local / Internal Spines".
-- **AR-009**: `NodeKeyrings.keyNames()` in the ownership map and the interface table.
-- **Wiring**: the reader gets `AgentOrgRunManager.unitRunsOf` as a function from `collaboration-composition.ts`; that import is new there and was not in your import check (nothing in `agent-org-execution` imports `compositions`, so it closes no cycle). `OrgContainerDirectory` is no longer changed.
+- **The error:** C-5 counted only rows in which nothing has a price. When a model gets its price between two calls, its row has both, and the count fell to 0: really 259,000 in the run, 518,000 in the Team and in the period.
+- **The change:** each row carries its own count, `unpriced_tokens`, written per call by the fold as a new column of C-1. One function decides which tokens count. Daily rows need no column. Earlier usage that was priced in part has no known count, and then neither has a sum that contains it.
 
-The corrections were checked by reading code, not by running it.
+Please look at:
+
+1. `data-contract.md`: C-1, C-5, C-6, § 3 (which tokens of a call count), § 4 (M-1), the new rows of § 6
+2. `design-spec.md`: `unpricedTokensOf` in the ownership map and the interface table; the shape inventory, rows 1 to 4; the last long point of "Guidance For Implementation"
+3. DEC-030 in `requirements-doc.md`: where "part has no price" stands without a number. VIS-04 is kept as approved
+
+- The column goes into the SQL migration of this ticket, because it is not released. The branch was never pushed.
+- The rule was run against the real price calculator (`investigation-notes.md`, "After API/E2E Round 1"). The fold, M-1 and the page were checked by reading.
+- Route after your pass: implementation of both findings, source review, API/E2E with API-15, API-16 and API-20.
 
 ## What It Does
 
@@ -48,4 +54,4 @@ He approved on 2026-12-23 (words in `requirements-doc.md`, Document Status): bui
 
 ## Read In This Order
 
-`requirements-doc.md`, `data-contract.md`, `design-spec.md`; then `ui-ux-spec.md` where a screen matters. `investigation-notes.md` has the evidence, `solution-revision-record.md` the history, `follow-ups.md` what was left out.
+`requirements-doc.md`, `data-contract.md`, `design-spec.md`; then `ui-ux-spec.md` where a screen matters. `investigation-notes.md` has the evidence, `solution-revision-record.md` the history (entry SR-023), `code-review-report.md` and `api-e2e-execution-coverage-report.md` the findings, `follow-ups.md` what was left out.

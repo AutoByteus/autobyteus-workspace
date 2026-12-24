@@ -2,9 +2,9 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-022`
+- Current solution revision ID: `SR-023`
 - Approved requirements baseline: `requirements-doc.md` SR-019, approved by the founder on 2026-12-23 ("if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work"); his answer covers the screens and moving stored totals (DEC-006)
-- Behavior-defining supplements: `data-contract.md` (SR-022, same approval); UI design, `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32` (same approval)
+- Behavior-defining supplements: `data-contract.md` (SR-023, same approval); UI design, `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32` (same approval)
 - User approval of the design: `Not required` (technical design within the approved direction)
 - Design status: `Ready`
 - Canonical investigation notes: `investigation-notes.md`, section "Architecture Investigation (2026-12-23)"
@@ -147,10 +147,10 @@ In `data-contract.md` § 6. Checks run: contract prototype 7 of 7 and reproducti
 
 | # | Shape Of The Old Record | Result |
 | --- | --- | --- |
-| 1 | One runtime, provider and model, priced | Named row, `unknown` billing, values equal |
-| 2 | Several models, status `mixed` (108 on the founder's node) | Unnamed row, `partly_priced`, cache `unknown` when some cache use was reported |
-| 3 | Local model only | `local`, no cost |
-| 4 | No price at all; part of the price missing | `no_price`; `partly_priced` |
+| 1 | One runtime, provider and model, priced | Named row, `unknown` billing, values equal, `unpriced_tokens` 0 |
+| 2 | Several models, status `mixed` (108 on the founder's node) | Unnamed row, `partly_priced`, `unpriced_tokens` empty, cache `unknown` when some cache use was reported |
+| 3 | Local model only | `local`, no cost, `unpriced_tokens` 0 |
+| 4 | No price at all; part of the price missing | `no_price`, `unpriced_tokens` = input + output; `partly_priced`, `unpriced_tokens` empty |
 | 5 | Custom provider with a stored name | Named with provider name |
 | 6 | Only a context reading, no usage | No row, no day |
 | 7 | Imported from the old ledger, few fields | Row with what exists |
@@ -221,9 +221,14 @@ foldTokenUsageObservation (token-usage/projections/token-usage-run-fold.ts; exis
 - Does not own: storage
 
 usage figures builder (token-usage/projections/usage-figures.ts; planned; replaces token-usage-cost-summary-aggregate.ts)
-- Decides: every sum of rows: tokens, cache rate, price status, the three kinds of money, unpriced tokens
+- Decides: every sum of rows: tokens, cache rate, price status, the three kinds of money, unpriced tokens (the sum of its usages' counts; empty when one is empty)
 - Used by: DS-002, DS-003, DS-004
-- Does not own: latest prompt, revision, run counts (run aggregate); labels
+- Does not own: latest prompt, revision, run counts (run aggregate); labels; which tokens have no price
+
+unpricedTokensOf (token-usage/projections/unpriced-tokens.ts; planned, SR-023)
+- Decides: how many of the tokens of a price status and its missing parts have no price; the only place of this rule (data contract, § 3)
+- Used by: DS-001 (the fold, per call, before it adds to the row), DS-004 (the codec of a daily row)
+- Does not own: sums
 
 UsageBillingResolver (agent-execution/events/processors/token-usage/usage-billing-resolver.ts; planned)
 - Decides: billing and key ID of a call
@@ -366,6 +371,7 @@ Collaborators come by constructor from `default-agent-run-event-pipeline.ts` (bi
 | `ActiveCollaborationRootDirectory.rootOwning(agentRunId)` → root or `null` | A live agent | The root whose `ownsAgentRun` says yes, the agent's own run first | Agent run ID | Shares its search with `placeOf` |
 | `runtimeModelKey(identity)` | Runtime model | The digest | Seven fields | One function |
 | `buildUsageFigures(sources)` | Rows or daily rows | Figures of C-5 | - | Pure |
+| `unpricedTokensOf(pricingSummary, tokenTotals)` → `bigint \| null` | One call, or the calls of one daily row | Tokens without a price | - | Pure. `null` for a summary with several price statuses, which neither caller has. `RuntimeModelUsage.unpricedTokens` holds the result: a row reads its column, a daily row calls this |
 | `DelegatedRunAgentsReader.ownAgentRunIds(root)` | Team or Org run | A Team: `agentsOf(team)`, former members included. An Org: the same for each unit run, current and former | Root identity | The unit runs come from `AgentOrgRunManager.unitRunsOf`, given by the composition root as a function; the reader's `unitRunsOf` (current units) stays for the Team tab. `AgentTokenUsageSummaryService` adds the agents whose records name the Team, or a Team unit, as root Team, so a file that cannot be read hides no usage |
 | `DelegationIndex.subtreeOfAgent(agentRunId)`; `DelegatedRunAgentsReader.agentRunIdsDelegatedBy(agentRunId)` | An agent | The runs whose newest Task entry names it as `delegatorAgentRunId`, and all below them; their agents | Agent run ID (unique on the node) | Open and closed; peer runs left out, as in `subtreeOf` |
 | GraphQL `getAgentRunTokenUsageSummary(runId)` | An agent | It and what it delegated | Agent run ID | Exists; now serves every agent. `getStandaloneRunTokenUsageSummary`, `getTeamMemberTokenUsageSummary`, `getAgentOrgMemberTokenUsageSummary` go |
@@ -433,6 +439,7 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 | `token-usage/domain/token-usage-analytics.ts`, `statistics-models.ts` | Modify | Rows, buckets and run list on figures; no comparison, no cost quality, no per-model statistics | |
 | `token-usage/domain/{agent-org-token-attribution,token-usage-component-basis,token-usage-distinct-value-summary,token-usage-snapshot-checkpoint,token-usage-unit-price-summary}.ts` | Keep | | |
 | **Server: projections, pricing, services** | | | |
+| `projections/unpriced-tokens.ts` | Add (SR-023) | `unpricedTokensOf` | The filter on `no_price` in `usage-figures.ts` goes |
 | `projections/token-usage-run-fold.ts` | Modify | Also returns the changed row and `contributes` (R-4) | |
 | `projections/token-usage-run-record-state.ts` | Modify | Latest facts on the record; adding to a row | |
 | `projections/usage-figures.ts` | Add | `buildUsageFigures` | |
@@ -535,6 +542,7 @@ Tests follow each file (DESIGN.md rule 11) and are not listed one by one.
 
 | Item | Why | Replaced By | Notes |
 | --- | --- | --- | --- |
+| The rule "tokens of rows without a price" in `projections/usage-figures.ts` and its copy in web `usageFormatting.ts` `groupFigures` | Wrong as soon as a row has both (API-F-002); two owners | `unpricedTokensOf`; the page adds up the rows' counts | SR-023 |
 | Page sums: `applyPersistedEventToPartialTeamAggregate`, generations, `seenUsageKeys`, `mergeStatus`, `mergeCurrency`, unit-price merging | Second owner | Server sums, `revision` | F-004, R-3 |
 | `mixed` status, "Mixed currencies/providers", mixed-currency branches | Cannot happen: every cost is in dollars and each row has one price list | Row `price_status` | REQ-004 |
 | `getTotalCost`, `getStatisticsPerRuntimeModel`, `totalCostInPeriod`, `usageStatisticsInPeriod`, `UsageStatistics` | Second answer for a period | Analytics | |
@@ -594,6 +602,8 @@ Steps 1 and 2 are one release: nothing ships between them.
 | --- | --- | --- |
 | UC-001 live, reopened, restart | `Fixed` | Claude's two model names gave two rows; `claudeModelId` |
 | UC-001 old run gets a new call | `Pass` | Capability is held back until M-1 is done, so no row can exist first |
+| UC-001, 002, 005 one model that gets its price between two calls: run, Team, period | `Fixed` | The count took only rows in which nothing had a price, so it fell to 0 (API-F-002); each row carries its own count, written per call |
+| UC-001 one runtime model, priced in part: Token tab, opened run in Run details | `Fixed` | The amount moved above the row, the remark did not (API-F-001); the count or the remark stands under every amount |
 | UC-002 Team, host, Org, delegated in several depths; delegated run on another node | `Pass` | A peer's usage stays on its node, as today; not counted in "Includes n delegated runs" |
 | UC-002 a Team or Org without any Task | `Fixed` | The tree knows only runs with a Task, so the notice never came (AR-001); the directory of live roots knows every live agent's run |
 | UC-002 a member or unit removed, also while it still works | `Fixed` | Former units fell out of the Org total, and no source separated former members (AR-002); the server answers for every agent, the page shows its view's members |
@@ -638,4 +648,11 @@ Steps 1 and 2 are one release: nothing ships between them.
 - Views and their read: a run, or a delegated agent or Team member opened inside another run → that agent; Team → Team; Org → Org. The notice followed is that of the run the view belongs to. A member who left the Team or Org has no row and stays in the total.
 - Tests that must exist: the notice in a Team and in an Org without any Task, and for a member that left but still works (`RunUsageFeed` with the real directory and tree); an Org total after a unit was removed; a Team and an Org whose member has no record while its delegated run has usage; billing on a relayed node for a login token, a key, DeepSeek Harness and Ollama; Run details for a Team of two with one idle member; M-1 with shapes 12 to 14 through the real startup order; names with a vault that never answers: one wait, then none.
 - UI texts the founder has not seen, both rare: a key whose name cannot be read now; the tooltip on "Runs with usage" for days before the update.
+- **SR-023, one change for API-F-001 and API-F-002:**
+  - Server: `unpriced_tokens` (nullable) in the C-1 table, added to the same SQL migration, because nothing of it is released; Prisma model, row type, codec, startup schema check. `addToRuntimeModelRow` adds the call's count; empty plus anything stays empty. M-1 writes it from `api_cost_status` (data contract, § 4). Rows and sums carry it in GraphQL and in the shared summary, nullable.
+  - Page: `unpricedTokens: number | null` on a row and on totals. `groupFigures` adds the rows' counts, empty when one is empty.
+  - `UsageMoneyFigures`, when there is an amount: a count above 0 → the amber line, as now; empty → `usage.partlyPriced`, gray as in a row; 0 → nothing. When there is no amount: "No price" as now; "No bill" only when the count is 0. `RunUsageFigures` with several rows leaves out the remark for an empty count, not the amber line (VIS-04, DEC-030). Everywhere else it stands: the only row of a run, members and total of a Team or Org, a row of Run details, a group.
+  - A row's own remark (A-5) follows its count too: not 0 → "part has no price".
+  - Tests: the walks of the data contract, § 6, that name API-F-002, through the real fold and through the daily rows; every missing part of § 3 alone and two together; M-1 shapes 1 to 4 and a new call on a row with an empty count; the five places above with a count, with none and with an empty one; `TokenUsageTrendChart` has its column for a period of a day with and a day without.
+  - After it: source review, then API/E2E with API-15, API-16 and API-20.
 - Do not build anything from `spend-limits/`.

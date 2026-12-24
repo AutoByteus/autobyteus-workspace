@@ -161,3 +161,16 @@ Tests run: contract prototype 7 of 7, reproduction 3 of 3 (`env -i`, made-up dat
 | `task-statistics-tree-builder.ts` `teamRow` | Adds up only the records it is given |
 | `server-runtime.ts` l.158 and l.187 | The coverage record is created before the app-data migrations run |
 | `shared-vault-client.ts` l.54-57, l.94-106 | A failed list is not held back unless a key is held: each later `list()` waits again |
+
+### After API/E2E Round 1 (API-REV-001, CRR-003, 2026-12-24)
+
+| Source | Finding |
+| --- | --- |
+| `token-usage/projections/token-usage-run-record-state.ts` `addToRuntimeModelRow` | A row adds up all calls of its runtime model and keeps the price status `mixed`: how many tokens had no price is lost |
+| `token-usage/projections/token-usage-analytics-contribution.ts` `costSignature`; `git log -S` | Price status and missing parts are in a daily row's identity since the first commit of the table (`f5be85b041`, 2026-08-22) and never changed: the count of a daily row follows from its tokens |
+| `token-usage/pricing/token-cost-calculator.ts` | Names of the missing parts. With price steps and no reported input the first step's prices are used, so the output has a price. `price_missing` always means the whole call |
+| `prisma/migrations/20261223120000_token_usage_runtime_models` | On the ticket branch only, not released: a column can be added in place |
+| VIS-04, VIS-34, A-2, A-5, A-6a of the UI design | Earlier usage priced in part: the row says "part has no price"; the card above it has no line. In Run details the amber count stands under a run's amounts |
+| Web `usageFormatting.ts`, `UsageMoneyFigures.vue`, `RuntimeModelUsageList.vue`, `RunRuntimeModels.vue` | Own copy of the server's rule in `groupFigures`; the remark exists only in the row's amount, which the only row of a run does not show |
+
+Checked by running, 2026-12-24 (a throwaway test, removed; `env -i`, made-up data): the rule of the data contract, § 3, on 5,000 random calls through the real `TokenCostCalculator.applyPolicy`. It gives exactly the tokens that got no cost, for each call and for the sums of 65 daily-row identities. Not covered: `standard_input_tokens`, price steps, the fold, M-1 and the page; these were read in the code. The reviewer reproduced the wrong counts with the real functions (CRR-003).

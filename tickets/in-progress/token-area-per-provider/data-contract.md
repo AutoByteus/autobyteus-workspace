@@ -1,6 +1,6 @@
 # Data Contract: Usage And Cost (autobyteus-687)
 
-- Package `token-area-per-provider`, solution revision SR-022. Spend limits (C-7 to C-12) belong to the second ticket: `spend-limits/data-contract.md`
+- Package `token-area-per-provider`, solution revision SR-023. Spend limits (C-7 to C-12) belong to the second ticket: `spend-limits/data-contract.md`
 - Checked against `origin/personal` 959f3da568 (2026-12-23)
 - Status: complete, validated and approved. The founder, 2026-12-23: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work." This answers both questions he was asked: the screens, and moving stored totals after a backup (DEC-006). SR-019 makes the move safer than what he approved: nothing stored is changed or deleted (M-1)
 - This file is the canonical contract. `design-spec.md` links here.
@@ -28,6 +28,7 @@ One row per run and runtime model.
 | `model_call_count` | Model calls | Fold | Row; the run's calls are the sum |
 | Tokens: `accounting_input_tokens`, `standard_input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `cache_creation_5m_input_tokens`, `cache_creation_1h_input_tokens`, `accounting_output_tokens`, `reasoning_output_tokens` | Input, its parts, output, and the thinking part of output | Fold | Row, its details, the cards |
 | Costs: `estimated_api_{input, standard_input, cache_read_input, cache_creation_input, cache_creation_5m_input, cache_creation_1h_input, output, reasoning_output, total}_cost` | Cost per part; empty when it has no price | Fold | Row, its details, the cards |
+| `unpriced_tokens` | How many of the row's tokens have no price (§ 3). Empty when that is not known: only an earlier-usage row (M-1), also after new calls were added to it | Fold, per call | The count on the row and in every sum |
 | `cache_state` | Whether the runtime reports cache reads | Fold | "Cache hit", "not reported", or "unknown" for that row |
 | `pricing_summary_json` | Currency, price status, what has no price, unit prices | Fold | Row price status, unit prices |
 
@@ -87,13 +88,13 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 
 | Added | Meaning |
 | --- | --- |
-| `runtime_models[]` | The rows of C-1, added up over the summary's runs, in order of first use. Each: `runtime_model_key`, `runtime_kind`, `model_display_name` (empty only for earlier usage of several runtimes or models), `billing`, `key` (see below), calls, tokens, `cache_read_input_token_rate`, `cache_state`, costs, `price_status`, `missing_price_reasons[]`, `unit_prices` |
+| `runtime_models[]` | The rows of C-1, added up over the summary's runs, in order of first use. Each: `runtime_model_key`, `runtime_kind`, `model_display_name` (empty only for earlier usage of several runtimes or models), `billing`, `key` (see below), calls, tokens, `cache_read_input_token_rate`, `cache_state`, costs, `price_status`, `unpriced_tokens`, `missing_price_reasons[]`, `unit_prices` |
 | `runtime_models[].key` | `null` when no known key paid; else `{ id, label, state }`: `named` with its label; `removed` when this node's keys can be read and it is not among them; `unreadable` when they cannot be read now (the vault node is not reachable). `label` is set only for `named` |
 | `cache_read_input_token_rate` | Cache reads as a share of the input of rows whose runtime reports cache use |
 | `billed_cost` | Total of the `per_token` rows that have a cost; empty when none |
 | `unbilled_api_price_cost` | What the `subscription` rows would cost at list prices; empty when none |
 | `other_cost` | Total of rows whose billing is `unknown`; empty when none |
-| `unpriced_tokens` | Tokens of rows with `price_status: no_price` |
+| `unpriced_tokens` | On each row and on the sum: how many of the tokens have no price, whatever else its row holds (§ 3). The sum of the rows; empty when one of them is empty, never a number that is too small |
 | `delegated_run_count` | How many delegated runs these figures include |
 
 `price_status` is one of `priced`, `partly_priced`, `no_price`, `local`. `missing_price_reasons[]` holds `model_not_found` or `no_public_price`. All costs are US dollars.
@@ -115,11 +116,11 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 
 ### C-6 Token Statistics
 
-**One set of figures** is used for the whole period, for each day, week or month of the chart, and for each row of the table, all from the daily rows under the same filters (runtime, provider, model): tokens per part, calls, and the money fields of C-5.
+**One set of figures** is used for the whole period, for each day, week or month of the chart, and for each row of the table, all from the daily rows under the same filters (runtime, provider, model): tokens per part, calls, and the money fields of C-5, `unpriced_tokens` among them. A daily row needs no field for it: its identity contains the price status and the missing parts, since the first released version, so all calls in one daily row lack the same prices and the count follows from its tokens. The count of a period is therefore always known and is the sum of its days.
 
 | Record | Content |
 | --- | --- |
-| By runtime and model row | The figures, with provider, `billing`, `key`, `price_status`, `missing_price_reasons[]` and `unit_prices` |
+| By runtime and model row | The figures, with provider, `billing`, `key`, `price_status`, `unpriced_tokens`, `missing_price_reasons[]` and `unit_prices` |
 | `counts_from` | `billing_recorded_from`, when the period starts before it; else empty. A day or week wholly before it has no `billed_cost`: "not recorded", never $0 |
 | Run details | `{ rows, counts_from }`. Rows: the runs with usage in the period (C-3a); each has its run summary, marked as the run's whole life. A Team is listed when any of its members had usage in the period, and then whole: every member with usage, also those idle in the period, and the Team's whole figures. A delegated run is a row of its own and is not added to its delegator here. For days before `counts_from` a run is listed on every day between its first and its last use |
 
@@ -130,6 +131,15 @@ The page may group the table by runtime, provider, key or model. It then adds up
 - A run's usage is the sum of its rows, and is not stored again.
 - Rows, run record, daily rows and run days of one call are written in one transaction.
 - The kinds of money are never added to each other.
+- **Which tokens of a call have no price.** Thinking is a part of output and is never counted beside it.
+
+| The call's price status | Tokens counted |
+| --- | --- |
+| `estimated`, `local_no_api_bill` | 0 |
+| `price_missing` | Input and output, all |
+| `partial_price_missing` | Those of the parts named as missing: `standard_input_price` → standard input; `cache_read_input_price` → cache reads; `cache_creation_input_price` → cache writes without the 5 min and 1 h ones; `cache_creation_5m_input_price`, `cache_creation_1h_input_price` → each of them; `output_price` → output; `standard_input_tokens` → the input that is in no part. `reasoning_output_price` adds nothing (it is in output), nor does `pricing_tier_input_tokens` (the input was not reported, the rest has a price) |
+
+- A call keeps the price status it had when it was made. A price that a later version adds does not price earlier calls.
 - No key value, account data or provider text enters any record or message here.
 
 ## 4. Existing Data
@@ -137,7 +147,7 @@ The page may group the table by runtime, provider, key or model. It then adds up
 **M-1, at the first start of the new version.** It only adds; no stored figure is changed or deleted.
 
 1. SQL migration: create C-1 and C-3a, add the columns of C-3 and C-3b, set `billing` to `local` on daily rows whose price status says so, set `billing_recorded_from` to now where the coverage record exists.
-2. App-data migration, before agents can run: every run record with usage and no rows gets one earlier-usage row, with token, cost, cache and price values copied unchanged and no key, and its run days. Runtime, provider and model are filled when the record's identity summary has exactly one value for each; otherwise they stay empty: the usage cannot be split afterwards. Billing is `local` when the price status is `local_no_api_bill`, else `unknown`. Where it wrote such a row and `billing_recorded_from` is still empty (a version without a coverage record), it sets it to `coverage_start`: the server creates that record at the same start, just before this step. Without a coverage record (the standalone application host has none) it sets nothing.
+2. App-data migration, before agents can run: every run record with usage and no rows gets one earlier-usage row, with token, cost, cache and price values copied unchanged and no key, and its run days. Runtime, provider and model are filled when the record's identity summary has exactly one value for each; otherwise they stay empty: the usage cannot be split afterwards. Billing is `local` when the price status is `local_no_api_bill`, else `unknown`. `unpriced_tokens` is all input and output for `price_missing`, 0 for `estimated` and `local_no_api_bill`, and empty for every other status: the old record says that a part had no price, not how much. Where it wrote such a row and `billing_recorded_from` is still empty (a version without a coverage record), it sets it to `coverage_start`: the server creates that record at the same start, just before this step. Without a coverage record (the standalone application host has none) it sets nothing.
 
 Why not drop the old columns, as approved: an update from an older version runs the SQL step first and older app-data migrations after it, and those still use these columns. Dropping them would break such an update. Kept, they are also the backup, and an older build still shows the old figures.
 
@@ -150,18 +160,18 @@ A run on AutoByteus's own runtime with the Anthropic key "Company", then Codex o
   "billed_cost": 4.19, "unbilled_api_price_cost": 1.28, "other_cost": null, "unpriced_tokens": 2309800,
   "runtime_models": [
     { "runtime_kind": "autobyteus", "model_display_name": "claude-sonnet-5-5", "billing": "per_token",
-      "key": { "id": "3f9c0a1b2c4d", "label": "Company", "state": "named" }, "model_call_count": 42, "price_status": "priced", "estimated_api_total_cost": 4.19 },
+      "key": { "id": "3f9c0a1b2c4d", "label": "Company", "state": "named" }, "model_call_count": 42, "price_status": "priced", "unpriced_tokens": 0, "estimated_api_total_cost": 4.19 },
     { "runtime_kind": "codex_app_server", "model_display_name": "gpt-6.1-terra", "billing": "subscription",
-      "key": null, "model_call_count": 37, "price_status": "priced", "estimated_api_total_cost": 1.28 },
+      "key": null, "model_call_count": 37, "price_status": "priced", "unpriced_tokens": 0, "estimated_api_total_cost": 1.28 },
     { "runtime_kind": "antigravity_cli", "model_display_name": "gemini-3.7-flash", "billing": "unknown",
-      "key": null, "model_call_count": 9, "price_status": "no_price", "missing_price_reasons": ["no_public_price"], "estimated_api_total_cost": null } ] }
+      "key": null, "model_call_count": 9, "price_status": "no_price", "unpriced_tokens": 2309800, "missing_price_reasons": ["no_public_price"], "estimated_api_total_cost": null } ] }
 ```
 
 Earlier usage of a run that used two models:
 
 ```json
 { "runtime_kind": null, "model_display_name": null, "billing": "unknown", "key": null, "cache_state": "unknown",
-  "model_call_count": 118, "price_status": "partly_priced", "estimated_api_total_cost": 9.02 }
+  "model_call_count": 118, "price_status": "partly_priced", "unpriced_tokens": null, "estimated_api_total_cost": 9.02 }
 ```
 
 The notice: `{ "type": "RUN_USAGE_CHANGED", "payload": { "kind": "agent_team", "runId": "team_…" } }`
@@ -177,6 +187,10 @@ The notice: `{ "type": "RUN_USAGE_CHANGED", "payload": { "kind": "agent_team", "
 | UC-002 | A member with no usage yet (Grok 2.x reports at the end of a turn) whose delegated agent already used tokens | The member is listed with that usage, and the total has it |
 | UC-002 | A Team and an Org in which nobody ever delegated; a member removed while it works; a unit removed from the Org | The notice comes in all of them; the removed agent's usage stays in the total and has no row once it has left |
 | UC-001, old data | W4 an old run after M-1; W5 a run across the update | Totals unchanged |
+| UC-001, UC-002 | One model: a call of 259,000 tokens without a price, the app is updated and now has the price, a second call of 259,000. In a Team, another member made one call without a price | The run: 259,000 without a price, not 0. The Team: 518,000, not 0 (API-F-002) |
+| UC-005 | The same in Token Statistics: day 1 has 518,000 without a price, day 2 none | Both days together 518,000: never less than one of its days |
+| UC-001 | A call of 90,000 input (80,000 of it cache reads without a price) and 1,000 output | 80,000 |
+| UC-001, old data | Earlier usage that was priced in part, then a new call | Not known, for the row, the run and every sum with it; the amounts stay |
 | UC-003 | Renamed, removed key; vault node not reachable; a node that changed from its own keys to another node's vault | Name; "removed"; "unreadable", which `label: null` alone could not say; found among the node's own keys |
 | UC-003 | A relayed node: Claude by login token, OpenAI by key, Ollama | `subscription`; `per_token`; `local`: Ollama is not relayed there |
 | UC-005 | A run used on day 1 and day 60; period day 20 to 30 | Not listed, from C-3a; the daily rows have no run and could not answer |
@@ -189,4 +203,4 @@ Prototype: `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-
 
 ## 7. Own Review
 
-Each fact has one store that is read; each field has a writer and a reader; no field repeats another; nothing is kept for later. Fields considered and left out: the account of a subscription (autobyteus-498: an account's email appears only on its page), a stored spend total, the key's label or provider in C-1, a currency per row (all US dollars), a mark that a price step was assumed (Grok always reports its calls).
+Each fact has one store that is read; each field has a writer and a reader; no field repeats another; nothing is kept for later. `unpriced_tokens` in C-1 repeats nothing: a row adds up calls with and without a price and keeps only that there were both, so the count cannot be made from its other fields. Fields considered and left out: the account of a subscription (autobyteus-498: an account's email appears only on its page), a stored spend total, the key's label or provider in C-1, a currency per row (all US dollars), a mark that a price step was assumed (Grok always reports its calls).

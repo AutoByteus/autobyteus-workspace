@@ -27,6 +27,7 @@
 | SR-020 | Contract, architecture design | Final UI package (`6d1adf32`), checked by the Solution Designer 2026-12-23 | - | SR-019 | Approval stands; design `Ready` | C-5a, C-5b, C-6; REQ-005; AC-005 | One agent query; Team and Org answers with members |
 | SR-021 | Contract, architecture design | ARCH-REV-001, round 1, `Fail` (Design Impact) | AR-001 to AR-007, all accepted | SR-020 | Approval stands; design `Ready` for round 2 | C-3b, C-5, C-5a, C-5b, C-6, M-1; AC-009, AC-014 | See entry |
 | SR-022 | Contract, architecture design | ARCH-REV-002, round 2, `Fail` (Design Impact) | AR-006, AR-008, AR-009, all accepted | SR-021 | Approval stands; design `Ready` for round 3 | C-5b, M-1 | See entry |
+| SR-023 | Contract, architecture design, one acceptance criterion | API-REV-001, round 1, `Fail`; CRR-003 (Design Impact) | API-F-002, API-F-001 | SR-022 | Approval stands; design `Ready` for review | C-1, C-5, C-6, § 3, M-1; AC-002; DEC-030 | See entry |
 
 ## Revision Entries
 
@@ -196,3 +197,19 @@
 
 - Checked for AR-008: what `agentsOf` keeps in memory is dropped when members change (`runPartsChanged`), so a new member is not missed.
 - Approval impact: none.
+
+### SR-023 - After API/E2E round 1
+
+- **My error:** C-5 counted only the tokens of rows in which nothing has a price. REQ-003 asks for all tokens without a price. As soon as a model gets its price between two calls, its row has both, and the count fell to 0 in the run, its Team and Token Statistics. I had checked the rule on rows of one kind only.
+
+| Question of CRR-003 | Decision |
+| --- | --- |
+| 1. Meaning | All tokens without a price, wherever they are; on each row and each sum |
+| 2. Source for a run | Its own column in C-1, written per call by the fold. Daily rows need none |
+| 3. A call priced in part | Only the tokens of the parts without a price |
+| 4. Earlier usage priced in part | Not known, and so is every sum with it: "part has no price" without a number (DEC-030) |
+| API-F-001 | One change with it: the count or the remark stands under every amount |
+
+- Not chosen: counting from the daily rows (they do not name the run); one row per price status (one model would then have two rows on the screen); showing the known part of an unknown sum (a number that is too small).
+- Size and risk: unchanged, `Large` and `High`.
+- Approval impact: none. REQ-003 and the approved screens already say this; no text and no picture changes.
