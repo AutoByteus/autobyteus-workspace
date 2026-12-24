@@ -1,0 +1,155 @@
+# Code Review Revision Record
+
+## Revision Index
+
+| Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
+| --- | --- | --- | --- | --- | --- |
+| CRR-001 | `code-review-report.md` | Implementation Review; IR-001 | N/A | Fail, `Local Fix` | CR-001 to CR-005 |
+| CRR-002 | `code-review-report.md` | Implementation Review; IR-002 | Fail, `Local Fix` | Fail, `Local Fix` | CR-001 to CR-005 resolved; CR-006, CR-007 new |
+| CRR-003 | `code-review-report.md` | Correction after the Solution Designer's answer; SR-008 | Fail, `Local Fix` | Fail, `Local Fix` and `Design Impact` | CR-008 new; CR-007 reworded |
+| CRR-004 | `code-review-report.md` | Implementation Review; IR-003, IR-004 | Fail, `Local Fix` and `Design Impact` | Pass | CR-006, CR-007, CR-008 resolved |
+| CRR-005 | `api-e2e-test-review-report.md` | Test-code review; API-REV-001 | Pass | Not Applicable for test code; `Requirement Gap` | TR-001 new |
+
+## Revision Entries
+
+### CRR-001 — First source review
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 1
+- Review scope: `Full Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; no finding IDs
+- Relevant solution revision IDs: SR-007
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-001
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A
+- Current authoritative result: Fail, `Local Fix`
+- What changed in the review result and why: initial result. Two findings damage or lose files (CR-001, CR-002), two break approved behavior when a share is missing or comes back (CR-003, CR-004), one is structural (CR-005).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: CR-001 (High), CR-002 (High), CR-003 (High), CR-004 (High), CR-005 (Medium)
+- Material score or classification changes: first score 9.5; category 1: 7, category 5: 8. Classification `Large`, `High` confirmed
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: macOS end to end and N-1; N-8 with the real relay; AC-022 on the page; UC-007 between real nodes
+- Evidence: `review-evidence/crr-001/`
+
+### CRR-002 — The five fixes, and read-only files
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-001 to CR-005
+- Relevant solution revision IDs: SR-007
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, `Local Fix` (CRR-001)
+- Current authoritative result: Fail, `Local Fix`
+- What changed in the review result and why: the five findings are resolved. A real mount showed that a save over a read-only file still goes through on Linux 7.0 (CR-006). It was there in round 1 and I missed it. The design's sentence on creates needs a rewording (CR-007).
+- Supported product scenario / material-premise basis changes: S-5 added
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, High | Resolved | IR-002, IMP-20 | `Create` read; my run of `saves.sh` on kernel 7.0 with the CR-006 refusal added: `failed: 0` |
+| CR-002 | Open, High | Resolved | IR-002, IMP-21 | `Remove`, `Rename`, `MakeHardLink`, `forget` read; my run of `git-flush.sh`, same build: 202 of 202 |
+| CR-003 | Open, High | Resolved | IR-002, IMP-23 | `reasonOf` read; the extension goes on trying after `unreachable`; unit tests only |
+| CR-004 | Open, High | Resolved | IR-002, IMP-23 | `createWorkspace` read; the new test starts with an unregistered folder. The error's text is the sentence alone, which the start operations send as it is |
+| CR-005 | Open, Medium | Resolved | IR-002, IMP-23, IMP-24, IMP-27 | No optional or nullable `fileShares` or `extensions` is left on these paths |
+
+- New or remaining finding IDs: CR-006 (High), CR-007 (Low, Solution Designer)
+- Material score or classification changes: 9.5 → 9.7; category 1 stays 7, category 5 from 8 to 10, category 10 from 10 to 9.5
+- Recommended recipient: `/implementation_engineer`; `/solution_designer` for the wording of CR-007
+- Remaining risks or uncertainty: the joined two-VM run on these commits; CR-003 with real clocks; the client limits C-14 and C-15; the open items of CRR-001
+- Evidence: `review-evidence/crr-002/`
+
+### CRR-003 — A limit accepted by mistake
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, correction of round 2
+- Review scope: `N/A` (no new code)
+- Triggering role, report path, and finding or case IDs: Solution Designer, `solution-revision-record.md` SR-008, `evidence/14-look-again-before-a-create.txt`; CR-007 and candidate C-14
+- Relevant solution revision IDs: SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-005; SR-008 is under review
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, `Local Fix` (CRR-002)
+- Current authoritative result: Fail, `Local Fix` (CR-006) and `Design Impact` (CR-008)
+- What changed in the review result and why: CRR-002 rejected candidate C-14 because the server "cannot know". I took that from the handoff without testing it. The Solution Designer's prototype prevents the mixed file on all three systems, so C-14 is now finding CR-008.
+- Supported product scenario / material-premise basis changes: C-14 from `Reject` to `Promote`
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open, High | Open | CRR-002 | With the Implementation Engineer |
+| CR-007 | Open, Low | Reworded, not committed | SR-008 | Both texts read in the worktrees |
+
+- New or remaining finding IDs: CR-006 (High), CR-007 (Low, until committed), CR-008 (High)
+- Material score or classification changes: scores unchanged (category 1 stays 7); `Design Impact` added
+- Recommended recipient: `/implementation_engineer` for CR-006; CR-008 goes on through architecture review
+- Remaining risks or uncertainty: as CRR-002, without C-14
+
+### CRR-004 — Read-only files and mixed texts are fixed
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-006, CR-008
+- Relevant solution revision IDs: SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-003, IR-004
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, `Local Fix` and `Design Impact` (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: both High findings are fixed and shown on Linux 7.0, Linux 6.8 and macOS; the design's wording is committed. The branch conflicts with the current target, which is integration work and listed in the report.
+- Supported product scenario / material-premise basis changes: candidates C-17 to C-20 added; none promoted
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open, High | Resolved | IR-003, IMP-28, IMP-33 to IMP-35 | `Create` read; without the refusal its Go test fails (my run) |
+| CR-007 | Reworded, not committed | Resolved | SR-008, file server `ff25524` | Committed `DESIGN.md` and `design-spec.md:842-843` read |
+| CR-008 | Open, High | Resolved | SR-008, IR-004, IMP-33 to IMP-35, IMP-38 | `again.go`, `changing.go`, `server.go` read; without "look again" four Go tests fail (my run); the save scripts end with `failed: 0` on the three systems |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: 9.7 → 10; category 1 from 7 to 10, category 10 from 9.5 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the merge with `personal` (`fileShares` on the phone list, NAS and case numbers); several computers at once on SR-008; the open items of CRR-001
+- Evidence: IMP-28 to IMP-38
+
+### CRR-005 — No test code changed; three limits need a decision
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: `N/A` (no durable test changed)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; questions Q1 to Q3, FU-834-09
+- Relevant solution revision IDs: SR-007, SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-005, ARCH-REV-006
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-004)
+- Current authoritative result: `Not Applicable` for test code; `Requirement Gap` open
+- What changed in the review result and why: API/E2E measured that a pulled disk can lose a save reported done, which REQ-005 with DEC-834-10 rules out, and two limits the requirements do not name. CRR-004's result on the source stands.
+- Supported product scenario / material-premise basis changes: none until TR-001 is decided
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: TR-001 (Solution Designer)
+- Material score or classification changes: none
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: N-1 with the signed app blocks the release; the merge with `personal`; the user-only checks in the execution report
+- Evidence: `evidence/api-e2e/E09-disk.log`, `E19-mac-git-after-another.log`, `E19-AC009-three-computers-mac.log`, `E19-macos.log`

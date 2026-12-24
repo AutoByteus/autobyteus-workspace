@@ -37,8 +37,8 @@ const setup = (stored: StoredRemoteLinkCheck = "proceed") => {
   };
   // autobyteus-591 S-5: the record of runs their delegating node closed, cleared by that node's accepted message or work.
   const closed = { openedBy: vi.fn(async () => undefined) };
-  // autobyteus-587: every file a request names is complete here (`verify`), unless a test says otherwise.
-  const receivedFiles = { verify: vi.fn(async () => ({ ok: true as const })) as ReturnType<typeof vi.fn> };
+  // autobyteus-587: every file a request names is here (`accept`), unless a test says otherwise.
+  const receivedFiles = { accept: vi.fn(async (files: readonly unknown[]) => ({ accepted: true as const, files })) as ReturnType<typeof vi.fn> };
   return { receiver: new RemoteMessageReceiver(directory, titles, running, closed, receivedFiles as never),
     directory, roots, titles, running, liveRoot, closed, receivedFiles };
 };
@@ -202,9 +202,9 @@ describe("autobyteus-587 (RF-5): a request's files are complete here before any 
 
   it("a message or work packet naming a file this node does not hold complete is refused, after the link check, and reaches no root", async () => {
     const f = setup();
-    f.receivedFiles.verify.mockResolvedValue({ ok: false, name: "brief.pdf" });
     const refused = { accepted: false, code: "REFERENCE_FILE_CHECK_FAILED",
       message: "The file brief.pdf has not been received complete on this node, so the message was not delivered." };
+    f.receivedFiles.accept.mockResolvedValue(refused);
     await expect(f.receiver.accept(request({ files }), PEER)).resolves.toEqual(refused);
     await expect(f.receiver.accept(request({ kind: "work_packet", targetRoot: { kind: "agent", runId: "pm_b" }, files }), PEER)).resolves.toEqual(refused);
     await expect(f.receiver.acceptRunMessage({ fromNodeId: PEER.nodeId, toNodeId: "srv_node_b", messageId: "m", sender: { agentRunId: "pm_a", address: null },
@@ -212,18 +212,23 @@ describe("autobyteus-587 (RF-5): a request's files are complete here before any 
     expect(f.roots.team.acceptRemoteMessage).not.toHaveBeenCalled();
     expect(f.roots.standalone.acceptRemoteWorkPacket).not.toHaveBeenCalled();
     expect(f.liveRoot.acceptPeerRunMessage).not.toHaveBeenCalled();
-    expect(f.receivedFiles.verify).toHaveBeenCalledWith(files);
+    expect(f.receivedFiles.accept).toHaveBeenCalledWith(files, PEER);
     // A sender the stored links refuse is refused as not linked, before its files are asked about.
     const unlinked = setup("not_linked");
     await expect(unlinked.receiver.accept(request({ files }), PEER)).resolves.toMatchObject({ code: "REMOTE_TARGET_NOT_PERMITTED" });
-    expect(unlinked.receivedFiles.verify).not.toHaveBeenCalled();
+    expect(unlinked.receivedFiles.accept).not.toHaveBeenCalled();
   });
 
-  it("complete files go with the message and the work packet to the root, which places them", async () => {
+  it("the files go to the root as this node has them, with the message and the work packet", async () => {
     const f = setup();
-    await f.receiver.accept(request({ files }), PEER);
-    expect(f.roots.team.acceptRemoteMessage).toHaveBeenCalledWith(expect.objectContaining({ files }));
-    await f.receiver.accept(request({ kind: "work_packet", targetRoot: { kind: "agent", runId: "pm_b" }, files }), PEER);
-    expect(f.roots.standalone.acceptRemoteWorkPacket).toHaveBeenCalledWith(expect.objectContaining({ files }));
+    // autobyteus-834: a file in a shared folder arrives named by its share; the root gets its path here.
+    const sent = [{ sharedFolder: { nodeId: "srv_store", name: "projects" }, path: "a/brief.pdf", name: "brief.pdf" }];
+    const here = [{ localPath: "/Volumes/autobyteus-files/projects/a/brief.pdf", name: "brief.pdf" }];
+    f.receivedFiles.accept.mockResolvedValue({ accepted: true, files: here });
+    await f.receiver.accept(request({ files: sent }), PEER);
+    expect(f.roots.team.acceptRemoteMessage).toHaveBeenCalledWith(expect.objectContaining({ files: here }));
+    await f.receiver.accept(request({ kind: "work_packet", targetRoot: { kind: "agent", runId: "pm_b" }, files: sent }), PEER);
+    expect(f.roots.standalone.acceptRemoteWorkPacket).toHaveBeenCalledWith(expect.objectContaining({ files: here }));
+    expect(f.receivedFiles.accept).toHaveBeenLastCalledWith(sent, PEER);
   });
 });

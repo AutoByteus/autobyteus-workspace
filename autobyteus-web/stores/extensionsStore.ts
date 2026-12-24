@@ -33,6 +33,8 @@ interface ExtensionsStoreState {
   logFor: string | null;
   logLines: string[];
   removeFor: string | null;
+  /** The extension whose switch asks before it turns off (autobyteus-834). */
+  turnOffFor: string | null;
   pageOpen: boolean;
   bindingRevision: number;
 }
@@ -61,6 +63,7 @@ export const useExtensionsStore = defineStore('extensions', {
     logFor: null,
     logLines: [],
     removeFor: null,
+    turnOffFor: null,
     pageOpen: false,
     bindingRevision: -1,
   }),
@@ -157,6 +160,7 @@ export const useExtensionsStore = defineStore('extensions', {
       await this.lifecycle(id, 'update', UpdateExtension, 'updateExtension');
     },
     async setEnabled(id: string, enabled: boolean): Promise<void> {
+      this.turnOffFor = null;
       delete this.justInstalled[id];
       await this.lifecycle(id, 'switch', SetExtensionEnabled, 'setExtensionEnabled', { enabled });
     },

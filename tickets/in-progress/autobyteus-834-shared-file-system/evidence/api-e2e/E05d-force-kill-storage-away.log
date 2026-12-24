@@ -1,0 +1,127 @@
+# Case: E05d
+# Command: node tools/e05.mjs B (force-kill, storage away)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:29:47 before: {"ordinary":"active/idle","claude":"active/idle","codex":"active/idle"} mounts 1 claude:1066(parent 1, 268s) node-server:1565(parent 1, 51s) file-server:1634(parent 1565, 49s) carrier:1642(parent 1565, 49s) claude:1658(parent 1565, 49s) claude:1773(parent 1565, 44s) codex:1781(parent 1565, 44s) claude:1990(parent 1565, 44s) claude:1997(parent 1565, 44s) claude:2016(parent 1565, 43s)
+21:29:47 --- B: force-kill while the storage computer has no network; then the network comes back
+21:29:57 laptop sees unreachable
+21:29:57 killed main process 1565
+21:29:59 laptop up after 3s at 192.168.64.23
+21:30:04 ordinary agent active again after node up: {"ordinary":"2.6s"}
+21:30:24 25.1s after up, storage still away: {"ordinary":"active/idle","claude":"not-active/offline","codex":"not-active/offline"} share: unreachable mounts 0 folder: 0 | exit 0 | dr-xr-xr-x root (0.0s)
+21:30:26 writing to the waiting agent: the sentence shows after 0.1s
+21:30:26 page: te, or upload)
+Projects
+Files
+Messages
+Terminal
+Activity
+Token
+Artifacts
+Browser
+Computers
+Background Tasks
+Current count unavailable
+Activity
+7 Events
+System instructions
+AutoByteus-supplied · Claude Agent SDK systemPrompt
+Captured Dec 23, 2026, 10:09:04 PM · 4235 characters
+AVAILABLE
+Bash
+#call_0
+SUCCESS
+Arguments
+Result
+Bash
+#call_0
+RUNNING
+Arguments
+Bash
+#call_0
+SUCCESS
+Arguments
+Result
+Bash
+#call_0
+SUCCESS
+Arguments
+Result
+Bash
+#call_0
+RUNNING
+Arguments
+Bash
+#call_0
+SUCCESS
+Arguments
+Result
+21:30:56 waited past 60 s:  {"ordinary":"active/idle","claude":"not-active/error","codex":"not-active/offline"}
+21:31:04 office network up; share agents active after: {"claude":"5.1s","codex":"5.1s"} {"ordinary":"active/idle","claude":"active/idle","codex":"active/idle"}
+21:31:04 mounts 1 folder: 18 | exit 0 | drwx------ admin (0.0s)
+21:31:04 log:
+Runs after the restart: some wait until their shared folder can be used.
+Running runs after the restart: 1 brought back, 0 skipped, 0 failed
+Running runs after the restart: 7 brought back, 0 skipped, 0 failed
+21:31:08 claude after the storage came back, turn took 3.538 s; status Idle
+21:31:08 claude page: hem (for example with ps and the pids you were given); stop any you still need and start them again so they are tracked, or continue your work.
+DA
+Daily Assistant
+Bash
+· pwd; cat e05-slow.txt
+/Volumes/autobyteus-files/projects
+started
+You
+Reply with the output of: pwd; cat e05-slow.txt
+DA
+Daily Assistant
+Bash
+· pwd; cat e05-slow.txt
+/Volumes/autobyteus-files/projects
+started
+Context Files (0)
+(drag, paste, or upload)
+21:31:13 codex after the storage came back, turn took 3.04 s; status Idle
+21:31:13 codex page: DA
+Reply with the output of the command pwd…
+Idle
+You
+Reply with the output of the command pwd only. (codex)
+DA
+Daily Assistant
+run_bash
+· /bin/bash -lc pwd
+/Volumes/autobyteus-files/projects
+You
+Reply with the output of: pwd; cat e05-slow.txt
+DA
+Daily Assistant
+run_bash
+· /bin/bash -lc 'pwd; cat e05-slow.txt'
+/Volumes/autobyteus-files/projects
+started
+Context Files (0)
+(drag, paste, or upload)
+21:31:16 ordinary ordinary agent, turn took 2.024 s; status Idle
+21:31:16 ordinary page: DA
+Reply with the output of the command pwd…
+Idle
+You
+Reply with the output of the command pwd only. (ordinary)
+DA
+Daily Assistant
+Bash
+· pwd
+/home/admin/j/data/temp_workspace
+You
+Reply with the output of pwd only.
+DA
+Daily Assistant
+Bash
+· pwd
+/home/admin/j/data/temp_workspace
+Context Files (0)
+(drag, paste, or upload)
+21:31:16 page errors: []

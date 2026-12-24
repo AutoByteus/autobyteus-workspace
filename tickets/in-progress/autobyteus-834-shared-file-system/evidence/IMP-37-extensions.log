@@ -1,0 +1,13 @@
+IMP-37: extensions 28cffb6, 2026-12-23 16:28, macOS host. Command: npm test (excerpt: totals, failures, the tests this change added or edited)
+exit 0
+# tests 163
+# suites 0
+# pass 163
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+ok 103 - another computer lists the share, connects, and both cards say so
+ok 114 - asked before it has started, a computer answers from its record, never "no share"
+ok 115 - a stream is joined to the program only when its opening names the connected computer’s system
+ok 118 - Linux: the shown command sets up once, the page goes on by itself, and the helper mounts and links

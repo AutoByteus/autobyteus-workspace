@@ -1,0 +1,101 @@
+# Case: E11
+# Command: node tools/e11.mjs shared toggle
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:14:51 --- two computers in the shared folder
+22:15:03 laptop agent: SL Skilled Laptop Skill LAPTOP-ALPHA 
+22:15:03 entries: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945; e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1; learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:15:11 study agent (same alpha, plus beta): Skill Skill STUDY-ALPHA STUDIO-BETA Correction: STUDY-ALPHA STUDY-BETA 
+22:15:11 entries seen on study: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945; e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1; e834-beta -> /Volumes/autobyteus-files/.skills/0124f256e29ee8b566253498b2658c33; learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22;  | here in .skills: 0124f256e2 -> /home/admin/j/data/skills/e834-beta; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha;
+22:15:11 entries seen on laptop: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945; e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1; e834-beta -> /Volumes/autobyteus-files/.skills/0124f256e29ee8b566253498b2658c33; learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:15:13 laptop agent again, with study running: Use your e834-alpha skill: what is the secret word of e834-alpha? Reply with the word only. SL Skilled Laptop LAPTOP-ALPHA 
+22:15:17 laptop run ended. entries on study: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945; e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1; e834-beta -> /Volumes/autobyteus-files/.skills/0124f256e29ee8b566253498b2658c33; learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22;  | here in .skills: 0124f256e2 -> /home/admin/j/data/skills/e834-beta; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha;
+22:15:19 study agent after the other ended: Use your skills: what are the secret words of e834-alpha and of e834-beta? Reply with the two words only. SS Skilled Study STUDY-ALPHA STUDY-BETA 
+22:15:23 both ended. on the storage disk: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945; e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1; e834-beta -> /Volumes/autobyteus-files/.skills/0124f256e29ee8b566253498b2658c33; learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22;  | here in .skills:
+22:15:23 .skills on laptop/study: 6 0
+file:///Users/normy/.cache/e834-api/tools/vm.mjs:23
+  if (done.code !== 0) throw new Error(`${node}: ${command}\n${done.code}\n${done.out}\n${done.err}`)
+                             ^
+
+Error: office: mkdir -p ~/j/real-projects/.claude/skills/e834-beta && printf -- '---\nname: e834-beta\ndescription: Holds the secret word of e834-beta. Use it when asked for it.\n---\n\nThe secret word of e834-beta is PROJECT-OWN.\n' > ~/j/real-projects/.claude/skills/e834-beta/SKILL.md
+1
+
+mkdir: cannot create directory ‘/home/admin/j/real-projects/.claude/skills/e834-beta’: File exists
+    at must (file:///Users/normy/.cache/e834-api/tools/vm.mjs:23:30)
+    at Object.shared (file:///Users/normy/.cache/e834-api/tools/e11.mjs:65:5)
+    at async file:///Users/normy/.cache/e834-api/tools/e11.mjs:124:43
+
+Node.js v22.23.1
+22:16:03 study agent, the folder has its own e834-beta: killed Study An Error Occurred Workspace skill path collision for Claude Agent SDK skill 'e834-beta': path '/Volumes/autobyteus-files/projects/.claude/skills/e834-beta' already exists as a directory. 
+22:16:04 entries: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945; e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1; e834-beta (folder); learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22;  | here in .skills:
+22:16:29 after it ended, the own folder is there: The secret word of e834-beta is PROJECT-OWN.
+answer-runtime-request
+e834-alpha
+e834-beta
+learn-routing-knowledge
+22:16:29 --- a folder is shared, then unshared, while an agent works in it (laptop shares its own)
+22:16:35 before sharing: SL Skilled Laptop Skill LAPTOP-ALPHA  | entries: e834-alpha -> /home/admin/j/data/skills/e834-alpha;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:16:46 shared while it works. entries: e834-alpha -> /Volumes/autobyteus-files/.skills/57b86fed1de814346084e0e9b8cfdcce;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 57b86fed1d -> /home/admin/j/data/skills/e834-alpha; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:16:48 same agent after sharing: Skilled Laptop Read · e834-alpha/SKILL.md LAPTOP-ALPHA 
+22:16:58 sharing stopped while it works. entries: e834-alpha -> /home/admin/j/data/skills/e834-alpha;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:16:59 same agent after stop: Use your e834-alpha skill: what is the secret word of e834-alpha? Reply with the word only. SL Skilled Laptop LAPTOP-ALPHA 
+22:17:47 run ended. entries:  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:22:46 page errors: []
+22:23:02 --- the extension is turned off, an agent starts in the shared folder, then it is turned on again
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="extension-turn-off-confirm"]')
+
+    at Object.off (/Users/normy/.cache/e834-api/tools/e11.mjs:108:77)
+    at async file:///Users/normy/.cache/e834-api/tools/e11.mjs:128:43 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.1
+22:23:53 --- the extension is turned off, an agent starts in the shared folder, then it is turned on again
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="extension-page-shared-file-system"] iframe').contentFrame().locator('#folder')
+    - locator resolved to <input id="folder" class="mono" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="folder-msg"/>
+    - fill("/home/admin/j/skillws")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    60 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+    at Object.off (/Users/normy/.cache/e834-api/tools/e11.mjs:104:36)
+    at async file:///Users/normy/.cache/e834-api/tools/e11.mjs:129:43 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.1
+22:24:30 --- the extension is turned off, an agent starts in the shared folder, then it is turned on again
+22:24:32 asked: Turn off Shared File System? | Embedded Node stops sharing skillws and disconnects from projects and usbwork. Agents working in those folders get errors until you turn it on again. The files stay where they are. | Cancel | Turn off
+22:24:41 turned off; laptop fileShares: []
+22:24:47 agent started while off: SL Skilled Laptop Skill LAPTOP-ALPHA  | entries: e834-alpha -> /Volumes/autobyteus-files/.skills/57b86fed1de814346084e0e9b8cfdcce;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 57b86fed1d -> /home/admin/j/data/skills/e834-alpha; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:24:50 turned on again. entries: e834-alpha -> /Volumes/autobyteus-files/.skills/57b86fed1de814346084e0e9b8cfdcce;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 57b86fed1d -> /home/admin/j/data/skills/e834-alpha; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:24:51 same agent after on: Use your e834-alpha skill: what is the secret word of e834-alpha? Reply with the word only. SL Skilled Laptop LAPTOP-ALPHA 
+22:24:53   (terminate answered in 0.349 s; closing the window 1.055 s)
+22:24:56 run ended. entries: e834-alpha -> /Volumes/autobyteus-files/.skills/57b86fed1de814346084e0e9b8cfdcce;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:25:04 sharing stopped; laptop own share: null
+22:25:16 page errors: ["409 http://192.168.64.23:8000/rest/extensions/shared-file-system/actions/state","Failed to load resource: the server responded with a status of 409 (Conflict)","409 http://192.168.64.23:8000/rest/extensions/shared-file-system/actions/state","Failed to load resource: the server responded with a status of 409 (Conflict)","409 http://192.168.64.23:8000/rest/extensions/shared-file-system/actions/state","Failed to load resource: the server responded with a status of 409 (Conflict)"]
+22:25:28 in the folder that is no longer shared: e834-alpha -> /Volumes/autobyteus-files/.skills/57b86fed1de814346084e0e9b8cfdcce POINTS-NOWHERE

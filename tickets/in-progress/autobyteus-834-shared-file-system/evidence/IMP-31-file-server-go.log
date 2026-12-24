@@ -1,0 +1,34 @@
+# IMP-31: file server vet, format and race tests with the refusal of CR-006
+Commands: go vet ./...; gofmt -l cmd internal; go test -race -count=1 ./...
+Commit: autobyteus file server 5a71d94 (uncommitted in the worktree: DESIGN.md , the Solution Designer's)
+Environment: macOS 26.5.2 arm64, go1.27.4
+Date: 2026-12-23
+
+$ go vet ./...
+exit=0
+$ gofmt -l cmd internal
+exit=0
+$ go test -race -count=1 ./...
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	2.371s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	4.833s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	2.275s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	2.025s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	1.971s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	2.459s
+exit=0
+
+$ go test -count=1 -run "ReadOnly|ACreate" -v ./internal/nfs
+--- PASS: TestACreateWithoutASizeKeepsWhatIsInTheFile (0.00s)
+--- PASS: TestACreateThatNamesASizeSetsItAndNothingElse (0.01s)
+--- PASS: TestACreateThatNamesASizeIsRefusedForAReadOnlyFile (0.00s)
+--- PASS: TestAFileItsOwnerMadeReadOnlyCanStillBeWritten (0.01s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	0.338s
+
+$ the same test without the refusal (operations.go of 917c3e1)
+--- FAIL: TestACreateThatNamesASizeIsRefusedForAReadOnlyFile (0.01s)
+    server_test.go:253: status 0, want 13
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-file-server/internal/nfs	0.323s
+FAIL

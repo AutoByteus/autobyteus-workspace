@@ -1,0 +1,18 @@
+# Case: E01
+# Command: node tools/e01e.mjs (first part); the last three lines are console output of e01b.mjs and e01c.mjs of 2026-12-23, copied from this session transcript (they were not saved to a file then)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs e834-a (office, kernel 7.0), e834-b (laptop, 6.8); built server in each
+# Date (UTC): 2026-12-24 (04:31); copied lines 2026-12-23 (16:30)
+
+04:31:39 office share: ok | laptop rows: ["study/usbwork unreachable","office/projects connected"]
+04:31:40 round 1: stopped; laptop row: ended
+04:31:45 round 1: office reads ok 86 ms after Share was asked; laptop lists it 1418 ms after Share was asked, as "available"
+04:31:50 round 2: stopped; laptop row: ended
+04:31:55 round 2: office reads ok 120 ms after Share was asked; laptop lists it 1755 ms after Share was asked, as "available"
+04:32:00 round 3: stopped; laptop row: ended
+04:32:05 round 3: office reads ok 98 ms after Share was asked; laptop lists it 1821 ms after Share was asked, as "available"
+
+--- 2026-12-23, console
+16:30:11 shared after the step in 1843 ms
+16:30:41 laptop connected after the step in 1663 ms
+16:30:51 study connected after the step in 1127 ms

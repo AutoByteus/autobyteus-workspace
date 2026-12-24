@@ -1,0 +1,29 @@
+# Case: E24
+# Command: node tools/e24.mjs (12 s between the first turn and the kill)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+00:38:40 agent running in the share: daily_assistant_d8131a5f62454915962c0868e5c1fe54 true
+00:38:52 running-run record before the kill holds this run: true
+00:38:52 processes before: 11
+00:38:53 force-kill (node and its helpers): 5413 5425 5641 5655 5656 5971 10809
+00:38:58 left running:   284     1 /usr/libexec/com.apple.cmio.videodriverkithostextension.systemextension/Contents/MacOS/com.apple.c
+  290     1 /System/Library/Frameworks/CoreMediaIO.framework/Versions/A/Resources/UVCAssistant.systemextension
+  410     1 /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/XPCServices/extensionkitservic
+  486     1 /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/XPCServices/extensionkitservic
+ 1514     1 /usr/libexec/diagnosticextensionsd
+ 1842     1 /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/XPCServices/extensionkitservic
+ 7996     1 /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/XPCServices/extensionkitservic
+00:38:58 mounts while dead: 127.0.0.1:/<token redacted> on /Volumes/autobyteus-files/projects (nfs, no
+00:39:06 on the Mac, list the connected folder: /Volumes/autobyteus-files/projects | exit 0 | 7.6s
+00:39:06 office, list the Mac’s folder: ls: cannot access '/Volumes/autobyteus-files/macwork': Input/output error | exit 2 | 0.0s
+00:39:06 starting AutoByteus again
+00:39:11 connected folder back 4.6 s after the start | list: before.txt claude-a.txt claude-b.txt claude-turn1.txt codex-a.txt | exit 0 | 0.0s
+00:39:11 mounts after: 127.0.0.1:/<token redacted> on /Volumes/autobyteus-files/projects (nfs, no
+00:39:12 office has the Mac’s folder again 5.9 s | reads: kept-on-the-mac | exit 0 | 0.0s
+00:39:15 the agent run is active again 9.5 s after the start
+00:39:21 turn done after 2.021 s
+00:39:23 chat: lder and reply with the word only. | DA | Daily Assistant | Read | · e21/word.txt | heliotrope | You | Write the word again, this time into e21/after-kill.txt, then reply with the word only. | DA | Daily Assistant | Write | · e21/after-kill.txt | heliotrope | 
+00:39:23 on the storage computer: heliotrope
+00:39:23 page errors: []

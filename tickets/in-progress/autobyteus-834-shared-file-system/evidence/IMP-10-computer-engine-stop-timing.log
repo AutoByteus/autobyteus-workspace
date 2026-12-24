@@ -1,0 +1,59 @@
+Case: FU-834-04 — computer-engine stop-timing tests fail under load
+Command: node --test tests/computer-engine.test.mjs (86 tests); the last run is the whole `npm test` (161 tests)
+Repository: AutoByteus/autobyteus-extensions; base 16d283b (untouched copy from `git archive`) and the ticket's work tree
+Environment: macOS 26.5 (Darwin 25.5.0), arm64, the founder's Mac under load (load average 30 or more), 2026-12-23
+The ticket does not change computer-engine/ or its tests.
+
+Three runs of the file alternated base/ticket under that load: in the first, one test failed on EACH side
+(ticket: test 27; base: test 29); runs two and three passed on both. Separate runs before that: base 86/86,
+ticket tree 84/86 (the excerpt below). The last alternated runs' full logs showed 86/86 on both.
+The same day on a Linux arm64 VM the whole repository passed 161/161.
+
+== A run of the ticket's tree (84 of 86)
+not ok 27 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+  ---
+  duration_ms: 392.351541
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system/tests/computer-engine.test.mjs:703:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(running('sleep 41.25'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+not ok 29 - the lifecycle stop during a start cancels it within the bound, behind no action
+  ---
+  duration_ms: 5392.890583
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system/tests/computer-engine.test.mjs:738:1'
+  failureType: 'testCodeFailure'
+  error: "timed out waiting for the start's process group gone"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system/tests/computer-engine.test.mjs:697:38)
+    async TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system/tests/computer-engine.test.mjs:752:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# tests 86
+# pass 84
+# fail 2
+
+== Whole npm test on the ticket's tree (160 of 161)
+not ok 54 - Linux lifecycle stop at the second host check invalidates a prepared fresh boot
+  ---
+  duration_ms: 681.334
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system/tests/computer-engine.test.mjs:1243:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'limactl stop --force c'
+    + ]
+# tests 161
+# pass 160
+# fail 1

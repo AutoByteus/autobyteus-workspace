@@ -1,0 +1,57 @@
+######## job 151396938080
+== user: runner uid=1001 (not root: yes)
+== mountpoint owner:   File: "/home/runner/autobyteus-shared-probe"
+    ID: 56a4714698f9ac56 Namelen: 255     Type: ext2/ext3
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 37815964   Free: 22714553   Available: 22710457
+Inodes: Total: 19529728   Free: 18348949
+runner
+== M1 mount as the ordinary user (no sudo):
+mount: /home/runner/autobyteus-shared-probe: must be superuser to use mount.
+       dmesg(1) may have more information after failed mount system call.
+   exit=32
+== M1b the same mount WITH sudo (a one-time administrator step):
+   exit=0
+127.0.0.1:/ on /home/runner/autobyteus-shared-probe type nfs (rw,relatime,vers=3,rsize=1048576,wsize=1048576,namlen=255,soft,nolock,fatal_neterrors=none,proto=tcp,port=20490,timeo=10,retrans=2,sec=sys,mountaddr=127.0.0.1,mountvers=3,mountport=20490,mountproto=tcp,local_lock=all,addr=127.0.0.1)
+== F1 read existing: hello from the storage side
+== F2 write: written-on-client
+== F3 mkdir/rename/delete: moved.txt
+ok
+== F4 git init + commit in the share:
+   fatal: cannot copy '/usr/share/git-core/templates/hooks/push-to-checkout.sample' to '/home/runner/autobyteus-shared-probe/repo/.git/hooks/push-to-checkout.sample': Input/output error
+== F5 1000 small files: real	0m0.243s
+== F6 a 50 MB file: real	0m0.002s
+real	0m0.124s size_on_storage=51200KB
+== L1 the server is lost (killed); how long does a read take, and what does it return?
+   exit=1 after 3 s: cat: /home/runner/autobyteus-shared-probe/existing.txt: Input/output error
+== L2 unmount as the ordinary user: umount.nfs: failed to prepare umount: Operation not permitted
+
+umount.nfs: failed to prepare umount: Operation not permitted
+
+0 mounts left
+== server log:
+   2026/12/14 04:33:02 serving /home/runner/work/_temp/share-src on 127.0.0.1:20490
+   2026/12/14 04:33:23 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+   2026/12/14 04:33:23 [ERROR] Error applying attributes: Operation not supported: permission denied
+######## job 151396938121
+== user: runner uid=501 (not root: yes)
+== mountpoint owner: runner
+== M1 mount_nfs as the ordinary user (no sudo):
+   exit=0
+127.0.0.1:/ on /Users/runner/autobyteus-shared-probe (nfs, nodev, nosuid, mounted by runner)
+== F1 read existing: hello from the storage side
+== F2 write: written-on-client
+== F3 mkdir/rename/delete: moved.txt
+ok
+== F4 git init + commit in the share:
+   fatal: cannot copy '/opt/homebrew/opt/git/share/git-core/templates/info/exclude' to '/Users/runner/autobyteus-shared-probe/repo/.git/info/exclude': Input/output error
+== F5 1000 small files: real	0m0.862s
+== F6 a 50 MB file: real	0m0.308s size_on_storage=51200KB
+== L1 the server is lost (killed); how long does a read take, and what does it return?
+.github/probe-834/run.sh: line 32:  1880 Terminated: 15          ./usernfs "$SRC" 20490 > "$RUNNER_TEMP/usernfs.log" 2>&1
+   exit=127 after 0 s: .github/probe-834/run.sh: line 29: timeout: command not found
+== L2 unmount as the ordinary user: 0 mounts left
+== server log:
+   2026/12/14 04:33:24 serving /Users/runner/work/_temp/share-src on 127.0.0.1:20490
+   2026/12/14 04:33:26 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+   2026/12/14 04:33:26 [ERROR] Error applying attributes: Operation not supported: permission denied

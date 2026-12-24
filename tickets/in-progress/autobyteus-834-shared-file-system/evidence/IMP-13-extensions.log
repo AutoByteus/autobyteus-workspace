@@ -1,0 +1,43 @@
+# IMP-13: the extensions repository's tests
+Command: npm test
+Commit: c04ad1f (autobyteus-extensions, branch codex/autobyteus-834-shared-file-system)
+Environment: macOS 26.5.2 arm64, node v22.23.1
+Date: 2026-12-23
+
+not ok 27 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+# tests 162
+# pass 161
+# fail 1
+exit=1
+$ node --test tests/computer-engine.test.mjs   # the file of the one failure (FU-834-04), alone
+# tests 86
+# pass 86
+# fail 0
+exit=0
+
+## The Shared File System tests, listed
+ok 1 - the package is one AutoByteus 5 accepts, and no release is installed without its checksums
+ok 2 - Share says every refusal at once, for the name and for the folder
+ok 3 - the first Share asks for the one step; a closed window changes nothing; Try again goes on to share
+ok 4 - Cancel at the one step brings the form back
+ok 5 - a disk macOS refuses is said at the form, and nothing is kept
+ok 6 - a folder chosen through a link is shared by its real folder, which AutoByteus is told
+ok 7 - another computer lists the share, connects, and both cards say so
+ok 8 - the card counts and lists what stops, in both languages
+ok 9 - a name has one folder here: another computer’s, or the own share’s, is refused until it is free
+ok 10 - a storage computer that cannot be reached: said, and it comes back by itself on the same mount
+ok 11 - a disk that is away or refused there, and a permission refused here, are said and clear by themselves
+ok 12 - a folder that is gone there is unmounted and said, and is mounted again when it is back
+ok 13 - Stop sharing ends it on the others, and a new share of the name is offered again
+ok 14 - another share under the same name, shared while this computer was away, is mounted anew
+ok 15 - Disconnect removes the mount and the empty folder; the files stay there
+ok 16 - Turn off unmounts and unlinks and keeps the records; Turn on brings both back without a password
+ok 17 - what a killed node left mounted is unmounted before anything is connected again
+ok 18 - asked before it has started, a computer answers from its record, never "no share"
+ok 19 - a Connect that does not work is said in the row and leaves nothing behind
+ok 20 - the file server that ends by itself is started again
+ok 21 - Linux: the shown command sets up once, the page goes on by itself, and the helper mounts and links
+ok 22 - Linux: a changed setup file is refused, and the helper does nothing but its four jobs on entries of its folder
+# tests 22
+# pass 22
+# fail 0

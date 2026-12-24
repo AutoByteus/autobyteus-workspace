@@ -1,0 +1,16 @@
+# IMP-21: the files git writes are flushed to the disk, before and after CR-002
+Command: probes/fix-crr-001/git-flush.sh (strace of the share program's fsync calls while git commits 200 files over the mount)
+Commit: file server fa59c1b (before); 917c3e1 production code (after)
+Environment: throwaway Ubuntu 24.04 arm64 VM, kernel 7.0.0-44
+Date: 2026-12-23
+
+=== before
+7.0.0-44-generic
+loose objects made: 202
+flushes of files under .git/objects: 7
+exit=1
+=== after
+7.0.0-44-generic
+loose objects made: 202
+flushes of files under .git/objects: 202
+exit=0

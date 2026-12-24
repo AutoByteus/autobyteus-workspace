@@ -1,0 +1,48 @@
+# Case: E01 (AC-014 at 390 px)
+# Command: node tools/e01g.mjs <office|laptop> and node tools/e01h.mjs; headless Chrome at 390x844 (2600 high for the whole share page), my Nuxt dev server on the built nodes
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs e834-a (office, kernel 7.0), e834-b (laptop, 6.8); built server in each
+# Date (UTC): 2026-12-24 (04:34 to 04:37)
+# Note: the elements counted past the edge on the card view are the app-wide pop-up messages (my desktop stand-in cannot
+# answer the update check); the card itself fits. For the step view the laptop VM mount helper was moved away first.
+
+--- E01g-office
+04:34:52 office en card: width 390, scroll width 390, elements past the edge 4 ["div.fixed top-5 right-5 z-[10000] w-full max right=370","div.space-y-3 right=370","div.p-4 rounded-md shadow-lg text-white text right=370","div.p-4 rounded-md shadow-lg text-white text right=370"]
+04:34:55 office en share page: frame width 316, scroll width 316, elements past the edge 0 | frame height 841
+04:34:55 office en share page reads: Shared from other computers | usbmacNo longer shared | mac · agents working in it get errors | Dismiss | macworkNot reachable | /Volumes/autobyteus-files/macwork | Agents working in it get errors until mac is back; it reconnects by itself. | Disconnect | skill
+04:34:58 office en turn-off dialog: box x 16..374, y 301..543 of 390x844 | buttons ["Cancel 178..258x481..519","Turn off 266..350x481..519"] | focus on Cancel
+04:35:00 office en remove dialog: box x 16..374, y 277..567 of 390x844 | buttons ["Cancel 178..257x505..543","Remove 265..350x505..543"] | focus on Cancel
+04:35:00 office en card after Escape: Shared File System 1.0.0 Not ready Use one folder on all you
+04:35:04 office zh-CN card: width 390, scroll width 390, elements past the edge 4 ["div.fixed top-5 right-5 z-[10000] w-full max right=370","div.space-y-3 right=370","div.p-4 rounded-md shadow-lg text-white text right=370","div.p-4 rounded-md shadow-lg text-white text right=370"]
+04:35:07 office zh-CN share page: frame width 316, scroll width 316, elements past the edge 0 | frame height 820
+04:35:07 office zh-CN share page reads: 其他电脑共享的文件夹 | usbmac不再共享 | mac · 在其中工作的智能体会收到错误 | 知道了 | macwork无法访问 | /Volumes/autobyteus-files/macwork | 在 mac 恢复之前，在其中工作的智能体会收到错误；它会自动重新连接。 | 断开连接 | skillws | laptop · 可用 7 GB | 连接 | 这台电脑共享的文件夹 | 名称 | projects | 文件夹 | /home/admin/j/real-projects | 可用空间 | clou
+04:35:10 office zh-CN turn-off dialog: box x 16..374, y 313..531 of 390x844 | buttons ["取消 222..283x469..507","关闭 291..350x469..507"] | focus on 取消
+04:35:12 office zh-CN remove dialog: box x 16..374, y 301..543 of 390x844 | buttons ["取消 222..283x481..519","移除 291..350x481..519"] | focus on 取消
+04:35:12 office zh-CN card after Escape: 共享文件系统 1.0.0 未就绪 在你所有的电脑上使用同一个文件夹，每台电脑上的路径都相同，智能体可以在其中工作。只有你
+04:35:13 page errors: []
+--- E01g-laptop
+04:35:38 laptop en card: width 390, scroll width 390, elements past the edge 4 ["div.fixed top-5 right-5 z-[10000] w-full max right=370","div.space-y-3 right=370","div.p-4 rounded-md shadow-lg text-white text right=370","div.p-4 rounded-md shadow-lg text-white text right=370"]
+04:35:41 laptop en share page: frame width 316, scroll width 316, elements past the edge 0 | frame height 747
+04:35:41 laptop en share page reads: Shared from other computers | usbworkNot reachable | /Volumes/autobyteus-files/usbwork | Agents working in it get errors until study is back; it reconnects by itself. | Disconnect | projects | office · 9 GB free | Connect | Shared from this computer | Name | s
+04:35:45 laptop en turn-off dialog: box x 16..374, y 301..543 of 390x844 | buttons ["Cancel 178..258x481..519","Turn off 266..350x481..519"] | focus on Cancel
+04:35:46 laptop en remove dialog: box x 16..374, y 277..567 of 390x844 | buttons ["Cancel 178..257x505..543","Remove 265..350x505..543"] | focus on Cancel
+04:35:46 laptop en card after Escape: Shared File System 1.0.0 Not ready Use one folder on all you
+04:35:50 laptop zh-CN card: width 390, scroll width 390, elements past the edge 4 ["div.fixed top-5 right-5 z-[10000] w-full max right=370","div.space-y-3 right=370","div.p-4 rounded-md shadow-lg text-white text right=370","div.p-4 rounded-md shadow-lg text-white text right=370"]
+04:35:53 laptop zh-CN share page: frame width 316, scroll width 316, elements past the edge 0 | frame height 726
+04:35:53 laptop zh-CN share page reads: 其他电脑共享的文件夹 | usbwork无法访问 | /Volumes/autobyteus-files/usbwork | 在 study 恢复之前，在其中工作的智能体会收到错误；它会自动重新连接。 | 断开连接 | projects | office · 可用 9 GB | 连接 | 这台电脑共享的文件夹 | 名称 | skillws | 文件夹 | /home/admin/j/skillws | 可用空间 | cloudimg-rootfs 上可用 7 GB（共 18 GB） | 在你的电脑上的路径 | /V
+04:35:57 laptop zh-CN turn-off dialog: box x 16..374, y 313..531 of 390x844 | buttons ["取消 222..283x469..507","关闭 291..350x469..507"] | focus on 取消
+04:35:58 laptop zh-CN remove dialog: box x 16..374, y 301..543 of 390x844 | buttons ["取消 222..283x481..519","移除 291..350x481..519"] | focus on 取消
+04:35:58 laptop zh-CN card after Escape: 共享文件系统 1.0.0 未就绪 在你所有的电脑上使用同一个文件夹，每台电脑上的路径都相同，智能体可以在其中工作。只有你
+04:35:59 page errors: []
+--- E01h
+04:36:37 E01-390-laptop-en-refusals frame width 316, scroll width 316, elements past the edge 0
+04:36:37 en refusals page reads: s until study is back; it reconnects by itself. | Disconnect | projects | office · 9 GB free | Connect | Shared from this computer | Name | Use lowercase letters, digits, - and _ (up to 40). | Folder | Browse… | /etc is a system folder. Choose a folder of your own. | Share | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins.
+04:36:40 E01-390-laptop-en-step frame width 316, scroll width 316, elements past the edge 0
+04:36:40 en step page reads: Shared from other computers | usbworkNot reachable | /Volumes/autobyteus-files/usbwork | Agents working in it get errors until study is back; it reconnects by itself. | Disconnect | projects | office · 9 GB free | One step first on this computer | Shared folders go in /Volumes/autobyteus-files, the same place on all your computers. Making it needs the administrator password, once. Run this in a terminal on this compu
+04:36:43 en after Cancel the command is gone
+04:36:55 E01-390-laptop-zh-CN-refusals frame width 316, scroll width 316, elements past the edge 0
+04:36:55 zh-CN refusals page reads: 其他电脑共享的文件夹 | usbwork无法访问 | /Volumes/autobyteus-files/usbwork | 在 study 恢复之前，在其中工作的智能体会收到错误；它会自动重新连接。 | 断开连接 | projects | office · 可用 9 GB | 连接 | 这台电脑共享的文件夹 | 名称 | 请使用小写字母、数字、- 和 _（最多 40 个）。 | 文件夹 | 浏览… | /etc 是系统文件夹。请选择你自己的文件夹。 | 共享 | 最好在同一个网络中使用：通过互联网时，git 和大量小文件会很慢。如果两台电脑同时保存同一个文件，以最后保存的为准。
+04:36:59 E01-390-laptop-zh-CN-step frame width 316, scroll width 316, elements past the edge 0
+04:36:59 zh-CN step page reads: 其他电脑共享的文件夹 | usbwork无法访问 | /Volumes/autobyteus-files/usbwork | 在 study 恢复之前，在其中工作的智能体会收到错误；它会自动重新连接。 | 断开连接 | projects | office · 可用 9 GB | 先在这台电脑上完成一步 | 共享文件夹位于 /Volumes/autobyteus-files，在你所有电脑上的位置都相同。创建它需要输入一次管理员密码。请在这台电脑的终端中运行下面的命令；它会在那里询问密码： | sudo sh -c 'd=/usr/local/lib/autobyteus-files; install -d -m 755 $d && install -m 600 "$1" $d/setup && echo "$2  $d/setup" | sha256sum -c --quiet - && sh $d/setup "$3"
+04:37:01 zh-CN after Cancel the command is gone
+04:37:02 page errors: []

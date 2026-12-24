@@ -7,7 +7,11 @@ import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.
 // the kept computers' nodes once it is removed; another extension is removed alone.
 const extensions = vi.hoisted(() => ({
   removeFor: null as string | null, logFor: null, logLines: [] as string[], remove: vi.fn(async () => true),
-  itemOf: (id: string) => ({ id, name: id, description: '', translations: null, catalogVersion: '1.0.0' }),
+  turnOffFor: null as string | null, setEnabled: vi.fn(async () => undefined), warning: null as { text: string; translations: null } | null,
+  itemOf(id: string) {
+    const provides = id === 'shared-file-system' ? 'shared-file-system' : null;
+    return { id, name: id === 'shared-file-system' ? 'Shared File System' : id, description: '', translations: null, catalogVersion: '1.0.0', provides, enabled: true, turnOffWarning: this.warning };
+  },
 }));
 const computers = vi.hoisted(() => ({ kept: [] as unknown[], updateAsk: false, refresh: vi.fn(async () => undefined), confirmRemoveEngine: vi.fn(async () => undefined), confirmUpdate: vi.fn() }));
 
@@ -77,6 +81,44 @@ describe('ExtensionDialogs engine Update card (autobyteus-808 flow 5.9, AC-012)'
     await wrapper.find('[data-testid="engine-update-cancel"]').trigger('click');
     expect(computers.updateAsk).toBe(false);
     expect(computers.confirmUpdate).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+});
+
+describe('ExtensionDialogs Shared File System (autobyteus-834)', () => {
+  const open = async () => {
+    const wrapper = mount(ExtensionDialogs, { props: { nodeName: 'Embedded Node' }, global: { stubs: { Teleport: true } }, attachTo: document.body });
+    await wrapper.vm.$nextTick();
+    return wrapper;
+  };
+
+  it('Turn off says what stops, with this node\'s name, starts on Cancel, and turns off only on confirm', async () => {
+    extensions.warning = { text: '{node} stops sharing projects. Agents working in that folder get errors.', translations: null };
+    const wrapper = await open();
+    store.turnOffFor = 'shared-file-system';
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+    const dialog = wrapper.get('[data-testid="extension-turn-off-dialog"]');
+    expect(dialog.text()).toContain('Turn off Shared File System?');
+    expect(dialog.text()).toContain('Embedded Node stops sharing projects. Agents working in that folder get errors.');
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="extension-turn-off-cancel"]').element);
+    await wrapper.get('[data-testid="extension-turn-off-cancel"]').trigger('click');
+    expect(wrapper.find('[data-testid="extension-turn-off-dialog"]').exists()).toBe(false);
+    expect(extensions.setEnabled).not.toHaveBeenCalled();
+    store.turnOffFor = 'shared-file-system';
+    await wrapper.vm.$nextTick();
+    await wrapper.get('[data-testid="extension-turn-off-confirm"]').trigger('click');
+    expect(extensions.setEnabled).toHaveBeenCalledWith('shared-file-system', false);
+    store.turnOffFor = null;
+    wrapper.unmount();
+  });
+
+  it('Remove has this role\'s own text', async () => {
+    const wrapper = await open();
+    store.removeFor = 'shared-file-system';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('[data-testid="extension-remove-dialog"]').text()).toContain('This deletes Shared File System from Embedded Node. It stops sharing and disconnects first');
+    store.removeFor = null;
     wrapper.unmount();
   });
 });

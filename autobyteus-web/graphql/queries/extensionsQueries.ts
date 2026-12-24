@@ -17,6 +17,8 @@ export const ExtensionItemFields = gql`
     enabled
     ready
     message
+    messageTranslations
+    turnOffWarning
     starting
     update
     failureMessage

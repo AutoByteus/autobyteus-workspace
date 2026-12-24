@@ -4,7 +4,7 @@ import type { RootExecutionIdentity } from "../domain/root-execution-identity.js
 import type { PeerDelegatedFrom } from "../../../run-history/store/agent-run-metadata-types.js";
 import type { CollaborationCommunicationMessage } from "../communication/collaboration-communication-message.js";
 import { REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "./remote-refusal-codes.js";
-import type { TransferredFile } from "./transferred-files.js";
+import type { ReceivedFile, SentFile } from "./transferred-files.js";
 import { delegatedRunEndpoint, delegatedTeamEndpoints, delegatorEndpoint, type LinkedRemoteEndpoint, type RemoteEndpoint } from "./remote-endpoint.js";
 import {
   type RemoteRunChannelAccess,
@@ -22,8 +22,8 @@ export type RemoteInboundMessage = Readonly<{
   message: CollaborationCommunicationMessage;
   /** The sending agent's address in its own run, as the request carried it (autobyteus-565). */
   senderAddress: string | null;
-  /** autobyteus-587: the reference files, already checked complete in this node's received files. */
-  files: readonly TransferredFile[];
+  /** autobyteus-587: the reference files, already checked to be here (a copy, or a shared file at its path). */
+  files: readonly ReceivedFile[];
 }>;
 
 /** The work packet that starts a remote run on its own node (N-6); not a message-log entry. */
@@ -33,8 +33,8 @@ export type RemoteInboundWorkPacket = Readonly<{
   senderAgentRunId: string;
   targetAgentRunId: string;
   description: string;
-  /** autobyteus-587: the reference files, already checked complete in this node's received files. */
-  files: readonly TransferredFile[];
+  /** autobyteus-587: the reference files, already checked to be here (a copy, or a shared file at its path). */
+  files: readonly ReceivedFile[];
 }>;
 
 /**
@@ -167,7 +167,7 @@ export class RemoteRunLinks {
    * (the channel only; no state changes here).
    */
   async deliver(endpoint: RemoteEndpoint, message: CollaborationCommunicationMessage, senderAddress: string | null,
-    files: readonly TransferredFile[]): Promise<RemoteDeliveryAnswer> {
+    files: readonly SentFile[]): Promise<RemoteDeliveryAnswer> {
     const channel = this.channel();
     if (!channel) return { accepted: false, code: REMOTE_REFUSAL.OFF, message: REMOTE_ROOT_REFUSAL_TEXT.off };
     const receipt = await channel.deliverMessage(endpoint.transmission(message, senderAddress, files));

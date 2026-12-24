@@ -262,6 +262,9 @@ name the scenario ID. "Owner" is the user on his desktop app.
 | NAS-96 | Phone (autobyteus-782) | Phone credential | A file of the node's data folder outside its content folders, by its path, a link, another name or letter case, `..`, or a workspace at, in or above the data folder: the file routes, file content, folder listing, search and live view | `NODE_FILE_CLOSED_TO_PHONE` (REST 403; a GraphQL error; a folder listing answers the message; search leaves the file out; the live view of a workspace whose own folder is closed does not open, 4004). The owner reads it |
 | NAS-97 | Phone (autobyteus-782) | Phone credential | A file in a content folder of the data folder | The file |
 | NAS-98 | Phone (autobyteus-782) | Phone credential | A file of the system's process information (`/proc` on Linux), or of the server packages folder of a Docker or WSL node, by its path, a link, a process's open-file or root link, or a workspace on or above it: the file routes, file content, folder listing, search and live view | `NODE_FILE_CLOSED_TO_PHONE`, as NAS-96. The owner reads it |
+| NAS-99 | The owner's own paired node (autobyteus-834) | Signed peer request (NA-9) | `/rest/remote/extension-messages`, `/rest/remote/extension-streams` | Reaches the extension, when it is installed and on |
+| NAS-100 | A teammate's node, or a computer made for agents | Signed peer request | Same | Refused `NOT_AN_OWN_NODE`; the extension is not asked |
+| NAS-101 | Anyone else: a phone, the owner's desktop, or no credential | Phone or owner credential, or none | Same | Refused as for every `/rest/remote/*`: 403 `NODE_ROUTE_NOT_PERMITTED`, or 401 `NODE_CREDENTIAL_REQUIRED` |
 
 Out of the model: protection against software already running as the user on
 the same computer (it can read the user's files directly), and what a run or

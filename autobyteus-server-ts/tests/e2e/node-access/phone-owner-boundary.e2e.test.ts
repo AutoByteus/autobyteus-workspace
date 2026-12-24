@@ -442,6 +442,7 @@ describe("A paired phone's credential (autobyteus-782): only what a phone may do
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     const { receivedFiles } = composeRemoteFiles({
       appDataDir: dataDir, memoryDir: appConfigProvider.config.getMemoryDir(), channel: () => null,
+      fileShares: () => ({}) as never, // a file of its own: no share is asked (autobyteus-834)
       workspaces: { getWorkspaceRootPathForHistory: async () => null } as never,
     });
     expect(await receivedFiles.appendPiece({ sha256, offset: 0, size: bytes.byteLength, bytes })).toMatchObject({ complete: true });

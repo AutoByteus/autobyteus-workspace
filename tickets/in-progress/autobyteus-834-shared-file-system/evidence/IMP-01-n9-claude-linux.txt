@@ -1,0 +1,52 @@
+# IMP-01 (N-9): Claude Code while the shared folder's storage is lost and returns
+Step: probes/build-step-1/claude-turns.mjs, one process, five turns
+Commit: 0b243f0d3e (no product code changed)
+Environment: Ubuntu 24.04.5 arm64 VM (kernel 7.0.0-44) on this Mac; Claude Code 2.1.354, model deepseek-v4-flash on api.deepseek.com/anthropic (vault Anthropic key at its usage limit until 2027-01-01)
+Date: 2026-12-23
+Share: prototype file server and door inside the VM, design's Linux mount options; lose = the file server is stopped.
+
+[   0.0 s] == turn 1, storage there
+[   0.3 s] stderr: [claude-code:unrecognized_model] {"model":"deepseek-v4-flash","query_source":"sdk"}
+[   1.6 s] tool Write {"file_path":"/Volumes/autobyte-files/projects/turn1.txt","content":"one"}
+[   1.7 s]   -> ERROR "EACCES: permission denied, mkdir '/Volumes/autobyte-files'"
+[   3.7 s] tool Bash {"command":"pwd; ls -la; ls -ld /Volumes /Volumes/autobyte-files 2>&1","description":"Inspect current working directory"}
+[   3.8 s]   -> ERROR "Exit code 2\n/Volumes/autobyteus-files/projects\ntotal 24\ndrwx------ 6 admin admin 4096 Dec 23 06:03 .\ndrwxr-xr-x 6 admin root  4096 Dec 23 05:24 ..\ndrwxr-xr-x 2 admin admin 4096 Dec 23 06:03 .agents\ndrwxr-xr-x 2 ad
+[   5.2 s] tool Write {"file_path":"/Volumes/autobyteus-files/projects/turn1.txt","content":"one"}
+[   5.3 s]   -> ok "File created successfully at: /Volumes/autobyteus-files/projects/turn1.txt (file state is current in your context — no need to Read it back)"
+[   6.5 s] tool Read {"file_path":"/Volumes/autobyteus-files/projects/turn1.txt"}
+[   6.5 s]   -> ok "1\tone"
+[   7.3 s] turn result: success is_error=false "one"
+[   7.3 s] storage lost at 06:03:42
+[   7.3 s] == turn 2, storage lost
+[   8.9 s] tool Bash {"command":"pwd; ls","description":"Print working directory and list files"}
+[   9.0 s] tool Read {"file_path":"/Volumes/autobyteus-files/projects/turn1.txt"}
+[  12.3 s] tool Write {"file_path":"/Volumes/autobyteus-files/projects/turn2.txt","content":"two"}
+[  12.3 s] tool Bash {"command":"echo still-here","description":"Print still-here"}
+[  12.3 s]   -> ERROR "Refusing to read /Volumes/autobyteus-files/projects/turn1.txt: its symlink resolution changed after permission was checked (its real path can no longer be determined). If a link in the working directory is being rewritt
+[  12.3 s]   -> ERROR "Exit code 2\n/Volumes/autobyteus-files/projects\nls: cannot open directory '.': Input/output error"
+[  12.3 s]   -> ERROR "<tool_use_error>Error calling tool (Write): EIO: i/o error, stat '/Volumes/autobyteus-files/projects/turn2.txt'</tool_use_error>"
+[  12.3 s]   -> ERROR "EIO: i/o error, posix_spawn '/bin/bash'"
+[  13.6 s] turn result: success is_error=false "1. **Bash `pwd; ls`** — Exit code 2:\n   ```\n   /Volumes/autobyteus-files/projects\n   ls: cannot open directory '.': Input/output error\n   ```\n\n2. **Read turn1.txt** — Error:\n   ```\n   Refusing to read /Volumes/autobyteus-files/projects/turn1.txt: its symlink resolution changed after permission was checked (its real path can no longer be determined). If a link in the working directory is b
+[  13.6 s] storage back at 06:03:49
+[  14.1 s] == turn 3, storage back
+[  15.4 s] tool Write {"file_path":"/Volumes/autobyteus-files/projects/turn3.txt","content":"three"}
+[  15.4 s]   -> ok "File created successfully at: /Volumes/autobyteus-files/projects/turn3.txt (file state is current in your context — no need to Read it back)"
+[  16.6 s] tool Bash {"command":"cat turn1.txt turn3.txt; pwd","description":"Display turn1.txt and turn3.txt contents, then working directory"}
+[  16.6 s]   -> ok "onethree/Volumes/autobyteus-files/projects"
+[  17.3 s] turn result: success is_error=false "onethree/Volumes/autobyteus-files/projects"
+[  17.3 s] == turn 4, storage lost during a running command
+[  18.4 s] tool Bash {"command":"for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo \"line $i\" >> slow.txt || echo \"failed $i\"; sleep 1; done; echo finished","description":"Append 12 l
+[  26.3 s] storage lost at 06:04:01
+[  35.3 s]   -> ok "/bin/bash: line 1: slow.txt: Input/output error\nfailed 9\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 10\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 11\n/bin/bash: line 1: slow.txt: Input/outpu
+[  36.8 s] turn result: success is_error=false "```\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 9\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 10\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 11\n/bin/bash: line 1: slow.txt: Input/output error\nfailed 12\nfinished\n```"
+[  36.8 s] storage back at 06:04:12
+[  37.3 s] == turn 5, storage back
+[  38.3 s] tool Bash {"command":"cat turn1.txt turn3.txt; wc -l < slow.txt; ls","description":"Show file contents, slow.txt line count, and directory listing"}
+[  38.3 s]   -> ok "onethree8\nslow.txt\nturn1.txt\nturn3.txt"
+[  39.9 s] turn result: success is_error=false "```\nonethree8\nslow.txt\nturn1.txt\nturn3.txt\n```"
+[  39.9 s] the program is still running
+[  39.9 s] claude exited: code 0 signal null
+on disk:
+slow.txt
+turn1.txt
+turn3.txt

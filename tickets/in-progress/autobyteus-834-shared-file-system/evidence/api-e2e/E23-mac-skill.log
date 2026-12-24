@@ -1,0 +1,16 @@
+# Case: E23
+# Command: node tools/e23.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+00:34:33 agent: {"id":"skilled-mac","name":"skilled-mac","skillNames":["e834-alpha"]}
+00:34:34 entries before: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945 (here); e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1 (here); learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22 (here);  | .skills here: 0c4929e9c08617f2b555064f858bf3b1 2b2e25c9ce5973747eb12f8b27b55e22 c07225da02b40f35be0178acd88a3945
+00:34:36 model: claude-haiku-5-5 Claude Agent SDK
+00:34:41 turn done after 2.52 s
+00:34:43 chat: S | Use your e834-alpha skill: what is the se… | Idle | You | Use your e834-alpha skill: what is the secret word of e834-alpha? Reply with the word only. | S | skilled-mac | Skill | MAC-ALPHA | 
+00:34:43 entries while the agent is there: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945 (here); e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1 (here); learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22 (here);  | .skills here: 0c4929e9c08617f2b555064f858bf3b1 2b2e25c9ce5973747eb12f8b27b55e22 c07225da02b40f35be0178acd88a3945
+00:34:45 turn done after 2.016 s
+00:34:47 chat: laude/skills/e834-alpha/SKILL.md in this folder with your Read tool and reply with its last line only. | S | skilled-mac | Read | · e834-alpha/SKILL.md | The secret word of e834-alpha is MAC-ALPHA. | 
+00:34:53 after the run ended: answer-runtime-request -> /Volumes/autobyteus-files/.skills/c07225da02b40f35be0178acd88a3945 (here); e834-alpha -> /Volumes/autobyteus-files/.skills/0c4929e9c08617f2b555064f858bf3b1 (here); learn-routing-knowledge -> /Volumes/autobyteus-files/.skills/2b2e25c9ce5973747eb12f8b27b55e22 (here);  | .skills here: 0c4929e9c08617f2b555064f858bf3b1 2b2e25c9ce5973747eb12f8b27b55e22 c07225da02b40f35be0178acd88a3945
+00:34:53 page errors: []

@@ -591,6 +591,23 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Extension page:** an extension's `ui/index.html`, shown in its card in a sandboxed frame; it reaches only its
   own extension's actions, through the page bridge.
 
+## File shares
+
+The Shared File System extension (autobyteus-834,
+`autobyteus-server-ts/docs/modules/file_shares.md`).
+
+- **File share:** one folder a node offers to the owner's other nodes (`FileShare`; a share's identity is the storage
+  computer's node ID and its name). The UI says "shared folder". Not the **Shared folders list** of computers
+  (`computers/computer-folders.ts`: the folders the user gave agents' computers).
+- **Storage computer:** the computer a file share's files are on.
+- **Shared location:** `/Volumes/autobyteus-files`, where every node that uses a share has it, at
+  `<shared location>/<name>`.
+- **Carrier:** the node's child process that moves the bytes of extension streams
+  (`remote-collaboration/channel/carrier-process/`).
+- **Door:** the private local port through which the operating system reaches a connected file share.
+- **Extension channel:** how an extension reaches itself on another of the owner's nodes (`ctx.ownNodes`: list, ask,
+  open a stream).
+
 ## Integrations
 
 - **Integration:** a connection to an outside service (GitHub first) that agents

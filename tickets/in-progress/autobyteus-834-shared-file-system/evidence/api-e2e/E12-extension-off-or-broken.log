@@ -1,0 +1,19 @@
+# Case: E12
+# Command: node tools/e12.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:25:58 --- turned off
+22:26:05 off: agent in an ordinary folder: SL Skilled Laptop Skill LAPTOP-ALPHA  | entry: e834-alpha -> /home/admin/j/data/skills/e834-alpha;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:26:07   (terminate answered in 0.267 s; closing the window 1.318 s)
+22:26:10 off: after it ended, entry:  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; 0c4929e9c0 -> /home/admin/j/data/skills/e834-alpha; 17b36389e5 -> /home/admin/j/data/skills/e834-alpha; 2b2e25c9ce -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request; c07225da02 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:26:37 off: agent in the share: Error / An Error Occurred / Shared File System is off on this computer. Turn it on to use “projects”, then try again.
+22:26:43 --- its server part cannot be loaded: ~/j/data/extensions/shared-file-system/package/server/index.mjs
+22:26:58 laptop card state: []
+22:27:05 cannot load: agent in an ordinary folder: SL Skilled Laptop Skill LAPTOP-ALPHA  | entry: e834-alpha -> /home/admin/j/data/skills/e834-alpha;  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:27:06   (terminate answered in 0.31 s; closing the window 1.233 s)
+22:27:09 cannot load: after it ended, entry:  | here in .skills: 005b746068 -> /home/admin/j/data/agents/autobyteus-model-router/skills/learn-routing-knowledge; ad87f043f2 -> /home/admin/j/data/agents/autobyteus-model-router/skills/answer-runtime-request;
+22:27:37 cannot load: agent in the share: Error / An Error Occurred / Shared File System doesn’t work on this computer, so “projects” can’t be used. See Settings → Extensions.
+22:28:02 restored; connected again: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"},{"computer":"study","name":"usbwork","path":"/Volumes/autobyteus-files/usbwork","state":"connected"}]
+22:28:02 page errors: []

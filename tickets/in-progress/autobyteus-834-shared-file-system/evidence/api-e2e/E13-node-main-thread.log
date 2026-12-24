@@ -1,0 +1,23 @@
+# Case: E13
+# Command: node tools/e13.mjs own frozen copy
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:29:18 --- the node’s own blocking calls; laptop uses study’s folder while study uses laptop’s
+22:29:20 laptop node on usbwork (study’s): {"longestMs":{"stat":0.1,"write":43.8,"read":41.8,"list":44.9,"look":2.1,"start a program there":4.9},"errors":0,"first":[]}
+22:29:20 study node on skillws (laptop’s): {"longestMs":{"stat":0.1,"write":42.8,"read":3.4,"list":4,"look":1.6,"start a program there":4.5},"errors":0,"first":[]}
+22:29:21 laptop node on projects (office’s): {"longestMs":{"stat":0.7,"write":3.1,"read":2.1,"list":2.7,"look":1.2,"start a program there":4},"errors":0,"first":[]}
+22:29:21 --- the storage computer (office) is frozen while the laptop node calls
+22:29:26 frozen
+22:29:56 unfrozen after 30.1 s
+22:30:41 node calls while frozen: 38 | longest 11.3 s | calls over 1 s: ["11.3s EIO"] | errors 38
+22:30:41 after unfreeze: 12 calls, errors 0 | longest the node’s timer was late: 11.2 s
+22:30:41 --- event-loop delay while 1 GB is written and read through the node
+22:31:01 idle laptop node event-loop delay ms: {"p50":11.862015,"p99":15.130623,"max":15.982591} over 20.0s 
+22:31:01 idle office node event-loop delay ms: {"p50":11.796479,"p99":15.122431,"max":17.252351} over 20.0s 
+22:31:06 writing 1 GB laptop node event-loop delay ms: {"p50":10.166271,"p99":14.721023,"max":15.130623} over 4.4s 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 4.35943 s, 246 MB/s
+22:31:06 writing 1 GB office node event-loop delay ms: {"p50":10.149887,"p99":14.958591,"max":15.646719} over 4.4s 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 4.35943 s, 246 MB/s
+22:31:11 reading 1 GB laptop node event-loop delay ms: {"p50":10.117119,"p99":12.804095,"max":13.869055} over 4.5s 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 4.5056 s, 238 MB/s
+22:31:11 reading 1 GB office node event-loop delay ms: {"p50":10.141695,"p99":12.533759,"max":14.696447} over 4.5s 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 4.5056 s, 238 MB/s
+22:31:12 same contents: 946ee6de271637fe 946ee6de271637fe

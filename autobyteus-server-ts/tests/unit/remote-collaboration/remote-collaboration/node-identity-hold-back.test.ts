@@ -86,6 +86,7 @@ describe("this node's identity held back", () => {
       tempWorkspaceDir: dir,
       runsInContainer: () => false,
       receivedFiles: NO_FILES_RECEIVED,
+      extensions: () => { throw new Error("no extensions in this test"); },
       handlers: () => ({ delegatedRuns: {} as never, messages: {} as never, availableAgentRuntimes: { list: vi.fn() }, availableAgents: {} as never, runningAgents: {} as never, runViews: {} as never, delegatedRunStates: {} as never, peerRunMembers: {} as never }),
     });
     const fetch = vi.spyOn(globalThis, "fetch");
