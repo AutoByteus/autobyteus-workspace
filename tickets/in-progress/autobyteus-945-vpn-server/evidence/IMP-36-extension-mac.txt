@@ -1,0 +1,33 @@
+Check IMP-36: the extension's page says on a Mac what macOS may ask (D-14, contract C8 "On a Mac")
+Commands: node --test tests/private-network-autobyteus.test.mjs ; npm test ; node --test tests/computer-engine.test.mjs
+Commit: extensions 209cd1f (before: the new test with ui/{texts.js,page.js} of 9e0ff5c)
+Environment: macOS (Darwin 25.6.0), Node 22.23.1; load average about 12 during `npm test`
+Date: 2026-12-24
+
+== its own file, before
+not ok 19 - on a Mac the port note says what macOS may ask, and the help says where to allow it
+# tests 19
+# pass 18
+# fail 1
+
+== its own file, after
+# tests 19
+# pass 19
+# fail 0
+
+== npm test (all files at once)
+not ok 27 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+# tests 182
+# pass 181
+# fail 1
+# skipped 0
+
+== the failing file alone (computer-engine; the ticket has never changed it)
+# tests 86
+# pass 86
+# fail 0
+
+== the Mac lines in the running app (the browser script of IMP-34's setup, on macOS; its output, sentences cut at 60 characters)
+page says: true | shows that it works. This Mac may then ask whether “autobyte
+page says: true | On this Mac, look in System Settings → Network → Firewall → 
+Mac line stands first in the help: true

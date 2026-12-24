@@ -10,6 +10,7 @@
 | IR-004 | Solution Designer, `solution-revision-record.md`, SR-011; code reviewer, `CRR-002` | None | `Initial Baseline` of the complete implementation | `SR-010`, `SR-011`, `ARCH-REV-004`, `CRR-002` | Complete; to the full code review |
 | IR-005 | code reviewer, `code-review-report.md`, round 3 (`CRR-003`) | CR-945-05, CR-945-06 | `Local Fix` | `CRR-003` | Both fixed; to a targeted code review |
 | IR-006 | architecture reviewer, `design-review-report.md`, `ARCH-REV-006` (the Windows addition) | None open (AR-017, AR-018 resolved in the design) | `Approved Addition` | `SR-012`, `SR-013`, `ARCH-REV-006`, `CRR-004` | Built; to code review of the change |
+| IR-007 | code reviewer, `code-review-report.md`, `CRR-006` (failure origin of API/E2E round 1); architecture reviewer, `ARCH-REV-008` | CR-945-07, CR-945-08 (CR-945-09 and RG-1 through the design) | `Local Fix` and `Approved Design Change` | `SR-014`, `SR-015`, `SR-016`, `ARCH-REV-008`, `CRR-006`, `API-REV-001` | Both fixed, D-14 to D-16 built; to code review |
 
 ## Revision Entries
 
@@ -142,3 +143,30 @@
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: no real Windows computer, WSL or phone; the WSL card's "only this PC" lead under the
   VPN block; `FU-009`, `FU-010`
+
+### IR-007 — The two findings of the failed round, and the design's three answers
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, `CRR-006` (Fail, failure origin of
+  API/E2E round 1), passed on by the Solution Designer; architecture reviewer, `design-review-report.md`, `ARCH-REV-008`
+  (Pass on `SR-014`, `SR-015`), which asked for one code review round with the fixes
+- Triggering finding IDs: `CR-945-07` (High, API-29), `CR-945-08` (High, API-31). `CR-945-09` and `RG-1` are answered by
+  the design (D-14; D-15, D-16)
+- Classification: `Local Fix` (CR-945-07, 08); an approved design change (D-14 to D-16)
+- Prior authoritative result: `CRR-006` Fail on `IR-006`
+- Current authoritative result: the two findings fixed and the three design items built; to code review
+- Related solution revision IDs: `SR-014`, `SR-015`, `SR-016` (the contract version is checked before the merge)
+- Related architecture-review revision IDs: `ARCH-REV-007`, `ARCH-REV-008`
+- Related code-review revision IDs: `CRR-006`. API/E2E: `API-REV-001`. Delivery: `N/A`
+- Why this revision is recorded: rework after a failed round, with a design change in the same round
+- Approved behavior or requirement IDs affected: UC-001, UC-005, UC-008; REQ-013, REQ-015, REQ-018; AC-012, AC-015 to
+  AC-017; DEC-013 to DEC-015
+- Implementation delta: workspace `2673c21adc` (an extension that is on counts as starting until tried; a start already
+  tried is not repeated; `extension-starts.ts`), `3d4595432b` (one press, one code), `9040f2c0ea` (`--hostname`; the
+  owner's guide); program `316b242` (`lastAnswered`, the order of addresses, `onMac`); extensions `209cd1f` (the Mac's
+  sentences)
+- Changed files or areas: `implementation-handoff.md`, "This Round" and "What To Review, And From Which Base"
+- Local validation and result: IMP-33 to IMP-38 pass; one `computer-engine` case failed in the full extensions run under
+  load and passes in its file alone (IMP-36)
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: `--hostname` on no real Docker; PowerShell not run; no real Mac firewall, router,
+  Windows computer or phone; a click on the VPN page in the instant it redraws can be lost (seen once, cause presumed)
