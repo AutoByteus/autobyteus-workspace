@@ -64,3 +64,9 @@ Test (windows-2022): success
 Build every platform: success
 Test (macos-15): cancelled, no steps run: "The job was not acquired by Runner of type hosted even after multiple attempts"
 The macOS job was requested again. The suite ran on macOS here (IMP-35).
+
+== attempt 2 of the same run, gh run view 51676854106
+Test (macos-15): success
+Test (ubuntu-24.04): success
+Test (windows-2022): success
+Build every platform: success

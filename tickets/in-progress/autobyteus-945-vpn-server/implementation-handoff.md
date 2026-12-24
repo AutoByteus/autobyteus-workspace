@@ -387,7 +387,7 @@ Evidence files are in `evidence/`. "ws" is this worktree, "ts" the program repos
 | IMP-35 | the two AC-016 tests on the old and new `member.go` and on a mutation; `go test ./...`, `go vet` three platforms, `gofmt` | ts `316b242` | macOS, loopback | D-14, D-15 | AC-016 | Pass | `IMP-35-program-d14-d15.txt` | before two `--- FAIL`; after six `--- PASS`; mutation two `--- FAIL`; every package `ok` |
 | IMP-36 | the package's test file before and after, `npm test`, the engine file alone; the Mac lines in the running app | ext `209cd1f` | macOS, headless Chrome | D-14, page | AC-015 | Pass, with one failure outside the change | `IMP-36-extension-mac.txt` | `pass 19`; `pass 181`, `fail 1` (`computer-engine` case 27, the known `FU-004`), that file alone `pass 86`; `Mac line stands first in the help: true` |
 | IMP-37 | launcher VPN suite before and after; all launcher suites | ws `9040f2c0ea` | macOS, fake Docker | D-16 | — | Pass, PowerShell skipped | `IMP-37-launcher-hostname.txt` | before `failures=4`; after `Ran 101 tests` `OK (skipped=8)` |
-| IMP-38 | affected server tests, `pnpm build`, server and web typecheck, web guards, module cycles, catalog, secret scans, the program's CI | ws `9040f2c0ea` (server `2673c21adc`, web `3d4595432b`); ts `316b242`; ext `209cd1f` | macOS, loopback | all three repositories | AC-009 | Pass | `IMP-38-gates.txt` | `219 passed \| 1 skipped` (+ `32 passed` after the build); two `[typecheck] PASS`; `new reciprocal folder pairs: 0`; `3741 test files`; `secret gate: PASS`; CI run `51676854106`: Ubuntu, Windows, every platform `success`, macOS job never assigned a runner |
+| IMP-38 | affected server tests, `pnpm build`, server and web typecheck, web guards, module cycles, catalog, secret scans, the program's CI | ws `9040f2c0ea` (server `2673c21adc`, web `3d4595432b`); ts `316b242`; ext `209cd1f` | macOS, loopback | all three repositories | AC-009 | Pass | `IMP-38-gates.txt` | `219 passed \| 1 skipped` (+ `32 passed` after the build); two `[typecheck] PASS`; `new reciprocal folder pairs: 0`; `3741 test files`; `secret gate: PASS`; CI run `51676854106`, attempt 2: macOS, Ubuntu, Windows, every platform `success` |
 
 Earlier results that still stand:
 
@@ -410,8 +410,8 @@ Earlier results that still stand:
   - A real Windows computer, WSL, iPhone or Android phone with the WireGuard app; a real router, the internet, a domain
     provider (need the user's yes; AC-006 has a test stand-in only, AC-007 is his phone).
   - AC-013: needs the published releases (Delivery).
-  - The program's race check and its CI's macOS job on `316b242` (run `51676854106`, requested again; the suite ran on
-    macOS here); licensing, hygiene and codegen (no dependency, file type or GraphQL change).
+  - By me, the program's race check on `316b242` (the code reviewer ran it, `CRR-007`); licensing, hygiene and codegen
+    (no dependency, file type or GraphQL change).
   - The whole web, server and `autobyteus-ts` suites outside the affected tests.
 
 ## Frontend Rendered-Result Check (When Applicable)
