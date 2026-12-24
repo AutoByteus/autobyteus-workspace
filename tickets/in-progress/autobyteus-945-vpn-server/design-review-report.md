@@ -1,6 +1,6 @@
 # Design Review Report: AutoByteus WireGuard VPN (autobyteus-945)
 
-**Result: Fail (Design Impact), 9.7 / 10.** All nine findings of round 1 are resolved. Three Medium findings are open: three error cases that the new rules do not carry to the end (AR-010 to AR-012). Two Low ones are wording (AR-013, AR-014). Each needs a few sentences, not a new structure.
+**Result: Pass, 9.95 / 10.** All findings of rounds 1 and 2 are resolved. One Low finding stays open for implementation to fix in passing: AR-015, the words of one launcher message.
 
 ## Review Round Meta
 
@@ -9,14 +9,14 @@
 - Upstream Solution Revision Record: `solution-revision-record.md`
 - Reviewed Design Spec: `design-spec.md`
 - Supplemental Task Artifacts Reviewed: `data-contract.md`, `product-design-review.md`, `follow-ups.md`, `evidence/01` to `05`, `probes/hub-probe/contract.go`, the Product Team's `ui-ux-spec.md` (`autobyteus-web-design/tickets/done/autobyteus-vpn-945/`)
-- Relevant Solution Revision IDs: `SR-005`, `SR-004`
+- Relevant Solution Revision IDs: `SR-006`, `SR-005`, `SR-004`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: `2`
-- Trigger: `SR-005`, the answers to ARCH-REV-001
-- Prior Review Round Reviewed: `1` (`ARCH-REV-001`)
-- Latest Authoritative Round: `2`
-- Current-State Evidence Basis: worktree at `a91a337f4d` (documents only since `23c8cce933`); autobyteus-834 at `b5fd55170b` (documents only since `f4e92880db`); `personal` at `13324d3376` (one version bump); `autobyteus-tailscale` at `c0ab487`; `autobyteus-extensions` at `16d283b`. No product test, probe or VM was run by this review.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: `3`
+- Trigger: `SR-006`, the answers to ARCH-REV-002
+- Prior Review Round Reviewed: `2` (`ARCH-REV-002`)
+- Latest Authoritative Round: `3`
+- Current-State Evidence Basis: worktree at `d7183b3af5` (documents only since `23c8cce933`); autobyteus-834 at `b5fd55170b` (documents only since `f4e92880db`); `personal` at `13324d3376` (one version bump); `autobyteus-tailscale` at `c0ab487`; `autobyteus-extensions` at `16d283b`. No product test, probe or VM was run by this review.
 
 Paths below are under `autobyteus-server-ts/src/` unless another package is named.
 
@@ -30,13 +30,11 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 
 ## The Points The Handoff Asked About
 
-(Round 2: three points.)
-
 | Point | Answer |
 | --- | --- |
-| A server without a public address, or with a wrong one, is `joined` | Right. The role's state says whether this node is on its own network, and the page's problem says what devices cannot do. The switch, the access code and Found all read it that way |
-| Remove cuts only the access that came over this VPN | Sound. The node cannot know that a phone paired over Wi-Fi is the same phone, and the contract says where the rest is revoked |
-| Removing the extension does not revoke phones; a computer keeps its key for the same server | Both sound. The first follows the approved dialog and equals Tailscale. The second keeps the row without a new rule on the server; after a removal there, the key is unknown and the computer is a new device |
+| `domainUpdate` ends with a new `--address` | Better than what round 2 asked: the update belongs to the old name, and `setAddress` would otherwise keep writing to it |
+| Role field `problem`, `lastSwitch.cause`, three new sentences | Sound. The cause has one source, the role's last status before the provider is turned off. Other providers have no `cause` and read as today. The sentences lead to a step that works: with one provider off and the other on by hand, there is no 60 s limit |
+| The port check in `start_node` | Right place. Every command that makes or starts the container goes through it (`docker-runtime.sh`, `commands.sh:59,243`), and Docker's own answer needs no second way to test a port. The wording has one gap: AR-015 |
 
 ## Use Cases And Behavior Basis
 
@@ -52,25 +50,24 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | New | Pass | Pass | Fail: port taken on the server itself | Needs Correction | AR-011 |
+| UC-001 | New | Pass | Pass | Pass | Confirmed | None (AR-015, Low) |
 | UC-002 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-003 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-004 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-005 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-006 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-007 | New | Pass | Pass | Pass | Confirmed | None |
-| UC-008 | New | Pass | Pass | Fail: on another network with an entered address | Needs Correction | AR-010 |
+| UC-008 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-011 | New | Pass | Pass | Pass | Confirmed | None |
-| UC-009 | New | Pass | Pass | Fail: what the owner reads after a switch that went back | Needs Correction | AR-012 |
+| UC-009 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-010 | Passing through | Pass | Pass | Pass | Confirmed | None |
 
-The basis itself (approved behavior, current state) is confirmed for every row; the corrections are to the design.
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose And Scope Are Clear? | Linked To Relevant Core Artifacts? | Internally Complete? | Consistent With Related Core Artifacts? | Status And Approval Applicability Are Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `data-contract.md` | Pass | Pass | Pass, two short lists | Fail: `anotherNetwork` and D-9 | Pass | AR-010, AR-014 |
+| `data-contract.md` | Pass | Pass | Pass | Pass | Pass | None |
 | `ui-ux-spec.md` | Pass | Pass | Pass | Pass | Pass | None |
 | `product-design-review.md`, `evidence/`, `probes/` | Pass | Pass | Pass | Pass | Pass | None |
 
@@ -90,8 +87,8 @@ The basis itself (approved behavior, current state) is confirmed for every row; 
 | C1 `network.json`, C2, C3 | Pass | Pass | Pass | Pass | Pass | Pass |
 | C4 link messages | Pass | Pass | Pass | Pass | Pass | Pass |
 | C5 extension contract | Pass | Pass | Pass | Pass | Pass | Pass |
-| C6 routes, `privateNetworkDevice` | Pass | Pass | Pass | Pass | Pass | Pass (AR-014, Low) |
-| C7 control socket | Pass | Pass | Pass | Pass | Pass | Pass (AR-014, Low) |
+| C6 routes, `privateNetworkDevice` | Pass | Pass | Pass | Pass | Pass | Pass |
+| C7 control socket | Pass | Pass | Pass | Pass | Pass | Pass |
 | C8 page, server part, program | Pass | Pass | Pass | Pass | Pass | Pass. Compared with every card line, problem and text of the screens: each has its source |
 
 ## Persisted-Data Transition Verdict (When Applicable)
@@ -117,7 +114,7 @@ The basis itself (approved behavior, current state) is confirmed for every row; 
 | Boundary / Owner | Authoritative Public Entry Point Is Clear? | Internal Owned Mechanisms Stay Internal? | Caller Bypass Risk Is Controlled? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Program control lines | Pass | Pass | Pass | Pass | C8 |
-| `PrivateNetworkRole` | Pass | Pass | Pass | Pass | the exception for `HeadlessVpnStart` is recorded and its reason holds; its list of actions is short (AR-013, Low) |
+| `PrivateNetworkRole` | Pass | Pass | Pass | Pass | the exception for `HeadlessVpnStart` is recorded and its reason holds: it does what the page does |
 | `PrivateNetworkPhones` | Pass | Pass | Pass | Pass | |
 | `Tunnel` | Pass | Pass | Pass | Pass | |
 
@@ -145,7 +142,7 @@ The basis itself (approved behavior, current state) is confirmed for every row; 
 
 ## Dependency Graph Verdict
 
-Module graph: carried from ARCH-REV-001 (`scripts/module-cycles/check.mjs`, diagnostic `--base`, type-only imports included, 945 at `23c8cce933` merged with 834 at `f4e92880db`): no source changed since on either side. The graph with the socket's own declared method was tried there: exit 0, no new reciprocal folder pair, no note.
+Module graph: carried from ARCH-REV-001 (`scripts/module-cycles/check.mjs`, diagnostic `--base`, type-only imports included, 945 at `23c8cce933` merged with 834 at `f4e92880db`): no source changed since on either side, and SR-006 adds no import. The graph with the socket's own declared method was tried there: exit 0, no new reciprocal folder pair, no note.
 
 New in SR-005: `compositions/node-access-composition.ts` → `private-network/headless-vpn-start.ts`. `compositions` imports `private-network` today, and nothing in `private-network` imports `compositions` (searched at both commits). So no new pair. The new calls from the exchange route use the edge that was in the stubs. The check was not run again.
 
@@ -238,9 +235,7 @@ Derived consumers of a changed structure: `Pass`. Domain words keep one meaning:
 
 ## Design Walk Verdict
 
-`Fail`. Walked again: every use case with its errors, against the screens' texts and the code. Three walks end without an answer: a laptop server whose address the owner entered (AR-010), the UDP port already used on the cloud server (AR-011), and the text after a switch that went back (AR-012).
-
-Walked and holds: the usual code and the tap both link the phone; a phone on a member; a renewed code; a computer joining again; the switch from Tailscale and back; removing the extension while it is off; a server without a public address.
+`Pass`. Walked again in this round, with the code: a server with an entered address, a found one and a name the router updates, at home and on another network, with a lookup that fails; the cloud command with the port taken by a program, by another container, and in the moment after the check, on a running, a stopped and a new node; the command run again with another port or address; a switch back with the server silent, the port taken and the program not starting. Every step has its owner and its answer. The other walks are carried from ARCH-REV-002.
 
 ## Material Premise Validation (Only When Needed)
 
@@ -254,7 +249,7 @@ Walked and holds: the usual code and the tap both link the phone; a phone on a m
 - Forward path: `setAddress` → `addressSource: entered`, no `domainUpdate` → another network → `localHost` with another id → condition `anotherNetwork`
 - Lifecycle preconditions and material consequence: the public address is not asked for, so the condition cannot be decided
 - Reachability: `Reachable`
-- Review consequence: AR-010
+- Review consequence: AR-010, resolved in SR-006
 
 ### `MP-005` — the UDP port is already used on the cloud server
 
@@ -266,7 +261,7 @@ Walked and holds: the usual code and the tap both link the phone; a phone on a m
 - Forward path: launcher `vpn` → `start_node` → `docker run -p 51820:51820/udp` → bind failure
 - Lifecycle preconditions and material consequence: Docker refuses before the node runs. The program inside the container has the port to itself, so it can never answer `PORT_IN_USE` for this
 - Reachability: `Reachable`
-- Review consequence: AR-011
+- Review consequence: AR-011, resolved in SR-006
 
 ### `MP-006` — a switch back to this VPN goes back again
 
@@ -278,7 +273,7 @@ Walked and holds: the usual code and the tap both link the phone; a phone on a m
 - Forward path: `ProviderSwitch.run` → 60 s without `joined` → old provider on → `lastSwitch.reason` → `ownVpnStore.switchTo` → `ProviderSwitchDialog.vue:155`
 - Lifecycle preconditions and material consequence: the dialog shows the reason text
 - Reachability: `Reachable`
-- Review consequence: AR-012
+- Review consequence: AR-012, resolved in SR-006
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -286,91 +281,61 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-All are `Design Impact`, `Within Approved Scope`, change no approved behavior, and go to the Solution Designer. AR-001 to AR-009 are resolved; see the revision record.
+AR-001 to AR-014 are resolved; see the revision record. One is open and does not block.
 
-### AR-010 — "On another network" cannot be decided for an entered address
-- Severity and category: `Medium`, 11 Design Walk
-- Protects: UC-008; UI spec, VIS-024
-- Problem: `anotherNetwork` compares the public address with `home.publicAddress`. D-9 asks for the public address only while it is `found` or a name is kept up to date. With an address the owner entered, such as a name his router updates, nobody asks. Then the laptop server in the office shows "The VPN runs on this computer." in green, while no device can reach it.
-- Evidence: `design-spec.md`, D-9; `data-contract.md`, C1 `home` and C8 "Conditions". Premise: `MP-004`
-- Required update: make D-9 and the condition agree. For example, also ask at each saved address (it is needed there for `home` and for "equal to the found one") and while the local network's id differs from `home.networkId`. Say what an unknown public address means for the condition.
-- Proportionate because: one more moment for a lookup that exists
-
-### AR-011 — The port is taken on the cloud server itself
-- Severity and category: `Medium`, 11 Design Walk
-- Protects: UC-001 ("Port in use: retry or choose another port"), AC-012
-- Problem: C7 answers `PORT_IN_USE` from the program. In the cloud command the program runs in a container, where the port is always free; it is Docker that fails to publish it. Today's `start_node` reads that as a problem with the node's own port: it has already removed the old container, tries five times with fresh node ports, and ends with "docker run failed". So the owner does not learn to choose another port, and a node that ran before is gone until the next successful command.
-- Evidence: `scripts/public/docker/autobyteus-docker.d/bash/docker-runtime.sh`: `is_bind_failure`, the loop in `start_node`; `port_is_available` checks TCP only. Read, not run. Premise: `MP-005`
-- Note: SR-004 had this gap too; round 1 missed it.
-- Required update: name the launcher as the owner of this check, with its order: find out that the UDP port is free before the running container is touched; if it is not, change nothing and say to retry or use `--port`. A bind failure of the VPN port must not pick a new node port.
-- Proportionate because: one check and one sentence in the script that publishes the port
-
-### AR-012 — After a switch that went back, the owner is told to sign in
-- Severity and category: `Medium`, 11 Design Walk
-- Protects: UC-009, UC-008 ("a joined computer says it gets no answer")
-- Problem: a VPN that is set up now gets the switch's rule of today, and with it today's text: "… did not connect within 60 s: open {name} on this node to sign in, then switch again." This VPN has no sign-in, and its page, off again by then, only says "Turn it on to use it." The real cause (the server does not answer, or the port is in use) and the next step are not named.
-- Evidence: `private-network/provider-switch.ts`, `run`; `ProviderSwitchDialog.vue:155` shows it. Premise: `MP-006`
-- Required update: decide the reason for an `ownerRun` target, by the condition the role had when the time was up, and the next step. When the laptop needs a new code, that step is: turn the other provider off, turn this one on, and join with the new code. A switch leaves him only 60 s for it.
-- Proportionate because: one text choice at an existing line
-
-### AR-013 — The list of actions `HeadlessVpnStart` may call is short
-- Severity and category: `Low`, 4 Boundary Encapsulation
+### AR-015 — "--port" belongs to `vpn` only
+- Type: `Design Impact`, `Within Approved Scope`; changes no approved behavior
+- Severity and category: `Low`, 11 Design Walk
 - Protects: UC-001
-- Problem: the exception names `start` and `addComputer`. C7 also applies a port or address to a VPN that runs already, which needs `page` and `setAddress`.
-- Evidence: `design-spec.md`, Boundaries; `data-contract.md`, C7, C8
-- Required update: name all four, and that the present `domainUpdate` is passed along, because `null` would remove it.
-- Proportionate because: wording only
-
-### AR-014 — Two refusals are not passed on in the lists
-- Severity and category: `Low`, 2 Data Contract And Persisted Data
-- Protects: UC-001, UC-005
-- Problem: `addPhone` can refuse with `noAddress`, but C6 has only 409 for "not the server". `start` can refuse with `PORT_INVALID` or `ADDRESS_INVALID`, for example after a typing error in `--address`, but C7 does not list them.
-- Evidence: `data-contract.md`, C5 to C8
-- Required update: add them to the two lists.
-- Proportionate because: wording only
+- Problem: the message for a taken port ends with "choose another port with --port". The check runs for every command that starts the container, and only `vpn` has that option. After `upgrade` the hint would not work as written.
+- Evidence: `design-spec.md`, Launcher, step 4
+- Required update: say the whole command, `vpn --port <port>`.
+- Proportionate because: words only
+- Recommended recipient: implementation, in passing
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | 10 | None |
-| 2 | `Data Contract And Persisted Data` | 9.5 | AR-014 |
+| 2 | `Data Contract And Persisted Data` | 10 | None |
 | 3 | `Data-Flow Spines` | 10 | None |
-| 4 | `Boundary Encapsulation` | 9.5 | AR-013 |
+| 4 | `Boundary Encapsulation` | 10 | None |
 | 5 | `Ownership Overlap And Reuse` | 10 | None |
 | 6 | `Dependency Graph` | 10 | None |
 | 7 | `Interface Boundaries` | 10 | None |
 | 8 | `Shared Structures` | 10 (carried from ARCH-REV-001) | None |
-| 9 | `Owner-To-File Mapping` | 10 | None |
+| 9 | `Owner-To-File Mapping` | 10 (carried from ARCH-REV-002) | None |
 | 10 | `Removal And Legacy` | 10 (carried from ARCH-REV-001) | None |
-| 11 | `Design Walk` | 8 | AR-010, AR-011, AR-012 |
+| 11 | `Design Walk` | 9.5 | AR-015 |
 
-Overall: 9.7 / 10. Pass bar: 9.5 in every category.
+Overall: 9.95 / 10. Pass bar: 9.5 in every category.
 
 ## Classification
 
-`Design Impact`
+`N/A`: the design passes.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`; then `/solution_designer` for information.
 
 ## Residual Risks
 
-Not findings; for the design or implementation to keep in mind.
+Not findings; for implementation and validation to keep in mind.
 
-- **An older node image:** `vpn` may meet a node that answers `UNKNOWN_REQUEST`. The launcher should say to update the node, as it does for access codes.
-- **Phone apps and the VPN's address:** whether both apps see it is the first check of step 2, with its way back to the Solution Designer. Good as planned.
-- **834 may still change.** The recheck planned for step 3 is the right place.
+- **The port check was not run.** It is the first check of the launcher's step: port free, taken by a program, taken by a container; Linux and Docker Desktop. If Docker answers differently somewhere, the way of checking comes back to the Solution Designer; the order (check first, change nothing) stays.
+- **Phone apps and the VPN's address:** whether both apps see it is the first check of step 2, with its way back to the Solution Designer.
+- **834 may still change.** The node, package and web parts start after its merge and recheck C5.
 - **C5 to C8 were read, not run.** The first tests of each part should come from their examples.
+- **Module cycles:** the result is from stubs. The project's own check still runs on the real commits.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7 / 10; category 2: 9.5 (AR-014); 4: 9.5 (AR-013); 11: 8 (AR-010, AR-011, AR-012)
-- Notes: the structure is ready. What is left are three error cases.
+- Score: overall 9.95 / 10; category 11: 9.5 (AR-015)
+- Notes: next is implementation, in the order of the design's Change / Refactor Sequence.

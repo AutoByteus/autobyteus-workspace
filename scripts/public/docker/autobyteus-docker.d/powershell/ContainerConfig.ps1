@@ -48,6 +48,7 @@ function Get-StateConfigHash($State) {
     "backend=$($State.backendPort)"
   )
   if ($workspaceVolume) { $lines += "workspace_volume=$workspaceVolume" }
+  if ($State.vpnPort) { $lines += "vpn_port=$($State.vpnPort)" }
   $lines += @(
     "data_volume=$volumePrefix-data",
     "root_volume=$volumePrefix-root-home",
@@ -77,6 +78,8 @@ function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$Share
   foreach ($address in @(Get-PublishAddresses $State)) {
     if ($address -eq 'all') { $publishArgs += @('-p', "$($State.backendPort):8000") } else { $publishArgs += @('-p', "${address}:$($State.backendPort):8000") }
   }
+  # The VPN this node runs is reached from outside: its devices are admitted by their keys, not by the published address.
+  if ($State.vpnPort) { $publishArgs += @('-p', "$($State.vpnPort):$($State.vpnPort)/udp") }
   @(
     'run', '-d',
     '--name', $State.containerName,

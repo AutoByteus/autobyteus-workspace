@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, first review | SR-004 | N/A | Fail (Design Impact) | 9.0; 7 (categories 2 and 5) | AR-001 to AR-009 |
 | ARCH-REV-002 | Round 2, answers to round 1 | SR-005 | Fail | Fail (Design Impact) | 9.7; 8 (category 11) | AR-001 to AR-009 resolved; AR-010 to AR-014 new |
+| ARCH-REV-003 | Round 3, answers to round 2 | SR-006 | Fail | Pass | 9.95; 9.5 (category 11) | AR-010 to AR-014 resolved; AR-015 new (Low) |
 
 ## Revision Entries
 
@@ -58,3 +59,29 @@ None
 - Score change and the resolved or new findings behind it: 9.0 to 9.7. Categories 5, 6 and 7 rise to 10 (AR-003, AR-007, AR-008, AR-009); category 2 to 9.5 (AR-001, AR-002 resolved, AR-014 new). Category 4 falls to 9.5 (AR-013). Category 11 stays at 8 (AR-004 to AR-006 resolved, AR-010 to AR-012 new)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: AR-011 was already in SR-004 and missed in round 1. The module graph is carried from round 1, because no source changed on either branch.
+
+### ARCH-REV-003 — Pass
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 3, `SR-006`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `handoff-to-architecture-review.md`; AR-010 to AR-014
+- Relevant solution revision IDs: `SR-006`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: the three error cases have an owner and an answer, and both lists are complete.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-010 | Open, Medium | Resolved | SR-006 | D-9, C1 `home` and C8 now agree; unknown never means "another network" |
+| AR-011 | Open, Medium | Resolved | SR-006 | Launcher, five steps, checked against `start_node`: the check stands before `docker start` and every `docker rm`; the state is written only after success |
+| AR-012 | Open, Medium | Resolved | SR-006 | C5 table; the reason text is replaced only for `ownerRun` targets; the dialog opens only while another provider is on, so {from} is always known |
+| AR-013 | Open, Low | Resolved | SR-006 | Boundaries names four actions; a new address ends the update, which is right |
+| AR-014 | Open, Low | Resolved | SR-006 | C6 and C7 |
+
+- New or remaining finding IDs: AR-015 (Low)
+- Material classification changes: none (`Large`, `High`)
+- Score change and the resolved or new findings behind it: 9.7 to 9.95. Categories 2 and 4 rise to 10 (AR-014, AR-013), category 11 to 9.5 (AR-010 to AR-012 resolved, AR-015 new)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the launcher's port check was not run; see Residual Risks. The module graph is carried from round 1.
