@@ -1,10 +1,47 @@
-# Token Meter: TPS
+# Token Tab
 
 Select an agent (including Project Task Manager, a Team/Org member, or a
-delegated copy) and open the workspace's **Token** tab. The **TPS**
-card shows how fast that exact AgentRun's latest model call generated output:
-the value in tokens/s and the model that call reported. It never describes a
-Team or the delegated copies included in the usage/cost totals below it.
+delegated copy) and open the workspace's **Token** tab. From top to bottom:
+
+1. **TPS** and the model of the newest reading. It is left out until a reading
+   came in this browser session.
+2. **Latest prompt**: the context in use of this agent's latest model call. Left
+   out when its runtime reports none.
+3. **Estimated cost**: what the agent and every run it delegated cost and used,
+   and one row for each runtime and model with who paid. Amounts of different
+   kinds (API cost, API-equivalent cost of a subscription, cost with unknown
+   billing) are shown apart and never added. A row opens to its tokens, unit
+   prices and costs.
+4. For a Team or an Org: a table of the members that the view shows, each with
+   what it delegated, and the total. A former member has no row; its usage stays
+   in the total. A run delegated in a Team or an Org is shown by itself, without
+   this table.
+
+## Where the figures come from
+
+The node makes every sum ([server accounting](../../autobyteus-server-ts/docs/modules/token_usage.md)).
+`useTokenUsageWorkspaceScope` decides which run is read, and reads it when the
+view opens, after `RUN_USAGE_CHANGED` for it on `/ws/run-status` (a call anywhere
+under it, after a reconnect too), and when the agent's view was replaced by its
+stream's snapshot. `tokenUsageMeterStore` keeps the last answer of each agent,
+Team and Org, and asks one question at a time per run. An agent's live event
+carries its own summary with a `revision`; the store keeps the highest, so a
+repeated, late or doubled event changes nothing. It adds up nothing.
+
+After a completed compaction on the native runtime or the Claude Agent SDK, the
+latest prompt stays, greyed, with the note `Compacted — updates on the next model
+call`, until that run's next live event with `reports_model_call`
+(`tokenUsageCompactionMarks.ts`). A runtime's own reading can exceed its window:
+the percentage shows the true value and the bar stays at 100 % in amber.
+
+Statistics uses the same row components (`components/usage/`) and the same
+formats (`usageFormatting.ts`).
+
+# TPS
+
+The **TPS** card shows how fast the selected AgentRun's latest model call
+generated output: the value in tokens/s and the model that call reported. It
+never describes a Team or the runs that the figures below it include.
 
 ## What the number measures
 
@@ -40,15 +77,14 @@ display.
 - **Value + model:** the newest TPS received for the selected run. It stays
   until a newer qualifying call arrives: no decay, no timer, including while
   idle or offline.
-- **"—":** no reading has been received for this run in this browser session.
+- **No card:** no reading has been received for this run in this browser session.
   This includes after a page reload and for history runs: TPS is real time and
   is not stored anywhere.
 - **How TPS is measured** (collapsed, keyboard accessible): the reading's method
   in plain words with its output tokens and seconds.
 
-Switching the selected run switches the card immediately. Duplicate or replayed
-usage reports never create or change a reading. The card and help are available
-in English and Simplified Chinese.
+Switching the selected run switches the card immediately. The card and help are
+available in English and Simplified Chinese.
 
 ## Methods per runtime
 
@@ -73,14 +109,11 @@ usage event is created, before and independent of accounting, which never reads
 the field. The existing standalone, Team, Org and collaboration streams carry the
 field to the exact run.
 
-`tokenUsageMeterStore` records the newest TPS per run in both live intakes right
-after the seen-key de-duplication, independent of the run summary (so TPS still
-shows when persistence fails). Its private `tokenUsageThroughput.ts` holds that
-session-local map. `useTokenUsageWorkspaceScope` reads `getRunTps` for the
-selected target's exact `context.state.runId`, and `TokenUsageThroughputCard`
-only formats it, outside the panel's totals-available gate. Accounting, cost
-roll-ups, context, compaction and persisted data are unchanged. No new API,
-database field, history polling or provider request is involved.
+`tokenUsageMeterStore` records the newest TPS per run from each live usage event,
+independent of the run summary (so TPS still shows when persistence fails). Its private `tokenUsageThroughput.ts` holds that
+session-local map. `useTokenUsageWorkspaceScope` reads `getRunTps` for the exact
+selected run, and `TokenUsageThroughputCard` only formats it. No API, database
+field, history polling or provider request is involved.
 
 See [execution architecture](agent_execution_architecture.md) and the
 [server accounting contract](../../autobyteus-server-ts/docs/modules/token_usage.md).
