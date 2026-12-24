@@ -1,0 +1,48 @@
+# IMP-06: the `others` catalog group
+Command: each layer's catalog command for the files of `pnpm test-catalog:files others`, one layer at a time under `env -i` with a scratch HOME, after `pnpm -C autobyteus-server-ts prebuild` and `pnpm -C autobyteus-web exec nuxt prepare`
+Commit: 6c268cee85
+Environment: Linux x64, Node v22.23.2, 8 cores shared with other work (load average about 4)
+Date: 2026-12-24
+
+scripts-node:           # tests 116, # pass 116, # fail 0
+package:autobyteus-ts:  Test Files 2 passed (2), Tests 4 passed (4)
+server-unit:            Test Files 36 passed (36), Tests 183 passed (183)
+server-integration:     Test Files 1 passed (1), Tests 1 passed (1)
+web-nuxt:               Test Files 6 passed (6), Tests 18 passed (18)
+web-probe:              tests/e2e/others/native-video-node.mjs not run (a long-running stand-in node, not a check)
+
+harness:native-input-history: FAIL, no test ran (autobyteus-823-test-selection FU-001)
+  Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+  The module was removed by c17a11f2ef; the test still imports it at the base 3060fe3960.
+
+harness:conversation-order: FAIL (autobyteus-27-computer-engine-linux FU-27-10)
+  First run, default workers, while a folder-wide search of mine also read the disk: Test Files 1 failed | 2 passed (3), Tests 9 failed | 76 passed (85)
+  Run alone with --maxWorkers=1:                                                    Test Files 1 failed | 2 passed (3), Tests 4 failed | 81 passed (85)
+  The four of the run alone, all in compaction-card.integration.test.ts, in run order:
+    'Claude' > shows them there when the run goes on while the page is disconnected 120796ms
+    'Claude, the second compaction failed' > shows both cards where they happened live, and the stored cards in their places after a reload  2096ms
+    'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts 32494ms
+    'Grok' > shows them there when the run goes on while the page is disconnected 120150ms
+    'DeepSeek Harness' > shows both cards where they happened live, and the stored cards in their places after a reload  1287ms
+    'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts 34034ms
+  failed: 'Claude' > shows them there when the run goes on while the page is disconnected
+  failed: 'Grok' > shows them there when the run goes on while the page is disconnected
+  failed: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts
+  failed: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts
+  compaction-card.integration.test.ts:138-139 says why the second kind happens: "A case that times out goes on opening them while the next case runs, in the same store".
+
+Nothing the harnesses or the web runtime import is changed by this branch: a search for the frontend SDK, `agent-chat-view` and
+`agent-chat-styles` in test-support/ and autobyteus-web/{services,stores,components,composables,utils} finds nothing.
+
+Cause of the conversation-order failures, proven by a third run:
+  Command: pnpm test:conversation-order tmp-ab59 --maxWorkers=1, on an untracked copy of compaction-card.integration.test.ts whose only
+  difference is `{ timeout: 900_000 }` for `{ timeout: 120_000 }`; the copy was deleted afterwards.
+  Test Files 1 passed (1), Tests 24 passed (24)
+  The "run goes on while the page is disconnected" cases took:
+    'Claude'  107383ms
+    'Claude, the second compaction failed'  57326ms
+    'Claude, both compactions failed'  2912ms
+    'Grok'  160189ms
+    'DeepSeek Harness'  102518ms
+    'Antigravity (completion only)'  53074ms
+  So the two assertion failures were only the leftovers of the two timed-out cases, and the timeouts are the 120 s limit on this machine.

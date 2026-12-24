@@ -1,0 +1,83 @@
+# IMP-01: the probe on the old source (it must fail)
+Command: node autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs --browser-executable=/usr/bin/google-chrome --output-dir=<new>
+Commit: 6c268cee85 with autobyteus-application-frontend-sdk/src taken from the base 3060fe3960
+Environment: Linux x64, Node v22.23.2, Google Chrome 151.0.7922.173, headless with visible scrollbars
+Date: 2026-12-24
+
+result: Fail; 31 cases, 13 fail; browser errors: 0
+
+Fail  MB-01 border-box 1280x850
+      measured: {"empty":{"height":44,"clientHeight":42,"scrollHeight":44,"scrollbarWidth":15},"1 line":{"height":44,"clientHeight":42,"scrollHeight":44,"scrollbarWidth":15},"2 lines":{"height":66,"clientHeight":64,"scrollHeight":66,"scrollbarWidth":15},"3 lines":{"height":87,"clientHeight":85,"scrollHeight":87,"scrollbarWidth":15},"5 lines":{"height":131,"clientHeight":129,"scrollHeight":131,"scrollbarWidth":15},"long wrapping line":{"height":87,"clientHeight":85,"scrollHeight":87,"scrollbarWidth":15}}
+      error: empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a scrollbar takes 15 px; 2 lines: 2 px higher than the box; 2 lines: a scrollbar takes 15 px; 3 lines: 2 px higher than the box; 3 lines: a scrollbar takes 15 px; 5 lines: 2 px higher than the box; 5 lines: a scrollbar takes 15 px; long wrapping line: 2 px higher than the box; long wrapping line: a scrollbar takes 15 px
+Pass  MB-02 border-box 1280x850
+      measured: {"empty":44,"1 line":44,"2 lines":66,"3 lines":87,"5 lines":131,"long wrapping line":87}
+Pass  MB-05 border-box 1280x850
+      measured: {"box":{"x":897,"y":794,"width":267,"height":44,"bottom":838},"microphone":{"x":1172,"y":794,"width":44,"height":44,"bottom":838},"send":{"x":1224,"y":794,"width":44,"height":44,"bottom":838}}
+Pass  MB-03 border-box 1280x850
+      measured: {"height":168,"clientHeight":166,"scrollHeight":283,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 border-box 1280x850
+      measured: {"afterDeleting":44,"afterSending":44,"valueAfterSending":""}
+Pass  MB-01 content-box 1280x850
+      measured: {"empty":{"height":90,"clientHeight":88,"scrollHeight":88,"scrollbarWidth":0},"1 line":{"height":90,"clientHeight":88,"scrollHeight":88,"scrollbarWidth":0},"2 lines":{"height":90,"clientHeight":88,"scrollHeight":88,"scrollbarWidth":0},"3 lines":{"height":111,"clientHeight":109,"scrollHeight":109,"scrollbarWidth":0},"5 lines":{"height":155,"clientHeight":153,"scrollHeight":153,"scrollbarWidth":0},"long wrapping line":{"height":111,"clientHeight":109,"scrollHeight":109,"scrollbarWidth":0}}
+Fail  MB-02 content-box 1280x850
+      measured: {"empty":90,"1 line":90,"2 lines":90,"3 lines":111,"5 lines":155,"long wrapping line":111}
+      error: empty: 90 px, expected 44
+Pass  MB-05 content-box 1280x850
+      measured: {"box":{"x":896,"y":748,"width":268,"height":90,"bottom":838},"microphone":{"x":1172,"y":794,"width":44,"height":44,"bottom":838},"send":{"x":1224,"y":794,"width":44,"height":44,"bottom":838}}
+Fail  MB-03 content-box 1280x850
+      measured: {"height":192,"clientHeight":190,"scrollHeight":283,"scrollbarWidth":15,"reached":true}
+      error: 192 px, expected 168
+Fail  MB-04 content-box 1280x850
+      measured: {"afterDeleting":90,"afterSending":90,"valueAfterSending":""}
+      error: 90 px after deleting
+Fail  MB-01 border-box 390x720
+      measured: {"empty":{"height":45,"clientHeight":43,"scrollHeight":45,"scrollbarWidth":15},"1 line":{"height":45,"clientHeight":43,"scrollHeight":45,"scrollbarWidth":15},"2 lines":{"height":68,"clientHeight":66,"scrollHeight":68,"scrollbarWidth":15},"3 lines":{"height":92,"clientHeight":90,"scrollHeight":92,"scrollbarWidth":15},"5 lines":{"height":138,"clientHeight":136,"scrollHeight":138,"scrollbarWidth":15},"long wrapping line":{"height":115,"clientHeight":113,"scrollHeight":115,"scrollbarWidth":15}}
+      error: empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a scrollbar takes 15 px; 2 lines: 2 px higher than the box; 2 lines: a scrollbar takes 15 px; 3 lines: 2 px higher than the box; 3 lines: a scrollbar takes 15 px; 5 lines: 2 px higher than the box; 5 lines: a scrollbar takes 15 px; long wrapping line: 2 px higher than the box; long wrapping line: a scrollbar takes 15 px
+Pass  MB-02 border-box 390x720
+      measured: {"empty":45,"1 line":45,"2 lines":68,"3 lines":92,"5 lines":138,"long wrapping line":115}
+Pass  MB-05 border-box 390x720
+      measured: {"box":{"x":16,"y":663,"width":258,"height":45,"bottom":708},"microphone":{"x":282,"y":664,"width":44,"height":44,"bottom":708},"send":{"x":334,"y":664,"width":44,"height":44,"bottom":708}}
+Pass  MB-03 border-box 390x720
+      measured: {"height":168,"clientHeight":166,"scrollHeight":300,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 border-box 390x720
+      measured: {"afterDeleting":45,"afterSending":45,"valueAfterSending":""}
+Pass  MB-01 content-box 390x720
+      measured: {"empty":{"height":90,"clientHeight":88,"scrollHeight":88,"scrollbarWidth":0},"1 line":{"height":90,"clientHeight":88,"scrollHeight":88,"scrollbarWidth":0},"2 lines":{"height":92,"clientHeight":90,"scrollHeight":90,"scrollbarWidth":0},"3 lines":{"height":116,"clientHeight":114,"scrollHeight":114,"scrollbarWidth":0},"5 lines":{"height":162,"clientHeight":160,"scrollHeight":160,"scrollbarWidth":0},"long wrapping line":{"height":139,"clientHeight":137,"scrollHeight":137,"scrollbarWidth":0}}
+Fail  MB-02 content-box 390x720
+      measured: {"empty":90,"1 line":90,"2 lines":92,"3 lines":116,"5 lines":162,"long wrapping line":139}
+      error: empty: 90 px, expected 45
+Pass  MB-05 content-box 390x720
+      measured: {"box":{"x":16,"y":618,"width":258,"height":90,"bottom":708},"microphone":{"x":282,"y":664,"width":44,"height":44,"bottom":708},"send":{"x":334,"y":664,"width":44,"height":44,"bottom":708}}
+Fail  MB-03 content-box 390x720
+      measured: {"height":192,"clientHeight":190,"scrollHeight":300,"scrollbarWidth":15,"reached":true}
+      error: 192 px, expected 168
+Fail  MB-04 content-box 390x720
+      measured: {"afterDeleting":90,"afterSending":90,"valueAfterSending":""}
+      error: 90 px after deleting
+Fail  MB-01 border-box 320x575
+      measured: {"empty":{"height":45,"clientHeight":43,"scrollHeight":45,"scrollbarWidth":15},"1 line":{"height":45,"clientHeight":43,"scrollHeight":45,"scrollbarWidth":15},"2 lines":{"height":68,"clientHeight":66,"scrollHeight":68,"scrollbarWidth":15},"3 lines":{"height":92,"clientHeight":90,"scrollHeight":92,"scrollbarWidth":15},"5 lines":{"height":138,"clientHeight":136,"scrollHeight":138,"scrollbarWidth":15},"long wrapping line":{"height":161,"clientHeight":159,"scrollHeight":161,"scrollbarWidth":15}}
+      error: empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a scrollbar takes 15 px; 2 lines: 2 px higher than the box; 2 lines: a scrollbar takes 15 px; 3 lines: 2 px higher than the box; 3 lines: a scrollbar takes 15 px; 5 lines: 2 px higher than the box; 5 lines: a scrollbar takes 15 px; long wrapping line: 2 px higher than the box; long wrapping line: a scrollbar takes 15 px
+Pass  MB-02 border-box 320x575
+      measured: {"empty":45,"1 line":45,"2 lines":68,"3 lines":92,"5 lines":138,"long wrapping line":161}
+Pass  MB-05 border-box 320x575
+      measured: {"box":{"x":16,"y":518,"width":188,"height":45,"bottom":563},"microphone":{"x":212,"y":519,"width":44,"height":44,"bottom":563},"send":{"x":264,"y":519,"width":44,"height":44,"bottom":563}}
+Pass  MB-03 border-box 320x575
+      measured: {"height":168,"clientHeight":166,"scrollHeight":300,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 border-box 320x575
+      measured: {"afterDeleting":45,"afterSending":45,"valueAfterSending":""}
+Pass  MB-01 content-box 320x575
+      measured: {"empty":{"height":90,"clientHeight":88,"scrollHeight":88,"scrollbarWidth":0},"1 line":{"height":90,"clientHeight":88,"scrollHeight":88,"scrollbarWidth":0},"2 lines":{"height":92,"clientHeight":90,"scrollHeight":90,"scrollbarWidth":0},"3 lines":{"height":116,"clientHeight":114,"scrollHeight":114,"scrollbarWidth":0},"5 lines":{"height":162,"clientHeight":160,"scrollHeight":160,"scrollbarWidth":0},"long wrapping line":{"height":185,"clientHeight":183,"scrollHeight":183,"scrollbarWidth":0}}
+Fail  MB-02 content-box 320x575
+      measured: {"empty":90,"1 line":90,"2 lines":92,"3 lines":116,"5 lines":162,"long wrapping line":185}
+      error: empty: 90 px, expected 45
+Pass  MB-05 content-box 320x575
+      measured: {"box":{"x":16,"y":473,"width":188,"height":90,"bottom":563},"microphone":{"x":212,"y":519,"width":44,"height":44,"bottom":563},"send":{"x":264,"y":519,"width":44,"height":44,"bottom":563}}
+Fail  MB-03 content-box 320x575
+      measured: {"height":192,"clientHeight":190,"scrollHeight":300,"scrollbarWidth":15,"reached":true}
+      error: 192 px, expected 168
+Fail  MB-04 content-box 320x575
+      measured: {"afterDeleting":90,"afterSending":90,"valueAfterSending":""}
+      error: 90 px after deleting
+Fail  MB-02 both kinds of page
+      measured: {"1280 empty":{"border-box":44,"content-box":90},"1280 1 line":{"border-box":44,"content-box":90},"1280 2 lines":{"border-box":66,"content-box":90},"1280 3 lines":{"border-box":87,"content-box":111},"1280 5 lines":{"border-box":131,"content-box":155},"1280 long wrapping line":{"border-box":87,"content-box":111},"390 empty":{"border-box":45,"content-box":90},"390 1 line":{"border-box":45,"content-box":90},"390 2 lines":{"border-box":68,"content-box":92},"390 3 lines":{"border-box":92,"content-box":116},"390 5 lines":{"border-box":138,"content-box":162},"390 long wrapping line":{"border-box":115,"content-box":139},"320 empty":{"border-box":45,"content-box":90},"320 1 line":{"border-box":45,"content-box":90},"320 2 lines":{"border-box":68,"content-box":92},"320 3 lines":{"border-box":92,"content-box":116},"320 5 lines":{"border-box":138,"content-box":162},"320 long wrapping line":{"border-box":161,"content-box":185}}
+      error: 1280 empty: 44 and 90; 1280 1 line: 44 and 90; 1280 2 lines: 66 and 90; 1280 3 lines: 87 and 111; 1280 5 lines: 131 and 155; 1280 long wrapping line: 87 and 111; 390 empty: 45 and 90; 390 1 line: 45 and 90; 390 2 lines: 68 and 92; 390 3 lines: 92 and 116; 390 5 lines: 138 and 162; 390 long wrapping line: 115 and 139; 320 empty: 45 and 90; 320 1 line: 45 and 90; 320 2 lines: 68 and 92; 320 3 lines: 92 and 116; 320 5 lines: 138 and 162; 320 long wrapping line: 161 and 185
