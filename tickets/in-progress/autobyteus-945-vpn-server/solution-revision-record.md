@@ -12,3 +12,4 @@
 
 - 2026-12-24, after SR-001: DEC-005 (name) and DEC-007 (Product Team) decided; `product-design-request.md` added. No change to intended behavior.
 - 2026-12-24: DEC-005 changed by the user to "AutoByteus WireGuard VPN"; trademark permission is needed before publishing.
+- 2026-12-24: one scan on the phone (DEC-008, REQ-013, AC-010), the user's direction. REQ-007 evidence corrected: plain WireGuard takes 132 s for an idle device. The user ended the experiments; the reconnect fix is proven in implementation and API/E2E (AC-005).

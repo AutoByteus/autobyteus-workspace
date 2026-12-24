@@ -25,7 +25,7 @@ Simple screens for a new network provider, next to Tailscale and "Your VPN", tha
 1. Cloud server: install, Start, allow one port in the provider's firewall.
 2. At home: install, Start, open one port on the router for this computer (the app cannot do it). Optionally a domain name and its update password, because a home address changes.
 3. Another computer: install, Join, paste a one-time code. Then the Nodes page as with other providers.
-4. Phone: two scans, first time only. WireGuard's own app scans the VPN code (shown once); then AutoByteus scans the Phone Setup code. A phone normally runs one VPN at a time.
+4. Phone: ONE scan (the user: "just scan, that's it"). WireGuard's own app scans the code (shown once) and the VPN is switched on; opening AutoByteus then connects without a second code (REQ-013). Unproven, so also design the fallback in which AutoByteus scans the Phone Setup code second. A phone normally runs one VPN at a time.
 5. Devices: see them, remove one.
 6. Problems: not reachable from outside; port in use; code expired or used; server off; address changed; stopping, switching or removing ends the VPN for every device; this computer sleeps or leaves home.
 
@@ -40,7 +40,7 @@ Simple screens for a new network provider, next to Tailscale and "Your VPN", tha
 
 ## Open for the design
 - Where Start, Join and the device list live: the extension's page, the Private network card, or both.
-- How the VPN scan and the Phone Setup scan are joined into one understandable journey.
+- How the page says "scan, switch on, open AutoByteus" in the fewest words.
 
 ## Sources
 - Current structure: `autobyteus-server-ts/docs/modules/extensions.md`; "Your VPN" records in `tickets/done/autobyteus-736-own-vpn/` and its spec in the design repository, `tickets/done/own-vpn-736/ui-ux-spec.md`.

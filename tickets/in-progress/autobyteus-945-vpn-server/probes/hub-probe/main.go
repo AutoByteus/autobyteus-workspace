@@ -119,6 +119,7 @@ func (h *hubTun) Close() error {
 type hub struct {
 	dev *device.Device
 	tun *hubTun
+	net *netstack.Net
 }
 
 var hubIP = netip.MustParseAddr("10.90.0.1")
@@ -137,7 +138,7 @@ func startHub(k key, port int, peers string) *hub {
 	l, err := n.ListenTCP(&net.TCPAddr{Port: 8000})
 	must(err)
 	go http.Serve(l, answer("server"))
-	return &hub{d, h}
+	return &hub{d, h, n}
 }
 func answer(name string) http.Handler {
 	m := http.NewServeMux()
@@ -237,6 +238,10 @@ func freePort() int {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "restarts" {
+		restarts()
+		return
+	}
 	before, _ := net.Interfaces()
 	fmt.Printf("user id %d (0 would be administrator)\n", os.Getuid())
 	hk, ak, bk, ck := newKey(), newKey(), newKey(), newKey()
