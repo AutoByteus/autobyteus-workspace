@@ -1,0 +1,11 @@
+{"t": 0.07, "status": "start requested", "sent_token": true}
+{"t": 0.11, "status": "started", "waited": 0.03, "devices": 3, "streams": [[51, {"id": "0", "source_type": 1, "position": [0, 0], "size": [1280, 800], "mapping_id": "eecf6787-9f3f-4aa2-98f3-73b8c646d660"}]], "clipboard": true, "got_token": true, "token_changed": false}
+{"t": 1.14, "done": "sleep", "ms": 1010, "result": null, "closed": false}
+{"t": 1.26, "done": "shot", "ms": 116, "result": [1280, 800], "closed": false}
+{"t": 1.31, "done": "click", "ms": 52, "result": null, "closed": false}
+{"t": 1.36, "done": "click", "ms": 52, "result": null, "closed": false}
+{"t": 1.67, "done": "sleep", "ms": 303, "result": null, "closed": false}
+{"t": 1.97, "done": "type", "ms": 303, "result": null, "closed": false}
+{"t": 1.97, "done": "scroll", "ms": 1, "result": null, "closed": false}
+{"t": 2.98, "done": "sleep", "ms": 1011, "result": null, "closed": false}
+{"t": 3.22, "done": "shot", "ms": 237, "result": [1280, 800], "closed": false}

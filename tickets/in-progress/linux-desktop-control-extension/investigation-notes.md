@@ -1,0 +1,61 @@
+# Investigation Notes: Desktop Control (autobyteus-60)
+
+- Worktree/branch: `autobyteus-worktrees/autobyteus-60-linux-computer-use`, `codex/autobyteus-60-linux-computer-use`
+- Base and finalization target: `origin/personal` at `3060fe3960`; also affected later: `AutoByteus/autobyteus-extensions`
+  (read at `16d283b`) and `AutoByteus/autobyteus-agents` (operator skill, last change `a77bdb2`)
+- Bootstrap: done. SR-002. Authorities read 2026-12-24: requirements-engineering, ticket-scope, finding-the-cause, handoff, reality-check;
+  design gate: design-principles, design-spec template, project-documents, `DESIGN.md` of this repository and of autobyteus-extensions
+- Status: feasibility proven in a GNOME test desktop; the user's own desktop was only queried (no prompt, picture or input)
+
+## Findings
+"Test desktop" is GNOME Shell 50.1 with xdg-desktop-portal-gnome 50.0 on Ubuntu 26.04, headless in a container
+(`evidence/gnome-lab`), the user's versions, with a mock login service.
+
+| ID | Finding | Established |
+| --- | --- | --- |
+| E-01 | User's desktop: Wayland, one 1920x1080 screen at scale 1, RemoteDesktop portal v2, ScreenCast v5, no stored grants. Python GObject and the GStreamer parts are present (`gstreamer1.0-pipewire` is a dependency of gnome-shell) | Measured, read-only queries |
+| E-02 | The prompt has "Remember This Selection" (on) and "Allow Remote Interaction" (**off**) | Reproduced (`gnome-permission-prompt.png`) |
+| E-03 | Sharing without interaction gives pictures but refuses input. A remembered view-only grant stays view-only: discard it and ask again | Reproduced |
+| E-04 | With `persist_mode` 2 a new process restored the grant with no prompt in 0.03 to 0.05 s, with input allowed | Reproduced (`D.txt`, `E.txt`, `rd1.txt`, `rd2.txt`) |
+| E-05 | The first pointer and keyboard event of a session is lost (GNOME seems to create the device then): 1 click gave 0, 3 gave 2; after a small move 1 gave 1. A Shift tap did the same for keys. Keysyms outside the layout are dropped silently; pasting through the session's clipboard delivered `äöü ß € 你好 Zażółć` exactly. Clipboard text can be read and set again | Reproduced |
+| E-06 | GNOME's top-bar button closed the session at once and input failed after it. The remembered grant then reopened without a prompt, so a lasting stop is ours to build | Reproduced (`F.txt`) |
+| E-07 | GNOME Shell inhibits remote access whenever the session mode disallows screencast, which includes the lock screen, unless it runs headless | Read (gnome-shell 50.1 `main.js`, `sessionMode.js`); the test desktop is headless, so not run |
+| E-08 | Deleting the grant from the permission store makes a copied token useless: the prompt returns | Reproduced |
+| E-09 | `org.gnome.Mutter.RemoteDesktop` accepted a session and input from an ordinary program with no prompt. So the prompt does not stop a harmful program running as the user | Reproduced in the test desktop only |
+| E-10 | The desktop app's node process has the session bus, Wayland and runtime variables | Measured |
+| E-11 | A new window does not get focus by itself; the check on the user's desktop starts only after his click on the test window | Reproduced |
+| E-12 | The contract prototype did the whole flow; its results are in `results/prototype-contract.md` (P1 to P6) | Reproduced |
+| E-13 | At a display scale other than 1, GNOME takes positions in the frame's real pixels while the portal announces the scaled size and refuses positions beyond it. Mapping from the frame's size plus relative motion for the rest was exact at 1, 1.25 and 2 | Reproduced |
+| E-14 | A helper that reports its end before closing the session keeps the session open when its parent is killed | Reproduced, fixed in the prototype |
+| E-15 | On the user's German system the prompt reads "Fernzugriff zulassen", "Diese Auswahl merken", "Freigeben" (Python `gettext`, domain `xdg-desktop-portal-gnome`, exact message ids). An earlier note of ours called two of them untranslated: wrong, it searched without the access-key underscore | Measured |
+| E-16 | Pictures an agent reads are copied into its run's `working_context_media/`, and tool arguments are kept in run traces | Read |
+| E-17 | GdkPixbuf is on the user's system, GstVideo's Python binding is not | Measured |
+
+## Codebase facts
+- Extension contract (`docs/modules/extensions.md`, `src/extensions/`): a server part with owner-only actions, no way to
+  give agents tools or skills. Confirmed in code.
+- Precedent: `provides: "computer-engine"` is a role; core owns the opt-in tools (`src/agent-tools/computers/`) and calls
+  the provider's actions (`src/computers/computer-engine-role.ts`). `isApplicationRun` already tells application runs apart.
+- A new role needs a new contract version, so an AutoByteus release before the extension's package and catalog entry.
+- `ROLES_NEEDING_THIS_COMPUTER` makes a role unavailable on a container node.
+- `extension-manager.ts` is 537 lines, over the 500-line limit: the design must not grow it.
+- The browser `screenshot` tool returns a file path; agents open it with their own reader.
+
+- `stop(ctx)` is the only call an extension gets at Off, Update, Remove and node stop (`server-part-host.ts:36-44`,
+  `extension-manager.ts` `unload`), so it cannot tell Remove; a part never loaded since the start gets none.
+- A tool name an older AutoByteus does not know is skipped with a warning, on both the MCP and the native runtime
+  (`configured-mcp-agent-tool-source-resolver.ts:28`, `autobyteus-agent-tool-resolver.ts:152`).
+- The package installer unpacks any file beside `server/index.mjs`; only the packer in autobyteus-extensions leaves others out.
+
+## External sources
+- Portal documentation, RemoteDesktop v2: `persist_mode`, single-use `restore_token`
+  (https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html). On GNOME 50 the token stayed the same; store what `Start` returns each time.
+- KDE supports the same tokens, with past bugs (https://bugs.kde.org/show_bug.cgi?id=480235). Not tested.
+
+## Unknown
+- The portal's app identity on the user's desktop: the app runs in its own systemd scope, so the grant may be bound to it.
+- Several screens: not tested.
+- The check on the user's desktop, and locking (AC-007).
+
+## Supplements
+`card/` (the card's states; behavior-defining), `evidence/gnome-lab/` (test desktop and probes), `evidence/results/` (outputs; the picture shows only the test desktop).

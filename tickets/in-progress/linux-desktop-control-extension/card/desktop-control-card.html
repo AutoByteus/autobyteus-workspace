@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Desktop Control card, all states</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:#111827;-webkit-font-smoothing:antialiased}
+h3{margin:0;font-size:14px;line-height:20px;font-weight:600;color:#111827}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:20px}
+.field{display:flex;flex-direction:column;gap:6px}
+.label{font-size:14px;font-weight:500;color:#374151}
+.hint{font-size:12px;line-height:16px;color:#6b7280}
+.muted{color:#6b7280}
+select,input,textarea{font:inherit;font-size:14px;color:#111827;background:#fff;border:1px solid #d1d5db;border-radius:6px;padding:8px 12px}
+select{padding-right:32px}
+textarea{resize:none;width:100%}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:18px}
+select:focus,input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #3b82f6;outline-offset:1px}
+select:disabled{background:#f9fafb;color:#6b7280}
+button{font:inherit;font-size:14px;font-weight:500;border-radius:6px;padding:8px 16px;cursor:pointer;border:1px solid transparent;transition:background-color .15s}
+button:disabled{cursor:not-allowed;opacity:.6}
+.primary{background:#2563eb;color:#fff}
+.primary:hover:not(:disabled){background:#1d4ed8}
+.secondary{background:#fff;color:#374151;border-color:#d1d5db}
+.secondary:hover:not(:disabled){background:#f9fafb}
+.link{background:none;border:0;padding:0;color:#1d4ed8;font-size:14px;font-weight:500}
+.link:hover{color:#1e40af;text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.error{font-size:14px;color:#b91c1c}
+.ok{font-size:12px;color:#047857}
+.spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #bfdbfe;border-top-color:#1d4ed8;animation:spin 1s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none;border-top-color:#bfdbfe;border-right-color:#1d4ed8}}
+.divider{height:1px;background:#e5e7eb;border:0;margin:0}
+
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin-top:8px;font-size:14px}
+.facts dt{color:#6b7280}.facts dd{margin:0}
+.alert{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#78350f;font-size:14px;line-height:1.5}
+.alert b{color:#78350f}
+
+body{background:#f3f4f6;padding:24px;width:1320px} .grid{columns:2;column-gap:24px} section{break-inside:avoid;margin-bottom:24px} .cap{font-size:12px;color:#6b7280;margin-bottom:6px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px} .head{display:flex;justify-content:space-between;font-size:16px} .pill{font-size:12px;background:#ecfdf5;color:#047857;border-radius:99px;padding:2px 10px}
+.means{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#374151}</style><div class="grid"><section><div class="cap">1. After installing</div><div class="card"><div class="head"><b>Desktop Control</b><span class="pill">On</span></div><p class="muted">Let an agent look at this computer’s screen, click and type for you.</p><hr class="divider"><div class="field"><h3>Not allowed yet</h3><p>Press Allow control. Your desktop then opens its own window:</p><ol class="means"><li>Turn on <b>“Fernzugriff zulassen”</b>. It is off at first.</li><li>Leave <b>“Diese Auswahl merken”</b> ticked, so you are asked only once.</li><li>Press <b>“Freigeben”</b>.</li></ol></div><div class="row"><button class="primary">Allow control</button></div><hr class="divider"><div class="field"><h3>What this means</h3><ul class="means">
+<li>An agent sees everything on the screen you share. Pictures go to the company that runs its AI model and stay in that conversation.</li>
+<li>The orange sign in the top bar shows that an agent is using the screen. Press it to stop.</li>
+<li>Control ends after 2 minutes without use, and when the screen locks.</li>
+<li>Only agents with the desktop tools can use it. The Computer Use Operator has them.</li>
+<li>It does not protect you from a harmful program on this computer.</li></ul></div></div></section><section><div class="cap">2. While the desktop's window is open</div><div class="card"><div class="head"><b>Desktop Control</b><span class="pill">On</span></div><p class="muted">Let an agent look at this computer’s screen, click and type for you.</p><hr class="divider"><div class="field"><h3><span class="spin"></span> Waiting for your answer</h3><p>In your desktop’s window:</p><ol class="means"><li>Turn on <b>“Fernzugriff zulassen”</b>. It is off at first.</li><li>Leave <b>“Diese Auswahl merken”</b> ticked, so you are asked only once.</li><li>Press <b>“Freigeben”</b>.</li></ol></div></div></section><section><div class="cap">3. Shared without control</div><div class="card"><div class="head"><b>Desktop Control</b><span class="pill">On</span></div><p class="muted">Let an agent look at this computer’s screen, click and type for you.</p><hr class="divider"><div class="alert"><b>Agents could only look, not click or type</b><span>“Fernzugriff zulassen” was off. Press Allow control and turn it on.</span></div><div class="row"><button class="primary">Allow control</button></div></div></section><section><div class="cap">4. Allowed</div><div class="card"><div class="head"><b>Desktop Control</b><span class="pill">On</span></div><p class="muted">Let an agent look at this computer’s screen, click and type for you.</p><hr class="divider"><div class="field"><h3>Allowed</h3><p>No agent is using the screen now.</p></div><div class="row"><button class="link">Forget permission</button></div><hr class="divider"><div class="field"><h3>What this means</h3><ul class="means">
+<li>An agent sees everything on the screen you share. Pictures go to the company that runs its AI model and stay in that conversation.</li>
+<li>The orange sign in the top bar shows that an agent is using the screen. Press it to stop.</li>
+<li>Control ends after 2 minutes without use, and when the screen locks.</li>
+<li>Only agents with the desktop tools can use it. The Computer Use Operator has them.</li>
+<li>It does not protect you from a harmful program on this computer.</li></ul></div></div></section><section><div class="cap">5. An agent is using the screen</div><div class="card"><div class="head"><b>Desktop Control</b><span class="pill">On</span></div><p class="muted">Let an agent look at this computer’s screen, click and type for you.</p><hr class="divider"><div class="alert"><b>Computer Use Operator is using the screen</b><span>It can look, click and type until you stop it or it finishes.</span></div><div class="row"><button class="primary">Stop</button></div></div></section><section><div class="cap">6. You stopped it</div><div class="card"><div class="head"><b>Desktop Control</b><span class="pill">On</span></div><p class="muted">Let an agent look at this computer’s screen, click and type for you.</p><hr class="divider"><div class="field"><h3>Stopped by you</h3><p>No agent can use the screen until you press Resume.</p></div><div class="row"><button class="primary">Resume</button><button class="link">Forget permission</button></div></div></section><section><div class="cap">7. Something is missing</div><div class="card"><div class="head"><b>Desktop Control</b><span class="pill">On</span></div><p class="muted">Let an agent look at this computer’s screen, click and type for you.</p><hr class="divider"><div class="field"><h3>A system package is missing</h3><p>Desktop Control needs gstreamer1.0-pipewire. Run this command in a terminal, then check again:</p><textarea class="mono" rows="1" readonly>sudo apt install gstreamer1.0-pipewire</textarea></div><div class="row"><button class="secondary">Check again</button></div></div></section><section><div class="cap">8. Another desktop</div><div class="card"><div class="head"><b>Desktop Control</b><span class="pill">On</span></div><p class="muted">Let an agent look at this computer’s screen, click and type for you.</p><hr class="divider"><div class="field"><h3>Not available on this desktop</h3><p>Desktop Control works on GNOME with Wayland, the standard Ubuntu desktop.</p></div></div></section></div></html>
