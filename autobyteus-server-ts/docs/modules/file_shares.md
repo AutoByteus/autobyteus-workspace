@@ -73,6 +73,13 @@ authentication remain independent.
 
 ## Known limits
 
+- A save is on the shared disk within a second. If the storage computer loses power, or the disk is pulled out without
+  ejecting it, saves of the last second can be lost. Before you pull out the disk, stop sharing and eject it.
+- A program gets the current text when it opens a file. When two computers change the same file at the same time, the
+  last save wins, as with two programs on one computer. The list of a folder can show another computer's change up to
+  about 3 seconds late.
+- Letter case follows the shared disk. On a Mac's usual disk `Readme.txt` and `README.txt` are one file, also when a
+  Linux computer makes them: the second save replaces the first.
 - The app's file list does not show another computer's change by itself.
 - macOS makes `._` files on the shared folder.
 - SQLite's WAL mode is not available in a share.
