@@ -10,6 +10,7 @@
 | IR-004 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-006 (SR-008 passed); `code_reviewer`, CRR-003 | CR-008 | `Design Impact` (design revised: SR-008) | `SR-008`, `ARCH-REV-006`, `CRR-003` | CR-008 built; CR-006 and CR-008 ready for source review |
 | IR-005 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-008 (SR-010 passed) | AR-014, AR-015 (AR-016: no code) | `Design Impact` (design revised: SR-010) | `SR-009`, `SR-010`, `ARCH-REV-007`, `ARCH-REV-008`, `CRR-004`, `API-REV-001` | SR-010 built and `origin/personal` merged; ready for source review |
 | IR-006 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-009 (SR-013 passed), after delivery's DR-001 | N1-A, N1-B | `Design Impact` and `Requirement Gap` (design revised: SR-013) | `SR-013`, `ARCH-REV-009`, `CRR-006`, `CRR-007`, `API-REV-002`, `DR-001` | SR-013 built; ready for source review |
+| IR-007 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-010 (SR-015 passed), after API-REV-003 and CRR-010 | CR-012, CR-013 (CR-014: no code) | `Design Impact` (design revised: SR-015) | `SR-014`, `SR-015`, `ARCH-REV-010`, `CRR-008`, `CRR-009`, `CRR-010`, `API-REV-003` | SR-015 built; ready for source review |
 
 ## Revision Entries
 
@@ -206,3 +207,36 @@
 - Next recipient or routing: source review.
 - Remaining limitations or risks: the signed app is untested with the fix; with `umount` refused and the stream ended
   first an unmount takes 5.2 to 5.5 s on a real mount (the designed order for a refused connection avoids it).
+
+### IR-007 — SR-015: on a Mac that refuses the folder, a connection ends with the unmount
+
+- Triggering role, report path, and round: `architecture_reviewer`, `design-review-report.md`, ARCH-REV-010 (SR-015
+  passed, 10, three notes for the build). SR-015 answers API-REV-003 (Fail, the signed app) and CRR-010.
+- Triggering finding IDs: CR-012 (the empty folder cannot be removed, so Disconnect does not finish), CR-013 (the next
+  mount is refused and the row has no button); CR-014 (a limit of the design, no code).
+- Classification: `Design Impact`, resolved upstream by SR-015; implemented here
+- Prior authoritative result: IR-006; passed source review (CRR-009) and failed API/E2E (API-REV-003).
+- Current authoritative result: SR-015 built and committed (extensions `fc0bbf5`); file server `3842a84` and AutoByteus
+  unchanged; `Large` / `High` unchanged.
+- Related solution revision IDs: `SR-014`, `SR-015`
+- Related architecture-review revision IDs: `ARCH-REV-010`
+- Related code-review revision IDs: `CRR-008`, `CRR-009`, `CRR-010`
+- Related API/E2E revision IDs: `API-REV-003`
+- Related delivery revision IDs: `DR-001`
+- Why this change is recorded: when a connection ends, and what a refused mount does, changed.
+- Approved behavior or requirement IDs affected: AC-013, AC-014, DEC-834-26, DEC-834-27.
+- Implementation delta:
+  - `shared-file-system/server/index.mjs`: `drop` forgets the connection once unmounted and only logs a folder that
+    stays; takes it up again when neither way unmounts (`takeUp`); `mount` marks a refusal, `keep` says
+    `notAllowedHere`, records the connection and tries every 5 s.
+  - The same file, a defect of IR-006 found by the joined run: an unmount judged its result by the folder's name, so an
+    unmount still running after `stop` took a newer mount for its own, failed, and left its door program running. It now
+    looks for the source of the mount it saw.
+  - `shared-file-system/ui/page.js`: `Disconnect` beside "Connecting…" for a connection. `README.md`.
+- Changed files or areas: as above, with `tests/shared-file-system.test.mjs` (nine new tests, three changed, stand-ins
+  that refuse as macOS does).
+- Local validation and result: IMP-53 to IMP-55 in the handoff; all pass, with what macOS refuses stood in.
+- Next recipient or routing: source review.
+- Remaining limitations or risks: the signed app is untested with this build, and Remove has not run in it at all; Turn
+  off, Update and Remove take about 5.2 s on a refused Mac; if both ways fail at Turn off a door program stays until
+  AutoByteus ends.
