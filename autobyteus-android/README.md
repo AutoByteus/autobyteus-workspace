@@ -5,6 +5,7 @@ This project builds the Android WebView shell for the existing AutoByteus `/mobi
 ## What the app owns
 
 - the node list: a scan-first start screen (**Scan**, the saved nodes with their reachability, **Other ways to connect** with **Type an address** and **Paste a link**) and the same list as **Switch node** from inside a node's page (`ui/start/`);
+- offering the computer that has just added this phone to its AutoByteus WireGuard VPN (`connection/AddedNodeFinder.kt`, `shell/AddedNodeOffer.kt`): only while one of the phone's interfaces has an address in `10.94.0.0/24`, each time the node list shows or comes back to the front, it asks `http://10.94.0.1:8000/rest/remote-access/added-phone` for at most 3 seconds. A computer found is offered by name (on an empty list: **Connect to <name>**, else a row above the saved nodes) and the app connects only when the user taps, with the pairing link the computer then answers. No VPN, no request and no waiting;
 - app-owned QR scanning in its own Scan screen (journeyapps `BarcodeView`), Android camera permission handling, and denial recovery (`ui/connect/ScanScreen.kt`, `shell/QrScanCoordinator.kt`);
 - the connect sequence (`shell/NodeConnectionFlow.kt`): parse the scanned, pasted, shared or typed text, check the address answers, open the node's page, and save the node under the name from the QR only when the page reports a successful pairing; plain-words reasons on the Can't reach screen when it fails;
 - native persistence of clean saved node entries, one per node, each with its own name and address;

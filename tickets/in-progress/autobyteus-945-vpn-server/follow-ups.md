@@ -4,3 +4,4 @@
 | --- | --- | --- | --- |
 | FU-001 | The repository `autobyteus-tailscale` will hold two network programs; a neutral name would fit better | Renaming a public repository is the user's choice; the old links keep working through GitHub | No |
 | FU-002 | Selling this VPN: licence, price, and that the program's repository is public today | The user wants payment later, as its own Task (DEC-006) | No |
+| FU-003 | `autobyteus-android`: `MainActivityManifestTest.theAppHoldsNoNewPermission` fails on `personal`: it does not list `RECORD_AUDIO`, added with voice dictation (`ab5a2774f4`) | A stale test of another feature. The Android release job only assembles the app, so it blocks nothing | No |

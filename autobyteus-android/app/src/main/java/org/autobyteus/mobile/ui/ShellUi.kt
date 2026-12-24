@@ -126,9 +126,19 @@ class ShellUi(val context: Context) {
         if (iconRes != null) {
             addView(icon(iconRes, 24, textColor), LinearLayout.LayoutParams(dp(24), dp(24)).withEndMargin(dp(8)))
         }
-        addView(text(label, textSizeSp, textColor, bold = true))
+        addView(text(label, textSizeSp, textColor, bold = true).apply { gravity = Gravity.CENTER })
         contentDescription = label
         setOnClickListener { if (isEnabled) onClick() }
+    }
+
+    /** A blue text action under or beside the content (Cancel while connecting, Scan a code instead). */
+    fun textButton(label: String, textSizeSp: Float, onClick: () -> Unit): LinearLayout = horizontal().apply {
+        gravity = Gravity.CENTER
+        setPadding(dp(24), 0, dp(24), 0)
+        pressable(this, rounded(ShellColors.white, 12f), ShellColors.blue50)
+        addView(text(label, textSizeSp, ShellColors.blue700, bold = true).apply { gravity = Gravity.CENTER })
+        contentDescription = label
+        setOnClickListener { onClick() }
     }
 
     /** A 48dp round icon button (back arrow, close, ⋮). */
