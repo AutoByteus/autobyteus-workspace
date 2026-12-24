@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-012 (Windows, REQ-017; before it SR-010, the shown name, and SR-007, the releases)
+- Current solution revision ID: SR-013 (design only; the requirements are SR-012: Windows, REQ-017; before it SR-010, the shown name, and SR-007, the releases)
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
 - Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24
@@ -99,7 +99,7 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 | DEC-007 | Who designs the screens | The Product Team (`product-design-request.md`) | User, 2026-12-24 ("Good points. Yeah.") | Decided |
 | DEC-011 | What is released, and how | The extension and AutoByteus, both in this ticket (the user, words above). First AutoByteus as a beta together with the extension, so that he can try it on his own devices; then stable, which he decides after trying it. Reason: a real phone, his router and a cloud server can only be proven there; an AutoByteus older than this one shows "Needs a newer AutoByteus", so nobody else can install it by accident | Scope: user. Beta first: Solution Designer, user informed | Decided |
 
-| DEC-012 | A Windows PC as the VPN's server | Not in this version. Reason: the app's node runs in WSL. In its usual network mode no other computer can reach it; Microsoft's way around that forwards TCP only, and this VPN needs UDP. In the other mode (mirrored) it needs a changed Windows setting, a restart of WSL and a firewall command as administrator, which is the opposite of "just start it", and nobody has tried it. Offering Start there would lead owners into a VPN no device can reach. The user's own plan is a Mac or Linux computer at home, or a cloud server. A follow-up (FU-009) can add it | Solution Designer, user informed; he can reverse it | Decided |
+| DEC-012 | A Windows PC as the VPN's server | Not in this version. Reason: the app's node runs in WSL. In its usual network mode no other computer can reach it; Microsoft's way around that forwards TCP only, and this VPN needs UDP. In the other mode (mirrored) it needs a changed Windows setting, a restart of WSL and a firewall command as administrator, which is the opposite of "just start it", and nobody has tried it. Offering Start there would lead owners into a VPN no device can reach. The user's own plan is a Mac or Linux computer at home, or a cloud server. A node in Docker on a Windows computer can't tell where it runs and still offers Start; the owner's guide advises against it. A follow-up (FU-009) can add Windows | Solution Designer, user informed; he can reverse it | Decided |
 
 ## Readiness
 Approved. No decision waits for the user before implementation. Later steps that each need his yes:

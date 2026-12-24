@@ -1,4 +1,4 @@
-# Data contract — AutoByteus VPN (autobyteus-945, SR-012)
+# Data contract — AutoByteus VPN (autobyteus-945, SR-013)
 
 Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C8 were read against the code and the approved screens, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
 
@@ -70,7 +70,7 @@ All optional, so an older extension reads as before.
 | 4 role action | `addPhone {device?}` → `{device, qrText}` or `{refused: "notServer" \| "noAddress"}` | this package | core, for Phone Setup |
 | 4 role action | `phones` → `[{device, name, onNetwork}]`; true once the phone connected with its latest code | this package | core, for Phone Setup |
 | 4 role action | `namePhone {device, name}` | core | this package: the phone's row |
-| 4 `ctx.privateNetwork` | `host()` → `{name, runsInContainer, inWindowsApp, localNetwork: {id, address} \| null}`; `inWindowsApp`: the node runs in the Windows app's WSL, in either network mode (`wslNetworking` is not null); null in a container or when there is none | core | this package: names, codes, notes |
+| 4 `ctx.privateNetwork` | `host()` → `{name, runsInContainer, inWindowsApp, localNetwork: {id, address} \| null}`. `localNetwork` is null in a container or when there is none. `inWindowsApp` is true when the node runs in the Windows app's WSL, in either network mode (`wslNetworking` is not null) | core | this package: names, codes, notes |
 | 4 `ctx.privateNetwork` | `deviceRemoved(id)`; the node adds which extension calls | this package | core, to revoke that phone |
 | 5 bridge | `{openPage: "phoneSetup" \| "manageNodes", device?}` | the page | the app |
 | 5 bridge | `{saveFile: {fileName, content}}`: a `.conf` name, at most 64 KB | the page | the app |

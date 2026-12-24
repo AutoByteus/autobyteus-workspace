@@ -1,7 +1,7 @@
 # Design Spec — autobyteus-945: AutoByteus VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-012` (Windows, DEC-012). Before it, SR-010 (the shown name) and SR-009 (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; passed by ARCH-REV-004). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
+- Solution revision: `SR-013` (Windows, DEC-012; answers ARCH-REV-005). Before it, SR-010 (the shown name) and SR-009 (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; passed by ARCH-REV-004). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
 - Behavior-defining supplements: the Product Team's approved screens, `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` (binding for words, layout and order). Contract: `data-contract.md`.
 - User approval of the design: not required (the architecture review's Pass is enough, `DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
@@ -66,7 +66,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 | D-10 | Domain names: the DynDNS2 protocol. Named: STRATO, No-IP, Dynu; "Other" with an https update address | One protocol, no code per provider |
 | D-11 | The phone apps look only when one of the phone's own network interfaces has an address in `10.94.0.0/24` | One rule for both; no permission; a phone on another VPN is not kept waiting. That is what "the phone is on a VPN" in the screens' document means here |
 | D-12 | The way to connect of an added phone is `vpn` | It is the picture's "Connects through your VPN"; the phone does reach the node over the owner's VPN |
-| D-13 | In the Windows app Start is not offered, in either network mode; Join is (DEC-012). The node reports the fact, the program decides, the page says it | One owner for "can this computer be the server"; the refusal holds for every way to start |
+| D-13 | In the Windows app Start is not offered, in either network mode; Join is (DEC-012). The node reports the fact, the program decides, the page says it. The limit covers the app's own node only. A node in Docker on a Windows computer can't see where it runs, so it still offers Start. Made by the app, it is behind the same WSL network and no device reaches it. With Docker Desktop, or with the launcher's PowerShell `vpn`, it depends on Docker and the Windows firewall; not tried. The guide says to use a Mac, a Linux computer or a cloud server | One owner for "can this computer be the server"; the refusal holds for every way to start |
 
 ## Use Cases And Production Paths
 | UC | Status | Target path | Spines |
@@ -297,7 +297,12 @@ Page actions answer refusals as data (`{refused: "CODE_EXPIRED"}`), not as error
 
 Every interface has one subject and an explicit identity; ambiguous selector risk is Low. `makeFile` takes a new name or an existing device, never both.
 
-**Phone Setup on a Windows computer** (`PhonesPanel.vue`): while an `ownerRun` provider is on, the VPN's setup (`VpnPhoneSetup`) stands above the WSL card, also in `nat`. On a joined computer it shows the usual code for a phone that is on the VPN: that phone reaches the node through the server, not through Windows' network. Without such a provider the panel is as today.
+**Phone Setup on a Windows computer** (`PhonesPanel.vue`). The WSL card exists only in `nat`, where it replaces the tabs; in `mirrored` the tabs stay, the VPN's among them. In `nat`, while an `ownerRun` provider is on:
+- The VPN's setup (`VpnPhoneSetup`) stands as a block above the card. On a joined computer it shows the usual code for a phone that is on the VPN: that phone reaches the node through the server, not through Windows' network.
+- There is no tab that selects a way, so **the panel selects `vpn` after every load**, also after the reload that follows the card's "Restart WSL", and whether or not the VPN is ready yet. `phoneAccessStore.load()` itself stays as it is.
+- The VPN's name is the block's heading and its accessible label, which the tab gives elsewhere.
+
+Without such a provider the panel is as today.
 
 ## Security rules the code must keep
 1. The program listens on one UDP port and on 127.0.0.1 (relay). Nothing else.
@@ -358,7 +363,8 @@ Every interface has one subject and an explicit identity; ambiguous selector ris
 | --- | --- | --- |
 | `components/settings/extensions/{ExtensionCard,ExtensionDialogs,ExtensionPageFrame}.vue`, `services/extensions/extensionPageBridge.ts`, `stores/extensionsStore.ts`, `types/extensions.ts` | Modify | "Not set up", opening the settings, `removeWarning`, `openPage`, `saveFile` |
 | `components/settings/phone/VpnPhoneSetup.vue` | Add | the VPN tab: add, renew, joined computer |
-| `components/settings/phone/{PhonesPanel,ConnectedPhones,PhoneWayTab}.vue`, `utils/phoneAccess/phoneConnectionWays.ts` | Modify | the provider's tab and name; its address is ready when the role says `joined`, without a probe (the desktop is not on the VPN itself) |
+| `components/settings/phone/{PhonesPanel,ConnectedPhones,PhoneWayTab}.vue`, `utils/phoneAccess/phoneConnectionWays.ts` | Modify | the provider's tab and name; its address is ready when the role says `joined`, without a probe (the desktop is not on the VPN itself); the block above the WSL card |
+| `docs/remote_access.md` | Modify | the Windows paragraph ("instead of codes"): with a VPN the owner runs, its code stands above the card |
 | `stores/vpnPhonesStore.ts` | Add | C6 owner routes, asked every 2 s while a code is shown |
 | `components/settings/nodes/{PrivateNetworkCard,ProviderSwitchDialog}.vue`, `stores/{privateNetworkNodesStore,ownVpnStore}.ts` | Modify | texts by provider; `isPrivateNetworkAddress(address, range)`; the sentence for a switch's `cause` |
 | `localization/messages/{en,zh-CN}/` | Modify | the spec's texts |
@@ -391,7 +397,7 @@ Every interface has one subject and an explicit identity; ambiguous selector ris
 
 A bind failure of the node's own port is handled as today.
 
-**The owner's guide**: `docs/private_vpn.md` (Add): start, add a computer, add a phone, a new address, REQ-012.
+**The owner's guide**: `docs/private_vpn.md` (Add): start, add a computer, add a phone, a new address, REQ-012; Windows: the app joins but does not run a VPN, and a node in Docker on a Windows computer is not recommended as the server (D-13).
 
 **`GLOSSARY.md`** (Modify). Change:
 - *Overlay provider*: Tailscale and AutoByteus VPN.
@@ -464,6 +470,8 @@ The shown name is "AutoByteus VPN" (DEC-005).
 | UC-002: port in use, no public address, public address on an own interface | Pass | C8 conditions |
 | UC-002 on Windows, both network modes; `start` called anyway | Fixed | `inWindowsApp` → `canStart`, `CANNOT_START` (D-13) |
 | UC-004, UC-005 on a joined Windows computer | Fixed | joining needs outgoing connections only; Phone Setup shows the VPN's code above the WSL card |
+| UC-005 in `nat`: the VPN becomes ready after the panel opened, then "Show QR code" | Fixed | the panel has selected `vpn`, so the code is made for the VPN's address (AR-017) |
+| UC-005 in `nat`: the same after "Restart WSL" reloaded the panel | Fixed | selected again after every load (AR-017) |
 | UC-003: wrong password, provider silent, server elsewhere | Fixed | no update is sent from another network |
 | UC-004: answer lost; both addresses dead; joined before with an ordinary code | Fixed | a computer keeps its key for the same server, so it keeps its row |
 | UC-005: tap | Pass | link → exchange over the VPN → `privateNetworkDevice` → `paired` |

@@ -14,6 +14,7 @@
 | SR-010 | Requirements | The user, 2026-12-24, chose the name | Approved; design passed (ARCH-REV-004) | Approved | DEC-005 | Shown name "AutoByteus VPN"; no permission needed |
 | SR-011 | Evidence | The user, 2026-12-24: "the task should be continued, right? But now nobody is working" | Waits for autobyteus-834 | Goes on | none | Build on 834's reviewed branch instead of waiting for its merge |
 | SR-012 | Requirements and architecture | API/E2E's question on Windows | Approved; design passed (ARCH-REV-004) | Approved within the direction; ready for review | UC-002, REQ-017, AC-001, AC-014, DEC-012 | The Windows app joins a VPN, but does not offer to run one |
+| SR-013 | Architecture | ARCH-REV-005, Fail (Design Impact) | Ready, not passed | Ready for review | AR-017, AR-018 | Phone Setup in `nat` selects the VPN itself; wording |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -113,3 +114,8 @@ Replaces decision 1 of SR-008. Requirements and design unchanged; only the order
 - Also found: on a joined Windows computer Phone Setup's WSL card would hide the VPN's code.
 - **Evidence decision** (asked for by API/E2E): alternative B. Microsoft's documents are enough to show that the server can't be offered; no Windows run is needed for something that is not offered. AC-014 is proven on a node that is told it runs in the Windows app. Joining from a real Windows PC stays unproven until one is on; accepted until the beta, because it needs outgoing connections only.
 - Approval: Solution Designer, within "Your solution designer, you decide, okay?"; it narrows UC-002, so the user is told at once and can reverse it. Classification unchanged (Large, High).
+
+## SR-013 — answers to ARCH-REV-005
+Requirements' behavior and classification (Large, High) unchanged.
+- **AR-017:** in `nat` the panel selects `vpn` after every load, ready or not; the block carries the VPN's name; two cases in the Design Walk, to be tests.
+- **AR-018:** all five: Docker on Windows and the PowerShell `vpn` in D-13 and DEC-012; Windows in the guide's row; `autobyteus-web/docs/remote_access.md` in the file mapping; the card exists only in `nat`; `host()` reworded.

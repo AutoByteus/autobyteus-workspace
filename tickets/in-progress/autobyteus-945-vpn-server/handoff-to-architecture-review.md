@@ -1,6 +1,11 @@
-# Handoff: architecture review, round 5 — autobyteus-945, SR-012
+# Handoff: architecture review, round 6 — autobyteus-945, SR-013
 
-**Outcome:** Architecture Design Complete. `task_size=Large`, `architectural_risk=High`. A small addition to the design you passed (ARCH-REV-004 on SR-009). Everything else is built and passed code review (CRR-004); API/E2E is running.
+**Outcome:** Architecture Design Complete. `task_size=Large`, `architectural_risk=High`. Answers ARCH-REV-005: both findings accepted. The changes: the commit "design answers ARCH-REV-005" on the branch.
+
+| Finding | Answer | Where |
+| --- | --- | --- |
+| AR-017 | In `nat` the panel selects `vpn` after every load, ready or not; the block has the VPN's name as heading and label; two cases | `design-spec.md`, "Phone Setup on a Windows computer"; Design Walk |
+| AR-018 | 1: D-13, DEC-012. 2: the guide's row. 3: `docs/remote_access.md` in the web app's file mapping. 4: "Phone Setup on a Windows computer". 5: C5 `host()` | as named |
 
 **Worktree:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-945-vpn-server`, branch `codex/autobyteus-945-vpn-server`. Finalization target: `personal`. Ticket folder: `tickets/in-progress/autobyteus-945-vpn-server/`. Extensions: `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-945-vpn-server`. Program: `/Users/normy/autobyteus_org/autobyteus-network-worktrees/autobyteus-945-vpn-server`.
 
@@ -13,8 +18,6 @@
 **Where:** `requirements-doc.md` UC-002, REQ-017, AC-001, AC-014, DEC-012; `data-contract.md` C5 `host()`, C8 `page`, `start` and "In the Windows app"; `design-spec.md` D-13, "Phone Setup on a Windows computer", Design Walk; `investigation-notes.md`, Windows.
 
 **Approval:** by the Solution Designer within the user's direction; the user is told and can reverse it.
-
-**Look hardest at:** point 2 (does anything else in the app take the WSL card's place for granted?), and whether any other way to start or show the VPN misses `canStart`.
 
 **Not proven:** no run on a real Windows PC. Joining needs outgoing connections only.
 

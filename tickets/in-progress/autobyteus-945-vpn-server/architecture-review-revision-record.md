@@ -8,6 +8,7 @@
 | ARCH-REV-002 | Round 2, answers to round 1 | SR-005 | Fail | Fail (Design Impact) | 9.7; 8 (category 11) | AR-001 to AR-009 resolved; AR-010 to AR-014 new |
 | ARCH-REV-003 | Round 3, answers to round 2 | SR-006 | Fail | Pass | 9.95; 9.5 (category 11) | AR-010 to AR-014 resolved; AR-015 new (Low) |
 | ARCH-REV-004 | Round 4, design changes after code review CRR-001 | SR-009 (and SR-007) | Pass | Pass | 9.95; 9.5 (category 2) | AR-015 resolved; AR-016 new (Low) |
+| ARCH-REV-005 | Round 5, Windows | SR-012 (and SR-010, SR-011) | Pass | Fail (Design Impact) | 9.8; 8 (category 11) | AR-016 resolved; AR-017 new (Medium); AR-018 new (Low) |
 
 ## Revision Entries
 
@@ -108,3 +109,25 @@ None
 - Score change and the resolved or new findings behind it: overall unchanged. Category 11 rises to 10 (AR-015), category 2 falls to 9.5 (AR-016)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: rounds 1 to 3 did not ask which network a lookup was made on; the code review found it. One rare case is accepted, see the report.
+
+### ARCH-REV-005 — Windows: Start is right, Phone Setup misses one rule
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 5, `SR-012`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `handoff-to-architecture-review.md`; API/E2E's question on Windows, no finding ID
+- Relevant solution revision IDs: `SR-012`; `SR-010` (the shown name) and `SR-011` (order of work) change no design
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Fail`, `Design Impact`
+- What changed in the review result or what baseline was established: no Start in the Windows app holds on every way to start. Phone Setup in WSL's `nat` mode loses the tabs, and with them the owner of "which way is selected".
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-016 | Open, Low | Resolved | IR-001 and later | `data-contract.md` C8 holds the three sentences: the saved home address, the report after the lookup's answer, and the lookup at a save that counts at once |
+
+- New or remaining finding IDs: AR-017 (Medium), AR-018 (Low)
+- Material classification changes: none (`Large`, `High`)
+- Score change and the resolved or new findings behind it: overall 9.95 to 9.8. Category 2 rises to 10 (AR-016); category 9 falls to 9.5 (AR-018), category 11 to 8 (AR-017)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: this review missed the Windows case itself in rounds 1 to 4. No real Windows computer has run any of it.
