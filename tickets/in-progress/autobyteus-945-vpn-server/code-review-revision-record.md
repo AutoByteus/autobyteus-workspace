@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review of the finished parts, IR-002 | N/A | Fail | CR-945-01 to CR-945-04 |
 | CRR-002 | `code-review-report.md` | Implementation Review of the finished parts, IR-003 | Fail | Pass | CR-945-01 to CR-945-04 resolved |
+| CRR-003 | `code-review-report.md` | Implementation Review of the complete ticket, IR-004 | Pass (finished parts) | Fail | CR-945-05, CR-945-06 |
 
 ## Revision Entries
 
@@ -63,3 +64,30 @@ None.
 - Material score or classification changes: category 1 from 7 to 10, category 2 from 8 to 10, category 4 from 8 to 10
 - Recommended recipient: `/solution_designer`. This Pass does not start API/E2E
 - Remaining risks or uncertainty: the node's reports are not built; a real router, Windows, Docker Desktop and a real iPhone were not tried
+
+### CRR-003 — The complete ticket: one bug in Phone Setup, one wrong sentence
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit`: workspace `480382a1bb..f090b08e44`, extensions `b3ec7c6..feddd17`, program `c0ab487..0c66797`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; no finding IDs
+- Relevant solution revision IDs: SR-006, SR-007, SR-009, SR-010, SR-011
+- Relevant architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10 / 10, for the finished parts
+- Current authoritative result: Fail, 9.7 / 10; category 1 = 7, category 10 = 9.5
+- What changed in the review result and why: the node, the extension package, the web app and the documents are new. Phone Setup's VPN tab waits for ever while the VPN program does not run. Everything else passes
+- Supported product scenario / material-premise basis changes: SC-5 to SC-7 are new. MP-004, MP-005 and MP-007 are confirmed
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-945-01 to CR-945-04 | Resolved | Resolved | CRR-002 | The program changed by one README line since `db78824`. The node now sends the reports that CR-945-02's fix relies on: every 60 s, and before `start` and `setAddress` |
+
+- New or remaining finding IDs: CR-945-05 (High), CR-945-06 (Low)
+- Material score or classification changes: category 1 from 10 to 7, category 10 from 10 to 9.5. Both findings are `Local Fix`
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: no real WireGuard app, router, iPhone, Docker Desktop or Windows node was tried
