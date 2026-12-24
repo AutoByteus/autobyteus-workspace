@@ -1,41 +1,24 @@
-import type { TokenUsageCostSummaryAggregate } from "../projections/token-usage-cost-summary-aggregate.js";
+import type { NamedUsageFigures } from "./usage-figures.js";
 
 export type TokenUsageCreatedTimeSource = "RUN_HISTORY" | "FIRST_USAGE_OBSERVED";
-export type TokenUsageTaskStatisticsRowKind =
-  | "TEAM_RUN"
-  | "AGENT_RUN"
-  | "MEMBER_RUN"
-  | "TASK_TEAM_RUN"
-  | "TASK_AGENT_RUN";
+export type TokenUsageTaskStatisticsRowKind = "TEAM_RUN" | "AGENT_RUN" | "MEMBER_RUN";
 
-export interface TokenUsageTaskRowDisplayMetadata {
+/** A run that had usage in the period, with the figures of its whole life (data contract, C-6). */
+export interface TokenUsageTaskStatisticsRow {
+  rowId: string;
+  rowKind: TokenUsageTaskStatisticsRowKind;
+  runId: string | null;
+  rootTeamRunId: string | null;
   displayName: string;
   summary: string | null;
   createdAt: string;
   createdTimeSource: TokenUsageCreatedTimeSource;
-}
-
-export interface TokenUsageTaskStatisticsRow extends TokenUsageTaskRowDisplayMetadata {
-  rowId: string;
-  rowKind: TokenUsageTaskStatisticsRowKind;
-  runId: string | null;
-  taskId: string | null;
-  rootTeamRunId: string | null;
-  models: string[];
-  modelDisplayNames: string[];
-  runtimeKinds: string[];
-  aggregate: TokenUsageCostSummaryAggregate;
+  figures: NamedUsageFigures;
   children: TokenUsageTaskStatisticsRow[];
 }
 
 export interface TokenUsageTaskStatisticsResult {
   rows: TokenUsageTaskStatisticsRow[];
-}
-
-export interface TokenUsageRuntimeModelStatisticsRow {
-  rowId: string;
-  runtimeKind: string;
-  modelIdentifier: string;
-  modelDisplayName: string;
-  aggregate: TokenUsageCostSummaryAggregate;
+  /** Set when the period starts before the days of a run's usage were recorded: since when they are. */
+  countsFrom: Date | null;
 }

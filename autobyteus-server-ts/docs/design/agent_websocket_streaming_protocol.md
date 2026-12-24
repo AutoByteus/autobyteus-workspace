@@ -93,7 +93,7 @@ execution-kind aliases, generated identity, or name targets.
 include:
 
 - a member's frames (autobyteus-688 C-6): its `AGENT_STATUS` (folded into the member's
-  view) and its `TOKEN_USAGE_UPDATED` (the Team meter), each the root-neutral Agent
+  view) and its `TOKEN_USAGE_UPDATED` (that member's own usage summary), each the root-neutral Agent
   payload plus `change_sequence` and the member's `agent_run_id`. A member's
   conversation (turns, segments, tools, notices, input state, background tasks, file
   changes, errors) is its own stream's: `/ws/agent/:agentRunId?root_kind=agent_team&root_run_id=…`.
@@ -189,6 +189,10 @@ and commands (rule 2). The tree replaced the views' `task_executions` /
 - **A listed run that is not open** has no view stream: a client reads its tree
   with the GraphQL query `runTree(kind, runId)` when it shows it, and again on
   `/ws/run-status`'s `RUN_TREE_CHANGED` for it.
+- **Usage works the same way (autobyteus-687).** After a saved model call
+  `RUN_USAGE_CHANGED {kind, runId}` goes out on `/ws/run-status` for the agent's run,
+  each run above it and its Org. It carries no figures: the client reads the sum again
+  ([Token Usage](../modules/token_usage.md)).
 - **Applying a change** is the shared `applyRunTreeChange` (the same package): the
   removed rows dropped, the updated ones replaced in place, the added ones appended,
   then the rows in display order (each row's children after it).

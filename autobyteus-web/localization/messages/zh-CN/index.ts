@@ -57,6 +57,7 @@ import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import personalSettingsMessages from './personalSettings';
 import turnFailureMessages from './turnFailure';
 import delegationCardMessages from './delegationCard';
+import tokenAreaMessages from './tokenArea';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const zhCnMessages: TranslationCatalog = {
@@ -119,6 +120,7 @@ const zhCnMessages: TranslationCatalog = {
   ...personalSettingsMessages,
   ...turnFailureMessages,
   ...delegationCardMessages,
+  ...tokenAreaMessages,
 };
 
 export default zhCnMessages;

@@ -228,5 +228,5 @@
 - **Proven before handing on:** the changed extension in the signed beta with macOS's protection on, every step of UC-005 except Remove, which uses the same code as Turn off (evidence 19).
 - **Approval:** the Solution Designer within the direction (DEC-834-27); the founder told. **Classification:** unchanged, Large / High.
 - **To repeat after the build, with the signed app:** E35, E35b, E36, E36b, E37, E39, E41 with Dismiss. Not needed: a quit in which macOS refuses `umount`. Two quits in the refused state went through; if one is refused, the next start clears it as after a kill.
-- **Design case:** Case 68 in `docs/design-cases.md`.
+- **Design case:** Case 68 in `docs/design-cases.md` (numbered 69 since the merge with `origin/personal`).
 - **Next action:** the Architecture Reviewer, this difference only; then the extension's build, source review, API/E2E, and delivery at step 3 of REQ-012.

@@ -132,6 +132,7 @@ const createBackend = (input: {
     workingDirectory: "/tmp/codex-reopen",
     takePendingSystemInstructionCapture: () => null,
     subscribeAppServerMessages: () => () => undefined,
+    billing: { known: null, read: async () => "unknown" as const },
     getPlatformAgentRunId: () => context.runtimeContext.threadId,
     getStatusSnapshotSource: () => ({ currentStatus: "IDLE", activeTurnId: null, isInterrupting: false }),
     startInput: vi.fn(async () => ({ turnId: `turn-${++turns}` })),

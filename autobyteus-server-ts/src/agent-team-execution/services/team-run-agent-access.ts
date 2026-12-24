@@ -27,13 +27,6 @@ type TeamRuns = Readonly<{
   terminateTeamRun(teamRunId: string): Promise<boolean>;
 }>;
 
-/** A Team member's presentation event, as every root kind presents it (the Team stream adds its root to usage summaries). */
-const presentationEventOf = (event: TeamAgentEvent): AgentPresentationEvent => {
-  if (event.eventType !== "TOKEN_USAGE_UPDATED" || !event.details.runSummaryAfterEvent) return event as AgentPresentationEvent;
-  const { root_team_run_id: _root, ...summary } = event.details.runSummaryAfterEvent;
-  return { ...event, details: { ...event.details, runSummaryAfterEvent: summary } } as AgentPresentationEvent;
-};
-
 /**
  * One root event as a member's presentation message, for the readers of a Team's members outside it (its run status, the
  * peer that started it, an Org holding it): a member's status and token usage, as its view shows them (autobyteus-688
@@ -41,7 +34,7 @@ const presentationEventOf = (event: TeamAgentEvent): AgentPresentationEvent => {
  */
 export const teamMemberPresentationOf = (event: TeamRunEvent): Readonly<{ agentRunId: string; message: AgentPresentationMessage }> | null =>
   event.eventSourceType === TeamRunEventSourceType.AGENT && isTeamRunViewEvent(event)
-    ? { agentRunId: event.execution.agentRunId, message: projectAgentPresentationMessage(presentationEventOf(event.payload)) }
+    ? { agentRunId: event.execution.agentRunId, message: projectAgentPresentationMessage(event.payload as AgentPresentationEvent) }
     : null;
 
 /**

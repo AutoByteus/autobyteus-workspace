@@ -1,11 +1,11 @@
+import { reportedBilling } from '../../helpers/reported-usage-billing.js';
 import "reflect-metadata";
-import { createRequire } from "node:module";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from "repository_prisma";
-import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
+import { deleteTokenUsageRuns } from "../../helpers/token-usage-run-record-fixtures.js";
+import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
+import { inProcessGraphql, type InProcessGraphql } from "../helpers/token-usage-graphql.js";
 import { AgyStreamEventConverter } from "../../../src/agent-execution/backends/antigravity/stream/agy-stream-event-converter.js";
 import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../src/agent-execution/domain/agent-run-context.js";
@@ -29,10 +29,6 @@ import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.j
 // - B: cache reads later grew faster than input, so the old basis' standard input fell and the old fold
 //   rejected those snapshots as regressed: their increments never reached the totals and stay lost.
 
-type Summary = {
-  grossInputTokens: number; standardInputTokens: number; cacheMissInputTokens: number; cacheReadInputTokens: number;
-  usageReportCount: number;
-};
 type Turn = { turn: number; input: number; output: number; cacheRead: number };
 /** Recorded AGY 1.2.16 cumulative usage, turns 1-3 (tests/fixtures/agy-compaction). */
 const recordedTurns: Turn[] = [
@@ -49,8 +45,8 @@ const cacheHeavyTurns: Turn[] = [
 const recordedTurn3Call: Turn = { turn: 3, input: 256_802 - 173_199, output: 4, cacheRead: 257_920 - 90_059 };
 
 describe("AGY run record written before the semantic fix continues after it", () => {
-  let schema: GraphQLSchema;
-  let graphql: typeof graphqlFn;
+  let api: InProcessGraphql;
+  let studioServices: { close(): void } | undefined;
   const runIds = new Set<string>();
 
   /**
@@ -84,7 +80,7 @@ describe("AGY run record written before the semantic fix continues after it", ()
         step_type: "agent_response", state: "DONE", usage } })
         .find((item) => item.eventType === AgentRunEventType.TOKEN_USAGE_UPDATED)!;
     const payload = { ...event.payload, observed_at: new Date(Date.UTC(2026, 9, 9, 10, turn.turn)).toISOString() };
-    const enriched = await new TokenUsageEventEnrichmentTransformer().transform({ runContext,
+    const enriched = await new TokenUsageEventEnrichmentTransformer(reportedBilling).transform({ runContext,
       events: [{ ...event, payload } as typeof event] });
     const persisted = await new TokenUsageRunPersistenceTransformer().transform({ runContext, events: enriched });
     return persisted[0]!.payload as unknown as TokenUsageUpdatedPayload;
@@ -94,24 +90,19 @@ describe("AGY run record written before the semantic fix continues after it", ()
     await shutdownPrisma();
     await initializePrisma({ datasourceUrl: process.env.DATABASE_URL });
     configureTokenUsageCapability({ kind: "READY" });
-    schema = await buildGraphqlSchema();
-    const require = createRequire(import.meta.url);
-    const typeGraphqlRoot = path.dirname(require.resolve("type-graphql"));
-    const graphqlPath = require.resolve("graphql", { paths: [typeGraphqlRoot] });
-    graphql = (await import(graphqlPath)).graphql as typeof graphqlFn;
+    studioServices = configureE2eStudioApplicationApiServices();
+    api = await inProcessGraphql();
   });
 
   afterAll(async () => {
-    await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: [...runIds] } } });
+    studioServices?.close();
+    await deleteTokenUsageRuns(rootPrismaClient, runIds);
     await shutdownPrisma();
   });
 
-  const summary = async (runId: string): Promise<Summary> => {
-    const result = await graphql({ schema, variableValues: { runId }, source: `
-      query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) {
-        grossInputTokens standardInputTokens cacheMissInputTokens cacheReadInputTokens usageReportCount } }` });
-    if (result.errors?.length) throw result.errors[0];
-    return (result.data as { getAgentRunTokenUsageSummary: Summary }).getAgentRunTokenUsageSummary;
+  const summary = async (runId: string) => {
+    const { grossInputTokens, standardInputTokens, cacheReadInputTokens, modelCallCount } = await api.summaryOf(runId);
+    return { grossInputTokens, standardInputTokens, cacheReadInputTokens, modelCallCount };
   };
   const storedFlags = async (runId: string): Promise<string[]> =>
     JSON.parse((await rootPrismaClient.tokenUsageRunRecord.findUnique({ where: { runId } }))!.qualityFlagsJson);
@@ -122,7 +113,7 @@ describe("AGY run record written before the semantic fix continues after it", ()
     await ingest(runId, conversationId, cacheHeavyTurns[0]!, true);
     // As recorded before the fix: gross = reported input; standard = miss = max(0, input - cache read) = 0.
     expect(await summary(runId)).toEqual({ grossInputTokens: 6_110, standardInputTokens: 0,
-      cacheMissInputTokens: 0, cacheReadInputTokens: 307_003, usageReportCount: 1 });
+      cacheReadInputTokens: 307_003, modelCallCount: 1 });
 
     const continued = await ingest(runId, conversationId, cacheHeavyTurns[1]!, false);
     expect(continued).toMatchObject({ usage_scope: "per_call", input_token_semantic: "base_excludes_cache" });
@@ -130,7 +121,7 @@ describe("AGY run record written before the semantic fix continues after it", ()
     // Accepted fix-forward outcome: the step adds its own call (2,100 miss + 311,085 cache reads); the stored
     // pre-fix miss (0) is kept, and gross lacks the 307,003 cache reads recorded before the fix (true gross 626,298).
     expect(await summary(runId)).toEqual({ grossInputTokens: 319_295, standardInputTokens: 2_100,
-      cacheMissInputTokens: 2_100, cacheReadInputTokens: 618_088, usageReportCount: 2 });
+      cacheReadInputTokens: 618_088, modelCallCount: 2 });
     expect(await storedFlags(runId)).not.toContain("cumulative_snapshot_regressed");
   });
 
@@ -142,7 +133,7 @@ describe("AGY run record written before the semantic fix continues after it", ()
     // The old basis made standard input fall (173,199 - 90,059 = 83,140 < 91,684), so the old fold rejected it.
     expect(rejected.quality_flags).toContain("cumulative_snapshot_regressed");
     expect(await summary(runId)).toMatchObject({ grossInputTokens: 91_684, standardInputTokens: 91_684,
-      cacheMissInputTokens: 91_684, cacheReadInputTokens: 0 });
+      cacheReadInputTokens: 0 });
     // The record keeps that pre-fix history as stored (no rewrite).
     expect(await storedFlags(runId)).toContain("cumulative_snapshot_regressed");
 
@@ -153,7 +144,7 @@ describe("AGY run record written before the semantic fix continues after it", ()
     expect(continued).toMatchObject({ accounting_input_tokens: 83_603 + 167_861, standard_input_tokens: 83_603,
       cache_read_input_tokens: 167_861 });
     expect(await summary(runId)).toEqual({ grossInputTokens: 91_684 + 83_603 + 167_861,
-      standardInputTokens: 91_684 + 83_603, cacheMissInputTokens: 91_684 + 83_603, cacheReadInputTokens: 167_861,
-      usageReportCount: 3 });
+      standardInputTokens: 91_684 + 83_603, cacheReadInputTokens: 167_861,
+      modelCallCount: 3 });
   });
 });

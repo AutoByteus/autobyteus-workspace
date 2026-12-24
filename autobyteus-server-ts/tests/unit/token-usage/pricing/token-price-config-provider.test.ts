@@ -212,6 +212,48 @@ describe('TokenPriceConfigProvider catalog policies', () => {
     });
   });
 
+  const antigravity = (model: string, observedAt = '2026-12-24T00:00:00.000Z') => new TokenPriceConfigProvider().resolvePolicy({
+    runtime_kind: 'antigravity_cli',
+    model_provider: model.startsWith('claude-') ? 'ANTHROPIC' : model.startsWith('gpt-') ? 'OPENAI' : 'GEMINI',
+    model_identifier: model,
+    model_value: model,
+    observed_at: observedAt,
+  });
+
+  it.each([
+    ['gemini-3.8-flash-low', 'GEMINI:gemini-3.8-flash', 0.75, 3.75],
+    ['gemini-3.6-flash-high', 'GEMINI:gemini-3.6-flash', 0.75, 3.75],
+    ['gemini-4-neon-medium', 'GEMINI:gemini-4-neon', 3, 15],
+    ['gemini-4-carbon-xhigh', 'GEMINI:gemini-4-carbon', 4, 20],
+    ['gemini-4-hydrogen-low', 'GEMINI:gemini-4-hydrogen', 1.5, 7.5],
+    ['gemini-helium-xhigh', 'GEMINI:gemini-helium', 1.5, 7.5],
+    ['gemini-3.1-pro-high', 'GEMINI:gemini-3.1-pro', 2, 12],
+    ['claude-opus-5-5-medium', 'ANTHROPIC:claude-opus-5-5', 4, 20],
+    ['claude-opus-4-6-thinking', 'ANTHROPIC:claude-opus-4-6', 5, 25],
+  ])('prices the Antigravity id %s as its model', async (model, priced, input, output) => {
+    await expect(antigravity(model)).resolves.toMatchObject({
+      pricing_status: 'trusted', price_config_id: `autobyteus_model_catalog:${priced}`,
+      input_price_per_million: input, output_price_per_million: output,
+    });
+  });
+
+  it.each(['gemini-3.7-flash-low', 'gemini-4-argon-high', 'gpt-oss-120b-medium'])('says that %s has no public price', async (model) => {
+    await expect(antigravity(model)).resolves.toMatchObject({ pricing_status: 'missing', missing_reason: 'no_public_price' });
+  });
+
+  it("applies Google's 2027 price to a Flash model that Antigravity offers", async () => {
+    await expect(antigravity('gemini-3.6-flash-low', '2027-01-01T00:00:00Z')).resolves.toMatchObject({
+      input_price_per_million: 1.5, output_price_per_million: 7.5, cached_input_read_price_per_million: 0.15,
+    });
+  });
+
+  it('takes the effort off an Antigravity id only', async () => {
+    await expect(new TokenPriceConfigProvider().resolvePolicy({
+      runtime_kind: 'autobyteus', model_provider: 'GEMINI', model_identifier: 'gemini-3.8-flash-low', model_value: null,
+      observed_at: '2026-12-24T00:00:00.000Z',
+    })).resolves.toMatchObject({ pricing_status: 'missing', missing_reason: 'model_not_found' });
+  });
+
   it('does not guess Gemini 3.8 pricing when the observation time is invalid', async () => {
     const policy = await new TokenPriceConfigProvider().resolvePolicy({
       runtime_kind: 'autobyteus',

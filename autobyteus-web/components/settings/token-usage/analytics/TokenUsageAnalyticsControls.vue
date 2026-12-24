@@ -5,13 +5,13 @@
         <button
           ref="rangeButton"
           type="button"
-          class="inline-flex min-h-10 min-w-36 items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 text-left text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          class="inline-flex min-h-10 min-w-36 items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-1 text-left text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
           :aria-expanded="rangeOpen"
           aria-haspopup="menu"
           @click="toggleRange"
           @keydown.esc="closeRange"
         >
-          <span class="grid gap-0.5">
+          <span class="grid leading-4">
             <span class="text-[0.625rem] font-bold uppercase tracking-wider text-slate-500">{{ t('settings.components.settings.TokenUsageAnalytics.utcRange') }}</span>
             <span>{{ activePresetLabel }}</span>
           </span>
@@ -55,22 +55,7 @@
         <span v-if="activeFilterCount" class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[0.625rem] font-bold text-white">{{ activeFilterCount }}</span>
       </button>
 
-      <div class="flex rounded-lg bg-slate-200/70 p-1" role="radiogroup" :aria-label="t('settings.components.settings.TokenUsageAnalytics.metric')">
-        <button
-          v-for="option in metrics"
-          :key="option.value"
-          type="button"
-          role="radio"
-          :aria-checked="metric === option.value"
-          class="rounded-md px-3 py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          :class="metric === option.value ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-          @click="$emit('update:metric', option.value)"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-
-      <div class="min-w-0 text-sm text-slate-500 sm:ml-1">
+      <div v-if="activeFilterCount" class="min-w-0 text-sm text-slate-500 sm:ml-1">
         <span class="block max-w-80 truncate">{{ activeSummary }}</span>
       </div>
       <button
@@ -106,10 +91,7 @@
       @keydown.esc="closeFilters"
     >
       <div class="flex items-start justify-between gap-4">
-        <div>
-          <h3 class="text-sm font-bold text-slate-950">{{ t('settings.components.settings.TokenUsageAnalytics.filterCurrentResult') }}</h3>
-          <p class="mt-0.5 text-xs text-slate-500">{{ t('settings.components.settings.TokenUsageAnalytics.selectionRefetch') }}</p>
-        </div>
+        <h3 class="text-sm font-bold text-slate-950">{{ t('settings.components.settings.TokenUsageAnalytics.filters') }}</h3>
         <button type="button" class="rounded text-xs font-semibold text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @click="clearFilterDraft">
           {{ t('settings.components.settings.TokenUsageAnalytics.clearAll') }}
         </button>
@@ -149,10 +131,8 @@ import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useTokenUsageAnalyticsStore } from '~/stores/tokenUsageAnalytics';
-import type { TokenUsageAnalyticsMetric, TokenUsageAnalyticsRangePreset } from '~/types/tokenUsageAnalytics';
+import type { TokenUsageAnalyticsRangePreset } from '~/types/tokenUsageAnalytics';
 
-defineProps<{ metric: TokenUsageAnalyticsMetric }>();
-defineEmits<{ 'update:metric': [value: TokenUsageAnalyticsMetric] }>();
 const { t } = useLocalization();
 const store = useTokenUsageAnalyticsStore();
 const rangeOpen = ref(false);
@@ -166,10 +146,6 @@ const presets = computed<Array<{ value: TokenUsageAnalyticsRangePreset; label: s
   { value: 'LAST_3_MONTHS', label: t('settings.components.settings.TokenUsageAnalytics.last3Months') },
   { value: 'LAST_12_MONTHS', label: t('settings.components.settings.TokenUsageAnalytics.last12Months') },
   { value: 'CUSTOM', label: t('settings.components.settings.TokenUsageAnalytics.custom') },
-]);
-const metrics = computed<Array<{ value: TokenUsageAnalyticsMetric; label: string }>>(() => [
-  { value: 'TOKENS', label: t('settings.components.settings.TokenUsageAnalytics.tokens') },
-  { value: 'COST', label: t('settings.components.settings.TokenUsageAnalytics.cost') },
 ]);
 const activePresetLabel = computed(() => presets.value.find((preset) => preset.value === store.selection.rangePreset)?.label ?? 'UTC');
 const validationError = computed(() => {
@@ -189,7 +165,7 @@ const activeSummary = computed(() => {
       ? store.filterOptions.models.find((item) => item.key === activeFilters.value.modelKey)?.displayName ?? activeFilters.value.modelKey
       : null,
   ].filter(Boolean);
-  return labels.length ? labels.join(' · ') : t('settings.components.settings.TokenUsageAnalytics.allUsage');
+  return labels.join(' · ');
 });
 const formatRuntime = (value: string) => agentRuntimeName(value);
 const apply = () => { if (!validationError.value) void store.fetch().catch(() => undefined); };

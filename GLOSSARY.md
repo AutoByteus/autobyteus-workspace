@@ -999,6 +999,21 @@ The Shared File System extension (autobyteus-834,
   `ToolSearch` (Claude Agent SDK), `tool_search` (Codex), `search_tool` (Grok
   Build).
 
+## Token Usage
+
+- **Runtime model** (autobyteus-687): one agent runtime and one model that served
+  model calls, with how they were paid and the key that paid. The Token tab and
+  Token Statistics show one row for each; a run's usage is the sum of its rows.
+- **Billing** (autobyteus-687): how the calls of a runtime model were paid:
+  `per_token` (each token costs money, with or without a key this node knows; on
+  screen "API cost"), `subscription` (a sign-in such as Claude Max or ChatGPT
+  Plus; its cost is the API-equivalent cost, not billed), `local` (a local model,
+  no bill), `unknown` (the runtime cannot tell). Costs of different billing are
+  never added to each other.
+- **Earlier usage** (autobyteus-687): a run's usage from before it was recorded
+  per runtime model. One row; it names a runtime and model only when the run used
+  exactly one.
+
 ## Team Runs
 
 - **Former member** (`formerMembers` in a Team run's tree): a member removed from its Team definition while the run

@@ -1,5 +1,7 @@
 import { LLMFactory, type ModelPricingInfo } from "autobyteus-ts";
 import type { TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
+import { antigravityBaseModelId } from "../../runtime-management/antigravity-model-id.js";
+import { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import { selectTokenPricingSchedulePeriod } from "./token-pricing-schedule-selector.js";
 import {
   emptyTrustedDimensions,
@@ -8,6 +10,10 @@ import {
 
 const localRuntimeKinds = new Set(["ollama", "lmstudio"]);
 const localProviders = new Set(["OLLAMA", "LMSTUDIO"]);
+
+/** Served by a model on this computer: no provider bills it. */
+export const isLocalModel = (model: { runtimeKind: string; modelProvider: string | null }): boolean =>
+  localRuntimeKinds.has(model.runtimeKind.toLowerCase()) || (model.modelProvider !== null && localProviders.has(model.modelProvider));
 
 const policyKey = (info: Pick<ResolvedTokenPricingPolicy, "price_config_id" | "model_provider" | "canonical_name" | "model_identifier">): string | null =>
   info.price_config_id ?? (
@@ -144,15 +150,19 @@ const localPolicy = (payload: Pick<TokenUsageUpdatedPayload, "model_provider" | 
   pricing_schedule_peak_days_timezone: null,
 });
 
+/** The model's name on its provider's price page; Antigravity adds the effort to it. */
+const pricedName = (runtimeKind: string, model: string | null): string | null =>
+  model !== null && runtimeKind === RuntimeKind.ANTIGRAVITY_CLI ? antigravityBaseModelId(model) : model;
+
 export class TokenPriceConfigProvider {
   async resolvePolicy(payload: Pick<TokenUsageUpdatedPayload, "model_provider" | "model_identifier" | "model_value" | "runtime_kind" | "observed_at">): Promise<ResolvedTokenPricingPolicy> {
-    if (localRuntimeKinds.has(payload.runtime_kind.toLowerCase()) || (payload.model_provider && localProviders.has(payload.model_provider))) {
+    if (isLocalModel({ runtimeKind: payload.runtime_kind, modelProvider: payload.model_provider })) {
       return localPolicy(payload);
     }
     const info = await LLMFactory.getModelPricingInfo({
       modelProvider: payload.model_provider,
-      modelIdentifier: payload.model_identifier,
-      modelValue: payload.model_value,
+      modelIdentifier: pricedName(payload.runtime_kind, payload.model_identifier),
+      modelValue: pricedName(payload.runtime_kind, payload.model_value),
     });
     return toPolicy(info, payload.observed_at);
   }

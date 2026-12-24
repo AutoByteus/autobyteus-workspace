@@ -12,6 +12,8 @@ import type { VaultConnection, VaultConnectionStore } from "./vault-connection-s
 
 export type KeyDescription = Readonly<{ label: string } | { problem: KeyProblem }>;
 export type ConnectedRing = KeyringSummary & Readonly<{ choice: string | null }>;
+/** Labels by key ID; not `complete` while a connected vault cannot be read, so a missing ID need not be a removed key. */
+export type KeyNames = Readonly<{ labels: ReadonlyMap<string, string>; complete: boolean }>;
 type Connection = { saved: VaultConnection; client: SharedVaultClient };
 export type ConnectedView = Readonly<{
   vault: Omit<SharedVaultView, "keyrings"> & { kind: "connected"; ownKeysUnused: readonly string[] };
@@ -89,6 +91,14 @@ export class NodeKeyrings {
       .filter(([id, ring]) => ring.keys.length && !keyrings.some(item => item.id === id && item.keys.length))
       .map(([id]) => id) : [];
     return { vault: { kind: "connected", ...details, ownKeysUnused }, keyrings: this.withChoices(keyrings, conn.saved) };
+  }
+
+  /** The label of every key this node knows, its own and the connected vault's. Never waits for an unreachable vault twice. */
+  async keyNames(): Promise<KeyNames> {
+    const own = Object.values(await this.own.list());
+    const vault = await (await this.current())?.client.heldList();
+    const keys = [...(vault?.keyrings ?? []), ...own].flatMap(ring => ring.keys);
+    return { labels: new Map(keys.map(({ id, label }) => [id, label])), complete: !vault || vault.state === "READY" };
   }
 
   async list(): Promise<readonly KeyringSummary[]> { return (await this.view()).keyrings; }

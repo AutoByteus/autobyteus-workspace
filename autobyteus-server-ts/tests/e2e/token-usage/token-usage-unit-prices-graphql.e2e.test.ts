@@ -1,14 +1,11 @@
 import "reflect-metadata";
-import { createRequire } from "node:module";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from "repository_prisma";
-import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
+import { inProcessGraphql, onlyRuntimeModel, type InProcessGraphql } from "../helpers/token-usage-graphql.js";
 import { createTokenUsageUpdatedPayload } from "../../../src/agent-execution/domain/agent-run-token-usage.js";
-import { createCurrentTokenUsageTestHarness } from "../../helpers/token-usage-run-record-fixtures.js";
+import { createCurrentTokenUsageTestHarness, deleteTokenUsageRuns } from "../../helpers/token-usage-run-record-fixtures.js";
 import { configureTokenUsageCapability } from "../../../src/token-usage/providers/token-usage-capability.js";
 import type { TokenUsageUpdatedPayload } from "../../../src/agent-execution/domain/agent-run-token-usage.js";
 import { TokenCostCalculator } from "../../../src/token-usage/pricing/token-cost-calculator.js";
@@ -19,49 +16,7 @@ const createdRunIds = new Set<string>();
 // they cannot leak into other suites' time ranges (e.g. token-usage-analytics-graphql).
 const createdModelIdentifiers = new Set<string>();
 
-type UnitPriceSummary = {
-  status: string;
-  pricePerMillion: number | null;
-};
-
-type UnitPrices = {
-  standardInput: UnitPriceSummary;
-  cacheReadInput: UnitPriceSummary;
-  cacheCreationInput: UnitPriceSummary;
-  cacheCreation5mInput: UnitPriceSummary;
-  cacheCreation1hInput: UnitPriceSummary;
-  output: UnitPriceSummary;
-  reasoningOutput: UnitPriceSummary;
-};
-
-type SummaryResult = {
-  runId: string;
-  rootTeamRunId: string | null;
-  standardInputTokens: number;
-  cacheReadInputTokens: number;
-  cacheCreationInputTokens: number;
-  cacheCreation5mInputTokens: number;
-  cacheCreation1hInputTokens: number;
-  outputTokens: number;
-  reasoningOutputTokens: number;
-  apiCostStatus: string;
-  currency: string | null;
-  pricingPolicyKey: string | null;
-  unitPrices: UnitPrices;
-};
-
-type AggregateResult = {
-  standardInputTokens: number;
-  outputTokens: number;
-  reasoningOutputTokens: number;
-  apiCostStatus: string;
-  unitPrices: UnitPrices;
-};
-
-const unitPrice = (status: string, pricePerMillion: number | null): UnitPriceSummary => ({
-  status,
-  pricePerMillion,
-});
+const unitPrice = (status: string, pricePerMillion: number | null) => ({ status, pricePerMillion });
 
 const costFor = (tokens: number, pricePerMillion: number | null): number | null => (
   typeof pricePerMillion === "number" ? (tokens / 1_000_000) * pricePerMillion : null
@@ -138,6 +93,7 @@ const buildEvent = (input: {
       observed_at: input.observedAt,
       root_team_run_id: input.rootTeamRunId ?? null,
       runtime_kind: input.runtimeKind ?? "codex_app_server",
+      billing: local ? "local" : "per_token",
       ingestion_kind: "codex_thread_token_usage",
       usage_scope: "per_turn",
       reports_model_call: true,
@@ -187,8 +143,7 @@ const buildEvent = (input: {
 };
 
 describe("token usage unit-price GraphQL hydration", () => {
-  let schema: GraphQLSchema;
-  let graphql: typeof graphqlFn;
+  let api: InProcessGraphql;
   let studioServices: { close(): void } | undefined;
 
   beforeAll(async () => {
@@ -197,20 +152,12 @@ describe("token usage unit-price GraphQL hydration", () => {
     configureTokenUsageCapability({ kind: "READY" });
     // The run/team summaries add the runs delegated from them (autobyteus-461 REQ-009), read through the Studio services.
     studioServices = configureE2eStudioApplicationApiServices();
-    schema = await buildGraphqlSchema();
-    const require = createRequire(import.meta.url);
-    const typeGraphqlRoot = path.dirname(require.resolve("type-graphql"));
-    const graphqlPath = require.resolve("graphql", { paths: [typeGraphqlRoot] });
-    const graphqlModule = await import(graphqlPath);
-    graphql = graphqlModule.graphql as typeof graphqlFn;
+    api = await inProcessGraphql();
   });
 
   afterAll(async () => {
     studioServices?.close();
-    const runIds = Array.from(createdRunIds);
-    if (runIds.length > 0) {
-      await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: runIds } } });
-    }
+    await deleteTokenUsageRuns(rootPrismaClient, createdRunIds);
     createdRunIds.clear();
     await rootPrismaClient.tokenUsageAnalyticsDailyFacet.deleteMany({
       where: { modelIdentifier: { in: Array.from(createdModelIdentifiers) } },
@@ -219,15 +166,7 @@ describe("token usage unit-price GraphQL hydration", () => {
     await shutdownPrisma();
   });
 
-  const execGraphql = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
-    const result = await graphql({ schema, source: query, variableValues: variables });
-    if (result.errors?.length) {
-      throw result.errors[0];
-    }
-    return result.data as T;
-  };
-
-  it("exposes display-safe unit prices on hydrated run, team, member, and aggregate statistics summaries", async () => {
+  it("gives each runtime model its unit prices on a run, a Team, its member and the run list", async () => {
     const suffix = randomUUID();
     const singleRunId = `unit-price-single-${suffix}`;
     const teamRunId = `unit-price-team-${suffix}`;
@@ -235,8 +174,6 @@ describe("token usage unit-price GraphQL hydration", () => {
     const memberTwoRunId = `unit-price-member-two-${suffix}`;
     const partialRunId = `unit-price-partial-${suffix}`;
     const localRunId = `unit-price-local-${suffix}`;
-    const start = "2042-07-02T09:00:00.000Z";
-    const end = "2042-07-02T10:00:00.000Z";
     const singleModel = `gpt-unit-single-${suffix}`;
     const teamModel = `gpt-unit-team-${suffix}`;
     const partialModel = `gpt-unit-partial-${suffix}`;
@@ -343,97 +280,8 @@ describe("token usage unit-price GraphQL hydration", () => {
       pricingPolicyKey: null,
     }));
 
-    const query = `
-      fragment UnitPriceFields on TokenUsageUnitPricesGraphql {
-        standardInput { status pricePerMillion }
-        cacheReadInput { status pricePerMillion }
-        cacheCreationInput { status pricePerMillion }
-        cacheCreation5mInput { status pricePerMillion }
-        cacheCreation1hInput { status pricePerMillion }
-        output { status pricePerMillion }
-        reasoningOutput { status pricePerMillion }
-      }
-
-      fragment SummaryFields on TokenUsageRunSummaryGraphql {
-        runId
-        rootTeamRunId
-        standardInputTokens
-        cacheReadInputTokens
-        cacheCreationInputTokens
-        cacheCreation5mInputTokens
-        cacheCreation1hInputTokens
-        outputTokens
-        reasoningOutputTokens
-        apiCostStatus
-        currency
-        pricingPolicyKey
-        unitPrices { ...UnitPriceFields }
-      }
-
-      fragment AggregateFields on TokenUsageCostSummaryAggregateGraphql {
-        standardInputTokens
-        outputTokens
-        reasoningOutputTokens
-        apiCostStatus
-        unitPrices { ...UnitPriceFields }
-      }
-
-      query UnitPriceHydration($singleRunId: String!, $teamRunId: String!, $memberRunId: String!, $partialRunId: String!, $localRunId: String!, $start: DateTime!, $end: DateTime!) {
-        single: getAgentRunTokenUsageSummary(runId: $singleRunId) { ...SummaryFields }
-        team: getTeamRunTokenUsageSummary(teamRunId: $teamRunId) { ...SummaryFields }
-        member: getTeamMemberTokenUsageSummary(teamRunId: $teamRunId, agentRunId: $memberRunId) { ...SummaryFields }
-        partial: getAgentRunTokenUsageSummary(runId: $partialRunId) { ...SummaryFields }
-        local: getAgentRunTokenUsageSummary(runId: $localRunId) { ...SummaryFields }
-        taskStats: tokenUsageTaskStatisticsInPeriod(startTime: $start, endTime: $end) {
-          rows {
-            rowId
-            aggregate { ...AggregateFields }
-            children {
-              rowKind
-              runId
-              displayName
-              aggregate { ...AggregateFields }
-            }
-          }
-        }
-        runtimeStats: usageStatisticsInPeriod(startTime: $start, endTime: $end) {
-          runtimeKind
-          llmModel
-          aggregate { ...AggregateFields }
-        }
-      }
-    `;
-
-    const result = await execGraphql<{
-      single: SummaryResult;
-      team: SummaryResult;
-      member: SummaryResult;
-      partial: SummaryResult;
-      local: SummaryResult;
-      taskStats: {
-        rows: Array<{
-          rowId: string;
-          aggregate: AggregateResult;
-          children: Array<{
-            rowKind: string;
-            runId: string | null;
-            displayName: string;
-            aggregate: AggregateResult;
-          }>;
-        }>;
-      };
-      runtimeStats: Array<{ runtimeKind: string; llmModel: string; aggregate: AggregateResult }>;
-    }>(query, {
-      singleRunId,
-      teamRunId,
-      memberRunId: memberTwoRunId,
-      partialRunId,
-      localRunId,
-      start: new Date(start),
-      end: new Date(end),
-    });
-
-    expect(result.single.unitPrices).toMatchObject({
+    const single = await api.summaryOf(singleRunId);
+    expect(onlyRuntimeModel(single).unitPrices).toEqual({
       standardInput: unitPrice("single", 5),
       cacheReadInput: unitPrice("single", 0.5),
       cacheCreationInput: unitPrice("single", 6),
@@ -442,56 +290,41 @@ describe("token usage unit-price GraphQL hydration", () => {
       output: unitPrice("single", 30),
       reasoningOutput: unitPrice("single", 30),
     });
-    expect(result.single.pricingPolicyKey).toBeNull();
 
-    expect(result.team.unitPrices.standardInput).toEqual(unitPrice("mixed", null));
-    expect(result.team.unitPrices.output).toEqual(unitPrice("single", 30));
-    expect(result.team.unitPrices.reasoningOutput).toEqual(unitPrice("single", 30));
-    expect(result.member).toMatchObject({
-      runId: memberTwoRunId,
-      rootTeamRunId: teamRunId,
+    const team = await api.teamUsageOf(teamRunId);
+    expect(onlyRuntimeModel(team.total).unitPrices).toMatchObject({
+      standardInput: unitPrice("mixed", null),
+      output: unitPrice("single", 30),
+      reasoningOutput: unitPrice("single", 30),
     });
-    expect(result.member.unitPrices.standardInput).toEqual(unitPrice("single", 6));
-    expect(result.member.unitPrices.output).toEqual(unitPrice("single", 30));
-
-    expect(result.partial.apiCostStatus).toBe("partial_price_missing");
-    expect(result.partial.unitPrices.standardInput).toEqual(unitPrice("partial_missing", 5));
-    expect(result.partial.unitPrices.output).toEqual(unitPrice("not_applicable", null));
-
-    expect(result.local).toMatchObject({
-      apiCostStatus: "local_no_api_bill",
-      currency: null,
+    const member = team.agents.find(({ runId }) => runId === memberTwoRunId)!;
+    expect(onlyRuntimeModel(member).unitPrices).toMatchObject({
+      standardInput: unitPrice("single", 6), output: unitPrice("single", 30),
     });
-    expect(result.local.unitPrices.standardInput).toEqual(unitPrice("local_no_api_bill", null));
-    expect(result.local.unitPrices.output).toEqual(unitPrice("local_no_api_bill", null));
 
-    const teamTaskRow = result.taskStats.rows.find((row) => row.rowId === `team:${teamRunId}`);
-    expect(teamTaskRow?.aggregate.unitPrices.standardInput).toEqual(unitPrice("mixed", null));
-    expect(teamTaskRow?.aggregate.unitPrices.output).toEqual(unitPrice("single", 30));
-    const builderMember = teamTaskRow?.children.find((member) => member.runId === memberTwoRunId);
-    expect(builderMember).toMatchObject({
-      rowKind: "MEMBER_RUN",
-      runId: memberTwoRunId,
-      displayName: "Builder",
+    const partial = onlyRuntimeModel(await api.summaryOf(partialRunId));
+    expect(partial).toMatchObject({
+      priceStatus: "partly_priced",
+      unitPrices: { standardInput: unitPrice("partial_missing", 5), output: unitPrice("not_applicable", null) },
     });
-    expect(builderMember?.aggregate.unitPrices.standardInput).toEqual(unitPrice("single", 6));
-    expect(builderMember?.aggregate.unitPrices.output).toEqual(unitPrice("single", 30));
 
-    const singleRuntimeStats = result.runtimeStats.find((row) => row.llmModel === singleModel);
-    expect(singleRuntimeStats?.aggregate.unitPrices.standardInput).toEqual(unitPrice("single", 5));
-    expect(singleRuntimeStats?.aggregate.unitPrices.cacheCreationInput).toEqual(unitPrice("single", 6));
-    expect(singleRuntimeStats?.aggregate.unitPrices.reasoningOutput).toEqual(unitPrice("single", 30));
+    const local = await api.summaryOf(localRunId);
+    expect(local).toMatchObject({ billedCost: null, unbilledApiPriceCost: null, otherCost: null, unpricedTokens: 0 });
+    expect(onlyRuntimeModel(local)).toMatchObject({
+      billing: "local",
+      priceStatus: "local",
+      estimatedApiTotalCost: null,
+      unitPrices: { standardInput: unitPrice("local_no_api_bill", null), output: unitPrice("local_no_api_bill", null) },
+    });
 
-    const teamRuntimeStats = result.runtimeStats.find((row) => row.llmModel === teamModel);
-    expect(teamRuntimeStats?.aggregate.unitPrices.standardInput).toEqual(unitPrice("mixed", null));
-    expect(teamRuntimeStats?.aggregate.unitPrices.output).toEqual(unitPrice("single", 30));
-
-    const partialRuntimeStats = result.runtimeStats.find((row) => row.llmModel === partialModel);
-    expect(partialRuntimeStats?.aggregate.unitPrices.standardInput).toEqual(unitPrice("partial_missing", 5));
-
-    const localRuntimeStats = result.runtimeStats.find((row) => row.llmModel === localModel);
-    expect(localRuntimeStats?.aggregate.unitPrices.standardInput).toEqual(unitPrice("local_no_api_bill", null));
-    expect(localRuntimeStats?.aggregate.unitPrices.output).toEqual(unitPrice("local_no_api_bill", null));
+    // The run list shows the same figures as the pages of the runs.
+    const { rows } = await api.runsInPeriod("2042-07-02", "2042-07-02");
+    const teamRow = rows.find((row) => row.rowId === `team:${teamRunId}`)!;
+    expect(teamRow.figures.runtimeModels).toEqual(team.total.runtimeModels);
+    expect(teamRow.children.find((row) => row.runId === memberTwoRunId)).toMatchObject({
+      rowKind: "MEMBER_RUN", displayName: "Builder", figures: { runtimeModels: member.runtimeModels },
+    });
+    expect(rows.find((row) => row.runId === singleRunId)?.figures.runtimeModels).toEqual(single.runtimeModels);
   });
 
   it("persists a DeepSeek policy selected from observed_at through the real pricing boundary", async () => {
@@ -530,9 +363,7 @@ describe("token usage unit-price GraphQL hydration", () => {
       },
     }));
     await store.recordObservation(enriched);
-    const persisted = await rootPrismaClient.tokenUsageRunRecord.findUnique({ where: { runId } });
-    expect(persisted).not.toBeNull();
-    if (!persisted) throw new Error("Expected DeepSeek token usage record to be persisted.");
+    const persisted = await rootPrismaClient.tokenUsageRunRuntimeModel.findFirstOrThrow({ where: { runId } });
     expect(JSON.parse(persisted.pricingSummaryJson)).toMatchObject({
       pricingPolicyKeys: {
         status: "single",
