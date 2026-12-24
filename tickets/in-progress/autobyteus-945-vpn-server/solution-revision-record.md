@@ -9,3 +9,5 @@
 - Approval: the direction is the user's ("Let's build it"). The requirements are not yet approved as a whole.
 - Evidence: `probes/hub-probe`, `evidence/01-hub-probe.txt`.
 - Next: DEC-007, the open proofs, then the data contract and the design.
+
+- 2026-12-24, after SR-001: DEC-005 (name) and DEC-007 (Product Team) decided; `product-design-request.md` added. No change to intended behavior.

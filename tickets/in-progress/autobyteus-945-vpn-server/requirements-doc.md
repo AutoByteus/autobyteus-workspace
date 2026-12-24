@@ -1,7 +1,7 @@
 # Requirements Document — autobyteus-945: AutoByteus VPN, our own VPN server as a network provider
 
 ## Document Status
-- Status: `Draft` (the direction is approved; screens, DEC-007 and the phone and internet proofs are open)
+- Status: `Draft` (the direction is approved; screens and the phone and internet proofs are open)
 - Current solution revision ID: SR-001
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
@@ -76,9 +76,9 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 | DEC-002 | Part of "Your VPN" or separate | Separate. The program structure differs, "Your VPN" stays free and unchanged, and it can be sold later | User left it open ("why not") | Decided |
 | DEC-003 | Is a domain needed | No, optional | User | Decided |
 | DEC-004 | Traffic | AutoByteus only on joined computers; the WireGuard file for a whole computer | Solution Designer, user informed | Decided |
-| DEC-005 | Name | Working name "AutoByteus VPN" | Solution Designer, user informed | Decided |
+| DEC-005 | Name | "AutoByteus VPN". The user wanted "WireGuard" in it; the WireGuard trademark policy (B.i.1, B.i.8) forbids the name in a product name and the logo in commercial use. The description says it uses WireGuard, with the acknowledgement | Solution Designer, user informed | Decided |
 | DEC-006 | Payment | Later, its own Task | Solution Designer, user informed | Decided |
-| DEC-007 | Who designs the screens | Recommend the Product Team, as for "Your VPN" | User | Needs user |
+| DEC-007 | Who designs the screens | The Product Team (`product-design-request.md`) | User, 2026-12-24 ("Good points. Yeah.") | Decided |
 
 ## Readiness
-Not ready for approval: DEC-007, the screens, and proofs for REQ-007, 009 and 011.
+Not ready for approval: the screens, and proofs for REQ-007, 009 and 011.
