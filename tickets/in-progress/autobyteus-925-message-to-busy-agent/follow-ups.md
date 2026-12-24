@@ -1,0 +1,6 @@
+# Follow-Ups
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, `requirements-doc.md` UC-011 | On Claude, Grok and AutoByteus a message still waits while a long tool call that is not a shell command runs (an MCP tool, web fetch, image or video generation). Codex reads it at once | `evidence/claude-mcp*.log`, `grok-mcp.log`, `codex-mcp.log`; `tool-phase.ts` L34 | The ticket is about shell commands, the long ones Ryan met. The CLIs offer no way to free such a call today | No | Find which long tool calls really hold messages in daily work, and let AutoByteus's own long tools (for example media generation) return early with a task the agent is told about later | - |
+| FU-002 | Solution Designer, `requirements-doc.md` UC-010 | On Antigravity and DeepSeek Harness a message to a busy agent waits until its turn ends | `evidence/dsh-second-prompt.log`; autobyteus-386 | The interfaces we use take no message during a turn | No | When autobyteus-386 / autobyteus-78 bring Antigravity's ACP mode, use its steering for messages to a busy agent. Check DeepSeek Harness again when a new version accepts a message during a turn | - |

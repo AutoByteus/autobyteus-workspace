@@ -1,0 +1,523 @@
+# Design Spec
+
+## Solution And Approval Basis
+
+- Current solution revision ID: `SR-002`
+- Approved requirements baseline: `requirements-doc.md` at `SR-001`, approved by the Solution Designer within the direction (user informed, 2026-12-24)
+- Behavior-defining supplements: none
+- User approval of the design: `Not required`
+- Design status: `Ready`
+- Canonical investigation-notes path: `investigation-notes.md` (this folder)
+- Authorities read (2026-12-24): `references/design-principles.md`, `references/project-documents.md`, repository `DESIGN.md`; `references/design-examples.md` Example 12, Cases 5 to 9
+- Project design-principle conflicts: none
+
+Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`, `T/` = `autobyteus-ts/src/`.
+
+## Current-State Read
+
+`AgentRun` has one queue for all senders. It gives a message to the running turn when the backend supports that. What happens next is the runtime's: Claude's CLI and the AutoByteus turn keep it until the running tool ends; for Grok the backend does not even try during a normal turn; Codex takes it at once. The queue is right. What is missing sits behind the backends: nobody ends the waiting for a running shell command, and nobody tells the agent about it.
+
+## Task Size And Architectural Risk (Mandatory)
+
+- Task size: `Large`
+- Size rationale: three runtimes in two packages, about 25 source files, 5 of them new, plus tests and docs.
+- Architectural risk: `High`
+- Risk rationale: concurrency and lifecycle change. A command outlives its call, a turn stays open for a message Grok has not decided on, and external CLI contracts are used that are partly not public.
+- Escalation trigger: a needed change in `agent-run-input-admission-state.ts`; a persisted shape; output loss at the hand-over; a Grok turn that does not end.
+
+## Architecture Investigation Evidence
+
+| Source / Probe | Reference | Observation | Design Decision Supported | Remaining Uncertainty |
+| --- | --- | --- | --- | --- |
+| Claude hooks probe | `evidence/claude-hooks-*.log` | Move by id, own text, exact time, next command held back | Claude part as a whole | Full app (RSK-002) |
+| Grok probes | `evidence/grok-both.log`, `grok-edge-*.log` | Interjection, move, settlement, `remote-turn-…` | ACP turn rules | Grok updates (RSK-001) |
+| Native group probe | `evidence/native-group.log` | End still reported after the call; group kill | Native part | WSL not probed: same anchor protocol, its anchor also ignores TERM |
+| `B/acp/session/acp-agent-session.ts` L384 ff, `acp-turn-prompts.ts` | code | Stop cancels the turn's next prompt; `isOver` decides the end | Stop needs no new path | none |
+| `T/agent/loop/llm-phase.ts` L234 | code | Waiting messages are taken only here | Where "the messages were read" is known | none |
+
+## Intended Change
+
+One rule: when a message has waited 3 seconds unread, the running shell commands are moved to the background; tried again every second until the message is read. Each runtime supplies its own way to move them and to say that the message was read. The agent gets one text about the command, from one owner.
+
+## Change Scope (Mandatory)
+
+- In scope: UC-001 to 005, 007 to 009, 012 to 014 (changed). Areas: a shared watch, the Claude session, the shared ACP session with Grok's profile, the native turn and terminal layer, docs and glossary.
+- Derived consumers: `BackgroundTaskStart` gains one optional field; readers are the background task notice (uses it) and the native task reporter (does not need it). `prompt_running.startedByAgent` becomes `startedBy`; readers are the ACP session and `AcpTurnPrompts`, producer the Grok signals.
+- Deliberately left alone: `AgentRun`'s input queue (already right for all senders); Codex; Antigravity; DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the web app (shows results and tasks as given); pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
+- Follow-ups: FU-001, FU-002.
+
+## Terminology
+
+- **Unread message:** a message handed to the running turn that the model has not taken yet.
+- **Move to the background:** the call that waits for a command returns; the command keeps running and is a background task from then on. (Not "release": that word is taken.)
+- **Held back:** the agent's next command of the same step is answered with "not started".
+
+## Use Cases And Production Paths (Mandatory)
+
+| UC ID | Status | Current Production Path (Evidence) | Target Production Path | Spine IDs |
+| --- | --- | --- | --- | --- |
+| UC-001, 002, 003 | Changed | `AgentRun` queue -> backend append -> runtime holds it until the command ends | the same -> watch -> move -> the runtime takes the message | DS-001 (Claude), DS-002 (Grok), DS-003 (AutoByteus) |
+| UC-004 | Changed | - | the moved task's end -> the runtime's existing end report | DS-004 |
+| UC-005 | Changed | - | the agent runs the stop command from the text | DS-004 |
+| UC-006 | Passing through | the command returns first | the watch is not due yet; nothing is moved | DS-001 to 003 |
+| UC-007 | Changed | the next command starts | held back until the message is read (Claude, AutoByteus) | DS-005 |
+| UC-008 | Changed | - | every open shell call is moved | DS-002 |
+| UC-009 | Changed | Stop | the watch is cleared first, then today's Stop | DS-006 |
+| UC-010 | Passing through | no append | unchanged | - |
+| UC-011 | Passing through | held | the watch finds no shell command to move and tries on; the message is read when the tool ends | DS-001 to 003 |
+| UC-012 | Changed | Grok: waits for the turn's end | joins the turn; a miss runs as the turn's next prompt | DS-002, DS-007 |
+| UC-013 | Changed | FIFO | the same queue; each message is watched | DS-001 to 003 |
+| UC-014 | Changed | - | task registry / process manager -> `BACKGROUND_TASK_UPDATED` | DS-004 |
+| UC-015 | Passing through | own prompt after the turn | the join is declined in an input turn; unchanged in a turn Grok started | DS-002 |
+
+## Relevant Supplemental Task Artifacts
+
+| Artifact Path | Purpose | Related IDs | Relationship To This Design | Status |
+| --- | --- | --- | --- | --- |
+| `probes/claude-hooks.mjs`, `grok-busy.mjs`, `grok-edge.mjs`, `native-group.mjs` | Working sequence per runtime | REQ-001 to 008 | Reference for exact calls and frames | Evidence only |
+
+## Task Design Health Assessment (Mandatory)
+
+- Change posture: `Behavior Change`
+- Current design issue found: `No` for ownership; one file is at its size limit
+- Structural triggers:
+  - Same policy in several places (3 s, retry, until read): fires; one owner, `UnreadMessageWatch`.
+  - Same text in two packages: fires; one owner in `T/tools/terminal/`.
+  - File size: `B/claude/session/claude-session.ts` has 499 non-empty lines (limit 500): fires; the new concern gets its own file, and the check of the CLI's `cancel_queued` capability moves to `ClaudeSessionProcess`, which already owns `capabilities`.
+  - A flag growing a third meaning (`startedByAgent`): fires; becomes a closed union `startedBy`.
+  - New port or registry: ruled out. The watch gets one function; no process-wide state.
+- Deliberate deviations: none
+- Root cause classification: `Missing Invariant` (an unread message must not wait for a shell command)
+- Refactor needed now: `Yes`, the two small ones above
+- Evidence: investigation notes, "Relevant Codebase And Technical Facts"
+- Intentional deferrals and residual risk: FU-001 (other long tools)
+
+## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
+
+- Contract location: this section
+- Shown to the user: the text in the approval message of 2026-12-24; no answer needed
+
+| Record / Message | Boundary It Crosses | Field | Meaning | Written By | Read By |
+| --- | --- | --- | --- | --- | --- |
+| `RunningCommandMoved` (result of a foreground `run_bash`) | tool -> model, tool card | `status: 'running'` | The command still runs | `run_bash` | agent, user |
+| | | `pid` | The task's id: the pid of its process group's anchor | | |
+| | | `startedAt` | ISO time the command started | | |
+| | | `effectiveCwd` | As in every result | | |
+| | | `stdout?`, `stderr?` | Output so far | | |
+| | | `outputFile` | All output, so far and later | | |
+| | | `note` | The text below | | |
+| `CommandNotStarted` (result of any `run_bash`) | the same | `status: 'not_started'`, `note` | Held back | `run_bash` | agent, user |
+| `BackgroundTaskStart` | process manager -> notice | `stopCommand?` | Set only when `kill <pid>` does not stop the task: `kill -- -<pid>` | process manager | notice builder, note |
+| Claude Bash result | hook -> CLI | `updatedToolOutput` | The native result object with our text as `stdout`, without the three background fields | Claude owner | agent, card |
+| `AcpSessionEffect` `message_settled` | Grok profile -> ACP session | `messageId`, `outcome: 'taken' \| 'runs_next'` | What became of a message sent into the running turn | Grok signals | ACP session |
+| `prompt_running` | the same | `startedBy: 'client' \| 'agent' \| 'resent_message'` | Replaces `startedByAgent` | Grok signals | ACP session |
+| `AcpRunningTurnMessages` (profile) | profile -> ACP session | see Interface Boundary Mapping | How this agent takes a message into a running turn | Grok profile | ACP session |
+
+Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
+
+- Moved: `This command is still running in the background ({task}, started {HH:MM:SS} UTC, {4m 12s} ago). Its output: {file}. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with {stop} and run it again. Do not start another command that uses the same files while it runs.`
+  `{task}` and `{stop}`: Claude `task {id}` and `TaskStop (task_id {id})`; AutoByteus `pid {pid}` and `` `kill -- -{pid}` ``.
+- Held back: `Not started: a new message has arrived for you, and your previous command is still running in the background. Read the message first, then start this command if you still need it.`
+
+- Identities: a message is known to the watch by the id the runtime uses for it (Claude: the message uuid; ACP: the id we create; native: one per append). A moved command is a background task with one id for its life.
+- Invariants: a command is moved at most once; it ends exactly once in the background view; a message is read, refused or cancelled exactly once.
+- Example (AutoByteus): `{"status":"running","pid":8123,"startedAt":"2026-12-24T14:02:31.120Z","effectiveCwd":"/w","stdout":"tick 1\n","outputFile":"/tmp/…/call-…-8123.log","note":"This command is still running …"}`
+
+### Data Contract Validation
+
+| UC ID | Flow Step | Reads | Writes | Served? |
+| --- | --- | --- | --- | --- |
+| UC-001 | The agent decides | `note`, `outputFile` | - | Yes |
+| UC-004 | End report | `BackgroundTaskEnd` | - | Yes |
+| UC-005 | Stop | `note`; later, after a compaction, the notice's "Still running" line | - | `No` at first: that line gave only the pid, and `kill <pid>` does nothing for a moved command. Added `stopCommand` |
+| UC-007 | Next command | `not_started` | - | Yes |
+| UC-009 | Stop with a waiting message on Grok | `message_settled: runs_next`, `resent_message` | - | Yes |
+| UC-012 | Miss | the same | - | `No` at first with `startedByAgent: true`: it would have opened a turn of Grok's own. Changed to `startedBy` |
+
+- Checks against real dependencies: the Claude object and the Grok frames are recorded in `evidence/`; `kill -- -<pid>` in `native-group.log`.
+
+## Persisted Data / State Transition Decision
+
+- Decision: `Not Affected`. Nothing stored changes its shape; tool results are stored as returned.
+
+## Data-Flow Spine Inventory
+
+| Spine ID | Scope | Use Case(s) | Attached At | Start | End | Governing Owner | Why It Matters |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DS-001 | Primary End-to-End | UC-001, 002, 003, 006, 011, 013 | - | Message for a busy Claude agent | The model takes it | `ClaudeSession` | Claude |
+| DS-002 | Primary End-to-End | UC-001, 002, 003, 006, 008, 011 to 013, 015 | - | Message for a busy Grok agent | The model takes it | `AcpAgentSession` | Grok |
+| DS-003 | Primary End-to-End | UC-001, 002, 003, 006, 011, 013 | - | Message for a busy AutoByteus agent | The model takes it | `AgentTurn` | Native |
+| DS-004 | Return-Event | UC-004, 005, 014 | DS-001, DS-003 at "command moved" | Moved command | End told to the agent, panel updated | Claude registry / `BackgroundProcessManager` | The command's later life |
+| DS-005 | Bounded Local | UC-007 | DS-001, DS-003 at "command moved" | Next command of the step | Held back or started | `ClaudeCommandBackgrounding` / `TurnForegroundCommands` | No second command beside the first |
+| DS-006 | Primary End-to-End | UC-009 | - | Stop | Turn interrupted | the runtime's session or turn | Nothing is moved while stopping |
+| DS-007 | Bounded Local | UC-009, 012 | DS-002 at "message settled" | Grok did not take it in time | The same turn ends once | `AcpTurnPrompts` | Turn membership |
+| DS-008 | Bounded Local | all changed | DS-001 to 003 at "message waits" | First unread message | All read, or cleared | `UnreadMessageWatch` | The 3-second rule |
+
+**Area:** the files in the Target File Mapping.
+
+## Primary Execution Spine(s)
+
+- DS-001: `AgentRun queue -> ClaudeAgentRunBackend -> ClaudeSession.submitInput -> CLI -> frame "queued" -> ClaudeCommandBackgrounding -> UnreadMessageWatch (3 s) -> ClaudeSessionProcess.moveCommandToBackground(tool call id) -> CLI -> PostToolUse hook: our text -> model takes the message -> frame "started"`
+- DS-002: `AgentRun queue -> AcpAgentRunBackend -> AcpAgentSession.joinTurn -> AcpRunningTurnDelivery (interject) -> UnreadMessageWatch (3 s) -> background request per open shell call -> Grok takes the message -> message_settled "taken"`
+- DS-003: `AgentRun queue -> AutoByteusAgentRunBackend.appendToActiveTurn (offer + UnreadMessageWatch) -> Agent.moveRunningCommandsToBackground(turnId) -> TurnForegroundCommands -> ShellCommandExecutor returns early -> BackgroundProcessManager registers the task -> run_bash result with our text -> LlmPhase takes the messages`
+- DS-006: `Stop -> session/turn -> watch cleared -> today's interrupt`
+
+## Return Or Event Spine(s)
+
+- DS-004 Claude (`DS-001 at command moved`): `task_updated / task_notification -> ClaudeBackgroundTaskRegistry -> BACKGROUND_TASK_UPDATED`; the CLI tells the agent itself.
+- DS-004 native (`DS-003 at command moved`): `command ends -> executor's rest of the call -> BackgroundProcessManager.recordEnd -> reporter (panel) and BackgroundTaskNoticeService or the next run_bash result`.
+
+## Bounded Local / Internal Spines
+
+- DS-008, parent `UnreadMessageWatch`, attached at DS-001 to 003 "message waits": `messageWaiting(id) -> timer at arrival + 3 s -> move() -> still unread? -> again 1 s after that try ended -> messageRead(id) / clear()`. A try never overlaps the previous one. After the first message is read, a second one is due 3 s after its own arrival, and no earlier than 1 s after the last try.
+- DS-005: `command moved for an unread message -> next command asks -> held back while messages are unread -> messages taken -> normal again`.
+- DS-007, parent `AcpAgentSession`, attached at DS-002 "message settled": `sent (turn stays open) -> taken: nothing more | runs_next: the turn waits for that prompt -> it runs in this turn -> its end ends the turn`.
+
+## Spine Narratives (Mandatory)
+
+| Spine ID | Short Narrative | Main Domain Subject Nodes | Governing Owner | Key Off-Spine Concerns |
+| --- | --- | --- | --- | --- |
+| DS-001 | The CLI says with a frame that the message waits. After 3 s the running shell command of the main agent is moved by its tool call id. The hook on the command's result puts our text in place of the CLI's, which would blame the user. The CLI hands the message over in the same turn | Message, turn, command | `ClaudeSession` | Watch, note text |
+| DS-002 | The message goes to Grok as an interjection, not a prompt, so it belongs to the running turn. After 3 s each open shell call gets a background request. Grok reports what became of the message | Message, turn, prompt | `AcpAgentSession` | Watch, Grok's method names (profile) |
+| DS-003 | The offer waits at the turn. After 3 s the backend asks the agent to move the turn's running command. The call returns with output so far; the command stays owned by the agent's process manager. The next model request takes the message | Message, turn, command | `AgentTurn` | Watch, output log, note text |
+| DS-004 | From the move on it is an ordinary background task | Background task | registry / manager | Panel, notices |
+| DS-006 | Stop first clears the watch, so nothing is moved while the turn ends. A moved command is no longer part of the turn | Turn | session / turn | - |
+
+## Spine Actors / Main-Line Nodes
+
+`AgentRun` queue, the runtime backends, `ClaudeSession`, `AcpAgentSession`, `AgentTurn`, `ShellCommandExecutor`, `BackgroundProcessManager`, `LlmPhase`.
+
+## Ownership Map
+
+```text
+UnreadMessageWatch (B/shared/unread-message-watch.ts; planned)
+- Decides: when running commands are moved (3 000 ms after a message's arrival, then every 1 000 ms), and when to stop trying
+- Holds or writes: unread message ids with their arrival; one unref'd timer; the running try
+- Creates / Starts: its timer
+- Publishes to: the `moveRunningCommands` function it was given
+- Used by: DS-008
+- Does not own: what a running command is, how it is moved, what the agent is told
+
+ClaudeCommandBackgrounding (B/claude/session/claude-command-backgrounding.ts; planned)
+- Decides: which commands are moved (foreground shell commands of the main agent), whether the next Bash call is held back, that a CLI that refuses moving is not asked again by this process
+- Holds or writes: "a command was moved for an unread message"
+- Creates: its UnreadMessageWatch; the two Bash hooks
+- Starts: moves, through the function it was given
+- Publishes to: ClaudeBackgroundTaskRegistry (the command's real start)
+- Used by: DS-001, DS-005, DS-006
+- Does not own: message uuids (ClaudeTurnTracker), the task view (registry), the text (running-command-notes)
+
+ClaudeBackgroundTaskRegistry (existing, modified)
+- Now:   Decides: the task view. startedAt = first background frame
+- After: also Holds: foreground shell commands {taskId, toolUseId} from task_started until background, end or clear; startedAt = the recorded command start when known
+- Does not own: when to move
+
+ClaudeTurnTracker (existing, modified)
+- After: `isOpenInput(uuid)` replaces `isSendCancelled(uuid)` (its exact opposite, one method)
+
+ClaudeSessionProcess (existing, modified)
+- After: `moveCommandToBackground(toolUseId)`; also decides the warning about a CLI without `cancel_queued` (moved from ClaudeSession)
+
+AcpRunningTurnDelivery (B/acp/session/acp-running-turn-delivery.ts; planned)
+- Decides: the id of a message sent into the running turn; which open tool calls are asked to go on in the background
+- Holds or writes: the profile's `AcpRunningTurnMessages` for this process, or null
+- Creates: its UnreadMessageWatch
+- Starts: the deliver and move requests on the connection
+- Publishes to: nothing; AcpAgentSession calls it and gets the request's outcome
+- Used by: DS-002, DS-006
+- Does not own: which turn a message belongs to (AcpTurnPrompts), method names (profile)
+
+AcpTurnPrompts (existing, modified)
+- After: also Holds: messages Grok has not decided on, and how many it will run as prompts; `isOver` is false while either is non-empty
+
+AcpAgentSession (existing, modified)
+- After: `joinTurn` is async and works in both kinds of turn when the agent takes messages into a running turn; `acceptsJoin` says so
+- Does not own: timing, methods
+
+GrokBuildSessionProfile and grok-build-running-turn-messages.ts (planned file)
+- Decides: that Grok 2 or later takes messages into a running turn (`_meta.agentVersion`), its methods and fields, what a shell command call is
+
+TurnForegroundCommands (T/agent/turn-foreground-commands.ts; planned)
+- Decides: whether the turn's next command is held back
+- Holds or writes: the running command's move function; "moved for a waiting message"
+- Used by: DS-003, DS-005
+- Does not own: timing (server watch), the process
+
+ShellCommandExecutor (existing, modified)
+- After: a started foreground call can return early; the executor follows the rest of the call to its end by the same rules
+- Does not own: the task, its log
+
+BackgroundProcessManager (existing, modified)
+- After: registers a moved command as a task, with its real start, group pid, stopCommand and log
+- Does not own: why it was moved, the text
+
+running-command-notes.ts (T/tools/terminal/; planned)
+- Decides: the two texts
+```
+
+## Thin Entry Facades / Public Wrappers
+
+| Facade / Entry Wrapper | Governing Owner Behind It | Why It Exists | Must Not Secretly Own |
+| --- | --- | --- | --- |
+| `Agent.moveRunningCommandsToBackground`, `AgentRuntime` same name | `AgentTurn.foregroundCommands` | The server reaches a turn only through `Agent`, as with `appendToActiveTurn`; the runtime checks that the turn is still the active one | Timing |
+| `ClaudeSdkStreamingSession.moveCommandToBackground` | SDK query | Adapter for the SDK, as for its other calls | Which command |
+
+## Off-Spine Concerns Around The Spine
+
+| Off-Spine Concern | Related Spine ID(s) | Serves Which Owner | Responsibility | Why It Exists | Risk If Misplaced On Main Line |
+| --- | --- | --- | --- | --- | --- |
+| Watch | DS-001 to 003 | the three runtime owners | Timing rule | One number, one retry rule | Three timers that drift apart |
+| Note texts | DS-001, 003, 005 | Claude owner, `run_bash` | Wording | The agent decides on it | Two wordings |
+| Output log | DS-004 | process manager | The command's output after the call | Exists | - |
+
+## Existing Capability / Subsystem Reuse Check
+
+| Need / Item | Search Terms | Places Searched | Existing Holder(s) Found | Decision | If New, Why Existing Holders Are Not Right |
+| --- | --- | --- | --- | --- | --- |
+| Timing of unread messages | `unread`, `waiting`, `retry`, `append` | server, `autobyteus-ts` | Admission state (no timers) | Create New | The queue ends at the hand-over; "unread" starts after it, from runtime facts |
+| Background task record, end, notice | `background`, `task` | both packages | Claude registry; `background-process-manager.ts` | Extend | - |
+| Stop of a whole group | `kill`, `TERM` | terminal layer | `scope.stop` (platform), group kill (agent) | Reuse | - |
+| Neutral per-agent behavior in ACP | `profile`, `interpretExtNotification` | ACP layer | `AcpAgentSessionProfile` | Extend | - |
+| Text to the agent about tasks | `Still running`, `Platform notice` | server, `autobyteus-ts` | `background-task-notice-builder.ts` | Create New | That is a notice's list; this is one command's result. The builder keeps its own wording and reads `stopCommand` |
+
+## Main Domain Subject Naming Check
+
+| Node / Subject | Name | Natural? | Same Everywhere, Per The Glossary? | Naming Drift Risk | Corrective Action |
+| --- | --- | --- | --- | --- | --- |
+| The action | move to the background | Yes | Yes | "release" | Not used in code or docs for this |
+| The moved command | background task | Yes | Yes; the glossary entry gets this new way to start | Low | Edit `GLOSSARY.md` |
+| Message not taken yet | unread message | Yes | New | Low | Used in the watch and docs only |
+
+## Ownership Overlap Check (Mandatory)
+
+| Pass | Item | Owners | Verdict | Owner Chosen, Or Reason | What Changes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 3 s / 1 s rule | Claude, ACP, native backend | One owner | `UnreadMessageWatch` | All three use it |
+| 1 | Note texts | `run_bash`, Claude hook | One owner | `running-command-notes.ts` | Server imports it from `autobyteus-ts` |
+| 1 | Is this uuid still open? | `isSendCancelled`, a new getter | One owner | `ClaudeTurnTracker.isOpenInput` | Old method replaced |
+| 1 | Command start time | registry `now()`, hook `duration_ms` | One owner | Registry holds it; the hook reports it | `recordCommandStart` |
+| 1 | Undecided message ids (ACP) | `UnreadMessageWatch`, `AcpTurnPrompts` | Separate owners | Stop clears the watch at once (nothing more is moved), but the turn must stay open until Grok has settled the message. "Move after 5 s" changes only the watch | - |
+| 1 | Held-back rule | `ClaudeCommandBackgrounding`, `TurnForegroundCommands` | Separate owners | Claude's is answered from CLI frames inside a CLI hook; the native one from the turn's own intake inside a tool call. They share no state and no caller | - |
+| 1 | How the moved command ended | executor, manager's fallback in `own()` | One owner | The executor's rest of the call; the fallback stays for lost ends, so `own()` is called only after that rest has settled | see Guidance 3 |
+| 2 | "Moved" flag on Claude | registry (task is in the background), `ClaudeCommandBackgrounding` | Separate owners | The registry also has tasks the agent put there itself; those hold nothing back | - |
+| 3 | nothing new | - | - | - | - |
+
+## Ownership Boundaries
+
+The watch knows ids and time only. Runtime owners know commands. The session classes only pass frames, Stop and the turn's end on to their new helper; they do not reach into the watch. The server reaches the native turn only through `Agent`. Grok's names stay in `B/grok/`.
+
+## Boundary Encapsulation Map
+
+| Authoritative Boundary | Internal Mechanism(s) | Upstream Callers | Forbidden Bypass Shape | If Too Thin |
+| --- | --- | --- | --- | --- |
+| `ClaudeCommandBackgrounding` | watch, hooks, moved flag | `ClaudeSession` | `ClaudeSession` holding the watch | Add a method there |
+| `AcpAgentSession` | `AcpRunningTurnDelivery`, `AcpTurnPrompts` | `AcpAgentRunBackend` | The backend sending an extension request | `joinTurn` |
+| `Agent` | `AgentTurn.foregroundCommands` | `AutoByteusAgentRunBackend` | The backend reading `context.state.activeTurn` to move | `moveRunningCommandsToBackground` |
+| `BackgroundProcessManager` | executor, scope, log | `run_bash` | `run_bash` registering tasks | `run` outcome |
+
+## Dependency Rules
+
+| From | To | Used By | Allowed / Forbidden |
+| --- | --- | --- | --- |
+| `B/claude/session/claude-command-backgrounding.ts` | `B/shared/unread-message-watch.ts`; `claude-background-task-registry.ts`; `autobyteus-ts` (notes) | DS-001, 005 | Allowed |
+| `B/acp/session/acp-running-turn-delivery.ts` | `B/shared/unread-message-watch.ts`; `acp-agent-session-profile.ts`; `S/runtime-management/acp/acp-client-connection.ts` | DS-002 | Allowed |
+| `B/autobyteus/autobyteus-agent-run-backend.ts` | `B/shared/unread-message-watch.ts` | DS-003 | Allowed |
+| `B/shared/unread-message-watch.ts` | any runtime | - | Forbidden (back edge) |
+| `B/acp/**`, `S/runtime-management/acp/**` | `B/grok/**`, Grok names | - | Forbidden (existing neutrality test) |
+| `B/{claude,autobyteus}/**` | `B/acp/**` | - | Forbidden (existing test) |
+| `T/agent/turn-foreground-commands.ts` | `T/tools/foreground-command-control.ts` (type) | DS-003 | Allowed |
+| `T/tools/**` | `T/agent/turn-foreground-commands.ts` | - | Forbidden (back edge; tools know only the interface) |
+| `T/tools/base-tool.ts`, `T/tools/terminal/**` | `T/tools/foreground-command-control.ts` (type) | DS-003, 005 | Allowed |
+
+| Contract | Owner: Path | Files That Import It | Spine And Step |
+| --- | --- | --- | --- |
+| `ForegroundCommandControl` | `T/tools/foreground-command-control.ts` | `base-tool.ts`, `run-bash.ts`, `background-process-manager.ts`, `shell-command-executor.ts`, `turn-foreground-commands.ts` | DS-003, 005 |
+| `AcpRunningTurnMessages`, `message_settled`, `startedBy` | `B/acp/acp-agent-session-profile.ts` | ACP session files, `B/grok/*` | DS-002, 007 |
+| Claude hooks | SDK `HookCallbackMatcher` | `claude-command-backgrounding.ts`, options builder | DS-001, 005 |
+
+Collaborators come through constructors. One fact arrives after construction: `AcpAgentSession.agentInitialized(result)`, called by the launcher right after `initialize` and before the session opens; before it no turn can exist, so no message can meet a missing value. No process-wide state is added.
+
+## Interface Boundary Mapping
+
+| Interface | Subject Owned | Responsibility | Accepted Identity Shape(s) | Notes |
+| --- | --- | --- | --- | --- |
+| `new UnreadMessageWatch(moveRunningCommands: () => Promise<void>)`; `messageWaiting(id)`, `messageRead(id)`, `clear()`, `hasUnread` | Unread messages | Timing | Runtime's message id | Unknown ids in `messageRead` are ignored |
+| `ClaudeCommandBackgrounding.observeFrame(frame)`, `.hooks`, `.clear()`, `.processOpened()` | Claude's running commands | See Ownership Map | CLI frame | `queued` for an open input -> waiting; every other `command_lifecycle` state -> read |
+| `ClaudeSdkStreamingSession.moveCommandToBackground(toolUseId): Promise<boolean>` | SDK | Forward to `backgroundTasks(toolUseId)` | Tool call id | The SDK's throw passes through |
+| `ClaudeBackgroundTaskRegistry.foregroundShellCommands()`, `.recordCommandStart(taskId, startedAt)` | Task view | Facts | task id | Only tool calls the main agent announced (`parent_tool_use_id` null) |
+| `AcpAgentSessionProfile.runningTurnMessages?(initialized: InitializeResponse): AcpRunningTurnMessages \| null` | Agent ability | Null or absent: such a message waits for the turn's end | - | Raw `initialize` result, as the profile owns extension metadata |
+| `AcpRunningTurnMessages.deliver(sessionId, messageId, prompt)`, `.moveToBackground(sessionId, toolCallId)` -> `{ method, params }`; `.isShellCommand(call)` | Agent's requests | Pure builders | session, message, tool call id | Adds the translation to Grok's fields |
+| `AcpAgentSession.joinTurn(turnId, prompt): Promise<boolean>` | Turn | False: not sent, may start the next turn | Turn id | Throws when it is unknown whether it was sent |
+| `AcpSessionUpdateConverter.openToolCalls(): AcpToolCallSnapshot[]` | Tool calls | Open calls | - | `hasOpenToolCall` stays |
+| `Agent.moveRunningCommandsToBackground(turnId): void` | Turn's commands | Nothing to move or another turn: does nothing | Turn id | - |
+| `ForegroundCommandControl { readonly holdsNextCommand: boolean; running(moveToBackground: () => void): () => void }` | A turn's foreground commands | What a command tool needs | - | In `ToolExecutionOptions.foregroundCommands?`; absent outside an agent turn |
+| `BackgroundProcessManager.run()` outcome | Call | `{ kind: 'ended', call, started } \| { kind: 'moved', task, stdout, stderr }` | - | Closed union |
+
+## Interface Boundary Check
+
+| Interface | Singular? | Identity Explicit? | Ambiguous Selector Risk | Corrective Action |
+| --- | --- | --- | --- | --- |
+| All above | Yes | Yes | Low | none |
+
+## Subsystem / Capability-Area Allocation
+
+| Subsystem | Owns | Spine ID(s) | Owner(s) Served | Decision | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `B/shared` | Timing rule | DS-008 | three runtimes | Extend | - |
+| `B/claude/session` | Claude's move and hooks | DS-001, 005 | `ClaudeSession` | Extend | - |
+| `B/acp`, `B/grok` | Joining a running turn | DS-002, 007 | `AcpAgentSession` | Extend | - |
+| `T/agent` | The turn's running command | DS-003, 005 | `AgentTurn` | Extend | - |
+| `T/tools/terminal` | Command after its call, texts | DS-003, 004 | `BackgroundProcessManager` | Extend | - |
+
+## Draft And Final File Responsibility Mapping
+
+The draft did not change; the responsibilities are in the Ownership Map and in Target Subsystem / Folder / File Mapping.
+
+## Reusable Owned Structures Check
+
+| Repeated Structure / Logic | Shared File | Owning Subsystem | Why Shared | Redundant Attributes Removed? | Overlapping Representations Removed? | Must Not Become |
+| --- | --- | --- | --- | --- | --- | --- |
+| Timing | `unread-message-watch.ts` | `B/shared` | Three users | Yes | Yes | A second message queue |
+| Texts | `running-command-notes.ts` | `T/tools/terminal` | Two users | Yes | Yes | A place for other prompts |
+
+## Shared Structure Tightness Check
+
+| Shared Structure | One Clear Meaning Per Field? | Redundant Attributes Removed? | Parallel Representation Risk | Corrective Action |
+| --- | --- | --- | --- | --- |
+| `BackgroundTaskStart.stopCommand?` | Yes: set only when `kill <pid>` does not stop the task | Yes | Low | Documented at the field |
+| `prompt_running.startedBy` | Yes | `startedByAgent` removed | Low | - |
+
+## Applied Patterns
+
+None beyond the existing profile (strategy) of the ACP layer.
+
+## Target Subsystem / Folder / File Mapping
+
+| Path | Kind | Change | Owner / Boundary | Responsibility | Must Not Contain | Replaced By |
+| --- | --- | --- | --- | --- | --- | --- |
+| `B/shared/unread-message-watch.ts` | File | Add | Watch | Timing rule | Runtime names | - |
+| `B/claude/session/claude-command-backgrounding.ts` | File | Add | Claude owner | Frames, move, hooks | Text, task view | - |
+| `B/claude/session/claude-session.ts` | File | Modify | Session | Creates the owner; passes frames; clears it at Stop, turn end, exit and close; passes hooks | Capability check | `ClaudeSessionProcess` |
+| `B/claude/session/claude-session-process.ts` | File | Modify | Process | `moveCommandToBackground`; `cancel_queued` warning | - | - |
+| `B/claude/session/claude-session-query-options.ts` | File | Modify | Options | `hooks` | - | - |
+| `B/claude/session/claude-turn-tracker.ts` | File | Modify | Tracker | `isOpenInput` | - | `isSendCancelled` removed |
+| `B/claude/session/claude-background-task-registry.ts` | File | Modify | Registry | Foreground shell commands; real start | - | - |
+| `S/runtime-management/claude/client/claude-sdk-streaming-session.ts`, `claude-sdk-client.ts` | File | Modify | SDK adapter | `moveCommandToBackground`; `hooks` option | - | - |
+| `B/acp/acp-agent-session-profile.ts` | File | Modify | Contract | `runningTurnMessages`, `message_settled`, `startedBy` | Grok names | - |
+| `B/acp/session/acp-running-turn-delivery.ts` | File | Add | Delivery | Send, watch, move | Turn membership | - |
+| `B/acp/session/acp-turn-prompts.ts` | File | Modify | Turn prompts | Undecided and resent messages | Timing | - |
+| `B/acp/session/acp-agent-session.ts` | File | Modify | Session | `agentInitialized`, `joinTurn`, `acceptsJoin`, effects | - | - |
+| `B/acp/session/acp-session-launcher.ts` | File | Modify | Launcher | Hands the `initialize` result to the session | - | - |
+| `B/acp/backend/acp-agent-run-backend.ts` | File | Modify | Backend | `inputCapabilities` from `acceptsJoin`; awaits `joinTurn` | - | - |
+| `B/acp/events/acp-session-update-converter.ts` | File | Modify | Converter | `openToolCalls()` | - | - |
+| `B/grok/grok-build-running-turn-messages.ts` | File | Add | Grok profile | Version, methods, shell call, `steer_settled` | - | - |
+| `B/grok/grok-build-session-profile.ts`, `grok-build-prompt-signals.ts` | File | Modify | Grok profile | Wire the above; `startedBy` with `remote-turn-` as `resent_message`, without a notice | - | - |
+| `B/autobyteus/autobyteus-agent-run-backend.ts` | File | Modify | Backend | Watch around the offer | - | - |
+| `S/background-task-notices/services/background-task-notice-builder.ts` | File | Modify | Notice text | "Still running" names `stopCommand` when set | - | - |
+| `T/tools/foreground-command-control.ts` | File | Add | Contract | The interface | Logic | - |
+| `T/tools/base-tool.ts`, `T/tools/index.ts` | File | Modify | Contract | `ToolExecutionOptions.foregroundCommands` | - | - |
+| `T/agent/turn-foreground-commands.ts` | File | Add | Turn | Move, hold back | Timing | - |
+| `T/agent/agent-turn.ts`, `T/agent/agent.ts`, `T/agent/runtime/agent-runtime.ts` | File | Modify | Turn / facade | Owns the above; the call path | - | - |
+| `T/agent/loop/tool-phase.ts` | File | Modify | Tool phase | Passes it to the tool | - | - |
+| `T/agent/loop/llm-phase.ts` | File | Modify | Request boundary | After `inputIntake.take()`: `foregroundCommands.messagesTaken()` | - | - |
+| `T/tools/terminal/tools/run-bash.ts` | File | Modify | Tool | Held back / moved results; description unchanged | - | - |
+| `T/tools/terminal/running-command-notes.ts` | File | Add | Texts | Both texts | - | - |
+| `T/tools/terminal/background-process-manager.ts`, `types.ts`, `index.ts`, `T/index.ts` | File | Modify | Manager | Moved outcome, types, exports | - | - |
+| `T/tools/terminal/command-execution/shell-command-executor.ts` | File | Modify | Executor | Early return, rest of the call | - | - |
+| `T/tools/terminal/command-execution/{anchored-command-launcher,native-command-process-scope,command-wrapper,posix-command-anchor-script,wsl-command-anchor-script}.ts` | File | Keep | - | - | - | - |
+| `T/agent/turn-input-intake.ts` | File | Keep | - | `peek()` answers "messages wait" | - | - |
+| `S/agent-execution/input/**`, `B/codex/**`, `B/antigravity/**`, DeepSeek Harness profile | File | Keep | - | - | - | - |
+| `B/autobyteus/autobyteus-background-task-reporter.ts` | File | Keep | - | Already uses `startedAt` | - | - |
+| Unit tests beside each changed file; `tests/helpers/fake-claude-streaming-sdk.ts`, `acp-fake-agent-harness.ts` | File | Modify / Add | Tests | See Guidance | - | - |
+| `autobyteus-server-ts/docs/modules/{agent_execution,grok_build_runtime,codex_integration,antigravity_cli_runtime,deepseek_harness_runtime}.md`, `autobyteus-ts/docs/terminal_tools.md`, `GLOSSARY.md` | File | Modify | Docs | One table in `agent_execution.md`: runtime, message during a shell command, during another long tool. The others link to it | A second table | - |
+
+## Folder Boundary Check
+
+| Path / Folder | Structural Depth | Clear? | Risk | Justification |
+| --- | --- | --- | --- | --- |
+| `B/shared`, `B/claude/session`, `B/acp/session`, `B/grok`, `T/agent`, `T/tools/terminal` | as today | Yes | Low | Each new file sits beside its owner |
+
+## Legacy Removal Policy (Mandatory)
+
+- Obsolete paths in this scope: `startedByAgent`, `isSendCancelled`
+- Compatibility wrappers kept: `None`. Sending a second `session/prompt` into a turn the agent started stays: it is the standard ACP path of agents without `runningTurnMessages`, and of `/compact`.
+
+## Removal / Decommission Plan (Mandatory)
+
+| Item | Why It Becomes Unnecessary | Replaced By | Notes |
+| --- | --- | --- | --- |
+| `prompt_running.startedByAgent` | Three kinds of prompt | `startedBy` | All uses in one change |
+| `ClaudeTurnTracker.isSendCancelled` | Its opposite is needed too | `isOpenInput` | One caller and its tests |
+| Capability check in `ClaudeSession.handleFrame`, `capabilitiesChecked` | Belongs to the owner of `capabilities` | `ClaudeSessionProcess` | Same warning text |
+
+## Backward-Compatibility Rejection Log (Mandatory)
+
+| Candidate | Why Considered | Decision | Clean-Cut Replacement |
+| --- | --- | --- | --- |
+| Interjection on Grok 1.x with a guessed settlement | More users covered | Rejected | Grok 1.x has no `runningTurnMessages`; as today |
+| Keep `startedByAgent` beside a new flag | Smaller diff | Rejected | Union |
+
+## Concrete Examples / Shape Guidance
+
+| Topic | Good Example | Bad / Avoided Shape | Why |
+| --- | --- | --- | --- |
+| Read or not | Runtime facts: `command_lifecycle started`, `steer_settled`, the offer's result | "The agent wrote something, so it has read it" | Only the runtime knows |
+| Early return | `race(boundary, completion, moved)`; then the same code follows the rest | A second copy of the end rules for moved commands | Two ends drift |
+| Next command | `if (options.foregroundCommands?.holdsNextCommand) return notStarted` | Aborting the rest of the batch in `ToolPhase` | Other tools of the step may run |
+
+## Change / Refactor Sequence
+
+1. `UnreadMessageWatch` and the texts with their tests.
+2. Native: contract, turn, executor, manager, `run_bash`, `Agent`, backend, notice line.
+3. Claude: capability check moved, `isOpenInput`, registry, SDK adapter, new owner, session.
+4. ACP: `startedBy`, `AcpTurnPrompts`, delivery, session, backend; then Grok's profile.
+5. Docs and glossary.
+
+## Key Tradeoffs
+
+- Moving after 3 s instead of at once: a quick command keeps its normal result; the message waits up to 3 s longer.
+- Trying every second instead of tracking each command's start: simple and it also catches a command that starts later. Such a command can be moved after less than 3 s; the message has waited longer by then.
+- `kill -- -<pid>` instead of making the anchor forward TERM: forwarding would send TERM twice on every ordinary stop, and some programs end hard on the second.
+
+## Risks
+
+- Grok changes its extension methods: the interjection is refused with an error, and the message waits for the turn's end; a missing settlement ends in the existing idle timeout of the turn.
+- A Claude CLI with background tasks disabled: warned once per process; as today.
+- An agent ignores the text and starts a conflicting command: the text forbids it, and the next command of the same step is held back. More would be the app deciding.
+
+## Design Walk (Mandatory)
+
+| Walk | Result | What Failed And What Changed |
+| --- | --- | --- |
+| UC-001 to 003 | Pass | - |
+| UC-004 native | Fixed | `own()` recorded "exited without reporting" before the end was known; it now runs after the rest of the call |
+| UC-005 native | Fixed | `kill <pid>` does nothing for a moved command; `stopCommand` in the text and in the notice. `takeEndsSince` watches the shell's pid for a moved command, not the anchor's, so the end is reported in the call that stopped it |
+| UC-006 | Pass | Move and end in the same moment: the end wins |
+| UC-007 | Fixed | The native "moved" flag had to be cleared when the messages are taken, or a later message would hold a command back too early |
+| UC-008 | Pass | - |
+| UC-009 | Fixed | Stop clears the watch first. On Grok the undecided message keeps the turn open until its resent prompt, which the existing code cancels, has ended |
+| UC-010 | Pass | No `runningTurnMessages`: `acceptsJoin` only for a turn the agent started, as today |
+| UC-011 | Pass | Tries find nothing to move |
+| UC-012, a miss | Fixed | `startedBy: resent_message` stays in the turn and shows no notice. A wake prompt of Grok's own that runs in between also stays in the turn, as it does today while a message waits |
+| UC-013 | Pass | Native: the second message is offered after the first was taken and gets its own 3 s |
+| UC-014 | Fixed | The registry's start time was the moment of the move |
+| UC-015 | Pass | The join is declined in an input turn; in a turn Grok started it is sent as a prompt, as today |
+| Interjection refused | Pass | JSON-RPC error: undelivered, `undeliveredRetryAsStart`. Time-out: unknown, visible failure |
+| Run ends with a moved command | Pass | The handle is the agent's from the move on: `stopAllForRunEnd` stops it. Claude: ends with the CLI process |
+| Dependencies | Pass | - |
+| Change inventory | Pass | - |
+
+## Guidance For Implementation
+
+- Reproduction to start from: `probes/claude-hooks.mjs`, `probes/grok-busy.mjs` (mode `both`), `probes/native-group.mjs`.
+
+1. **Hand-over of output (native).** When a move is asked for and neither the end nor a stop has come, `execute` clears the timer and the abort listener and returns `{ kind: 'moved', handle, startedAtMs, stdout, stderr, followOutput(sink): Promise<ShellCall> }`. The executor's own listeners keep buffering until `followOutput`, which passes on what came since and forwards from then on, in one synchronous step. No byte is lost or written twice, and the decoders are not flushed at the move.
+2. **The task.** `pid` = `handle.group.anchor.pid`, `startedAt` = the real start, `stopCommand` = `kill -- -<pid>`. The log gets the output so far, then the rest of `stdout`, `stderr` and `laterOutput`.
+3. **Its end.** From the followed call: the foreground end's exit code (through `backgroundTaskOutcome`), else the completion's code or signal, else its error. `&` jobs still running then become tasks as today, in the same log. `own(handle)` runs after that; `handles.add(handle)` at the move.
+4. The move is offered to `ForegroundCommandControl.running` only after the command has started, and not for the background form. The unwrapped `sh` fallback works too: its end is the completion.
+5. **Claude hook.** Only for `tool_name` `Bash`, no `agent_id`. `PostToolUse` acts only when `tool_response.backgroundedByUser === true`. Return the whole native object with `stdout` replaced and `backgroundTaskId`, `backgroundOutputPath`, `backgroundedByUser` undefined; a plain string is ignored by the CLI. Start = now minus `duration_ms`. `PreToolUse` denies while a command was moved and a message is unread. A hook must never throw: on an unexpected shape return `{}`.
+6. **Claude frames.** Act only on uuids the tracker calls open; the CLI also queues its own items.
+7. **ACP order.** Register the message in `AcpTurnPrompts` and the watch before sending; take it back when the request fails, then check whether the turn is over with the last prompt's end. The settlement can arrive before the request's answer.
+8. **Grok.** Version = major of `_meta.agentVersion`, 2 or more; missing or unreadable means no. `text` is required; `content` (all blocks) only when the message has more than text. The background request takes the full tool call id in `terminalId`.
+9. **Tests.** Fake timers for the 3 s and 1 s rule in one place (the watch); runtime tests check what is moved, read and held back, not the numbers again. Replay the recorded Grok frames for UC-009 and UC-012. Native: a real command that is moved, keeps writing, ends by itself and by `kill -- -<pid>`; output complete. Live tests follow `TESTING.md`.
+10. `claude-session.ts` must end at or below its present size.
