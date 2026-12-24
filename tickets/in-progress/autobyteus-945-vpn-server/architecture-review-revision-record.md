@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1, first review | SR-004 | N/A | Fail (Design Impact) | 9.0; 7 (categories 2 and 5) | AR-001 to AR-009 |
 | ARCH-REV-002 | Round 2, answers to round 1 | SR-005 | Fail | Fail (Design Impact) | 9.7; 8 (category 11) | AR-001 to AR-009 resolved; AR-010 to AR-014 new |
 | ARCH-REV-003 | Round 3, answers to round 2 | SR-006 | Fail | Pass | 9.95; 9.5 (category 11) | AR-010 to AR-014 resolved; AR-015 new (Low) |
+| ARCH-REV-004 | Round 4, design changes after code review CRR-001 | SR-009 (and SR-007) | Pass | Pass | 9.95; 9.5 (category 2) | AR-015 resolved; AR-016 new (Low) |
 
 ## Revision Entries
 
@@ -85,3 +86,25 @@ None
 - Score change and the resolved or new findings behind it: 9.7 to 9.95. Categories 2 and 4 rise to 10 (AR-014, AR-013), category 11 to 9.5 (AR-010 to AR-012 resolved, AR-015 new)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the launcher's port check was not run; see Residual Risks. The module graph is carried from round 1.
+
+### ARCH-REV-004 — Pass: one clock, and codes refused by name
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 4, `SR-009`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `code-review-report.md` (CRR-001); CR-945-02, CR-945-03
+- Relevant solution revision IDs: `SR-009`; `SR-007` changed only the release order
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: both rules hold in every order of events walked. Reviewed: the changed parts of the contract and the design, against the built program. The rest is carried.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-015 | Open, Low | Resolved | IR-001 | `scripts/public/docker/autobyteus-docker.d/bash/vpn.sh:13` and `powershell/Vpn.ps1:15` say `vpn --port <port>` |
+
+- New or remaining finding IDs: AR-016 (Low)
+- Material classification changes: none (`Large`, `High`)
+- Score change and the resolved or new findings behind it: overall unchanged. Category 11 rises to 10 (AR-015), category 2 falls to 9.5 (AR-016)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: rounds 1 to 3 did not ask which network a lookup was made on; the code review found it. One rare case is accepted, see the report.

@@ -1,0 +1,40 @@
+Check: IMP-15 — the code review's probes (CRR-001) against the fixed program, in a scratch copy
+Command: cp evidence/CRR-001-probes.go.txt internal/vpnprogram/zz_review_test.go; go test -count=1 -run TestReview -v ./internal/vpnprogram/
+Commit: autobyteus-tailscale db78824
+Environment: macOS 26.7.5 arm64, go1.27.4, load { 45.71 27.13 26.51 }
+Date: 2026-12-24 13:48 UTC
+
+== 1. the probe file exactly as the review wrote it
+    zz_review_test.go:53: right after the change: portProven=false
+    zz_review_test.go:56: 3 s later: portProven=false phone=old
+--- PASS: TestReviewPortProven (4.57s)
+    zz_review_test.go:82: desktop with laptop's code: {Refused:CODE_OTHER State: Server: IP: Address: AddressKind: Placement: Code: ID: Content: FileName: Devic
+    zz_review_test.go:83: server rows: [{ID:dev_f5d9374687cfd197 Name:Desktop IP:10.94.0.2 PublicKey:3HP1zqr4E7jFCluGCkCkitSh21mkFomgg3rTLPFIpiA=} {ID:dev_ccc3c
+    zz_review_test.go:85: laptop with desktop's code: {Refused:CODE_OTHER State: Server: IP: Address: AddressKind: Placement: Code: ID: Content: FileName: Devic
+    zz_review_test.go:86: server rows: [{ID:dev_f5d9374687cfd197 Name:Desktop IP:10.94.0.2 PublicKey:3HP1zqr4E7jFCluGCkCkitSh21mkFomgg3rTLPFIpiA=} {ID:dev_ccc3c
+    zz_review_test.go:89: 25 s later: desktop answers=true, laptop answers=true; page=[{ID:dev_f5d9374687cfd197 Kind:computer Name:Desktop State:connected LastS
+--- PASS: TestReviewSwappedCodes (25.51s)
+    zz_review_test.go:107: before the restart: desktop answers=true; [{ID:dev_3b7da5babb8dd1d6 Name:Laptop IP:10.94.0.2 PublicKey:nQ4nhXgkMrhA+ujkvaLg4X8u5fBgvK
+    zz_review_test.go:111: 25 s after the restart: desktop answers=true; [{ID:dev_3b7da5babb8dd1d6 Kind:computer Name:Laptop State:connected LastSeenAt:2026-12-
+--- PASS: TestReviewWrongComputer (27.50s)
+    zz_review_test.go:136: look first: problem="anotherNetwork" address=203.0.113.7 phone=new
+    zz_review_test.go:136: localHost first: problem="anotherNetwork" address=203.0.113.7 phone=new
+--- PASS: TestReviewLookBeforeLocalHost (3.60s)
+    --- PASS: TestReviewLookBeforeLocalHost/look_first (2.03s)
+    --- PASS: TestReviewLookBeforeLocalHost/localHost_first (1.57s)
+    zz_review_test.go:158: problem="anotherNetwork" address=203.0.113.7
+--- PASS: TestReviewStartElsewhere (1.63s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	63.309s
+
+== 2. R3 again, with the one added step the product has now: the next report before the check
+   R3 "localHost first" sends the report and only then changes the address, and expects the program to look again by
+   itself. SR-009 removed that 200 ms clock, so as written it passes only when the report's lookup happens to be asked
+   after the change: it passed in run 1 above and failed in an earlier run of the same code, on a quieter machine.
+    zz_review_test.go:138: look first: problem="anotherNetwork" address=203.0.113.7 phone=new
+    zz_review_test.go:138: localHost first: problem="anotherNetwork" address=203.0.113.7 phone=new
+--- PASS: TestReviewLookBeforeLocalHost (4.58s)
+    --- PASS: TestReviewLookBeforeLocalHost/look_first (2.54s)
+    --- PASS: TestReviewLookBeforeLocalHost/localHost_first (2.04s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	4.970s

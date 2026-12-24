@@ -1,8 +1,8 @@
 Check: IMP-03 — format, vet, cross-builds, modules, notices
 Command: gofmt -l .; go vet ./... (and GOOS=linux, windows); CGO_ENABLED=0 go build ./cmd/... for darwin/linux arm64+amd64, windows amd64; go mod verify
-Commit: autobyteus-tailscale eef8553
-Environment: macOS 26.7.5 arm64, go1.27.4, load { 11.00 18.57 28.17 }
-Date: 2026-12-24 11:54 UTC
+Commit: autobyteus-tailscale db78824
+Environment: macOS 26.7.5 arm64, go1.27.4, load { 19.31 16.55 23.05 }
+Date: 2026-12-24 13:47 UTC
 
 == gofmt -l .
 exit=0
@@ -30,3 +30,6 @@ darwin: 0
 linux: 0
 windows: 0
 (Windows links golang.zx2c4.com/wireguard/windows, another module, which origin/main already required.)
+== every package that imports the module (all of them are under internal/vpn/tunnel)
+github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel
+github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest

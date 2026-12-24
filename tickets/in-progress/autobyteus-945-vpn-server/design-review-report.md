@@ -1,6 +1,6 @@
 # Design Review Report: AutoByteus WireGuard VPN (autobyteus-945)
 
-**Result: Pass, 9.95 / 10.** All findings of rounds 1 and 2 are resolved. One Low finding stays open for implementation to fix in passing: AR-015, the words of one launcher message.
+**Result: Pass, 9.95 / 10.** Both changes of SR-009 hold: one clock for the network report and the address lookup, and a code for another device is refused by name. One Low finding goes to implementation in passing: AR-016, three sentences that make the new rule exact.
 
 ## Review Round Meta
 
@@ -9,14 +9,14 @@
 - Upstream Solution Revision Record: `solution-revision-record.md`
 - Reviewed Design Spec: `design-spec.md`
 - Supplemental Task Artifacts Reviewed: `data-contract.md`, `product-design-review.md`, `follow-ups.md`, `evidence/01` to `05`, `probes/hub-probe/contract.go`, the Product Team's `ui-ux-spec.md` (`autobyteus-web-design/tickets/done/autobyteus-vpn-945/`)
-- Relevant Solution Revision IDs: `SR-006`, `SR-005`, `SR-004`
+- Relevant Solution Revision IDs: `SR-009`, `SR-007`, `SR-006`, `SR-005`, `SR-004`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: `3`
-- Trigger: `SR-006`, the answers to ARCH-REV-002
-- Prior Review Round Reviewed: `2` (`ARCH-REV-002`)
-- Latest Authoritative Round: `3`
-- Current-State Evidence Basis: worktree at `d7183b3af5` (documents only since `23c8cce933`); autobyteus-834 at `b5fd55170b` (documents only since `f4e92880db`); `personal` at `13324d3376` (one version bump); `autobyteus-tailscale` at `c0ab487`; `autobyteus-extensions` at `16d283b`. No product test, probe or VM was run by this review.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: `4`
+- Trigger: `SR-009`, the answers to the code review CRR-001 (CR-945-02, CR-945-03)
+- Prior Review Round Reviewed: `3` (`ARCH-REV-003`)
+- Latest Authoritative Round: `4`
+- Current-State Evidence Basis: worktree at `cfdb9937a3`; the built program at `ac9a642` (`autobyteus-network-worktrees/autobyteus-945-vpn-server`), its `internal/vpn/{address,server,member}` and `internal/vpnprogram` read; `code-review-report.md` and `evidence/CRR-001-probes.txt`. For the unchanged parts the basis of rounds 1 to 3 stands: 945 at `23c8cce933`, autobyteus-834 at `f4e92880db`, `autobyteus-tailscale` at `c0ab487`, `autobyteus-extensions` at `16d283b`. No product test, probe or VM was run by this review.
 
 Paths below are under `autobyteus-server-ts/src/` unless another package is named.
 
@@ -32,9 +32,11 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 
 | Point | Answer |
 | --- | --- |
-| `domainUpdate` ends with a new `--address` | Better than what round 2 asked: the update belongs to the old name, and `setAddress` would otherwise keep writing to it |
-| Role field `problem`, `lastSwitch.cause`, three new sentences | Sound. The cause has one source, the role's last status before the provider is turned off. Other providers have no `cause` and read as today. The sentences lead to a step that works: with one provider off and the other on by hand, there is no 60 s limit |
-| The port check in `start_node` | Right place. Every command that makes or starts the container goes through it (`docker-runtime.sh`, `commands.sh:59,243`), and Docker's own answer needs no second way to test a port. The wording has one gap: AR-015 |
+| The order of events, both directions | Holds. A foreign address could be taken only when the report before the lookup and the report after its answer both name home, while the lookup itself went out elsewhere. A server that stays elsewhere cannot do that: the next report, 60 s later, names the other network. The usual case, a first report right after waking that still names home, ends in "dropped" |
+| At a start | Holds. No lookup comes before the first report, and `localHost` comes before `start` |
+| In a container, network id unknown | Holds. No home network is known, so the address counts after two reports, as at home |
+| The case that is left | Accepted. It needs a wake elsewhere with a late network report, the lid closed again within a minute, and the next wake at home. The server is then at home, shows a wrong address for one or two minutes and corrects itself. A suggestion that closes it in one line is under Residual Risks |
+| A code for another device | Refusing is better than clearing the other row. In the swapped case both are refused, both keep their rows, and the text says where each code belongs |
 
 ## Use Cases And Behavior Basis
 
@@ -50,14 +52,14 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | New | Pass | Pass | Pass | Confirmed | None (AR-015, Low) |
+| UC-001 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-002 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-003 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-004 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-005 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-006 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-007 | New | Pass | Pass | Pass | Confirmed | None |
-| UC-008 | New | Pass | Pass | Pass | Confirmed | None |
+| UC-008 | New | Pass | Pass | Pass | Confirmed | None (AR-016, Low) |
 | UC-011 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-009 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-010 | Passing through | Pass | Pass | Pass | Confirmed | None |
@@ -89,7 +91,7 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 | C5 extension contract | Pass | Pass | Pass | Pass | Pass | Pass |
 | C6 routes, `privateNetworkDevice` | Pass | Pass | Pass | Pass | Pass | Pass |
 | C7 control socket | Pass | Pass | Pass | Pass | Pass | Pass |
-| C8 page, server part, program | Pass | Pass | Pass | Pass | Pass | Pass. Compared with every card line, problem and text of the screens: each has its source |
+| C8 page, server part, program | Pass | Pass | Pass | Pass | Pass | Pass (AR-016, Low). Compared with every card line, problem and text of the screens: each has its source |
 
 ## Persisted-Data Transition Verdict (When Applicable)
 
@@ -136,13 +138,14 @@ Paths below are under `autobyteus-server-ts/src/` unless another package is name
 | "Phone was added" | node only | One owner | Pass | |
 | Is this network set up | the program | One owner | Pass | |
 | Provider id | package; `HeadlessVpnStart` | Separate | Pass | |
+| When and on which network the public address is looked up | the server part's report; `AddressKeeper` decides what counts | One owner each; the second clock is gone | Pass | |
 | Visible by default | `NodeVisibility`; the switch and the routed removal call `resetShared()` | One owner | Pass | |
 | A paired phone's VPN device | the pairing exchange | One owner | Pass | |
 | Way to connect `vpn` | `GLOSSARY.md` | one meaning, reworded | Pass | |
 
 ## Dependency Graph Verdict
 
-Module graph: carried from ARCH-REV-001 (`scripts/module-cycles/check.mjs`, diagnostic `--base`, type-only imports included, 945 at `23c8cce933` merged with 834 at `f4e92880db`): no source changed since on either side, and SR-006 adds no import. The graph with the socket's own declared method was tried there: exit 0, no new reciprocal folder pair, no note.
+Module graph: carried from ARCH-REV-001 (`scripts/module-cycles/check.mjs`, diagnostic `--base`, type-only imports included, 945 at `23c8cce933` merged with 834 at `f4e92880db`): no source changed since on either side, and SR-006 and SR-009 add no import. The graph with the socket's own declared method was tried there: exit 0, no new reciprocal folder pair, no note.
 
 New in SR-005: `compositions/node-access-composition.ts` → `private-network/headless-vpn-start.ts`. `compositions` imports `private-network` today, and nothing in `private-network` imports `compositions` (searched at both commits). So no new pair. The new calls from the exchange route use the edge that was in the stubs. The check was not run again.
 
@@ -235,7 +238,9 @@ Derived consumers of a changed structure: `Pass`. Domain words keep one meaning:
 
 ## Design Walk Verdict
 
-`Pass`. Walked again in this round, with the code: a server with an entered address, a found one and a name the router updates, at home and on another network, with a lookup that fails; the cloud command with the port taken by a program, by another container, and in the moment after the check, on a running, a stopped and a new node; the command run again with another port or address; a switch back with the server silent, the port taken and the program not starting. Every step has its owner and its answer. The other walks are carried from ARCH-REV-002.
+`Pass`. Walked in this round, against the program's code: a laptop server that wakes elsewhere, with the report first and with the lookup first, with a report that still names home, and with an unknown network for a moment; a start elsewhere; the way back home; a real change at home, with a found address and with a name kept up to date; a container; saving an address at home and elsewhere; a code for one device on another, on a new computer and swapped with a second code. The other walks are carried from ARCH-REV-003.
+
+Time after a real change at home: up to 60 s to the next report and 60 s to the one after it, so about 2 minutes, as the design says. The rest of REQ-008's 5 minutes is for the domain provider and the name servers.
 
 ## Material Premise Validation (Only When Needed)
 
@@ -275,6 +280,18 @@ Derived consumers of a changed structure: `Pass`. Domain words keep one meaning:
 - Reachability: `Reachable`
 - Review consequence: AR-012, resolved in SR-006
 
+### `MP-007` — a server laptop wakes on another network
+
+- Related approved requirement or established contract: UC-008; C8 `anotherNetwork`
+- Relevant use case(s): UC-008, UC-003
+- Initiating basis kind: `User`
+- Independent product-supported initiating trigger: the owner takes the laptop along and opens it
+- Support evidence: MP-004; the code review's R3 and R3b reproduced the wrong result
+- Forward path: wake → report → `localHost` → lookup → `address.Seen`
+- Lifecycle preconditions and material consequence: the report may be older than the network the lookup went out on
+- Reachability: `Reachable`
+- Review consequence: the new rule is justified and proportionate; it replaces a clock and adds no field to the saved state
+
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
 None.
@@ -285,15 +302,18 @@ None.
 
 ## Findings
 
-AR-001 to AR-014 are resolved; see the revision record. One is open and does not block.
+AR-001 to AR-015 are resolved; see the revision record. One is open and does not block.
 
-### AR-015 — "--port" belongs to `vpn` only
+### AR-016 — Three sentences for the new rule in C8
 - Type: `Design Impact`, `Within Approved Scope`; changes no approved behavior
-- Severity and category: `Low`, 11 Design Walk
-- Protects: UC-001
-- Problem: the message for a taken port ends with "choose another port with --port". The check runs for every command that starts the container, and only `vpn` has that option. After `upgrade` the hint would not work as written.
-- Evidence: `design-spec.md`, Launcher, step 4
-- Required update: say the whole command, `vpn --port <port>`.
+- Severity and category: `Low`, 2 Data Contract And Persisted Data
+- Protects: UC-008, UC-003
+- Problem: the intent is clear from the rest of the contract, but three words can be read too literally:
+  1. "The same as **before**": the last lookup may have been the foreign one, used for `anotherNetwork`. Meant is the saved home address: `home.publicAddress`, or the found address when no home network is known.
+  2. "The **next** report": it must come after the lookup's answer. A report right before a save can arrive while a lookup is still under way (up to 10 s).
+  3. "**Only** an address that counts … is sent to the domain provider": saving an address looks it up by itself, right after a report (D-9), makes the present network the home (C1) and checks the provider at once (`setAddress`, `DOMAIN_REFUSED`). That lookup counts at once. The built `SetAddress` does this today and stays.
+- Evidence: `data-contract.md`, C1 `home`, C8 "Which network a lookup belongs to" and `setAddress`; `design-spec.md`, D-9; `internal/vpn/server/address.go`, `SetAddress`
+- Required update: add the three sentences to C8 and build it so. Tests: both orders, the start elsewhere, a lookup that is slow across a report, and a save elsewhere.
 - Proportionate because: words only
 - Recommended recipient: implementation, in passing
 
@@ -302,16 +322,16 @@ AR-001 to AR-014 are resolved; see the revision record. One is open and does not
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | 10 | None |
-| 2 | `Data Contract And Persisted Data` | 10 | None |
+| 2 | `Data Contract And Persisted Data` | 9.5 | AR-016 |
 | 3 | `Data-Flow Spines` | 10 | None |
-| 4 | `Boundary Encapsulation` | 10 | None |
+| 4 | `Boundary Encapsulation` | 10 (carried from ARCH-REV-003) | None |
 | 5 | `Ownership Overlap And Reuse` | 10 | None |
-| 6 | `Dependency Graph` | 10 | None |
+| 6 | `Dependency Graph` | 10 (carried from ARCH-REV-003) | None |
 | 7 | `Interface Boundaries` | 10 | None |
 | 8 | `Shared Structures` | 10 (carried from ARCH-REV-001) | None |
 | 9 | `Owner-To-File Mapping` | 10 (carried from ARCH-REV-002) | None |
 | 10 | `Removal And Legacy` | 10 (carried from ARCH-REV-001) | None |
-| 11 | `Design Walk` | 9.5 | AR-015 |
+| 11 | `Design Walk` | 10 | None |
 
 Overall: 9.95 / 10. Pass bar: 9.5 in every category.
 
@@ -327,15 +347,15 @@ Overall: 9.95 / 10. Pass bar: 9.5 in every category.
 
 Not findings; for implementation and validation to keep in mind.
 
-- **The port check was not run.** It is the first check of the launcher's step: port free, taken by a program, taken by a container; Linux and Docker Desktop. If Docker answers differently somewhere, the way of checking comes back to the Solution Designer; the order (check first, change nothing) stays.
-- **Phone apps and the VPN's address:** whether both apps see it is the first check of step 2, with its way back to the Solution Designer.
-- **834 may still change.** The node, package and web parts start after its merge and recheck C5.
-- **C5 to C8 were read, not run.** The first tests of each part should come from their examples.
-- **Module cycles:** the result is from stubs. The project's own check still runs on the real commits.
+- **The case left in SR-009:** a suggestion, not a condition. If a changed address also counts only when the two reports are at most 2 minutes apart by the wall clock, a sleep between them drops it, and the case is gone.
+- **`host()` and an unknown gateway:** `NodeNetworkService` gives the id `this-computer` when it cannot read the gateway, outside a container too. For the program that is an unknown network, not a known one with that name. To settle when the node's `host()` is built.
+- **The new rules were not built or run.** The code review's probes R2, R2b, R3 and R3b are the tests to turn green.
+- **Phone apps and the VPN's address on an iPhone:** still open, with its way out designed (SR-008).
+- **834 may still change.** The node, package and web parts start after its merge and recheck C5. Its source has moved since the module graph was built, so the project's own cycle check on the real commits decides.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.95 / 10; category 11: 9.5 (AR-015)
-- Notes: next is implementation, in the order of the design's Change / Refactor Sequence.
+- Score: overall 9.95 / 10; category 2: 9.5 (AR-016)
+- Notes: next is implementation: CR-945-01 to CR-945-04, then the code review again.

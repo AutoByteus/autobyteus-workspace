@@ -1,23 +1,37 @@
-# Implementation Handoff — autobyteus-945: AutoByteus WireGuard VPN (IR-002: review of parts)
+# Implementation Handoff — autobyteus-945: AutoByteus WireGuard VPN (IR-003: review of parts, after CRR-001)
 
-**This is a review of parts, asked by the Solution Designer (`SR-008`). The implementation is not complete.** A Pass does
-**not** start API/E2E. The result and any findings go to the Solution Designer (`/solution_designer`). The full review
-follows once the node, the extension package and the web app are built.
+**This is a review of parts. The implementation is not complete.** A Pass does **not** start API/E2E. The result and any
+findings go to the Solution Designer (`/solution_designer`). The full review follows once the node, the extension package
+and the web app are built.
 
-The VPN program, the launcher's `vpn` command and both phone apps are built.
-The node, the extension package, the web app and the documents wait for the prerequisite **autobyteus-834**, which is
-not in `personal` (checked 2026-12-24: `origin/personal` `cb88731622` lacks `b5fd55170b`; the 834 branch is at
-`a2b36d98ca`). The design puts them after its merge. No end-to-end path works yet: there is no node that knows the VPN.
+CRR-001 failed the built parts with four findings, all in the VPN program. They are fixed (`db78824`). The launcher and
+the phone apps had none and are unchanged. The node, the extension package, the web app and the documents still wait for
+the prerequisite **autobyteus-834**, which is not in `personal` (checked 2026-12-24: `origin/personal` `cb88731622`
+lacks `b5fd55170b`). No end-to-end path works yet: there is no node that knows the VPN.
 
 ## What This Review Covers
 
-In this order:
+The program's fixes: program worktree, `git diff ac9a642..db78824`. `internal/` paths:
 
-1. **The VPN program** (first: it listens on the internet). Program worktree, `git diff c0ab487..ac9a642`.
-2. **The launcher's `vpn` command.** This worktree, commit `df626dc18c`.
-3. **The phone apps' one-tap flow.** This worktree, `git diff df626dc18c..5ea971deba -- autobyteus-android autobyteus-ios`.
+| Finding | What the program does now | Where | Tests (`vpnprogram` unless a path is given) |
+| --- | --- | --- | --- |
+| CR-945-01 | A handshake proves the present port only if it was made after the tunnel began to listen on it. `Peers` now reads the handshake time to the nanosecond | `vpn/server/watch.go` `reachedPortLocked`; set in `server.go` `openLocked` and `address.go` `move`; `vpn/tunnel/tunnel.go` | `portproof_test.go` |
+| CR-945-02 (`SR-009`, `AR-016`) | No lookup clock of its own: each `localHost` report starts one when due. An address that is not the saved one counts when the next report names the same network; a save counts at once | `vpn/server/keeper.go`; `vpn/server/address.go` `presentLocked` / `countedLocked`; `vpn/address/keeper.go` `OnHome`, `Saved` | `lookup_test.go`; `vpn/address/address_test.go` |
+| CR-945-03 (`SR-009`) | A code made for a computer is refused (`CODE_OTHER {name}`) on a computer that has another row, and stays unused | `vpn/server/codes.go` `admit`; `vpn/link/link.go`; `vpn/member/join.go` | `renewal_test.go`; IMP-04 on the built program |
+| CR-945-04 | `tunnel.Bind` names the socket type; no other package imports the library | `vpn/tunnel/tunnel.go` | IMP-03 lists the importing packages |
 
-Not there to review: node, extension package, web app, documents (`docs/private_vpn.md`, `GLOSSARY.md`, module docs).
+Worth a look:
+
+- **Two addresses, not one.** `public` is the address that counts, `waiting` one that waits for a report. "Another
+  network" and the placement read either; saving and the domain update read only the one that counts.
+- **An unknown network with a known home network** changes nothing now (C8: "on the home network"). Before, a `found`
+  address was replaced there.
+- **Tests that relied on the 200 ms lookup clock** now send reports, as the server part does (`untilPage`, `reports`).
+- **AR-016:** its three sentences are added to C8 in `data-contract.md` (with "a changed address still waiting is
+  dropped" at a save), and built.
+- **The review's probes** (IMP-15): all passed in the recorded run, as written. R3 "localHost first" as written is a
+  race, because it waits for the removed clock: it failed in an earlier run of the same code. With the next report added
+  it no longer depends on the timing.
 
 Where the program's part of the design's "Security rules the code must keep" sits (`internal/` paths):
 
@@ -37,8 +51,8 @@ Rules 4 and the `no-store` half of 5 are the node's: not built.
 Paths are relative to this folder unless given in full.
 
 - Upstream review applicability and handoff-rule result: independent architecture review selected (`Large`, `High`) and
-  passed, `ARCH-REV-003` on `SR-006`
-- Requirements doc: `requirements-doc.md` (`SR-007`; unchanged by `SR-008`)
+  passed, `ARCH-REV-003` on `SR-006`, `ARCH-REV-004` on `SR-009`
+- Requirements doc: `requirements-doc.md` (`SR-007`; unchanged since)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
 - Design spec (required on every route): `design-spec.md`, with `data-contract.md`
@@ -46,13 +60,14 @@ Paths are relative to this folder unless given in full.
   `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `solution-revision-record.md`, `SR-008` (review the finished parts now)
+- Triggering rework report, revision record, or evidence: `code-review-report.md`, `code-review-revision-record.md`
+  (`CRR-001`), `evidence/CRR-001-probes.go.txt`
 
 ## Current Implementation Summary
 
 | Part (design's order) | State | Where |
 | --- | --- | --- |
-| 1. Program `autobyteus-vpn` | Built | repository `autobyteus-tailscale`, worktree `/Users/normy/autobyteus_org/autobyteus-network-worktrees/autobyteus-945-vpn-server`, branch `codex/autobyteus-945-vpn-server`, `eef8553`, `cf6b3de`, `ac9a642` on `c0ab487` |
+| 1. Program `autobyteus-vpn` | Built | repository `autobyteus-tailscale`, worktree `/Users/normy/autobyteus_org/autobyteus-network-worktrees/autobyteus-945-vpn-server`, branch `codex/autobyteus-945-vpn-server`, `eef8553`, `cf6b3de`, `ac9a642`, `db78824` on `c0ab487` |
 | 2. Phone apps | Built | this worktree: Android `5243f1b3b3`, `00dd326345`; iPhone `5ea971deba` |
 | 5 (part). Launcher `vpn` command | Built, launcher revision 2 | `df626dc18c` |
 | 3. Node, 4. Extension package, 5. Web app, 6. Documents and releases | **Not started** (834) | — |
@@ -61,13 +76,13 @@ Workspace worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus
 `codex/autobyteus-945-vpn-server`, base `5f1a68f423`. `origin/personal` has since gained only a version bump and another
 ticket's records (no file in common). Nothing is pushed. `autobyteus-extensions` is untouched.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (no code change since `IR-001`)
-- Related solution revision IDs: `SR-006` (design), `SR-007` (releases), `SR-008` (review of parts)
-- Related architecture-review revision IDs: `ARCH-REV-003`
-- Related code-review, API/E2E, delivery revision IDs: `N/A`
-- Triggering finding IDs: `AR-015` (Low, fixed: the taken-port message says `vpn --port <port>`)
+- Current implementation revision ID: `IR-003`
+- Related solution revision IDs: `SR-006` (design), `SR-007` (releases), `SR-008` (review of parts), `SR-009`
+- Related architecture-review revision IDs: `ARCH-REV-003`, `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-001`. API/E2E, delivery: `N/A`
+- Triggering finding IDs: `CR-945-01` to `CR-945-04`; `AR-016` (Low)
 
 **The releases (`SR-007`, REQ-016, AC-013, DEC-011).** This ticket includes them. Nothing is released by this role.
 Delivery follows design-spec "Release order": (1) the program's `vpn-v…` release, which must not touch Tailscale's `v…`
@@ -88,7 +103,7 @@ IMP-13). "The package refuses to install on a placeholder SHA-256" belongs to st
 - Classification confirmed or changed: `Confirmed`
 - Evidence: three repositories touched or to be touched, a new program listening on a UDP port, a new way for a phone to
   get its credential, a new contract version
-- Selected route: `Code Review` of the finished parts, asked by the Solution Designer (`SR-008`). A Pass does not start
+- Selected route: `Code Review` of the finished parts again, asked by the Solution Designer. A Pass does not start
   API/E2E; the result and findings return to the Solution Designer. The prerequisite autobyteus-834 stays open
 - Lightweight implementation self-review: `Not Applicable`
 - New design impact or escalation trigger: `None`. No check that ran gave another answer than the design expects. One of
@@ -102,12 +117,12 @@ IMP-13). "The package refuses to install on a placeholder SHA-256" belongs to st
 | --- | --- | --- | --- |
 | UC-001 | One command starts the VPN on a server without a window | launcher `vpn` (`bash/vpn.sh`, `powershell/Vpn.ps1`) → node with `-p PORT:PORT/udp` → control socket `vpn-start`; program `start` | Partial: the node does not answer `vpn-start` yet; a launcher run today says the node must be updated |
 | UC-002 | Owner starts at home | program `start`, port and address problems (`internal/vpn/server`, `internal/vpn/address`) | Program only; page and server part: node |
-| UC-003 | Domain name kept current | `internal/vpn/address/{domain,keeper}.go` | Program only |
-| UC-004 | Join by code | `internal/vpn/{codes,member,server,link,tunnel}` | Program only; page and Nodes list: node |
+| UC-003 | Domain name kept current | `internal/vpn/address/{domain,keeper}.go`, `internal/vpn/server/keeper.go` | Program only; only an address that counts is sent |
+| UC-004 | Join by code | `internal/vpn/{codes,member,server,link,tunnel}` | Program only; page (with the new `CODE_OTHER` text) and Nodes list: node |
 | UC-005 | One scan, then one tap on the phone | program `addPhone`/`namePhone`; Android `connection/AddedNodeFinder.kt`, `shell/AddedNodeOffer.kt`, `ui/start/StartScreen.kt`, `MainActivity.kt`; iPhone `AutoByteusMobileCore/AddedNode{Finder,Offer}.swift`, `Start/StartViewController.swift`, `AppShellCoordinator.swift` | Program and apps; the two routes (C6) and Phone Setup: node |
 | UC-006 | WireGuard file for a computer | program `makeFile` | Program only |
 | UC-007 | See and remove devices | program `page`, `remove` | Program only; revoking the phone on the node: node |
-| UC-008, UC-011 | Come back after restart, sleep, new address or port | `internal/vpn/{server,member}`, saved addresses and the member's 3 s check | Program, on loopback |
+| UC-008, UC-011 | Come back after restart, sleep, new address or port | `internal/vpn/{server,member}`, saved addresses and the member's 3 s check | Program, on loopback. A server elsewhere keeps its home address; the port note returns after a port change |
 | UC-009 | Stop, switch provider, remove | program ends when its stdin closes | Card, warning and switch: node |
 | UC-010 | "Your VPN" and Tailscale as before | `relay.New` takes its ranges; `internal/program` passes Tailscale's | Tailscale's program tests pass; node and web untouched |
 
@@ -135,9 +150,23 @@ What the node must do so that the built parts work (the contract's C6 and C7, wi
 - The control socket reads `vpn-start {…}` as one line, longer than today's 64-byte limit (the design says 512).
 - `HeadlessVpnStart` may answer `running` only once the node's own private-network address is the VPN one
   (`10.94.0.1:8000`); before that the access code the launcher prints next would carry `127.0.0.1`.
+- The server part sends `localHost` at start, every 60 s whether anything changed or not, and right before each `start`
+  and `setAddress` (C8). **Without reports the program looks up its public address only at those two actions, and never
+  notices a change.**
+- `host()` passes an unknown local network where the node only has the placeholder id `this-computer` (the gateway could
+  not be read), also outside a container (architecture review, ARCH-REV-004).
+- The page has words for `CODE_OTHER {name}` (C8; the approved screens don't have this case).
 
 ## Known Risks
 
+- **The case `SR-009` leaves:** a server that looks up its address elsewhere, sleeps before the next report and wakes at
+  home takes the foreign address until the second report after that. The architecture review's 2-minute limit was a
+  suggestion and is not built, since `SR-009` accepts the case.
+- **`portProven` says a device from outside reached the server on the present port (C8), not that the router forwards
+  it.** A computer connected at the change might get there through a path the server's own packets opened in the router.
+  This depends on the router and was not tried.
+- Going back to a port that was proven before shows it as proven (C1 keeps the port a device was last seen on).
+- No test sends a handshake in the second or less between saving a new port and moving to it.
 - **iPhone, D-11 not run on a device.** The design puts "both apps see the VPN's address" first in step 2. Android: passed
   (IMP-08). iPhone: the code reads the interfaces and the unit tests pass, but no real iPhone with the WireGuard app was
   used; that needs the user's phone and his yes. A simulator shares the Mac's network and can't stand in. `SR-008`: the
@@ -174,14 +203,13 @@ What the node must do so that the built parts work (the contract's C6 and C7, wi
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed: `Yes`
+- Dead code in the touched files and modules removed: `Yes` (the lookup clock, `LookEvery`, went with `SR-009`)
 - Dead code found elsewhere, added to `follow-ups.md`: `None`
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance reapplied: `Yes`
 - Deviations from a design principle: `None`
 - Source-file size guardrails: `Yes`. No source file over 500 effective lines. New program files over 220 lines
-  (`member/member.go`, `server/server.go`, `server/devices.go`, `vpnprogram/program.go`) each hold one concern and were
-  not split
+  (`member/member.go`, `server/server.go`, `server/devices.go`) each hold one concern and were not split
 - Follow-ups: `FU-003`, now marked urgent (it also fails on the base)
 
 ## Persisted Data Transition Check (When Applicable)
@@ -275,10 +303,10 @@ Evidence files are in `evidence/`. "ws" is this worktree, "ts" the program's.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | `gofmt -l .; go vet ./...` (3 systems); `go test -count=1 ./...` | ts `ac9a642` | macOS arm64, go1.27.4 | both programs | REQ-001–007, 014, 015; AC-003, 004, 005, 011 | Pass | `IMP-01-program-tests.txt` | 13 `ok` lines, `exit=0`. `member` and `server` are tested through `vpnprogram` |
-| IMP-02 | `go test -race -count=1` on the VPN packages and the relay | ts `ac9a642` | same | VPN program, relay | same | Pass | `IMP-02-program-race.txt` | 8 `ok` lines, `exit=0` |
-| IMP-03 | builds of both programs for 5 targets, `go mod verify`, what the Tailscale program links | ts `eef8553` (later commits change no built code) | same | build | REQ-002, 011 | Pass | `IMP-03-program-static.txt` | `darwin: 0 / linux: 0 / windows: 0` packages of the new module in the Tailscale program |
-| IMP-04 | `probes/container-check/check.py` | ts `eef8553` | throwaway Linux engine, container without rights, published UDP port | the built program | REQ-002, 007, 011; AC-001, 008 (in part) | Pass | `IMP-04-container-check.txt` | `the member reached it after 4.3 s` |
+| IMP-01 | `gofmt -l .; go vet ./...` (3 systems); `go test -count=1 ./...` | ts `db78824` | macOS arm64, go1.27.4 | both programs | REQ-001–007, 014, 015; AC-003, 004, 005, 011 | Pass | `IMP-01-program-tests.txt` | 13 `ok` lines, `exit=0`. `member` and `server` are tested through `vpnprogram` |
+| IMP-02 | `go test -race -count=1` on the VPN packages and the relay | ts `db78824` | same | VPN program, relay | same | Pass | `IMP-02-program-race.txt` | 8 `ok` lines, `exit=0` |
+| IMP-03 | builds of both programs for 5 targets, `go mod verify`, what the Tailscale program links, who imports the library | ts `db78824` | same | build | REQ-002, 011; CR-945-04 | Pass | `IMP-03-program-static.txt` | `darwin: 0 / linux: 0 / windows: 0` in the Tailscale program; only `tunnel` and `tunneltest` import it |
+| IMP-04 | `probes/container-check/check.py` (now also a code made for another computer) | ts `db78824` | throwaway Linux engine, container without rights, published UDP port | the built program | REQ-002, 007, 011; AC-001, 008 (in part); CR-945-03 | Pass | `IMP-04-container-check.txt` | `{"refused": "CODE_OTHER", "name": "Member"}`; `the member reached it after 4.3 s` |
 | IMP-05 | `probes/port-check/port-check.sh` | ws `d7183b3af5` (engine only) | throwaway Linux engine | Docker's answers the launcher relies on | design "The VPN's UDP port" | Pass | `IMP-05-udp-port-check.txt` | `address already in use` / `port is already allocated`; a stopped holder is `exit=0` |
 | IMP-06 | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` | ws `df626dc18c` | macOS, bash 3.2, pwsh 7.7.1, fake Docker | launcher | UC-001, REQ-011, 014, AC-009 | Pass | `IMP-06-launcher-tests.txt` | `Ran 99 tests` … `OK` |
 | IMP-07 | `scripts/tests/windows/launcher-access-code-smoke.ps1` | ws `df626dc18c` | pwsh on macOS | PowerShell launcher | same | Pass | `IMP-07-launcher-smoke-pwsh.txt` | 34 `PASS`, no `FAIL` |
@@ -288,9 +316,13 @@ Evidence files are in `evidence/`. "ws" is this worktree, "ts" the program's.
 | IMP-11 | `xcodebuild … -only-testing:AutoByteusMobileCoreTests test` | ws `5ea971deba` | Xcode 26.1.1, own iPhone 17 simulator, iOS 26.1 | iPhone core | REQ-013, AC-009, 010 | Pass | `IMP-11-ios-core-tests.txt` | 106 tests, 1 skipped, 0 failures |
 | IMP-12 | `ios-simulator-smoke.sh`; rendered states | ws `5ea971deba` | same, fake node | iPhone app | UC-005, AC-010 | Pass | `IMP-12-ios-ui-smoke.txt`, `IMP-12-*.png` | `Executed 10 tests, with 0 failures` |
 | IMP-13 | the release workflow's tag and publish steps, `git` and `gh` stubbed | ts `cf6b3de` | macOS bash 3.2, not a runner | `release.yml` | SR-007 | Pass | `IMP-13-release-workflow-rehearsal.txt` | `[vpn-v1.2.3] … [--latest=false]`; Tailscale stays `v1.2.3` |
+| IMP-15 | the review's probes, unchanged, in a scratch copy | ts `db78824` | macOS arm64 | VPN program | CR-945-01 to 04 | Pass | `IMP-15-review-probes.txt` | six probe runs `PASS`; see the note on R3 |
 | IMP-14 | `pnpm check:module-cycles --ticket`; `pnpm check:test-catalog`; licensing, artifact hygiene and secret checks | ws `d5f72db7ea` | macOS | repository rules | — | Pass | `IMP-14-repository-gates.txt` | `new reciprocal folder pairs: 0`; `3725 test files in 65 groups … OK`; `Licensing is consistent.`; `secret gate: PASS` |
 
 The new log test (`internal/vpnprogram/log_test.go`) was checked once to fail when the join code is added to a log line.
+The new tests and assertions of `IR-003` for CR-945-01 to 03 were each checked to fail with their fix taken out (also
+`AR-016`'s "saved address, not the last lookup" and "a save ends the wait"). CR-945-04 has no test: IMP-03 lists who
+imports the library.
 
 - Base merged this round: `No`
 - Not run, and why:
@@ -323,6 +355,8 @@ For the round after the node exists; listed now so they are not lost.
   not carry `127.0.0.1`.
 - A phone that was not just added is refused at both routes (AC-010, design security rule 4).
 - On the user's iPhone, first: does the app see the VPN's address (D-11).
+- A real change of the home address arrives with the second report (about 2 minutes; REQ-008 allows 5).
+- A "New code" pasted on the wrong computer: the page's words, and the code still works on the right one.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 

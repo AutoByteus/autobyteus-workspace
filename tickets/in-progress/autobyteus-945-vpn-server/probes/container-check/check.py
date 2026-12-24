@@ -70,7 +70,7 @@ def relayed(container, program, to, wait=30):
 
 
 def cleanup():
-    run('rm', '-f', '-v', 'vpn945-server', 'vpn945-member', check=False)
+    run('rm', '-f', '-v', 'vpn945-server', 'vpn945-member', 'vpn945-second', check=False)
     run('volume', 'rm', '-f', 'vpn945-state', check=False)
     run('network', 'rm', 'vpn945-a', 'vpn945-b', check=False)
 
@@ -108,6 +108,18 @@ try:
     print('server -> member:', relayed('vpn945-server', server, '10.94.0.2')[0])
     devices = server.call('page')['devices']
     print('server page devices:', [(d['name'], d['state']) for d in devices])
+
+    second = Program(['run', '-i', '--name', 'vpn945-second', '--network', 'vpn945-b'] + restricted
+                     + [IMAGE, 'python3', '/probe/node.py', 'second', '/tmp/state'])
+    second.call('localHost', {'name': 'Second'})
+    second.call('join', {'code': server.call('addComputer')['code']})
+    first = [d['id'] for d in devices if d['name'] == 'Member'][0]
+    renewal = server.call('addComputer', {'device': first})['code']
+    print("Member's new code pasted on Second:", json.dumps(second.call('join', {'code': renewal})))
+    print("the same code pasted on Member:", member.call('join', {'code': renewal})['state'])
+    print('server page devices:', [(d['name'], d['state']) for d in server.call('page')['devices']])
+    second.process.stdin.close()
+    second.process.wait(timeout=30)
 
     listeners = run('exec', 'vpn945-server', 'sh', '-c', 'for f in tcp tcp6 udp udp6; do echo "== $f"; tail -n +2 /proc/net/$f; done')
     kind, shown = None, []

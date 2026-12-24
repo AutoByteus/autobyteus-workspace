@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | architecture reviewer, `design-review-report.md`, pass | AR-015 | `Initial Baseline` | `SR-006`, `SR-007`, `ARCH-REV-003` | Program, phone apps and launcher built; the rest waits for autobyteus-834 |
 | IR-002 | Solution Designer, `solution-revision-record.md`, SR-008 | None | `Requirement Gap` | `SR-008`, `ARCH-REV-003` | The finished parts go to code review; no code change |
+| IR-003 | code reviewer, `code-review-report.md`, round 1 (`CRR-001`) | CR-945-01 to 04, AR-016 | `Local Fix` (01, 03, 04); `Design Impact`, answered by `SR-009` (02) | `SR-009`, `ARCH-REV-004`, `CRR-001` | The four findings fixed in the VPN program; back to code review as parts |
 
 ## Revision Entries
 
@@ -48,3 +49,25 @@
 - Local validation and result: nothing rerun; the code every check exercises is unchanged
 - Next recipient or routing: `/code_reviewer`; its result and findings go to `/solution_designer`
 - Remaining limitations or risks: as in `IR-001`
+
+### IR-003 — The code review's four findings
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, round 1 (`CRR-001`, Fail), passed on by
+  the Solution Designer; architecture reviewer, `design-review-report.md`, round 4 (`ARCH-REV-004`, Pass on `SR-009`)
+- Triggering finding IDs: `CR-945-01`, `CR-945-02`, `CR-945-03`, `CR-945-04`; `AR-016` (Low)
+- Classification: `Local Fix` (CR-945-01, 03, 04); CR-945-02 was a `Design Impact`, answered by `SR-009`
+- Prior authoritative result: `CRR-001` Fail on `IR-002`
+- Current authoritative result: the four findings fixed in the program; implementation still incomplete (autobyteus-834)
+- Related solution revision IDs: `SR-009`
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-001`. API/E2E, delivery: `N/A`
+- Why this revision is recorded: rework after a failed review of parts
+- Approved behavior or requirement IDs affected: UC-003, UC-004, UC-008, UC-011; C1 `outsidePort`; C4; C8
+- Implementation delta: program `db78824`. A port is proven only by a handshake made on it; the program's lookup clock is
+  gone and an address that is not the saved one waits for the next report; a code made for another computer is refused;
+  `tunnel` names the socket type. `data-contract.md` C8 has `AR-016`'s sentences
+- Changed files or areas: `implementation-handoff.md`, "What This Review Covers"
+- Local validation and result: IMP-01 to IMP-04 rerun and pass on `db78824`; IMP-15 (the review's probes) passes. The
+  launcher's and the phone apps' checks are not rerun: their code is unchanged
+- Next recipient or routing: `/code_reviewer`; its result and findings go to `/solution_designer`
+- Remaining limitations or risks: the handoff's "Known Risks"; no end-to-end path yet
