@@ -1,0 +1,37 @@
+Check: IMP-13
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-tools/desktop-control tests/unit/desktop-control --no-watch; pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck; check_licensing.py; check_repository_artifact_hygiene.py; pnpm check:test-catalog
+Commit: core 62359603f4
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME and TMPDIR)
+Date: 2026-12-24
+
+--- desktop tool tests ---
+ ✓ tests/unit/agent-tools/desktop-control/desktop-control-tools.test.ts (21 tests) 22ms
+ ✓ tests/unit/desktop-control/desktop-control.test.ts (15 tests) 16ms
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Duration  45.26s (transform 5.57s, setup 385ms, import 7.50s, tests 38ms, environment 0ms)
+
+--- server typecheck ---
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 21.3s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 77.5s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+--- web typecheck ---
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 104.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 46.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+--- licensing ---
+Licensing is consistent.
+
+--- hygiene ---
+Tracked files scanned: 129828
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+--- test catalog ---
+> autobyteus-workspace@ check:test-catalog <worktrees>/autobyteus-60-linux-computer-use
+check:test-catalog: 3722 test files in 66 groups, 720 folder lines; OK
