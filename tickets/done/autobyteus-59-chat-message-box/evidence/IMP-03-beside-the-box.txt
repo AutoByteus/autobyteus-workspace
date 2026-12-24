@@ -1,0 +1,24 @@
+# IMP-03: box, microphone and Send before and after (from case MB-05 of the two runs)
+Command: node autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs --browser-executable=/usr/bin/google-chrome --output-dir=<new>
+Commit: before: SDK source of 3060fe3960; after: 6c268cee85
+Environment: Linux x64, Node v22.23.2, Google Chrome 151.0.7922.173, headless with visible scrollbars
+Date: 2026-12-24
+
+border-box 1280x850: SAME
+  before: box x=897 y=794 267x44 | microphone x=1172 y=794 44x44 | send x=1224 y=794 44x44
+  after:  box x=897 y=794 267x44 | microphone x=1172 y=794 44x44 | send x=1224 y=794 44x44
+content-box 1280x850: DIFFERENT
+  before: box x=896 y=748 268x90 | microphone x=1172 y=794 44x44 | send x=1224 y=794 44x44
+  after:  box x=896 y=794 268x44 | microphone x=1172 y=794 44x44 | send x=1224 y=794 44x44
+border-box 390x720: SAME
+  before: box x=16 y=663 258x45 | microphone x=282 y=664 44x44 | send x=334 y=664 44x44
+  after:  box x=16 y=663 258x45 | microphone x=282 y=664 44x44 | send x=334 y=664 44x44
+content-box 390x720: DIFFERENT
+  before: box x=16 y=618 258x90 | microphone x=282 y=664 44x44 | send x=334 y=664 44x44
+  after:  box x=16 y=663 258x45 | microphone x=282 y=664 44x44 | send x=334 y=664 44x44
+border-box 320x575: SAME
+  before: box x=16 y=518 188x45 | microphone x=212 y=519 44x44 | send x=264 y=519 44x44
+  after:  box x=16 y=518 188x45 | microphone x=212 y=519 44x44 | send x=264 y=519 44x44
+content-box 320x575: DIFFERENT
+  before: box x=16 y=473 188x90 | microphone x=212 y=519 44x44 | send x=264 y=519 44x44
+  after:  box x=16 y=518 188x45 | microphone x=212 y=519 44x44 | send x=264 y=519 44x44

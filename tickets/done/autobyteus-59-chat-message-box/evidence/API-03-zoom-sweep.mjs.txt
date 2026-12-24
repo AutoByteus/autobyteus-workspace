@@ -1,0 +1,41 @@
+// Temporary: does any zoom factor bring back a scrollbar while the text is below the limit?
+// A browser zoom of z is a CSS viewport of window/z at z times the device pixels, which deviceScaleFactor reproduces.
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { panelScript, measure, W, BASE } from './panel.mjs';
+const { chromium, firefox, webkit } = createRequire(path.join(W, 'autobyteus-web/package.json'))('playwright-core');
+const engine = process.argv[2] || 'chromium';
+const ZOOMS = [0.5, 0.67, 0.75, 0.8, 0.833, 0.9, 0.913, 1, 1.095, 1.1, 1.2, 1.25, 1.314, 1.33, 1.44, 1.5, 1.577, 1.728, 1.75, 2, 2.5, 3];
+const WINDOWS = [{ width: 1280, height: 850 }, { width: 390, height: 720 }, { width: 320, height: 575 }];
+const PAGES = [['border-box', '*{box-sizing:border-box}'], ['content-box', '']];
+const TEXTS = [['empty', ''], ...[1, 2, 3, 4, 5, 6].map((n) => [`${n}L`, Array.from({ length: n }, (_, i) => `line ${i + 1}`).join('\n')]), ['wrap', 'a long line that wraps '.repeat(4)]];
+const launch = engine === 'chromium'
+  ? () => chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome', ignoreDefaultArgs: ['--hide-scrollbars'] })
+  : () => ({ firefox, webkit })[engine].launch({ headless: true });
+const browser = await launch();
+const summary = { engine, version: browser.version() };
+for (const [name, tree] of [['base', BASE], ['fix', W]]) {
+  const script = await panelScript(tree);
+  const bad = []; let cases = 0; const oneLine = new Set();
+  for (const win of WINDOWS) for (const [kind, css] of PAGES) for (const z of ZOOMS) {
+    // A real window keeps its physical size: the CSS viewport shrinks as the zoom grows.
+    const viewport = { width: Math.round(win.width / (win.width >= 900 ? z : 1)), height: Math.round(win.height / (win.width >= 900 ? z : 1)) };
+    const context = await browser.newContext({ viewport, deviceScaleFactor: z });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width"><style>${css} body{margin:0;font-family:system-ui}</style><body></body>`);
+    await page.addScriptTag({ content: script });
+    const input = page.locator('[data-testid="agent-chat-input"]');
+    await input.waitFor();
+    for (const [label, text] of TEXTS) {
+      await input.fill(text);
+      const m = await measure(page); cases += 1;
+      if (m.h < 167.5 && (m.scroll > m.client || m.bar > 0.5)) bad.push({ win: `${win.width}`, kind, z, label, ...m });
+      if (label === 'empty' && win.width === 1280) oneLine.add(`${kind}@${z}:${m.h}`);
+    }
+    await context.close();
+  }
+  summary[name] = { cases, failing: bad.length, byZoom: [...new Set(bad.map((b) => b.z))], examples: bad.slice(0, 6) };
+  if (name === 'fix') summary.fixEmptyHeights1280 = [...oneLine].filter((s) => s.startsWith('border-box')).join(' ');
+}
+await browser.close();
+console.log(JSON.stringify(summary, null, 1));

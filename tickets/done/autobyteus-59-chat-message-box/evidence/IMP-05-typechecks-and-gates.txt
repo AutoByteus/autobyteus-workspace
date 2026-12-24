@@ -1,0 +1,25 @@
+# IMP-05: typechecks and the cheap gates
+Commands: pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-server-ts typecheck; python3 scripts/check_licensing.py (and the artifact hygiene check), pnpm check:test-catalog; pnpm check:module-cycles --ticket
+Commit: 6c268cee85 (typechecks and gates in a fresh clone; the cycle check in the worktree, against origin/personal 3060fe3960)
+Environment: Linux x64, Node v22.23.2, pnpm from corepack
+Date: 2026-12-24
+Every command ended with exit 0.
+
+web typecheck:     production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files); PASS
+server typecheck:  production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files); PASS
+licensing:         Licensing is consistent.
+artifact hygiene:  Repository artifact hygiene check passed.
+test catalog:      check:test-catalog ... OK
+module cycles:
+  scope:     ticket (evidence before integration only)
+  target:    origin/personal = 3060fe3960571960ca11cdd7a35c0d3f3a362fa5
+  base:      3060fe3960571960ca11cdd7a35c0d3f3a362fa5
+  candidate: 6c268cee8534e861a205bccbb2996764a0aad658 (HEAD)
+  new reciprocal folder pairs: 0
+  removed pairs (listed, never credited): 0
+  result: no new reciprocal folder pair (exit 0)
+  review: no finding
+
+The same check in the fresh clone first refused to run (files the devkit tests leave under .tmp-tests); after removing them it
+passed, but compared with that clone's older origin/personal and listed 3 review findings in server folders this branch does not
+touch. The worktree run above compares with the branch's real base and has no finding.
