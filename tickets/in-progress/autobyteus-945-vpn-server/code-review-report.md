@@ -1,37 +1,37 @@
 # Code Review Report — autobyteus-945, AutoByteus VPN (the complete implementation)
 
-**Result: Pass (round 4, CRR-004).** Both findings of round 3 are fixed, and the fixes bring no new finding. The whole ticket is ready for API/E2E.
+**Result: Pass (round 5, CRR-005).** The Windows addition is built as designed, with no finding: the Windows app joins a VPN and does not offer to run one. No earlier finding is open.
 
-| Finding | Severity in round 3 | Status | Checked with |
-| --- | --- | --- | --- |
-| CR-945-05, Phone Setup's VPN tab waited for ever while the VPN program did not run | High | Resolved | Code, two new cases in `VpnPhoneSetup.spec.ts` that fail without the fix (IMP-25), the running app (IMP-27) |
-| CR-945-06, a document gave the wrong rule for the address lookup | Low | Resolved | Read against the program's `Due`, `Seen` and `UpdateDue` |
+The implementation asked for a judgement on two points beyond the design's words. Both are accepted:
 
-Round 3 (CRR-003) reviewed the whole ticket. Round 4 reviewed the change since then. What round 4 did not touch is carried from CRR-003.
+1. **The VPN block asks again every 2 s whenever no phone can be added.** Right. The design wants a VPN that comes up later to become usable in the open panel (MP-008), and without this it does not. It also removes a flag. The cost is a few local requests while the block is on screen.
+2. **The block is as wide as the WSL card.** Right. It is layout only.
+
+Round 3 (CRR-003) reviewed the whole ticket. Rounds 4 and 5 reviewed the changes since then. What they did not touch is carried from CRR-003.
 
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (Approved, SR-007; name by SR-010)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (Approved, SR-012: Windows, REQ-017, AC-014, DEC-012)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
 - Design Spec Reviewed As Context: `design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: `data-contract.md`; the approved screens `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md`; `product-design-review.md`
-- Relevant Solution Revision IDs: SR-006, SR-007, SR-009, SR-010, SR-011
+- Relevant Solution Revision IDs: SR-006, SR-007, SR-009, SR-010, SR-011; this round SR-012, SR-013
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-003, ARCH-REV-004
+- Relevant Architecture Review Revision IDs: ARCH-REV-003, ARCH-REV-004; this round ARCH-REV-005, ARCH-REV-006
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-005 (this round); IR-004 (round 3); IR-001 to IR-003 (rounds 1 and 2)
+- Relevant Implementation Revision IDs: IR-006 (this round); IR-005 (round 4); IR-004 (round 3); IR-001 to IR-003 (rounds 1 and 2)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: 4
+- Current Code Review Revision ID: `CRR-005`
+- Current Review Round: 5
 - Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): the change is small and local: the VPN tab and its store, one sentence in a document, two lines in the package's server part, and their tests. The program, the node's source, the launcher and the phone apps are unchanged since round 3, which was a full re-audit
-- Trigger: request from `/implementation_engineer`, IR-005
-- Prior Review Round Reviewed: 3 (CRR-003, Fail)
-- Latest Authoritative Round: 4
+- Review Scope Evidence (round >1): an approved addition of 20 files: one fact from the node, one rule in the program, one state of the package's page, one place in Phone Setup, documents and tests. The launcher, the phone apps and the rest of the ticket are unchanged since round 4
+- Trigger: request from `/implementation_engineer`, IR-006
+- Prior Review Round Reviewed: 4 (CRR-004, Pass)
+- Latest Authoritative Round: 5
 - Failure-origin and delivery fields: N/A
 
 ## Routing Classification Review
@@ -46,15 +46,23 @@ Round 3 (CRR-003) reviewed the whole ticket. Round 4 reviewed the change since t
 
 - Changed implementation and behavior reviewed (834's code is in no range):
 
-| Repository | Whole ticket (round 3) | This round's change |
-| --- | --- | --- |
-| `autobyteus-workspace` | `480382a1bb..f090b08e44` | `3af8e0cc66..286e4de772`: `VpnPhoneSetup.vue`, `vpnPhonesStore.ts`, their spec, `private_network.md` |
-| `autobyteus-extensions` | `b3ec7c6..feddd17` | `feddd17..b878fef`: the package's server part and its test |
-| `autobyteus-tailscale` (the program) | `c0ab487..0c66797` | none |
+| Repository | Whole ticket (round 3) | Round 4 | This round's change |
+| --- | --- | --- | --- |
+| `autobyteus-workspace` | `480382a1bb..f090b08e44` | `3af8e0cc66..286e4de772`: `VpnPhoneSetup.vue`, `vpnPhonesStore.ts`, their spec, `private_network.md` | `cc20fff3ef..1db6cbf876`, without `tickets/`: 11 files |
+| `autobyteus-extensions` | `b3ec7c6..feddd17` | `feddd17..b878fef`: the package's server part and its test | `b878fef..9e0ff5c`: 4 files |
+| `autobyteus-tailscale` (the program) | `c0ab487..0c66797` | none | `0c66797..69d9606`: 5 files |
 
 - Since CRR-002: the launcher and the phone apps changed only in the product's name, in help texts, comments and READMEs, and in the launcher's revision hash
 - Files / areas reviewed: all new and changed source; the tests that carry the new behavior
 - Explicit exclusions: generated GraphQL types; small updates of existing specs were read only as a diff
+
+**Checks of round 5.** IMP-28 to IMP-32 were read and reused.
+
+| Check | Question | Result |
+| --- | --- | --- |
+| `vitest run components/settings/phone` | Do the phone specs pass, the 7 Windows cases among them? | 33 pass, 0 fail |
+| Search for every place that sets or reads the WSL mode | Is it set only in the Windows app? | Yes: only `docker/wsl/layer/autobyteus-wsl-start` sets it, and the node reports none in a container |
+| `git merge-tree` with `origin/personal` (four commits ahead) | Does it still merge? | No conflict |
 
 **Checks of round 4.** IMP-25 to IMP-27 were read and reused.
 
@@ -79,7 +87,7 @@ Round 3 (CRR-003) reviewed the whole ticket. Round 4 reviewed the change since t
 
 - Approved requirements basis understood: Yes
 - Design spec's use cases and production paths verified against the implementation: Yes
-- Design review report and round confirmed: round 3, Pass (ARCH-REV-004 on SR-009)
+- Design review report and round confirmed: round 6, Pass (ARCH-REV-006 on SR-013)
 - Behavior-basis status: `Confirmed`. CR-945-05, where the code did not reach the approved behavior, is fixed.
 - Changed or newly discovered behavior, if any: None
 - Remaining material ambiguity, if any: None
@@ -88,6 +96,7 @@ Round 3 (CRR-003) reviewed the whole ticket. Round 4 reviewed the change since t
 | --- | --- | --- | --- |
 | UC-001 | Confirmed | launcher `vpn` → `local-control-socket.ts` `vpn-start` → `headless-vpn-start.ts` `advance` → install, turn on, server part `start` → codes | — |
 | UC-002 | Confirmed | `extensionsStore` opens the settings when `needsSetup` → page → server part `start` (reports the network first) → program | — |
+| UC-002, UC-004, UC-005 in the Windows app (AC-014) | Confirmed | `private-network-composition.ts` `inWindowsApp` → server part's report → program `Host.CanStart` → `page.canStart`, and `start` refused with `CANNOT_START` → `page.js` `notSetUp`. Phone Setup in `nat`: `PhonesPanel.vue` `open` selects `vpn` after every load → block above the WSL card → the usual code for the VPN address | — |
 | UC-003 | Confirmed | page → `setAddress` → program `address` | — |
 | UC-004 | Confirmed | page `join` → program `member`; `private-network-role.ts` reads range and server; `VpnFoundCard`, `PrivateNetworkCard` | — |
 | UC-005 | Confirmed | `VpnPhoneSetup.vue` → `POST /private-network/phones` → `PrivateNetworkPhones.add` → server part; the app → `added-phone` routes → pairing → `deviceOf`, `paired`. While the list cannot be read: `vpn.failure` → "not ready" with the reason → `recover` every 2 s → the three steps | — |
@@ -104,6 +113,7 @@ Round 3 (CRR-003) reviewed the whole ticket. Round 4 reviewed the change since t
 | SC-5 | UC-005 | User | Owner whose VPN program could not start or has stopped | Adds a phone | Settings, Phone Setup, VPN tab | Explicit Edge | `GET /private-network/phones` → `PrivateNetworkPhones.list` → role `status` → the action fails → 502 | The tab says why and offers "Open AutoByteus VPN" | ui-ux-spec line 26: "Every problem names one next step"; the component's own `notReady` | Supported Explicit Edge Scenario | Use |
 | SC-6 | UC-008; D-9 | Contract | A reader of the module's document | Learns when the node asks an outside service for its address | `docs/modules/private_network.md` | — | — | The document says what the program does | design-spec D-9 | Supported Normal Scenario | Use |
 | SC-7 | Design security rules 4 and 5 | Contract | A phone or a stranger that calls the added-phone routes | — | `GET`, `POST /rest/remote-access/added-phone` | Normal | caller line → `isJustAdded` | Only the phone just added is answered; everyone else gets 404 | `added-phone-routes.e2e.test.ts` | Supported Normal Scenario | Use |
+| SC-8 | UC-002, UC-005; AC-014 | User | Owner of a Windows computer | Puts it on his VPN and connects a phone | The package's page; Phone Setup | Normal | See the Windows row above | No Start; a code a phone on the VPN can use | REQ-017, DEC-012, D-13 | Supported Normal Scenario | Use |
 
 SC-1 to SC-4 are in CRR-001 and CRR-002; nothing about them changed.
 
@@ -122,6 +132,9 @@ CAND-1 to CAND-11 were decided in rounds 1 and 2.
 | CAND-18 | After one failed read on a node that is not on the VPN, the tab asks every 2 s for as long as it is open | SC-5 | An owner leaves the tab open | A small local request | `VpnPhoneSetup.vue` `recover` | Reject | — | Recorded in the handoff; it stops with the tab |
 | CAND-19 | One failed read while a code is on screen starts `recover` | UC-005 | One short network fault | The code stays, readiness changes only when the new check has ended, and the phone is noticed 2 s later | `follow`, `recover`; `phoneAccessStore.ts` `checkAgain` | Reject | — | No harm |
 | CAND-20 | Every question while the program cannot start launches it once more | SC-5 | As CAND-12 | A program that ends at once, every 2 s; only one retry waits | `server/index.mjs` `launch`; the new test | Reject | — | It is how the tab recovers fast |
+| CAND-21 | A page opened in the first moment after the program starts can show Start, before the first report | SC-8 | An owner looks right after Install | It corrects itself within 2 s; a press is refused with the right sentence | `actions.go` `page`; `page.js` `refresh`; the server part reports before `start` | Reject | — | Seen by the architecture review; no harm |
+| CAND-22 | While WSL restarts, the block's own check can read the new mode first; the WSL card then disappears before it asks for the reload | SC-8 | The check must fall between the node's return and the card's reload | The same check has read all ways anew, and `vpn` stays selected: the panel is right without the reload | `phoneAccessStore.ts` `checkAgain`; `WslNetworkSetupCard.vue` `restart` | Reject | — | Same result either way |
+| CAND-23 | The block asks every 2 s also where the questions work | SC-8 | An owner leaves the panel open on a node that is not on the VPN | A few local requests, until the panel closes | `VpnPhoneSetup.vue` `follow` | Reject | — | Needed for MP-008 |
 
 ## Structural / Design Checks
 
@@ -170,11 +183,11 @@ Non-empty lines at the base and at the reviewed commit, for every changed source
 | `autobyteus-server-ts/…/extension-manager.ts` | 499 | 484 | Pass | Pass | Smaller than before | Pass | None | None |
 | extensions `private-network-autobyteus/server/index.mjs` | new | 481 | Pass | Pass | One provider's server part, as the other packages | Pass | None | None |
 | `autobyteus-web/…/nodes/PrivateNetworkCard.vue` | 439 | 457 | Pass | Pass | One card | Pass | None | None |
-| extensions `private-network-autobyteus/ui/page.js` | new | 407 | Pass | Pass | One page | Pass | None | None |
+| extensions `private-network-autobyteus/ui/page.js` | new | 409 | Pass | Pass | One page | Pass | None | None |
 | `autobyteus-web/stores/privateNetworkNodesStore.ts` | 353 | 367 | Pass | Pass | One owner | Pass | None | None |
 | extensions `private-network-tailscale/server/index.mjs` | 363 | 364 | Pass | Pass | One field | Pass | None | None |
 | `autobyteus-server-ts/…/private-network-role.ts` | 251 | 312 | Pass | Pass | One owner | Pass | None | None |
-| `autobyteus-server-ts/…/server-part-host.ts` | 254 | 280 | Pass | Pass | One owner | Pass | None | None |
+| `autobyteus-server-ts/…/server-part-host.ts` | 254 | 282 | Pass | Pass | One owner | Pass | None | None |
 | `autobyteus-web/…/extensions/ExtensionCard.vue` | 242 | 241 | Pass | Pass | — | Pass | None | None |
 | `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts` | 225 | 228 | Pass | Pass | — | Pass | None | None |
 | `autobyteus-web/…/phone/VpnPhoneSetup.vue` | new | 230 | Pass | Pass | One tab and its states | Pass | None | None |
@@ -215,6 +228,7 @@ None.
 
 | Premise ID | Current Status | Changed Evidence / Reason |
 | --- | --- | --- |
+| MP-008 | Confirmed | A VPN that comes up after the panel opened: the panel has selected `vpn`, the block asks again, and the code carries the VPN's address. Four cases in `VpnPhoneSetup.spec.ts`; IMP-30 |
 | MP-004, MP-005, MP-007 | Confirmed | Unchanged since CRR-002; the node's reports they rely on are now built as designed |
 
 New or reclassified premises: None beyond the gate above.
@@ -235,20 +249,19 @@ New or reclassified premises: None beyond the gate above.
 | 10 | `Cleanup Completeness` | 10 | — |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 10 / 10. Categories 1 and 10 were raised because their findings are resolved and checked in the code. Categories 5, 7 and 11 were scored again for the change. The others are carried from CRR-003.
+Overall: 10 / 10. Categories 1, 2, 4, 5, 7 and 11 were scored again for this round's change. The others are carried from CRR-003 and CRR-004.
 
 ## Findings
 
-None open. How the findings of round 3 were resolved is in `code-review-revision-record.md`, CRR-004.
+None. The findings of the earlier rounds are resolved; see `code-review-revision-record.md`, CRR-001 to CRR-004.
 
-Two changes went beyond the findings, and both are right:
+## Suggestion (not a finding)
 
-- After a failed start the package no longer says `needsSetup`, so the card shows the amber "Not ready" with the reason. This was round 3's suggestion.
-- Only one retry of the program waits at a time (`server/index.mjs`, `launch`). Before, each question while the program could not start added one more lasting retry. It belongs here, because the tab now asks every 2 s.
+The WSL card says "For now, Windows lets only this PC reach it" directly under a block that gives a phone a working code. A reader may wonder which is true. The design keeps the card's words, so the code is right. The Solution Designer may want to look at the sentence when real Windows computers are tried.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. The implementation added FU-006, FU-007 and FU-008. I agree that they are older than this ticket and not urgent.
+- Follow-ups this review added: None. FU-009 (a Windows PC as the VPN's server) and FU-010 (the older WSL card at 390 px) are rightly outside this ticket.
 
 ## Classification
 
@@ -262,7 +275,9 @@ None. The review passes cleanly.
 
 - The joined run (IMP-18) used stand-ins: no real WireGuard app, router, domain provider, cloud firewall or address change.
 - The iPhone app's read of the VPN address (D-11) was not run on a real iPhone.
-- No node ran on macOS or Windows outside a container; Docker Desktop and Windows PowerShell 5.1 were not tried.
+- **No real Windows computer, WSL or phone has run the Windows addition.** SR-012 accepts this until the beta. The WSL card's own restart was covered by specs only.
+- A node in Docker on a Windows computer still offers Start. This is decided (DEC-012), and the guide advises against it.
+- In this review's evidence, no node ran on macOS or Windows outside a container; Docker Desktop and Windows PowerShell 5.1 were not tried.
 - `portProven` says that a device connected on the port, not that the router forwards it.
 - The program's checksums in the package are placeholders until its release exists; until then the package refuses to install from a release.
 - `server-settings-service.ts` (498) and `phoneAccessStore.ts` (495) are at the line limit.
@@ -276,4 +291,4 @@ None. The review passes cleanly.
 - Score: overall 10 / 10; no category below 10; no `Low` finding is open
 - Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: the extensions branch is not pushed. API/E2E needs the local worktree, or Delivery's push, for `b878fef`.
+- Notes: the extensions branch is not pushed; `9e0ff5c` is in the local worktree. API/E2E began on `cc20fff3ef`, so its results so far do not cover this round.

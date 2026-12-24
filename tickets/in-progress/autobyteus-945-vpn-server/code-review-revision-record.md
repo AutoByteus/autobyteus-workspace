@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review of the finished parts, IR-003 | Fail | Pass | CR-945-01 to CR-945-04 resolved |
 | CRR-003 | `code-review-report.md` | Implementation Review of the complete ticket, IR-004 | Pass (finished parts) | Fail | CR-945-05, CR-945-06 |
 | CRR-004 | `code-review-report.md` | Implementation Review of the two fixes, IR-005 | Fail | Pass | CR-945-05, CR-945-06 resolved |
+| CRR-005 | `code-review-report.md` | Implementation Review of the Windows addition, IR-006 | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -120,3 +121,28 @@ None.
 - Material score or classification changes: category 1 from 7 to 10, category 10 from 9.5 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real WireGuard app, router, iPhone, Docker Desktop or Windows node was tried
+
+### CRR-005 — The Windows addition passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Targeted Delta Review`: workspace `cc20fff3ef..1db6cbf876` without `tickets/`, program `0c66797..69d9606`, extensions `b878fef..9e0ff5c`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; no finding IDs
+- Relevant solution revision IDs: SR-012, SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-005, ARCH-REV-006
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: N/A (running, no result yet)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10 / 10
+- Current authoritative result: Pass, 10 / 10
+- What changed in the review result and why: an approved addition (REQ-017, AC-014) was reviewed; no finding. The two points beyond the design's words are accepted
+- Supported product scenario / material-premise basis changes: SC-8 is new. MP-008 is new upstream and confirmed
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: no real Windows computer, WSL or phone has run it (accepted in SR-012 until the beta)
