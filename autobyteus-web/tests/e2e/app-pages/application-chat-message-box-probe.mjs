@@ -19,7 +19,7 @@
 // And with Chrome started at a device scale factor of 0.76, 0.83, 0.91 and 1.1, as the desktop app's zoom gives it, and 1.25,
 // 1.5, 1.75, 2 and 3, as an operating system's screen scaling does (Playwright's emulated `deviceScaleFactor` does not round
 // the layout the same way and misses faults), with the panel in a frame of each of the three sizes, on both kinds of page:
-//   MB-06 empty and 1 to 6 lines: the box holds its text and no scrollbar takes width
+//   MB-06 empty, 1 to 6 lines and a long wrapping text: the box holds its text and no scrollbar takes width
 //
 // Prerequisites: `pnpm install` (no build); a Chromium (see --browser-executable).
 // Run: `pnpm -C autobyteus-web test:e2e:application-chat-message-box [--output-dir=<new folder>]
@@ -55,8 +55,10 @@ const WRAPPING_TEXTS = [...Array.from({ length: 14 }, (_, index) => 'words '.rep
   'word and more '.repeat(9).trim(), 'x'.repeat(130)];
 const MAX_HEIGHT = 168;
 const SCALES = [0.76, 0.83, 0.91, 1.1, 1.25, 1.5, 1.75, 2, 3];
-const SCALED_TEXTS = Array.from({ length: 7 }, (_, lines) => [lines ? `${lines} lines` : 'empty',
-  Array.from({ length: lines }, (_, index) => `line ${index + 1}`).join('\n')]);
+const SCALED_TEXTS = [...Array.from({ length: 7 }, (_, lines) => [lines ? `${lines} lines` : 'empty',
+  Array.from({ length: lines }, (_, index) => `line ${index + 1}`).join('\n')]),
+// Also a text that wraps: there no line break gives the number of lines away, the box has to count them.
+TEXTS.find(([name]) => name === 'long wrapping line')];
 /** A scrollbar is several pixels wide; at a fractional scale the rounded widths around the border differ by less. */
 const SCROLLBAR_AT_LEAST = 2;
 /** One line, by the panel's breakpoint: 15 px text on a wide page, 16 px on a narrow one. */
