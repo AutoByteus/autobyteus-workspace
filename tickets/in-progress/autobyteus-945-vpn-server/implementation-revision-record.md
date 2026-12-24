@@ -166,7 +166,7 @@
   sentences)
 - Changed files or areas: `implementation-handoff.md`, "This Round" and "What To Review, And From Which Base"
 - Local validation and result: IMP-33 to IMP-38 pass; one `computer-engine` case failed in the full extensions run under
-  load and passes in its file alone (IMP-36)
+  load and passes in its file alone (IMP-36; the known `FU-004`)
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: `--hostname` on no real Docker; PowerShell not run; no real Mac firewall, router,
   Windows computer or phone; a click on the VPN page in the instant it redraws can be lost (seen once, cause presumed)

@@ -248,7 +248,8 @@ Differences from the approved screens (none changes what the user decides):
 - Source-file size guardrails: `Yes`. No source file over 500 effective lines. Over the 220-line signal and kept whole:
   `VpnPhoneSetup.vue` (236: one screen and its states), the extension's server part and page script (the page script 411:
   one provider's parts, as the other packages have them), and the program's `member.go`, `server.go`, `devices.go`
-- Follow-ups: `follow-ups.md`, `FU-001` to `FU-014`; this round adds none
+- Follow-ups: `follow-ups.md`, `FU-001` to `FU-014`; this round adds none. D-16 solves `FU-011` for the `vpn` command; `FU-004`
+  showed again (IMP-36)
 
 ## Persisted Data Transition Check (When Applicable)
 
@@ -384,7 +385,7 @@ Evidence files are in `evidence/`. "ws" is this worktree, "ts" the program repos
 | IMP-33 | the new manager and `vpn-start` tests before and after; a built node restarted five times, with the new rule and with the old | ws `2673c21adc` | macOS, loopback, scratch data | `CR-945-07` | UC-001, AC-012 | Pass | `IMP-33-node-start.txt` | before `4 failed \| 48 passed`; after `52 passed`; `{"state":"starting"}` then `running`; old rule: `turned off on this node` |
 | IMP-34 | the spec before and after; the running app: presses, tab away and back, reload, back/forward | ws `3d4595432b` (spec), `9040f2c0ea` (app); ts `316b242`; ext `209cd1f` | macOS, 127.0.0.1, headless Chrome | `CR-945-08` | UC-005 | Pass | `IMP-34-one-press-one-code.txt` | before `3 failed \| 20 passed`; after `48 passed`; steps 1, 4, 5 and 9 are presses, one code each (the count restarts at 5 and 9); 2, 3 and 6 to 8 add none; `page errors: 0` |
 | IMP-35 | the two AC-016 tests on the old and new `member.go` and on a mutation; `go test ./...`, `go vet` three platforms, `gofmt` | ts `316b242` | macOS, loopback | D-14, D-15 | AC-016 | Pass | `IMP-35-program-d14-d15.txt` | before two `--- FAIL`; after six `--- PASS`; mutation two `--- FAIL`; every package `ok` |
-| IMP-36 | the package's test file before and after, `npm test`, the engine file alone; the Mac lines in the running app | ext `209cd1f` | macOS, headless Chrome | D-14, page | AC-015 | Pass, with one failure outside the change | `IMP-36-extension-mac.txt` | `pass 19`; `pass 181`, `fail 1` (`computer-engine` case 27), that file alone `pass 86`; `Mac line stands first in the help: true` |
+| IMP-36 | the package's test file before and after, `npm test`, the engine file alone; the Mac lines in the running app | ext `209cd1f` | macOS, headless Chrome | D-14, page | AC-015 | Pass, with one failure outside the change | `IMP-36-extension-mac.txt` | `pass 19`; `pass 181`, `fail 1` (`computer-engine` case 27, the known `FU-004`), that file alone `pass 86`; `Mac line stands first in the help: true` |
 | IMP-37 | launcher VPN suite before and after; all launcher suites | ws `9040f2c0ea` | macOS, fake Docker | D-16 | — | Pass, PowerShell skipped | `IMP-37-launcher-hostname.txt` | before `failures=4`; after `Ran 101 tests` `OK (skipped=8)` |
 | IMP-38 | affected server tests, `pnpm build`, server and web typecheck, web guards, module cycles, catalog, secret scans, the program's CI | ws `9040f2c0ea` (server `2673c21adc`, web `3d4595432b`); ts `316b242`; ext `209cd1f` | macOS, loopback | all three repositories | AC-009 | Pass | `IMP-38-gates.txt` | `219 passed \| 1 skipped` (+ `32 passed` after the build); two `[typecheck] PASS`; `new reciprocal folder pairs: 0`; `3741 test files`; `secret gate: PASS`; CI run `51676854106`: Ubuntu, Windows, every platform `success`, macOS job never assigned a runner |
 
