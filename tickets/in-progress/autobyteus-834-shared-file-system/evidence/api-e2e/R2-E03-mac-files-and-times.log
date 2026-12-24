@@ -1,0 +1,53 @@
+# R2 E03: AC-008 and QR-002 on the Mac (macOS 26.6 VM, connected to the Linux 7.0 storage computer through the product); 2026-12-24T14:02:26Z
+# Network: the two VMs reach each other through a forwarder on this computer. Scripts tools/e19-work.sh and tools/e03-r2.sh (copies: E03-mac-files-script.sh, E03-mac-500-files-ab-script.sh).
+# This computer: 10 cores, load average 12 to 22 during the runs (other work and the three VMs); no build or test of mine ran.
+## the same work on a local disk and in the share
+the work in the share took 7.8 s
+macOS 26.6.2 | output local vs share: same
+ M a.txt|merged side moved two one |0|0|500|ran|600 755 |file 4|file 5|more|2|save refused|kept|fil|removed|ünï|
+tree and contents: DIFFERENT
+506c506
+< soft l 0o755 many/f4
+---
+> soft l 0o777 many/f4
+._ files macOS made in the share: 0
+200 MB written in 2.9 s
+500 small files written in 15.7 s
+200 MB checksum: same; 500 files: same
+122a0922a335bbb2
+## times, new options
+a look at a file the storage computer answers: median 1.70 ms, 9 of 10 under 2.55 ms
+ping Mac to the forwarder: round-trip min/avg/max/stddev = 0.361/0.515/1.145/0.178 ms
+200 MB made on the storage computer, read 8 KB at a time in 3.5 s, sum 5a782cc0c65c1f0b
+another 200 MB, read with cat in 2.8 s, sum 44ab6f6994f509f3
+500 small files (4 KB) written, run 1: 19.7 s
+500 small files (4 KB) written, run 2: 15.3 s
+500 small files (4 KB) written, run 3: 14.6 s
+200 MB written, run 1: 3.2 s
+200 MB written, run 2: 2.7 s
+contents: same
+git add and commit of the 500 files: 18.2 s
+git status lines: 0
+git status took 0.9 s
+## back to back: the Mac's new options, the old ones (actimeo=3, put into the installed extension for this run only), the new ones again (restored)
+## 2026-12-24T14:02:35Z load: 15.46 17.34 19.20
+== new options (as built)
+mount reports: nonegnamecache acregmin=0 acregmax=0 acdirmin=3 
+500 small files: 16.8 s; calls macOS made: Getattr 16241, Lookup 5185, Setattr 3503, Write 500, Create 500, Fsstat 168
+500 small files: 21.0 s; calls macOS made: Getattr 16312, Lookup 5007, Setattr 3503, Write 500, Create 500, Fsstat 210
+500 small files: 20.1 s; calls macOS made: Getattr 16351, Lookup 5007, Setattr 3503, Write 500, Create 500, Fsstat 200
+== old options (actimeo=3)
+mount reports: acregmin=3 acregmax=3 acdirmin=3 
+500 small files: 5.0 s; calls macOS made: Setattr 3503, Lookup 1003, Getattr 511, Write 500, Create 500, Fsstat 50
+500 small files: 5.4 s; calls macOS made: Setattr 3503, Lookup 1002, Getattr 516, Write 500, Create 500, Fsstat 54
+500 small files: 6.2 s; calls macOS made: Setattr 3503, Lookup 1002, Getattr 557, Write 500, Create 500, Fsstat 62
+== restored
+installed server file sha256: b25738da52f5
+mount reports: nonegnamecache acregmin=0 acregmax=0 acdirmin=3 
+packed extension's server file sha256: b25738da52f5
+## the connected Linux 6.8 computer, same share, same network
+Linux 6.8 laptop, 500 small files: 1.33 s
+Linux 6.8 laptop, 500 small files: 1.29 s
+Linux 6.8 laptop, 500 small files: 1.30 s
+rtt min/avg/max/mdev = 0.214/0.303/0.513/0.093 ms
+## load after: 12.13 15.19 18.07

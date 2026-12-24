@@ -1,0 +1,8 @@
+# R2 E30: the phone app on the Mac node with a shared folder; 2026-12-24T14:22:07Z; scripts tools/e30a.mjs to e30g.mjs, phone.mjs; headless Chrome 390x844 with a phone user agent, paired through the node's own pairing link; no desktop credential
+- phone access switched on and paired through the pairing link ('Connect to mac'); the node lists 1 device
+- new run: the Folder list shows 'projects /Volumes/autobyteus-files/projects' and Temp Workspace; no 'Shared File System' group (the phone app has its own folder list, not the chat's workspace menu)
+- run started there with Claude (label claude-haiku-5-5, served by DeepSeek): it asked approval, Approve tapped, reply 'tamarind'
+- on the storage computer e30/answer.txt: tamarind
+- GraphQL operations the phone sent in that run: GetRuntimeAvailabilityKinds, GetRuntimeAvailability, GetProviderModelCatalogSnapshots, ListWorkspaceRunHistory, ListCollaborationRootHistory, GetPersonProfile, PrepareAgentRun, GetRunFileChanges (GetFileShares never)
+- storage computer off the network (Mac: projects unreachable), new run in that folder, message sent: the phone shows '“projects” on office can’t be reached. Check that it is on and connected, then try again.' Connected again after the return
+- why fileShares is on the phone list: the phone build bundles the chat's workspace menu (DelegationLaunchRow imports RunSettingsCard), with fields model/thinking only there; no phone screen shows that menu

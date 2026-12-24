@@ -69,3 +69,32 @@
 | 2026-12-24 04:32:47 | E07h | Completed | Pass | AC-013 Turn off, the storage computer's own path: gone within 0.05 s of the request, file server gone, back on at Turn on; an unconnected computer's offer of the share is gone 5.4 s after Turn off. Evidence E07h-storage-turn-off.log |
 | 2026-12-24 04:37:17 | E01 | Completed | Pass | AC-014 at 390 px on real nodes (added while writing the report: earlier only the workspace menu had been rendered at that width): card, share page, Turn off and Remove dialogs, the one-step command and the form refusals, English and Chinese; nothing past the edge of the page or frame, both refusals at once, focus on Cancel in the dialogs. Evidence E01-390-* |
 | 2026-12-24 04:41:29 | E05f | Completed | Pass | each helper program killed while AutoByteus stayed up: storage file program restarted with no failed call (longest 0.6 s); carrier replaced with no failed call (longest 2.1 s); door: mounted again, 2 writes failed, working 0.9 s after the kill; 171 of 171 saves reported done intact. Evidence E05f-helper-crash.log |
+| 2026-12-24T13:24:38Z | R11 | Started | added the CR-009 case to internal/door/repeated_test.go (file server b8a0b9b) |
+| 2026-12-24T13:25:08Z | R11 | Completed | Pass: go test ./..., -race on door; with the condition removed the new test fails (evidence/api-e2e/R11-door-test.log) |
+| 2026-12-24 13:26:36 | E00 | Started |  | round 2: fresh VMs from linux-c, linux-d, mac-c; build at a2b36d98ca / 445864b / b8a0b9b |
+| 2026-12-24T13:32:49Z | E00 | Completed | Pass: fresh clones, frozen production install, three nodes up (evidence/api-e2e/R2-E00-production-install.log) |
+| 2026-12-24 13:33:41 | E01 | Started |  | round 2: join, share, connect from the page on the merged server |
+| 2026-12-24 13:39:35 | E27 | Started |  | trial: Mac edits after a Linux save, short run first |
+| 2026-12-24T13:47:49Z | E27 | Completed | Pass: 0 saves removed at waits >= 0.05 s (288 rounds, two savers); 33 removed inside 0.05 s; control with old options removes at 0.5 and 2 s (evidence/api-e2e/R2-E27-mac-edit-after-save.log) |
+| 2026-12-24T13:53:19Z | E28 | Completed | Pass: 0 of 60 Mac commits after another computer failed, 41/41 commits and clean fsck in 3 runs (evidence/api-e2e/R2-E28-git-commit-after-another.log) |
+| 2026-12-24 13:53:31 | E20 | Started |  | round 2: office (7.0, storage) + laptop (6.8) + Mac at once, 3 rounds |
+| 2026-12-24T13:56:28Z | E20 | Completed | Pass: 3 rounds, 555 checks on each of Linux 7.0, Linux 6.8 and macOS, 0 failures; Mac won 45, 40, 41 of 200 locks (evidence/api-e2e/R2-E20-three-computers.log) |
+| 2026-12-24 13:56:48 | E03 | Started |  | round 2 on the Mac: AC-008 and QR-002, round-trip measured |
+| 2026-12-24T14:04:42Z | E03 | Completed | AC-008 Pass (same results and contents); QR-002 500 small files on the Mac: NOT MET, 14-19 s where 5 s is required (old mount options 5.3-5.5 s back to back); 200 MB Pass (evidence/api-e2e/R2-E03-mac-files-and-times.log) |
+| 2026-12-24 14:05:20 | E08 | Started |  | round 2: storage away 3 s, 14 s, frozen 30 s, with the Mac and the laptop calling |
+| 2026-12-24T14:08:05Z | E08 | Completed | Pass on the Mac: longest call 11.9 s, errors at about 11.7 s for a silent loss (as round 1), 354 saves reported done all on the storage disk, work again within 0.4 s (evidence/api-e2e/R2-E08-storage-away-mac.log) |
+| 2026-12-24 14:08:33 | E09 | Started |  | round 2: disk pulled on the storage computer with the Mac connected |
+| 2026-12-24T14:10:54Z | E09 | Completed | Pass on the Mac: errors 0.3 s after the pull, nothing on the system disk, other disk untouched, connected again by itself, 27 older saves all there (evidence/api-e2e/R2-E09-pulled-disk-mac.log) |
+| 2026-12-24 14:11:07 | E21 | Started |  | round 2: the Mac node's own blocking calls, both ways and with the storage frozen; then an agent started there |
+| 2026-12-24T14:13:14Z | E21 | Completed | Pass on macOS: both ways no errors (longest 0.19 s); storage frozen: one wait 11.6 s then errors at once, back by itself; a real agent worked there (evidence/api-e2e/R2-E21-mac-node-thread.log) |
+| 2026-12-24 14:13:25 | E29 | Started |  | a second macOS account asks for the same files while the owner does |
+| 2026-12-24T14:13:57Z | E29 | Completed | Pass: the other account got EACCES on all 5876 calls while the owner had 4208 ok at the same time (evidence/api-e2e/R2-E29-mac-other-account.log) |
+| 2026-12-24 14:15:07 | E30 | Started |  | a phone pairs with the Mac node and uses the workspace menu with a shared folder |
+| 2026-12-24T14:22:07Z | E30 | Completed | Pass: phone run started in the share and wrote on the storage disk; storage off: the refusal sentence on the phone; note: the phone app has no Shared File System group (evidence/api-e2e/R2-E30-phone.log) |
+| 2026-12-24 14:24:53 | E31 | Started |  | NAS-99 to NAS-101 and the un-pair part of AC-003 between real nodes |
+| 2026-12-24 14:38:55 | E31 | Completed | Pass | NAS-99: own node, signed request, answered and stream admitted. NAS-100: teammate NOT_AN_OWN_NODE on both routes; NAS-101: no credential 401, owner and phone 403. Un-pair from either side: unmounted 1.1-1.4 s, folder locked, a program inside gets EIO with no data after 61/121 s (FU-834-10), files unchanged |
+| 2026-12-24 14:38:55 | E32 | Started |  | real Claude agent on the Mac edits and commits a file the laptop changed and committed while it held it |
+| 2026-12-24 14:39:49 | E32 | Completed | Pass | Claude haiku on the Mac read notes.txt, waited, the laptop changed and committed it, the agent read again, edited and committed 3.4 s after the laptop save; both changes, commits init/laptop/mac agent, fsck clean, no NUL byte |
+| 2026-12-24 14:39:49 | E01 | Completed | Pass | laptop and Mac joined to office on the merged server, installed/shared/connected from each page; one Mac password; new mount options; laptop kernel 6.8 (row written late) |
+| 2026-12-24 14:42:13 | E33 | Completed | Pass | logs of the three nodes (84 files each): no mounted token, owner credential or key stand-in; no file name used in the share (8 Mac lines matching e27 are a session id) |
+| 2026-12-24 14:42:13 | R06,R07,R12,R02,R03,R05 | Completed | Pass | reused from IMP-40, 39, 41, 42, 43/44, 45 (same commits; see report) |

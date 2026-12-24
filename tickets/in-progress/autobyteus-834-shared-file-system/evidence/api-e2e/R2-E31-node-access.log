@@ -1,0 +1,38 @@
+14:24:57 --- NAS-99: own paired node, signed request. office holds the laptop as: laptop own paired=true
+14:24:57 message 200 {"accepted":true,"output":{"share":{"name":"projects","state":"ok","disk":"cloudimg-rootfs","freeBytes":7825625088,"sizeBytes":18253459456}},"nodeId":"srv_Dl9zZuYM_xWrxRRCoT02M9Wty510tCrd"}
+stream 101 upgraded (admitted)
+14:24:57 --- NAS-101: phone, owner credential, no credential
+14:24:57 mac phone CONTROL /graphql {"data":{"fileShares":[{"computer":null,"name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"ok"},{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]}} -> 200
+14:24:57 office owner CONTROL /graphql {"data":{"fileShares":[{"computer":null,"name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ok"},{"computer":"mac","name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"connected"}]}} -> 200
+14:24:57 office no credential message {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."} -> 401
+14:24:57 office no credential stream  {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."} -> 401
+14:24:57 office owner credential message {"error":"NODE_ROUTE_NOT_PERMITTED","code":"NODE_ROUTE_NOT_PERMITTED","message":"This credential does not open this endpoint."} -> 403
+14:24:57 office owner credential stream  {"error":"NODE_ROUTE_NOT_PERMITTED","code":"NODE_ROUTE_NOT_PERMITTED","message":"This credential does not open this endpoint."} -> 403
+14:24:57 mac no credential message {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."} -> 401
+14:24:57 mac no credential stream  {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."} -> 401
+14:24:57 mac owner credential message {"error":"NODE_ROUTE_NOT_PERMITTED","code":"NODE_ROUTE_NOT_PERMITTED","message":"This credential does not open this endpoint."} -> 403
+14:24:57 mac owner credential stream  {"error":"NODE_ROUTE_NOT_PERMITTED","code":"NODE_ROUTE_NOT_PERMITTED","message":"This credential does not open this endpoint."} -> 403
+14:24:57 mac phone credential message {"error":"NODE_ROUTE_NOT_PERMITTED","code":"NODE_ROUTE_NOT_PERMITTED","message":"This credential does not open this endpoint."} -> 403
+14:24:57 mac phone credential stream  {"error":"PHONE_ACCESS_ROUTE_REFUSED","code":"PHONE_ACCESS_ROUTE_REFUSED","message":"Phone credentials do not open this route."} -> 403
+14:24:57 office, owner credential from the computer itself (loopback): {"error":"NODE_ROUTE_NOT_PERMITTED","code":"NODE_ROUTE_NOT_PERMITTED","message":"This credential does not open this endpoint."} -> 403
+14:24:57 --- AC-003: the pair ends while the laptop has the share open
+14:24:57 laptop before: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] ab-linux ab-new ab-new2 ls=0
+14:24:59 office unpairs the laptop: {"unpairPeerNode":true}
+14:25:19 first failing listing on the laptop none in 20 s | last line: ok
+14:25:19 laptop now: fileShares [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}] others [{"nodeId":"srv_Dl9zZuYM_xWrxRRCoT02M9Wty510tCrd","computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended","used":true,"disk":null,"freeBytes":null,"sizeBytes":null,"failure":null}] ls=0
+14:25:20 office holds the laptop as: (not a peer)
+14:25:20 a node that is not paired, signed request:
+14:25:20 message 401 {"error":"NODE_CREDENTIAL_INVALID","code":"NODE_CREDENTIAL_INVALID","message":"This node does not accept this credential."}
+stream 401 {"error":"NODE_CREDENTIAL_INVALID","code":"NODE_CREDENTIAL_INVALID","message":"This node does not accept this credential."}
+14:25:20 --- NAS-100: the laptop as a teammate
+14:25:23 laptop pairs with the teammate grant: {"state":"paired","peer":{"relation":"own"}}
+14:25:23 office holds the laptop as: laptop teammate paired=true
+14:25:23 message 200 {"accepted":false,"code":"NOT_AN_OWN_NODE","message":"Only this person's own computers reach an extension here.","nodeId":"srv_Dl9zZuYM_xWrxRRCoT02M9Wty510tCrd"}
+stream 403 {"accepted":false,"code":"NOT_AN_OWN_NODE","message":"Only this person's own computers reach an extension here.","nodeId":"srv_Dl9zZuYM_xWrxRRCoT02M9Wty510tCrd"}
+14:25:28 laptop: fileShares [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}] others [{"nodeId":"srv_Dl9zZuYM_xWrxRRCoT02M9Wty510tCrd","computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended","used":true,"disk":null,"freeBytes":null,"sizeBytes":null,"failure":null}] ls=0
+14:25:28 --- restore: the laptop is the owner's own again
+14:25:28 office unpairs: {"unpairPeerNode":true}
+14:25:34 laptop->office paired
+14:25:34 office holds the laptop as: laptop own paired=true
+14:25:35 message 200 {"accepted":true,"output":{"share":{"name":"projects","state":"ok","disk":"cloudimg-rootfs","freeBytes":7825625088,"sizeBytes":18253459456}},"nodeId":"srv_Dl9zZuYM_xWrxRRCoT02M9Wty510tCrd"}
+stream 101 upgraded (admitted)

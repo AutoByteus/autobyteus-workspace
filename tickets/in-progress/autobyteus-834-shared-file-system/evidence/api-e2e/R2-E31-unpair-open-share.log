@@ -1,0 +1,27 @@
+14:33:19 cleared the cut-off run; pair again: paired
+14:33:22 --- the pair is ended on the storage computer (office)
+14:33:22 connect {}
+14:33:22 before: mount nfs | names 26
+14:33:22 unpair: true
+14:33:23 unmounted after 1.3 s
+14:33:23 by path: names 0 | folder dr-xr-xr-x root | new file: touch: cannot touch '/Volumes/autobyteus-files/projects/e31-should-not-exist': Permission denied | old file: cat: /Volumes/autobyteus-files/projects/e31-unread.txt: No such file or directory
+14:35:27 program that was inside -> held folder listing: error 5 Input/output error after 60.8 s | held file read: error 5 Input/output error after 121.2 s | done
+14:35:27 storage computer: connected now ["mac"]
+14:35:27 laptop: fileShares [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}] row ended
+14:35:27 storage computer: files unchanged? 25 files, unread file bytes 4052632
+14:35:30 pair again: paired
+14:35:37 after pairing again, row: available | mounted: no
+14:35:37 --- the pair is ended on the connected computer (laptop)
+14:35:38 connect {}
+14:35:38 before: mount nfs | names 26
+14:35:38 unpair: true
+14:35:39 unmounted after 1.1 s
+14:35:39 by path: names 0 | folder dr-xr-xr-x root | new file: touch: cannot touch '/Volumes/autobyteus-files/projects/e31-should-not-exist': Permission denied | old file: cat: /Volumes/autobyteus-files/projects/e31-unread.txt: No such file or directory
+14:37:40 program that was inside -> held folder listing: error 5 Input/output error after 60.5 s | held file read: error 5 Input/output error after 121.0 s | done
+14:37:40 storage computer: connected now ["mac"]
+14:37:40 laptop: fileShares [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}] row ended
+14:37:40 storage computer: files unchanged? 25 files, unread file bytes 4052632
+14:37:44 pair again: paired
+14:37:51 after pairing again, row: available | mounted: no
+14:37:51 connect {}
+14:37:51 restored: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]
