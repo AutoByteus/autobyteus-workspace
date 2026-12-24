@@ -1,20 +1,25 @@
 # Handoff to the architecture review — autobyteus-834
 
-**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High (the classification of the whole solution; this round changes no code design). **Revision:** SR-009. **For:** a short review of one difference, after ARCH-REV-006 (Pass), the source review's Pass (CRR-004), API/E2E's Pass (API-REV-001) and the Code Reviewer's `Requirement Gap` TR-001 (CRR-005).
+**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High. **Revision:** SR-010. **For:** round 8, AR-014 only (ARCH-REV-007, Fail).
 
-The founder approved the design at SR-003 on 2026-12-23. SR-009 is approved by the Solution Designer within his direction; he is told in the conversation (2026-12-24).
+The founder approved the design at SR-003 on 2026-12-23. SR-010 restores what was approved first ("no text of another is lost"); he is told that "nothing is lost" in SR-009 was wrong for edits.
 
-**Changed since the last Pass (SR-009):** three limits measured by API/E2E are accepted and named. The built behavior stays.
-- Read: `api-e2e-test-review-report.md` (TR-001); SR-009 in `solution-revision-record.md`; REQ-004, REQ-005, AC-009, AC-011, "Acceptable loss", DEC-834-10, 21 and 22; in the design "Key Tradeoffs" and "Known limits, for the documents" with the texts; note P-15; `evidence/15-shorter-memory-on-a-mac.txt`; `probes/mac-cache-options/`.
-- To judge: are the three rightly accepted, and do the texts say what a user must know?
-- `git diff 664281b8b4 -- tickets/in-progress/autobyteus-834-shared-file-system` shows the difference (the two `code-review-*` files in it are the Code Reviewer's).
+**Changed since round 7 (SR-010):**
+- The Mac's mount options: files not remembered, folders 3 s, as you recommended, and `nonegnamecache`.
+- One rule of the door, new: on macOS it repeats a successful GETATTR answer for 50 ms. Without it a 200 MB file read 8 KB at a time takes 111 s instead of 3.
+- REQ-004, AC-009, DEC-834-21; the tradeoffs; the texts for three documents (with your wording on ejecting the disk); a row of the walk; Case 65.
+- Read: SR-010 in `solution-revision-record.md`; in the design "Mount options" and "The door repeats an answer"; note P-16; `evidence/16-files-not-remembered-on-a-mac.txt`; `probes/mac-cache-options/door-answers.patch` (the prototype).
+- To judge: can the door's 50 ms give a Mac wrong data in a way that evidence 16 does not show, above all after its own changes?
 
-**After a Pass, for the Implementation Engineer** (one round, before delivery):
-1. The three texts into the file server's `README.md` ("Limits"), `autobyteus-server-ts/docs/modules/file_shares.md` ("Known limits") and the extensions repository's `README.md` (section "Shared File System"). No code or screen change for them.
-2. The merge with `origin/personal` as `code-review-report.md`, "Integration With The Target", describes: four conflicts, and `fileShares` in `PHONE_QUERIES` (`autobyteus-server-ts/src/api/security/phone-permissions.ts`), else a phone shows no shared folders.
-3. Then the short source review, and API/E2E for the phone's workspace menu and the node-access cases that it has not run.
+**After a Pass, for the Implementation Engineer** (one round):
+1. The mount options in the extension (`shared-file-system/server/index.mjs`, `macMountOptions`) with its test, and the door's rule in the file server with the tests the design names.
+2. The three texts into the file server's `README.md`, `autobyteus-server-ts/docs/modules/file_shares.md` and the extensions repository's `README.md`; the file server's `DESIGN.md` gets the door's rule.
+3. The merge with `origin/personal` as `code-review-report.md`, "Integration With The Target", describes: four conflicts (one is `docs/design-cases.md`; number Case 65 again if it is taken), and `fileShares` in `PHONE_QUERIES` (`autobyteus-server-ts/src/api/security/phone-permissions.ts`), else a phone shows no shared folders.
+4. Then the source review, and API/E2E: what SR-010 names under "To repeat after the build", the phone's workspace menu, and the node-access cases not run yet.
 
 ## Earlier rounds
+
+**Changed in SR-009:** three measured limits after TR-001. The pulled disk (DEC-834-10) and the letter case (DEC-834-22) were accepted in round 7; the git limit was not, see SR-010.
 
 **Changed in SR-008:** the rule for creates in the file server, and one field `system` in the opening of a stream.
 - Read: in the design, contract part 4 (the row "Open"), part 6 (`share`) and the first two "File server rules"; AC-009; note P-14; `evidence/14-look-again-before-a-create.txt`; SR-008 in the revision record; the same rule in the file server's `DESIGN.md` (worktree `/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system`, uncommitted).
@@ -41,11 +46,11 @@ The founder wants one computer (another Mac with a big disk, or a Linux machine 
 
 | File | |
 | --- | --- |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/requirements-doc.md` | Approved, SR-009 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/requirements-doc.md` | Approved, SR-010 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/design-spec.md` | To review |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/investigation-notes.md` | Facts C-1 to C-28, results P-1 to P-15, unproven N-1 to N-9 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/investigation-notes.md` | Facts C-1 to C-28, results P-1 to P-16, unproven N-1 to N-9 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/solution-revision-record.md` | |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/follow-ups.md` | FU-834-01 to 11; 09 is resolved by SR-009 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/follow-ups.md` | FU-834-01 to 11; 09 is resolved by SR-009 and SR-010 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/10*`, `11*`, `12*`, `13*` and `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/probes/` | Results and prototypes |
 | `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-file-system-834/ui-ux-spec.md` @ `0c0a91d7` | Approved screens (DEC-834-08) |
 

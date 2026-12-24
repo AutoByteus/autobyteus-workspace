@@ -13,6 +13,7 @@
 | SR-007 | Design | ARCH-REV-004 (Fail, Design Impact) | AR-013 | Reviewed in round 4 (SR-006) | Passed (ARCH-REV-005) | The place of `carrier-process.ts` | A folder of its own; no new import pair |
 | SR-008 | Evidence, Design | CRR-002, CR-007 and its accepted limit on AC-009 | CR-007 | Passed (SR-007), in implementation | Passed (ARCH-REV-006), with S-1 taken | UC-003; AC-009; the opening of a stream | Rule for creates corrected; a mixed file is prevented instead of accepted |
 | SR-009 | Requirements, Evidence | CRR-005 (Requirement Gap) after the API/E2E pass | TR-001 | Passed (SR-008), built, API/E2E passed | Approved; ready for its review | REQ-004, 005; AC-009, 011; DEC-834-10, new 21 and 22 | Three measured limits accepted and named for the user; no technical change |
+| SR-010 | Design, Requirements, Evidence | ARCH-REV-007 (Fail, Design Impact) | AR-014 | Approved (SR-009), review failed | Revised; ready for round 8 | UC-003; REQ-004; AC-009; DEC-834-21; Mac mount options; the door | A Mac asks again about each file; the door repeats an answer for 50 ms |
 
 ## Revision Entries
 
@@ -159,3 +160,16 @@
 - **Intended behavior changed:** Yes, the stated behavior; the built behavior stays. **Approval:** the Solution Designer within the direction (no work is lost without the user's own act or a power cut; no scope, screen or data change); the founder told in the conversation, 2026-12-24. He agreed the same day, after asking whether the three are serious: a power cut is the user's responsibility, and an agent that finds a file missing normally writes it again ("it's not actually quite a big problem").
 - **Technical design, code and tests changed:** none. **Classification of the completed solution:** unchanged, Large / High.
 - **Next action:** the Architecture Reviewer checks this difference. Then the Implementation Engineer: the texts in the three documents, and the merge with `origin/personal` as `code-review-report.md` describes ("Integration With The Target"), with `fileShares` in `PHONE_QUERIES`.
+
+### SR-010 — An edit on a Mac keeps the other computer's change
+
+- **Phase and classification:** Design Impact: the Mac's mount options, one rule of the door, and the texts.
+- **Trigger:** the Architecture Reviewer's ARCH-REV-007, AR-014 (High): on a connected Mac an edit removes, without a word, what another computer changed up to 3 s before.
+- **Prior status:** SR-009, review failed on the git limit; its pulled disk and letter case were accepted. **Current status:** revised; ready for round 8.
+- **Decision:** the recommended change, files not remembered, with two additions from my tests (evidence 16). `nonegnamecache`: costs nothing measurable and protects a file another computer has just made. The door repeats an answer for 50 ms: without it a big file read in small pieces takes up to 37 times longer, which breaks QR-002.
+- **My mistake:** I wrote "nothing is lost" after testing one way of committing, and told the founder so. I had taken the 3 s as a delay since the first design. Case 65 in `docs/design-cases.md`.
+- **Changed:** REQ-004, AC-009, DEC-834-21; in the design the Mac's mount options, "The door repeats an answer", tradeoffs, the texts for three documents, a row of the walk; note P-16. Supplements: `evidence/16-…`, `probes/mac-cache-options/` with the prototype.
+- **Intended behavior changed:** No: AC-009 is again what was approved first ("no text of another is lost"), and names the edit. The acceptance of the git limit in SR-009 is withdrawn. **Approval impact:** none; the founder is told that "nothing is lost" was wrong and is being corrected.
+- **Classification:** unchanged, Large / High.
+- **To repeat after the build:** AC-009 with edits and commits on a Mac beside Linux; AC-008 and QR-002 on a Mac (500 small files, 200 MB read also in small pieces); AC-010 and AC-011 on a Mac; AC-021 on macOS; evidence 14's save cases on macOS; the extension's test of the mount options; the builds of E26. Linux's options and program behavior do not change.
+- **Next action:** the Architecture Reviewer, round 8, AR-014 only. Then the Implementation Engineer.

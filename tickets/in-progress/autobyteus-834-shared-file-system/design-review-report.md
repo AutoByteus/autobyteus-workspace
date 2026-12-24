@@ -1,22 +1,22 @@
 # Design Review Report — autobyteus-834: the Shared File System extension
 
-**Decision: Pass, ARCH-REV-006, round 6, 10 / 10.** SR-008 is accepted: a create that names no size, for a file that is there and not empty, is answered once with "look again", and the opening of a stream names the system. I tested the rule myself on both Linux kernels and on macOS. No finding is open. One tested suggestion makes the rule complete (Residual Risks, S-1).
+**Decision: Fail (`Design Impact`), ARCH-REV-007, round 7, 9.7 / 10.** Of the three limits of SR-009, the pulled disk and the letter case are rightly accepted, and their texts are right. The third is not: on a connected Mac the 3 seconds do not only refuse a commit, they also let an ordinary edit remove another computer's change without a word (AR-014, High). A mount option that was not tested avoids both at a much lower cost than those that were.
 
 ## Review Round Meta
 
 - Upstream Requirements Doc: `requirements-doc.md` (Approved: SR-001, DEC-834-19; REQ-011, AC-022, AC-023, DEC-834-20 added in SR-005)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-008; the parts not changed since SR-007 keep their verdict of round 5)
-- Supplemental Task Artifacts Reviewed: `follow-ups.md`, `docs/design-cases.md` Case 64; from earlier rounds `ui-ux-spec.md` @ `0c0a91d7`, evidence 09 to 13, the prototypes; new: evidence 14, `probes/look-again/`, the file server's `DESIGN.md`
-- Relevant Solution Revision IDs: SR-001 to SR-008
+- Reviewed Design Spec: `design-spec.md` (SR-009 at `40e4252be7`; the parts it does not change keep their earlier verdict)
+- Supplemental Task Artifacts Reviewed: `follow-ups.md`, `docs/design-cases.md` Case 64; from earlier rounds `ui-ux-spec.md` @ `0c0a91d7`, evidence 09 to 13, the prototypes; new: evidence 14, `probes/look-again/`, the file server's `DESIGN.md`; round 7: `api-e2e-test-review-report.md` (TR-001), evidence 15, `probes/mac-cache-options/`, the logs E09, E19 and E20
+- Relevant Solution Revision IDs: SR-001 to SR-009
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-006`
-- Current Review Round: 6
-- Trigger: SR-008, one change during the build, after the source review CRR-002 (CR-007 and an accepted limit)
-- Prior Review Round Reviewed: 5 (ARCH-REV-005, Pass, 10)
-- Latest Authoritative Round: 6
-- Current-State Evidence Basis: worktree at `0b243f0d3e`. Up to round 5 `origin/personal` was ahead by autobyteus-923 and a version number; neither touches a file of this design. It is now 47 commits ahead of the build's branch; I did not check them, because SR-008 concerns the file server and the extension only. Own check: `review-evidence/arch-rev-004/module-cycles.txt`. Round 6: file server at `7c37859`; server worktree at `7eb48ac1a2`, in implementation; own test `review-evidence/arch-rev-006/results.txt`
+- Current Architecture Review Revision ID: `ARCH-REV-007`
+- Current Review Round: 7
+- Trigger: SR-009, three measured limits accepted after TR-001 (CRR-005)
+- Prior Review Round Reviewed: 6 (ARCH-REV-006, Pass, 10)
+- Latest Authoritative Round: 7
+- Current-State Evidence Basis: worktree at `0b243f0d3e`. Up to round 5 `origin/personal` was ahead by autobyteus-923 and a version number; neither touches a file of this design. It is now 47 commits ahead of the build's branch; I did not check them, because SR-008 concerns the file server and the extension only. Own check: `review-evidence/arch-rev-004/module-cycles.txt`. Round 6: file server at `7c37859`; server worktree at `7eb48ac1a2`, in implementation; own test `review-evidence/arch-rev-006/results.txt`. Round 7: worktree at `7535593b78`, file server at `d2b23db`, extensions at `28cffb6`; own test `review-evidence/arch-rev-007/results.txt`
 
 Paths: `S:` = `autobyteus-server-ts/src/`, `E:` and `F:` as in the design spec.
 
@@ -24,7 +24,7 @@ Paths: `S:` = `autobyteus-server-ts/src/`, `E:` and `F:` as in the design spec.
 
 - Task size: Large. Architectural risk: High. Unchanged and right.
 - Independent Architecture Review required by the classification: `Yes`
-- Correction required: none. The founder approved the design at SR-003 (2026-12-23). SR-005 adds only his own request of that day; his words are recorded with DEC-834-20. SR-006 and SR-007 change no behavior. SR-008 keeps what AC-009 already promised ("no text of another is lost") and names the case in it; no new approval is needed.
+- Correction required: none. The founder approved the design at SR-003 (2026-12-23). SR-005 adds only his own request of that day; his words are recorded with DEC-834-20. SR-006 and SR-007 change no behavior. SR-008 keeps what AC-009 already promised ("no text of another is lost") and names the case in it; no new approval is needed. SR-009 was approved, and the founder agreed to it, on the statement that no work is lost; for edits on a Mac that is not so (AR-014).
 
 ## Use Cases And Behavior Basis
 
@@ -38,7 +38,8 @@ Paths: `S:` = `autobyteus-server-ts/src/`, `E:` and `F:` as in the design spec.
 
 | UC ID | UC Status | Alignment With Approved Intent | Trigger And Current-State Evidence | Has Its Spines; Path Coherent | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 to 008 | New | Pass | Pass | Pass | Confirmed | — |
+| UC-001, 002, 004 to 008 | New | Pass | Pass | Pass | Confirmed | — |
+| UC-003 | New | **Fail**: REQ-004, AC-009 "No text of another is lost" | Pass | Pass | Confirmed; broken in one case on a Mac | AR-014 |
 | UC-009 | Removed | Pass | Pass | Pass | Confirmed | — |
 | UC-010, 011 | Passing through | Pass | Pass | Pass | Confirmed | — |
 | Preserved: workspaces outside a share | Passing through | Pass | Pass | Pass | Confirmed | — |
@@ -205,11 +206,11 @@ Derived consumers listed: `Pass`. One word, one meaning: `Pass`
 
 ## Design Walk Verdict
 
-**Pass.** Round 6, UC-003 with AC-009: a program on this computer looks for a file, another computer makes it, the program saves or appends. 13 kinds of save, append and open, inside a subfolder with relative names, end as in a local folder on Linux 6.8 and 7.0 and on macOS 26. Without the rule, 9 cases leave a mixed file on 6.8 and 4 on macOS. Earlier rounds: I repeated the rows of round 2 with the code: a restart on either computer with an agent in the share, a day without the storage, an ordinary folder during an Update, Turn off with a new agent and Turn on, and Remove. I also walked the founder's request for a single agent and for a Team member.
+**Pass**, except the walk that belongs to AR-014 (counted once, in category 1): an agent on a Mac edits a file that an agent on another computer changed a moment ago. Round 6, UC-003 with AC-009: a program on this computer looks for a file, another computer makes it, the program saves or appends. 13 kinds of save, append and open, inside a subfolder with relative names, end as in a local folder on Linux 6.8 and 7.0 and on macOS 26. Without the rule, 9 cases leave a mixed file on 6.8 and 4 on macOS. Earlier rounds: I repeated the rows of round 2 with the code: a restart on either computer with an agent in the share, a day without the storage, an ordinary folder during an Update, Turn off with a new agent and Turn on, and Remove. I also walked the founder's request for a single agent and for a Team member.
 
 ## Material Premise Validation
 
-MP-1 to MP-6 are answered by SR-004 and SR-005. No finding is open. SR-008 rests on ordinary use: several agents in one folder, and one coincidence (the other computer makes the file between the look and the save), which on Linux 6.8 has no time limit. DS-013 and DS-014 rest on ordinary use (restart, a sleeping storage computer), so their machinery is justified.
+MP-1 to MP-6 are answered by SR-004 and SR-005. AR-014 rests on ordinary use, several agents in the same files (the purpose of the feature), and one coincidence: both work on the same file within about 3 seconds. SR-008 rests on ordinary use: several agents in one folder, and one coincidence (the other computer makes the file between the look and the save), which on Linux 6.8 has no time limit. DS-013 and DS-014 rest on ordinary use (restart, a sleeping storage computer), so their machinery is justified.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -217,7 +218,7 @@ None.
 
 ## Review Decision
 
-`Pass`
+`Fail`
 
 ## Findings
 
@@ -234,15 +235,23 @@ None.
 | CR-007 (source review, wording of the rule on creates) | Resolved in SR-008 | Design and the file server's `DESIGN.md` say the same, and it fits the code at `7c37859` |
 | AR-013 Medium | Resolved in SR-007 | `channel/carrier-process/carrier-process.ts`; same path in the Ownership Map, Dependency Rules, file mapping and Folder Boundary Check; no row lets a file import it |
 
-### New findings
+### AR-014 — High, category 1: on a connected Mac an edit can silently remove another computer's change
 
-None.
+- **Type and classification:** `Design Impact`. Scope status: `Within Approved Scope`. Changes approved behavior: `No` if the mount options change; `Yes` if the loss is accepted. Recipient: `/solution_designer`.
+- **Protects:** REQ-004 ("with the contents that were written"), AC-009 ("No text of another is lost"). UC-003.
+- **Problem:** SR-009 accepts the Mac's memory of 3 s because "nothing is lost". That is true for git: 50 refused commits, none took the other's work out. It is not true for an edit. An editing tool reads the whole file, changes a line and saves the whole file. If this Mac read the file up to about 3 s before, it gets the old text again, and the save removes the line the other computer changed. Nobody is told. A tool that checks "changed since I read it" is misled too, because the Mac shows the old time.
+- **Evidence:** `review-evidence/arch-rev-007/results.txt`, part 2: 49 of 90 edits lost the other's change, 15 of 15 when all happened within a second. When the other computer replaces the file by rename, the save is refused instead ("Stale NFS file handle", 50 of 90). Linux and a local folder: 0 lost, 0 refused. Not seen when more than about 3 s passed since the Mac's last look.
+- **The cost argument is incomplete:** evidence 15 tested folders not remembered (still loses edits: 76 of 90) and nothing remembered. Not tested: folders remembered, files not (`acregmin=0,acregmax=0`, folders 3 s), about what Linux does. In my test: 0 of 90 edits lost, 0 saves refused, 0 of 20 commits refused, changes seen after 0.03 s. Cost: 1.5 times for 500 small files and for their commit, 0.5 s → 2.2 s for one `git status`, no difference for unpacking, listing and searching. That is far from "3 to 11 times slower".
+- **Required update:** decide again, on this evidence. Recommended: change the Mac's mount options, correct DEC-834-21, AC-009, the tradeoffs and the text on git, and name what must be repeated (AC-009 with edits on a Mac, AC-010, AC-021, QR-002). If the 3 s stay, the requirements and the text must say that an edit can remove another computer's change, and the founder must be told, because he agreed to "nothing is lost".
+- **Not tested by me:** a real network, the storage lost or frozen with the new options, the node's own calls, a name the Mac did not find before.
+- **Proportionate:** one option string in the extension and its test. SR-008 was made for the same reason: a text must not disappear without a word.
+- **My own part:** I accepted the 3 s in round 1 as a delay and did not ask what an edit does in that time.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | — |
+| 1 | `Use Cases And Behavior Basis` | 7 | AR-014 |
 | 2 | `Data Contract And Persisted Data` | 10 | — |
 | 3 | `Data-Flow Spines` | 10 | — |
 | 4 | `Boundary Encapsulation` | 10 | — |
@@ -254,21 +263,22 @@ None.
 | 10 | `Removal And Legacy` | 10 | — |
 | 11 | `Design Walk` | 10 | — |
 
-Overall: **10 / 10**. Pass bar: 9.5 in every category.
+Overall: **9.7 / 10**. Pass bar: 9.5 in every category.
 
 ## Classification
 
-N/A: no finding is open.
+`Design Impact`
 
 ## Recommended Recipient
 
-`/implementation_engineer`; an informational notice to `/solution_designer`
+`/solution_designer`
 
 ## Residual Risks
 
 - N-1, N-4, N-5, N-6, N-8 and N-9 stay as the design plans them. DS-014 is by reading; AC-012 proves it.
 - Accepted limit: an agent on a connected computer keeps a dead folder after Off, Update or Disconnect there, until it is stopped and written to again. Off warns before; Update does not. SR-006 names it where Update is described.
-- **S-1, suggestion for the Solution Designer, tested:** let the mark also name the file (its number, as tested; with its birth time, as in the handle, a reused number cannot pass either), not only the opening and the name. Today's words let one case through: within 10 s after such a save, the other computer deletes the file and makes it again, this computer has looked in between, and it saves again. The text is then mixed on Linux 6.8 and macOS. With the file in the mark the case is right on all three systems, and all other cases stay right. No finding, because it needs the same race twice within 10 s.
+- Suggestions for the texts of SR-009, not findings: "Stop sharing and eject the disk first" reads better as "Before you pull out the disk, stop sharing and eject it". Keep the README's general line that a computer may see another's change late: folders are remembered on Linux too.
+- **S-1 (taken in SR-008), tested:** let the mark also name the file (its number, as tested; with its birth time, as in the handle, a reused number cannot pass either), not only the opening and the name. Today's words let one case through: within 10 s after such a save, the other computer deletes the file and makes it again, this computer has looked in between, and it saves again. The text is then mixed on Linux 6.8 and macOS. With the file in the mark the case is right on all three systems, and all other cases stay right. No finding, because it needs the same race twice within 10 s.
 - For the implementation: decide "there and not empty" where the create itself finds the file (`Share.Create`), not by a lookup before it, as the prototype does; a file made between the two would be missed. The answer per system belongs to `nfs`.
 - Two saves that overlap in time behave as on a local disk: the later write wins, and texts of different length can mix. AC-009 should be tested with saves that follow each other.
 - Two computers with their own caches were not part of my test or of evidence 14; API/E2E covers them.
@@ -278,8 +288,7 @@ N/A: no finding is open.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Fail`
 - Material-Premise Gate: `Pass`
-- Score: 10 / 10. No category below 10.
-- Scope of round 6: SR-008 only. It goes to the implementation before API/E2E.
-- Notes: the Pass covers the design. It is no permission for anything on the founder's own machines, or for a release or catalog change; each needs his separate yes.
+- Score: 9.7 / 10. Below 10: category 1: 7 (AR-014)
+- Scope of round 7: SR-009 only. DEC-834-10 (pulled disk) and DEC-834-22 (letter case) are accepted with their texts. The next round looks at AR-014 only. The Pass of round 6 stays for the rest of the design.

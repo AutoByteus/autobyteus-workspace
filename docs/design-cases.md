@@ -837,3 +837,13 @@ Principles 2 (preserved behavior) and 19 (the design walk).
 - **Why the walk missed it:** each use case was walked with everything else running, never next to an update or a restart.
 - **The fix adopted:** core keeps the names and paths of the shares itself (never their state), told by the extension at every change and every start. Only a start inside a share asks the extension, and it waits for the folder or says why it cannot start.
 - **How to notice it:** when a path that everything uses gets a question to an optional part, ask what the answer "nobody there" does to the users who have nothing to do with that part. Walk it during that part's update, its failure and the node's start.
+
+### Case 65: A Delay That Was Also A Lost Edit (autobyteus-834, ARCH-REV-007 AR-014)
+
+Principle 19 (the design walk); see also Case 63.
+
+- **The design said:** on a connected Mac another computer's change shows up to 3 s late, because the system's file client remembers files for that time. It stood under the tradeoffs as a delay, and two reviews and the tests took it as one.
+- **What it missed:** a program does not only look at the old text, it writes with it. An editing tool reads the whole file, changes one line and saves the whole file. Within the 3 s it started from the old text, so its save removed the other computer's change, and nobody was told: 49 of 90 edits.
+- **How it was found:** a refused git commit was about to be accepted as a limit because "nothing is lost". That had been tested with one way of committing. The reviewer tested the sentence itself, with other commands and with ordinary edits.
+- **The fix adopted:** a file is asked about again at each open; folders are still remembered. The local program repeats an answer for 50 ms, because macOS otherwise asks at every small read.
+- **How to notice it:** for every cache or delay ask what a program does next with the old value. If it writes something derived from it, the delay is a lost update. And before "nothing is lost" goes into a document, test it with each ordinary way of changing data, not with the one that raised the question.

@@ -10,6 +10,7 @@
 | ARCH-REV-004 | Round 4, SR-006 | SR-006 | Fail | Fail | 9.8; 8 (Dependency Graph) | AR-012, AR-013 |
 | ARCH-REV-005 | Round 5, SR-007 | SR-007 | Fail | Pass | 10; 10 | AR-013 |
 | ARCH-REV-006 | Round 6, SR-008 | SR-008 | Pass | Pass | 10; 10 | none |
+| ARCH-REV-007 | Round 7, SR-009 | SR-009 | Pass | Fail | 9.7; 7 (Use Cases) | AR-014 |
 
 ## Revision Entries
 
@@ -150,3 +151,23 @@ None open.
 - Recommended recipient: `/implementation_engineer`, with a notice to `/solution_designer`
 - Remaining risks or uncertainty: two computers with their own caches (API/E2E); N-1 and the other open items of the implementation handoff
 - Evidence: `review-evidence/arch-rev-006/`
+
+### ARCH-REV-007 — Three accepted limits, one of them loses text
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 7, SR-009 at `40e4252be7`
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review.md`; it answers the Code Reviewer's TR-001
+- Relevant solution revision IDs: SR-009
+- Prior authoritative decision: Pass (ARCH-REV-006)
+- Current authoritative decision: Fail, `Design Impact`
+
+#### Prior Finding Resolution
+
+None open. Of TR-001: the pulled disk and the letter case are rightly accepted; git on a Mac belongs to AR-014.
+
+- New or remaining finding IDs: AR-014 (High)
+- Material classification changes: none (Large, High)
+- Score change: 10 → 9.7
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: the recommended mount options were tested in one VM with 1 ms delay only
+- Evidence: `review-evidence/arch-rev-007/`
