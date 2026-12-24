@@ -1,0 +1,20 @@
+fds after 1 look: 17 VmRSS:	   52568 kB Threads:	10
+fds after 26 looks: 42 VmRSS:	   53368 kB Threads:	9 ms per look 114.48
+fds after 51 looks: 67 VmRSS:	   53516 kB Threads:	9 ms per look 113.6
+fds after 76 looks: 92 VmRSS:	   53644 kB Threads:	9 ms per look 115.84
+fds after 101 looks: 117 VmRSS:	   53784 kB Threads:	9 ms per look 113.32
+key ü {"outcome":"done"} [] field: undefined
+key € {"outcome":"done"} [] field: undefined
+key A {"outcome":"done"} ["Shift_L","A"] field: "A"
+key 1 {"outcome":"done"} ["1"] field: "A1"
+key / {"outcome":"done"} ["slash"] field: "A1/"
+key 你 {"outcome":"done"} [] field: "A1/"
+paste 1 {"outcome":"done"}
+clipboard users first
+paste 2 {"outcome":"done"} one two
+clipboard users second
+long {"outcome":"done"}
+long arrived 9992 true
+clipboard after the session users second
+start: notAllowed
+allow: allowed
