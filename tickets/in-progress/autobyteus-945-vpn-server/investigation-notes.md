@@ -76,7 +76,7 @@ Not proven: a real phone and the official apps, a path over the internet and the
 
 ## Windows (API/E2E question, 2026-12-24)
 Missed in the first investigation: the Windows app's node runs inside WSL, not on Windows itself.
-- Microsoft, "Accessing network applications with WSL" (learn.microsoft.com/windows/wsl/networking, read today): WSL uses NAT by default; reaching it from the local network "isn't the default case in WSL 2". The way around it given there is `netsh interface portproxy … v4tov4`; `portproxy` forwards TCP only. Mirrored mode (Windows 11 22H2 and later) lets the local network in, after a Hyper-V firewall rule set in PowerShell "with admin privileges".
+- Microsoft, "Accessing network applications with WSL" (learn.microsoft.com/windows/wsl/networking, read today): WSL uses NAT by default; reaching it from the local network "isn't the default case in WSL 2". The way around it given there is `netsh interface portproxy … v4tov4`; `portproxy` forwards TCP only (general knowledge of the tool, not stated on that page). Mirrored mode (Windows 11 22H2 and later) lets the local network in, after a Hyper-V firewall rule set in PowerShell "with admin privileges".
 - The app's own card (`WslNetworkSetupCard.vue`) leads to mirrored mode; its firewall command (`wslFirewallCommand.ts`) opens one TCP port.
 - `docker/wsl/layer/autobyteus-wsl-start` sets `AUTOBYTEUS_WSL_NETWORKING`; the node reads it as `wslNetworking`.
 - A node in Docker inside that same WSL can't see where it is. The owner's guide names it.
