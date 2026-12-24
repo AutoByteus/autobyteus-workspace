@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1 / IR-002 | N/A | Pass | CR-001 |
+| CRR-002 | `code-review-report.md` | API/E2E failure origin, round 2 / API-REV-001 | Pass | Fail | CR-002, CR-001 |
 
 ## Revision Entries
 
@@ -32,3 +33,30 @@ None
 - Material score or classification changes: `N/A`; `Large` / `High` unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the app, live Claude and AutoByteus, and WSL are untested; the merge needs new case numbers in `docs/design-cases.md`
+
+### CRR-002 — The end of a stopped moved command is missing on AutoByteus
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E failure-origin review, round 2
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; BAM-03, BAM-03Q, J-AB-04
+- Relevant solution revision IDs: SR-006 (design), SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-001)
+- Current authoritative result: `Fail`, `Local Fix`, implementation
+- What changed in the review result and why: API/E2E showed that the stop call's result usually lacks the end, and a notice starts a second turn. I confirmed the case as real use and proved the cause: the shell outlives the stop call by up to 4 ms, and `takeEndsSince` then does not wait (`evidence/review-stop-end-origin.log`, 2 of 30 against 30 of 30 when it collects 10 ms later).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (Low), passed with | Open (Low) | IR-002 | The handoff is unchanged; API/E2E ran the three groups (`E-01`, `E-02`) |
+
+- New or remaining finding IDs: CR-002 (High, category 1), CR-001 (Low, category 11)
+- Material score or classification changes: category 1 from 10 to 7; overall 9.7. `Large` / `High` unchanged
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: WSL not run; DEC-009 open
