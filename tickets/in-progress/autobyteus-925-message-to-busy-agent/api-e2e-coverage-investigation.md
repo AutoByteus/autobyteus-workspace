@@ -11,16 +11,16 @@ All paths are in this folder unless stated.
 - Supplemental Task Artifacts: `probes/`, `evidence/` (design probes and implementation checks)
 - Design Review Report: `design-review-report.md`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (`IR-002`)
+- Implementation Handoff: `implementation-handoff.md` (`IR-003`)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (Pass, `CRR-001`; one finding, `CR-001`, Low)
+- Code Review Report: `code-review-report.md` (Pass, `CRR-003`, round 3; no open finding)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record: `N/A` · Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first result)
-- Current API/E2E Revision ID: `N/A`
-- Current Investigation Round: 1
-- Trigger: code review pass from `/code_reviewer`; `task_size=Large`, `architectural_risk=High`
-- Prior Investigation Reviewed: `None`
+- Current API/E2E Revision ID: `API-REV-001` (round 1, `Fail`)
+- Current Investigation Round: 2 (see `Round 2` below; the other sections are round 1's plan and still hold)
+- Trigger: code review pass from `/code_reviewer` after `IR-003`; `task_size=Large`, `architectural_risk=High`
+- Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -316,6 +316,41 @@ Found while running; the plan above was written without them.
 | The app's message box cannot send while an agent works: the only button is Stop, and Enter stops the run even with text typed (`J-CL-01`) | `Requirement Gap` (`UC-001` starts with this send) | `solution_designer` | Confirmed; `DEC-009` is open with Ryan (`SR-007`: `UC-016`, `REQ-011`, `AC-015` proposed). Meanwhile: send over the app's own connection, and report the user's send as `Not Proven` |
 | `AC-011` read as if the desktop panel should show the start time; it renders none | `Unclear` | `solution_designer` | `DEC-010`/`SR-008`: the recorded start time counts; the phone's Activity page shows it; no web change |
 | On Codex a command that outlives its turn keeps an `executing` card (`J-CX-01`) | Follow-up, not this ticket | `FU-011` | — |
+| Round 1 asked which proof counts while the message box cannot send | Evidence decision (`AC-001`, `AC-003`) | `solution_designer` | `DEC-011` (round 2): sends over the app's own connection in the real app prove what the agent does with the message. Sending it from the message box stays required and `Not Proven`, not accepted as a risk, until `DEC-009` is answered. If all other checks pass, the round ends `Blocked` on that, with no delivery handoff |
+
+## Round 2 (after `IR-003`)
+
+Written before anything ran in this round.
+
+**What changed since round 1's tested product code (`9d872a16cd` → `c59a10fcf9`):** two source files of `autobyteus-ts`.
+`BackgroundProcessManager.takeEndsSince(mark, command)` now waits for a moved command's end when the call's command
+names its process group (`-<pid>`, not only a `kill -0` probe) or its shell has exited; `run_bash` passes the command.
+Nothing else in the product changed (`git diff --stat 9d872a16cd..HEAD`: the rest is my tests, unit tests, one doc and
+ticket documents). Base not merged. Requirements unchanged; `DEC-009` still open.
+
+**Group pick for this delta:** `ts-tools`, `ts-agent`, `autobyteus-runtime`, `background-tasks`, and `grok-runtime`
+for my own open `G-04`. Both picks agree with the implementation's plan.
+
+**Reused (the fix cannot reach them):** `R-01` to `R-08` as updated by `IMP-22` to `IMP-27` (the native callers of
+`run_bash` were rerun there); `E-01`, `E-02` (their `run_bash` files again in `IMP-22`, `IMP-24`; the change acts only
+while a moved command exists); `BCM-*`, `J-CL-*`, `J-CX-*`, `J-GK-*`, `L-01`, `L-04` (no native `run_bash`);
+`J-AB-01`, `J-AB-02` (they move a command and never make a second `run_bash` call while it runs); `J-AB-03` (the
+model's choice); `D-01`; `U-01` (the request contents it asserts do not depend on how long a stop call waits).
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| BAM-01 to 10 (rerun; BAM-03 was red) | as round 1 | as round 1 | Server, real processes, scripted model | Durable | whole file at this commit, after `test:integration:prepare` | The fix is in `run_bash` |
+| BAM-03 (repeat) | UC-005 / AC-003, REQ-005 | UC-005, as written | Same | Durable | `-t BAM-03`, twice more | The defect was a race; one pass is weak evidence |
+| BAM-03Q | UC-005 / REQ-005 | Passed (round 1) | Server; stop, answer, nothing else; 8 rounds | Temporary Probe | the temporary case again, removed after | It showed what the user sees |
+| BAM-03P (rerun; added during the round) | REQ-005 | No user sequence | `run_bash` function of the built `autobyteus-ts`; many stops on a loaded machine | Temporary Probe | round 1's two probe scripts against this build | A measurement over 100 stops; the defect was a race that a few passes can miss |
+| J-AB-04 (rerun) | UC-005 / AC-003, REQ-005 | UC-005, as written | App, AutoByteus, `gpt-6.1-terra` `medium` | Journey | rebuild the app; the same journey, 3 runs; the message more than 60 s after the command starts | Real model and app. The late message keeps the start minute apart from the move minute for `J-AB-05` |
+| J-AB-05 (new) | UC-014 / AC-011 | UC-014, as written | App, AutoByteus; phone-size page through Phone Access | Journey | open the Activity page of a `J-AB-04` run | The open part of `AC-011` |
+| G-04 (rewrite) | UC-002, 012, 013 / AC-008, REQ-007 | No user sequence | Real Grok 1.x and 2.x, local model | Existing Test (needs update) | rewrite the four 2.x cases to the behaviour in `G-04-*.log`; run the whole versions suite | Release-gating |
+| L-02 (`AC-022` case) | AC-008 / REQ-007 | No user sequence | Real Grok model | Existing Test (needs update) | require both messages in the turn, in order, and the answer to the last; run that case | The live model may answer only the last of two joined messages |
+| TYPECHECK, R-07 | — | No user sequence | Server typecheck, repository guards | Existing Test | after my test edits | My edits |
+
+No case for a stop by another way (`pkill`, a variable, a script): the accepted limit needs the agent to set aside the
+stop command that the result gives it (`CRR-003`, C-07).
 
 ## Investigation Decision
 

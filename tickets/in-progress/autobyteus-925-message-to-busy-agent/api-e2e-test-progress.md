@@ -54,3 +54,24 @@
 | 2026-12-24 15:36:53 | TYPECHECK | Completed | Pass | server and web, production 0, test errors at baseline |
 | 2026-12-24 15:36:53 | G-05 | Completed | Pass | Grok 2: command ending 1.5 s after a message returns its normal result (AC-005) |
 | 2026-12-24 15:36:53 | R-07 | Completed | Pass | catalog, licensing, artifact hygiene (after committing the helper), module cycles |
+| 2026-12-24 16:31:24 | R2-BUILD | Started |  | round 2 at a95655a730: test:integration:prepare and server build |
+| 2026-12-24 16:32:39 | R2-BUILD | Completed | Pass | exit 0; dist holds the fix |
+| 2026-12-24 16:32:39 | R2-BAM | Started |  | whole BAM file, BUSY_MESSAGE_E2E_EVIDENCE_DIR=evidence/api-e2e/R2-BAM |
+| 2026-12-24 16:37:55 | R2-BAM | Completed | Pass | 11 of 11; BAM-03 rounds end in stop result 3 of 3 |
+| 2026-12-24 16:37:55 | R2-BAM-03 | Completed | Pass | two more BAM-03 runs: 6 of 6 rounds |
+| 2026-12-24 16:37:55 | R2-BAM-03Q | Completed | Pass | 8 of 8 rounds: end in stop result, 1 turn, 0 notices; temporary case removed (git checkout) |
+| 2026-12-24 16:37:55 | R2-G-04 | Started |  | rewrite the four 2.x provider-turn cases in tests/e2e/helpers/grok-provider-turns.ts, then the whole versions suite |
+| 2026-12-24 16:57:11 | R2-G-04 | Completed | Pass | versions suite 59 of 59 on Grok 1.0.116 and 2.0.25 (R2-G-04-grok-versions.log) |
+| 2026-12-24 16:57:11 | R2-L-02 | Completed | Pass | live AC-022 case passes on real Grok |
+| 2026-12-24 16:57:11 | R2-J-AB | Started |  | sharing node, then isolated app build (--build); J-AB-04 x3, then J-AB-05 phone page |
+| 2026-12-24 17:04:10 | R2-J-AB-04-1 | Started |  | instance iso-57670-62f4 built at a95655a730; AutoByteus gpt-6.1-terra medium |
+| 2026-12-24 17:05:56 | R2-J-AB-04-1 | Completed | Pass | end in the stop result, one turn, no notice, count-to-5 ran, 0 processes |
+| 2026-12-24 17:05:56 | R2-J-AB-04-2 | Started |  | second run, new chat |
+| 2026-12-24 17:07:45 | R2-J-AB-04-3 | Started |  | third run, new chat |
+| 2026-12-24 17:09:43 | R2-J-AB-04-2 | Completed | Pass | end in the stop result, one turn, no notice, count-to-5 ran, 0 processes |
+| 2026-12-24 17:09:43 | R2-J-AB-04-3 | Completed | Pass | model put stop and rerun in one call: end in that result, one turn, no notice, 0 processes |
+| 2026-12-24 17:09:51 | R2-J-AB-05 | Started |  | phone-size Activity page of run AB4R3 |
+| 2026-12-24 17:10:19 | R2-J-AB-05 | Completed | Pass | phone Activity page lists the moved command: Stopped, signal SIGTERM, Started 05:07 PM = real start (moved 05:09) |
+| 2026-12-24 17:11:50 | R2-BAM-03P | Started |  | round 1 race probes against the fixed build |
+| 2026-12-24 17:13:35 | R2-BAM-03P | Completed | Pass | end missing from the stop result: 0/60 and 0/40 at load 26-28 (round 1: 46/60, 37/40) |
+| 2026-12-24 17:13:35 | R2-R-07 | Completed | Pass | catalog, licensing, artifact hygiene, module cycles (same one review line) |
