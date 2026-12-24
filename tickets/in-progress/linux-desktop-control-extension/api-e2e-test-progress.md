@@ -83,3 +83,4 @@
 | 2026-12-24 18:04 | API-P06 | Started | | two screens in the Docker test desktop; the shared one moved to the other side while a session is held |
 | 2026-12-24 18:06 | API-P06 | Completed | Pass | first click after the rearrangement refused "nothing was sent" and reaching nothing; the next look and click work at the new place; look-first variant exit 0 |
 | 2026-12-24 18:12 | Round 2 | Completed | Fail | API-V02 (AC-002); P01 and P02 pass; documents, evidence and cleanup done |
+| 2026-12-24 20:25 | Round 3 | Started | | plan written (SR-005, IR-003, CRR-005): recheck API-V02 first; then V05, V07, E02 to E05, E07, P08, P09 |

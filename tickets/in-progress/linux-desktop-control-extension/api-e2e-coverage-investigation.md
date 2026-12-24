@@ -2,24 +2,24 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (approved, SR-004: REQ-013 and AC-011 added during round 2)
-- Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md` (SR-004)
-- Design Spec: `design-spec.md`
-- Supplemental Task Artifacts: `card/desktop-control-card.html` and `.png`, `evidence/gnome-lab/`, `evidence/results/prototype-contract.md`
+- Requirements Doc: `requirements-doc.md` (approved, SR-005)
+- Investigation Notes: `investigation-notes.md` (E-25 to E-28 are the app id)
+- Solution Revision Record: `solution-revision-record.md` (SR-005)
+- Design Spec: `design-spec.md` ("The app id")
+- Supplemental Task Artifacts: `card/desktop-control-card.html` and `.png`, `evidence/gnome-lab/`, `evidence/results/prototype-contract.md`, `evidence/app-id/`
 - Design Review Report: `design-review-report.md`
-- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-002)
+- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-003)
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-002)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-003)
 - Code Review Report: `code-review-report.md`
-- Code Review Revision Record: `code-review-revision-record.md` (CRR-003, Pass)
+- Code Review Revision Record: `code-review-revision-record.md` (CRR-005, Pass)
 - Delivery Revision Record: `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-002`
-- Current Investigation Round: 2
-- Trigger: `/code_reviewer`, source review CRR-003 Pass of IR-002, the fix of API-P01 and API-P02
-- Prior Investigation Reviewed: round 1 of this document
+- Current API/E2E Revision ID: `API-REV-003`
+- Current Investigation Round: 3
+- Trigger: `/code_reviewer`, source review CRR-005 Pass of IR-003, the answer to API-V02 (one fixed app id)
+- Prior Investigation Reviewed: rounds 1 and 2 of this document
 - Latest Authoritative Investigation: this document
 
 ## Current Requirement And Design Basis
@@ -27,26 +27,25 @@
 A new extension (`desktop-control`) fills a new node role. Core offers six opt-in tools that reach it. The extension runs
 a Python session program that speaks GNOME's portals. REQ-001 to REQ-013 and AC-001 to AC-011 apply. REQ-013 and AC-011
 (the beta, the public package and its catalog entry) are **delivery-owned**: delivery checks them after the releases, and
-no case here proves them. Code under test:
+no case here proves them. SR-005 widens REQ-002 and AC-002 (no prompt however AutoByteus was started, and after a real
+update, on a real login session) and REQ-010 and AC-008 (Remove also deletes the file that names the extension).
 
-| Repository | Commit, round 2 | Round 1 | Base |
+| Repository | Commit, round 3 | Round 2 | Base |
 | --- | --- | --- | --- |
-| autobyteus-workspace (core) | code `62359603f4` (HEAD `53417698ea` adds only ticket documents) | `833b79e6de` | `3060fe3960`, not merged again |
-| autobyteus-extensions | `5d7fb8b` | `b1a03e4` | `16d283b` |
-| autobyteus-agents | `f0de009` | `f0de009` | `3342df0` |
+| autobyteus-workspace (core) | code `62359603f4`, unchanged (HEAD adds ticket documents and `TESTING.md`) | same | `3060fe3960`, not merged again |
+| autobyteus-extensions | `1b917e5` | `5d7fb8b` | `16d283b` |
+| autobyteus-agents | `f0de009` | same | `3342df0` |
 
-### Round 2 Delta
+### Round 3 Delta
 
-- Extensions: `desktop_session.py` reads the shared screen before every action and sends nothing when it has gone or has
-  another size (`require_same_screen`); `frame()` closes its descriptor; one message text in `index.mjs`; new live cases
-  and test-desktop helpers; `README.md`, `TESTING.md`.
-- Core: the description of `press_keys_on_desktop` and `docs/modules/desktop-control.md`. My two test files and the
-  catalog are as I left them.
-- Rerun first: API-P01 and API-P02.
-- Every action now passes through the new check, so every journey that sends input runs again, on the new package.
-- The user asked to be involved only if needed. Round 1 did not try a full virtual machine; this round tries one first
-  (API-V01 to API-V06): a real, non-headless Ubuntu desktop with a login screen and a lock screen, running the built
-  app.
+- Extension only. Every session registers the app id `com.autobyteus.DesktopControl` before any other portal call
+  (`desktop_bus.register`), after writing its app file into the user's applications folder (`index.mjs`, "App
+  identity"). Remove deletes the file. Without the portal's `Registry` (xdg-desktop-portal older than 1.19.4) the card
+  says "Not available on this desktop". The agent's "not supported" text changed.
+- The action path (`act`, the screen check, paste, pictures) is unchanged.
+- Recheck first: API-V02 (failed in round 2).
+- A permission left by the earlier code asks once more (expected; nothing is released, so it is not a product case).
+- Watch: FU-011, a look or action with no picture or "changed or is gone" on a still screen; record time and load.
 
 ## Supported Scenarios And Real Usage
 
@@ -54,7 +53,8 @@ no case here proves them. Code under test:
 - Real-use scenarios added from the implemented behavior: a monitor or display-scale change while a session is held
   (API-P01); two screens with the second one shared, then unplugged (API-P02); typing into an X11 (XWayland) application
   (API-P03); typing into a real terminal (API-P04); GNOME's own lock screen instead of the stand-in (API-P05); a restart
-  of AutoByteus while a session is held (API-E04); AutoByteus restarting itself, as after an update (API-V02).
+  of AutoByteus while a session is held (API-E04); AutoByteus restarting itself, as after an update (API-V02); in round 3,
+  a real update of a managed install (API-V05), Remove on a real desktop (API-V07) and a node on Ubuntu 24.04 (API-P08).
 - Scenarios that fit no listed use case: `None`.
 - Scenarios the designer rejected as unsupported: none recorded. The reviewer rejected CG-3 to CG-6 (not tested).
 
@@ -87,6 +87,7 @@ no case here proves them. Code under test:
 | Process / lifecycle | Yes | Session program as a child of the node | IMP-04 | Node restart, extension Off | Built node |
 | Persisted-data transition | No | New data only | — | — | — |
 | Worker / queue / distributed | No | — | — | — | — |
+| Desktop's app registry and applications folder | Yes (round 3) | The fixed app id and the app file in the user's applications folder | Live cases with made scopes (IMP-16) | Real systemd scopes, login, reboot, a real update, an older portal | Virtual machine; Ubuntu 24.04 portal |
 | External integration | Yes | GNOME 50 portals, PipeWire, permission store | IMP-04 (one monitor, Wayland window, stand-in lock) | Monitor changes, second screen, X11 apps, real lock | Probes in the test desktop |
 
 ## Project Execution Discovery
@@ -166,49 +167,54 @@ the converter map; `platform-completeness` and the converter unit test cover it)
 | core `tests/unit/agent-tools/desktop-control/` | Argument shapes, errors, MCP form | REQ-003 | Still Valid | IMP-01 | Keep |
 | core `tests/unit/extensions/*` | Version, role, container, `stop` options, Remove | REQ-010 | Still Valid | IMP-01 | Keep |
 | core `tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` | Catalog install, update, remove | UC-001 | Still Valid | IMP-07 | Reuse |
-| core `tests/e2e/computers/computer-engine-live.e2e.test.ts` (CEL-01) | Newer contract is refused | REQ-001 | Needs Update (done by implementation: version now computed) | diff | Run CEL-01 |
-| core `tests/integration/agent-tools/mcp/*` | The Agent Tools MCP route and its tool lists | REQ-005 | Still Valid (to confirm) | — | Run |
-| extensions `tests/desktop-control.test.mjs` | Server part against a scripted program | UC-002 to UC-006 | Still Valid | IMP-03 | Reuse |
-| extensions `tests/desktop-control-live/live.test.mjs` | Real GNOME, one screen | AC-002 to AC-009 | Still Valid | IMP-04 | Reuse |
+| core `tests/e2e/computers/computer-engine-live.e2e.test.ts` (CEL-01) | Newer contract is refused | REQ-001 | Updated by implementation (round 1) | API-R03 | Reuse |
+| core `tests/integration/agent-tools/mcp/*` | The Agent Tools MCP route and its tool lists | REQ-005 | Still Valid | API-R02 | Reuse |
+| core `tests/e2e/desktop-control/` (mine) | Tools on a built node with a stand-in extension | REQ-005 | Still Valid: the extension it loads is a stand-in | API-D01 | Reuse |
+| core `tests/integration/desktop-control/` (mine) | Composition refuses an application's run | REQ-005 | Still Valid | API-D02 | Reuse |
+| extensions `tests/desktop-control.test.mjs` | Server part against a scripted program, app file cases added | UC-002 to UC-006 | Still Valid | IMP-18 (188/188) | Reuse |
+| extensions `tests/desktop-control-live/live.test.mjs` | Real GNOME portals; block "the app id" added | AC-002 to AC-009 | Still Valid | IMP-16 (22/22) | Reuse |
 
 No durable test asserts that the built server's tools reach an installed provider, that an agent without the tools cannot
 use them on a real run, or that the agent's name of a real run reaches the extension.
 
 ## Planned Cases
 
-`Round 2` says what each case does this round. Cases keep their IDs.
+`Round 3` says what each case does this round. Cases keep their IDs.
 
-| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Round 2 |
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Round 3 |
 | --- | --- | --- | --- | --- | --- | --- |
-| API-R01 | all | No user sequence | Recorded results | Reused | IMP-10 to IMP-13 at this round's commits; IMP-01 to IMP-08 where their code is unchanged | Reuse |
-| API-R02 | REQ-001, 005 | No user sequence | Server integration | Existing Test | four integration files | Reuse: only a description string changed in core, and no assertion reads it |
-| API-R03 | REQ-001 | No user sequence | Server e2e | Existing Test | startup, shutdown, CEL-01, one file each of four groups | Reuse, same reason |
-| API-R04 | release build | No user sequence | Extensions fresh-start build | Temporary Probe | fresh clone of `5d7fb8b`: `npm test`, `pack.mjs desktop-control --expect-version 1.0.0` | Rerun: build inputs changed |
-| API-R05 | — | No user sequence | Static gates | Existing Test | typecheck, catalog check, licensing, hygiene, module cycles, web guards | Reuse IMP-13 (run at `62359603f4`); module cycles and web guards: no import or web file changed |
-| API-D01 | UC-003; REQ-005, AC-005 | UC-003, as written | Built node, native and MCP routes | Durable | `tests/e2e/desktop-control/` | Rerun on a server build of `62359603f4` |
-| API-D02 | REQ-005, AC-005 | UC-003, as written | Composition | Durable | `tests/integration/desktop-control/` | Rerun |
-| API-P01 | UC-004; REQ-008, REQ-003 | Passed | Real GNOME portal | Temporary Probe | round-1 probe: scale, rotate, second screen plugged and unplugged | **Rerun first** (failed) |
-| API-P02 | UC-003; REQ-003 | Passed | Real GNOME, two screens | Temporary Probe | round-1 probe: the shared screen pulled out; click or view first; idle | **Rerun first** (failed) |
-| API-P03 | UC-003; AC-003 | Passed | X11 application on XWayland | Temporary Probe | paste into an X11 window | Rerun: the action path changed |
-| API-P04 | UC-003 | UC-003, as written | Real terminal | Temporary Probe | type with `terminal: true` | Rerun: same |
-| API-P05 | UC-005; AC-007 | UC-005, as written | GNOME's lock screen, stand-in display manager | Temporary Probe | round-1 probe | Replaced by API-V04, a real lock; rerun only if the machine cannot be used |
-| API-P06 | UC-003; REQ-003 | Passed | Real GNOME, two screens | Temporary Probe | move the shared screen to the other side while a session is held, then click and look | New |
-| API-E01 | UC-001; AC-001 | UC-001, as written | Node in a container | Journey | card and list | Reuse: core and the card page unchanged |
-| API-E02 | UC-001, 002; AC-001, 002; REQ-012 | UC-002, as written | Card in the app, real prompt | Journey | install, Allow, restart | **Next round**: waits for the API-V02 fix, which changes what it exercises. This commit: API-V01, V02 and the live suite (IMP-10, reused) |
-| API-E03 | UC-003; AC-003, 005; REQ-007 | UC-003, as written | Native team member, whole chain | Journey | scripted model | **Next round**: waits for the API-V02 fix, which changes what it exercises. This commit: API-D01 (native and MCP routes, rerun) and API-V03 |
-| API-E04 | UC-004; AC-002, 006 | Passed | Top-bar stop, restart, Resume | Journey | | **Next round**: waits for the API-V02 fix, which changes what it exercises. This commit: API-V02, V04 and the live suite (IMP-10, reused) |
-| API-E05 | UC-006; AC-008, 009; REQ-010, 011 | UC-006, as written | Forget, Off, Remove, logs | Journey | | **Next round**: waits for the API-V02 fix, which changes what it exercises. This commit: only the live suite (IMP-10, reused): Forget, Remove also while Off, clipboard put back |
-| API-E06 | UC-007; AC-010 (stand-in) | UC-007, as written | Real Codex agent | Journey | | Replaced by API-V03 (same agent, built app, real desktop); rerun in the container only if V03 cannot run |
-| API-E07 | UC-004; AC-006; REQ-008 | UC-004, as written | Stop on the card while a session is held | Journey | | **Next round**: waits for the API-V02 fix, which changes what it exercises. This commit: only the live suite (IMP-10, reused): the card's Stop |
-| API-E08 | UC-002; AC-004 | UC-002, as written | Cancel or incomplete in GNOME's window | Journey | | Reuse: the prompt's outcomes and the card are unchanged |
-| API-E09 | UC-001; AC-001; REQ-012 | UC-001, as written | A missing system package | Journey | | Reuse: readiness and the card are unchanged |
-| API-P07 | UC-003; REQ-003, AC-003 | UC-003, as written | Real GNOME portal; a screen on which nothing moves | Temporary Probe | act again and again on a still screen, a terminal waiting for input among them; same steps on `b1a03e4` for comparison | New, added during execution: API-P04's `ctrl+u` was refused on an unchanged screen |
-| API-V01 | UC-001; AC-001 | UC-001, as written | The built AppImage on a real Ubuntu 26.04 desktop (virtual machine) | Journey | start the app as a user does, install Desktop Control from its card | New |
-| API-V02 | UC-002; AC-002 | Passed | GNOME's window; the app's real identity | Journey | Allow; then quit and reopen, restart as the app restarts itself, log out and in, and reboot, and each time an agent acts with no prompt | New |
-| API-V03 | UC-007; AC-010 | UC-007, as written | The Computer Use Operator in the built app | Journey | a click-and-type task in a test window, real Codex | New |
-| API-V04 | UC-004, UC-005; AC-006, AC-007 | UC-005, as written | A real lock screen with its password; the real top-bar stop sign | Journey | lock with Super+L while a session is idle, during an action and between actions; unlock; act with no prompt; the stop sign is still a stop | New |
-| API-V05 | UC-002; AC-002, DEC-008 | Passed | The app replaced by a newer version | Journey | install a build of the same commit with a higher version as an update does, then an agent acts | **Next round**: the API-V02 fix changes how the app is identified, which is what an update can disturb |
-| API-V06 | UC-003; REQ-003 | Passed | A resolution change on a display with real modes | Temporary Probe | change the resolution while a session is held, then click and look | New |
+| API-R01 | all | No user sequence | Recorded results | Reused | IMP-14 to IMP-18; IMP-01 to IMP-13 where their code is unchanged | Reuse |
+| API-R02 | REQ-001, 005 | No user sequence | Server integration | Existing Test | four integration files | Reuse: core unchanged |
+| API-R03 | REQ-001 | No user sequence | Server e2e | Existing Test | startup, shutdown, CEL-01, one file each of four groups | Reuse: core unchanged |
+| API-R04 | release build | No user sequence | Extensions fresh-start build | Reused | IMP-18: `npm test` 188/188 and pack on a clean checkout of `1b917e5`; the package installed here is packed again from a fresh clone | Reuse |
+| API-R05 | — | No user sequence | Static gates | Existing Test | typecheck, catalog check, licensing, hygiene, module cycles, web guards | Reuse: core unchanged |
+| API-D01 | UC-003; REQ-005, AC-005 | UC-003, as written | Built node, native and MCP routes | Durable | `tests/e2e/desktop-control/` | Reuse round 2 (same core code) |
+| API-D02 | REQ-005, AC-005 | UC-003, as written | Composition | Durable | `tests/integration/desktop-control/` | Reuse round 2 |
+| API-P01 | UC-004; REQ-008, REQ-003 | Passed | Real GNOME portal | Temporary Probe | screen changes during a held session | Reuse round 2: action path unchanged; IMP-16 reran the screen cases |
+| API-P02 | UC-003; REQ-003 | Passed | Real GNOME, two screens | Temporary Probe | shared screen pulled out | Reuse, same reason |
+| API-P03 | UC-003; AC-003 | Passed | X11 application on XWayland | Temporary Probe | paste into an X11 window | Reuse: paste path unchanged |
+| API-P04 | UC-003 | UC-003, as written | Real terminal | Temporary Probe | type with `terminal: true` | Reuse, same |
+| API-P05 | UC-005; AC-007 | UC-005, as written | Stand-in lock screen | Temporary Probe | round-1 probe | Not run: API-V04 is a real lock |
+| API-P06 | UC-003; REQ-003 | Passed | Real GNOME, two screens | Temporary Probe | screens rearranged | Reuse: action path unchanged |
+| API-P07 | UC-003; REQ-003, AC-003 | UC-003, as written | Still screen | Temporary Probe | over 1,100 actions | Reuse: action path unchanged; API-P09 counts on the virtual desktop |
+| API-P08 | UC-001; AC-001, DEC-011 | UC-001, as written | The portal of Ubuntu 24.04 | Temporary Probe | the session program's `check` in a headless GNOME of Ubuntu 24.04 | New |
+| API-P09 | UC-003; REQ-003 (FU-011) | No user sequence | Screen capture on the virtual desktop | Temporary Probe | many looks over several sessions, counting missing pictures, with the host's load | New: measurement |
+| API-E01 | UC-001; AC-001 | UC-001, as written | Node in a container | Journey | card and list | Reuse: core and card page unchanged |
+| API-E02 | UC-001, 002; AC-001, 002; REQ-012 | UC-002, as written | Card on a built node, real prompt | Journey | install, Allow, restart | Rerun (held in round 2) |
+| API-E03 | UC-003; AC-003, 005; REQ-007 | UC-003, as written | Native team member, whole chain | Journey | scripted model | Rerun (held) |
+| API-E04 | UC-004; AC-002, 006 | Passed | Top-bar stop, restart, Resume | Journey | | Rerun (held) |
+| API-E05 | UC-006; AC-008, 009; REQ-010, 011 | UC-006, as written | Forget, Off, Remove, logs | Journey | | Rerun (held), with the app file checked at each step |
+| API-E06 | UC-007; AC-010 (stand-in) | UC-007, as written | Real Codex agent in a container | Journey | | Not run: API-V03 |
+| API-E07 | UC-004; AC-006; REQ-008 | UC-004, as written | Stop on the card while a session is held | Journey | | Rerun (held) |
+| API-E08 | UC-002; AC-004 | UC-002, as written | Cancel or incomplete in GNOME's window | Journey | | Reuse: outcomes and card unchanged; IMP-16 |
+| API-E09 | UC-001; AC-001; REQ-012 | UC-001, as written | A missing system package | Journey | | Reuse: the change to `check` is only in the branch where nothing is missing |
+| API-V01 | UC-001; AC-001 | UC-001, as written | The built AppImage on a real Ubuntu 26.04 desktop | Journey | first start as a user: the app's own consent and installer; install Desktop Control from its card | Rerun: now the app's own installer, not a scripted layout |
+| API-V02 | UC-002; **AC-002** | Passed | GNOME's window; the app's real identity | Journey | Allow once; then start from the app grid several times, start from a terminal, restart as the app restarts itself, log out and in, reboot; each time an agent acts with no prompt. The permission store names `com.autobyteus.DesktopControl`; the app grid shows no extra entry | **Recheck first** (failed) |
+| API-V03 | UC-007; AC-010 | UC-007, as written | The Computer Use Operator in the built app | Journey | a click-and-type task in a test window, real Codex | Rerun as the first act after Allow |
+| API-V04 | UC-004, UC-005; AC-006, AC-007 | UC-005, as written | A real lock screen; the top-bar stop sign | Journey | lock, unlock, act; stop sign, Resume | Rerun: the session's start changed |
+| API-V05 | UC-002; AC-002, DEC-008 | Passed | A real update of the managed install | Journey | Settings → Updates: check, download, restart to install, from a signed release on a loopback origin; then an agent acts | New (held since round 1) |
+| API-V06 | UC-003; REQ-003 | Passed | A resolution change | Temporary Probe | | Reuse: action path unchanged |
+| API-V07 | UC-006; AC-008; REQ-010 | UC-006, as written | Remove on a real desktop | Journey | press Remove while the app is installed and allowed; the permission, the app file and the extension's folder are gone; install again asks for Allow | New |
 
 - Test progress log needed: `Yes`
 
@@ -224,6 +230,8 @@ use them on a real run, or that the agent's name of a real run reaches the exten
 | API-V02 (restart by the app) | The user allowed control; AutoByteus restarts itself after an update (`quitAndInstall`) or after a failed one (`app.relaunch`); he asks an agent to use the desktop | Every user with an update | None | The restart is emulated: the installed AppImage is started with `systemd-run` in a scope of the app's own naming, where a child of the running app is. Row written after the run, which was first planned as part of "quit and reopen" | Passed | |
 | API-V06 | The user changes the screen's resolution (a presentation, a game, reading comfort) while an agent works; the agent goes on | The user | One: the change falls while the agent is at work | Nothing held; the change is made with `gdctl`; the agent's calls are sent by the test | Passed | |
 | API-E04 | The user stops control from the top bar, quits and reopens AutoByteus, later presses Resume | The user, because he wants the desktop back | None | The node is restarted by the test | Passed | |
+| API-V05 (round 3) | A newer AutoByteus is published; the user, whose install is managed, checks for updates, installs, and the app restarts; he asks an agent to use the desktop | Every user with an update | None | The release is published by the test: a loopback origin, a disposable signing key, and two builds of the same commit that differ in version. The updater, the installer, the verification and the restart are the app's own | Passed | |
+| API-V02 (start from a terminal) | The user starts AutoByteus from a terminal, later asks an agent to use the desktop | Users who start applications that way; AC-002 names "another way" | None | Nothing | Passed | |
 
 ## Durable Coverage To Add
 
@@ -244,58 +252,44 @@ None.
 
 ## Desktop Application Validation Plan
 
-- Shell: Electron. No Electron code changed.
-- Web-equivalent behavior: the whole card and its page bridge (`ExtensionPageFrame.vue`), proven in a browser on the
-  real web client against the real node.
-- Shell-specific behavior: only the environment the desktop app gives its server, which decides readiness. Unchanged
-  code; checked by reading the three variables from the user's running app's server process (read-only).
-- Why no isolated desktop instance: an isolated launch drops `XDG_SESSION_TYPE` and `XDG_CURRENT_DESKTOP`, so it can
-  only show "Not available on this desktop", and it would use the host's session bus if they were added. The node inside
-  the test desktop is the production path (caller environment inherited, `/usr/bin/python3`, the package unmodified)
-  without that risk.
+- Shell: Electron. No Electron or core code changed since round 1's build inputs.
+- What only the shell shows (API-V01, V02, V04, V05, V07): the installed app on a virtual Ubuntu desktop with its login
+  screen, its systemd scopes, its own installer and updater.
+- Web-equivalent behavior (API-E02 to E05, E07): the card and the tools on a built node inside the test desktop, with the
+  web client in headless Chrome, as in round 1.
 - The user's running application is not touched.
 
 ## Live Environment And Fixture Plan
 
-Round 2 adds a virtual machine (API-V01 to V04 and V06; V05 waits):
-
-- QEMU with KVM, no display window (`-display none`), no audio, user-mode network with SSH on 127.0.0.1 only, started
-  under `env -i`. No host folder is shared, except a read-only one holding the Codex login link for API-V03.
-- Disk and images under `/var/tmp/ab60-vm-*` (SSD). Official Ubuntu 26.04 cloud image, checksum verified, then
-  `ubuntu-desktop-minimal`; GDM, a Wayland session, a test user with a password.
-- The test acts as the user's eyes and hands through QEMU: pictures of the VM's screen (`screendump`) and its keyboard
-  and mouse. Only the test's own virtual desktop is operated, so no rule about the user's desktop is touched.
-- The AppImage is built from this round's core commit in a container; the extension package from a fresh clone of the
-  extensions commit; the catalog is signed with a throwaway key and served inside the machine.
-
-- Start the test desktop container; inside it start the catalog server and the built node; publish the node on
-  127.0.0.1 through a small forwarder, so the node sees loopback requests as on a desktop.
-- One emulation: `/.dockerenv` is removed for the journeys that need a node on a real computer (kept for API-E01).
-- Web client on the host with `env -i`; headless Chrome. Nothing on the host opens a window or reaches the user's desktop.
-- Evidence: screenshots of the card and of the test desktop, the test windows' event logs, model request receipts, node
-  and extension logs.
-- Cleanup: remove the container and the derived image by name; delete scratch data; keep scripts and evidence.
+- Virtual machine: round 2's disk (`/var/tmp/ab60-vm-round2`), QEMU with KVM, no display window, SSH on 127.0.0.1 only,
+  started under `env -i`. The scripted install of round 2 is removed first; the app's own installer is used instead.
+- Release for API-V01 and V05: two AppImages of core `62359603f4` built in a container by the release job's steps from a
+  throwaway copy, with three build-only changes: the version number; the native tools' test origin (the project's
+  `desktop_test` build tag); the updater's feed (`app-update.yml`) set to the same loopback origin. One disposable
+  signing key for both. The origin is a static file server inside the machine.
+- Extension: packed from a fresh clone of `1b917e5`, catalog signed with a throwaway key, served inside the machine.
+- Codex for API-V02 to V05: the login file itself through a hard link in a read-only share, removed afterwards.
+- API-E02 to E07: round 1's container scripts, `ab60-e2e:run` built again, a fresh clone and package.
+- API-P08: an Ubuntu 24.04 copy of the test desktop image; only `check`, which opens no window.
+- Host safety: the session program and the server part never run on this host. Checked before and after: no
+  `com.autobyteus.DesktopControl.desktop` in the real applications folder.
 
 ## Not Tested / Infeasible / Deferred
 
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |
 | --- | --- | --- | --- | --- |
-| Anything on the user's own desktop (AC-010, the real-desktop part of AC-002, a lock on his computer for AC-007) | The approved requirements name his desktop, with him; only he answers the prompt | His hardware, screens and settings | Yes, as a confirmation. API-V03 and V04 showed AC-010 and AC-007 on a virtual desktop; AC-002 fails there (API-V02) | After the fix, delivery takes it to him |
+| Anything on the user's own desktop (AC-010, the real-desktop part of AC-002, a lock on his computer for AC-007) | The approved requirements name his desktop, with him; only he answers the prompt | His hardware, screens and settings | Yes, as a confirmation of what the virtual desktop shows | Delivery takes it to him |
 | AC-011: the beta, the public package and the catalog entry | Nothing is released yet | A release that does not install | No: delivery-owned | Delivery, after the releases, on isolated nodes |
-| The permission after a real app update (DEC-008) | API-V05 waits for the API-V02 fix | DEC-008 assumes at most one window; API-V02 shows a lost permission after the app restarts itself | No, a virtual desktop can show it | API-V05 next round |
 | Claude, Grok, AGY real models opening the picture | No test vault; the MCP route and Codex are exercised | A runtime's reader could refuse the file | No | Recorded as residual |
 
 ## Ambiguities Or Reroute Triggers
 
-None at planning time. During execution, `investigation-notes.md`'s open question ("the app runs in its own systemd
-scope, so the grant may be bound to it") was answered: it is, and the scope is not the same from one start to the next
-(API-V02).
+None at planning time for round 3.
 
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No` this round (round 1's tests are unchanged and await their test-code review)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No` this round (round 1's tests are unchanged and await their test-code review; the extension's new live cases cover the app id as far as a container can)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: —
-- Notes: CR-001 and CR-002 are known Low findings; no test will expect an unmapped key to arrive. Outside-scope
-  observations: `follow-ups.md` FU-008 and FU-009.
+- Notes: FU-007 and FU-011 are known; FU-008 and FU-009 are outside this change.
