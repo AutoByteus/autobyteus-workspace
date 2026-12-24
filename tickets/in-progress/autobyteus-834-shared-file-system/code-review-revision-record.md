@@ -12,6 +12,8 @@
 | CRR-006 | `code-review-report.md` | Implementation Review; IR-005 | Pass (CRR-004); TR-001 open (CRR-005) | Pass | TR-001 resolved; CR-009, CR-010 new (Low) |
 | CRR-007 | `api-e2e-test-review-report.md` | Test-code review; API-REV-002 | Pass | Pass | CR-009 resolved; CR-010 open (Low) |
 | CRR-008 | `code-review-report.md` | Implementation Review; IR-006 | Pass | Fail, `Design Impact` | CR-010 resolved; CR-011 new (High) |
+| CRR-009 | `code-review-report.md` | Addendum after the Solution Designer's decision; SR-014 | Fail, `Design Impact` | Pass | CR-011 resolved |
+| CRR-010 | `code-review-report.md` | API/E2E Failure-Origin Review; API-REV-003 | Pass | Fail, `Design Impact` | CR-012, CR-013, CR-014 new (High) |
 
 ## Revision Entries
 
@@ -242,3 +244,58 @@ None open.
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the signed app with macOS's protection on; C-26; one unmount over 15 s without a known cause
 - Evidence: `review-evidence/crr-008/`, evidence 18, IMP-48 to IMP-52
+
+### CRR-009 — CR-011 closed by a changed limit
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 5, addendum
+- Review scope: CR-011 and C-26 only; the code is the one CRR-008 reviewed (`b56bb72`, `3842a84`)
+- Triggering role, report path, and finding or case IDs: Solution Designer, `solution-revision-record.md`, SR-014; CR-011
+- Relevant solution revision IDs: SR-014 (DEC-834-26)
+- Relevant architecture-review revision IDs: ARCH-REV-009; none for SR-014
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Fail, `Design Impact` (CRR-008)
+- Current authoritative result: Pass
+- What changed in the review result and why: AC-013 has its own limit for a refused folder whose connection has just ended. The code meets it.
+- Supported product scenario / material-premise basis changes: C-26 falls under the same limit and is no longer held for evidence
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-011 | Open, High | Resolved by a requirement decision | SR-014, DEC-834-26 | AC-013 and DEC-834-26 read at `9f66a15899`; 26 of 27 runs between 5.19 and 5.27 s, the one over 15 s is named in the decision |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: 9.7 → 10; category 1 at 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: N1-A with the signed app and macOS's protection on
+- Evidence: `review-evidence/crr-008/`
+
+### CRR-010 — With the signed app, "Don't Allow" still blocks Disconnect
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 6
+- Review scope: the origin of F-01, F-02 and F-03
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; F-01 to F-03; E35 to E39, E41
+- Relevant solution revision IDs: SR-013, SR-014
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass (CRR-009)
+- Current authoritative result: Fail, `Design Impact`
+- What changed in the review result and why: three premises of SR-013 do not hold on a real Mac: that Disconnect can finish once the folder is gone, that the folder can be mounted again, and that a refused folder is unmounted before its stream ends.
+- Supported product scenario / material-premise basis changes: UC-005, and the state shown in UC-004, are contradicted on a Mac that refuses
+- Correction: CRR-008 and CRR-009 called Turn off after "Don't Allow" right. I had not followed what the node does before the extension's `stop`, though this ticket added that line. I also rejected C-27 without looking at the other failures that end in the same stuck row.
+
+#### Prior Finding Resolution
+
+None was open.
+
+- New or remaining finding IDs: CR-012, CR-013, CR-014 (High)
+- Material score or classification changes: 10 → 9.7; category 1 at 7
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: why macOS refuses only some unmounts; a quit in which it refuses; how long it refuses the next mount
+- Evidence: `evidence/api-e2e/R3-*`

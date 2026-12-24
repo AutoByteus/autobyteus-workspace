@@ -1,0 +1,61 @@
+--- shared-file-system/server/index.mjs (b56bb72)
++++ prototype
+@@ -501,7 +501,11 @@
+       })
+       const result = await run(host.mountNfs, ['-o', macMountOptions(port), `127.0.0.1:/${token}`, entry(name)],
+         { env: toolEnv(host), timeoutMs: limits.commandMs })
+-      if (result.code !== 0) throw new Error(`mounting failed (${scrub(result.stderr.split('\n').pop() || result.code)})`)
++      if (result.code !== 0) {
++        const error = new Error(`mounting failed (${scrub(result.stderr.split('\n').pop() || result.code)})`)
++        error.notAllowed = /Operation not permitted/.test(result.stderr)
++        throw error
++      }
+     },
+     /** What a node that was killed left behind: its mounts go, and so do entries no record names. */
+     async clear(keep, log) {
+@@ -837,11 +841,12 @@
+       } catch (error) {
+         ctx.log(`A connection failed: ${words(error)}`)
+         await release(c).catch((again) => ctx.log(words(again)))
+-        c.refusal = 'unreachable'
++        c.refusal = error.notAllowed ? 'notAllowedHere' : 'unreachable'
++        if (error.notAllowed && !signal.aborted) await remember(ctx, c)
+       }
+       // The user's own Connect is tried once; then the page says that it did not work.
+       if (done || c.first) break
+-      await sleep(limits.reopenMs, undefined, { signal }).catch(nothing)
++      await sleep(c.refusal === 'notAllowedHere' ? limits.lookAgainMs : limits.reopenMs, undefined, { signal }).catch(nothing)
+     }
+     c.first?.(false)
+     c.first = null
+@@ -851,7 +856,18 @@
+   async function drop(ctx, c) {
+     c.abort.abort()
+     await release(c)
+-    if (records.stored.share?.name !== c.name && !holder(c.name, c.nodeId)) await location.remove(c.name)
++    if (records.stored.share?.name !== c.name && !holder(c.name, c.nodeId)) {
++      await location.remove(c.name).catch((error) => {
++        ctx.log(`PROBE folder stays: ${words(error)}`)
++        const t0 = Date.now()
++        const again = async () => {
++          if (Date.now() - t0 > 900e3 || holder(c.name)) return ctx.log('PROBE gave up')
++          await location.remove(c.name).then(() => ctx.log(`PROBE folder removed after ${Date.now() - t0} ms`),
++            (e) => { ctx.log(`PROBE +${Math.round((Date.now() - t0) / 1000)}s ${e.code}`); setTimeout(again, 5000).unref() })
++        }
++        setTimeout(again, 1000).unref()
++      })
++    }
+     live.delete(keyOf(c.nodeId, c.name))
+     if (!c.record) return
+     records.stored.connections = records.stored.connections.filter((record) => record !== c.record)
+--- shared-file-system/ui/page.js (b56bb72)
++++ prototype
+@@ -176,7 +176,7 @@
+   let lines = from;
+   let actions = '';
+   if (ui.connecting === key || isAt(view.busy?.doing === 'connect' && view.busy, row) || row.state === 'connecting') {
+-    if (!stepIsFor(row)) actions = spinning('connecting');
++    if (!stepIsFor(row)) actions = spinning('connecting') + (row.used && row.state === 'connecting' ? disconnect : '');
+   } else if (row.state === 'ended') {
+     pill = ['off', 'ended'];
+     lines = sub(t('endedLine', { computer: row.computer }));

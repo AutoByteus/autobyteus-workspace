@@ -18,6 +18,7 @@
 | SR-012 | Requirements | The founder, 2026-12-24 | N/A | Approved (SR-011), API/E2E passed (API-REV-002) | Approved by the founder | REQ-012, AC-024, DEC-834-24, DEC-834-18 | The release is part of the ticket |
 | SR-013 | Requirements, Design, Evidence | Delivery DR-001: Blocked, partial release | N1-A, N1-B | Approved (SR-012), beta released | Passed (ARCH-REV-009) | REQ-001; AC-001, 013; DS-007; DEC-834-25 | Unmount also when macOS refuses; a network drive is refused in words |
 | SR-014 | Requirements | CRR-008 (Fail, Design Impact) | CR-011 | Passed (SR-013), built (IR-006) | Approved | AC-013; DEC-834-26 | About 5 s accepted for one rare case; no technical change |
+| SR-015 | Design, Requirements, Evidence | CRR-010 (Fail, Design Impact) after API-REV-003 | CR-012 to CR-014 | Approved (SR-014), API/E2E failed | Ready for its review | UC-005, 004; AC-013, 014; DS-007; DEC-834-27 | A connection ends with the unmount; a refused mount says so; always a button |
 
 ## Revision Entries
 
@@ -217,3 +218,15 @@
 - **Decision:** the limit is adjusted for this case, DEC-834-26. The related case C-26 (the user presses Disconnect while macOS's question is open) falls under the same limit; no evidence is needed for it.
 - **Approval:** the Solution Designer, by the founder's guidance of the same day. **Classification:** unchanged, Large / High. **Review:** no new architecture review: no technical decision changes.
 - **Next action:** the Code Reviewer closes CR-011; then API/E2E as SR-013 names it.
+
+### SR-015 — Refused by macOS, second correction
+
+- **Phase and classification:** Design Impact (CR-012, CR-013), a limit of my own (CR-014).
+- **Trigger:** API-REV-003 (Fail) and the Code Reviewer's CRR-010. **Prior status:** SR-014; built (IR-006). **Current status:** ready for its review.
+- **Second failed correction, so the approach was examined first.** SR-013 was proven in a small test app, which did only the unmount. The approach (the disk service) holds; what fails is that removing the empty folder counted as part of Disconnect. Alternative rejected: unmount as soon as macOS refuses and mount again to look. It would mount and unmount every few seconds and ask every program on the Mac each time.
+- **Changed:** `drop`, `keep`, the mount's error, one button on the page; the texts are the existing ones. Only the extension changes: not the file server, not AutoByteus.
+- **Proven before handing on:** the changed extension in the signed beta with macOS's protection on, every step of UC-005 except Remove, which uses the same code as Turn off (evidence 19).
+- **Approval:** the Solution Designer within the direction (DEC-834-27); the founder told. **Classification:** unchanged, Large / High.
+- **To repeat after the build, with the signed app:** E35, E35b, E36, E36b, E37, E39, E41 with Dismiss. Not needed: a quit in which macOS refuses `umount`. Two quits in the refused state went through; if one is refused, the next start clears it as after a kill.
+- **Design case:** Case 68 in `docs/design-cases.md`.
+- **Next action:** the Architecture Reviewer, this difference only; then the extension's build, source review, API/E2E, and delivery at step 3 of REQ-012.

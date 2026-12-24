@@ -869,3 +869,14 @@ Principle 19 (the design walk); see also Case 65.
 - **How it was found:** a refused git commit was about to be accepted as a limit because "nothing is lost". That had been tested with one way of committing. The reviewer tested the sentence itself, with other commands and with ordinary edits.
 - **The fix adopted:** a file is asked about again at each open; folders are still remembered. The local program repeats an answer for 50 ms, because macOS otherwise asks at every small read.
 - **How to notice it:** for every cache or delay ask what a program does next with the old value. If it writes something derived from it, the delay is a lost update. And before "nothing is lost" goes into a document, test it with each ordinary way of changing data, not with the one that raised the question.
+
+### Case 68: Proven In A Stand-In, Step By Step But Not To The End (autobyteus-834, CR-012 to CR-014)
+
+Principle 19 (the design walk).
+
+- **The design said:** when macOS refuses AutoByteus a mounted folder, its disk service can still unmount it, so Disconnect works. A small test app with the same refusal had proven that.
+- **What it missed:** Disconnect does more than unmount. After it, macOS also refused to remove the empty folder and, for a while, to mount it again. The code forgot the connection only after the removal, so the user was left with "Connecting…" and no button. And the app ends an extension's streams before it stops the extension, an order the test app did not have.
+- **Why the tests missed it:** the stand-in for macOS in the test suite refused exactly the one call the design knew about.
+- **The fix adopted:** a connection is ended when its folder is unmounted; cleaning up is tried and may fail. Every state of a row has a button that ends it. The change was tried in the released, signed app, from the first press to the next start, before it was handed on.
+- **How to notice it:** when a system refuses one call, assume that it refuses the neighbours of that call too, and walk the whole user action in the real program. In a clean-up with several steps, mark the step after which the user is done; nothing after it may keep him waiting.
+

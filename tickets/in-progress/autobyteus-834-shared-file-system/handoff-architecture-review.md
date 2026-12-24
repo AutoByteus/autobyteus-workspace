@@ -1,18 +1,23 @@
 # Handoff to the architecture review — autobyteus-834
 
-**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High (the whole solution; this difference is small). **Revision:** SR-013. **For:** a review of this difference, after ARCH-REV-008 (Pass).
+**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High (the whole solution; this difference is small). **Revision:** SR-015. **For:** a review of this difference, after ARCH-REV-009 (Pass).
 
-AutoByteus is merged and in beta (v1.5.21-beta.4). The file server and the extension are not released: delivery stopped before them, because its check with the signed app found two failures (`release-deployment-report.md`, N1-A and N1-B).
+AutoByteus is merged and in beta. The file server and the extension are not released. With the signed app the correction of SR-013 failed: after "Don't Allow" the unmount works, but Disconnect does not finish (CRR-010: CR-012, CR-013, CR-014).
 
-**Changed (SR-013):**
-- After "Don't Allow", macOS can block `umount`: `unmount` then uses macOS's disk service (`diskutil unmount force`); a refused connection is unmounted before its stream ends.
-- A folder on a network drive is refused with its own sentence (`networkDrive`).
-- "Files & Folders" as macOS writes it. macOS's question for an external disk stays untested (DEC-834-25).
-- Read: SR-013; in the design "When macOS refuses the folder", "A folder on a network drive", DS-007; REQ-001, AC-013, DEC-834-25; note P-18; `evidence/18-unmount-when-macos-refuses.txt`.
+**Changed (SR-015), only in the extension:**
+- A connection is ended when its folder is unmounted. Removing the empty, locked folder is tried and may fail; the next start removes it.
+- If the unmount itself fails, the connection is taken up again and the button stays.
+- A mount that macOS refuses is `notAllowedHere`, not `unreachable`, also for the user's own Connect.
+- "Disconnect" also stands beside "Connecting…".
+- Turn off, Update and Remove: about 5 s accepted on such a Mac.
+- Read: SR-015; in the design "When macOS refuses the folder" and DS-007; AC-013, AC-014, DEC-834-27; note P-19; `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/19-refused-with-the-signed-app.txt`; the prototype `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/probes/mac-signed-app/prototype.diff` (it shows the idea and has measuring code; the design decides).
+- Unlike SR-013, this was tried in the signed beta with macOS's protection on before the handoff, all steps except Remove. Not tried there: both ways to unmount failing (never seen; for the test suite).
 
-**After a Pass, for the Implementation Engineer:** the extension (`/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system`) and the file server (`/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system`), with the tests the design names. Both worktrees first take their `main` (delivery's merge). AutoByteus's code does not change. Then the source review, and API/E2E: what SR-013 names under "To repeat after the build". Delivery then goes on at step 3 of REQ-012, which the founder has approved.
+**After a Pass, for the Implementation Engineer:** the extension (`/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system`, `b56bb72`), with the tests the design names, above all the stricter stand-in for macOS. The file server and AutoByteus do not change. Then the source review, and API/E2E: what SR-015 names under "To repeat after the build". Delivery then goes on at step 3 of REQ-012, which the founder has approved.
 
 ## Earlier rounds
+
+**SR-013, SR-014:** the disk service when macOS refuses `umount`; network drives refused (passed, ARCH-REV-009; N1-B confirmed by API/E2E); the 5 s limit.
 
 **SR-010 to SR-012:** a Mac asks again about each file, with the door's repeated answer (passed, ARCH-REV-008); the speed limit for a Mac; the release as part of the ticket.
 
@@ -43,9 +48,9 @@ The founder wants one computer (another Mac with a big disk, or a Linux machine 
 
 | File | |
 | --- | --- |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/requirements-doc.md` | Approved, SR-013 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/requirements-doc.md` | Approved, SR-015 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/design-spec.md` | To review |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/investigation-notes.md` | Facts C-1 to C-28, results P-1 to P-18, unproven N-1 to N-9 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/investigation-notes.md` | Facts C-1 to C-28, results P-1 to P-19, unproven N-1 to N-9 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/solution-revision-record.md` | |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/follow-ups.md` | FU-834-01 to 11; 09 is resolved by SR-009 and SR-010 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/10*`, `11*`, `12*`, `13*` and `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/probes/` | Results and prototypes |

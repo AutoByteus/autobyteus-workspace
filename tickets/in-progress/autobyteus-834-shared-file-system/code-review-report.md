@@ -5,13 +5,13 @@ repository, `F:` is the file server repository.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 6); rounds 1 to 5 were `Implementation Review`
 - Requirements Doc Reviewed As Context: `requirements-doc.md`
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (only the entries the other documents cite)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (index)
 - Design Spec Reviewed As Context: `design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: the approved UI/UX specification, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-012, SR-013 (this round); SR-007 to SR-011 before
+- Relevant Solution Revision IDs: SR-012 to SR-014 (this round); SR-007 to SR-011 before
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-009 (this round); ARCH-REV-005 to ARCH-REV-008 before
@@ -19,15 +19,14 @@ repository, `F:` is the file server repository.
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-006
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-008
-- Current Review Round: 5
-- Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): the change is bounded: one unmount rule in the extension, one refusal in the file server, their texts and tests. AutoByteus code did not change. The rest stands from CRR-001 to CRR-007
-- Trigger: Implementation Engineer, IR-006: SR-013, for delivery's failures N1-A and N1-B (DR-001)
-- Prior Review Round Reviewed: 4 (CRR-006, Pass)
-- Latest Authoritative Round: 5
+- Current Code Review Revision ID: CRR-010
+- Current Review Round: 6
+- Review Scope: round 6 looks only for the origin of F-01, F-02 and F-03. The sections on structure, size and scenarios below are round 5's and stand, except where this round names a change
+- Trigger: API/E2E Engineer, API-REV-003 (Fail) on IR-006
+- Prior Review Round Reviewed: 5 (CRR-008, CRR-009, Pass)
+- Latest Authoritative Round: 6
 - Delivery re-entry: `release-deployment-report.md`, N1-A and N1-B; `delivery-revision-record.md`, DR-001
-- Failure-origin fields: N/A
+- Failure-origin fields: `api-e2e-execution-coverage-report.md`, `api-e2e-coverage-investigation.md` ("Round 3"), `api-e2e-revision-record.md` (API-REV-003); cases E35, E35b, E36, E36b, E37, E38, E39, E41; evidence `evidence/api-e2e/R3-*`
 
 ## Routing Classification Review
 
@@ -52,7 +51,7 @@ repository, `F:` is the file server repository.
 - Approved requirements basis understood: one computer shares one chosen folder; the owner's other nodes use it at the same path, with the contents that were written (REQ-004), errors instead of hangs, and return without a click (REQ-005).
 - Design spec's use cases and production paths verified against the implementation: yes, by the handoff's behavior trace, each followed in the code.
 - Design review reports confirmed: ARCH-REV-005, ARCH-REV-006, ARCH-REV-008 and ARCH-REV-009, Pass. ARCH-REV-009's walk did not include "Stop sharing" on the storing computer (CR-011).
-- Behavior-basis status: `Confirmed`, except one case of UC-005: `Contradicted` (CR-011)
+- Behavior-basis status: `Confirmed`, except UC-005 and the state shown in UC-004 on a Mac that macOS refuses: `Contradicted` by the signed app (CR-012 to CR-014)
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none
 
@@ -62,7 +61,7 @@ repository, `F:` is the file server repository.
 | UC-002 | Confirmed | `connect` → `door` → `ctx.ownNodes.open` → `S:remote-collaboration/channel/peer-extension-client.ts` → carrier → `inbound/extension-channel-receiver.ts` → mount | — |
 | UC-003 | Confirmed; CR-001, CR-002, CR-004, CR-006 and CR-008 are resolved, and so is AR-014 (an edit on a Mac removed another computer's change) | `S:file-shares/`, `S:workspaces/workspace-manager.ts`; file work in `F:internal/share/operations.go`; `F:internal/nfs/again.go`; on a Mac `E:server/index.mjs` `macMountOptions` and `F:internal/door/repeated.go` | — |
 | UC-004 | Confirmed; CR-003 and CR-004 are resolved | states in `E:server/index.mjs`, `S:file-shares/share-unavailable-text.ts` | — |
-| UC-005 | Contradicted in one case: CR-011. N1-A's own steps are resolved with the refusal stood in | `stopSharing`, `disconnect`, `stop(ctx)` → `release` → `location.unmount` | "Stop sharing" there while a connected Mac refuses the folder: the folder goes after 5.2 s, not within 5 s |
+| UC-005 | Contradicted on a Mac that refuses: CR-012, CR-014. N1-A is not resolved | `stopSharing`, `disconnect`, `stop(ctx)` → `release` → `location.unmount` | — |
 | UC-006 | Confirmed; CR-003 is resolved | `start(ctx)`, `S:restart-resume/runs-back-after-restart.ts` | — |
 | UC-007 | Confirmed | `outgoing-files.ts` → `received-files.ts` → `FileShares.localPath` | — |
 | UC-008 | Confirmed | `shared-workspace-skill-entry.ts`, `workspace-skill-materializer.ts` | — |
@@ -109,16 +108,16 @@ repository, `F:` is the file server repository.
 | C-22 | `file_shares.md` says only the owner may read the list of shares | Engineering contract: that document is what later changes follow | The next developer who takes `fileShares` off the phone's list to match it | The phone loses its shared folders | `autobyteus-server-ts/docs/modules/file_shares.md:24` | Promote | This ticket | CR-010, resolved |
 | C-23 | A change that got no answer is counted back while the storage computer may still be doing it | S-6 | A frozen storage computer, a failed save, and a look within 50 ms of its return | The program was told that the save failed | Reading, `door.go` `sweep` | Reject | — | No false success; needs three coincidences |
 | C-24 | Within the 50 ms a Mac program can read the old text or a cut one | S-6 | Another computer's save between a look and a read | As AR-016 says | ARCH-REV-008 | Reject | — | Accepted in DEC-834-21 |
-| C-25 | A refused folder is unmounted quickly only while the stream is there. When the storing computer ends it, the disk service waits for the door | S-7 | Two ordinary presses: "Don't Allow" (the highlighted button) on one Mac, "Stop sharing" on the other computer. No coincidence | The folder goes 5.2 s after the press, over AC-013's 5 s | `review-evidence/crr-008/`: 26 of 27 between 5.19 and 5.27 s, one over 15 s | Promote | This ticket | CR-011 |
-| C-26 | Disconnect or Turn off while macOS's question is still open: `denied` is not set, so the stream ends first | AC-013 | A user who presses instead of answering. Needs macOS to refuse `umount` before an answer | 5.2 to 5.5 s; Turn off answers at 4.5 s with the folder still mounted (handoff, Known Risks) | Not known: delivery's log has 90 refusals after a reset permission, evidence 18 has 5 of 5 that went through | Hold for Evidence | This ticket | Same cause as C-25; the fix of CR-011 can cover it. ARCH-REV-009 assumed about 4 s here |
-| C-27 | After both ways failed, a press of Disconnect has ended the loop, so the row stays "not allowed" also after a later "allow" | UC-005 | Both `umount` and the disk service fail, then the user allows and does not press again | Disconnect still works | Reading | Reject | — | Needs a second failure nobody has seen |
+| C-25 | A refused folder is unmounted quickly only while the stream is there. When the storing computer ends it, the disk service waits for the door | S-7 | Two ordinary presses: "Don't Allow" (the highlighted button) on one Mac, "Stop sharing" on the other computer. No coincidence | The folder goes 5.2 s after the press, over AC-013's 5 s | `review-evidence/crr-008/`: 26 of 27 between 5.19 and 5.27 s, one over 15 s | Promote | This ticket | CR-011, resolved by SR-014 |
+| C-26 | Disconnect or Turn off while macOS's question is still open: `denied` is not set, so the stream ends first | AC-013 | A user who presses instead of answering. Needs macOS to refuse `umount` before an answer | 5.2 to 5.5 s; Turn off answers at 4.5 s with the folder still mounted (handoff, Known Risks) | Not known: delivery's log has 90 refusals after a reset permission, evidence 18 has 5 of 5 that went through | Reject | — | SR-014 puts it under the same limit as C-25 and asks for no evidence |
+| C-27 | After both ways failed, a press of Disconnect has ended the loop, so the row stays "not allowed" also after a later "allow" | UC-005 | Both `umount` and the disk service fail, then the user allows and does not press again | Disconnect still works | Reading | Reject | — | Rejected as \"a second failure nobody has seen\". The same dead end is reached another way: CR-012 |
 | C-28 | A Mac disk that a FUSE program mounts without "local" is called a network drive | REQ-001 | A user of such a driver | He is told to choose another folder; nothing is lost | Reading | Reject | — | The design's rule; `disks` already leaves such drives out |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each confirmed use case | 1 | Fail | CR-011. Disconnect and Turn off of a refused folder with a healthy stream: 0.06 to 0.15 s (IMP-50). The network drive is refused on both systems (IMP-50, IMP-51) | CR-011 |
+| Runtime correctness of each confirmed use case | 1 | Pass | Disconnect and Turn off of a refused folder with a healthy stream: 0.06 to 0.15 s (IMP-50). The network drive is refused on both systems (IMP-50, IMP-51). A refused folder whose stream is gone: about 5.2 s, inside AC-013 as SR-014 words it | — |
 | Implementation matches approved supplemental artifacts | 1 | Pass | Texts, states, focus and dialogs compared with the UI/UX specification; decisions k and l are recorded | — |
 | Data contract followed | 2 | Pass | `known-shares.json`, `share.json`, `connections.json`, the `sharedFiles` wire fields and contract 5 as designed | — |
 | Persisted-data transition decision followed | 2 | Pass | New files only; no old shape is read | — |
@@ -192,17 +191,17 @@ None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: none open. CR-010's line is right now. Both `README.md` name the new behavior. Whatever answers CR-011 goes into `design-spec.md` (DS-007 and "When macOS refuses the folder").
+- Docs impact: none open. CR-010's line is right now. Both `README.md` name the new behavior. The limit of DEC-834-26 is in `requirements-doc.md` and `design-spec.md`.
 
 ## Additional Material Premise Validation
 
-Upstream decisions: unchanged. New: the design's premise "with the stream there it takes 0.2 s" holds, but AC-013 also covers a case in which the stream is already gone (S-7).
+Upstream decisions: unchanged. New: the design's premise "with the stream there it takes 0.2 s" holds, but AC-013 also covers a case in which the stream is already gone (S-7). SR-014 gives that case its own limit.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-011 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-012, CR-013, CR-014 |
 | 2 | `Data Contract And Data-Model Tightness` | 10 (carried from CRR-001) | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 (carried from CRR-001) | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 (carried from CRR-001) | — |
@@ -214,11 +213,59 @@ Upstream decisions: unchanged. New: the design's premise "with the stream there 
 | 10 | `Cleanup Completeness` | 10 | — |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 9.7. Category 1 is below the pass bar of 9.2, so the review does not pass.
+Overall: 9.7. Category 1 is below the pass bar of 9.2. Round 5's 10 is withdrawn; only category 1 was scored again.
 
 ## Findings
 
-CR-001 to CR-010 are resolved (`code-review-revision-record.md`). One finding is open.
+CR-001 to CR-011 are resolved (`code-review-revision-record.md`). CR-012 to CR-014 are open.
+
+### Failure origin (round 6)
+
+My own reality check of the failing cases: **passed**. A user presses "Don't Allow", which macOS highlights, and later ends the connection or switches the extension. It needs no coincidence. The tests held or delayed nothing: the signed app, macOS's own window, the page's buttons.
+
+| | F-01 → CR-012 | F-02 → CR-013 | F-03 → CR-014 |
+| --- | --- | --- | --- |
+| Origin | Design (SR-013), and an earlier review gap in part | Design; the refusal itself is runtime-only | Design (SR-013), and an earlier review gap |
+| Owner | Solution Designer | Solution Designer | Solution Designer |
+
+The code does what SR-013 says. SR-013 rests on three premises that do not hold on a real Mac:
+1. Once the disk service has taken the folder, Disconnect can finish. (macOS then refuses to remove the empty folder.)
+2. The folder can be mounted again afterwards. (macOS refuses that too, for a time.)
+3. A refused folder is unmounted while its stream is there. (Turn off, Update and Remove end the stream first.)
+
+### CR-012 — After "Don't Allow", Disconnect and Dismiss fail and leave a row without a button
+
+- Severity and category: `High`, 1. This one hurts: 7 of 7 presses in sessions where macOS had refused the unmount, and a restart does not help.
+- Violates: REQ-009, AC-013, AC-014; scenario UC-005
+- Production path, `E:server/index.mjs` `drop`: `c.abort.abort()` → `release` succeeds (`umount` refused, disk service takes the folder, stream and door end) → `location.remove` → `rmdir` → `EPERM`. The lines after it, which forget the connection and its record, do not run. The loop has ended through the abort, so nothing tries again. `stateOf` finds no stream and says `connecting`, for which `E:ui/page.js` shows a spinner and no Disconnect.
+- Evidence: `R3-E35-disconnect-while-refused.log`: `umount deny file-unmount`, the disk service's `success`, `AutoByteus deny(1) file-write-unlink`, `disconnect failed: EPERM … rmdir`; `R3-E35b-02-second-fresh-refusal-disconnect.png`.
+- Could the source review have caught it? In part. That macOS refuses `rmdir` could only be seen on a real Mac with its protection on. That any failure after `release` ends in a spinner without a button can be read in `drop`. I looked at a failed unmount only (C-27) and rejected it.
+- Required action: a decision on what Disconnect does when only the empty, locked folder cannot be removed, who removes it later, and what the next Connect does with it. Whatever fails, the row must keep a button that works.
+
+### CR-013 — When macOS refuses the mount, the page says the other computer cannot be reached
+
+- Severity and category: `High` by the rule (a wrong state on a supported path), 1. The harm is smaller: it corrected itself after 37 and 40 s in the two Turn off → on runs. After a kill it had not after 30 s, when Disconnect was pressed; after a failed Disconnect it was still refused at 185 s.
+- Violates: AC-014; UC-004's promise to name what is missing
+- Production path: Turn on, or a start after a kill → `attempt` → `location.mount` → `mount_nfs` refused by macOS (`deny(1) file-mount`) → `keep` catches it and sets `unreachable` → "Not reachable … until office is back".
+- Evidence: `R3-mac-denied-episodes.log` (23, 17, 30 and 33 refused mounts), `R3-E36b-04-page-after-on.png`; the storage computer was up.
+- Could the source review have caught it? The refusal: no. The wrong words: yes. `keep` gives every local failure the state `unreachable`, and the design's states have none for "this computer could not mount it". No earlier round, mine included, named that.
+- Required action: a decision on what the page says while macOS refuses the mount. "Not allowed by macOS" exists and is true here.
+
+### CR-014 — Turn off and Remove take 5.1 to 5.3 s after "Don't Allow"
+
+- Severity and category: `High` by the rule (AC-013 says 5 s), 1. The harm is as small as CR-011's: 0.1 to 0.3 s, no file at risk. DEC-834-26 does not cover it, because the storage computer is up.
+- Production path: Off, Update, Remove or Install again → `ExtensionManager.unload` → `tellStopping` → `endExtensionStreams` (`S:compositions/build-studio-server.ts:317`) → only then the extension's `stop` → `release`. The stream is gone before `release` runs, so its new order has nothing to work with, and the door holds the disk service's call for 5 s.
+- Evidence: `R3-E36-turn-off-from-refused.log` and `R3-E37-remove-from-refused.log`: queued, then success 5.17 and 5.04 s later. Disconnect in the same state, where the extension ends the stream itself, takes about 0.1 s. The cause is read from the code and fits those times; nobody instrumented it.
+- Could the source review have caught it? **Yes; this is my gap.** The line is this ticket's own (`d1e348f7ce`), and `design-spec.md` itself says that Off ends the stream. IMP-50 called the extension's `stop` directly, without the node, and I took its 0.13 s for Turn off as proof.
+- Required action: the Solution Designer's choice, as with CR-011: another order for a refused folder, a door that stops holding when its connection is given up, or DEC-834-26's limit for this case too.
+
+### For the tests, whatever is decided
+
+The extension's stand-in for macOS passes all three. It should refuse `rmdir` and the next mount after the disk service took a folder, and end the streams before `stop`, as the node does. API/E2E proposes the same.
+
+### One limit of the evidence: quitting while macOS refuses the unmount
+
+E38's quit (under 0.8 s) is counted as passed. In that session macOS let `umount` through: `R3-mac-every-unmount.log`, 20:05:37, has no refusal. So nobody has seen a quit in which macOS refused it. By the code it should be fast, because a quit stops the extensions before the streams (`closeProcessResources`). It belongs in the next run.
 
 ### CR-011 — "Stop sharing" leaves the folder on a refused Mac for longer than AC-013 allows
 
@@ -241,7 +288,7 @@ CR-001 to CR-010 are resolved (`code-review-revision-record.md`). One finding is
   - **Or** AC-013 gets another limit for this case, as a requirement decision.
   - Either way a test, and one timed run on a real mount.
 - Classification and owner: `Design Impact`, Solution Designer. The code does what SR-013 says.
-- State: open
+- State: **resolved by SR-014** (`9f66a15899`, DEC-834-26), a requirement decision of the Solution Designer. AC-013 now allows about 5 s, normally within 10 s, on a Mac that macOS refuses when the connection has just ended. 26 of my 27 runs meet it. The run over 15 s does not; the decision names it and asks for nothing more. The code is unchanged.
 
 ## Integration With The Target
 
@@ -261,22 +308,21 @@ All three targets were merged by delivery and are contained in the branches (fet
 
 ## Residual Risks
 
-- Not run yet: N1-A with the signed app and macOS's protection on. SR-013 gives it to API/E2E, after CR-011.
-- C-26: whether macOS refuses `umount` while its question is open. Only the signed app can show it.
-- My runs stood in the refusal, as IMP-50 did: the machine's protection is off.
-- One unmount took more than 15 s and is unexplained (CR-011).
-- Not tried by anybody: an SMB or FUSE drive; macOS's question for a real external disk (accepted in DEC-834-25).
+- Why macOS refuses the unmount in some sessions only is not known, nor how long it refuses the next mount.
+- Quit while macOS refuses the unmount was not seen (above).
+- Disconnect or Turn off while macOS's question is open: under DEC-834-26's limit by SR-014, not run (E46 dropped).
+- One unmount took more than 15 s in round 5 and is unexplained. Named in DEC-834-26.
+- Not tried: a real external disk's question (accepted in DEC-834-25); a real NAS; a link into a network drive while refused.
 - Accepted earlier: AR-016 (a cut text within 50 ms), C-15 (an append on Linux 7.0).
-- I did not repeat the suites; IMP-48 and IMP-49 stand for these commits.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Fail`
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Fail`: SR-013's premise does not cover S-7
-- Score: overall 9.7 `/10`; category 1: 7 (CR-011); the others 10
-- Failure Origin (when applicable): N/A
+- Material-Premise Gate: `Fail`: three premises of SR-013 do not hold
+- Score: overall 9.7 `/10`; category 1: 7 (CR-012, CR-013, CR-014); the others 10, carried from round 5
+- Failure Origin: design (SR-013) for all three; an earlier review gap for CR-014, in part for CR-012 and CR-013
 - Classification: `Design Impact`
 - Recommended Recipient: `/solution_designer`
-- Notes: the rest of IR-006 is right as built: N1-B, and Disconnect and Turn off of a refused folder with a healthy stream. Nothing in the product worktrees was changed by this review.
+- Notes: N1-B is closed by API/E2E on both systems. N1-A stays open as CR-012. Nothing in the product worktrees was changed by this review.
