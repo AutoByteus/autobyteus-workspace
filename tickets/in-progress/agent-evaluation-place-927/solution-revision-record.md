@@ -236,3 +236,8 @@
 ### SR-029: a team as builder is set up like a team
 
 - The user: with a team as builder, the page should follow the setup of an agent team. New chat already does it (E-33): REQ-024, AC-019 new.
+- Checked: `61b237a7`, all pictures seen, and clicked in Chrome: collapse and open, drag, member settings, send; no page errors.
+
+### SR-030: the page names its builder
+
+- The user asked for the builder's name on the page and chose "Agent Builder", below it "by" and the name. DEC-026 new, REQ-001 and AC-011 changed.

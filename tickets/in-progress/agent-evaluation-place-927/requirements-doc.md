@@ -2,16 +2,16 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-029); the design follows
-- Current solution revision ID: SR-029
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-030); the design follows
+- Current solution revision ID: SR-030
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: not yet
-- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `2278b8c7` for the main page and the panel; its specification and the 50 older pictures still show the earlier design),
-  checked against SR-014; it still has the cards that DEC-019 removes, and the sign-in and Computers tab that DEC-024 removes. Its brief: [product-design-request.md](product-design-request.md)
+- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `61b237a7` for the page; its specification and the older pictures are being brought into line),
+  checked against SR-029. The first brief, now old: [product-design-request.md](product-design-request.md)
 
 ## The User's Direction (2026-12-23, this conversation)
 
@@ -118,7 +118,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | Requirement | Use Cases | Feasibility Evidence |
 | --- | --- | --- | --- |
-| REQ-001 | The place has its own entry in the main menu and opens ready to talk. Its middle is the New chat page: the same message field with files, workspace, approval, model and effort; the title is Agent Builder | UC-001 | N/A |
+| REQ-001 | The place has its own entry in the main menu and opens ready to talk. Its middle is the New chat page: the same message field with files, workspace, approval, model and effort; the title is Agent Builder, and below it stands who does the work: "by" and the name of the agent or team with the category (DEC-026) | UC-001 | N/A |
 | REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: the category `agent-builder` says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
 | REQ-004 | There is one chat field for everything. Evaluating and improving an existing agent needs no typing: put it into the field and send. The page then gives the builder one fixed order with the agent's name, and with it what he wrote, if anything. A new agent begins with what he writes there. The conversation then opens, and he goes on writing there when he wants | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
@@ -164,7 +164,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-012 | REQ-016, REQ-023 | UC-014 | With a Claude subscription signed in on this computer and no key, the first test runs without asking for anything. After it, no process and no data folder of a test copy is left |
 | AC-013 | REQ-016 | UC-009 | The app is closed or stopped by force during a test: after the next start no test copy is left running, and the conversation can go on |
 | AC-019 | REQ-024 | UC-001 | With the Agent Package Creator Team as builder, the user gives its reviewer another model than the creator, sends, and both run with their own. With a single agent as builder, no line about members is shown |
-| AC-011 | REQ-015 | UC-001 | With one builder on the node, the opening page has no choice of a builder. With a second one it has, ours is chosen, and the first message goes to the chosen one. In Agents, New chat and @ the Agent Package Creator is found as today |
+| AC-011 | REQ-015 | UC-001 | With one builder on the node, the opening page names it below the title and has no choice of a builder. With a second one it has, ours is chosen, and the first message goes to the chosen one. In Agents, New chat and @ the Agent Package Creator is found as today |
 
 Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.
 
@@ -205,6 +205,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-023 | A screen large enough to sign in | No sign-in any more (DEC-024) | Solution Designer | Withdrawn |
 | DEC-024 | Where do test runs happen, so that every user can evaluate with his subscription? | In two temporary test copies on the same computer, on the login that is there; only the default account. Passing the Mac's login to computers (relay) is forbidden by Anthropic for a shipped feature (924). Tried with the downloaded app: E-28. Accepted by the user: the tested agent also sees the Claude skills and hooks of this computer, as every agent of the app does. The tested agent works on the user's computer with his rights, as every agent does; it is no protection against an agent from a stranger. Replaces DEC-006 and DEC-012 | User, 2026-12-23 | Decided |
 | DEC-025 | Does the page install the missing package with one click? | No. The user: "it installs our agent package and then the user doesn't know what has been installed, then they feel scared". A sentence, and the user imports it himself where he sees what it is | User, 2026-12-23 | Decided |
+| DEC-026 | Does the page say who the builder is? | Yes, always, in small text below the title: "by Agent Package Creator Team". The title stays Agent Builder: it is the name in the menu, says what one can do there, and stays when the builder changes. The user asked for more transparency and chose this over the team's name as the title | User, 2026-12-24 | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
