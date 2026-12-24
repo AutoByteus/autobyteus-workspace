@@ -40,7 +40,7 @@ export async function runBash(
     onMovable: foregroundCommands ? move => foregroundCommands.running(move) : undefined });
   if (outcome.kind === 'moved') return movedResult(outcome, resolvedCwd);
   const { call, started } = outcome;
-  const ended = await manager.takeEndsSince(mark);
+  const ended = await manager.takeEndsSince(mark, command);
   return new TerminalResult(call.stdout, call.stderr, call.exitCode, call.timedOut, resolvedCwd, started, ended);
 }
 

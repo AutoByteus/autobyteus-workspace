@@ -1,15 +1,21 @@
 /** A running foreground command moved to the background: the real processes, their output and their one end. */
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { TurnForegroundCommands } from '../../../../src/agent/turn-foreground-commands.js';
 import { BackgroundProcessManager, type BackgroundTaskState, type CommandRunOutcome,
 } from '../../../../src/tools/terminal/background-process-manager.js';
+import { getBackgroundManager } from '../../../../src/tools/terminal/background-process-context.js';
+import { NativeCommandProcessScope } from '../../../../src/tools/terminal/command-execution/native-command-process-scope.js';
+import { ProcessGroupObserver } from '../../../../src/tools/terminal/command-execution/process-group-observer.js';
 import { runBash } from '../../../../src/tools/terminal/tools/run-bash.js';
 import { COMMAND_HELD_BACK_NOTE } from '../../../../src/tools/terminal/running-command-notes.js';
+import type { TerminalResult } from '../../../../src/tools/terminal/types.js';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const waitFor = async (predicate: () => boolean, timeoutMs = 8_000): Promise<void> => {
@@ -84,6 +90,89 @@ describe.skipIf(process.platform === 'win32')('a foreground command moved to the
     expect((await ended(outcome.task.pid)).outcome).toEqual({ signal: 'SIGTERM' });
     await waitFor(() => !alive(child));
     expect(ends(outcome.task.pid)).toHaveLength(1);
+  });
+
+  /** Runs `command` through run_bash, moves it as an arriving message does, and lets the message be read. */
+  const moveThroughRunBash = async (context: any, command: string) => {
+    const turn = new TurnForegroundCommands();
+    const running = path.join(cwd, `running-${Date.now()}`);
+    const call = runBash(context, `echo > ${running}; ${command}`, cwd, 30, false, { foregroundCommands: turn });
+    await waitFor(() => existsSync(running));
+    await sleep(200);
+    turn.moveToBackground();
+    const moved = await call as { pid: number };
+    turn.messagesTaken();
+    const stop = (stopCommand: string) => runBash(context, stopCommand, cwd, 30, false,
+      { foregroundCommands: turn }) as Promise<TerminalResult>;
+    return { pid: moved.pid, stop };
+  };
+  const stoppedBySigterm = (pid: number) => [expect.objectContaining({ pid, outcome: { signal: 'SIGTERM' } })];
+
+  it('reports its end in the run_bash call that stops it, every time, and leaves nothing for a notice', async () => {
+    const context: any = { agentId: 'moved-command-stop', workspaceRootPath: cwd };
+    const own = getBackgroundManager(context);
+    const stops = [(pid: number) => `kill -- -${pid}`, (pid: number) => `kill -TERM -- -${pid}`,
+      (pid: number) => `kill -- -${pid}; echo stopped`];
+    try {
+      for (let round = 0; round < 6; round++) {
+        const { pid, stop } = await moveThroughRunBash(context, round % 2 ? 'sleep 30 & wait' : 'sleep 30');
+
+        const result = await stop(stops[round % stops.length]!(pid));
+
+        expect(result.backgroundTasksEnded).toEqual(stoppedBySigterm(pid));
+        expect(own.takeUnreported()).toEqual([]);
+      }
+    } finally {
+      await own.stopAllForRunEnd();
+      await own.scope.close();
+    }
+  }, 60_000);
+
+  it('reports it in the stop call also when the process table takes longer to read than 300 ms', async () => {
+    const run = promisify(execFile);
+    let readDelayMs = 0;
+    const scope = new NativeCommandProcessScope(new ProcessGroupObserver(async (file, args, options) => {
+      await sleep(readDelayMs);
+      return await run(file, args, options) as unknown as { stdout: string; stderr: string };
+    }));
+    const context: any = { agentId: 'moved-command-slow-read', workspaceRootPath: cwd, nativeCommandProcessScope: scope };
+    const own = getBackgroundManager(context);
+    try {
+      const { pid, stop } = await moveThroughRunBash(context, 'sleep 30');
+      readDelayMs = 700;
+
+      const result = await stop(`kill -- -${pid}`);
+
+      expect(result.backgroundTasksEnded).toEqual(stoppedBySigterm(pid));
+      readDelayMs = 0;
+    } finally {
+      await own.stopAllForRunEnd();
+      await scope.close();
+    }
+  }, 60_000);
+
+  it('does not make a call that leaves it running wait for it', async () => {
+    const outcome = await runAndMove('sleep 30');
+    const { pid, outputFile } = outcome.task;
+
+    for (const command of ['echo quick', `tail -n 5 ${outputFile}`, `kill -0 ${pid}`, `kill -- -${pid}0`]) {
+      const began = Date.now();
+      expect(await manager.takeEndsSince(manager.markCallStart(), command)).toEqual([]);
+      // A call that stops the command may wait a second for its shell to exit; these do not wait at all.
+      expect(Date.now() - began, command).toBeLessThan(500);
+    }
+  });
+
+  it('returns from a stop that the command ignores, with no end, while the command goes on', async () => {
+    const armed = path.join(cwd, 'armed');
+    const outcome = await runAndMove(`trap '' TERM; echo > armed; sleep 30`,
+      { ready: async () => { await waitFor(() => existsSync(armed)); await sleep(200); } });
+    const stopCommand = outcome.task.stopCommand!;
+    const mark = manager.markCallStart();
+    await manager.run(stopCommand, cwd, { background: false });
+
+    expect(await manager.takeEndsSince(mark, stopCommand)).toEqual([]);
+    expect(manager.list()).toEqual([{ task: outcome.task, end: null }]);
   });
 
   it('writes every byte to its log, also a character the move cut in two', async () => {

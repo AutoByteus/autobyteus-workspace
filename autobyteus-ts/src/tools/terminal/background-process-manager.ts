@@ -6,6 +6,7 @@ import { BackgroundOutputLog, backgroundOutputFolder, removeBackgroundOutputFold
 import { wrapCommand } from './command-execution/command-wrapper.js';
 import { NonInteractiveShellResolver } from './command-execution/non-interactive-shell-resolver.js';
 import { NativeCommandProcessScope } from './command-execution/native-command-process-scope.js';
+import { beforeDeadline } from './command-execution/command-deadline.js';
 import {
   ShellCommandExecutor, type FollowedCallEnd, type MovedShellCall, type ShellCall, type ShellCallOptions,
 } from './command-execution/shell-command-executor.js';
@@ -38,6 +39,8 @@ interface TaskRecord {
    * on until it has reported that end.
    */
   watchedPid: number;
+  /** A moved command only: resolves once its one end is recorded. */
+  movedEnd?: Promise<void>;
   handle: AnchoredCommandHandle;
   log: BackgroundOutputLog;
   end: BackgroundTaskEnd | null;
@@ -48,6 +51,8 @@ interface TaskRecord {
 }
 
 const END_SETTLE_MS = 300;
+/** A stopped moved command's shell exits within milliseconds. One that ignores the signal keeps the stop call this long. */
+const STOP_EXIT_LIMIT_MS = 1_000;
 const signalNames = new Map(Object.entries(osConstants.signals).map(([name, number]) => [number, name]));
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
@@ -69,6 +74,12 @@ const movedOutcome = ({ foreground, completion }: FollowedCallEnd): BackgroundTa
 const pidExists = (pid: number): boolean => {
   try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === 'EPERM'; }
 };
+/** The watched process no longer exists (host only: WSL pids are not host pids). */
+const processGone = (record: TaskRecord): boolean =>
+  record.handle.invocation.processTarget.kind === 'host' && !pidExists(record.watchedPid);
+/** Whether `command` names the process group of `pid`, as a moved task's `stopCommand` does (`kill -- -<pid>`). */
+const namesProcessGroup = (command: string, pid: number): boolean =>
+  new RegExp(`(?<![\\w.-])-${pid}(?![\\w.-])`).test(command);
 
 /**
  * The per-agent owner of native commands beyond their call: runs every `run_bash` call through the command
@@ -144,7 +155,7 @@ export class BackgroundProcessManager {
       { startedMs: moved.startedAtMs, watchedPid: handle.commandPid!, stopCommand: `kill -- -${pid}` });
     this.handles.add(handle);
     if (this.runEnded) void this.scope.stop(handle, 'run-end');
-    void moved.followOutput(bytes => log.append(bytes)).then(end => {
+    this.tasks.get(pid)!.movedEnd = moved.followOutput(bytes => log.append(bytes)).then(end => {
       this.recordEnd(pid, handle, movedOutcome(end));
       this.keepAfterForeground(handle, command, cwd, log, end.foreground?.jobPids ?? []);
     });
@@ -170,14 +181,30 @@ export class BackgroundProcessManager {
   markCallStart(): number { return this.endSequence; }
 
   /**
-   * The unreported ends recorded since `mark`, now reported. A task whose process is already gone (the agent's
-   * own `kill <pid>`) gets up to 300 ms for its end frame first (host only: WSL pids are not host pids).
+   * The unreported ends recorded since `mark`, now reported. An end the call itself brought about is waited for: a
+   * moved command that the call's `command` stops, and a task whose process is already gone (the agent's own
+   * `kill <pid>`), which gets up to 300 ms for its end frame.
    */
-  async takeEndsSince(mark: number): Promise<BackgroundTaskEnd[]> {
+  async takeEndsSince(mark: number, command: string): Promise<BackgroundTaskEnd[]> {
+    await Promise.all([...this.tasks.values()].filter(record => !record.end && record.movedEnd)
+      .map(record => this.awaitMovedEnd(record, command)));
     const deadline = Date.now() + END_SETTLE_MS;
-    while (Date.now() < deadline && [...this.tasks.values()].some(record => !record.end
-      && record.handle.invocation.processTarget.kind === 'host' && !pidExists(record.watchedPid))) await sleep(20);
+    while (Date.now() < deadline && [...this.tasks.values()].some(record => !record.end && !record.movedEnd
+      && processGone(record))) await sleep(20);
     return this.take(record => record.endSequence > mark);
+  }
+
+  /**
+   * A moved command's end is recorded only after its shell exited and the process table was read, which takes long on a
+   * loaded computer. When the stop call returns the shell often still exists, so the call's text says that it stops it.
+   * Once the shell has exited the end is waited for; the executor's own deadlines bound that. A call that neither names
+   * the command nor finds its shell gone does not wait.
+   */
+  private async awaitMovedEnd(record: TaskRecord, command: string): Promise<void> {
+    const { handle, movedEnd, task } = record;
+    if (!handle.completed && !processGone(record) && !namesProcessGroup(command, task.pid)) return;
+    const exited = await beforeDeadline(handle.completion, Date.now() + STOP_EXIT_LIMIT_MS).then(() => true, () => false);
+    if (exited) await movedEnd;
   }
 
   /** Every unreported end, now reported (the notice's batch). */

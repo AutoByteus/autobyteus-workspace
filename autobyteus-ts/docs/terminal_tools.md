@@ -106,7 +106,9 @@ was moved for a message the agent has not read yet.
   command started, so nothing of the command remains. For a plain `&` job `kill <pid>` stops that process only;
   processes it started stay until the agent kills them or the run ends. `kill -9 <pid>` cannot be forwarded. A command
   moved to the background is stopped with `kill -- -<pid>` (its `stopCommand`), which signals its whole process group;
-  `kill <pid>` does not stop it.
+  `kill <pid>` does not stop it. The call that stops it reports its end: it waits for the end when its command names the
+  group (`-<pid>`), for at most one second if the command ignores the signal. A stop that does not name the group (for
+  example `pkill`, or a group held in a variable) can leave the end to a background task notice.
 - Processes that detach themselves (`nohup`, `setsid`, `disown`, daemons) are not tracked: they are stopped at run
   end and app quit while they stay in the command's process group, and escape when they leave it.
 - On the POSIX `sh` fallback (no bash on `PATH`, e.g. Android) foreground calls run unwrapped and track no `&` jobs;

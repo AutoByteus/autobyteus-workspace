@@ -60,13 +60,13 @@ runPosix('BackgroundProcessManager', () => {
     const { started } = await manager.run('(exit 4) & sleep 0.05; (sleep 0.1; exit 5) & echo x', cwd, { background: false }).then(endedRun);
     expect(started).toHaveLength(1); // the first job ended before the foreground end: not a task
     await ended(manager, started[0].pid);
-    expect(await manager.takeEndsSince(manager.markCallStart())).toEqual([]);
-    expect((await manager.takeEndsSince(before)).map(e => [e.pid, e.outcome])).toEqual([[started[0].pid, { exitCode: 5 }]]);
+    expect(await manager.takeEndsSince(manager.markCallStart(), 'true')).toEqual([]);
+    expect((await manager.takeEndsSince(before, 'true')).map(e => [e.pid, e.outcome])).toEqual([[started[0].pid, { exitCode: 5 }]]);
     expect(manager.takeUnreported()).toEqual([]);
     const next = await manager.run('(sleep 0.1; exit 6) & echo y', cwd, { background: false }).then(endedRun);
     await ended(manager, next.started[0].pid);
     expect(manager.takeUnreported().map(e => e.outcome)).toEqual([{ exitCode: 6 }]);
-    expect(await manager.takeEndsSince(before)).toEqual([]);
+    expect(await manager.takeEndsSince(before, 'true')).toEqual([]);
   });
 
   it('never reports the ends of a platform stop (host shutdown)', async () => {
