@@ -7,6 +7,7 @@
 | IR-001 | architecture reviewer, `design-review-report.md`, pass | AR-015 | `Initial Baseline` | `SR-006`, `SR-007`, `ARCH-REV-003` | Program, phone apps and launcher built; the rest waits for autobyteus-834 |
 | IR-002 | Solution Designer, `solution-revision-record.md`, SR-008 | None | `Requirement Gap` | `SR-008`, `ARCH-REV-003` | The finished parts go to code review; no code change |
 | IR-003 | code reviewer, `code-review-report.md`, round 1 (`CRR-001`) | CR-945-01 to 04, AR-016 | `Local Fix` (01, 03, 04); `Design Impact`, answered by `SR-009` (02) | `SR-009`, `ARCH-REV-004`, `CRR-001` | The four findings fixed in the VPN program; back to code review as parts |
+| IR-004 | Solution Designer, `solution-revision-record.md`, SR-011; code reviewer, `CRR-002` | None | `Initial Baseline` of the complete implementation | `SR-010`, `SR-011`, `ARCH-REV-004`, `CRR-002` | Complete; to the full code review |
 
 ## Revision Entries
 
@@ -71,3 +72,28 @@
   launcher's and the phone apps' checks are not rerun: their code is unchanged
 - Next recipient or routing: `/code_reviewer`; its result and findings go to `/solution_designer`
 - Remaining limitations or risks: the handoff's "Known Risks"; no end-to-end path yet
+
+### IR-004 — The node, the extension package, the web app and the documents: the implementation is complete
+
+- Triggering role, report path, and round: Solution Designer, `solution-revision-record.md`, `SR-011` (build on top of
+  autobyteus-834's reviewed branch), and its later message that 834 is merged; `SR-010` (the name); code reviewer,
+  `code-review-report.md`, `CRR-002` (Pass on the built parts)
+- Triggering finding IDs: `N/A`
+- Classification: `Initial Baseline` of the complete implementation (`IR-001` to `IR-003` were parts)
+- Prior authoritative result: `CRR-002` Pass on parts; implementation incomplete
+- Current authoritative result: implementation complete, ready for the full code review
+- Related solution revision IDs: `SR-010`, `SR-011`
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-002`. API/E2E, delivery: `N/A`
+- Why this revision is recorded: the remaining parts are built and joined with the earlier ones
+- Approved behavior or requirement IDs affected: UC-001 to UC-009, UC-011; UC-010 preserved
+- Implementation delta: node `f4f354a970`; extension package `209a359`, `1944a77`; web `1cf75c07f3`; name `b9ef193fca`;
+  documents `8e612adc21`; two web defects found by joining the parts `4793cb8b97`; test catalogue of exempt routes
+  `be639ce08d`; a module cycle removed `da27226b86`; `host()` test `1445659ae9`; merges `86c6d9d81a`, `15edf41b37`,
+  extensions `feddd17`
+- Changed files or areas: `implementation-handoff.md`, "What To Review, And From Which Base" and "Key Files Or Areas"
+- Local validation and result: IMP-16 to IMP-24 pass; earlier results reused where the code is unchanged. Found by the
+  checks and fixed: a pair request without an account, Connected phones staying empty, the exempt-route catalogue, a
+  new module cycle
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: the handoff's "Known Risks"; no real phone, WireGuard app, router or domain
