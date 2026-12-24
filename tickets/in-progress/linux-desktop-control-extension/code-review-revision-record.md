@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-002 | `Pass` (10) | `Fail`, `Design Impact` | CR-004 (High, new) |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5 / IR-003 | `Fail` | `Pass` (10) | CR-004 resolved |
 | CRR-006 | `api-e2e-test-review-report.md` | Proportional Test-Code Review, round 1 / API-REV-003 | `Pass` (10) | `Pass` | None |
+| CRR-007 | `code-review-report.md` | Implementation Review, round 6 / IR-004 | `Pass` | `Pass` (10) | None |
 
 ## Revision Entries
 
@@ -173,3 +174,28 @@ No prior unresolved findings.
 - Material score or classification changes: None
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: AC-011 after the releases; AC-007, AC-010 and the last part of AC-002 with the user present; FU-011, cause unknown
+
+### CRR-007 — Contract version 6 on the new bases
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review`: core merge `6efea588d4`, extensions `d3b5802` and `72e6baf`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; DR-001
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `Pass`, 10/10 (CRR-005); test-code review `Pass` (CRR-006)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: Desktop Control is contract version 6; both features are kept at every place the two sides changed
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+No prior unresolved findings.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: autobyteus-945 also uses 6; `origin/personal` has moved to `a2354bba4f`, which is not merged here

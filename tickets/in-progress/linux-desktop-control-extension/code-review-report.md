@@ -2,33 +2,33 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`, round 5 (after the failure-origin round CRR-004)
+- Review Entry Point: `Implementation Review`, round 6 (after delivery's DR-001; CRR-006 was the test-code review)
 - Requirements Doc Reviewed As Context: `requirements-doc.md`
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
 - Design Spec Reviewed As Context: `design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: `card/desktop-control-card.html` and `.png`, `evidence/gnome-lab/`, `evidence/results/prototype-contract.md`, `evidence/app-id/`
-- Relevant Solution Revision IDs: `SR-005` (on `SR-003`, `SR-004`)
+- Relevant Solution Revision IDs: `SR-006` (on `SR-003` to `SR-005`)
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: `ARCH-REV-003`
+- Relevant Architecture Review Revision IDs: `ARCH-REV-004`
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-003` (on `IR-001`, `IR-002`)
+- Relevant Implementation Revision IDs: `IR-004` (on `IR-001` to `IR-003`)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5
-- Review Scope: `Full Re-Audit` of the extension; core and agents carried
-- Review Scope Evidence (round >1): the design was revised, the session job got a new field and a new owner (App identity) was added. Core has no code change since `62359603f4`, and agents none since `f0de009`
-- Trigger: source review request from `/implementation_engineer`, IR-003
-- Prior Review Round Reviewed: 4 (CRR-004, `Fail`, `Design Impact`)
-- Latest Authoritative Round: 5
+- Current Code Review Revision ID: `CRR-007`
+- Current Review Round: 6
+- Review Scope: `Targeted Delta Review`: both merges and the Chinese card lines; the rest carried
+- Review Scope Evidence (round >1): line by line, the ticket's own core change on the new base equals its change on the old one, except at the version number and the places both sides changed. In the extension only `extension.json` and `index.mjs` differ from `1b917e5`; the session program, the page and the live suite are identical. Agents unchanged
+- Trigger: source review request from `/implementation_engineer`, IR-004
+- Prior Review Round Reviewed: 5 (CRR-005, `Pass`)
+- Latest Authoritative Round: 6
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
 - API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
-- Relevant API/E2E Revision IDs: `API-REV-002`
-- Delivery fields: `N/A`
-- Failing case, evidence and reality check: API-V02, in CRR-004 and `evidence/code-review/CRR-004-app-id.log`
+- Relevant API/E2E Revision IDs: `API-REV-003`
+- Delivery Report Reviewed: `release-deployment-report.md`, `DR-001` (`Blocked`, contract version 5 taken)
+- Failing case, evidence and reality check: `N/A` this round
 
 ## Routing Classification Review
 
@@ -37,6 +37,21 @@
 - Selected route: `Implementation Review`
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: none. Three repositories, a new trust boundary (the user's desktop) and a frozen contract that grew.
+
+## What Round 6 Checked
+
+autobyteus-834 released contract version 5 for the Shared File System while this ticket was in validation. SR-006 moves Desktop Control to version 6. IR-004 merges both new bases.
+
+- **Version number, both repositories.** Core supports 1 to 6 and reads `desktop-control` only from 6; at 5 it reads no role. The packer follows the same rule, and packs all of `server/` only from 6. The Shared File System stays at 5. No text or test still ties Desktop Control to version 5.
+- **The place that merged wrongly without a conflict** (`SUPPORTED_CONTRACT_VERSIONS`) is right. I looked for others: I compared the ticket's change on both bases, and read every file both sides changed. None found.
+- **Places both sides changed keep both features:** the roles that need this computer, the release step (now awaited; Desktop Control is released first), the web role type, the documents.
+- **Remove of an Off extension,** which this ticket changed, now also reaches the Shared File System. Core loads the part and stops it. Its `stop` reads its records first, never rejects and ends within 4.5 s of the 5 s allowed, so it cannot block Remove. Three states ran on a built server (IMP-22). This host has no mount helper, so taking away a share's link this way was read, not run.
+- **Chinese card lines.** All seven texts match the design, and the page's words. Core and the card's reader accept the shape; an empty line for Off shows nothing (IMP-25, IMP-26).
+
+### For delivery's merge
+
+- `origin/personal` has moved again, to `a2354bba4f` (autobyteus-687). It still supports 1 to 5, so 6 is free, and it merges without a conflict. I tested only that merge, not the merged result.
+- `autobyteus-945` is still unmerged and uses 6 too. The design's second check, right before the merge, stays necessary.
 
 ## What Round 4 Found, And What Round 5 Checked
 
@@ -48,7 +63,7 @@
   - Remove deletes the app file after the permission, also for an extension that is Off. Off and Forget keep it.
   - Without the portal's registry the card says "Not available on this desktop", and the agent's text now covers a desktop that is too old (AR-011).
 - **Proof:** the case "allowed in one scope, used in another" fails on the old code (IMP-14) and passes now (IMP-16).
-- **Not proven yet:** real systemd scopes, log out, reboot and a real update. That is API-V02 and API-V05.
+- **Proven since** by API/E2E round 3 on a virtual machine: real scopes, log out, reboot and a real update (API-V02, API-V05).
 
 ### Three questions from the implementer
 
@@ -76,17 +91,17 @@
 ## Review Scope
 
 - Changed implementation and behavior reviewed: the whole change in three repositories:
-  - core `62359603f4` against `3060fe3960` (no code change this round)
-  - extensions `1b917e5` against `16d283b` (this round: its difference to `5d7fb8b`)
+  - core `6efea588d4` against `674938a23c` (this round: the merge, by its difference to an automatic merge)
+  - extensions `72e6baf` against `b3ec7c6` (this round: its difference to `1b917e5`, without the incoming Shared File System)
   - agents `f0de009` against `3342df0`
 - Files / areas reviewed: every changed source, test and doc file. Also the unchanged code they run through: Extension Manager, server part host, and the computer tools they are modelled on.
-- Explicit exclusions: anything on the user's desktop. No program of this change was run on this host outside Docker.
+- Explicit exclusions: the incoming Shared File System itself, apart from its `stop`; anything on the user's desktop. No program of this change was run on this host outside Docker.
 
 ## Use Cases And Behavior Basis
 
-- Approved requirements basis understood: UC-001 to UC-007, REQ-001 to REQ-013, DEC-001 to DEC-011
+- Approved requirements basis understood: UC-001 to UC-007, REQ-001 to REQ-013, DEC-001 to DEC-012
 - Design spec's use cases and production paths verified against the implementation: yes, each traced in the code
-- Design review report and round confirmed: `design-review-report.md`, round 3 (Pass)
+- Design review report and round confirmed: `design-review-report.md`, round 4 (Pass)
 - Behavior-basis status: `Confirmed`
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none
@@ -95,7 +110,7 @@
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Supported Behavior Evidence |
 | --- | --- | --- | --- |
-| UC-001 | `Confirmed` | `S/extensions/domain/extension-availability.ts` (role, container) → `X/index.mjs` `#checkReadiness` → `X/desktop_bus.py` `check`. Without Python the server part names the packages itself. The command is shown, never run | |
+| UC-001 | `Confirmed` | `S/extensions/domain/extension-availability.ts` (role, container) → `X/index.mjs` `#checkReadiness` → `X/desktop_bus.py` `check`. Without Python the server part names the packages itself. The command is shown, never run. From version 6; beta.4 and beta.5 read the package as unsupported (IMP-21) | |
 | UC-002 | `Confirmed` | Card → `allow` → app file → session job, which registers the fixed app id → `#allowAnswered`: Cancel, no answer and each switch left off have their own answer. An incomplete grant is forgotten again; a complete one is written to `permission.json` (0600) | |
 | UC-003 | `Confirmed` | Tool → `S/desktop-control/desktop-control.ts` `ask` (refuses an application's run) → `Control.#perform` (one at a time, one run) → `#open` (looks up the permission first, no window) → program. The program first makes sure that the shared screen is unchanged. The warm-up comes before `ready`, so the first action counts | |
 | UC-004 | `Confirmed` | Top bar: `Session.Closed` → `on_closed` → `#conclude`. Card: `stopControl`. Both store `stopped` before the agent is answered; only `resume` or a new Allow clears it | |
@@ -126,6 +141,8 @@
 | CG-12 | The app restarts itself in a scope of its own after an update | SC-6 | A real managed update kept the scope | | CRR-004 log | `Reject` | | No longer matters: the fixed app id does not depend on the scope (round 5) |
 | CG-13 | A look or an action finds no picture on an unchanged screen | SC-1 | An ordinary task; seen twice in several thousand captures | The call fails, nothing is sent, the next one works | IMP-17, CRR-005 log | `Promote` | Follow-up | FU-011; cause unknown |
 | CG-14 | The node has another `XDG_DATA_HOME` than the desktop | UC-002 | A start from a terminal that sets its own | Every call fails until a normal start; permission kept | Live case "a name the desktop does not accept" | `Reject` | | Unusual start, safe outcome, as designed |
+| CG-15 | Remove of an Off Shared File System now runs its `stop` | SC-4 | A user removes an extension that is off; no coincidence | A `stop` that fails would block Remove | `shared-file-system/server/index.mjs:1330`; IMP-22 | `Reject` | | It never rejects and is bounded |
+| CG-16 | Removing the Off extension takes away a link of the same name that another node on this computer made | SC-4 | Needs two nodes of one user on one computer, sharing under one name | | Code | `Reject` | | Unsupported set-up, as CG-6 |
 | CG-10 | The screen changes between the check and the end of the same action | SC-5 | Needs the undock within about half a second | | Code | `Reject` | | Coincidence in a short moment |
 | CG-3 | The screen saver does not answer, so `on_closed` waits | UC-005 | Needs GNOME's screen saver to hang at the moment of a stop | Card waits longer | Code | `Reject` | | Unsupported coincidence |
 | CG-4 | The portal is not up yet at login, so the card names a missing package | UC-001 | The app does not start at login by itself | | No autostart in the app's Electron code | `Reject` | | Not reachable |
@@ -137,9 +154,9 @@
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | `Pass` | All seven use cases traced, refusals included; UC-002, UC-003 and UC-006 again in round 5 with the app id. IMP-14, IMP-16 | None |
+| Runtime correctness | 1 | `Pass` | All seven use cases traced, refusals included; UC-001 and UC-006 again in round 6. IMP-16, IMP-20 to IMP-22, IMP-25 | None |
 | Matches approved supplemental artifacts | 1 | `Pass` | Every sentence of the page is in the approved card; the 17 rendered states match (IMP-05) | None |
-| Data contract followed | 2 | `Pass` | Job (now with `appId`), message, action, `permission.json`, app file and answer shapes are as in the design; core reads answers strictly (`desktop-control-contract.ts`) | None |
+| Data contract followed | 2 | `Pass` | Job (now with `appId`), message, action, `permission.json`, app file, status and answer shapes are as in the design; each status line and its Chinese are one record, so they cannot drift apart; core reads answers strictly (`desktop-control-contract.ts`) | None |
 | Persisted-data transition decision followed | 2 | `Pass` | `Not Affected`: new data only, in the extension's folder | None |
 | Reusable owned structures | 2 | `Pass` | One action type, one error type, one capability name | None |
 | Shared-structure tightness | 2 | `Pass` | No shared base; the action is a union with one shape per kind | None |
@@ -152,7 +169,7 @@
 | No unjustified duplication | 4 | `Pass` | CG-7 judged; nothing else repeats | None |
 | Empty indirection | 4 | `Pass` | The process binding carries the lazy lookup the tool registry needs, as computer tools do | None |
 | Authoritative Boundary Rule | 4 | `Pass` | Tools use `DesktopControl` only; it uses the Extension Manager's public call only | None |
-| Dependency graph | 5 | `Pass` | Parser graph, base and head: 24 new edges, all in the design's Dependency Rules. New pairs: `agent-tools → desktop-control`, `compositions → desktop-control`, `desktop-control → extensions`. Two-way pairs 63/63, largest cyclic group 79/79, `desktop-control` in no cycle. `evidence/code-review/CRR-001-module-graph.log` | None |
+| Dependency graph | 5 | `Pass` | Parser graph of `674938a23c` and `6efea588d4`: the same 24 new edges as before, all in the design's Dependency Rules. New pairs: `agent-tools → desktop-control`, `compositions → desktop-control`, `desktop-control → extensions`. Two-way pairs 63/63, largest cyclic group 79/79, `desktop-control` in no cycle. `evidence/code-review/CRR-007-module-graph.log`; IMP-19 | None |
 | Visible dependencies | 5 | `Pass` | Passed in by `desktop-control-composition.ts`; a missing binding throws | None |
 | Interface clarity | 6 | `Pass` | Six tools with one job each; `view` and `act` take an explicit run | None |
 | Separation of concerns | 7 | `Pass — deviation recorded, reason holds` | Three Python files instead of one (handoff, "Legacy / Compatibility Removal Check"): bus, clipboard, session | None |
@@ -162,10 +179,10 @@
 | Patch-on-patch control | 9 | `Pass` | The Cancel fix changes where `Closed` is handled; it adds no flag around it | None |
 | Test scenarios and assertions | 11 | `Pass` | The cases name their UC or AC; the live window reports the events it really got | None |
 | Test fixtures/helpers | 11 | `Pass` | One `test-desktop.mjs`; I could reuse it for my own probe | None |
-| No stale tests | 11 | `Pass` | "Newer than this app" cases moved from 5 to 6 | None |
+| No stale tests | 11 | `Pass` | "Newer than this app" cases now use the highest supported version plus one | None |
 | Tests changed outside the picked groups | 11 | `Pass` | None. The changed fixture `extension-packages.ts` serves the `extensions` group | None |
 | Folder and name of each new test | 11 | `Pass` | `unit/desktop-control/`, `unit/agent-tools/desktop-control/`: right folder, clear names | None |
-| Catalog entries and check | 11 | `Pass` | New group `desktop-control`; the catalog check is in IMP-02 | None |
+| Catalog entries and check | 11 | `Pass` | New group `desktop-control`; the catalog check is in IMP-19 | None |
 | API/E2E readiness | 11 | `Pass` | The live desktop, the seam and the built node each have a runnable check | None |
 
 ## Source File Size And Structure Audit (If Applicable)
@@ -174,19 +191,19 @@ New small files (each under 220 lines: core tools, contract, service, compositio
 
 | Source File | Non-Empty Lines Before | After | `>500` Check | `>220` Delta Check | SoC / Ownership Check | Placement Check | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `desktop-control/server/index.mjs` | 0 | 602 (533 without comment lines) | `Pass — deviation recorded, reason holds` | New owner | Sections by owner: texts, keys, permission, app identity, pictures, program, control | Right | None | None |
+| `desktop-control/server/index.mjs` | 0 | 601 (532 without comment lines) | `Pass — deviation recorded, reason holds` | New owner | Sections by owner: texts, keys, permission, app identity, pictures, program, control | Right | None | None |
 | `desktop-control/server/desktop_session.py` | 0 | 360 | `Pass` | New owner | One session | Right | None | None |
 | `desktop-control/ui/index.html` | 0 | 241 | `Pass` | New page | One card, two languages | Right | None | None |
-| `S/extensions/services/extension-manager.ts` | 500 | 499 | `Pass` | Small | Unchanged owner | Right | None | None |
-| `S/compositions/build-studio-server.ts` | 473 | 476 | `Pass` | Small | Composition only | Right | None | None |
-| `S/extensions/server-parts/server-part-host.ts` | 168 | 170 | `Pass` | Small | Unchanged owner | Right | None | None |
-| `S/extensions/domain/extension-description.ts` | 120 | 124 | `Pass` | Small | Unchanged owner | Right | None | None |
+| `S/extensions/services/extension-manager.ts` | 499 | 498 | `Pass` | Small | Unchanged owner | Right | None | None |
+| `S/compositions/build-studio-server.ts` | 487 | 490 | `Pass` | Small | Composition only | Right | None | None |
+| `S/extensions/server-parts/server-part-host.ts` | 254 | 256 | `Pass` | Small | Unchanged owner | Right | None | None |
+| `S/extensions/domain/extension-description.ts` | 123 | 127 | `Pass` | Small | Unchanged owner | Right | None | None |
 
 ## Legacy / Backward-Compatibility Verdict
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| No backward-compatibility mechanisms in changed scope | `Pass` | Contract version 5 only adds; older packages keep their own version |
+| No backward-compatibility mechanisms in changed scope | `Pass` | Contract version 6 only adds. The five packages at version 5 or lower are byte for byte as before (IMP-23); no version-5 spelling of Desktop Control is read |
 | No legacy old-behavior retention in changed scope | `Pass` | The Operator's X11 scripts are the approved path elsewhere (UC-007) |
 | Dead code removed in the touched files and modules | `Pass` | A redundant delete in `runUpdate` was removed |
 
@@ -230,7 +247,7 @@ New or reclassified premises: `None`.
 | 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall: 10. Categories 1, 2, 4 and 7 are scored again in round 5; the others are carried, with the changed files checked.
+Overall: 10. Categories 1, 2, 5, 9 and 11 are scored again in round 6; the others are carried, with the changed files checked.
 
 ## Findings
 
@@ -238,7 +255,7 @@ None open.
 
 | Finding | Severity | Resolved by | Checked in the code |
 | --- | --- | --- | --- |
-| CR-004, a restart can lose the user's permission | High | SR-005; extensions `1b917e5` | `index.mjs:609`, `desktop_session.py:377`. The scope case fails on the old code and passes on this one. Real restarts: API-V02 |
+| CR-004, a restart can lose the user's permission | High | SR-005; extensions `1b917e5` | `index.mjs:608`, `desktop_session.py:377`. Real restarts and a real update pass (API-V02, API-V05) |
 | CR-003, input reaches a screen the user never shared | High | extensions `5d7fb8b` | `act()` calls `require_same_screen()` before any input; live cases pass |
 | CR-001, each look leaves a descriptor open | Low | extensions `5d7fb8b` | `frame()` closes its copy on every way out; live case passes |
 | CR-002, the key tool promises characters it cannot press | Low | core `62359603f4`, extensions `5d7fb8b` | Both texts name the user's keyboard and point to `type_on_desktop` |
@@ -256,9 +273,11 @@ None open.
 | Live probe in the Docker test desktop: 101 looks, single keys, paste and clipboard, a 9,992-character paste | extensions `b1a03e4` | CR-001, CR-002. Text arrived exactly; the user's newest clipboard text was back each time and after the session | `evidence/code-review/CRR-001-live-probe.mjs`, `.log` |
 | Module graph, base and head | core `833b79e6de` | Pass | `evidence/code-review/CRR-001-module-graph.mjs`, `.log` |
 | Page texts against the approved card | extensions `b1a03e4` | Pass | Compared by script, no file |
+| Module graph on the new base | core `6efea588d4` | Pass | `evidence/code-review/CRR-007-module-graph.log` |
+| Trial merge with `origin/personal` `a2354bba4f` | core `05c6002f4c` | No conflict; not built or tested | `git merge-tree`, no file |
 | Missing picture, 4,560 captures on a slowed desktop | extensions `1b917e5` | Not reproduced | `evidence/code-review/CRR-005-missing-frame-probe.mjs`, `.log` |
 
-Reused, not rerun: IMP-01, IMP-02, IMP-05 to IMP-07, IMP-09 to IMP-13, and this round's IMP-14 to IMP-18. IMP-01 has 22 failures. The handoff traces them to the base commit or this machine, and I found none that touches this change.
+Reused, not rerun: IMP-01, IMP-02, IMP-05 to IMP-07, IMP-09 to IMP-13, IMP-14 to IMP-18, and this round's IMP-19 to IMP-26. The rerun plan covers the four places where the two sides meet. IMP-16 may stand: the session program and the suite are identical, and the suite never asks for the card's lines. IMP-01 has 22 failures. The handoff traces them to the base commit or this machine, and I found none that touches this change.
 
 ## Follow-ups
 
@@ -277,7 +296,9 @@ Reused, not rerun: IMP-01, IMP-02, IMP-05 to IMP-07, IMP-09 to IMP-13, and this 
 
 - With the user present only: a real lock and unlock (AC-007), the Operator's task on his desktop (AC-010), and Allow plus a restart on his desktop (AC-002).
 - Since CRR-001, API/E2E has run a real Codex agent with the tools and the card on a built node (API-E06 and the other journeys).
-- Known only from a simulation until API-V02 and API-V05: the fixed app id under real systemd scopes, log out, reboot and a real update. A real unplugged screen is only simulated.
+- The contract number until the merge into `origin/personal` (autobyteus-945).
+- Taking away the link of an Off Shared File System's share at Remove, on a computer with its mount helper: read in the code, not run.
+- A real unplugged screen is only simulated.
 - One missing picture in several thousand captures, cause unknown (FU-011).
 
 ## Latest Authoritative Result
@@ -289,4 +310,4 @@ Reused, not rerun: IMP-01, IMP-02, IMP-05 to IMP-07, IMP-09 to IMP-13, and this 
 - Score: overall 10/10; no category below 10
 - Failure Origin (when applicable): `N/A` this round
 - Recommended Recipient (when applicable): `/api_e2e_engineer`
-- Notes: CR-004 is resolved in the code; its proof on a real login session is API-V02
+- Notes: contract version 6 is right today; delivery checks it again right before the merge
