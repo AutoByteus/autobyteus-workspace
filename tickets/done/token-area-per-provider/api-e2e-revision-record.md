@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code reviewer, `code-review-report.md`, round 2 | SR-022, ARCH-REV-003, IR-002, CRR-002 | N/A | Fail, 84% |
 | API-REV-002 | Code reviewer, `code-review-report.md`, round 4 | SR-023, ARCH-REV-004, IR-003, CRR-003, CRR-004 | Fail, 84% | Pass, 95% |
+| API-REV-003 | Delivery engineer, `release-deployment-report.md`, failed check before the tag | DEC-031 | Pass, 95% | Pass, 95% |
 
 ## Revision Entries
 
@@ -53,3 +54,26 @@ None
 - New or remaining failure IDs: none
 - Recommended owner: N/A
 - Remaining risks, blocked evidence, or untested scope: live suites with paid models and real programs need the founder's approval; AC-013 is his own check; `origin/personal` is not merged; signing and other platforms are the release pipeline's
+
+### API-REV-003 — Outdated tests for the calls of Grok 2.x and for the usage event are corrected
+
+- Triggering role, report path, and round: delivery engineer, `release-deployment-report.md`; `evidence/delivery/release-smoke-failure.txt`
+- Triggering finding or case IDs: 21 failed tests of `grok-build-real-versions.e2e.test.ts` on `5aba31aaea`
+- Related upstream revision IDs: DEC-031; REQ-030, AC-028
+- Why this revision was recorded: `Local Fix` in API/E2E's own tests; the beta waits for it
+- Coverage decisions or durable test paths changed: eleven test files, `8e4290d804`; list in the report. Rounds 1 and 2 said that all unrun live suites need the founder's approval; now decided file by file
+- Cases: API-41 to API-43 added. All others kept from round 2; delivery ran them again after its merge as its plan says
+- Commands, environment, fixture, or broader-validation delta: real Grok 1.0.116 and 2.0.25 and `dsh` with stand-in models, on the merged code
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| Delivery's release smoke, step `grok-versions` | `Local Fix` (tests) | Tests want the count that Grok names; a wrong count fails | API-41 |
+
+- Canonical artifacts and sections updated: investigation ("Round 3", planned cases, two rows of the inventories), execution coverage report, progress log, `follow-ups.md` (FU-006)
+- Prior result and confidence: Pass, 95%
+- Current result and confidence: Pass, 95%
+- New or remaining failure IDs: none
+- Recommended owner: N/A
+- Remaining risks, blocked evidence, or untested scope: six corrected live suites need an account or a paid key; the signed-in Grok check is delivery's; AC-013 is the founder's

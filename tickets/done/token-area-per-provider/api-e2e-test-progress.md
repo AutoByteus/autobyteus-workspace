@@ -36,3 +36,14 @@
 | 2026-12-24 16:48 | API-15, API-16 | Started | | With and without the fix |
 | 2026-12-24 16:50 | API-15, API-16 | Completed | Pass | Both fail without the fix |
 | 2026-12-24 16:52 | API-13 | Completed | Pass | Two tries failed to start: my empty home has no browser; Chrome named by its option |
+
+## Round 3
+
+| Time | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 2026-12-24 23:20 | API-41 | Started | | Unchanged tests on `94f71da139`, to see the failure; log `/private/tmp/api687r3/logs/before.log` |
+| 2026-12-24 23:25 | API-41 | Checkpoint | | Failure reproduced: 21 failed, 32 passed |
+| 2026-12-24 23:26 | API-42, API-43 | Checkpoint | | Unchanged tests: API-42 passes, API-43 fails twice |
+| 2026-12-24 23:33 | API-41 | Completed | Pass | 54 passed with the corrected tests |
+| 2026-12-24 23:34 | API-42, API-43 | Completed | Pass | |
+| 2026-12-24 23:42 | - | Checkpoint | | Typecheck at its baseline, test catalog, long-turn case without a gate: Pass |

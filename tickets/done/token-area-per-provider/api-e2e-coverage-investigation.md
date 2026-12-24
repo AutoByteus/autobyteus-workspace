@@ -2,6 +2,32 @@
 
 The plan. Results are in `api-e2e-execution-coverage-report.md`.
 
+## Round 3: What Is Planned
+
+Trigger: a check before the beta tag failed on the merged code `5aba31aaea` (delivery, `evidence/delivery/release-smoke-failure.txt`). `grok-build-real-versions.e2e.test.ts` still wants no call count for Grok 2.x. REQ-030 and AC-028 want the calls counted that Grok's turn report names. The question first: is the product right? Then the tests follow.
+
+**What the search showed.** Two things that this ticket changed made tests untrue, and both had stayed unseen because the files need a gate to run:
+
+1. *The count of Grok 2.x* (REQ-030): the file that failed, its helper `grok-release-turn.ts` (also used by the signed-in check before a tag) and `grok-build-live-runtime.e2e.test.ts`.
+2. *The page's usage event* (data contract C-5) carries only the run, whether it is a call, its speed and the run's summary. Seven more gated files still read the fields of the single report from it, and no document named them: `token-meter-tps-live`, `claude-prompt-cache-ttl-live`, `deepseek-harness-live`, `deepseek-harness-scripted-provider` (log only), `codex-login-token-relay-docker` (log only), `autobyteus-native-long-turn-live-built-server`, `autobyteus-native-output-limit-recovery-live`.
+
+**My own miss.** Rounds 1 and 2 repeated the handoff's sentence that the unrun live suites "need the founder's approval" without checking it file by file. `grok-build-real-versions` uses the real Grok programs with a model of its own on this computer: no account, no cost. It could have run in round 1.
+
+**Each file named in that sentence, checked:**
+
+| File | What it uses | Needs the founder? |
+| --- | --- | --- |
+| `grok-build-real-versions` | Public Grok programs, local stand-in model, own homes | No: API-41 |
+| `grok-build-live-runtime` | His Grok subscription | Yes |
+| `token-usage-runtime-graphql` | LM Studio for one of its cases; his Codex and Claude logins for the others | Yes, but for the LM Studio case. That one is free; LM Studio does not run on this computer now, and it is his app |
+| `codex-compaction-token-reading` | His Codex quota | Yes |
+| `autobyteus-compaction-token-reading-live` | DeepSeek key, or LM Studio | Yes; with LM Studio free, as above |
+| `autobyteus-compaction-cache-reuse-live`, `autobyteus-anthropic-prompt-caching-live`, `autobyteus-claude-5-5-live` | Anthropic or Vertex keys | Yes |
+
+**Not found outdated:** the unit, replay and migration tests that name Grok's calls, and `workspace-skill-links-live` (part of the smoke check, passed).
+
+Of the seven files of point 2, only `deepseek-harness-scripted-provider` needs no account: API-42. `token-meter-tps-live` can run against the repository's scripted Antigravity program: API-43.
+
 ## Round 2: What Is Planned
 
 Trigger: CRR-004 (pass) on IR-003, which corrects API-F-001 and API-F-002. Basis: SR-023, DEC-030. Commit under test: `5233050c71` (code `200e79806a`); base unchanged, no merge since round 1.
@@ -73,7 +99,7 @@ A run's usage is kept per runtime model, with who paid it and with which key. Th
 | Process / lifecycle | Yes | New step at server start; readiness | Four shapes through a real start | `server-lifecycle` e2e files not run | API-10, API-12 |
 | Persisted-data transition | Yes | SQL step and app-data step | 15 cases and a real start | Data that a released app really wrote | API-20 |
 | Worker / distributed | No | Peer usage stays on its node, as before | - | - | - |
-| External integration | Yes | What each runtime reports | Recorded frames | Real CLIs and paid models: not without the founder's approval | Not run |
+| External integration | Yes | What each runtime reports | Recorded frames | Real programs without an account: API-41, 42. With an account or a paid model: not without the founder's approval | API-41, API-42 |
 
 ## Project Execution Discovery
 
@@ -145,7 +171,7 @@ I had already read the handoff when I made this pick, so it is less independent 
 | `tests/e2e/run-history/open-task-tree-upgrade-startup`, `standalone-unreadable-tree-containment`; `tests/e2e/app-data-migrations/team-run-v1-production-upgrade` | Start on old data; sums with delegated runs | AC-003, 005 | `Still Valid` | Changed; no run recorded | Run: API-12 |
 | `tests/e2e/shutdown/*`, `tests/e2e/startup/*` | Server start and stop | - | `Still Valid` | Not run | Run: API-10 |
 | `autobyteus-web/tests/e2e/token-usage/token-statistics-ui-probe.mjs` | Token Statistics in a browser | AC-009 to 011 | `Needs Update` | It never clicks Est. cost, and its runs have no unknown billing | API-13 |
-| Live suites of the handoff | Paid models, real CLIs | - | `Still Valid` | Need the founder's approval | Not run |
+| Live suites of the handoff and the seven files of "Round 3" | Real programs, some with accounts | See "Round 3" | `Needs Update` where they read a count of 0 or a field that the page's event no longer has; else `Still Valid` | "Round 3", the two lists | API-41 to 43 run; the others need an account |
 
 ## Planned Cases
 
@@ -167,6 +193,9 @@ I had already read the handoff when I made this pick, so it is less independent 
 | API-22 | AC-011 | UC-005, as written | Browser | `Temporary Probe` | English app on a computer set to German: numbers of both pages | The specs cover the formatter |
 | API-23 | AC-027 | No user sequence | Database, logs, answers | `Temporary Probe` | Search every output of API-14, 20 and 21 for the made-up key values, with a positive control | One-time scan |
 | API-40 | Build inputs | No user sequence | Fresh-start build | `Temporary Probe` | Clone, frozen install, hygiene, licensing, macOS ARM64 build, verify steps | Release proof |
+| API-41 | UC-001; REQ-030, AC-028, AC-006 | No user sequence | Real Grok 1.x and 2.x programs, real server, local stand-in model | `Existing Test` | `RUN_GROK_VERSIONS_E2E=1`, the whole file, before and after the correction, with a control whose count is wrong | The failed check before the tag |
+| API-42 | AC-006 | No user sequence | Real `dsh` program, real server, scripted DeepSeek | `Existing Test` | `RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1`, the whole file | Reads the usage event; needs no account; no recorded run in this ticket |
+| API-43 | AC-006 | No user sequence | Real server, the repository's scripted Antigravity program | `Existing Test` | `token-meter-tps-live`, only its Antigravity cases, before and after the correction | Runs the corrected reading of a report without an account |
 
 - Test progress log needed: `Yes`
 
@@ -206,7 +235,7 @@ None.
 
 | Behavior | Reason | Risk | Only The User? | Follow-Up |
 | --- | --- | --- | --- | --- |
-| Live suites with paid models and real CLIs (handoff's list) | No billed call without the founder's approval | A real program could report usage in another form than the recordings | No | Named to delivery; no criterion depends on them |
+| Live suites that use an account or a paid key (list in "Round 3") | No billed call without the founder's approval | A real program could report usage in another form than the recordings | No | Named to delivery; no criterion depends on them |
 | AC-013 | The criterion is the founder's own confirmation | - | Yes | Delivery |
 
 ## Ambiguities Or Reroute Triggers
