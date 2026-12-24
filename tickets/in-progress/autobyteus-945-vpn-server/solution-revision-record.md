@@ -11,6 +11,7 @@
 | SR-007 | Requirements | The user, 2026-12-24: the ticket includes the releases | Approved; design passed (ARCH-REV-003) | Approved | REQ-016, AC-013, DEC-011 | Release order added; software design unchanged |
 | SR-008 | Evidence | IR-001: built parts done, prerequisite 834 open, iPhone check half run | Approved; design passed | Unchanged; ticket waits for autobyteus-834 | REQ-013 (D-11) | Three decisions on how to go on |
 | SR-009 | Architecture | CRR-001, CR-945-02 (Design Impact), CR-945-03 | Passed (ARCH-REV-003) | Ready for review | CR-945-02, CR-945-03 | One clock for report and lookup; a code for another device is refused |
+| SR-010 | Requirements | The user, 2026-12-24, chose the name | Approved; design passed (ARCH-REV-004) | Approved | DEC-005 | Shown name "AutoByteus VPN"; no permission needed |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -90,3 +91,9 @@ Requirements and classification (Large, High) unchanged.
 - **CR-945-03.** Refuse, not clear the other row: clearing would show the wrong name for the computer, and the one that needed the code would stay cut off without a word.
 - CR-945-01 and CR-945-04 are local fixes within the design.
 - Left as it is: a server that looks up its address elsewhere, sleeps before the next report and wakes at home takes the foreign address until the second report after that, then corrects itself.
+
+## SR-010 — the name is "AutoByteus VPN"
+- Trigger: the user, 2026-12-24: "If you need to draft an email, then change the name. Yeah, use A", where A was "AutoByteus VPN".
+- Changed: DEC-005; the name in the solution documents. Ids, program name, contract and behavior stay. No new architecture review: only a shown text changes, and the approved screens planned for it.
+- Earlier entries, the Product Team's files and the reviewers' reports keep the old name as history.
+- To change in built parts: comments and help texts in the launcher, the phone apps and three READMEs (implementation engineer).

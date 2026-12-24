@@ -1,4 +1,4 @@
-# Data contract — AutoByteus WireGuard VPN (autobyteus-945, SR-009)
+# Data contract — AutoByteus VPN (autobyteus-945, SR-010)
 
 Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C8 were read against the code and the approved screens, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
 

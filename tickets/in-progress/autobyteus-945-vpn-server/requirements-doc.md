@@ -1,8 +1,8 @@
-# Requirements Document — autobyteus-945: AutoByteus WireGuard VPN, our own VPN server as a network provider
+# Requirements Document — autobyteus-945: AutoByteus VPN, our own VPN server as a network provider
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-009 (design only; the requirements are SR-007: SR-004 plus the releases, REQ-016)
+- Current solution revision ID: SR-010 (the shown name; otherwise SR-007: SR-004 plus the releases, REQ-016)
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
 - Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24
@@ -89,7 +89,7 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 | DEC-002 | Part of "Your VPN" or separate | Separate. The program structure differs, "Your VPN" stays free and unchanged, and it can be sold later | User left it open ("why not") | Decided |
 | DEC-003 | Is a domain needed | No, optional | User | Decided |
 | DEC-004 | Traffic | AutoByteus only on joined computers; the WireGuard file for a whole computer | Solution Designer, user informed | Decided |
-| DEC-005 | Name | "AutoByteus WireGuard VPN" (the user, 2026-12-24). The WireGuard trademark policy (B.i.1) forbids the mark in a product name without permission, so permission is needed before anything is published under it; without it, "AutoByteus VPN". The stored extension id does not contain the mark, so only the shown name would change | User | Decided; permission open |
+| DEC-005 | Name | "AutoByteus VPN" (the user, 2026-12-24: "then change the name … use A"). It replaces "AutoByteus WireGuard VPN": the trademark policy (B.i.1) forbids the mark in a product name without permission, and he prefers another name to asking. "WireGuard" appears only to name the WireGuard app and its file, as in the approved screens, with the trademark line at the end of the page | User | Decided |
 | DEC-008 | How many scans on the phone | One is the goal ("just scan, that's it … that would be the perfect way"). It changes today's rule that being on a VPN is never enough for a phone, only for a phone the owner has just added | User, 2026-12-24 | Decided |
 | DEC-006 | Payment | Later, its own Task | Solution Designer, user informed | Decided |
 | DEC-010 | Phone: by itself or one tap | One tap, still one scan. Reason in REQ-013 | Solution Designer, user to be informed | Decided |
@@ -99,10 +99,9 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 
 ## Readiness
 Approved. No decision waits for the user before implementation. Later steps that each need his yes:
-- asking for the trademark permission, before anything is published under the name (DEC-005);
 - opening his router's port, his domain name, his phone, his computers;
 - the stable release, after he has tried the beta.
 
-The extension's release and the AutoByteus beta need no further yes: he asked for them in this ticket. They still wait for the checks to pass and for the name (DEC-005): with no permission by then, the shown name is "AutoByteus VPN" unless he decides otherwise.
+The extension's release and the AutoByteus beta need no further yes: he asked for them in this ticket. They still wait for the checks to pass.
 
 Proved only at validation, first on the list there: a real phone, a path over the internet, Docker, Windows, a domain update.

@@ -1,4 +1,4 @@
-# Investigation Notes — autobyteus-945: AutoByteus WireGuard VPN
+# Investigation Notes — autobyteus-945: AutoByteus VPN
 
 - Worktree `autobyteus-worktrees/autobyteus-945-vpn-server`, branch `codex/autobyteus-945-vpn-server`, base origin/personal `3060fe3960`, finalization target `personal`.
 - The user's domain, addresses and router details stay out of this file (public repository).

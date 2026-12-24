@@ -1,7 +1,7 @@
-# Design Spec — autobyteus-945: AutoByteus WireGuard VPN
+# Design Spec — autobyteus-945: AutoByteus VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-009` (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; on SR-006, passed by ARCH-REV-003, with SR-007's release order). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
+- Solution revision: `SR-010` (the shown name is "AutoByteus VPN"). Before it, SR-009 (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; passed by ARCH-REV-004). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
 - Behavior-defining supplements: the Product Team's approved screens, `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` (binding for words, layout and order). Contract: `data-contract.md`.
 - User approval of the design: not required (the architecture review's Pass is enough, `DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
@@ -54,7 +54,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 | ID | Decision | Why |
 | --- | --- | --- |
 | D-1 | The program is a second command, `cmd/autobyteus-vpn`, in the `autobyteus-tailscale` repository | It needs that module's relay, hand-over, control channel and caller socket. A second repository would copy them. Shown to build and work together. The name fits less well: FU-001 |
-| D-2 | Extension id `private-network-autobyteus`, program name `autobyteus-vpn`; only the shown name says WireGuard | If the trademark permission is refused, only the shown name changes |
+| D-2 | Extension id `private-network-autobyteus`, program name `autobyteus-vpn`, shown name "AutoByteus VPN" (DEC-005) | No name carries the WireGuard mark. Where the approved screens say "AutoByteus WireGuard VPN", read "AutoByteus VPN": it is their planned fallback, kept in one place |
 | D-3 | Both: the server contacts each device at its saved address, and a member checks the server every 3 s | Saved addresses bring phones and files back too. Only the check notices a new address or a server that was off for long |
 | D-4 | The program owns all network facts and answers codes, not sentences; the server part writes the card's sentences, the page its own | One place per fact; two languages without texts in the program |
 | D-5 | One description field, `ownerRun`, drives three things: open the settings while it needs setup, a switch is done at once while it needs setup, visible by default | All three follow from one fact: the owner makes this network himself. A VPN that is set up already gets the switch's rule of today: `joined` within 60 s, or the old provider comes back, and the dialog says why (C5) |
@@ -390,12 +390,12 @@ A bind failure of the node's own port is handled as today.
 **The owner's guide**: `docs/private_vpn.md` (Add): start, add a computer, add a phone, a new address, REQ-012.
 
 **`GLOSSARY.md`** (Modify). Change:
-- *Overlay provider*: Tailscale and AutoByteus WireGuard VPN.
+- *Overlay provider*: Tailscale and AutoByteus VPN.
 - *Provider switch*: a network its owner still has to set up is not waited for.
 - *Visible on my private network*: off by default; on for a network the owner runs, with its own setting.
 - *Way to connect*, `vpn`: the user's own VPN, whether an app he already has or AutoByteus runs it.
 
-Add: *AutoByteus WireGuard VPN* (its server, a joined computer, a device), *Added phone*, *Join code* (not an access code: it gives no control), *Owner-run network* (`ownerRun`).
+Add: *AutoByteus VPN* (its server, a joined computer, a device), *Added phone*, *Join code* (not an access code: it gives no control), *Owner-run network* (`ownerRun`).
 
 ## Removal / Decommission Plan
 | Item | Why | Replaced by |
@@ -436,7 +436,7 @@ Delivery follows the three release guides (`RELEASE.md` here, `ext:RELEASE.md`, 
 7. **AutoByteus stable**, on his word. From then on the command works as the page prints it.
 
 The iPhone app goes to TestFlight and the Android app onto the GitHub release, as with every tag; the App Store step stays outside this ticket.
-The shown name is settled before step 2 (DEC-005): the package carries it.
+The shown name is "AutoByteus VPN" (DEC-005).
 
 ## Key Tradeoffs
 - All traffic between devices goes through the server. Simple, and it works from everywhere; the server must be on and its upload speed is the limit.
@@ -446,7 +446,6 @@ The shown name is settled before step 2 (DEC-005): the package carries it.
 ## Risks
 | Risk | Handling |
 | --- | --- |
-| WireGuard's name needs permission | ask after the user's yes; only the shown name changes if refused (D-2) |
 | macOS or Windows asks "allow incoming connections?" when their firewall is on | not tried: the firewall is off on the test Mac. First check of step 1; the page's "doesn't connect?" help names it if it happens |
 | A provider keeps a name's old address for longer than 5 minutes | measured with the user's domain at validation; the page says what to do |
 | An app may not see the VPN's address among the phone's interfaces | first check of step 2. If it can't, Phone Setup's code is the second step (REQ-013) and the rule comes back to the Solution Designer |
