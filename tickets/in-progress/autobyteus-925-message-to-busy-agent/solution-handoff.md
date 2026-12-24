@@ -1,5 +1,18 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
+## Current: Evidence Decision DEC-011 (`SR-009`) -> `/api_e2e_engineer`
+
+- **Criteria:** AC-001 and AC-003, the part "the user sends" from the app's message box.
+- **Decision:** alternative 2, with this reading of the two criteria:
+  1. *What the agent does with the user's message:* the same message over the app's own connection, in the real app, is accepted as proof (J-CL-02, J-CL-04, J-CX-01, J-CX-04, J-GK-01, J-GK-03, J-AB-01; J-AB-04 after its recheck).
+  2. *Sending it from the message box:* stays required and Not Proven. It is not an accepted risk.
+- **Who decided:** Solution Designer, `requirements-doc.md` DEC-011. No approval of Ryan was needed, because nothing is dropped. DEC-009 itself is his and is open.
+- **Result of round 2:** finish every other check. If they all pass, the round is `Blocked` on one user prerequisite, DEC-009, and does not go to delivery. Nothing has to wait in a loop: record the result and stop.
+- **After Ryan's answer:** on yes, the solution gets a part in `autobyteus-web` and only AC-015 and what that change touches need a new round. On no, the Solution Designer revises the criteria and says what then counts as passed.
+- **Context:** requirements approved at SR-003 (wording SR-008) except UC-016 / REQ-011 / AC-015; design unchanged at SR-006, `Large` / `High`. Worktree, branch, base and target as under "Where". No release without Ryan's word.
+
+## Earlier: the design handoff of `SR-006`
+
 - Result: `Architecture Design Complete`, `SR-006` (one sentence of the Grok rule corrected for AR-008; the rest of SR-005 was confirmed in ARCH-REV-004)
 - Classification: `task_size=Large`, `architectural_risk=High` (evidence: `design-spec.md`, Task Size And Architectural Risk)
 - Route: independent architecture review, round 5 -> `/architecture_reviewer`

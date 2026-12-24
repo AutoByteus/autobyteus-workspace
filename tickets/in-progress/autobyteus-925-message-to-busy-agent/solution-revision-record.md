@@ -186,3 +186,20 @@
 - Applied handoff-rule outcome: none; the answer went to `/api_e2e_engineer`, which asked
 - Remaining gaps: DEC-009, ASM-001, RSK-001, RSK-002
 - Next action: Ryan's answer to DEC-009
+
+### SR-009 — Evidence decision: the message box stays required
+
+- Phase and classification: `Evidence Decision` (DEC-011)
+- Trigger: request of `/api_e2e_engineer`, 2026-12-24, for round 2; `api-e2e-execution-coverage-report.md`, AC-001 and AC-003
+- Triggering finding IDs: J-CL-01
+- Reality check: real; the same gap as SR-007
+- Prior authoritative status: requirements Approved (SR-003, wording SR-008), DEC-009 open; design Ready (SR-006)
+- Current authoritative status: the same
+- What changed: DEC-011. The app's own connection is accepted as evidence for what the agent does with the user's message; sending from the message box is not accepted as an unverified risk
+- Intended behavior changed: `No`
+- Approval: Solution Designer (an evidence choice that drops nothing); Ryan informed
+- Affected design/review basis: none
+- Checks run: none; the report read
+- Applied handoff-rule outcome: `Evidence Decision` -> `/api_e2e_engineer`; `solution-handoff.md`
+- Remaining gaps: DEC-009, ASM-001, RSK-001, RSK-002
+- Next action: API/E2E finishes round 2; Ryan's answer to DEC-009 decides what follows

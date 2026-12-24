@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for everything except UC-016 / REQ-011 / AC-015, which are `Ready for Approval` and wait for Ryan's answer to DEC-009
-- Current solution revision ID: `SR-008`
+- Current solution revision ID: `SR-009`
 - Package identifier: `autobyteus-925-message-to-busy-agent`
 - Request / ticket: Task autobyteus-925, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: agent `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
@@ -181,6 +181,7 @@ None.
 | DEC-008 | Which runtimes get it? | Some cannot do it | The table of UC-010 and the probes | Every runtime that can: Claude, Codex (already does), Grok 2 or later, AutoByteus. Not Antigravity (as we connect to it today), DeepSeek Harness or Grok 1. Ryan, 2026-12-24, in the Solution Designer's conversation: "if it's doable for any other runtime, we do it. [...] If for any runtime they don't support, we don't do it. That's fine." This confirms the scope; nothing changes | Ryan | Decided |
 | DEC-009 | How does the user send a message while the agent works? | The Task starts from the user's message, but the app's message box offers only Stop then, and Enter stops the work | (a) Stop while the box is empty, Send once something is typed; (b) Send and Stop as two buttons; (c) leave the box, so only other agents, the system and application chats can reach a working agent | (a). It is what the chat of our applications already does since autobyteus-789, where Ryan asked for Stop on the send button and the designer named this choice to him. Stop stays one press away: clear the box. Losing work by pressing Enter on a typed message ends. (b) adds a button to a narrow box, on the phone too. (c) leaves Ryan's first case unsolved | Ryan | Needs user |
 | DEC-010 | Must the desktop's Background Tasks panel show the start time? | REQ-009 read as if it did; API/E2E found that it does not for Claude and AutoByteus | Show it there; keep the views as they are | Keep them. This ticket makes the time correct and uses the existing views. The phone shows it, and the text in the command's card names it ("started 14:44:31 UTC, 37s ago"). A new line in the desktop panel would apply to every background task and is not needed to reach a busy agent | Solution Designer | Decided |
+| DEC-011 | What proves "the user sends" in AC-001 and AC-003 while the message box cannot send? | API/E2E asked whether to accept it as an unverified risk, so that its round can pass | (1) accept the message box as unverified; (2) keep it required | (2). What the agent does with the user's message is proven by the same message over the app's own connection, in the real app; that evidence is accepted for this part. Sending from the message box stays required and unproven. It is no unverified risk: the app is known not to do it, and it is the first case the Task names. The ticket is not delivered before Ryan answers DEC-009. On yes, AC-015 proves it; on no, Ryan's answer settles that the message box is not part of this ticket | Solution Designer | Decided |
 
 ## Traceability
 
