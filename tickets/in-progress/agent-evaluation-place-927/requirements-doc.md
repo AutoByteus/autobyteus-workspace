@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-027); the design follows
-- Current solution revision ID: SR-027
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-028); the design follows
+- Current solution revision ID: SR-028
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -133,7 +133,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-015 | The page works with every agent or team that has the category `agent-builder`. With one, which is the normal case, nothing is to choose. With several, the user chooses; ours is chosen at first. The user chooses the runtime and model the builder works with, once for both ways to start; the last choice is kept. Outside the page a builder is an agent like any other | UC-001 | The category is read and kept by the app today (E-22) |
 | REQ-016 | The builder can start a test copy, put a version of an agent or team into it, talk to it there as a user would, read what it did and wrote, and remove the copy, without asking the user. It works as the evaluator does today: it starts the server and calls its API (the user, 2026-12-23; E-30). A copy that nobody uses any more does not stay, also after a restart of the app | UC-014 | Each step tried by hand with the downloaded app (E-28); done in every evaluation today with our repository (E-30) |
 | REQ-017 | What the tested agents did, the builder says and writes. The page has no view of a test copy | UC-015 | E-21; DEC-019 |
-| REQ-018 | The main page has one panel on the right with the tabs Agents and Agent Teams. It can be collapsed like the app's own | UC-001 | The collapse button exists |
+| REQ-018 | The main page has one panel on the right with the tabs Agents and Agent Teams. One button at the top right collapses and opens it; collapsed, only this button is left (the user, 2026-12-24) | UC-001 | The collapse button exists |
 | REQ-019 | The builder improves without an app release: a change in its GitHub package reaches the page with the package's update. The page knows nothing about how the builder creates or evaluates | UC-001 | Package updates exist (E-20) |
 | REQ-021 | The package can put another agent, or a team instead of an agent, in the builder's place. New pieces of work then go to it, with the same app. Earlier conversations stay readable | UC-001, UC-009 | Architecture phase |
 | REQ-020 | When no agent or team has the category, one sentence in place of the message field says which package is needed and leads to it on GitHub and to Agent Packages in Settings, with the address filled in. The page itself installs nothing | UC-016 | Importing a GitHub package exists there (E-20); the package is public |

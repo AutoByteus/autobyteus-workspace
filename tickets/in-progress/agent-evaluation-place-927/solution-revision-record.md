@@ -228,3 +228,7 @@
   word on the page.
 - The user: the builder is the Agent Package Creator Team. Its category is `agent-builder` since `3342df0` on `main` of `autobyteus-agents` (DEC-007).
   The trial (E-32) used the Creator alone: one with the Team is still to do.
+
+### SR-028: one button for the panel
+
+- The user on `e4e55264`: the collapsed panel shows two icons, but it is one panel. REQ-018 changed. I had seen the picture and not noticed it.
