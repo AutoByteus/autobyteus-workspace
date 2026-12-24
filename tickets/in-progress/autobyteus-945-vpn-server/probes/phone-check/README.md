@@ -15,3 +15,5 @@ Two throwaway apps and a fake node for your own emulator, built with `build.sh <
 
 `fake-node.py <port> http://10.94.0.1:8000` is the node side of the one-tap flow on the computer's loopback; reach it from
 the emulator with `--es addresses 10.94.0.5,10.94.0.1 --es forward 10.0.2.2:<port>`.
+
+`flow.py <serial> <port> <screenshot folder>` runs the whole flow and checks it (`NODE_LOG` = the fake node's output).

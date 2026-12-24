@@ -154,11 +154,15 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
         if (screen == Screen.Scan) scanScreen.resume()
     }
 
+    /** Back from another app, such as WireGuard, where the VPN was just switched on (autobyteus-945). */
+    override fun onRestart() {
+        super.onRestart()
+        if (isListShown()) lookForAddedNode()
+    }
+
     override fun onStart() {
         super.onStart()
         foreground = true
-        // Back from the WireGuard app, where the VPN was just switched on (autobyteus-945).
-        if (isListShown()) lookForAddedNode()
     }
 
     override fun onStop() {
