@@ -282,3 +282,5 @@
 
 - The user: typical orders to click below the field, such as creating a video producer or learning from past mistakes. REQ-026, AC-021, DEC-028 new.
 - His idea of the same day: a tool that makes the evaluation environment, and a tab at the right for progress and published results, with all other tabs kept. REQ-027, AC-022, AC-023, DEC-029, DEC-030 new; REQ-008, REQ-016 changed. Recommended to him; with the designer to be drawn.
+- Checked: design `06318479`, thirteen pictures seen, an example clicked: fills the field, sends nothing, comes back when the field is empty. REQ-004: the user's words come before the fixed order. Asked for: the analysis ("What I found") as a published result in the example.
+- For the architecture: how the steps tool stays out of the conversation; whether talking to a test copy gets a readable row too (today a command).
