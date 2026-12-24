@@ -277,3 +277,8 @@
 
 - The user, to the designer, about `8e098f77`: "This is great"; no info button, good at every width, and Improve says that one can tell what is wrong or let it decide. DEC-027, REQ-001 changed. Design `ee7e000a`; pictures 101, 108, 123 checked. No finding. The final approval is open.
 - Open question of the user: a tool for the evaluation environment, and a tab at the right for progress and results.
+
+### SR-038: examples to click, a tab for progress and results, a tool for the test copies
+
+- The user: typical orders to click below the field, such as creating a video producer or learning from past mistakes. REQ-026, AC-021, DEC-028 new.
+- His idea of the same day: a tool that makes the evaluation environment, and a tab at the right for progress and published results, with all other tabs kept. REQ-027, AC-022, AC-023, DEC-029, DEC-030 new; REQ-008, REQ-016 changed. Recommended to him; with the designer to be drawn.
