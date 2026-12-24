@@ -7,16 +7,16 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 - Upstream Requirements Doc: `requirements-doc.md` (SR-003)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-003)
+- Reviewed Design Spec: `design-spec.md` (SR-004)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md`, `probes/`, `evidence/`
-- Relevant Solution Revision IDs: `SR-001`, `SR-002`, `SR-003`
+- Relevant Solution Revision IDs: `SR-001` to `SR-004`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-003, the answer to ARCH-REV-001
-- Prior Review Round Reviewed: 1 (`ARCH-REV-001`)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: worktree at `af7447b019` (base `3060fe3960`); the admission, `AgentRun`, termination, interrupt, row, notice and native intake code read in full; the module-cycle checker with all imports of SR-003 stubbed in a throwaway clone; a small model of the order rules (`probes/review-admission-order.mjs`); the Grok probes of round 1. Not run: the full app, Antigravity, WSL.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: SR-004, the answer to ARCH-REV-002
+- Prior Review Round Reviewed: 2 (`ARCH-REV-002`)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: worktree at `ef0fee9692` (base `3060fe3960`, still the tip of `origin/personal`). Round 3 checked the changed parts of the design and the callers of every member in the removal plan. The rest is carried from round 2, whose code and imports didn't change: the admission, `AgentRun`, termination, interrupt, row, notice and native intake code read in full; the module-cycle checker with all imports of SR-003 stubbed in a throwaway clone; a small model of the order rules (`probes/review-admission-order.mjs`); the Grok probes of round 1. Not run: the full app, Antigravity, WSL.
 
 ## Routing Classification Review
 
@@ -165,7 +165,7 @@ Claims about imports (the watch imports no runtime; ACP code has no Grok names; 
 | `ForegroundCommandControl` | Pass | Pass | Pass | Low | Pass |
 | `BackgroundProcessManager.run` outcome, `onMovable` | Pass | Pass | Pass | Low | Pass |
 | `dispatchUserInput` with `{ settled }` | Pass | Pass | Pass | Low | Pass |
-| `waitsInTurn(claim)`, `awaitsResult(claim)` | Pass | Pass | Pass | Low | Pass |
+| `keepWaitingInTurn(claim)`, `awaitsResult(claim)` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass`
 
@@ -211,7 +211,9 @@ Each domain word keeps one meaning: `Pass`
 | Item / Area | Redundant / Obsolete Piece To Remove Is Named? | Replacement Owner / Structure Is Clear? | Removal / Decommission Scope Is Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `startedByAgent`, `isSendCancelled`, `capabilitiesChecked`, `isClaimForEntry`, the second dispatch check | Pass | Pass | Pass | Pass | All uses found by search are in the plan's files |
-| Dead code in the touched files | Fail | N/A | Fail | Fail | AR-006. Round 1 searched only exports; this round also class members |
+| `queuedEntryCount`, `isInterruptRequested`, `pendingCount`, `setMcpServers?` | Pass | Pass | Pass | Pass | Search repeated: no caller in the product. `drainForProviderTurn()` and `pendingSnapshot()` can replace the test reads |
+| Kept: `processState`, `setCachedModuleForTesting` | Pass | N/A | Pass | Pass | Reasons hold: tests watch the CLI process, and tests put in a fake SDK |
+| Kept: `Agent.postInterAgentMessage`, `Agent.postToolExecutionResult` | Pass | N/A | Pass | Pass | Public methods of the exported `Agent` class; code outside the repository can call them, so they aren't dead in the sense of principle 17. FU-003 is rightly outside this ticket: removing them is a decision about the library and touches mostly other files. One wrong reference: AR-007 |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -235,7 +237,7 @@ Each domain word keeps one meaning: `Pass`
 
 `Pass`
 
-What I repeated for SR-003:
+Walked in round 2 for SR-003; SR-004 changes none of it:
 
 - **UC-013, AutoByteus:** m1 is offered and waits, the claim is free, m2 is offered. `TurnInputIntake.take()` gives both to the next request, in order. The two results are applied one after the other in the run's queue, so rows and notices keep the order.
 - **Order after a refusal:** the walk skips only entries that wait in the active turn; an entry of an ended turn stops it, and `notInto` keeps the refused one first. I tried all 24 orders of "m1 refused, m2 refused, the turn ends, m3 arrives" in a model of these rules: always m1, m2, m3 (`probes/review-admission-order.mjs`).
@@ -268,31 +270,22 @@ None.
 
 ## Review Decision
 
-`Fail`, for one small point. All five findings of round 1 are resolved, and the new state in the admission holds. Unused code in the changed files is missing from the removal plan.
+`Pass`. The design is ready for implementation. AR-001 to AR-006 are resolved. One `Low` finding about a reference in the text stays open and can be fixed in passing.
 
 ## Findings
 
-### AR-006 — Unused code in the changed files is missing from the removal plan
+### AR-007 — The doc named for `postInterAgentMessage` doesn't name it
 
 - Type: `Design Impact`
-- Severity: `Medium`; category 10
-- Protects: UC-013 and UC-001, whose files these are; design principle 17 (dead code in touched files is part of the change)
+- Severity: `Low`; category 10
+- Protects: the reason in the removal plan for keeping the method (follow-up FU-003)
 - Scope status: `Within Approved Scope`
 - Required update changes approved behavior: `No`
-- Problem: four getters in files this change modifies are called by nothing in the product. The first one counts the state `queued`, right beside the new state `waiting_in_turn`, so the implementer would have to decide what it counts though nobody asks; the last one takes room in a file that is at its size limit.
-- Evidence (search over `autobyteus-server-ts`, `autobyteus-ts`, `autobyteus-web`):
-
-| Member | Where | Who calls it |
-| --- | --- | --- |
-| `queuedEntryCount` | `S/agent-execution/input/agent-run-input-admission-state.ts:446` | only its unit test (3 places) |
-| `isInterruptRequested` | `B/claude/session/claude-turn-tracker.ts:137` | nothing |
-| `pendingCount` | `B/claude/session/claude-background-task-registry.ts:114` | only unit tests |
-| `processState` | `B/claude/session/claude-session.ts:163` | only unit and E2E tests |
-
-- Required update: add them to the removal plan. The tests can read what the product reads, for example `pendingSnapshot()` for the queue. If `processState` is to stay because live tests watch the CLI process through it, record that reason instead.
-- Proportionate because: four getters, no change in behavior. The first three have a replacement in the class or need none.
-- My part: `isInterruptRequested`, `pendingCount` and `processState` were already in round 1's files. I searched only exports then and missed them.
-- Recommended recipient: `/solution_designer`
+- Problem: the plan calls both kept `Agent` methods documented in `agent_runtime_loop_and_interrupt.md`. That file names only `postToolExecutionResult`. For the other one the docs describe only its event, `InterAgentMessageReceivedEvent` (`autobyteus-ts/docs/event_driven_core_design.md:52`). The method still stays, because it is public in an exported class.
+- Evidence: word search over `autobyteus-ts/docs`
+- Required update: correct the reference in the "kept" list and in FU-003. Nothing in the build changes.
+- Proportionate because: one sentence.
+- Recommended recipient: whoever edits the design next
 
 ## Review Scorecard
 
@@ -307,30 +300,28 @@ None.
 | 7 | `Interface Boundaries` | Interface Boundary (8, 12) | 10 | - |
 | 8 | `Shared Structures` | Reusable Owned Structures, Shared Structure Tightness (14) | 10 | - |
 | 9 | `Owner-To-File Mapping` | Subsystem Allocation, File Responsibility, Placement (15) | 10 | - |
-| 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 8 | AR-006 |
+| 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 9.5 | AR-007 |
 | 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 10 | - |
 
-Overall: `9.8` / 10. Categories 3, 4, 7, 8 and 9 were checked again for the changed parts and otherwise carried from ARCH-REV-001.
+Overall: `9.95` / 10. All categories but 10 are carried from ARCH-REV-002.
 
 ## Classification
 
-`Design Impact`
+N/A: the review passed.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
-- Suggestion: `waitsInTurn(claim)` changes the entry's state but reads like a question beside `awaitsResult(claim)`. A verb such as `keepWaitingInTurn` would be clearer.
-- Suggestion: say at `AcpTurnPrompts` that a running `resent_message` doesn't use up a waiting client prompt (`waitingToRun`, `acp-turn-prompts.ts:51`). It matters only when a `/compact` and a resent message meet in a turn Grok started.
 - On AutoByteus and Grok a quick command that starts after a message has already waited 3 s is moved within a second. The design records this tradeoff.
 - If Grok never settles an interjection, the turn ends through the 300 s idle timeout, and that fails the session. The design names it.
 - Grok's extension methods aren't a public contract (RSK-001). The probes ran against the CLIs, not in the full app (RSK-002). WSL and Antigravity weren't probed.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.8`/10; category 10 `8` (AR-006)
-- Notes: the state `waiting_in_turn` holds in every case the Solution Designer named. AR-001 to AR-005 are resolved.
+- Score: overall `9.95`/10; category 10 `9.5` (AR-007)
+- Notes: the state `waiting_in_turn` holds in every case the Solution Designer named. AR-001 to AR-006 are resolved.

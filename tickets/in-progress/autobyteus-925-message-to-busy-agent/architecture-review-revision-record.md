@@ -8,6 +8,7 @@ The latest `design-review-report.md` remains authoritative.
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / first design | SR-001, SR-002 | N/A | Fail | 9.4; Design Walk 7 | AR-001, AR-002, AR-003, AR-004, AR-005 |
 | ARCH-REV-002 | Round 2 / design revised | SR-003 | Fail | Fail | 9.8; Removal And Legacy 8 | AR-001 to AR-005 resolved; AR-006 new |
+| ARCH-REV-003 | Round 3 / design revised | SR-004 | Fail | Pass | 9.95; Removal And Legacy 9.5 | AR-006 resolved; AR-007 new (Low) |
 
 ## Revision Entries
 
@@ -55,4 +56,26 @@ None.
 - Material classification changes: none; `Large` / `High`
 - Score change and the resolved or new findings behind it: 9.4 to 9.8. Categories 2, 6 and 11 rise to 10 (AR-001 to AR-005); category 10 falls to 8 (AR-006)
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: no full-app run; Grok's methods aren't public; WSL and Antigravity not probed
+
+### ARCH-REV-003 — Pass
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 3, SR-004
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`, AR-006
+- Relevant solution revision IDs: `SR-004`; requirements at `SR-003`
+- Prior authoritative decision: `Fail` (ARCH-REV-002)
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: the removal plan is complete, the reasons in its "kept" list hold, and FU-003 is rightly outside this ticket. Everything else is carried from ARCH-REV-002.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-006 | Open, Medium | Resolved | SR-004, Removal Plan | Callers of each named member searched again; the replacements for the test reads exist |
+
+- New or remaining finding IDs: AR-007 (Low, a reference in the text)
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: 9.8 to 9.95. Category 10 rises from 8 to 9.5 (AR-006 resolved, AR-007 open)
+- Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: no full-app run; Grok's methods aren't public; WSL and Antigravity not probed
