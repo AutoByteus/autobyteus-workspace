@@ -1,26 +1,25 @@
-# Handoff: architecture review, round 6 — autobyteus-945, SR-013
+# Handoff: architecture review, round 7 — autobyteus-945, SR-014
 
-**Outcome:** Architecture Design Complete. `task_size=Large`, `architectural_risk=High`. Answers ARCH-REV-005: both findings accepted. The changes: the commit "design answers ARCH-REV-005" on the branch.
-
-| Finding | Answer | Where |
-| --- | --- | --- |
-| AR-017 | In `nat` the panel selects `vpn` after every load, ready or not; the block has the VPN's name as heading and label; two cases | `design-spec.md`, "Phone Setup on a Windows computer"; Design Walk |
-| AR-018 | 1: D-13, DEC-012. 2: the guide's row. 3: `docs/remote_access.md` in the web app's file mapping. 4: "Phone Setup on a Windows computer". 5: C5 `host()` | as named |
+**Outcome:** Architecture Design Complete. `task_size=Large`, `architectural_risk=High`. Answers the failure-origin review CRR-006 on API/E2E round 1. The changes: the commit "firewall sentence, last answered address" on the branch.
 
 **Worktree:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-945-vpn-server`, branch `codex/autobyteus-945-vpn-server`. Finalization target: `personal`. Ticket folder: `tickets/in-progress/autobyteus-945-vpn-server/`. Extensions: `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-945-vpn-server`. Program: `/Users/normy/autobyteus_org/autobyteus-network-worktrees/autobyteus-945-vpn-server`.
 
-**The gap (API/E2E):** the Windows app's node runs in WSL. Other devices usually can't reach it, so a VPN started there would look fine and no device could connect. No document mentioned it.
+| Case | Decision | Where |
+| --- | --- | --- |
+| CR-945-09: macOS asks at the first connection whether the program may accept it; nothing says so | The port note on a Mac says it, the help says where to allow it. No signing in this version (needs a secret in another repository; FU-014) | DEC-013, REQ-018, AC-015; D-14; C8 `onMac`, "On a Mac" |
+| RG-1: a wrong server name cuts connected computers off for good | A joined computer keeps `lastAnswered` and tries it last | DEC-014, REQ-015, AC-016; D-15; C1 |
+| FU-011, only for the `vpn` command: phones and members see a container ID as the server's name | `--hostname` with the server computer's name, on containers with a VPN port | DEC-015, REQ-013, AC-017; D-16 |
 
-**The answer (DEC-012, D-13):**
-1. `host()` gains `inWindowsApp`. The program answers `canStart: false` and refuses `start` with `CANNOT_START`. The page shows one sentence in place of Start; Join and the cloud link stay.
-2. Phone Setup on a Windows computer shows the VPN's setup above the WSL card, because a phone on the VPN does reach a joined Windows computer.
+CR-945-07 and CR-945-08 are plain bugs, already with the implementation engineer.
 
-**Where:** `requirements-doc.md` UC-002, REQ-017, AC-001, AC-014, DEC-012; `data-contract.md` C5 `host()`, C8 `page`, `start` and "In the Windows app"; `design-spec.md` D-13, "Phone Setup on a Windows computer", Design Walk; `investigation-notes.md`, Windows.
+**Approval:** by the Solution Designer within the user's direction; the user is told.
 
-**Approval:** by the Solution Designer within the user's direction; the user is told and can reverse it.
+**Look hardest at:**
+1. `lastAnswered` in every order: a new port, a new name that works, a wrong one, a restart in between; and that it does not slow the return after a server restart (REQ-007, 30 s).
+2. `--hostname`: does anything in the container read the host name and mind a stable one?
 
-**Not proven:** no run on a real Windows PC. Joining needs outgoing connections only.
+**Proven and not:** the two problems are measured (`evidence/API-24-macos-firewall.txt`, `API-32-unresolvable-name.txt`). The answers are not built. "Deny", a signed program and the question after an update were not tried.
 
-**After a Pass:** the implementation engineer builds it, with the owner's guide; then code review of the change, then API/E2E.
+**After a Pass:** the implementation engineer builds this with the two bugs, then one code review round, then API/E2E again.
 
 **Limits that hold for every role:** nothing on the user's computers, router, DNS or phone changes without his yes; the VPN on the friend's computer keeps working; none of his domains, addresses or accounts in the repository.

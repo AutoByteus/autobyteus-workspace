@@ -1,4 +1,4 @@
-# Data contract — AutoByteus VPN (autobyteus-945, SR-013)
+# Data contract — AutoByteus VPN (autobyteus-945, SR-014)
 
 Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C8 were read against the code and the approved screens, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
 
@@ -31,7 +31,7 @@ Device: `id` (never changes), `kind` (`computer`, `phone`, `file`), `name`, `pub
 - A phone's or file's private key is never stored: it exists only in the code or file.
 - Open join codes live in memory only; a restart of the program ends them.
 
-A member's file: `role: "member"`, `id`, `name`, `privateKey`, `ip`, `server {name, publicKey, address, port, localAddress}`.
+A member's file: `role: "member"`, `id`, `name`, `privateKey`, `ip`, `server {name, publicKey, address, port, localAddress, lastAnswered}`. `lastAnswered`: null, or `{address, port}`, the public address and port at which the server answered last. A new address told by the server replaces `address` and `port` only. The computer tries `address`, then `localAddress`, then `lastAnswered` when it differs. So a name it can't resolve, or a record that is not there yet, does not cut it off, and it hears the correction over the old address.
 
 No file = not set up.
 
@@ -130,13 +130,14 @@ One of four, by `state`:
 | `domainUpdate` | null, or `{provider, updateAddress, user}`; never the password |
 | `localAddress` | for the router line; null when unknown |
 | `placement` | `container` when the node says so, else `cloud` when the public address is on one of this computer's own interfaces, else `home` |
+| `onMac` | the program runs on macOS itself (not in a container there): the port note then says what macOS may ask |
 | `portProven` | a device has connected from outside on this port |
 | `problem` | null or one of the table below |
 | `devices[]` | `{id, kind, name, state, lastSeenAt}` |
 | `lastCode` | null, or `{id, expiresAt, joined}`: the newest join code and the name of who used it |
 
 ```json
-{"state":"server","address":"203.0.113.7","addressKind":"ip","port":51820,"domainUpdate":null,"localAddress":"192.168.1.20","placement":"home","portProven":true,"problem":null,
+{"state":"server","address":"203.0.113.7","addressKind":"ip","port":51820,"domainUpdate":null,"localAddress":"192.168.1.20","placement":"home","onMac":true,"portProven":true,"problem":null,
  "devices":[{"id":"dev_21aa","kind":"computer","name":"Laptop","state":"connected","lastSeenAt":"2026-12-24T10:00:00Z"},{"id":"dev_90bc","kind":"phone","name":"Pixel 9","state":"old","lastSeenAt":null}],
  "lastCode":{"id":"c_1","expiresAt":"2026-12-24T10:30:00Z","joined":"Laptop"}}
 ```
@@ -202,6 +203,13 @@ Role `state` answers one question: is this node on its VPN at its address? A ser
 
 "On a cloud server?" and Join stay as they are. `CANNOT_START` shows the same sentence.
 
+**On a Mac** (`onMac`), while the port note stands (new texts; macOS asks at the first connection, not at Start):
+
+| Key | Where | English | 中文 |
+| --- | --- | --- | --- |
+| `portMac` | in the note, after "The first device that connects shows that it works." | This Mac may then ask whether “autobyteus-vpn” may accept incoming connections. Click Allow. | 这台 Mac 届时可能会询问是否允许“autobyteus-vpn”接受传入网络连接。请点按“允许”。 |
+| `helpMac` | first line under "A device doesn’t connect?" | On this Mac, look in System Settings → Network → Firewall → Options: “autobyteus-vpn” must be allowed. | 在这台 Mac 上，查看“系统设置 → 网络 → 防火墙 → 选项”：必须允许“autobyteus-vpn”。 |
+
 **One key, one row.** A code made for a device (New code) is refused with `otherDevice` when the joining computer's key already stands in another row. The code stays unused and nothing changes. Page: "This code is for {name}. Paste it on that computer." / "此加入码是给 {name} 用的。请粘贴到那台电脑上。" (new text; the approved screens don't have this case). A computer the server does not know takes the row, as when a computer was set up again.
 
 On a node that is not a server, an action for servers answers `NOT_SERVER`. Anything unexpected is an error without details; the page says "That did not work. Try again."
@@ -231,6 +239,7 @@ The phone's `knows` differs from the current port, so its row says "Old address"
 | UC-006 file | `makeFile`, `saveFile` | Yes |
 | UC-007 remove | `remove` → `deviceRemoved` → `privateNetworkDevice` | Yes |
 | UC-008 restart, new address, laptop elsewhere, in both orders of report and lookup | `lastEndpoint`, C4 `ping`, `changedFrom`, `home`; reports | Yes (restart run; elsewhere: CR-945-02) |
+| UC-011 a name that a computer can't resolve, then corrected | `lastAnswered` | Yes (DEC-014) |
 | UC-009 stop, switch, remove; switch back while set up | the conditions table; `server.devices`; `last-known.json` | Yes: one rule (AR-005); the cause of a switch that went back (AR-012) |
 | UC-010 other providers | nothing they lack is required | Yes |
 | UC-011 new address, name or port | `setAddress`, `moving`, `old`, C4 `ack` | Yes (port run) |

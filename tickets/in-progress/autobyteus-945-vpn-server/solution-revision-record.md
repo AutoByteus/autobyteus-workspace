@@ -15,6 +15,7 @@
 | SR-011 | Evidence | The user, 2026-12-24: "the task should be continued, right? But now nobody is working" | Waits for autobyteus-834 | Goes on | none | Build on 834's reviewed branch instead of waiting for its merge |
 | SR-012 | Requirements and architecture | API/E2E's question on Windows | Approved; design passed (ARCH-REV-004) | Approved within the direction; ready for review | UC-002, REQ-017, AC-001, AC-014, DEC-012 | The Windows app joins a VPN, but does not offer to run one |
 | SR-013 | Architecture | ARCH-REV-005, Fail (Design Impact) | Ready, not passed | Ready for review | AR-017, AR-018 | Phone Setup in `nat` selects the VPN itself; wording |
+| SR-014 | Requirements and architecture | CRR-006: CR-945-09, RG-1; FU-011 | Approved; design passed (ARCH-REV-006) | Approved within the direction; ready for review | REQ-013, REQ-015, REQ-018, AC-015 to AC-017, DEC-013 to DEC-015 | Firewall sentence, `lastAnswered`, the server computer's name |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -119,3 +120,11 @@ Replaces decision 1 of SR-008. Requirements and design unchanged; only the order
 Requirements' behavior and classification (Large, High) unchanged.
 - **AR-017:** in `nat` the panel selects `vpn` after every load, ready or not; the block carries the VPN's name; two cases in the Design Walk, to be tests.
 - **AR-018:** all five: Docker on Windows and the PowerShell `vpn` in D-13 and DEC-012; Windows in the guide's row; `autobyteus-web/docs/remote_access.md` in the file mapping; the card exists only in `nat`; `host()` reworded.
+
+## SR-014 — answers to CRR-006
+Classification unchanged (Large, High).
+- **CR-945-09** (DEC-013, D-14): the port note on a Mac names macOS's question before it comes; the help says where to allow it. No signing in this version.
+- **RG-1** (DEC-014, D-15): a joined computer keeps the last address that answered until the new one answers.
+- **FU-011, in part** (DEC-015, D-16): found while reading the evidence. On the main path for a cloud server the phone would say "1e09d39d66fa is on your VPN. Connect only if this is your computer". That breaks REQ-013's check by name, so the `vpn` command gives the container the server computer's name.
+- CR-945-07 and CR-945-08 are local fixes, passed on to the implementation engineer.
+- Approval: Solution Designer, within the user's direction; the user is told.
