@@ -9,6 +9,7 @@ The latest `code-review-report.md` is the authority for the current result.
 | CRR-001 | `code-review-report.md` | Implementation Review round 1, IR-001 | N/A | Fail | CR-687-001, CR-687-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review round 2, IR-002 | Fail | Pass | CR-687-001, CR-687-002 (both resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail | API-F-001, API-F-002 |
+| CRR-004 | `code-review-report.md` | Implementation Review round 4, IR-003 | Fail | Pass | API-F-001, API-F-002 (both resolved) |
 
 ## Revision Entries
 
@@ -90,3 +91,33 @@ None
 - Material score or classification changes: the scores of CRR-002 for categories 1 and 2 no longer hold. Both findings could have been found in source review. `Large` and `High` unchanged
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: live suites with paid models not run
+
+### CRR-004: Every token without a price is counted
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Full Re-Audit`; a stored column and the shared usage types changed
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`; API-F-001, API-F-002
+- Relevant solution revision IDs: SR-023
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-003, not scored)
+- Current authoritative result: `Pass`, 10 overall
+- What changed in the review result and why: each row of a run stores its own count, one function decides which tokens count, and the page shows the count or "part has no price" under every amount
+- Supported product scenario / material-premise basis changes: S-3 and S-4 added from AC-002 and DEC-030
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| API-F-001 | Open, `High` | Resolved | SR-023, IR-003, `7b70bd37af` | Code read: `UsageMoneyFigures` shows the count or the remark under every amount. The one exception, a run card with several rows, has it in the row right below (DEC-030). Tests with a number, with an unknown count and with 0 for the card, Team, Run details, group and row |
+| API-F-002 | Open, `High` | Resolved | SR-023, IR-003, `7b70bd37af` | Code read: `addToRuntimeModelRow` adds the count per call; a daily row gets it in its codec; sums only add. The walk of CRR-003 is a test through the real price step and fold: run 259,000, Team 518,000, period 518,000, equal to its days |
+| CR-687-001, CR-687-002 | Resolved | Resolved | - | Sort unchanged; all 99 changed test files are in the plan's groups |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: categories 1 and 2, no longer valid since CRR-003, are 10 again; `Large` and `High` unchanged
+- Review gap: 10 Org migration tests were red since step 1, and I had passed the test plan twice without comparing its groups with the folders of the recorded runs. This time I did, and ran what was missing: 55 tests, all pass
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: as in the report; the run card was not seen in a running app, today's target is not merged, live suites with paid models not run
