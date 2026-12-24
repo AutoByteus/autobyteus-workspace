@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { TokenUsageCostTotals, TokenUsagePricingSummary, TokenUsageTokenField } from "./token-usage-accounting-summary.js";
+import type { TokenUsageCostTotals, TokenUsagePricingSummary, TokenUsageTokenTotals } from "./token-usage-accounting-summary.js";
 import type { CacheState } from "./token-usage-component-basis.js";
 
 /** How a model call was paid (data contract, Words). `unknown`: the runtime cannot tell. */
@@ -20,29 +20,21 @@ export interface RuntimeModelIdentity {
   keyId: string | null;
 }
 
-export const RUNTIME_MODEL_TOKEN_FIELDS = [
-  "accounting_input_tokens",
-  "standard_input_tokens",
-  "cache_read_input_tokens",
-  "cache_creation_input_tokens",
-  "cache_creation_5m_input_tokens",
-  "cache_creation_1h_input_tokens",
-  "accounting_output_tokens",
-  "reasoning_output_tokens",
-] as const satisfies readonly TokenUsageTokenField[];
-export type RuntimeModelTokenTotals = Record<typeof RUNTIME_MODEL_TOKEN_FIELDS[number], bigint>;
-
-/** One run's usage of one runtime model: the only place its usage and cost are read from. */
-export interface TokenUsageRuntimeModelRow {
-  runId: string;
+/** Usage of one runtime model, as a run's row or a daily row holds it. */
+export interface RuntimeModelUsage {
   runtimeModelKey: string;
   identity: RuntimeModelIdentity;
   firstObservedAt: Date;
   modelCallCount: bigint;
-  tokenTotals: RuntimeModelTokenTotals;
+  tokenTotals: TokenUsageTokenTotals;
   costTotals: TokenUsageCostTotals;
   cacheState: CacheState;
   pricingSummary: TokenUsagePricingSummary;
+}
+
+/** One run's usage of one runtime model: the only place its usage and cost are read from. */
+export interface TokenUsageRuntimeModelRow extends RuntimeModelUsage {
+  runId: string;
 }
 
 const part = (value: string | null): string => {

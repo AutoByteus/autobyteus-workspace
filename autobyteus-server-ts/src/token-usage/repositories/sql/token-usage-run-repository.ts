@@ -5,6 +5,9 @@ import type {
 import { rootPrismaClient } from "repository_prisma";
 import type { TokenUsageRuntimeModelRow } from "../../domain/runtime-model.js";
 import type { TokenUsageRunRecord } from "../../domain/token-usage-run-record.js";
+import type { TokenUsageRun } from "../../projections/token-usage-run-aggregate.js";
+import { emptyTokenUsagePricingSummary } from "../../projections/token-usage-pricing-summary.js";
+import { TOKEN_USAGE_ANALYTICS_COVERAGE_ID } from "../../domain/token-usage-analytics.js";
 import {
   fromPrismaTokenUsageRunRecord,
   toPrismaTokenUsageRunRecordData,
@@ -18,6 +21,13 @@ export type StoredTokenUsageRun = Readonly<{
   record: TokenUsageRunRecord | null;
   rows: readonly TokenUsageRuntimeModelRow[];
 }>;
+
+/** The one usage column without a default, for a new record: a value that an older build can read. */
+const UNUSED_PRICING_SUMMARY = JSON.stringify(emptyTokenUsagePricingSummary());
+const READ_CHUNK = 250;
+
+const chunksOf = <T>(values: readonly T[]): T[][] =>
+  Array.from({ length: Math.ceil(values.length / READ_CHUNK) }, (_, index) => values.slice(index * READ_CHUNK, (index + 1) * READ_CHUNK));
 
 const utcDayOf = (moment: Date): Date =>
   new Date(Date.UTC(moment.getUTCFullYear(), moment.getUTCMonth(), moment.getUTCDate()));
@@ -48,7 +58,7 @@ export class SqlTokenUsageRunRepository {
     const data = toPrismaTokenUsageRunRecordData(record);
     const persisted = await transaction.tokenUsageRunRecord.upsert({
       where: { runId: record.runId },
-      create: data,
+      create: { ...data, pricingSummaryJson: UNUSED_PRICING_SUMMARY },
       update: data,
     });
     return fromPrismaTokenUsageRunRecord(persisted);
@@ -70,22 +80,14 @@ export class SqlTokenUsageRunRepository {
     await transaction.tokenUsageRunDay.upsert({ where: { runId_day: day }, create: day, update: {} });
   }
 
-  async getByRunId(runId: string): Promise<TokenUsageRunRecord | null> {
-    const normalized = runId.trim();
-    if (!normalized) return null;
-    const record = await this.client.tokenUsageRunRecord.findUnique({ where: { runId: normalized } });
-    return record ? fromPrismaTokenUsageRunRecord(record) : null;
-  }
-
   async listAttributionsByRunIds(runIds: readonly string[]): Promise<Array<{
     runId: string; rootTeamRunId: string | null; rootAttributionStatus: string;
     identitySummary: { rootTeamRunIds?: unknown };
   }>> {
-    const ids = [...new Set(runIds)];
     const result = [];
-    for (let start = 0; start < ids.length; start += 250) {
+    for (const ids of chunksOf([...new Set(runIds)])) {
       const records = await this.client.tokenUsageRunRecord.findMany({
-        where: { runId: { in: ids.slice(start, start + 250) } }, orderBy: { runId: "asc" },
+        where: { runId: { in: ids } }, orderBy: { runId: "asc" },
         select: { runId: true, rootTeamRunId: true, rootAttributionStatus: true, identitySummaryJson: true },
       });
       for (const { identitySummaryJson, ...record } of records) {
@@ -99,47 +101,50 @@ export class SqlTokenUsageRunRepository {
     return result;
   }
 
-  /** The records of exactly these runs (absent runs have no record), each once. */
-  async listByRunIds(runIds: readonly string[]): Promise<TokenUsageRunRecord[]> {
-    const ids = [...new Set(runIds.map((runId) => runId.trim()).filter(Boolean))];
-    const result: TokenUsageRunRecord[] = [];
-    for (let start = 0; start < ids.length; start += 250) {
-      const records = await this.client.tokenUsageRunRecord.findMany({
-        where: { runId: { in: ids.slice(start, start + 250) } },
-        orderBy: [{ runId: "asc" }],
-      });
-      result.push(...records.map(fromPrismaTokenUsageRunRecord));
+  /** Exactly these runs, each once; a run without usage has no record and is left out. */
+  async listByRunIds(runIds: readonly string[]): Promise<TokenUsageRun[]> {
+    const found: TokenUsageRun[] = [];
+    for (const ids of chunksOf([...new Set(runIds.map((runId) => runId.trim()).filter(Boolean))])) {
+      found.push(...await this.listWhere({ runId: { in: ids } }));
     }
-    return result;
+    return found;
   }
 
-  async listByRootTeamRunId(rootTeamRunId: string): Promise<TokenUsageRunRecord[]> {
-    const normalized = rootTeamRunId.trim();
-    if (!normalized) return [];
-    const records = await this.client.tokenUsageRunRecord.findMany({
-      where: { rootTeamRunId: normalized },
-      orderBy: [{ runId: "asc" }],
+  /** Every agent of these Teams that has a record. */
+  async listByRootTeamRunIds(rootTeamRunIds: readonly string[]): Promise<TokenUsageRun[]> {
+    const found: TokenUsageRun[] = [];
+    for (const ids of chunksOf([...new Set(rootTeamRunIds.map((runId) => runId.trim()).filter(Boolean))])) {
+      found.push(...await this.listWhere({ rootTeamRunId: { in: ids } }));
+    }
+    return found;
+  }
+
+  /** The runs that had usage on a day of the period (whole UTC days, the end day excluded). */
+  async listRunIdsWithUsage(period: Readonly<{ startDay: Date; endDayExclusive: Date }>): Promise<string[]> {
+    const days = await this.client.tokenUsageRunDay.findMany({
+      where: { day: { gte: period.startDay, lt: period.endDayExclusive } },
+      distinct: ["runId"], select: { runId: true }, orderBy: { runId: "asc" },
     });
-    return records.map(fromPrismaTokenUsageRunRecord);
+    return days.map(({ runId }) => runId);
   }
 
-  async listRunsCreatedInRange(input: {
-    startDate: Date;
-    endDate: Date;
-  }): Promise<TokenUsageRunRecord[]> {
-    const records = await this.client.tokenUsageRunRecord.findMany({
-      where: {
-        OR: [
-          { runCreatedAt: { gte: input.startDate, lte: input.endDate } },
-          {
-            runCreatedAt: null,
-            firstObservedAt: { gte: input.startDate, lte: input.endDate },
-          },
-        ],
-      },
-      orderBy: [{ runCreatedAt: "asc" }, { firstObservedAt: "asc" }, { runId: "asc" }],
-    });
-    return records.map(fromPrismaTokenUsageRunRecord);
+  /** Since when this node records how usage is paid; null when it did from its first call. */
+  async billingRecordedFrom(): Promise<Date | null> {
+    const coverage = await this.client.tokenUsageAnalyticsCoverage.findUnique({ where: { id: TOKEN_USAGE_ANALYTICS_COVERAGE_ID } });
+    return coverage?.billingRecordedFrom ?? null;
   }
 
+  /** The records and their rows, read at one moment. */
+  private async listWhere(where: Prisma.TokenUsageRunRecordWhereInput): Promise<TokenUsageRun[]> {
+    return this.client.$transaction(async (transaction) => {
+      const records = await transaction.tokenUsageRunRecord.findMany({ where, orderBy: { runId: "asc" } });
+      const rowsByRun = new Map<string, TokenUsageRuntimeModelRow[]>();
+      for (const runIds of chunksOf(records.map(({ runId }) => runId))) {
+        for (const row of await transaction.tokenUsageRunRuntimeModel.findMany({ where: { runId: { in: runIds } } })) {
+          rowsByRun.set(row.runId, [...rowsByRun.get(row.runId) ?? [], fromPrismaRuntimeModelRow(row)]);
+        }
+      }
+      return records.map((record) => ({ record: fromPrismaTokenUsageRunRecord(record), rows: rowsByRun.get(record.runId) ?? [] }));
+    }, { maxWait: 30_000, timeout: 120_000 });
+  }
 }

@@ -341,6 +341,20 @@ export class DelegationIndex implements TaskEntriesListener {
   }
 
   /**
+   * Every local run this agent delegated, by its newest entry, and every run below each, open or closed, each once (what
+   * an agent and its delegated runs used). Peer runs are left out, as in `subtreeOf`.
+   */
+  subtreeOfAgent(agentRunId: string): readonly TaskExecutionReference[] {
+    const found = new Map<string, TaskExecutionReference>();
+    for (const [runKey, entries] of this.byRun) {
+      const current = newest([...entries.values()]);
+      if (!current || current.nodeId !== undefined || this.deleted.has(runKey) || current.delegatedFrom.delegatorAgentRunId !== agentRunId) continue;
+      for (const run of [current.run, ...this.subtreeOf(runIdentityOf(current.run))]) found.set(keyOf(runIdentityOf(run)), run);
+    }
+    return [...found.values()];
+  }
+
+  /**
    * Contract §10.2 (DEC-011, DEC-012): two different runs may message each other when they share an open Task, or one
    * is the run that assigned one of the other's open Tasks. A run's several open Tasks all count.
    */

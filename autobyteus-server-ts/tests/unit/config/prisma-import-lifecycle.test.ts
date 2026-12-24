@@ -102,9 +102,9 @@ describe("Prisma import lifecycle", () => {
     expect(datasourceUrl).toBeTruthy();
     await initializePrisma({ datasourceUrl });
 
-    await new SqlTokenUsageRunRepository().getByRunId("run-a");
-    await new TokenUsageRunStore().getAgentRunSummary("run-b");
-    await new TokenUsageRunStore().getAgentRunSummary("run-c");
+    await new SqlTokenUsageRunRepository().listByRunIds(["run-a"]);
+    await new TokenUsageRunStore().listRuns(["run-b"]);
+    await new TokenUsageRunStore().listTeamRuns(["run-c"]);
 
     expect(factoryHarness.createConfiguredPrismaClient).not.toHaveBeenCalled();
   });

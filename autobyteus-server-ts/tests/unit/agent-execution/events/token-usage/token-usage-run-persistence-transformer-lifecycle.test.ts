@@ -11,7 +11,7 @@ import type { AgentRunEventTransformerInput } from "../../../../../src/agent-exe
 import {
   TokenUsageRunPersistenceTransformer,
 } from "../../../../../src/agent-execution/events/processors/token-usage/token-usage-run-persistence-transformer.js";
-import { TokenUsageSafeIntegerExceededError } from "../../../../../src/token-usage/projections/token-usage-run-aggregate.js";
+import { TokenUsageSafeIntegerExceededError } from "../../../../../src/token-usage/projections/usage-figures.js";
 
 const buildPayload = (): TokenUsageUpdatedPayload => {
   const payload = createTokenUsageUpdatedPayload({

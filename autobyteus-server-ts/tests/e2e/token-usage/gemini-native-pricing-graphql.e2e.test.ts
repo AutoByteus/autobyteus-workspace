@@ -1,16 +1,14 @@
 import { reportedBilling } from '../../helpers/reported-usage-billing.js';
 import "reflect-metadata";
-import { createRequire } from "node:module";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from "repository_prisma";
 import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
 import { LLMModel } from "autobyteus-ts/llm/models.js";
 import { supportedModelDefinitions } from "autobyteus-ts/llm/supported-model-definitions.js";
 import { createGeminiTokenUsageObservation } from "autobyteus-ts/llm/api/gemini-token-usage-normalizer.js";
-import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
+import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
+import { inProcessGraphql, onlyRuntimeModel, type InProcessGraphql } from "../helpers/token-usage-graphql.js";
 import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../src/agent-execution/domain/agent-run-context.js";
 import { AgentRunEventType } from "../../../src/agent-execution/domain/agent-run-event.js";
@@ -18,22 +16,13 @@ import type { TokenUsageUpdatedPayload } from "../../../src/agent-execution/doma
 import { TokenUsageEventEnrichmentTransformer } from "../../../src/agent-execution/events/processors/token-usage/token-usage-event-enrichment-transformer.js";
 import { TokenUsageRunPersistenceTransformer } from "../../../src/agent-execution/events/processors/token-usage/token-usage-run-persistence-transformer.js";
 import { configureTokenUsageCapability } from "../../../src/token-usage/providers/token-usage-capability.js";
+import { deleteTokenUsageRuns } from "../../helpers/token-usage-run-record-fixtures.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 
 // Native Gemini pricing through the server cost path (REQ-004, AC-005, AC-006). A Gemini `usageMetadata` object
 // enters the production native usage normalizer with the real catalog model, then the server's production token
 // usage enrichment (basis, delta, catalog price policy, tier selection, cost) and persistence transformers, and is
 // read back through GraphQL as the Token Meter loads it. Only Google's response is stood in for.
-
-type UnitPrice = { status: string; pricePerMillion: number | null };
-type Summary = {
-  grossInputTokens: number; standardInputTokens: number; cacheReadInputTokens: number; outputTokens: number;
-  billableOutputTokens: number; reasoningOutputTokens: number; apiCostStatus: string; selectedPricingTierId: string | null;
-  estimatedApiStandardInputCost: number | null; estimatedApiCacheReadInputCost: number | null;
-  estimatedApiInputCost: number | null; estimatedApiOutputCost: number | null;
-  estimatedApiReasoningOutputCost: number | null; estimatedApiTotalCost: number | null;
-  unitPrices: { standardInput: UnitPrice; cacheReadInput: UnitPrice; output: UnitPrice; reasoningOutput: UnitPrice };
-};
 
 const createdRunIds = new Set<string>();
 const models = new Map<string, LLMModel>();
@@ -68,8 +57,8 @@ const recordNativeGeminiCall = async (input: {
 };
 
 describe("native Gemini catalog pricing through the server cost path", () => {
-  let schema: GraphQLSchema;
-  let graphql: typeof graphqlFn;
+  let api: InProcessGraphql;
+  let studioServices: { close(): void } | undefined;
 
   beforeAll(async () => {
     await shutdownPrisma();
@@ -84,33 +73,19 @@ describe("native Gemini catalog pricing through the server cost path", () => {
       LLMFactory.registerModel(model);
       models.set(modelId, model);
     }
-    schema = await buildGraphqlSchema();
-    const require = createRequire(import.meta.url);
-    const typeGraphqlRoot = path.dirname(require.resolve("type-graphql"));
-    const graphqlPath = require.resolve("graphql", { paths: [typeGraphqlRoot] });
-    graphql = (await import(graphqlPath)).graphql as typeof graphqlFn;
+    studioServices = configureE2eStudioApplicationApiServices();
+    api = await inProcessGraphql();
   });
 
   afterAll(async () => {
-    const runIds = Array.from(createdRunIds);
-    if (runIds.length > 0) await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: runIds } } });
+    studioServices?.close();
+    await deleteTokenUsageRuns(rootPrismaClient, createdRunIds);
     createdRunIds.clear();
     LLMFactory.resetForTests();
     await shutdownPrisma();
   });
 
-  const summary = async (runId: string): Promise<Summary> => {
-    const result = await graphql({ schema, variableValues: { runId }, source: `
-      query GeminiPricing($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) {
-        grossInputTokens standardInputTokens cacheReadInputTokens outputTokens billableOutputTokens
-        reasoningOutputTokens apiCostStatus selectedPricingTierId estimatedApiStandardInputCost
-        estimatedApiCacheReadInputCost estimatedApiInputCost estimatedApiOutputCost
-        estimatedApiReasoningOutputCost estimatedApiTotalCost
-        unitPrices { standardInput { status pricePerMillion } cacheReadInput { status pricePerMillion }
-          output { status pricePerMillion } reasoningOutput { status pricePerMillion } } } }` });
-    if (result.errors?.length) throw result.errors[0];
-    return (result.data as { getAgentRunTokenUsageSummary: Summary }).getAgentRunTokenUsageSummary;
-  };
+  const usageOf = async (runId: string) => onlyRuntimeModel(await api.summaryOf(runId));
 
   it.each([
     {
@@ -154,15 +129,14 @@ describe("native Gemini catalog pricing through the server cost path", () => {
       api_cost_status: "estimated",
     });
 
-    const hydrated = await summary(runId);
+    const hydrated = await usageOf(runId);
     expect(hydrated).toMatchObject({
       grossInputTokens: testCase.promptTokens,
       standardInputTokens: testCase.promptTokens - testCase.cachedTokens,
       cacheReadInputTokens: testCase.cachedTokens,
-      billableOutputTokens: 5_000,
+      outputTokens: 5_000,
       reasoningOutputTokens: 3_000,
-      apiCostStatus: "estimated",
-      selectedPricingTierId: testCase.tierId,
+      priceStatus: "priced",
       unitPrices: {
         standardInput: { status: "single", pricePerMillion: testCase.prices.input },
         cacheReadInput: { status: "single", pricePerMillion: testCase.prices.cacheRead },
@@ -180,10 +154,10 @@ describe("native Gemini catalog pricing through the server cost path", () => {
 
   it("AE-004 selects the 3.1 Pro tier at the 200K prompt boundary", async () => {
     for (const [promptTokens, tierId, inputPrice] of [[200_000, "prompt_le_200k", 2], [200_001, "prompt_gt_200k", 4]] as const) {
-      const { runId } = await recordNativeGeminiCall({ modelId: "gemini-3.1-pro-preview", observedAt: "2026-10-09T12:00:00Z",
+      const { runId, priced } = await recordNativeGeminiCall({ modelId: "gemini-3.1-pro-preview", observedAt: "2026-10-09T12:00:00Z",
         promptTokens, cachedTokens: 0, candidatesTokens: 1_000, thoughtsTokens: 0 });
-      const hydrated = await summary(runId);
-      expect(hydrated.selectedPricingTierId, `${promptTokens} prompt tokens`).toBe(tierId);
+      expect(priced.selected_pricing_tier_id, `${promptTokens} prompt tokens`).toBe(tierId);
+      const hydrated = await usageOf(runId);
       expect(hydrated.unitPrices.standardInput.pricePerMillion).toBe(inputPrice);
       expect(hydrated.estimatedApiStandardInputCost).toBeCloseTo((promptTokens / 1_000_000) * inputPrice, 12);
     }

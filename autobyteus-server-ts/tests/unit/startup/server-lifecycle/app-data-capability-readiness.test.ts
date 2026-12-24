@@ -26,7 +26,8 @@ import { TokenUsageRunStore } from "../../../../src/token-usage/providers/token-
  * answer, the one startup owner, and the features each capability holds back. Synthesized data only (TESTING.md).
  */
 
-const TOKEN_USAGE_MIGRATION_ID = "20260819_token_usage_run_records_v1";
+/** Both steps that history reads wait for: the ledger into run records, and run records into runtime models. */
+const TOKEN_USAGE_MIGRATION_IDS = ["20260819_token_usage_run_records_v1", "20261223_token_usage_earlier_usage_rows"] as const;
 const CUSTOM_PROVIDER_MIGRATION_ID = "20260803_custom_provider_readable_identity";
 const GATEWAY_NAME = "Internal Gateway";
 
@@ -102,20 +103,24 @@ describe("app-data capability readiness", () => {
     const statuses = new RecordedStatuses();
     statuses.succeeded(CUSTOM_PROVIDER_MIGRATION_ID);
     const repository = {
-      getByRunId: vi.fn(async () => null),
+      listByRunIds: vi.fn(async () => []),
       listAttributionsByRunIds: vi.fn(async () => []),
     };
     const store = new TokenUsageRunStore(repository as never, {} as never, {} as never);
 
     await applyRunnerAnswer(statuses);
-    await expect(store.getAgentRunSummary("run-1")).rejects.toMatchObject({ code: "TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED" });
+    await expect(store.listRuns(["run-1"])).rejects.toMatchObject({ code: "TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED" });
     await expect(store.assertAgentOrgRecordsReady({ orgRunId: "org-1", agentRunIds: ["run-1"] }))
       .rejects.toMatchObject({ cause: expect.objectContaining({ code: "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED" }) });
-    expect(repository.getByRunId).not.toHaveBeenCalled();
+    expect(repository.listByRunIds).not.toHaveBeenCalled();
 
-    statuses.succeeded(TOKEN_USAGE_MIGRATION_ID);
+    statuses.succeeded(TOKEN_USAGE_MIGRATION_IDS[0]);
     await applyRunnerAnswer(statuses);
-    await expect(store.getAgentRunSummary("run-1")).resolves.toMatchObject({ run_id: "run-1" });
+    await expect(store.listRuns(["run-1"])).rejects.toMatchObject({ code: "TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED" });
+
+    statuses.succeeded(TOKEN_USAGE_MIGRATION_IDS[1]);
+    await applyRunnerAnswer(statuses);
+    await expect(store.listRuns(["run-1"])).resolves.toEqual([]);
     await expect(store.assertAgentOrgRecordsReady({ orgRunId: "org-1", agentRunIds: ["run-1"] })).resolves.toBeUndefined();
   });
 
@@ -123,7 +128,7 @@ describe("app-data capability readiness", () => {
     const appDataDir = await appDataRoot();
     await writeProviderFile(appDataDir, releasedV2ProviderFile);
     const statuses = new RecordedStatuses();
-    statuses.succeeded(TOKEN_USAGE_MIGRATION_ID);
+    for (const id of TOKEN_USAGE_MIGRATION_IDS) statuses.succeeded(id);
     await applyRunnerAnswer(statuses);
     const builtInIds = getBuiltInLlmProviderCatalog().listProviders().map((provider) => provider.id).sort();
     const customModel = `openai-compatible:${buildCustomProviderId(GATEWAY_NAME)}:vendor:model`;

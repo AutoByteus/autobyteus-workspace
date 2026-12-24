@@ -46,34 +46,23 @@ export const projectTokenUsageAnalyticsContribution = (
   if (Number.isNaN(observedAt.getTime())) throw new Error("TOKEN_USAGE_ANALYTICS_OBSERVED_AT_INVALID");
   const bucketStart = new Date(Date.UTC(observedAt.getUTCFullYear(), observedAt.getUTCMonth(), observedAt.getUTCDate()));
   const identity = runtimeModelIdentityOf(payload);
-  const { modelProvider, providerName, modelIdentifier, modelValue, billing, keyId } = identity;
-  const runtimeKind = identity.runtimeKind ?? "Unknown";
-  const providerKey = digest("provider", [modelProvider, providerName]);
-  const modelKey = digest("model", [modelIdentifier, modelValue]);
-  const identityKey = runtimeModelKey(identity);
-  const facetKey = digest("facet", [identityKey, payload.cache_state, costSignature(payload)]);
-  const tokenTotals = Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [
-    field, nonNegativeBigInt(payload[field], field),
-  ])) as TokenUsageTokenTotals;
-  const costTotals = Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [field, payload[field]])) as TokenUsageCostTotals;
+  const { modelProvider, providerName, modelIdentifier, modelValue } = identity;
+  const key = runtimeModelKey(identity);
   return {
     bucketStart,
-    facetKey,
-    identityKey,
-    providerKey,
-    modelKey,
-    runtimeKind,
-    modelProvider,
-    providerName,
-    modelIdentifier,
-    modelValue,
-    billing,
-    keyId,
+    facetKey: digest("facet", [key, payload.cache_state, costSignature(payload)]),
+    providerKey: digest("provider", [modelProvider, providerName]),
+    modelKey: digest("model", [modelIdentifier, modelValue]),
+    runtimeModelKey: key,
+    identity,
+    firstObservedAt: observedAt,
+    latestObservedAt: observedAt,
+    modelCallCount: BigInt(modelCallsOf(payload)),
+    tokenTotals: Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [
+      field, nonNegativeBigInt(payload[field], field),
+    ])) as TokenUsageTokenTotals,
+    costTotals: Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [field, payload[field]])) as TokenUsageCostTotals,
     cacheState: payload.cache_state,
     pricingSummary: pricingSummaryFromPayload(payload),
-    tokenTotals,
-    costTotals,
-    usageReportCount: BigInt(modelCallsOf(payload)),
-    latestObservedAt: observedAt,
   };
 };

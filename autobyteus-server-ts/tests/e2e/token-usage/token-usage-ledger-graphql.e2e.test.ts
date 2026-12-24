@@ -1,27 +1,23 @@
 import 'reflect-metadata';
-import { createRequire } from 'node:module';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { graphql as graphqlFn, GraphQLSchema } from 'graphql';
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from 'repository_prisma';
-import { buildGraphqlSchema } from '../../../src/api/graphql/schema.js';
 import { configureE2eStudioApplicationApiServices } from '../helpers/studio-application-api-services.js';
+import { inProcessGraphql, onlyRuntimeModel, type InProcessGraphql } from '../helpers/token-usage-graphql.js';
 import { createTokenUsageUpdatedPayload } from '../../../src/agent-execution/domain/agent-run-token-usage.js';
-import { createCurrentTokenUsageTestHarness } from '../../helpers/token-usage-run-record-fixtures.js';
+import { createCurrentTokenUsageTestHarness, deleteTokenUsageRuns } from '../../helpers/token-usage-run-record-fixtures.js';
 import { configureTokenUsageCapability } from '../../../src/token-usage/providers/token-usage-capability.js';
 import type { TokenUsageUpdatedPayload } from '../../../src/agent-execution/domain/agent-run-token-usage.js';
 import { appConfigProvider } from '../../../src/config/app-config-provider.js';
 
 const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
 const createdRunIds = new Set<string>();
-const createdTeamRunIds = new Set<string>();
 
 const buildEvent = (input: {
   runId: string;
   rootTeamRunId?: string | null;
-  taskId?: string | null;
   observedAt: string;
   inputTokenSemantic?: TokenUsageUpdatedPayload['input_token_semantic'];
   grossInputTokens: number;
@@ -34,7 +30,6 @@ const buildEvent = (input: {
   cacheCreation1hTokens?: number | null;
   cacheState?: TokenUsageUpdatedPayload['cache_state'];
   outputTokens: number;
-  billableOutputTokens?: number | null;
   reasoningTokens?: number | null;
   inputCost?: number | null;
   standardInputCost?: number | null;
@@ -52,11 +47,9 @@ const buildEvent = (input: {
   model?: string;
   modelValue?: string | null;
   runtimeKind?: string;
+  billing?: TokenUsageUpdatedPayload['billing'];
   ingestionKind?: string;
-  currency?: string | null;
   missingPriceDimensions?: string[];
-  pricingPolicyKey?: string | null;
-  selectedPricingTierId?: string | null;
   latestPromptTokens?: number | null;
   effectiveContextWindowTokens?: number | null;
   contextWindowUsagePercent?: number | null;
@@ -67,7 +60,6 @@ const buildEvent = (input: {
   memberName?: string | null;
 }) => {
   createdRunIds.add(input.runId);
-  if (input.rootTeamRunId) createdTeamRunIds.add(input.rootTeamRunId);
   const cacheReadTokens = input.cacheReadTokens ?? 0;
   const cacheCreationTokens = input.cacheCreationTokens ?? ((input.cacheCreation5mTokens ?? 0) + (input.cacheCreation1hTokens ?? 0));
   const standardInputTokens = input.standardInputTokens ?? Math.max(input.grossInputTokens - cacheReadTokens - cacheCreationTokens, 0);
@@ -82,8 +74,8 @@ const buildEvent = (input: {
       idempotency_key: `graphql-ledger:${randomUUID()}`,
       observed_at: input.observedAt,
       root_team_run_id: input.rootTeamRunId ?? null,
-      task_id: input.taskId ?? null,
       runtime_kind: input.runtimeKind ?? 'codex_app_server',
+      billing: input.billing ?? 'per_token',
       ingestion_kind: input.ingestionKind ?? 'codex_thread_token_usage',
       usage_scope: 'per_turn',
       reports_model_call: true,
@@ -106,10 +98,10 @@ const buildEvent = (input: {
       cache_creation_1h_input_tokens: input.cacheCreation1hTokens ?? 0,
       cache_state: input.cacheState ?? (cacheReadTokens > 0 || cacheCreationTokens > 0 ? 'positive' : 'not_reported'),
       reasoning_output_tokens: input.reasoningTokens ?? null,
-      billable_output_tokens: input.billableOutputTokens ?? input.outputTokens,
+      billable_output_tokens: input.outputTokens,
       pricing_status: input.pricingStatus ?? (input.status === 'local_no_api_bill' ? 'local_no_api_bill' : input.status === 'estimated' || input.status === 'partial_price_missing' ? 'trusted' : 'missing'),
       api_cost_status: input.status,
-      currency: input.currency ?? (input.totalCost === null || input.status === 'local_no_api_bill' ? null : 'USD'),
+      currency: input.totalCost === null || input.status === 'local_no_api_bill' ? null : 'USD',
       estimated_api_input_cost: input.inputCost ?? null,
       estimated_api_standard_input_cost: input.standardInputCost ?? null,
       estimated_api_cache_read_input_cost: input.cacheReadInputCost ?? null,
@@ -120,8 +112,6 @@ const buildEvent = (input: {
       estimated_api_reasoning_output_cost: input.reasoningCost ?? null,
       estimated_api_total_cost: input.totalCost,
       missing_price_dimensions: input.missingPriceDimensions ?? [],
-      pricing_policy_key: input.pricingPolicyKey ?? null,
-      selected_pricing_tier_id: input.selectedPricingTierId ?? null,
       latest_prompt_tokens: input.latestPromptTokens ?? null,
       effective_context_window_tokens: input.effectiveContextWindowTokens ?? null,
       context_window_usage_percent: input.contextWindowUsagePercent ?? null,
@@ -135,8 +125,7 @@ const buildEvent = (input: {
 };
 
 describe('token usage ledger GraphQL projections', () => {
-  let schema: GraphQLSchema;
-  let graphql: typeof graphqlFn;
+  let api: InProcessGraphql;
   let studioServices: { close(): void } | undefined;
 
   beforeAll(async () => {
@@ -145,40 +134,21 @@ describe('token usage ledger GraphQL projections', () => {
     configureTokenUsageCapability({ kind: 'READY' });
     // The run/team summaries add the runs delegated from them (autobyteus-461 REQ-009), read through the Studio services.
     studioServices = configureE2eStudioApplicationApiServices();
-    schema = await buildGraphqlSchema();
-    const require = createRequire(import.meta.url);
-    const typeGraphqlRoot = path.dirname(require.resolve('type-graphql'));
-    const graphqlPath = require.resolve('graphql', { paths: [typeGraphqlRoot] });
-    const graphqlModule = await import(graphqlPath);
-    graphql = graphqlModule.graphql as typeof graphqlFn;
+    api = await inProcessGraphql();
   });
 
   afterAll(async () => {
     studioServices?.close();
-    const runIds = Array.from(createdRunIds);
-    if (runIds.length > 0) {
-      await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: runIds } } });
-    }
+    await deleteTokenUsageRuns(rootPrismaClient, createdRunIds);
     createdRunIds.clear();
-    createdTeamRunIds.clear();
     await shutdownPrisma();
   });
 
-  const execGraphql = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
-    const result = await graphql({ schema, source: query, variableValues: variables });
-    if (result.errors?.length) {
-      throw result.errors[0];
-    }
-    return result.data as T;
-  };
-
-  it('returns expanded run/team/member summaries and settings statistics from ledger accounting fields', async () => {
+  it("returns a run's and a Team's usage per runtime model, with the money of each kind", async () => {
     const suffix = randomUUID();
     const standaloneRunId = `graphql-standalone-${suffix}`;
     const teamRunId = `graphql-team-${suffix}`;
     const memberRunId = `graphql-member-${suffix}`;
-    const start = '2026-06-24T10:00:00.000Z';
-    const end = '2026-06-24T10:10:00.000Z';
 
     await store.recordObservation(buildEvent({
       runId: standaloneRunId,
@@ -197,8 +167,6 @@ describe('token usage ledger GraphQL projections', () => {
       status: 'estimated',
       model: 'glm-5.2',
       modelProvider: 'GLM',
-      currency: 'CNY',
-      pricingPolicyKey: 'catalog:glm:glm-5.2:bigmodel-cn',
       latestPromptTokens: 13_206,
       effectiveContextWindowTokens: 1_000_000,
       contextWindowUsagePercent: 1.3206,
@@ -215,296 +183,84 @@ describe('token usage ledger GraphQL projections', () => {
       status: 'price_missing',
       model: 'unknown-model',
       modelProvider: 'OPENAI_COMPATIBLE',
-      missingPriceDimensions: ['model_pricing'],
+      missingPriceDimensions: ['model_not_found'],
     }));
 
-    const query = `
-      query TokenUsageLedger($runId: String!, $teamRunId: String!, $memberRunId: String!, $start: DateTime!, $end: DateTime!) {
-        getAgentRunTokenUsageSummary(runId: $runId) {
-          runId
-          grossInputTokens
-          standardInputTokens
-          cacheMissInputTokens
-          cacheReadInputTokens
-          cacheCreationInputTokens
-          outputTokens
-          reasoningOutputTokens
-          billableOutputTokens
-          totalTokens
-          cacheReadInputTokenRate
-          standardInputTokenRate
-          cacheState
-          estimatedApiInputCost
-          estimatedApiStandardInputCost
-          estimatedApiCacheReadInputCost
-          estimatedApiOutputCost
-          estimatedApiTotalCost
-          currency
-          apiCostStatus
-          missingPriceDimensions
-          pricingPolicyKey
-          latestPromptTokens
-          effectiveContextWindowTokens
-          contextWindowUsagePercent
-          latestModelProvider
-          latestRuntimeKind
-          latestModelIdentifier
-          usageReportCount
-        }
-        getTeamRunTokenUsageSummary(teamRunId: $teamRunId) {
-          runId
-          rootTeamRunId
-          grossInputTokens
-          standardInputTokens
-          outputTokens
-          totalTokens
-          reasoningOutputTokens
-          estimatedApiTotalCost
-          apiCostStatus
-          missingPriceDimensions
-          usageReportCount
-        }
-        getTeamMemberTokenUsageSummary(teamRunId: $teamRunId, agentRunId: $memberRunId) {
-          runId
-          rootTeamRunId
-          grossInputTokens
-          totalTokens
-          reasoningOutputTokens
-          estimatedApiTotalCost
-          apiCostStatus
-          missingPriceDimensions
-        }
-        totalCostInPeriod(startTime: $start, endTime: $end)
-        usageStatisticsInPeriod(startTime: $start, endTime: $end) {
-          llmModel
-          promptTokens
-          assistantTokens
-          reasoningTokens
-          promptCost
-          assistantCost
-          reasoningCost
-          totalCost
-          currency
-          apiCostStatus
-        }
-      }
-    `;
-
-    const result = await execGraphql<{
-      getAgentRunTokenUsageSummary: Record<string, unknown>;
-      getTeamRunTokenUsageSummary: Record<string, unknown>;
-      getTeamMemberTokenUsageSummary: Record<string, unknown>;
-      totalCostInPeriod: number | null;
-      usageStatisticsInPeriod: Array<Record<string, unknown>>;
-    }>(query, {
+    const run = await api.summaryOf(standaloneRunId);
+    expect(run).toMatchObject({
       runId: standaloneRunId,
-      teamRunId,
-      memberRunId,
-      start: new Date(start),
-      end: new Date(end),
-    });
-
-    expect(result.getAgentRunTokenUsageSummary).toMatchObject({
-      runId: standaloneRunId,
+      delegatedRunCount: 0,
       grossInputTokens: 115_908,
       standardInputTokens: 13_444,
-      cacheMissInputTokens: 13_444,
       cacheReadInputTokens: 102_464,
       cacheCreationInputTokens: 0,
       outputTokens: 5_979,
       reasoningOutputTokens: 0,
-      billableOutputTokens: 5_979,
-      totalTokens: 121_887,
       cacheState: 'positive',
-      estimatedApiInputCost: 0.31248,
-      estimatedApiStandardInputCost: 0.107552,
-      estimatedApiCacheReadInputCost: 0.204928,
-      estimatedApiOutputCost: 0.167412,
-      estimatedApiTotalCost: 0.479892,
-      currency: 'CNY',
-      apiCostStatus: 'estimated',
-      missingPriceDimensions: [],
-      pricingPolicyKey: 'catalog:glm:glm-5.2:bigmodel-cn',
+      billedCost: 0.479892,
+      unbilledApiPriceCost: null,
+      otherCost: null,
+      unpricedTokens: 0,
       latestPromptTokens: 13_206,
       effectiveContextWindowTokens: 1_000_000,
       contextWindowUsagePercent: 1.3206,
       latestModelProvider: 'GLM',
       latestRuntimeKind: 'codex_app_server',
       latestModelIdentifier: 'glm-5.2',
-      usageReportCount: 1,
+      modelCallCount: 1,
     });
-    expect(result.getAgentRunTokenUsageSummary.cacheReadInputTokenRate).toBeCloseTo(102_464 / 115_908, 8);
-    expect(result.getAgentRunTokenUsageSummary.standardInputTokenRate).toBeCloseTo(13_444 / 115_908, 8);
+    expect(run.cacheReadInputTokenRate).toBeCloseTo(102_464 / 115_908, 8);
+    expect(onlyRuntimeModel(run)).toMatchObject({
+      runtimeKind: 'codex_app_server',
+      billing: 'per_token',
+      key: null,
+      grossInputTokens: 115_908,
+      estimatedApiInputCost: 0.31248,
+      estimatedApiStandardInputCost: 0.107552,
+      estimatedApiCacheReadInputCost: 0.204928,
+      estimatedApiOutputCost: 0.167412,
+      estimatedApiTotalCost: 0.479892,
+      priceStatus: 'priced',
+      missingPriceReasons: [],
+    });
 
-    expect(result.getTeamRunTokenUsageSummary).toMatchObject({
-      rootTeamRunId: teamRunId,
+    const team = await api.teamUsageOf(teamRunId);
+    const memberFigures = {
       grossInputTokens: 30,
       standardInputTokens: 30,
       outputTokens: 10,
-      totalTokens: 40,
       reasoningOutputTokens: 3,
-      estimatedApiTotalCost: null,
-      apiCostStatus: 'price_missing',
-      missingPriceDimensions: ['model_pricing'],
-      usageReportCount: 1,
+      billedCost: null,
+      unpricedTokens: 40,
+      modelCallCount: 1,
+    };
+    expect(team.total).toMatchObject({ runId: teamRunId, ...memberFigures });
+    expect(onlyRuntimeModel(team.total)).toMatchObject({
+      estimatedApiTotalCost: null, priceStatus: 'no_price', missingPriceReasons: ['model_not_found'],
     });
-    expect(result.getTeamMemberTokenUsageSummary).toMatchObject({
-      runId: memberRunId,
-      rootTeamRunId: teamRunId,
-      grossInputTokens: 30,
-      totalTokens: 40,
-      reasoningOutputTokens: 3,
-      estimatedApiTotalCost: null,
-      apiCostStatus: 'price_missing',
-      missingPriceDimensions: ['model_pricing'],
-    });
-    expect(result.totalCostInPeriod).toBe(0.479892);
-    expect(result.usageStatisticsInPeriod).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        llmModel: 'glm-5.2',
-        promptTokens: 115_908,
-        assistantTokens: 5_979,
-        reasoningTokens: 0,
-        promptCost: 0.31248,
-        assistantCost: 0.167412,
-        totalCost: 0.479892,
-        currency: 'CNY',
-        apiCostStatus: 'estimated',
-      }),
-      expect.objectContaining({
-        llmModel: 'unknown-model',
-        promptTokens: 30,
-        assistantTokens: 10,
-        reasoningTokens: 3,
-        totalCost: null,
-        currency: null,
-        apiCostStatus: 'price_missing',
-      }),
-    ]));
-
-    const persistedRuns = await store.listRunsCreatedInRange(new Date(start), new Date(end));
-    const standaloneRecord = persistedRuns.find((record) => record.runId === standaloneRunId);
-
-    expect(standaloneRecord).toMatchObject({
-      latestRuntimeKind: 'codex_app_server',
-      tokenTotals: {
-        standard_input_tokens: 13_444n,
-        cache_read_input_tokens: 102_464n,
-      },
-      cacheState: 'positive',
-      latestPromptTokens: 13_206n,
-      effectiveContextWindowTokens: 1_000_000n,
-      contextWindowUsagePercent: 1.3206,
-    });
+    expect(team.agents).toEqual([expect.objectContaining({ runId: memberRunId, ...memberFigures })]);
+    expect(team.agents[0]!.runtimeModels).toEqual(team.total.runtimeModels);
   });
 
-  it('returns null aggregate costs and mixed status for mixed-currency GraphQL summaries and statistics', async () => {
-    const suffix = randomUUID();
-    const runId = `graphql-mixed-currency-${suffix}`;
-    const start = '2040-06-24T10:00:00.000Z';
-    const end = '2040-06-24T10:10:00.000Z';
+  it('lists a run by the days it had usage, with the figures of its whole life', async () => {
+    const runId = `graphql-period-${randomUUID()}`;
+    const call = { runId, outputTokens: 10, totalCost: 1, status: 'estimated' as const, runCreatedAt: '2040-06-01T10:00:00.000Z' };
+    await store.recordObservation(buildEvent({ ...call, observedAt: '2040-06-24T23:59:59.000Z', grossInputTokens: 100 }));
+    await store.recordObservation(buildEvent({ ...call, observedAt: '2040-06-26T00:00:00.000Z', grossInputTokens: 200 }));
 
-    await store.recordObservation(buildEvent({
-      runId,
-      observedAt: '2040-06-24T10:01:00.000Z',
-      grossInputTokens: 100,
-      outputTokens: 20,
-      reasoningTokens: 4,
-      reasoningCost: 0.0004,
-      inputCost: 0.001,
-      outputCost: 0.002,
-      totalCost: 0.003,
-      status: 'estimated',
-      model: 'glm-5.2',
-      currency: 'USD',
-    }));
-    await store.recordObservation(buildEvent({
-      runId,
-      observedAt: '2040-06-24T10:02:00.000Z',
-      grossInputTokens: 200,
-      outputTokens: 40,
-      reasoningTokens: 8,
-      reasoningCost: 0.004,
-      inputCost: 0.02,
-      outputCost: 0.04,
-      totalCost: 0.06,
-      status: 'estimated',
-      model: 'glm-5.2',
-      currency: 'CNY',
-    }));
-
-    const query = `
-      query MixedCurrencyTokenUsage($runId: String!, $start: DateTime!, $end: DateTime!) {
-        getAgentRunTokenUsageSummary(runId: $runId) {
-          runId
-          grossInputTokens
-          outputTokens
-          totalTokens
-          reasoningOutputTokens
-          estimatedApiInputCost
-          estimatedApiOutputCost
-          estimatedApiReasoningOutputCost
-          estimatedApiTotalCost
-          currency
-          apiCostStatus
-        }
-        totalCostInPeriod(startTime: $start, endTime: $end)
-        usageStatisticsInPeriod(startTime: $start, endTime: $end) {
-          llmModel
-          promptTokens
-          assistantTokens
-          reasoningTokens
-          promptCost
-          assistantCost
-          reasoningCost
-          totalCost
-          currency
-          apiCostStatus
-        }
-      }
-    `;
-
-    const result = await execGraphql<{
-      getAgentRunTokenUsageSummary: Record<string, unknown>;
-      totalCostInPeriod: number | null;
-      usageStatisticsInPeriod: Array<Record<string, unknown>>;
-    }>(query, {
-      runId,
-      start: new Date(start),
-      end: new Date(end),
-    });
-
-    expect(result.getAgentRunTokenUsageSummary).toMatchObject({
-      runId,
-      grossInputTokens: 300,
-      outputTokens: 60,
-      totalTokens: 360,
-      reasoningOutputTokens: 12,
-      estimatedApiInputCost: null,
-      estimatedApiOutputCost: null,
-      estimatedApiReasoningOutputCost: null,
-      estimatedApiTotalCost: null,
-      currency: null,
-      apiCostStatus: 'mixed',
-    });
-    expect(result.totalCostInPeriod).toBeNull();
-    expect(result.usageStatisticsInPeriod).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        llmModel: 'glm-5.2',
-        promptTokens: 300,
-        assistantTokens: 60,
-        reasoningTokens: 12,
-        promptCost: null,
-        assistantCost: null,
-        reasoningCost: null,
-        totalCost: null,
-        currency: null,
-        apiCostStatus: 'mixed',
-      }),
-    ]));
+    const rowsOf = async (startDate: string, endDate: string) => (await api.runsInPeriod(startDate, endDate)).rows;
+    for (const [startDate, endDate] of [['2040-06-24', '2040-06-24'], ['2040-06-26', '2040-06-30']] as const) {
+      expect(await rowsOf(startDate, endDate)).toMatchObject([{
+        rowId: `agent:${runId}`, createdAt: '2040-06-01T10:00:00.000Z',
+        figures: { grossInputTokens: 300, outputTokens: 20, billedCost: 2, modelCallCount: 2 },
+      }]);
+    }
+    // The day between, and the day it was created: no usage.
+    expect(await rowsOf('2040-06-25', '2040-06-25')).toEqual([]);
+    expect(await rowsOf('2040-06-01', '2040-06-01')).toEqual([]);
   });
 
-  it('returns run-owned task statistics rows and runtime/model diagnostics without double counting team members', async () => {
+  it('returns run-owned task statistics rows without double counting team members', async () => {
     const suffix = randomUUID();
     const olderTeamRunId = `graphql-task-team-older-${suffix}`;
     const newerTeamRunId = `graphql-task-team-newer-${suffix}`;
@@ -518,8 +274,6 @@ describe('token usage ledger GraphQL projections', () => {
     const codexTaskAgentRunIdTwo = `graphql-task-agent-codex-2-${suffix}`;
     const nestedTaskAgentRunId = `graphql-task-agent-nested-${suffix}`;
     const standaloneRunId = `graphql-task-standalone-${suffix}`;
-    const start = '2041-07-01T09:55:00.000Z';
-    const end = '2041-07-01T11:30:00.000Z';
 
     await store.recordObservation(buildEvent({
       runId: olderMemberRunId,
@@ -532,7 +286,7 @@ describe('token usage ledger GraphQL projections', () => {
       status: 'price_missing',
       model: 'missing-price-model',
       runtimeKind: 'codex_app_server',
-      missingPriceDimensions: ['model_pricing'],
+      missingPriceDimensions: ['model_not_found'],
     }));
     await store.recordObservation(buildEvent({
       runId: standaloneRunId,
@@ -637,7 +391,6 @@ describe('token usage ledger GraphQL projections', () => {
     await store.recordObservation(buildEvent({
       runId: nestedTaskAgentRunId,
       rootTeamRunId: newerTeamRunId,
-      taskId: `task-nested-agent-${suffix}`,
       observedAt: '2041-07-01T11:08:00.000Z',
       grossInputTokens: 20,
       standardInputTokens: 20,
@@ -672,7 +425,6 @@ describe('token usage ledger GraphQL projections', () => {
     await store.recordObservation(buildEvent({
       runId: codexTaskAgentRunIdOne,
       rootTeamRunId: newerTeamRunId,
-      taskId: `task-codex-agent-1-${suffix}`,
       observedAt: '2041-07-01T11:12:00.000Z',
       grossInputTokens: 50,
       standardInputTokens: 50,
@@ -690,7 +442,6 @@ describe('token usage ledger GraphQL projections', () => {
     await store.recordObservation(buildEvent({
       runId: codexTaskAgentRunIdTwo,
       rootTeamRunId: newerTeamRunId,
-      taskId: `task-codex-agent-2-${suffix}`,
       observedAt: '2041-07-01T11:13:00.000Z',
       grossInputTokens: 25,
       standardInputTokens: 25,
@@ -706,108 +457,7 @@ describe('token usage ledger GraphQL projections', () => {
       memberName: 'Codex',
     }));
 
-    const query = `
-      fragment TaskAggregateFields on TokenUsageCostSummaryAggregateGraphql {
-        grossInputTokens
-        cacheReadInputTokens
-        cacheReadInputTokenRate
-        outputTokens
-        reasoningOutputTokens
-        estimatedApiInputCost
-        estimatedApiOutputCost
-        estimatedApiReasoningOutputCost
-        estimatedApiTotalCost
-        currency
-        apiCostStatus
-        missingPriceDimensions
-        observedRuntimeKinds
-        observedModelIdentifiers
-      }
-
-      fragment TaskRowFields on TokenUsageTaskStatisticsRowGraphql {
-        rowId
-        rowKind
-        runId
-        rootTeamRunId
-        taskId
-        displayName
-        summary
-        createdAt
-        createdTimeSource
-        models
-        runtimeKinds
-        aggregate { ...TaskAggregateFields }
-      }
-
-      query TokenUsageTaskStatistics($start: DateTime!, $end: DateTime!) {
-        taskRowType: __type(name: "TokenUsageTaskStatisticsRowGraphql") {
-          fields { name }
-        }
-        tokenUsageTaskStatisticsInPeriod(startTime: $start, endTime: $end) {
-          rows {
-            ...TaskRowFields
-            children {
-              ...TaskRowFields
-              children {
-                ...TaskRowFields
-              }
-            }
-          }
-        }
-        usageStatisticsInPeriod(startTime: $start, endTime: $end) {
-          runtimeKind
-          llmModel
-          inputTokens
-          outputTokens
-          thinkingTokens
-          totalCost
-          apiCostStatus
-          aggregate {
-            grossInputTokens
-            outputTokens
-            estimatedApiTotalCost
-            apiCostStatus
-            observedRuntimeKinds
-            observedModelIdentifiers
-          }
-        }
-      }
-    `;
-
-    type TaskRow = Record<string, unknown> & {
-      rowId: string;
-      rowKind: string;
-      runId: string | null;
-      rootTeamRunId: string | null;
-      taskId: string | null;
-      displayName: string;
-      models: string[];
-      runtimeKinds: string[];
-      aggregate: Record<string, unknown>;
-      children: TaskRow[];
-    };
-
-    const result = await execGraphql<{
-      taskRowType: { fields: Array<{ name: string }> };
-      tokenUsageTaskStatisticsInPeriod: { rows: TaskRow[] };
-      usageStatisticsInPeriod: Array<Record<string, unknown> & { aggregate: Record<string, unknown> }>;
-    }>(query, {
-      start: new Date(start),
-      end: new Date(end),
-    });
-
-    const taskRowFieldNames = result.taskRowType.fields.map((field) => field.name);
-    expect(taskRowFieldNames).toContain('children');
-    expect(taskRowFieldNames).toContain('runId');
-    expect(taskRowFieldNames).toContain('taskId');
-    expect(taskRowFieldNames).not.toContain('executionAddress');
-    expect(taskRowFieldNames).not.toContain('memberRouteKey');
-    expect(taskRowFieldNames).not.toContain('memberAgentRunId');
-    expect(taskRowFieldNames).not.toContain('taskTeamRunId');
-    expect(taskRowFieldNames).not.toContain('members');
-    expect(taskRowFieldNames).not.toContain('memberPath');
-
-    const rows = result.tokenUsageTaskStatisticsInPeriod.rows;
+    const { rows } = await api.runsInPeriod('2041-07-01', '2041-07-01');
     expect(rows.map((row) => row.rowId)).toEqual([
       `team:${newerTeamRunId}`,
       `agent:${standaloneRunId}`,
@@ -827,91 +477,30 @@ describe('token usage ledger GraphQL projections', () => {
       summary: 'Ship task statistics',
       createdAt: '2041-07-01T10:58:00.000Z',
       createdTimeSource: 'RUN_HISTORY',
-      models: ['gpt-shared'],
-      runtimeKinds: ['Mixed'],
+      figures: {
+        grossInputTokens: 340, cacheReadInputTokens: 40, outputTokens: 37, reasoningOutputTokens: 5, unpricedTokens: 0,
+        unbilledApiPriceCost: null, otherCost: null,
+      },
     });
-    expect(newerTeam.aggregate).toMatchObject({
-      grossInputTokens: 340,
-      cacheReadInputTokens: 40,
-      outputTokens: 37,
-      reasoningOutputTokens: 5,
-      estimatedApiReasoningOutputCost: 0.05,
-      currency: 'USD',
-      apiCostStatus: 'estimated',
-      missingPriceDimensions: [],
-      observedRuntimeKinds: ['Mixed'],
-      observedModelIdentifiers: ['gpt-shared'],
-    });
-    expect(newerTeam.aggregate.estimatedApiInputCost).toBeCloseTo(3.4, 10);
-    expect(newerTeam.aggregate.estimatedApiOutputCost).toBeCloseTo(0.36, 10);
-    expect(newerTeam.aggregate.cacheReadInputTokenRate).toBeCloseTo(40 / 340, 8);
-    expect(newerTeam.aggregate.estimatedApiTotalCost).toBeCloseTo(3.76, 10);
+    expect(newerTeam.figures.billedCost).toBeCloseTo(3.76, 10);
+    expect(newerTeam.figures.cacheReadInputTokenRate).toBeCloseTo(40 / 100, 8);
+    // One model on two runtimes is two runtime models; what they add up to is the Team's own figure.
+    expect(newerTeam.figures.runtimeModels.map((row) => [row.runtimeKind, row.grossInputTokens, row.priceStatus])).toEqual([
+      ['codex_app_server', 280, 'priced'], ['autobyteus', 60, 'priced'],
+    ]);
 
-    expect(newerTeam.children).toHaveLength(8);
-    expect(new Set(newerTeam.children.map((row) => row.runId)).size).toBe(8);
-    expect(newerTeam.children.every((row) => row.rowKind === 'MEMBER_RUN' && row.children.length === 0)).toBe(true);
-
-    const directDesigner = newerTeam.children.find((row) => row.runId === designerMemberRunId)!;
-    expect(directDesigner).toMatchObject({
-      rowKind: 'MEMBER_RUN',
-      runId: designerMemberRunId,
-      displayName: 'GraphQL Designer',
-      runtimeKinds: ['codex_app_server'],
-      aggregate: expect.objectContaining({
-        grossInputTokens: 100,
-        outputTokens: 10,
-        estimatedApiTotalCost: 1.1,
-        apiCostStatus: 'estimated',
-      }),
-    });
-    const directBuilder = newerTeam.children.find((row) => row.runId === builderMemberRunId)!;
-    expect(directBuilder).toMatchObject({
-      rowKind: 'MEMBER_RUN',
-      runId: builderMemberRunId,
-      displayName: 'GraphQL Builder',
-      aggregate: expect.objectContaining({
-        grossInputTokens: 60,
-        outputTokens: 8,
-        estimatedApiTotalCost: 0.68,
-        apiCostStatus: 'estimated',
-      }),
-    });
-
-    expect(newerTeam.children.find((row) => row.runId === studentTwoRunId)).toMatchObject({
-      rowKind: 'MEMBER_RUN',
-      runId: studentTwoRunId,
-      displayName: 'student_two',
-      aggregate: expect.objectContaining({ grossInputTokens: 40, estimatedApiTotalCost: 0.44 }),
-    });
-    expect(newerTeam.children.find((row) => row.runId === studentOneRunId)).toMatchObject({
-      rowKind: 'MEMBER_RUN',
-      displayName: 'student_one',
-      aggregate: expect.objectContaining({ grossInputTokens: 30, estimatedApiTotalCost: 0.33 }),
-    });
-    expect(newerTeam.children.find((row) => row.runId === nestedTaskAgentRunId)).toMatchObject({
-      rowKind: 'MEMBER_RUN',
-      runId: nestedTaskAgentRunId,
-      taskId: `task-nested-agent-${suffix}`,
-      aggregate: expect.objectContaining({ grossInputTokens: 20, estimatedApiTotalCost: 0.22 }),
-    });
-    expect(newerTeam.children.find((row) => row.runId === repeatedStudentRunId)).toMatchObject({
-      rowKind: 'MEMBER_RUN',
-      displayName: 'student_one',
-      aggregate: expect.objectContaining({ grossInputTokens: 15, estimatedApiTotalCost: 0.165 }),
-    });
-    expect(newerTeam.children.find((row) => row.runId === codexTaskAgentRunIdOne)).toMatchObject({
-      rowKind: 'MEMBER_RUN',
-      runId: codexTaskAgentRunIdOne,
-      displayName: 'Codex',
-      taskId: `task-codex-agent-1-${suffix}`,
-      aggregate: expect.objectContaining({ grossInputTokens: 50, estimatedApiTotalCost: 0.55 }),
-    });
-    expect(newerTeam.children.find((row) => row.runId === codexTaskAgentRunIdTwo)).toMatchObject({
-      rowKind: 'MEMBER_RUN',
-      runId: codexTaskAgentRunIdTwo,
-      displayName: 'Codex',
-      taskId: `task-codex-agent-2-${suffix}`,
-      aggregate: expect.objectContaining({ grossInputTokens: 25, estimatedApiTotalCost: 0.275 }),
+    expect(newerTeam.children.every((row) => row.rowKind === 'MEMBER_RUN')).toBe(true);
+    const members = Object.fromEntries(newerTeam.children.map((row) =>
+      [row.runId, [row.displayName, row.figures.grossInputTokens, row.figures.outputTokens, row.figures.billedCost]]));
+    expect(members).toEqual({
+      [designerMemberRunId]: ['GraphQL Designer', 100, 10, 1.1],
+      [builderMemberRunId]: ['GraphQL Builder', 60, 8, 0.68],
+      [studentOneRunId]: ['student_one', 30, 3, 0.33],
+      [studentTwoRunId]: ['student_two', 40, 4, 0.44],
+      [nestedTaskAgentRunId]: ['student_one', 20, 2, 0.22],
+      [repeatedStudentRunId]: ['student_one', 15, 2, 0.165],
+      [codexTaskAgentRunIdOne]: ['Codex', 50, 5, 0.55],
+      [codexTaskAgentRunIdTwo]: ['Codex', 25, 3, 0.275],
     });
 
     const standalone = rows[1]!;
@@ -923,19 +512,10 @@ describe('token usage ledger GraphQL projections', () => {
       summary: 'Prototype task statistics',
       createdAt: '2041-07-01T10:20:00.000Z',
       createdTimeSource: 'RUN_HISTORY',
-      models: ['gpt-shared'],
-      runtimeKinds: ['codex_app_server'],
       children: [],
+      figures: { grossInputTokens: 200, cacheReadInputTokens: 60, outputTokens: 20, reasoningOutputTokens: 4, billedCost: 2.2 },
     });
-    expect(standalone.aggregate).toMatchObject({
-      grossInputTokens: 200,
-      cacheReadInputTokens: 60,
-      outputTokens: 20,
-      reasoningOutputTokens: 4,
-      estimatedApiTotalCost: 2.2,
-      apiCostStatus: 'partial_price_missing',
-      missingPriceDimensions: ['cache_creation_price'],
-    });
+    expect(onlyRuntimeModel(standalone.figures)).toMatchObject({ priceStatus: 'partly_priced', estimatedApiTotalCost: 2.2 });
 
     const olderTeam = rows[2]!;
     expect(olderTeam).toMatchObject({
@@ -944,57 +524,13 @@ describe('token usage ledger GraphQL projections', () => {
       displayName: 'Unknown team run',
       createdAt: '2041-07-01T10:00:00.000Z',
       createdTimeSource: 'FIRST_USAGE_OBSERVED',
-      models: ['missing-price-model'],
-      runtimeKinds: ['codex_app_server'],
+      figures: { billedCost: null, unpricedTokens: 25 },
+      children: [{ rowKind: 'MEMBER_RUN', runId: olderMemberRunId, displayName: 'Unknown agent run', figures: { grossInputTokens: 20 } }],
     });
-    expect(olderTeam.aggregate).toMatchObject({
-      estimatedApiTotalCost: null,
-      apiCostStatus: 'price_missing',
-      missingPriceDimensions: ['model_pricing'],
-    });
-    expect(olderTeam.children).toEqual([
-      expect.objectContaining({
-        rowKind: 'MEMBER_RUN',
-        runId: olderMemberRunId,
-        displayName: 'Unknown agent run',
-        aggregate: expect.objectContaining({ grossInputTokens: 20 }),
-      }),
-    ]);
-
-    const diagnostics = result.usageStatisticsInPeriod;
-    const diagnosticKeys = diagnostics.map((row) => `${row.runtimeKind}/${row.llmModel}`).sort();
-    expect(diagnosticKeys).toEqual([
-      'autobyteus/gpt-shared',
-      'codex_app_server/gpt-shared',
-      'codex_app_server/missing-price-model',
-    ]);
-    const codexShared = diagnostics.find((row) => row.runtimeKind === 'codex_app_server' && row.llmModel === 'gpt-shared')!;
-    expect(codexShared).toMatchObject({
-      inputTokens: 480,
-      outputTokens: 49,
-      thinkingTokens: 6,
-      apiCostStatus: 'mixed',
-      aggregate: expect.objectContaining({
-        grossInputTokens: 480,
-        outputTokens: 49,
-        apiCostStatus: 'mixed',
-        observedRuntimeKinds: ['codex_app_server'],
-        observedModelIdentifiers: ['gpt-shared'],
-      }),
-    });
-    expect(codexShared.totalCost).toBeCloseTo(5.28, 10);
-    expect(codexShared.aggregate.estimatedApiTotalCost).toBeCloseTo(5.28, 10);
-    const autobyteusShared = diagnostics.find((row) => row.runtimeKind === 'autobyteus' && row.llmModel === 'gpt-shared')!;
-    expect(autobyteusShared).toMatchObject({
-      inputTokens: 60,
-      outputTokens: 8,
-      thinkingTokens: 3,
-      totalCost: 0.68,
-      apiCostStatus: 'estimated',
-    });
+    expect(onlyRuntimeModel(olderTeam.figures)).toMatchObject({ priceStatus: 'no_price', estimatedApiTotalCost: null });
   });
 
-  it('exposes provider-aware model and task fields through the live GraphQL schema', async () => {
+  it('names each runtime model with the provider of its usage, also after that provider was removed', async () => {
     const suffix = randomUUID();
     const providerId = `provider_${suffix}`;
     const customProviderPath = path.join(
@@ -1025,8 +561,6 @@ describe('token usage ledger GraphQL projections', () => {
     const builtInMemberRunId = `graphql-display-member-built-in-${suffix}`;
     const collisionMemberRunId = `graphql-display-member-collision-${suffix}`;
     const standaloneRunId = `graphql-display-standalone-${suffix}`;
-    const start = '2046-07-30T10:00:00.000Z';
-    const end = '2046-07-30T10:10:00.000Z';
 
     try {
       await store.recordObservation(buildEvent({
@@ -1110,142 +644,31 @@ describe('token usage ledger GraphQL projections', () => {
         memberName: 'collision',
       }));
 
-      const query = `
-        query TokenUsageDisplayFields($start: DateTime!, $end: DateTime!) {
-          usageStatisticsInPeriod(startTime: $start, endTime: $end) {
-            runtimeKind
-            llmModel
-            modelDisplayName
-            inputTokens
-            outputTokens
-            totalCost
-          }
-          tokenUsageTaskStatisticsInPeriod(startTime: $start, endTime: $end) {
-            rows {
-              rowId
-              models
-              modelDisplayNames
-              children {
-                rowId
-                runId
-                displayName
-                models
-                modelDisplayNames
-              }
-            }
-          }
-          totalCostInPeriod(startTime: $start, endTime: $end)
-        }
-      `;
-
-      const result = await execGraphql<{
-        usageStatisticsInPeriod: Array<{
-          runtimeKind: string;
-          llmModel: string;
-          modelDisplayName: string;
-          inputTokens: number;
-          outputTokens: number;
-          totalCost: number | null;
-        }>;
-        tokenUsageTaskStatisticsInPeriod: {
-          rows: Array<{
-            rowId: string;
-            models: string[];
-            modelDisplayNames: string[];
-            children: Array<{
-              rowId: string;
-              runId: string | null;
-              displayName: string;
-              models: string[];
-              modelDisplayNames: string[];
-            }>;
-          }>;
-        };
-        totalCostInPeriod: number | null;
-      }>(query, { start: new Date(start), end: new Date(end) });
-
-      expect(result.usageStatisticsInPeriod).toEqual(expect.arrayContaining([
-        expect.objectContaining({
-          runtimeKind: 'Mixed',
-          llmModel: 'Mixed',
-          modelDisplayName: 'Mixed',
-          inputTokens: 240,
-          outputTokens: 24,
-          totalCost: expect.closeTo(2.64, 10),
-        }),
-        expect.objectContaining({
-          runtimeKind: 'autobyteus',
-          llmModel: customModel,
-          modelDisplayName: 'alibaba_cloud:qwen3.8-max-preview',
-          inputTokens: 30,
-          outputTokens: 3,
-          totalCost: expect.closeTo(0.33, 10),
-        }),
-        expect.objectContaining({
-          runtimeKind: 'autobyteus',
-          llmModel: 'deepseek-v4-flash',
-          modelDisplayName: 'DeepSeek:deepseek-v4-flash',
-          inputTokens: 20,
-          outputTokens: 2,
-          totalCost: expect.closeTo(0.22, 10),
-        }),
-        expect.objectContaining({
-          runtimeKind: 'codex_app_server',
-          llmModel: customModel,
-          modelDisplayName: customModel,
-          inputTokens: 10,
-          outputTokens: 1,
-          totalCost: expect.closeTo(0.11, 10),
-        }),
-      ]));
-      const taskTeam = result.tokenUsageTaskStatisticsInPeriod.rows.find((row) => row.rowId === `team:${teamRunId}`);
-      expect(taskTeam).toBeDefined();
-      expect(taskTeam?.models).toEqual(['deepseek-v4-flash', customModel]);
-      expect(taskTeam?.modelDisplayNames).toEqual([
-        'DeepSeek:deepseek-v4-flash',
-        'alibaba_cloud:qwen3.8-max-preview',
-        customModel,
+      const namesOf = (figures: { runtimeModels: { runtimeKind: string | null; modelDisplayName: string | null; grossInputTokens: number }[] }) =>
+        figures.runtimeModels.map((row) => [row.runtimeKind, row.modelDisplayName, row.grossInputTokens]);
+      const { rows } = await api.runsInPeriod('2046-07-30', '2046-07-30');
+      const standalone = rows.find((row) => row.rowId === `agent:${standaloneRunId}`)!;
+      expect(namesOf(standalone.figures)).toEqual([
+        ['autobyteus', 'alibaba_cloud:qwen3.8-max-preview', 100],
+        ['autobyteus', 'deepseek-v4-flash', 80],
+        ['codex_app_server', 'gpt-5.6-luna', 60],
       ]);
-      expect(taskTeam?.children).toHaveLength(3);
-      const customMember = taskTeam?.children.find((row) => row.runId === customMemberRunId);
-      expect(customMember).toMatchObject({
-        displayName: 'custom',
-        models: [customModel],
-        modelDisplayNames: ['alibaba_cloud:qwen3.8-max-preview'],
+      const team = rows.find((row) => row.rowId === `team:${teamRunId}`)!;
+      // One model identifier reported by two runtimes is two runtime models, each with its own name.
+      expect(namesOf(team.figures)).toEqual([
+        ['autobyteus', 'alibaba_cloud:qwen3.8-max-preview', 30],
+        ['autobyteus', 'deepseek-v4-flash', 20],
+        ['codex_app_server', customModel, 10],
+      ]);
+      expect(Object.fromEntries(team.children.map((row) => [row.displayName, namesOf(row.figures)]))).toEqual({
+        custom: [['autobyteus', 'alibaba_cloud:qwen3.8-max-preview', 30]],
+        'built-in': [['autobyteus', 'deepseek-v4-flash', 20]],
+        collision: [['codex_app_server', customModel, 10]],
       });
-      const builtInMember = taskTeam?.children.find((row) => row.runId === builtInMemberRunId);
-      expect(builtInMember).toMatchObject({
-        displayName: 'built-in',
-        models: ['deepseek-v4-flash'],
-        modelDisplayNames: ['DeepSeek:deepseek-v4-flash'],
-      });
-      const collisionMember = taskTeam?.children.find((row) => row.runId === collisionMemberRunId);
-      expect(collisionMember).toMatchObject({
-        displayName: 'collision',
-        models: [customModel],
-        modelDisplayNames: [customModel],
-      });
-      expect(result.totalCostInPeriod).toBeCloseTo(3.3, 10);
 
       await fs.rm(customProviderPath, { force: true });
-      const snapshotAfterProviderDeletion = await execGraphql<{
-        usageStatisticsInPeriod: Array<{ llmModel: string; modelDisplayName: string }>;
-      }>(`
-        query TokenUsageSnapshotAfterProviderDeletion($start: DateTime!, $end: DateTime!) {
-          usageStatisticsInPeriod(startTime: $start, endTime: $end) {
-            llmModel
-            modelDisplayName
-          }
-        }
-      `, { start: new Date(start), end: new Date(end) });
-      expect(snapshotAfterProviderDeletion.usageStatisticsInPeriod).toEqual(expect.arrayContaining([
-        expect.objectContaining({
-          llmModel: customModel,
-          modelDisplayName: 'alibaba_cloud:qwen3.8-max-preview',
-        }),
-      ]));
+      expect(namesOf(await api.summaryOf(customMemberRunId))).toEqual([['autobyteus', 'alibaba_cloud:qwen3.8-max-preview', 30]]);
     } finally {
-      await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: [standaloneRunId, teamRunId, customMemberRunId, builtInMemberRunId, collisionMemberRunId] } } });
       if (originalProviderConfig) {
         await fs.writeFile(customProviderPath, originalProviderConfig);
       } else {

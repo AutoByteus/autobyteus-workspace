@@ -2,26 +2,19 @@ import { describe, expect, it } from "vitest";
 import { buildClaudeTokenUsageEvent } from "../../../../src/agent-execution/backends/claude/session/claude-session-token-usage.js";
 import { ClaudeCallUsageTracker } from "../../../../src/agent-execution/backends/claude/session/claude-call-usage-tracker.js";
 import { createTokenUsageUpdatedPayload, type TokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
-import type { TokenUsageRuntimeModelRow } from "../../../../src/token-usage/domain/runtime-model.js";
-import type { TokenUsageRunRecord } from "../../../../src/token-usage/domain/token-usage-run-record.js";
 import { TokenPriceConfigProvider } from "../../../../src/token-usage/pricing/token-price-config-provider.js";
-import { foldTokenUsageObservation } from "../../../../src/token-usage/projections/token-usage-run-fold.js";
 import { P3_HAIKU_AUTOCOMPACT, callFrames, resultFrame } from "../../../fixtures/claude-sdk-usage/claude-sdk-probe-frames.js";
+import { foldInto, type FoldedUsageRun } from "../../../helpers/folded-token-usage-run.js";
 
 const RUN = "run-rows";
 const prices = new TokenPriceConfigProvider();
 
-/** A run as it is stored between calls. */
 class StoredRun {
-  record: TokenUsageRunRecord | null = null;
-  rows: TokenUsageRuntimeModelRow[] = [];
-
+  private run: FoldedUsageRun | null = null;
+  get record() { return this.run?.record ?? null; }
+  get rows() { return this.run?.rows ?? []; }
   async admit(payload: TokenUsageUpdatedPayload) {
-    const folded = foldTokenUsageObservation({ current: this.record, rows: this.rows, payload, pricingPolicy: await prices.resolvePolicy(payload) });
-    this.record = folded.record;
-    const { changedRow } = folded;
-    if (changedRow) this.rows = [...this.rows.filter((row) => row.runtimeModelKey !== changedRow.runtimeModelKey), changedRow];
-    return folded;
+    return this.run = foldInto(this.run, payload, await prices.resolvePolicy(payload));
   }
 }
 
@@ -41,14 +34,14 @@ describe("a run's usage per runtime model (C-1)", () => {
   it("adds calls of one runtime model to one row, with its price, first use and calls", async () => {
     const run = new StoredRun();
     const first = observation();
-    await run.admit(first);
-    await run.admit(observation({ cache_read_input_tokens: 0, cache_state: "zero_reported" }));
+    const live = [await run.admit(first), await run.admit(observation({ cache_read_input_tokens: 0, cache_state: "zero_reported" }))];
     expect(run.rows).toHaveLength(1);
     const [row] = run.rows;
     expect(row).toMatchObject({ runId: RUN, modelCallCount: 2n, cacheState: "positive", firstObservedAt: new Date(first.observed_at),
       identity: { runtimeKind: "autobyteus", modelProvider: "ANTHROPIC", modelIdentifier: "claude-sonnet-5-5", billing: "per_token", keyId: "key-a" },
       tokenTotals: { accounting_input_tokens: 2_000n, standard_input_tokens: 1_600n, cache_read_input_tokens: 400n, accounting_output_tokens: 200n } });
-    expect(row!.costTotals.estimated_api_total_cost).toBeCloseTo(run.record!.costTotals.estimated_api_total_cost!, 12);
+    expect(row!.costTotals.estimated_api_total_cost).toBeCloseTo(
+      live.reduce((sum, { authoritativePayload }) => sum + authoritativePayload.estimated_api_total_cost!, 0), 12);
     expect(row!.pricingSummary.apiCostStatuses).toEqual({ status: "single", value: "estimated" });
   });
 

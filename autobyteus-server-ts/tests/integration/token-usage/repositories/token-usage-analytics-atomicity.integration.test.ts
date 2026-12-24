@@ -141,13 +141,13 @@ describe("token usage analytics real SQLite atomicity and contention", () => {
     await accumulator.recordObservation(cumulative);
 
     expect(analyticsWriter.record).toHaveBeenCalledTimes(1);
-    const run = await rootPrismaClient.tokenUsageRunRecord.findUniqueOrThrow({ where: { runId } });
+    const row = await rootPrismaClient.tokenUsageRunRuntimeModel.findFirstOrThrow({ where: { runId } });
     const facet = await rootPrismaClient.tokenUsageAnalyticsDailyFacet.findFirstOrThrow({
       where: { modelIdentifier: `${PREFIX}shared-model` },
     });
-    expect(run.usageReportCount).toBe(1n);
+    expect(row.modelCallCount).toBe(1n);
     expect(facet.usageReportCount).toBe(1n);
-    expect(facet.accountingTotalTokens).toBe(15n);
+    expect([facet.accountingInputTokens, facet.accountingOutputTokens]).toEqual([10n, 5n]);
   });
 
   it("keeps committed runs and the shared facet exact when SQLite surfaces bounded contention failures", async () => {
@@ -166,7 +166,7 @@ describe("token usage analytics real SQLite atomicity and contention", () => {
     const committed = results.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
     const rejected = results.flatMap((result) => result.status === "rejected" ? [result.reason] : []);
 
-    const runs = await rootPrismaClient.tokenUsageRunRecord.findMany({
+    const rows = await rootPrismaClient.tokenUsageRunRuntimeModel.findMany({
       where: { runId: { startsWith: `${PREFIX}concurrent-` } },
     });
     const facets = await rootPrismaClient.tokenUsageAnalyticsDailyFacet.findMany({
@@ -178,14 +178,13 @@ describe("token usage analytics real SQLite atomicity and contention", () => {
       expect(reason).toBeInstanceOf(Error);
       expect(reason).toMatchObject({ code: "P1008" });
     }
-    expect(runs).toHaveLength(committed.length);
-    expect(new Set(runs.map((run) => run.runId))).toEqual(new Set(committed.map((result) => result.run_id)));
-    expect(runs.every((run) => run.accountingTotalTokens === 2n && run.usageReportCount === 1n)).toBe(true);
+    expect(rows).toHaveLength(committed.length);
+    expect(new Set(rows.map((row) => row.runId))).toEqual(new Set(committed.map((result) => result.run_id)));
+    expect(rows.every((row) => row.accountingInputTokens === 1n && row.accountingOutputTokens === 1n && row.modelCallCount === 1n)).toBe(true);
     expect(facets).toHaveLength(1);
     expect(facets[0]).toMatchObject({
       accountingInputTokens: BigInt(committed.length),
       accountingOutputTokens: BigInt(committed.length),
-      accountingTotalTokens: BigInt(committed.length * 2),
       usageReportCount: BigInt(committed.length),
       latestObservedAt: new Date(Math.max(...committed.map((result) => Date.parse(result.observed_at)))),
     });

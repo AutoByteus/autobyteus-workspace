@@ -3,7 +3,7 @@ import { StreamEventType } from "autobyteus-ts";
 import { AutoByteusStreamEventConverter } from "../../../../src/agent-execution/backends/autobyteus/events/autobyteus-stream-event-converter.js";
 import { createTokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
 import type { ResolvedTokenPricingPolicy } from "../../../../src/token-usage/pricing/token-pricing-policy.js";
-import { foldTokenUsageObservation } from "../../../../src/token-usage/projections/token-usage-run-fold.js";
+import { foldInto } from "../../../helpers/folded-token-usage-run.js";
 
 // Opus 5.5 Standard rates per million tokens (catalog row).
 const opus55: ResolvedTokenPricingPolicy = {
@@ -69,26 +69,26 @@ describe("token usage of compaction summary attempts", () => {
   } });
 
   it("adds autobyteus_compaction calls to the run totals and cost, priced with cache components", () => {
-    const first = foldTokenUsageObservation({ current: null, rows: [], payload: agentCall, pricingPolicy: opus55 });
-    const second = foldTokenUsageObservation({ current: first.record, rows: [], payload: compactionCall, pricingPolicy: opus55 });
+    const first = foldInto(null, agentCall, opus55);
+    const second = foldInto(first, compactionCall, opus55);
 
     expect(second.kind).toBe("CHANGED");
     expect(second.authoritativePayload.ingestion_kind).toBe("autobyteus_compaction");
     expect(second.authoritativePayload.api_cost_status).toBe("estimated");
     expect(second.authoritativePayload.estimated_api_cache_read_input_cost).toBeCloseTo(911_000 * 0.2 / 1_000_000);
     expect(second.authoritativePayload.estimated_api_cache_creation_1h_input_cost).toBeCloseTo(2_000 * 8 / 1_000_000);
-    expect(second.record.usageReportCount).toBe(2n);
-    expect(second.record.revision).toBe(first.record!.revision + 1n);
-    expect(second.record.tokenTotals.cache_read_input_tokens).toBe(1_811_000n);
-    expect(second.record.tokenTotals.cache_creation_1h_input_tokens).toBe(12_000n);
-    expect(second.record.costTotals.estimated_api_total_cost).toBeCloseTo(
+    expect(second.calls).toBe(2n);
+    expect(second.record!.revision).toBe(first.record!.revision + 1n);
+    expect(second.tokens.cache_read_input_tokens).toBe(1_811_000n);
+    expect(second.tokens.cache_creation_1h_input_tokens).toBe(12_000n);
+    expect(second.costs.estimated_api_total_cost).toBeCloseTo(
       (first.authoritativePayload.estimated_api_total_cost ?? 0) + (second.authoritativePayload.estimated_api_total_cost ?? 0),
     );
   });
 
   it("keeps the agent's latest context reading through a compaction call until its next call (D-12)", () => {
-    const first = foldTokenUsageObservation({ current: null, rows: [], payload: agentCall, pricingPolicy: opus55 });
-    const second = foldTokenUsageObservation({ current: first.record, rows: [], payload: compactionCall, pricingPolicy: opus55 });
+    const first = foldInto(null, agentCall, opus55);
+    const second = foldInto(first, compactionCall, opus55);
     // The compaction call carries no reading of the agent's context, so the previous one stays.
     expect(second.record).toMatchObject({
       latestPromptTokens: 911_000n,
@@ -106,8 +106,9 @@ describe("token usage of compaction summary attempts", () => {
       latest_prompt_tokens: 42_000, effective_context_window_tokens: 1_000_000, context_window_usage_percent: 4.2,
       context_compaction_threshold_tokens: 800_000,
     } });
-    const third = foldTokenUsageObservation({ current: second.record, rows: [], payload: nextCall, pricingPolicy: opus55 });
-    expect(third.record).toMatchObject({ latestPromptTokens: 42_000n, contextWindowUsagePercent: 4.2, usageReportCount: 3n });
+    const third = foldInto(second, nextCall, opus55);
+    expect(third.record).toMatchObject({ latestPromptTokens: 42_000n, contextWindowUsagePercent: 4.2 });
+    expect(third.calls).toBe(3n);
   });
 
   it("marks native compaction usage as a model call with no other reading fact in the converter", () => {

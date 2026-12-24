@@ -1,12 +1,12 @@
 import type { Prisma, TokenUsageRunRuntimeModel } from "@prisma/client";
-import { TOKEN_USAGE_COST_FIELDS, type TokenUsageCostTotals } from "../../domain/token-usage-accounting-summary.js";
-import { isCacheState } from "../../domain/token-usage-component-basis.js";
 import {
-  RUNTIME_MODEL_TOKEN_FIELDS,
-  isBilling,
-  type RuntimeModelTokenTotals,
-  type TokenUsageRuntimeModelRow,
-} from "../../domain/runtime-model.js";
+  TOKEN_USAGE_COST_FIELDS,
+  TOKEN_USAGE_TOKEN_FIELDS,
+  type TokenUsageCostTotals,
+  type TokenUsageTokenTotals,
+} from "../../domain/token-usage-accounting-summary.js";
+import { isCacheState } from "../../domain/token-usage-component-basis.js";
+import { isBilling, type TokenUsageRuntimeModelRow } from "../../domain/runtime-model.js";
 import { decodeTokenUsagePricingSummary, toPrismaField } from "./token-usage-run-summary-codec.js";
 
 export const toPrismaRuntimeModelRow = (
@@ -17,7 +17,7 @@ export const toPrismaRuntimeModelRow = (
   ...row.identity,
   firstObservedAt: row.firstObservedAt,
   modelCallCount: row.modelCallCount,
-  ...Object.fromEntries(RUNTIME_MODEL_TOKEN_FIELDS.map((field) => [toPrismaField(field), row.tokenTotals[field]])),
+  ...Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [toPrismaField(field), row.tokenTotals[field]])),
   ...Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [toPrismaField(field), row.costTotals[field]])),
   cacheState: row.cacheState,
   pricingSummaryJson: JSON.stringify(row.pricingSummary),
@@ -40,8 +40,8 @@ export const fromPrismaRuntimeModelRow = (row: TokenUsageRunRuntimeModel): Token
     firstObservedAt: row.firstObservedAt,
     modelCallCount: row.modelCallCount,
     tokenTotals: Object.fromEntries(
-      RUNTIME_MODEL_TOKEN_FIELDS.map((field) => [field, valueOf(field) as bigint]),
-    ) as RuntimeModelTokenTotals,
+      TOKEN_USAGE_TOKEN_FIELDS.map((field) => [field, valueOf(field) as bigint]),
+    ) as TokenUsageTokenTotals,
     costTotals: Object.fromEntries(
       TOKEN_USAGE_COST_FIELDS.map((field) => [field, valueOf(field) as number | null]),
     ) as TokenUsageCostTotals,

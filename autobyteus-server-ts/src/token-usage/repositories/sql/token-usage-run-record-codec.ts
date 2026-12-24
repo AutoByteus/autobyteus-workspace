@@ -2,11 +2,6 @@ import {
   Prisma,
   type TokenUsageRunRecord as PrismaTokenUsageRunRecord,
 } from "@prisma/client";
-import { isCacheState, type CacheState } from "../../domain/token-usage-component-basis.js";
-import {
-  TOKEN_USAGE_COST_FIELDS,
-  TOKEN_USAGE_TOKEN_FIELDS,
-} from "../../domain/token-usage-accounting-summary.js";
 import type { TokenUsageRunRecord } from "../../domain/token-usage-run-record.js";
 import {
   decodeRecentIdempotencyDigests,
@@ -16,16 +11,15 @@ import {
 } from "./token-usage-compact-state-codec.js";
 import {
   decodeTokenUsageIdentitySummary,
-  decodeTokenUsagePricingSummary,
   normalizeTokenUsageQualityFlags,
-  toPrismaField,
 } from "./token-usage-run-summary-codec.js";
 
 export { normalizeTokenUsageQualityFlags } from "./token-usage-run-summary-codec.js";
 
+/** Without the usage columns: they keep what they held before usage moved to its own rows (data contract, C-2). */
 export const toPrismaTokenUsageRunRecordData = (
   record: TokenUsageRunRecord,
-): Prisma.TokenUsageRunRecordUncheckedCreateInput => ({
+): Omit<Prisma.TokenUsageRunRecordUncheckedCreateInput, "pricingSummaryJson"> => ({
   runId: record.runId,
   revision: record.revision,
   persistedAt: record.persistedAt,
@@ -43,13 +37,6 @@ export const toPrismaTokenUsageRunRecordData = (
   latestObservedAt: record.latestObservedAt,
   latestObservationGeneration: record.latestObservation.generation,
   latestObservationOrdinal: record.latestObservation.ordinal,
-  usageReportCount: record.usageReportCount,
-  ...Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [toPrismaField(field), record.tokenTotals[field]])),
-  ...Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [toPrismaField(field), record.costTotals[field]])),
-  cacheState: record.cacheState,
-  currency: record.currency,
-  apiCostStatus: record.apiCostStatus,
-  pricingSummaryJson: JSON.stringify(record.pricingSummary),
   qualityFlagsJson: JSON.stringify(normalizeTokenUsageQualityFlags(record.qualityFlags)),
   latestRuntimeKind: record.latestRuntimeKind,
   latestModelProvider: record.latestModelProvider,
@@ -69,10 +56,6 @@ export const toPrismaTokenUsageRunRecordData = (
 export const fromPrismaTokenUsageRunRecord = (
   record: PrismaTokenUsageRunRecord,
 ): TokenUsageRunRecord => {
-  const cacheState: CacheState = isCacheState(record.cacheState) ? record.cacheState : "unknown";
-  const apiCostStatus = ["estimated", "price_missing", "partial_price_missing", "mixed", "local_no_api_bill"].includes(record.apiCostStatus)
-    ? record.apiCostStatus as TokenUsageRunRecord["apiCostStatus"]
-    : "price_missing";
   const qualityParsed = JSON.parse(record.qualityFlagsJson) as unknown;
   return {
     runId: record.runId,
@@ -97,19 +80,6 @@ export const fromPrismaTokenUsageRunRecord = (
       generation: record.latestObservationGeneration === 0 ? 0 : 1,
       ordinal: record.latestObservationOrdinal,
     },
-    usageReportCount: record.usageReportCount,
-    tokenTotals: Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [
-      field,
-      record[toPrismaField(field) as keyof PrismaTokenUsageRunRecord] as bigint,
-    ])) as TokenUsageRunRecord["tokenTotals"],
-    costTotals: Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [
-      field,
-      record[toPrismaField(field) as keyof PrismaTokenUsageRunRecord] as number | null,
-    ])) as TokenUsageRunRecord["costTotals"],
-    cacheState,
-    currency: record.currency,
-    apiCostStatus,
-    pricingSummary: decodeTokenUsagePricingSummary(record.pricingSummaryJson),
     qualityFlags: normalizeTokenUsageQualityFlags(Array.isArray(qualityParsed)
       ? qualityParsed.filter((item): item is string => typeof item === "string")
       : []),

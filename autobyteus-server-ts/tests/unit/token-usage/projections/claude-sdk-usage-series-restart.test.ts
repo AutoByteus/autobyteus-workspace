@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildClaudeTokenUsageEvent } from '../../../../src/agent-execution/backends/claude/session/claude-session-token-usage.js';
 import { createTokenUsageUpdatedPayload } from '../../../../src/agent-execution/domain/agent-run-token-usage.js';
-import { foldTokenUsageObservation } from '../../../../src/token-usage/projections/token-usage-run-fold.js';
-import type { TokenUsageRunRecord } from '../../../../src/token-usage/domain/token-usage-run-record.js';
+import { foldInto, type StoredUsageRun } from '../../../helpers/folded-token-usage-run.js';
 import type { ResolvedTokenPricingPolicy } from '../../../../src/token-usage/pricing/token-pricing-policy.js';
 
 const opus = 'claude-opus-5-5[1m]';
@@ -43,8 +42,7 @@ const observation = (input: {
   const params = input.seriesRestart ? { ...event.params, claude_sdk_series_restart: true } : event.params;
   return createTokenUsageUpdatedPayload({ runId: 'sdk-run', payload: params });
 };
-const fold = (current: TokenUsageRunRecord | null, payload: ReturnType<typeof observation>, policy: ResolvedTokenPricingPolicy | null = price) =>
-  foldTokenUsageObservation({ current, rows: [], payload, pricingPolicy: policy });
+const fold = (run: StoredUsageRun | null, payload: ReturnType<typeof observation>) => foldInto(run, payload, price);
 
 const opusRow = (inputTokens: number, extras: Record<string, unknown> = {}) => row(inputTokens,
   { canonicalModel: 'claude-opus-5-5', ...extras });
@@ -56,9 +54,9 @@ const main = (inputTokens: number) => ({
 /** A create generation that reached a cumulative selected checkpoint of 1500 input tokens. */
 const createGeneration = () => {
   const first = fold(null, observation({ resultId: 'c1', queryKind: 'create', rows: { [opus]: opusRow(1000) }, main: main(1000) }));
-  const second = fold(first.record, observation({ resultId: 'c2', queryKind: 'create', rows: { [opus]: opusRow(1500) }, main: main(500) }));
+  const second = fold(first, observation({ resultId: 'c2', queryKind: 'create', rows: { [opus]: opusRow(1500) }, main: main(500) }));
   expect(second.authoritativePayload.standard_input_tokens).toBe(500);
-  return second.record!;
+  return second;
 };
 
 describe('Claude SDK usage across process generations (SR-012, RSK-007)', () => {
@@ -76,16 +74,15 @@ describe('Claude SDK usage across process generations (SR-012, RSK-007)', () => 
     expect(restarted.authoritativePayload.standard_input_tokens).toBeNull();
     expect(restarted.authoritativePayload.quality_flags).toContain('claude_sdk_series_restart_rebaselined');
     expect(restarted.authoritativePayload.quality_flags).not.toContain('claude_sdk_selected_regressed');
-    expect(restarted.record!.tokenTotals.standard_input_tokens).toBe(1500n);
+    expect(restarted.tokens.standard_input_tokens).toBe(1500n);
 
-    const nextTurn = fold(restarted.record, observation({ resultId: 'r2', rows: { [opus]: opusRow(restartedTotal + 300) }, main: main(300) }));
+    const nextTurn = fold(restarted, observation({ resultId: 'r2', rows: { [opus]: opusRow(restartedTotal + 300) }, main: main(300) }));
     expect(nextTurn.authoritativePayload.standard_input_tokens).toBe(300);
     expect(nextTurn.authoritativePayload.quality_flags).not.toContain('claude_sdk_series_restart_rebaselined');
   });
 
   it('keeps same-process and create-generation observations on cumulative differencing', () => {
-    const record = createGeneration();
-    const sameProcessRegression = fold(record, observation({ resultId: 'r1', rows: { [opus]: opusRow(400) }, main: main(400) }));
+    const sameProcessRegression = fold(createGeneration(), observation({ resultId: 'r1', rows: { [opus]: opusRow(400) }, main: main(400) }));
 
     expect(sameProcessRegression.authoritativePayload.standard_input_tokens).toBeNull();
     expect(sameProcessRegression.authoritativePayload.quality_flags).toContain('claude_sdk_selected_regressed');

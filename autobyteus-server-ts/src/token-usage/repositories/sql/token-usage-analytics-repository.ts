@@ -48,13 +48,14 @@ export class SqlTokenUsageAnalyticsRepository {
       "model_provider", "provider_name", "model_identifier", "model_value", "billing", "key_id", "cache_state", "pricing_summary_json",
       ...TOKEN_USAGE_TOKEN_FIELDS, ...TOKEN_USAGE_COST_FIELDS, "usage_report_count", "latest_observed_at",
     ];
+    const { identity } = facet;
     const values: unknown[] = [
-      facet.bucketStart, facet.facetKey, facet.identityKey, facet.providerKey, facet.modelKey, facet.runtimeKind,
-      facet.modelProvider, facet.providerName, facet.modelIdentifier, facet.modelValue, facet.billing, facet.keyId, facet.cacheState,
+      facet.bucketStart, facet.facetKey, facet.runtimeModelKey, facet.providerKey, facet.modelKey, identity.runtimeKind ?? "Unknown",
+      identity.modelProvider, identity.providerName, identity.modelIdentifier, identity.modelValue, identity.billing, identity.keyId, facet.cacheState,
       JSON.stringify(facet.pricingSummary),
       ...TOKEN_USAGE_TOKEN_FIELDS.map((field) => facet.tokenTotals[field]),
       ...TOKEN_USAGE_COST_FIELDS.map((field) => facet.costTotals[field]),
-      facet.usageReportCount, facet.latestObservedAt,
+      facet.modelCallCount, facet.latestObservedAt,
     ];
     const updates = [
       ...TOKEN_USAGE_TOKEN_FIELDS.map((field) => Prisma.sql`${sqlColumn(field)} = ${Prisma.raw('"token_usage_analytics_daily_facets"')}.${sqlColumn(field)} + excluded.${sqlColumn(field)}`),
@@ -75,12 +76,11 @@ export class SqlTokenUsageAnalyticsRepository {
         where: { id: TOKEN_USAGE_ANALYTICS_COVERAGE_ID },
       });
       if (!coverage) throw new Error("TOKEN_USAGE_ANALYTICS_COVERAGE_NOT_INITIALIZED");
-      const [selectedFacets, comparisonFacets, filterFacets] = await Promise.all([
+      const [selectedFacets, filterFacets] = await Promise.all([
         this.listFacets(transaction, plan.selected, filters),
-        plan.comparison ? this.listFacets(transaction, plan.comparison, filters) : Promise.resolve([]),
         this.listFacets(transaction, plan.selected, { runtimeKind: null, providerKey: null, modelKey: null }),
       ]);
-      return { coverageStart: coverage.coverageStart, selectedFacets, comparisonFacets, filterFacets };
+      return { coverageStart: coverage.coverageStart, billingRecordedFrom: coverage.billingRecordedFrom, selectedFacets, filterFacets };
     }, { maxWait: 30_000, timeout: 120_000 });
   }
 

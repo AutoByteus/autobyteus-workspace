@@ -1,12 +1,12 @@
 import 'reflect-metadata';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { graphql as graphqlFn, GraphQLSchema } from 'graphql';
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from 'repository_prisma';
-import { buildGraphqlSchema } from '../../../src/api/graphql/schema.js';
+import { deleteTokenUsageRuns } from '../../helpers/token-usage-run-record-fixtures.js';
+import { configureE2eStudioApplicationApiServices } from '../helpers/studio-application-api-services.js';
+import { inProcessGraphql, onlyRuntimeModel, type InProcessGraphql } from '../helpers/token-usage-graphql.js';
 import { ClaudeCallUsageTracker } from '../../../src/agent-execution/backends/claude/session/claude-call-usage-tracker.js';
 import { buildClaudeTokenUsageEvent } from '../../../src/agent-execution/backends/claude/session/claude-session-token-usage.js';
 import { createTokenUsageUpdatedPayload, type TokenUsageUpdatedPayload } from '../../../src/agent-execution/domain/agent-run-token-usage.js';
@@ -30,21 +30,9 @@ import {
  * and the public GraphQL summary.
  */
 
-type Summary = Record<string, unknown>;
-
-const summaryQuery = `query($runId: String!) {
-  getAgentRunTokenUsageSummary(runId: $runId) {
-    runId latestModelIdentifier latestSelectedRawModelId latestRuntimeKind usageReportCount revision
-    grossInputTokens standardInputTokens cacheReadInputTokens cacheCreationInputTokens
-    cacheCreation1hInputTokens outputTokens reasoningOutputTokens totalTokens
-    latestPromptTokens effectiveContextWindowTokens contextWindowUsagePercent contextCompactionThresholdTokens
-    estimatedApiTotalCost apiCostStatus observedModelIdentifiers hasCacheWriteRateAssumption
-  }
-}`;
-
 describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', () => {
-  let schema: GraphQLSchema;
-  let graphql: typeof graphqlFn;
+  let api: InProcessGraphql;
+  let studioServices: { close(): void } | undefined;
   const runIds = new Set<string>();
   let clock = Date.UTC(2026, 9, 9, 10, 0, 0);
   const observedAt = (): string => new Date(clock += 1_000).toISOString();
@@ -53,21 +41,14 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
     await shutdownPrisma();
     await initializePrisma({ datasourceUrl: process.env.DATABASE_URL });
     configureTokenUsageCapability({ kind: 'READY' });
-    schema = await buildGraphqlSchema();
-    const require = createRequire(import.meta.url);
-    const typeGraphqlRoot = path.dirname(require.resolve('type-graphql'));
-    graphql = (await import(require.resolve('graphql', { paths: [typeGraphqlRoot] }))).graphql as typeof graphqlFn;
+    studioServices = configureE2eStudioApplicationApiServices();
+    api = await inProcessGraphql();
   });
   afterAll(async () => {
-    if (runIds.size) await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: [...runIds] } } });
+    studioServices?.close();
+    await deleteTokenUsageRuns(rootPrismaClient, runIds);
     await shutdownPrisma();
   });
-
-  const summaryOf = async (runId: string): Promise<Summary> => {
-    const result = await graphql({ schema, source: summaryQuery, variableValues: { runId } });
-    expect(result.errors).toBeUndefined();
-    return (result.data as unknown as { getAgentRunTokenUsageSummary: Summary }).getAgentRunTokenUsageSummary;
-  };
 
   /** The session's per-call path: every main-loop stream frame through the real tracker. */
   const callObservations = async (runId: string, sessionId: string, session: ProbeSession, turn: ProbeTurn) => {
@@ -112,7 +93,7 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
       recorded.push(after);
       // Live: one more model call, the API model and the SDK's own reading after every call (AC-003, AC-001).
       expect(after.run_summary_after_event).toMatchObject({
-        usage_report_count: index + 1,
+        model_call_count: index + 1,
         revision: index + 1,
         latest_runtime_kind: 'claude_agent_sdk',
         latest_model_identifier: 'claude-opus-5-5',
@@ -130,16 +111,15 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
     expect(result.accounting_total_tokens ?? 0).toBe(0);
     expect(result.quality_flags).not.toContain('claude_sdk_live_exceeds_cumulative');
     expect(result.quality_flags).not.toContain('claude_sdk_cache_write_1h_assumed');
-    expect(result.run_summary_after_event).toMatchObject({ usage_report_count: 4, revision: 5,
+    expect(result.run_summary_after_event).toMatchObject({ model_call_count: 4, revision: 5,
       latest_prompt_tokens: 5_659 });
 
-    const summary = await summaryOf(runId);
+    const summary = await api.summaryOf(runId);
     expect(summary).toMatchObject({
       runId,
       latestRuntimeKind: 'claude_agent_sdk',
       latestModelIdentifier: 'claude-opus-5-5',
-      latestSelectedRawModelId: 'claude-opus-5-5',
-      usageReportCount: 4,
+      modelCallCount: 4,
       revision: 5,
       // Lifetime totals equal the SDK's cumulative modelUsage for the agent's model (AC-004, DEC-002 b).
       standardInputTokens: turn.selected.inputTokens,
@@ -151,23 +131,22 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
       latestPromptTokens: 5_659,
       effectiveContextWindowTokens: 1_000_000,
       contextCompactionThresholdTokens: 967_000,
-      apiCostStatus: 'estimated',
-      observedModelIdentifiers: ['claude-opus-5-5'],
       hasCacheWriteRateAssumption: false,
     });
     expect(summary.contextWindowUsagePercent).toBeCloseTo(0.5659, 10);
     expect(summary.grossInputTokens).toBe(turn.selected.inputTokens + turn.selected.cacheReadInputTokens
       + turn.selected.cacheCreationInputTokens);
     const costs = recorded.map((payload) => payload.estimated_api_total_cost ?? 0);
-    expect(summary.estimatedApiTotalCost as number).toBeGreaterThan(0);
-    expect(summary.estimatedApiTotalCost as number).toBeCloseTo(costs.reduce((a, b) => a + b, 0), 10);
+    expect(onlyRuntimeModel(summary)).toMatchObject({ modelDisplayName: 'claude-opus-5-5', billing: 'unknown', priceStatus: 'priced' });
+    expect(summary.otherCost).toBeGreaterThan(0);
+    expect(summary.otherCost).toBeCloseTo(costs.reduce((a, b) => a + b, 0), 10);
     expect(JSON.stringify(summary)).not.toContain('haiku');
 
     // A replayed result (same uuid) changes nothing.
     await accumulator.recordObservation(resultObservation(runId, sessionId, P2_OPUS_PARTIAL, turn, 'opus[1m]'));
-    expect(await summaryOf(runId)).toMatchObject({ usageReportCount: 4, revision: 5, totalTokens: summary.totalTokens });
-    const persisted = await new SqlTokenUsageRunRepository(rootPrismaClient).getByRunId(runId);
-    expect(persisted?.claudeSdkUsageStateJson).toContain('claude-haiku'); // private checkpoint only
+    expect(await api.summaryOf(runId)).toEqual(summary);
+    const persisted = await rootPrismaClient.tokenUsageRunRecord.findUniqueOrThrow({ where: { runId } });
+    expect(persisted.claudeSdkUsageStateJson).toContain('claude-haiku'); // private checkpoint only
   });
 
   it('carries the P3 compaction summariser in the remainder, never as a call, and shows a failed compaction truthfully', async () => {
@@ -185,9 +164,9 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
       if (index === 1) {
         // Turn 2: the SDK's compaction failed; the SDK still reports 94,643 of 100,000 (94.6 %),
         // above its 67,000 threshold. The meter shows that truthfully, under 100 % (AC-002).
-        const failed = await summaryOf(runId);
+        const failed = await api.summaryOf(runId);
         expect(failed).toMatchObject({ latestPromptTokens: 94_643, effectiveContextWindowTokens: 100_000,
-          contextCompactionThresholdTokens: 67_000, usageReportCount: 2 });
+          contextCompactionThresholdTokens: 67_000, modelCallCount: 2 });
         expect(failed.contextWindowUsagePercent).toBeCloseTo(94.643, 10);
       }
     }
@@ -198,9 +177,9 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
     expect(remainders[2]).toMatchObject({ reports_model_call: false, standard_input_tokens: 45_481 });
     expect(remainders[2]!.quality_flags).toContain('claude_sdk_cache_write_1h_assumed');
     const finalTurn = P3_HAIKU_AUTOCOMPACT.turns[2]!;
-    const summary = await summaryOf(runId);
+    const summary = await api.summaryOf(runId);
     expect(summary).toMatchObject({
-      usageReportCount: 3,
+      modelCallCount: 3,
       revision: 6,
       standardInputTokens: finalTurn.selected.inputTokens,
       cacheReadInputTokens: finalTurn.selected.cacheReadInputTokens,
@@ -223,7 +202,7 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
     const firstSession = randomUUID();
     for (const call of await callObservations(runId, firstSession, P2_OPUS_PARTIAL, turn)) await accumulator.recordObservation(call);
     await accumulator.recordObservation(resultObservation(runId, firstSession, P2_OPUS_PARTIAL, turn, 'opus[1m]'));
-    const before = await summaryOf(runId);
+    const before = await api.summaryOf(runId);
 
     // DEC-005 (a): apply the release's own data statement (the UPDATE of the Prisma migration).
     const migration = fs.readFileSync(
@@ -232,18 +211,18 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
     expect(update).toContain('"latest_runtime_kind" = \'claude_agent_sdk\'');
     await rootPrismaClient.$executeRawUnsafe(update!);
 
-    const cleared = await summaryOf(runId);
+    const cleared = await api.summaryOf(runId);
     expect(cleared).toMatchObject({ latestPromptTokens: null, effectiveContextWindowTokens: null,
-      contextWindowUsagePercent: null, usageReportCount: before.usageReportCount, totalTokens: before.totalTokens,
-      estimatedApiTotalCost: before.estimatedApiTotalCost, latestModelIdentifier: 'claude-opus-5-5' });
+      contextWindowUsagePercent: null, modelCallCount: before.modelCallCount, runtimeModels: before.runtimeModels,
+      latestModelIdentifier: 'claude-opus-5-5' });
 
     // The continued run: its next call (a new session) brings the SDK's reading back.
     const next = (await callObservations(runId, randomUUID(), P2_OPUS_PARTIAL, turn))[0]!;
     const recordedNext = await accumulator.recordObservation(next);
-    const refreshed = await summaryOf(runId);
+    const refreshed = await api.summaryOf(runId);
     expect(refreshed).toMatchObject({ latestPromptTokens: 2_032, effectiveContextWindowTokens: 1_000_000,
-      contextCompactionThresholdTokens: 967_000, usageReportCount: (before.usageReportCount as number) + 1 });
-    expect(refreshed.totalTokens as number)
-      .toBe((before.totalTokens as number) + (recordedNext.accounting_total_tokens ?? 0));
+      contextCompactionThresholdTokens: 967_000, modelCallCount: before.modelCallCount + 1 });
+    expect(refreshed.grossInputTokens + refreshed.outputTokens)
+      .toBe(before.grossInputTokens + before.outputTokens + (recordedNext.accounting_total_tokens ?? 0));
   });
 });

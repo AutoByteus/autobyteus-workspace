@@ -6,7 +6,7 @@ import {
   type InputTokenSemantic,
 } from "../../token-usage/domain/token-usage-component-basis.js";
 import { isBilling, type Billing } from "../../token-usage/domain/runtime-model.js";
-import type { TokenUsageUnitPrices } from "../../token-usage/domain/token-usage-unit-price-summary.js";
+import type { NamedUsageFigures } from "../../token-usage/domain/usage-figures.js";
 import { acceptModelCallThroughput, type ModelCallThroughput } from "./model-call-throughput.js";
 import { claudeModelId, isClaudeSdkResultIdentity, isClaudeSdkModelUsageArray, type ClaudeSdkModelUsage, type ClaudeSdkSelectedMatchState, type ClaudeSdkQueryKind } from "./claude-sdk-usage.js";
 
@@ -30,41 +30,14 @@ export type TokenUsageApiCostStatus =
   | "mixed"
   | "local_no_api_bill";
 
-export interface TokenUsageRunSummaryPayload {
+/**
+ * What a run, or several runs together, used and cost (data contract, C-5). The figures may include the runs it
+ * delegated; the latest prompt, context and model are always its own.
+ */
+export interface TokenUsageRunSummaryPayload extends NamedUsageFigures {
   run_id: string;
-  root_team_run_id: string | null;
-  agent_definition_id: string | null;
-  workspace_id: string | null;
-  gross_input_tokens: number;
-  standard_input_tokens: number;
-  cache_miss_input_tokens: number;
-  cache_read_input_tokens: number;
-  cache_creation_input_tokens: number;
-  cache_creation_5m_input_tokens: number;
-  cache_creation_1h_input_tokens: number;
-  output_tokens: number;
-  reasoning_output_tokens: number;
-  billable_output_tokens: number;
-  total_tokens: number;
-  cache_read_input_token_rate: number | null;
-  standard_input_token_rate: number | null;
-  cache_creation_input_token_rate: number | null;
-  cache_state: CacheState;
-  estimated_api_input_cost: number | null;
-  estimated_api_standard_input_cost: number | null;
-  estimated_api_cache_read_input_cost: number | null;
-  estimated_api_cache_creation_input_cost: number | null;
-  estimated_api_cache_creation_5m_input_cost: number | null;
-  estimated_api_cache_creation_1h_input_cost: number | null;
-  estimated_api_output_cost: number | null;
-  estimated_api_reasoning_output_cost: number | null;
-  estimated_api_total_cost: number | null;
-  currency: string | null;
-  api_cost_status: TokenUsageApiCostStatus;
-  missing_price_dimensions: string[];
-  pricing_policy_key: string | null;
-  selected_pricing_tier_id: string | null;
-  unit_prices: TokenUsageUnitPrices;
+  /** How many delegated runs these figures include. */
+  delegated_run_count: number;
   latest_prompt_tokens: number | null;
   effective_context_window_tokens: number | null;
   context_window_usage_percent: number | null;
@@ -72,13 +45,9 @@ export interface TokenUsageRunSummaryPayload {
   latest_model_provider: string | null;
   latest_model_identifier: string | null;
   latest_runtime_kind: string | null;
-  latest_selected_raw_model_id?: string | null;
-  has_cache_write_rate_assumption?: boolean;
-  /** Model calls only (D-4); Claude SDK rows written before token-meter-accuracy counted turns. */
-  usage_report_count: number;
+  has_cache_write_rate_assumption: boolean;
   /** Sum of the summarized records' revisions; the live freshness key (D-9). */
   revision: number;
-  updated_at: string | null;
 }
 
 export interface TokenUsageUpdatedPayload {

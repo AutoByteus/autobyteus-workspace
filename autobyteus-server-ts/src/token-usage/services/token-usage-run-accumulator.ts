@@ -1,8 +1,9 @@
 import type { TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
 import { TokenCostCalculator } from "../pricing/token-cost-calculator.js";
 import { isSupportedClaudeSdkPricingProvider, isClaudeSdkResultIdentity } from "../../agent-execution/domain/claude-sdk-usage.js";
-import { buildTokenUsageRunSummaryFromRecords } from "../projections/token-usage-run-aggregate.js";
+import { buildTokenUsageRunSummary } from "../projections/token-usage-run-aggregate.js";
 import { foldTokenUsageObservation } from "../projections/token-usage-run-fold.js";
+import { TokenUsageDisplayNames } from "../providers/token-usage-display-names.js";
 import { SqlTokenUsageRunRepository } from "../repositories/sql/token-usage-run-repository.js";
 import { TokenUsageAnalyticsProjectionWriter } from "./token-usage-analytics-projection-writer.js";
 
@@ -24,6 +25,7 @@ export class TokenUsageRunAccumulator {
     private readonly repository = new SqlTokenUsageRunRepository(),
     private readonly costCalculator = new TokenCostCalculator(),
     private readonly analyticsWriter = new TokenUsageAnalyticsProjectionWriter(),
+    private readonly displayNames = new TokenUsageDisplayNames(),
   ) {}
 
   recordObservation(payload: TokenUsageUpdatedPayload): Promise<TokenUsageUpdatedPayload> {
@@ -55,15 +57,22 @@ export class TokenUsageRunAccumulator {
           await this.repository.saveUsage(transaction, folded.changedRow, new Date(folded.authoritativePayload.observed_at));
           await this.analyticsWriter.record(transaction, folded.authoritativePayload);
         }
-        return { authoritativePayload: folded.authoritativePayload, persisted };
+        const { changedRow } = folded;
+        const rows = changedRow
+          ? [...stored.rows.filter(({ runtimeModelKey }) => runtimeModelKey !== changedRow.runtimeModelKey), changedRow]
+          : stored.rows;
+        return { authoritativePayload: folded.authoritativePayload, persisted, rows };
       });
+      const { authoritativePayload, persisted, rows } = folded;
       return {
-        ...folded.authoritativePayload,
-        // The summary claims the root this observation was made under (its current execution context), which the
-        // root's presentation checks, not the record's (null when its records saw more than one root).
-        run_summary_after_event: folded.persisted
-          ? { ...buildTokenUsageRunSummaryFromRecords({ runId: payload.run_id, records: [folded.persisted] }),
-              root_team_run_id: folded.authoritativePayload.root_team_run_id ?? null }
+        ...authoritativePayload,
+        run_summary_after_event: persisted
+          ? await this.displayNames.named(buildTokenUsageRunSummary({
+              runId: payload.run_id,
+              agent: persisted,
+              runs: [{ record: persisted, rows }],
+              delegatedRunCount: 0,
+            }))
           : null,
       };
     });

@@ -13,7 +13,7 @@ import {
 import {
   cumulativeSnapshotTokenFields,
 } from "../../../src/token-usage/projections/cumulative-snapshot-reconciliation-metadata.js";
-import { SqlTokenUsageRunRepository } from "../../../src/token-usage/repositories/sql/token-usage-run-repository.js";
+import { decodeSnapshotSeriesState } from "../../../src/app-data-migrations/frozen/server/token-usage/repositories/sql/token-usage-compact-state-codec.js";
 
 const schemaMigrations = [
   "20260624090000_add_token_usage_ledger_events",
@@ -153,17 +153,16 @@ describe("token usage consolidation source-token decoding", () => {
       await expect(prisma.tokenUsageLedgerEvent.count()).resolves.toBe(0);
       await expect(prisma.tokenUsageRunRecord.count()).resolves.toBe(1);
 
-      const record = await new SqlTokenUsageRunRepository(prisma).getByRunId("production-shape-run");
+      const record = await prisma.tokenUsageRunRecord.findUniqueOrThrow({ where: { runId: "production-shape-run" } });
       expect(record).toMatchObject({
         usageReportCount: 6n,
-        tokenTotals: {
-          accounting_input_tokens: 600n,
-          accounting_output_tokens: 120n,
-          accounting_total_tokens: 720n,
-        },
+        accountingInputTokens: 600n,
+        accountingOutputTokens: 120n,
+        accountingTotalTokens: 720n,
       });
-      expect(record?.snapshotSeriesState).toHaveLength(1);
-      expect(record?.snapshotSeriesState[0]?.sourceTokens.reported_input_tokens).toBe(28_987_545n);
+      const series = decodeSnapshotSeriesState(record.snapshotSeriesStateJson);
+      expect(series).toHaveLength(1);
+      expect(series[0]?.sourceTokens.reported_input_tokens).toBe(28_987_545n);
     });
   });
 
