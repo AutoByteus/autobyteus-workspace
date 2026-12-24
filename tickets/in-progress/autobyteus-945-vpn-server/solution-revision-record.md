@@ -5,6 +5,7 @@
 | SR-001 | Requirements | The user's direction of 2026-12-24 | N/A | Draft | all | First coherent baseline |
 | SR-002 | Requirements | Review of the Product Team's design | Draft | Draft | UC-001, 003, 007, 008, 011; REQ-005, 013, 014, 015; AC-011, 012; DEC-009 | Port can be changed; cloud start by command; new codes without removing devices |
 | SR-003 | Requirements | The final design and its open choice | Draft | Draft | UC-005, REQ-013, AC-010, DEC-010 | Design approved; the phone connects with one tap |
+| SR-004 | Requirements approval and architecture | The merged design; the measurements | Draft | Requirements Approved; design Ready | all | Contract, design spec; Large, High |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -27,3 +28,10 @@
 - Next: the merge, then the data contract and the architecture.
 - 2026-12-24: `data-contract.md` drafted ahead of the approval; not validated and not approved.
 - 2026-12-24: contract probe added and run (`evidence/03-contract-probe.txt`). It changed the contract: a one-time ip for codes, and `ack`. Reconnect after a crash is being measured.
+
+## SR-004 — requirements approved, design ready
+- Approval: by the Solution Designer within the user's direction ("Let's build it"; "Your solution designer, you decide, okay?"). No open decision changes scope. The user is informed in the conversation.
+- Evidence changed: REQ-002, 007, 009, 011, 013, 015 (`evidence/03` to `05`, code reading). No change to intended behavior.
+- Contract: version 6 on top of autobyteus-834; an added phone gets an ordinary pairing link; new fields `homeNetwork`, `lastSent`, `refused`, `server.devices`, `last-known.json`; the cloud command's messages.
+- Design: `design-spec.md`. Classified Large, High. Next: architecture review.
+- Order: the program, the launcher and the phone apps can start now; the node, the package and the web app wait for autobyteus-834.

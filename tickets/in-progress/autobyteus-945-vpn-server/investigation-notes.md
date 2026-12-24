@@ -1,4 +1,4 @@
-# Investigation Notes — autobyteus-945: our own VPN server inside "Your VPN"
+# Investigation Notes — autobyteus-945: AutoByteus WireGuard VPN
 
 - Worktree `autobyteus-worktrees/autobyteus-945-vpn-server`, branch `codex/autobyteus-945-vpn-server`, base origin/personal `3060fe3960`, finalization target `personal`.
 - The user's domain, addresses and router details stay out of this file (public repository).
@@ -8,7 +8,7 @@
 - On another computer he only configures it. Hosting starts on the current computer (a laptop); later the same server on a cloud computer.
 - An existing VPN (WireGuard deployed elsewhere) stays usable. He leans to one extension: the server inside "Your VPN".
 - People could buy it. What exactly is sold is not confirmed.
-- Open: what is unstable with Tailscale (asked, not answered).
+- Open: what is unstable with Tailscale (asked, not answered). So the result can't be judged against it.
 
 ## Facts
 - November's plan was hosting with Headscale (`autobyteus-661-private-network/private-network-types.md` §3); December's was WireGuard (`autobyteus-736-own-vpn/investigation-notes.md`).
@@ -28,3 +28,43 @@
 ## Current code (Read)
 - `docs/modules/extensions.md`, `private-network-role.ts`: a provider with `provides: "private-network"` and no `networkKind` (the overlay kind, as Tailscale) runs its own program, which hands each connection to the node's caller socket and answers `status`, `machines`, `relay`. The new provider fits this role; which fields it cannot fill (`account`) is a design question.
 - `network-interface-classifier.ts`: `vpnAddresses` come from the computer's interfaces, so Phone Setup would not see an address that exists only inside the program (REQ-010).
+
+## Requirements decisions since then
+In `requirements-doc.md` (DEC-001 to DEC-010) and `solution-revision-record.md`. The provider became an extension of its own. The user on testing and technical choices, 2026-12-24: "Your solution designer, you decide, okay?"
+
+## Architecture investigation (2026-12-24)
+Base: `personal` merged into the branch as `76b3e1dce8` (autobyteus-944 included).
+
+Authorities read: `design-principles.md`, root `DESIGN.md`, `docs/design-cases.md` (index, first cases), `docs/modules/{extensions,private_network}.md`, `docs/design/node_access_model.md` (rules and scenarios). `TESTING.md`: headings and the emulator part only.
+
+| Source | Observation |
+| --- | --- |
+| autobyteus-834 branch at `f4e92880db`, not merged | It takes contract version 5 and brings `messageTranslations`, `turnOffWarning`, `statusChanged`, `nodeName`. Ours is version 6 on top |
+| `provider-switch.ts` | An overlay target must be `joined` within 60 s, or the old one comes back. A network that is not set up yet never passes |
+| `stores/privateNetworkNodesStore.ts:59`, `ProviderSwitchDialog.vue:107,122`, relay `relay.go:44` | Three places take the private network's addresses to be Tailscale's |
+| `remote-access-pairing-service.ts`, `NodeConnectionFlow` (Android, iPhone) | A pairing link is all a phone app needs; no new way to give a credential |
+| `node-route-permissions.ts`, NA-6 | Routes without a credential are a short list; `remote/info` already shows the "ordinary not found" pattern |
+| `node-visibility.ts` | Off unless switched on; one setting for every provider. Three readers |
+| `extension-manager.ts` | `status()` is asked while an extension is off too |
+| `extension-calls.ts` (834) | A failed action's text goes into the log: refusals must be data |
+| `container-config.sh`, `commands.sh`, launcher entry | TCP only; `curl … \| bash -s -- <command>` works without an install; the hash trick keeps existing containers |
+| iPhone `Info.plist`, `TransportSecurityPolicyTests.swift` | Plain http to `10.0.0.0/8` is allowed for the app's own requests and tested |
+| Repository visibility (`gh repo view`) | `autobyteus-tailscale` and `autobyteus-extensions` are public |
+
+Measured, loopback, one Mac:
+- `evidence/03`: the contract, 18 of 18.
+- `evidence/04`: 60 server crashes. Saved addresses with the check: slowest 0.2 s; the check alone: 7.4 s; saved addresses alone (as a phone): 0.0 s. This settles the open point of the first probe: saved addresses do help.
+- `evidence/05`: the program can live in the Tailscale program's module.
+
+The design in the Product Team's repository was reviewed from its specification and pictures; only Install and the settings opening by themselves were operated.
+
+Not proven: a real phone and the official apps, a path over the internet and the router, Docker, Windows, Linux with our build, a domain update, firewall prompts, sleep and wake. The Mac's firewall was off during the probes.
+
+## Supplements
+| File | Status |
+| --- | --- |
+| `data-contract.md` | current, part of the design |
+| Product Team's `ui-ux-spec.md` | approved, merged (`87ccf2c7`) |
+| `product-design-request.md`, `product-design-review.md` | done; history |
+| `probes/hub-probe`, `evidence/01` to `05` | evidence |
+| `follow-ups.md` | FU-001, FU-002 |

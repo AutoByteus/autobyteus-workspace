@@ -1,13 +1,16 @@
 # Requirements Document — autobyteus-945: AutoByteus WireGuard VPN, our own VPN server as a network provider
 
 ## Document Status
-- Status: `Draft` (the direction is approved; screens and the phone and internet proofs are open)
-- Current solution revision ID: SR-003
+- Status: `Approved`
+- Current solution revision ID: SR-004
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
 - Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24
 - Requirements owner: Solution Designer. Date: 2026-12-24
 - Direction approved by: User, 2026-12-24, "if public IP is directly okay, then that's fine from my side as well. Let's build it."
+
+- Approved by: Solution Designer, 2026-12-24 (SR-004), within that direction and the user's words "Your solution designer, you decide, okay?". Baseline: this document and the Product Team's merged design (below). The user is informed in the conversation.
+- Screens: `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` and its pictures, merged there as `87ccf2c7`.
 
 ## Problem And Desired Outcome
 - Problem: the user finds Tailscale unstable. AutoByteus can use a VPN somebody already runs ("Your VPN"), but cannot run one.
@@ -35,26 +38,26 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 - Out of scope: payment and licences; servers run by AutoByteus for customers; an AutoByteus phone app with WireGuard inside; sending internet traffic through the VPN; opening the router port automatically; autobyteus-944; any change to the VPN on the friend's computer.
 - Non-goals: hiding WireGuard on networks that block it; working from behind an internet connection with no reachable public address.
 - Preserved: UC-010; one network provider on per node; every request still needs a credential; AutoByteus itself is never opened to the internet.
-- Prerequisites: none known.
+- Prerequisites: autobyteus-834 (not merged). It brings the translated status line, the turn-off warning and the page messages this design builds on. The VPN program, the launcher and the phone apps do not need it.
 - Review authority: as in the team's template.
 
 ## Requirements
 | ID | Requirement | UC | Feasibility |
 | --- | --- | --- | --- |
 | REQ-001 | A separate network provider extension. Installing it brings the server program; no other software | 001, 002, 004 | The provider role already hands a program's connections to the node (Tailscale extension) |
-| REQ-002 | The server runs with no administrator password and no change to the computer's network settings | 001, 002 | Measured, hub-probe, macOS. Linux and Windows: Unclear |
+| REQ-002 | The server runs with no administrator password and no change to the computer's network settings | 001, 002 | Measured on macOS (hub-probe). Linux and Windows: the Tailscale program already runs a WireGuard network the same way there, in Docker too; our own build compiles for all five platforms and is not run yet |
 | REQ-003 | A public IP address is enough. A domain name is optional and can be added or changed later | 001–003 | Known |
 | REQ-004 | Joined devices reach the server's node and each other's nodes | 004, 005 | Measured on loopback |
 | REQ-005 | A join code works once and for 30 minutes. It joins the network only: control still needs an access code. A phone's code is shown once. No code is logged | 004, 005 | Known |
 | REQ-006 | Only added devices are answered. A removed device is cut off without a restart | 007 | Measured |
-| REQ-007 | After a server restart, a joined computer is back within 30 s of the server running | 008 | Plain WireGuard fails it: an idle device took 132 s in 5 of 5 restarts (evidence/02). The fix (saved addresses, the server contacting devices at once, the joined program checking) is not measured |
+| REQ-007 | After a server restart, a joined computer is back within 30 s of the server running | 008 | Measured on loopback: 60 crashes, slowest 7.4 s (evidence/04). Plain WireGuard fails it: 132 s in 5 of 5 (evidence/02) |
 | REQ-008 | With a domain name, a joined computer is back within 5 minutes of a public address change | 008 | Partly: 4 to 5 s once told; name update time not measured |
-| REQ-009 | A phone recovers from the same events, or the page says what to do on it | 005, 008 | Unclear: needs a real phone |
+| REQ-009 | A phone recovers from the same events, or the page says what to do on it | 005, 008 | Partly: after a server crash a plain WireGuard device was back at once in 20 of 20 on loopback (evidence/04). A real phone: not tried |
 | REQ-010 | Phone Setup and access codes offer the node's address on this VPN | 004, 005 | Read: today's VPN way lists interface addresses only |
-| REQ-011 | The same server program runs on a cloud server, in Docker too, with its port published | 001 | Unclear |
-| REQ-013 | A phone needs one scan (UC-005). The node recognises a phone its owner has just added by that phone's own VPN key and gives it the usual phone credential, once and only within 30 minutes of making the code. The app shows the node's name and connects after one tap: it can't check whose computer answers, because the scan went to the WireGuard app and other networks can use the same address. A phone with saved nodes offers the node in a row and never connects by itself. Any other phone pairs with a code as today. If the phone app cannot do this, Phone Setup's scan is the second step | 005 | Unclear: needs a change in the Android and iPhone apps |
+| REQ-011 | The same server program runs on a cloud server, in Docker too, with its port published | 001 | As REQ-002. A UDP port published by Docker: not tried |
+| REQ-013 | A phone needs one scan (UC-005). The node recognises a phone its owner has just added by that phone's own VPN key and gives it the usual phone credential, once and only within 30 minutes of making the code. The app shows the node's name and connects after one tap: it can't check whose computer answers, because the scan went to the WireGuard app and other networks can use the same address. A phone with saved nodes offers the node in a row and never connects by itself. Any other phone pairs with a code as today. If the phone app cannot do this, Phone Setup's scan is the second step | 005 | Read: the node hands the app an ordinary pairing link, which both apps already open. Not run |
 | REQ-014 | The UDP port can be changed (default 51820), because a router may already use it for another computer | 001, 002, 011 | Known |
-| REQ-015 | Connected computers learn a new address, name or port by themselves; for the others a new code replaces the old one without removing the device | 008, 011 | Not measured |
+| REQ-015 | Connected computers learn a new address, name or port by themselves; for the others a new code replaces the old one without removing the device | 008, 011 | Measured on loopback: back in 3.3 s; exactly the others named (evidence/03) |
 | REQ-012 | How to add a device is written down for the owner | 004–006 | Known |
 
 ## Acceptance Criteria
@@ -91,4 +94,9 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 | DEC-007 | Who designs the screens | The Product Team (`product-design-request.md`) | User, 2026-12-24 ("Good points. Yeah.") | Decided |
 
 ## Readiness
-Not ready for approval: the final design must be merged in the design repository (approved 2026-12-24, commit 772bdf6d); and proofs for REQ-007, 009, 011, 013 and 015.
+Approved. No decision waits for the user before implementation. Later steps that each need his yes:
+- asking for the trademark permission, before anything is published under the name (DEC-005);
+- opening his router's port, his domain name, his phone, his computers;
+- the release.
+
+Proved only at validation, first on the list there: a real phone, a path over the internet, Docker, Windows, a domain update.
