@@ -1,6 +1,5 @@
 import {
   Arg,
-  Ctx,
   Field,
   InputType,
   Int,
@@ -11,8 +10,6 @@ import {
   registerEnumType,
 } from "type-graphql";
 import { reportingRefusals } from "../application-package-refusals.js";
-import type { GraphqlRequestContext } from "../graphql-request-context.js";
-import { requireOwner } from "../owner-access.js";
 import {
   getStudioApplicationPackageCommands,
   getStudioApplicationPackageQueries,
@@ -112,6 +109,12 @@ export class ImportApplicationPackageInput {
 
   @Field(() => String)
   source!: string;
+
+  @Field(() => Boolean, { nullable: true })
+  acceptUncheckedFile?: boolean | null;
+
+  @Field(() => Boolean, { nullable: true })
+  replace?: boolean | null;
 }
 
 const mapApplicationPackage = (pkg: ApplicationPackageListItemModel): ApplicationPackage => ({
@@ -146,14 +149,15 @@ const mapImportInput = (
 ): ApplicationPackageImportInputModel => ({
   sourceKind: input.sourceKind,
   source: input.source,
+  acceptUncheckedFile: input.acceptUncheckedFile === true,
+  replace: input.replace === true,
 });
 
 /** Installing, reloading and removing applications runs code on the node: every operation here is an owner action (REQ-010). */
 @Resolver()
 export class ApplicationPackageResolver {
   @Query(() => [ApplicationPackage])
-  async applicationPackages(@Ctx() context: GraphqlRequestContext): Promise<ApplicationPackage[]> {
-    requireOwner(context);
+  async applicationPackages(): Promise<ApplicationPackage[]> {
     const service = getStudioApplicationPackageQueries();
     const packages = await service.listApplicationPackages();
     return packages.map(mapApplicationPackage);
@@ -162,9 +166,7 @@ export class ApplicationPackageResolver {
   @Query(() => ApplicationPackageDetails, { nullable: true })
   async applicationPackageDetails(
     @Arg("packageId", () => String) packageId: string,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationPackageDetails | null> {
-    requireOwner(context);
     const service = getStudioApplicationPackageQueries();
     const packageDetails = await service.getApplicationPackageDetails(packageId);
     return packageDetails ? mapApplicationPackageDetails(packageDetails) : null;
@@ -174,9 +176,7 @@ export class ApplicationPackageResolver {
   async importApplicationPackage(
     @Arg("input", () => ImportApplicationPackageInput)
     input: ImportApplicationPackageInput,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationPackage[]> {
-    requireOwner(context);
     const service = getStudioApplicationPackageCommands();
     const packages = await reportingRefusals(() => service.importApplicationPackage(mapImportInput(input)));
     return packages.map(mapApplicationPackage);
@@ -185,9 +185,7 @@ export class ApplicationPackageResolver {
   @Mutation(() => [ApplicationPackage])
   async reloadApplicationPackage(
     @Arg("packageId", () => String) packageId: string,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationPackage[]> {
-    requireOwner(context);
     const service = getStudioApplicationPackageCommands();
     const packages = await reportingRefusals(() => service.reloadApplicationPackage(packageId));
     return packages.map(mapApplicationPackage);
@@ -196,9 +194,7 @@ export class ApplicationPackageResolver {
   @Mutation(() => [ApplicationPackage])
   async removeApplicationPackage(
     @Arg("packageId", () => String) packageId: string,
-    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationPackage[]> {
-    requireOwner(context);
     const service = getStudioApplicationPackageCommands();
     const packages = await reportingRefusals(() => service.removeApplicationPackage(packageId));
     return packages.map(mapApplicationPackage);

@@ -660,7 +660,7 @@ Principle 19 (walk the design against its use cases), applied to **every scope a
 - **Why it mattered:** the implementation would have had to choose between breaking the approved spec and reintroducing the bug the rule fixed.
 - **Notice it by:** a rule for "a profile" in a UI that edits nested profiles (agent, team, member; root, placed team, member). Name each scope's parent and walk the rule with the parent changing afterwards. Check a "same as X" basis by opening X's code.
 
-### Case 48: A Removed Route Whose Transport Contract Stayed (autobyteus-774, ARCH-REV-001 AR-001)
+### Case 48: A Removed Route Whose Transport Contract Stayed (autobyteus-774, ARCH-REV-001 AR-001; autobyteus-940, ARCH-REV-001 AR-003)
 
 Cited as Case 47 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
 
@@ -670,6 +670,7 @@ Principle 17 (no dead code), applied to **the layers between a route and its ser
 - **What the code does:** `:315` is the REST binding. The routes reach the host service through `ApplicationExecutionResourceRestContract` (`application-platform-runtime-contracts.ts:43-49`) and that binding. App backends use another path (`application-engine-context-capability-handler.ts:61`). Following the design would have left a contract entry and a binding that nothing reads. The compiler forces only the removal of the preview, whose service method goes away.
 - **The fix (SR-006):** the contract and the binding lose both entries. The host-service preview and the now-unused ref helper are removed. AF-09's citation is corrected.
 - **Notice it by:** for each removed route, follow its call down to the service (`grep` the method name) and list every file on the way. A method kept for another caller is cited at that caller's line, not at the first hit.
+- **Again in autobyteus-940 (AR-003), on the web side:** the design removed an upload route and its web client. The shared helper `isOwnerRefusal` had a branch for the HTTP `status` that only this client's error carried, and it was not in the inventory. Follow a removed client's errors upward too: list every shared helper that has a branch for them.
 
 ### Case 49: A Check Widened To More Subjects Without Walking It For Each Newly Reached One (autobyteus-774, CRR-002 CR-005; autobyteus-98, ARCH-REV-001 AR-001)
 
@@ -753,7 +754,7 @@ Principle 1 (trace each scenario through the real dependency), Principle 3 (each
 - **The fix (SR-005):** a hardware-address interface can be Tailscale only where the case needs it (the Windows app's mirrored WSL) and only with a single `/32` address, as Tailscale assigns; elsewhere exactly as before. The remaining crafted-network case was accepted as low (DEC-6) and told to the founder.
 - **Notice it by:** for each signal a check trusts, write who supplies it on the path in question. A signal the checked party (or the network in between) can set is not evidence about that party; narrow the case to where the supplier is trusted.
 
-### Case 56: The Walk Named A Step It Did Not Trace (autobyteus-843 round 2, SR-006)
+### Case 56: The Walk Named A Step It Did Not Trace (autobyteus-843 round 2, SR-006; autobyteus-940, ARCH-REV-001 AR-002)
 
 Principle 19 (walk the design against its use cases), Principle 1.
 
@@ -761,6 +762,7 @@ Principle 19 (walk the design against its use cases), Principle 1.
 - **What it missed:** that check is the desktop probing its own node from Windows, and in mirrored WSL Windows cannot reach its own Linux on any address but loopback. The same file already exempted Same Wi-Fi from this self-probe ("a self-probe that can never work"). The way stayed grey on the founder's PC; a tailnet device reached the node fine.
 - **The fix (SR-006):** one shared exception for ways the PC cannot self-probe on its own mirrored node: Tailscale readiness follows the node's own recognition, like Same Wi-Fi's follows its admission. Round 2's tests run the real app on the PC and pair a tailnet device.
 - **Notice it by:** in a walk, every "then X checks/uses Y as for any …" is a step to trace to its code, not a summary. When a nearby case of the same mechanism already has an exception, ask whether the new case meets the same condition. Prove the outcome the user sees (here the screen), not only the layer that changed.
+- **Again in autobyteus-940 (AR-002):** the walk said that an unreadable file "has its own message" before the owner is asked anything. The path check only called `stat`, which succeeds on such a file, and the ownership map said the check does not read it, so no owner would have found it. The fix: the check opens the file. For each refusal in a table, name the call that fails and its owner.
 
 ### Case 57: Removing A Store Whose Readers Carried Rules Without Saying So (autobyteus-314 SR-004)
 
@@ -789,7 +791,7 @@ Principle 10 (one owner per fact), Principle 1 (trace the real path through ever
 - **The fix (SR-015):** the router reads the run's `TURN_FAILED` event, the owner's fact, for its carrying turn. The input lifecycle's own gap is a follow-up (FU-005).
 - **Notice it by:** for each fact an outcome is mapped from, name the owner of that fact, not the nearest object that carries something like it. Check the mapping against every runtime's event shape.
 
-### Case 60: A Type Declared With The Facts Instead Of With The Owner That Applies It (autobyteus-127, ARCH-REV-001 AR-002)
+### Case 60: A Type Declared With The Facts Instead Of With The Owner That Applies It (autobyteus-127, ARCH-REV-001 AR-002; autobyteus-940, ARCH-REV-001 AR-001)
 
 Cited as Case 57 in autobyteus-127's records written before its merge (SR-004..SR-007, its architecture review records).
 
@@ -799,6 +801,7 @@ Principle 11 (dependency direction; list every planned edge).
 - **What it missed:** the left-out edge made the new folder reach back up into `llm/`, which already sits in a depth-3 cyclic group of `autobyteus-ts`; the architecture reviewer ran the module-cycles checker on a simulation of the planned imports and the group grew from 9 to 10 members. Moving the type down to the folder that applies it: no finding.
 - **The fix (SR-004):** the type lives in `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; the sanitizer's model input is a structural type, so it needs no edge to `models.ts`; the design lists every planned import, type-only ones included, and names `pnpm check:module-cycles` as the check.
 - **Notice it by:** when a new low-level folder needs a type, put the type in that folder and let the higher modules import it, not the other way round. List type-only imports in the dependency table: the cycle checker counts them.
+- **Again in autobyteus-940 (AR-001), with a check instead of a type:** a new path check was put in `application-packages/utils/` and imported a limit from `installers/`, which closed `utils -> installers -> listing -> utils`. The fix: the check sits in `services/`, beside its only caller. A rule of one command is not a general helper. Run the checker with stub files that hold the planned imports before handing the design on.
 
 ### Case 61: A Version Offered That Nobody Had Run (autobyteus-882, SR-006)
 
@@ -818,7 +821,26 @@ Principle 10 (one owner per fact); see also Case 59.
 - **The fix (SR-007):** `NetworkAdmission` answers `acceptsNetworkOf(address)`, and the list asks it.
 - **Notice it by:** when a page states what another owner decides, open that owner's decision and list every way it can say yes. Sharing one of its inputs is not sharing the decision. Ask the owner, or test both with the same case.
 
-### Case 63: The Thread That Waits Is The Thread That Would Answer (autobyteus-834, ARCH-REV-001 AR-001)
+### Case 63: A Permission Check Written In Every Operation (autobyteus-782)
+
+Principle 8 (one owner for coordination policy); see also Case 59.
+
+- **The design said:** each owner-only GraphQL operation refuses phones itself, with one shared helper as its first line. Extensions, application packages, the listing, pairing and the private network did so. A later design, which passed review, added the line to 28 more operations.
+- **What it missed:** the helper was shared, but the decision to call it was made again in every operation, and an operation without the line was open. A list of the forgotten ones closes today's gap and leaves the next one. The founder asked whether permissions by kind of client would be the better design.
+- **The fix:** one list says what a phone may use, one check at the endpoint applies it to every operation, and what is not listed is closed. A test compares the list with what the phone page really sends.
+- **Notice it by:** when a rule must hold for every operation, ask what happens to an operation nobody thought about. If the answer is "it is open", the rule belongs at the one entry they all pass, closed by default.
+
+### Case 64: The User Chose A Row, And The Steps Behind It Chose Again (autobyteus-944, SR-001)
+
+Principle 10 (one owner per fact).
+
+- **The design said (autobyteus-661):** a node found on two networks is listed once, under the private network. The access code named one address, the private one first, and one-click Pair took the private network whenever both nodes were on it.
+- **What it missed:** which network to use is the user's choice. He kept the private network on for his phone and wanted his two computers to pair over the local network, and no control let him. Listing the node twice would not have been enough: Control from the local row would still have connected at the code's private address, and Pair would have gone over the private network.
+- **The fix:** each network lists what it finds. The access code names every address other computers reach, and each later step uses the address of the row or entry the user acted on, or refuses with the reason.
+- **Notice it by:** when a screen shows an address or a network, follow it to the last step and check that no step picks another one. A "prefer X" rule below a choice the user can see is a second owner of that choice.
+- **The first fix guessed (architecture review, SR-003):** the page took any private-looking address for "on this node's network", and read the owner's stored answer for "accepted" (Case 62 again). The desktop's list is shared by nodes in different places, so only the node of the window knows. It now answers both, once, for every control.
+
+### Case 65: The Thread That Waits Is The Thread That Would Answer (autobyteus-834, ARCH-REV-001 AR-001)
 
 Principles 2 (trace the real production path) and 19 (the design walk).
 
@@ -828,7 +850,7 @@ Principles 2 (trace the real production path) and 19 (the design walk).
 - **The fix adopted:** the stream runs in a child process of the node on both computers, and the extension contract gives a part no stream, only a connection it can end. The same calls take milliseconds, also when two computers use each other's folder at once.
 - **How to notice it:** when a process provides something the operating system then offers to everybody (a mounted folder, a proxy, a DNS server, a socket), ask whether that same process, or a thread it blocks, is also a user of it. Then test it from inside that process, with its real calls.
 
-### Case 64: Every Agent's Start Asked An Optional Extension (autobyteus-834, ARCH-REV-002 AR-009, AR-010)
+### Case 66: Every Agent's Start Asked An Optional Extension (autobyteus-834, ARCH-REV-002 AR-009, AR-010)
 
 Principles 2 (preserved behavior) and 19 (the design walk).
 
@@ -838,9 +860,9 @@ Principles 2 (preserved behavior) and 19 (the design walk).
 - **The fix adopted:** core keeps the names and paths of the shares itself (never their state), told by the extension at every change and every start. Only a start inside a share asks the extension, and it waits for the folder or says why it cannot start.
 - **How to notice it:** when a path that everything uses gets a question to an optional part, ask what the answer "nobody there" does to the users who have nothing to do with that part. Walk it during that part's update, its failure and the node's start.
 
-### Case 65: A Delay That Was Also A Lost Edit (autobyteus-834, ARCH-REV-007 AR-014)
+### Case 67: A Delay That Was Also A Lost Edit (autobyteus-834, ARCH-REV-007 AR-014)
 
-Principle 19 (the design walk); see also Case 63.
+Principle 19 (the design walk); see also Case 65.
 
 - **The design said:** on a connected Mac another computer's change shows up to 3 s late, because the system's file client remembers files for that time. It stood under the tradeoffs as a delay, and two reviews and the tests took it as one.
 - **What it missed:** a program does not only look at the old text, it writes with it. An editing tool reads the whole file, changes one line and saves the whole file. Within the 3 s it started from the old text, so its save removed the other computer's change, and nobody was told: 49 of 90 edits.

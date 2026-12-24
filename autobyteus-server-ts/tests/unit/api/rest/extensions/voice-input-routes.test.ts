@@ -114,7 +114,7 @@ describe("the dictation routes (N-1, N-2)", () => {
     }
   };
 
-  it("classifies the dictation routes as owner and phone, by the default (NA-7)", () => {
+  it("classifies the dictation routes as owner and phone, by the phone list (NA-7)", () => {
     for (const [method, route] of [["GET", "/rest/voice-input"], ["POST", "/rest/voice-input/transcribe"]] as const) {
       const access = routeAccessFor({ method, route, isWebSocketUpgrade: false });
       expect(access.kind === "clients" ? [...access.permitted].sort() : access.kind).toEqual(["owner", "phone"]);

@@ -13,35 +13,43 @@ vi.mock("../../../../../../src/api/graphql/studio-application-api-services.js", 
 }));
 
 import { ApplicationPackageResolver } from "../../../../../../src/api/graphql/types/application-packages.js";
+import { ApplicationPackageError } from "../../../../../../src/application-packages/application-package-error.js";
 
-/** REQ-010 / AC-008: every operation that installs, reloads or removes application code is an owner action (NA-7). */
-const context = (kind: "owner" | "phone") => ({
-  requestAbortSignal: new AbortController().signal,
-  clientIdentity: kind === "owner" ? { kind: "owner" as const, credentialId: "launch" } : { kind: "phone" as const, deviceId: "phone-1" },
-}) as never;
-
-describe("ApplicationPackageResolver owner gate", () => {
+/**
+ * The operations that install, reload or remove application code. Who may call them is decided by the GraphQL permission
+ * check, proven over `/graphql` (autobyteus-782, phone-list-surface E2E).
+ */
+describe("ApplicationPackageResolver", () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it("NAS-61 refuses a phone credential on every operation, before any service is reached", async () => {
+  it("NAS-60 passes each operation to its service", async () => {
     const resolver = new ApplicationPackageResolver();
-    const phone = context("phone");
-    const refused = { extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } };
-    await expect(resolver.applicationPackages(phone)).rejects.toMatchObject(refused);
-    await expect(resolver.applicationPackageDetails("p", phone)).rejects.toMatchObject(refused);
-    await expect(resolver.importApplicationPackage({ sourceKind: "LOCAL_PATH", source: "/x" } as never, phone)).rejects.toMatchObject(refused);
-    await expect(resolver.reloadApplicationPackage("p", phone)).rejects.toMatchObject(refused);
-    await expect(resolver.removeApplicationPackage("p", phone)).rejects.toMatchObject(refused);
-    for (const service of [...Object.values(queries), ...Object.values(commands)]) expect(service).not.toHaveBeenCalled();
+    await expect(resolver.applicationPackages()).resolves.toEqual([]);
+    await expect(resolver.importApplicationPackage({ sourceKind: "LOCAL_PATH", source: " /x " } as never)).resolves.toEqual([]);
+    // Missing answers mean "no".
+    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ sourceKind: "LOCAL_PATH", source: " /x ", acceptUncheckedFile: false, replace: false });
+    await expect(resolver.reloadApplicationPackage("p")).resolves.toEqual([]);
+    await expect(resolver.removeApplicationPackage("p")).resolves.toEqual([]);
   });
 
-  it("NAS-60 lets the owner through to the services", async () => {
+  it("passes the owner's two answers about a package file to the command service", async () => {
+    await new ApplicationPackageResolver().importApplicationPackage({ sourceKind: "LOCAL_PATH", source: "/a.tar.gz", acceptUncheckedFile: true, replace: true } as never);
+    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ sourceKind: "LOCAL_PATH", source: "/a.tar.gz", acceptUncheckedFile: true, replace: true });
+  });
+
+  it("answers a refusal with its code, and with the application only where the refusal names one", async () => {
     const resolver = new ApplicationPackageResolver();
-    const owner = context("owner");
-    await expect(resolver.applicationPackages(owner)).resolves.toEqual([]);
-    await expect(resolver.importApplicationPackage({ sourceKind: "LOCAL_PATH", source: " /x " } as never, owner)).resolves.toEqual([]);
-    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ sourceKind: "LOCAL_PATH", source: " /x " });
-    await expect(resolver.reloadApplicationPackage("p", owner)).resolves.toEqual([]);
-    await expect(resolver.removeApplicationPackage("p", owner)).resolves.toEqual([]);
+    const input = { sourceKind: "LOCAL_PATH", source: "/a.tar.gz" } as never;
+    commands.importApplicationPackage.mockRejectedValueOnce(new ApplicationPackageError(
+      "APPLICATION_ALREADY_INSTALLED", "Todo is already installed from a file.", { packageId: "application-file:todo", name: "Todo" }));
+    await expect(resolver.importApplicationPackage(input)).rejects.toMatchObject({
+      message: "Todo is already installed from a file.",
+      extensions: { code: "APPLICATION_ALREADY_INSTALLED", application: { packageId: "application-file:todo", name: "Todo" } },
+    });
+    commands.importApplicationPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_FILE_NOT_CHECKED", "Not checked."));
+    const unchecked: unknown = await resolver.importApplicationPackage(input).catch((error: unknown) => error);
+    expect((unchecked as { extensions: Record<string, unknown> }).extensions).toEqual({ code: "APPLICATION_FILE_NOT_CHECKED" });
+    commands.importApplicationPackage.mockRejectedValueOnce(new Error("This folder is not an application package."));
+    await expect(resolver.importApplicationPackage(input)).rejects.toMatchObject({ extensions: { code: "APPLICATION_PACKAGE_REFUSED" } });
   });
 });

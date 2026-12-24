@@ -1,0 +1,42 @@
+# sandbox profile (nobrowser.sb)
+(version 1)
+(allow default)
+(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript"))
+(deny lsopen)
+(deny network-outbound (remote ip "*:*"))
+(allow network-outbound (remote ip "localhost:*"))
+
+# login.py
+# Starts `claude auth login` in a pseudo-terminal for 12 s and says what kind of start it was. Never prints or stores
+# the output itself (it holds a sign-in link). argv: sandbox profile, claude, empty config folder, cwd, home, stub folder
+import os, pty, re, select, signal, sys, time
+profile, claude, config, cwd, home, stub = sys.argv[1:7]
+def run(label, extra):
+    cfg = os.path.join(config, label); os.makedirs(cfg, exist_ok=True)
+    marker = os.path.join(stub, label + '.called'); browser = os.path.join(stub, label + '.sh')
+    open(browser, 'w').write('#!/bin/sh\n: > "%s"\n' % marker); os.chmod(browser, 0o700)
+    env = {'HOME': home, 'USER': os.environ.get('USER', ''), 'PATH': os.environ['PATH'], 'TERM': 'xterm-256color', 'BROWSER': browser,
+           'CLAUDE_CONFIG_DIR': cfg, 'DISABLE_AUTOUPDATER': '1', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1',
+           'HTTPS_PROXY': 'http://127.0.0.1:9', 'HTTP_PROXY': 'http://127.0.0.1:9', **extra}
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.chdir(cwd); os.execve('/usr/bin/sandbox-exec', ['sandbox-exec', '-f', profile, claude, 'auth', 'login'], env)
+    text, end, status = b'', time.time() + 12, None
+    while time.time() < end:
+        if select.select([fd], [], [], 0.2)[0]:
+            try: text += os.read(fd, 65536)
+            except OSError: break
+        done, st = os.waitpid(pid, os.WNOHANG)
+        if done: status = os.waitstatus_to_exitcode(st); break
+    waiting = status is None
+    if waiting:
+        os.killpg(pid, signal.SIGKILL); os.waitpid(pid, 0)
+    plain = re.sub(r'\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07', '', text.decode('utf8', 'replace'))
+    words = re.sub(r'https?://\S+', '<link>', plain)
+    print('%-22s still waiting after 12 s: %s; printed a sign-in link: %s; tried to open a browser: %s; mentions an API key: %s' % (
+        label, 'yes' if waiting else 'no (exit %s)' % status,
+        'yes' if re.search(r'https://[^\s]*(oauth|authorize)', plain) else 'no',
+        'yes' if os.path.exists(marker) else 'no', 'yes' if re.search(r'api.?key', words, re.I) else 'no'))
+    print('    its words, links removed:', ' / '.join(line.strip() for line in words.splitlines() if line.strip())[:300])
+run('without-key', {})
+run('with-made-up-key', {'ANTHROPIC_API_KEY': 'synthetic-not-a-key'})

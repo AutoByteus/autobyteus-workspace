@@ -1,0 +1,94 @@
+{
+ "status": 200,
+ "body": {
+  "vault": {
+   "kind": "own",
+   "state": "READY"
+  },
+  "keyrings": [
+   {
+    "id": "provider.openai.api-key",
+    "inUse": "872902ff9bda",
+    "keys": [
+     {
+      "id": "872902ff9bda",
+      "label": "Default",
+      "addedAt": null
+     }
+    ]
+   },
+   {
+    "id": "provider.anthropic.api-key",
+    "inUse": "56ba73695486",
+    "keys": [
+     {
+      "id": "56ba73695486",
+      "label": "Default",
+      "addedAt": null
+     }
+    ]
+   },
+   {
+    "id": "provider.deepseek.api-key",
+    "inUse": "cd74ec385e17",
+    "keys": [
+     {
+      "id": "cd74ec385e17",
+      "label": "Default",
+      "addedAt": null
+     }
+    ]
+   },
+   {
+    "id": "provider.qwen.api-key",
+    "inUse": "4c612d7f39a3",
+    "keys": [
+     {
+      "id": "4c612d7f39a3",
+      "label": "Default",
+      "addedAt": null,
+      "baseUrl": "http://127.0.0.1:47571/v1"
+     }
+    ]
+   },
+   {
+    "id": "provider.google.ai-studio.api-key",
+    "inUse": "3f2d5149a47d",
+    "keys": [
+     {
+      "id": "3f2d5149a47d",
+      "label": "Default",
+      "addedAt": null
+     }
+    ]
+   },
+   {
+    "id": "search.serper.api-key",
+    "inUse": "f9d303f74589",
+    "keys": [
+     {
+      "id": "f9d303f74589",
+      "label": "Default",
+      "addedAt": null
+     }
+    ]
+   },
+   {
+    "id": "search.vertex-ai.api-key",
+    "inUse": "b743d18908a6",
+    "keys": [
+     {
+      "id": "b743d18908a6",
+      "label": "Default",
+      "addedAt": null,
+      "servingConfig": "projects/made-up/locations/global/collections/default_collection/engines/made-up/servingConfigs/default_search"
+     }
+    ]
+   }
+  ],
+  "showTestKeys": false
+ },
+ "active": {
+  "activeSearchProvider": "vertex_ai_search"
+ }
+}

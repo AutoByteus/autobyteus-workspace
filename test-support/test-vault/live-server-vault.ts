@@ -17,11 +17,12 @@ import { capturedTestVaultSetting } from './test-vault-selection.js';
 
 /*
  * The vault of an in-process server live suite. Only gated live suites (and
- * the real-provider E2E harness) call this; deterministic tests initialize the
- * runtime with the application source themselves.
+ * the real-provider E2E harness) call this; a deterministic E2E suite opens its
+ * node's own vault with `openOwnVault`
+ * (`autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts`).
  */
 
-export type LiveServerVaultTarget = Readonly<{
+type LiveServerVaultTarget = Readonly<{
   databaseLocation: ApplicationDatabaseLocation;
   appDataDir: string;
 }>;
@@ -48,7 +49,7 @@ const testRunVaultTarget = (): LiveServerVaultTarget => {
  */
 export const initializeLiveServerVault = async (
   target: LiveServerVaultTarget = testRunVaultTarget(),
-): Promise<SecretVaultSource> => {
+): Promise<void> => {
   // As at server startup: the server's vault is the only key source in this process.
   disableEnvironmentProviderApiKeySource();
   await resetSecretVaultRuntimeForTests();
@@ -59,7 +60,6 @@ export const initializeLiveServerVault = async (
   });
   await getSecretVaultRuntime().initialize(source);
   selectedSource = source;
-  return source;
 };
 
 export const closeLiveServerVault = async (): Promise<void> => {

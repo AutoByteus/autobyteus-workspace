@@ -1,0 +1,42 @@
+{
+  "layer": "Durable browser fixture; not runtime inference",
+  "source": "e5f939be6baf1d94d5c0d5a5007047d6a1eea4fb",
+  "errors": [],
+  "checks": [
+    "\"—\" without a reading",
+    "120 generation on a single call",
+    "removed words absent",
+    "tiny call keeps value",
+    "reported model vs aggregate totals",
+    "keyboard help with method numbers",
+    "offline keeps value",
+    "90 end-to-end with qualifier",
+    "zh-CN 320px no card overflow",
+    "selection switches immediately",
+    "reload shows \"—\""
+  ],
+  "cleanup": {
+    "browserClosed": true,
+    "nuxtStopped": true,
+    "routeRemoved": true
+  },
+  "hashes": {
+    "components/workspace/usage/TokenUsageThroughputCard.vue": "d94c902a7b17b6e544e2ea2be00986ac52594477888b6aa14df7884c9441257f",
+    "components/workspace/usage/TokenUsageMeterPanel.vue": "d7464e2ccfff60ff44e3d30e5367140c283af42ed0088ca849ac5f9720be385e",
+    "stores/tokenUsageThroughput.ts": "b14e5bbb95104f73d2dd6396e844100fed847d3df2244e80ed43750b9a989374",
+    "stores/tokenUsageMeterStore.ts": "714450547cb8dd88336a49f9a65834c32d59299e54abe50f900384e33b110189",
+    "composables/useTokenUsageWorkspaceScope.ts": "0a9b008abff464a8754277eaa6f064d2df125a0a30a3273362d4ad02d1887c42"
+  },
+  "ports": {
+    "uiPort": 35425,
+    "backendPort": 40771
+  },
+  "nuxtPid": 34888,
+  "frames": [],
+  "geometry": {
+    "client": 286,
+    "scroll": 286,
+    "width": 288
+  },
+  "status": "pass"
+}

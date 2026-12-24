@@ -63,11 +63,11 @@ describe('Applications recovery actions', () => {
     expect(reload).toHaveBeenCalledWith('pkg')
   })
 
-  it('opens the normal file dialog at the file choice', async () => {
+  it('opens the normal install dialog at the path field', async () => {
     const { wrapper, reload, reinstall } = render('FILE')
     await wrapper.get('[data-testid="application-unavailable-reinstall"]').trigger('click')
     await flushPromises()
-    expect(document.activeElement).toBe(wrapper.get('[data-testid="application-file-choose"]').element)
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="application-path-input"]').element)
     expect(reinstall).not.toHaveBeenCalled()
     expect(reload).not.toHaveBeenCalled()
   })

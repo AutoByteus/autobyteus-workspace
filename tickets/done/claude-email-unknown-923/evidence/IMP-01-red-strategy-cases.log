@@ -1,0 +1,21 @@
+==== excerpt of /tmp/923-logs/IMP-01-red-strategy-cases.log
+# check: IMP-01
+# command: (cd autobyteus-server-ts; env -i PATH HOME TMPDIR pnpm exec vitest run tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts -t "Claude sign-in" --no-watch --maxWorkers=2)
+# commit: 0b243f0d3e plus the new test cases and fake behaviour, before the change to the strategy (uncommitted at the time)
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2
+# date: 2026-12-23 05:19 CET
+     × an inherited API key and a sign-in: the sign-in, with its email 35ms
+     × an inherited API key and no sign-in: signed out 35ms
+     ✓ a login token, which agents keep: signed in without an email 30ms
+ FAIL  tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > an inherited API key and a sign-in: the sign-in, with its email
+AssertionError: expected { state: 'signedIn', …(1) } to deeply equal { state: 'signedIn', …(1) }
+-     "email": "claude@example.test",
+-     "organization": "Lab",
+    "state": "signedIn",
+ FAIL  tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > an inherited API key and no sign-in: signed out
+AssertionError: expected { state: 'signedIn', …(1) } to deeply equal { state: 'signedOut', detail: '' }
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed | 38 skipped (49)
+   Duration  3.83s (transform 1.40s, setup 166ms, import 2.27s, tests 607ms, environment 0ms)
+exit 1
+

@@ -26,6 +26,7 @@ import WebSocket from "ws";
 import { expect } from "vitest";
 import { COMPACTION_SUMMARY_INSTRUCTION, COMPACTION_SUMMARY_PROMPT } from "autobyteus-ts/memory/compaction/compaction-summary-prompt.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { isLoopbackHost } from "../../../../test-support/node-access/owner-credential-attachment.mjs";
 import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
 import { startStudioE2eRuntimeServer } from "./studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
@@ -80,7 +81,6 @@ const LIMIT_FIELD_NAMES: Array<keyof LimitFields> = ["max_tokens", "max_completi
 
 export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 export const isRecord = (value: unknown): value is Json => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const isLocalHost = (host: string) => host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
 
 /** Output-limit fields wherever the provider SDKs put them (top level, Gemini `generationConfig`, Ollama `options`). */
 export const readLimitFields = (body: Json): LimitFields => {
@@ -282,7 +282,7 @@ export class NativeRuntimeLiveHarness {
       let parsedUrl: URL | null = null;
       try { parsedUrl = new URL(url); } catch { /* not absolute */ }
       const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-      if (!parsedUrl || isLocalHost(parsedUrl.hostname) || method !== "POST" || typeof init?.body !== "string") {
+      if (!parsedUrl || isLoopbackHost(parsedUrl.hostname) || method !== "POST" || typeof init?.body !== "string") {
         return originalFetch(input, init);
       }
       let body: Json;

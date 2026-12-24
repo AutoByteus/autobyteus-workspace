@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { PHONE_WEBSOCKET_ROUTES, routeAccessFor } from "../../../src/api/security/node-route-permissions.js";
+import { routeAccessFor } from "../../../src/api/security/node-route-permissions.js";
+import { PHONE_REST_ROUTES, PHONE_WEBSOCKET_ROUTES } from "../../../src/api/security/phone-permissions.js";
 
-/** Node access model NA-2 (deny by default), NA-6 (exempt endpoints), NA-7 (route permissions by client kind). */
+/** Node access model NA-2 (deny by default), NA-6 (exempt endpoints), NA-7 (what each client kind may use). */
 
 const http = (method: string, route: string) => routeAccessFor({ method, route, isWebSocketUpgrade: false });
 const upgrade = (route: string) => routeAccessFor({ method: "GET", route, isWebSocketUpgrade: true });
@@ -28,34 +29,41 @@ describe("route permissions", () => {
     expect(routeAccessFor({ method: "OPTIONS", route: "/graphql", isWebSocketUpgrade: true }).kind).toBe("clients");
   });
 
-  it("NA-2: an endpoint nobody listed needs an owner or phone credential; a WebSocket nobody listed, an owner's", () => {
-    expect(permitted(http("POST", "/rest/a-route-added-later"))).toEqual(["owner", "phone"]);
-    expect(permitted(http("GET", "/rest/files/*"))).toEqual(["owner", "phone"]);
-    // autobyteus-669: a definition's package picture, the default rule (a peer cannot read it).
+  it("NAS-95 NA-2: an endpoint nobody listed is the owner's; a phone uses only what the phone list names", () => {
+    expect(permitted(http("POST", "/rest/a-route-added-later"))).toEqual(["owner"]);
+    expect(permitted(http("GET", "/rest/a-path-that-matched-no-route"))).toEqual(["owner"]);
+    expect(permitted(upgrade("/ws/a-socket-added-later"))).toEqual(["owner"]);
+    // A listed route, by its method: HEAD is GET; another method of the same path is not listed.
+    expect(permitted(http("GET", "/rest/files/:category/:filename"))).toEqual(["owner", "phone"]);
+    expect(permitted(http("HEAD", "/rest/files/:category/:filename"))).toEqual(["owner", "phone"]);
+    expect(permitted(http("POST", "/rest/files/:category/:filename"))).toEqual(["owner"]);
+    // autobyteus-669: a definition's package picture (a peer cannot read it).
     expect(permitted(http("GET", "/rest/definition-avatars/:kind/:definitionId"))).toEqual(["owner", "phone"]);
-    // autobyteus-848 N-1/N-2: the dictation routes are not extension routes, so the default holds (NAS-79 to NAS-82).
+    // autobyteus-848 N-1/N-2: the dictation routes are on the phone list (NAS-79 to NAS-82).
     expect(permitted(http("GET", "/rest/voice-input"))).toEqual(["owner", "phone"]);
     expect(permitted(http("POST", "/rest/voice-input/transcribe"))).toEqual(["owner", "phone"]);
     expect(permitted(http("POST", "/rest/extensions/:id/actions/:action"))).toEqual(["owner"]);
+    // GraphQL is one endpoint; its operations are checked at their root fields.
     expect(permitted(http("POST", "/graphql"))).toEqual(["owner", "phone"]);
-    expect(permitted(http("GET", "/graphql"))).toEqual(["owner", "phone"]);
-    expect(permitted(upgrade("/ws/a-socket-added-later"))).toEqual(["owner"]);
+    expect(permitted(http("GET", "/graphql"))).toEqual(["owner"]);
     expect(permitted(upgrade("/graphql"))).toEqual(["owner"]);
     expect(permitted(upgrade("/ws/terminal/:sessionId"))).toEqual(["owner"]);
     for (const route of PHONE_WEBSOCKET_ROUTES) expect(permitted(upgrade(route))).toEqual(["owner", "phone"]);
+    for (const listed of PHONE_REST_ROUTES) {
+      const [method, route] = listed.split(" ") as [string, string];
+      expect(permitted(http(method, route)), listed).toEqual(["owner", "phone"]);
+    }
   });
 
   it("NAS-08 owner actions are open to owners only; NAS-24 peers reach only /rest/remote/*; NAS-26 memory sync sources only the hub routes", () => {
     for (const route of [
       "/rest/remote-access/settings", "/rest/remote-access/network", "/rest/remote-access/network/local-networks/:networkId",
-      // phone-setup-followups PFU-004 (D-3): the `/remote-access/network/` prefix already covers this read-only route.
+      // phone-setup-followups PFU-004 (D-3): the read-only Tailscale Serve read.
       "/rest/remote-access/network/tailscale-serve",
       "/rest/remote-access/pairing-sessions", "/rest/remote-access/pairing-sessions/:sessionId", "/rest/remote-access/devices",
       "/rest/remote-access/devices/revoked", "/rest/remote-access/devices/:deviceId", "/rest/node-update",
       "/rest/node-access/setup-codes", "/rest/node-access/owner-credentials", "/rest/node-access/owner-credentials/:credentialId",
       "/rest/mcp-gateway/token", "/rest/mcp-gateway/token/regenerate", "/rest/mcp-gateway/addresses",
-      // autobyteus-46: Install from a file installs code on the node.
-      "/rest/application-package-files",
     ]) expect(permitted(http("POST", route))).toEqual(["owner"]);
     expect(permitted(http("POST", "/rest/remote/delegated-runs"))).toEqual(["peer"]);
     expect(permitted(upgrade("/rest/remote/run-observations"))).toEqual(["peer"]);
@@ -90,7 +98,7 @@ describe("route permissions", () => {
     }
   });
 
-  it("NAS-39 NAS-40 node files are an explicit owner-and-phone row: never a peer's or a memory sync source's", () => {
+  it("NAS-39 NAS-40 reading a node file is on the phone list: never a peer's or a memory sync source's", () => {
     expect(permitted(http("GET", "/rest/node-files/content"))).toEqual(["owner", "phone"]);
   });
 
@@ -145,9 +153,9 @@ describe("route permissions", () => {
   });
 
   it("decides by the matched route pattern, so `..` in a path never reaches an exempt row", () => {
-    // The router matched `/rest/files/*` for `/rest/files/../health`: the gate is given that pattern.
-    expect(permitted(http("GET", "/rest/files/*"))).toEqual(["owner", "phone"]);
-    // Without a match, the raw path decides, and it is not `/rest/health`.
-    expect(permitted(http("GET", "/rest/files/../health"))).toEqual(["owner", "phone"]);
+    // The router matched `/rest/files/:category/:filename` for `/rest/files/../health`: the gate is given that pattern.
+    expect(permitted(http("GET", "/rest/files/:category/:filename"))).toEqual(["owner", "phone"]);
+    // Without a match, the raw path decides: it is not `/rest/health`, and no list names it.
+    expect(permitted(http("GET", "/rest/files/../health"))).toEqual(["owner"]);
   });
 });

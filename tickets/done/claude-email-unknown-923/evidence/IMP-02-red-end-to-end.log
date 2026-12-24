@@ -1,0 +1,19 @@
+==== excerpt of /tmp/923-logs/IMP-02-red-end-to-end.log
+# check: IMP-02
+# command: (cd autobyteus-server-ts; env -i PATH HOME TMPDIR pnpm exec vitest run tests/e2e/runtime/runtime-management/claude-sign-in-with-inherited-api-key.e2e.test.ts --no-watch --maxWorkers=2)
+# commit: 0b243f0d3e plus the new test cases and fake behaviour, before the change to the strategy (uncommitted at the time)
+# environment: macOS 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2
+# date: 2026-12-23 05:20 CET
+   × lists the signed-in Claude account with its email and organization, and signed out when only the key is there 8ms
+ FAIL  tests/e2e/runtime/runtime-management/claude-sign-in-with-inherited-api-key.e2e.test.ts > lists the signed-in Claude account with its email and organization, and signed out when only the key is there
+AssertionError: expected [ { id: 'default', own: true, …(4) } ] to match object [ { id: 'default', own: true, …(3) } ]
+-     "email": "claude-own@example.invalid",
++     "email": null,
+-     "organization": "North",
++     "organization": null,
+      "state": "SIGNED_IN",
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Duration  11.79s (transform 7.66s, setup 157ms, import 9.84s, tests 1.34s, environment 0ms)
+exit 1
+

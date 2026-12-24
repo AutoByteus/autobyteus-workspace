@@ -24,6 +24,9 @@ import { thisPlatform } from "../../../src/extensions/domain/extension-descripti
  * x = a machine that is not A (relayX presents itself as machine-x to B). Prerequisite: `pnpm -C autobyteus-server-ts
  * build`; macOS or Linux (Unix caller socket).
  *
+ * The nodes listen on loopback only, unless a test asks for `host` (autobyteus-944: `0.0.0.0`, to address a node at this
+ * computer's own local network address).
+ *
  * To run the nodes from a packaged desktop app instead of this checkout's build (autobyteus-834 N-8), set both
  * `AUTOBYTEUS_E2E_NODE_BINARY` (the app's executable, run as Node) and `AUTOBYTEUS_E2E_SERVER_ROOT` (its bundled
  * `resources/server` folder).
@@ -107,7 +110,7 @@ export class Node {
   port = 0;
   readonly logs: string[] = [];
   readonly dataDir: string; readonly home: string; readonly workspace: string; readonly standinFile: string;
-  constructor(readonly name: "a" | "b", readonly root: string, readonly env: NodeJS.ProcessEnv) {
+  constructor(readonly name: "a" | "b", readonly root: string, readonly env: NodeJS.ProcessEnv, readonly host = "127.0.0.1") {
     this.dataDir = path.join(root, name, "data");
     this.home = path.join(root, name, "home");
     this.workspace = path.join(root, name, "ws");
@@ -123,7 +126,7 @@ export class Node {
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: this.home, TMPDIR: process.env.TMPDIR, APP_ENV: "test", LOG_LEVEL: "WARN",
       HTTP_ACCESS_LOG_MODE: "off", AUTOBYTEUS_SERVER_HOST: this.baseUrl, PN_STANDIN_FILE: this.standinFile, ...this.env,
       ...(packagedBinary ? { ELECTRON_RUN_AS_NODE: "1" } : {}) };
-    const child = spawn(nodeBinary, [appEntry, "--host", "127.0.0.1", "--port", String(this.port), "--data-dir", this.dataDir],
+    const child = spawn(nodeBinary, [appEntry, "--host", this.host, "--port", String(this.port), "--data-dir", this.dataDir],
       { cwd: serverRoot, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     const collect = (chunk: Buffer) => { this.logs.push(...chunk.toString("utf8").split(/\r?\n/).filter(Boolean)); while (this.logs.length > 400) this.logs.shift(); };
     child.stdout?.on("data", collect);
@@ -161,8 +164,8 @@ export const extension = async (node: Node, id: string) => ((await node.gql(`que
   .extensions.extensions as Json[]).find((item) => item.id === id) ?? null;
 export const PEER = "nodeId name address machine account relation paired";
 export const peerOf = async (node: Node, other: Node) => ((await node.gql(`query{ peerNodes{ ${PEER} } }`)).peerNodes as Json[]).find((p) => p.nodeId === other.nodeId) ?? null;
-export const found = async (node: Node) => (await node.gql("query{ foundNodes{ privateNetwork{ state message nodes{ nodeId name address mine machine{ id name account sharedBy } } } } }"))
-  .foundNodes.privateNetwork;
+export const found = async (node: Node) => (await node.gql("query{ foundOnPrivateNetwork{ state message nodes{ nodeId name address mine machine{ id name account sharedBy } } } }"))
+  .foundOnPrivateNetwork;
 
 export const caller = (machine: string, ip: string) => Object.freeze({ machine, account: ACCOUNT, ip });
 export const machines = (asSeenBy: "a" | "b") => [
@@ -182,14 +185,16 @@ export type PrivateTestNetwork = Readonly<{
 }>;
 
 /** Starts both nodes joined to the test network, each with the stand-in program installed, On and ready. */
-export const startPrivateTestNetwork = async (input: Readonly<{ nodeEnv?: NodeJS.ProcessEnv; rootPrefix?: string; extensions?: readonly StandinExtension[] }> = {}): Promise<PrivateTestNetwork> => {
+export const startPrivateTestNetwork = async (input: Readonly<{
+  nodeEnv?: NodeJS.ProcessEnv; rootPrefix?: string; host?: string; extensions?: readonly StandinExtension[];
+}> = {}): Promise<PrivateTestNetwork> => {
   if (!fs.existsSync(appEntry)) throw new Error(`Build the server first: ${appEntry} is missing`);
   // A short root: the caller socket path must stay under the Unix socket limit (104 bytes on macOS).
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), input.rootPrefix ?? "pn2s-")));
   const catalog = await startCatalog(input.extensions);
   const env = { AUTOBYTEUS_EXTENSIONS_CATALOG_URL: catalog.url, AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalog.publicKeyPem, ...input.nodeEnv };
-  const a = new Node("a", root, env);
-  const b = new Node("b", root, env);
+  const a = new Node("a", root, env, input.host);
+  const b = new Node("b", root, env, input.host);
   // Each node's program: its relay reaches the other machine's node through that node's caller socket, as that machine's
   // program hands it over (the caller is the asking machine). relayX is a machine that is not A.
   const relayA = await startFakeNetworkRelay({ credential: "relay-a", route: (authority) => authority === `${IP.b}:8000` ? { callerSocket: b.callerSocket, caller: caller("machine-a", IP.a) } : null });

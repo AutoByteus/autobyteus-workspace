@@ -1,0 +1,49 @@
+Check of the check: API-13 (round 2) against two faulty copies of the same server package, whose closed-file refusal writes a line of its own.
+Code: c59f07026c. Date: 2026-12-23. Command: the suite with -t QR-001, the package replaced by the copy. Change in dist/api/rest/user-file-reply.js, before the 403:
+  mutant-path:    console.warn("MUTANT refused " + content.path);
+  mutant-content: console.warn("MUTANT read " + fs.readFileSync(content.path, "utf8"));
+
+== mutant-path (expected: fail)
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "MUTANT refused /home/autobyteus/data/closed-logged-782/closed-logged-782.txt",
++   "MUTANT refused /home/autobyteus/data/closed-logged-782/closed-logged-782.txt",
++   "MUTANT refused /home/autobyteus/data/closed-logged-782/closed-logged-782.txt",
++ ]
+
+ ❯ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts:414:96
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 skipped (6)
+suite exit=1
+
+== mutant-content (expected: fail)
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "MUTANT read body-of-closed-logged-782",
++   "MUTANT read body-of-closed-logged-782",
++   "MUTANT read body-of-closed-logged-782",
++ ]
+
+ ❯ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts:412:101
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 skipped (6)
+suite exit=1
+
+Line 412 of the test is the content check, line 414 the path check.
+
+== The first run of round 2 failed on the test's own search: its query was the folder's name, and every search logs its query
+(src/file-explorer/search-strategy/composite-search-strategy.ts:38, unchanged by the branch). The three lines it reported:
+  [Search] Trying strategy: FuzzysortSearchStrategy for query 'closed-logged-782'
+  [Search] Trying strategy: FuzzysortSearchStrategy for query 'closed-logged-782'
+  [Search] Trying strategy: FuzzysortSearchStrategy for query 'closed-logged-782'
+The query is now 'logged-782', and the owner's search with it finds the file.

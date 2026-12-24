@@ -1,0 +1,13 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-01-repro-found-nodes.log
+# check: IMP-01
+# command: (cd <repository root>; pnpm -C autobyteus-server-ts exec vitest run tests/unit/private-network/found-nodes.test.ts --no-watch --maxWorkers=2)
+# commit: 3060fe3960
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:19 CET, load 43.85 44.47 37.55
+     × autobyteus-944 REQ-001 local network: leaves out this node and paired nodes; a node also found on the private network is in both lists, each with that network's address 5ms
+ FAIL  tests/unit/private-network/found-nodes.test.ts > FoundNodes > autobyteus-944 REQ-001 local network: leaves out this node and paired nodes; a node also found on the private network is in both lists, each with that
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) }, { …(3) }, { …(3) } ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Duration  1.01s (transform 300ms, setup 158ms, import 329ms, tests 81ms, environment 0ms)
+exit 1

@@ -132,8 +132,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   owner credential; created on the node's own computer (inside an access code)
   or by an owner desktop. It is never written to a file or a log.
 - **Access code:** `abps_…`, a setup code together with the node it is for
-  (its node ID) and the address another computer reaches it at, so one paste
-  adds and connects a node. Printed on the node's own computer (`access-code`
+  (its node ID) and where another computer reaches it (a default address, and
+  the node's accepted local-network addresses), so one paste adds and connects
+  a node. Printed on the node's own computer (`access-code`
   of `autobyteus-docker` or `dist/node-access-cli.js`) or by Create access code
   on an owner desktop. Valid once, for 30 minutes, like the setup code inside.
 - **Network admission:** whether a node accepts a connection by where it
@@ -169,9 +170,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `Content-Security-Policy: sandbox allow-scripts` (it runs in an opaque
   origin, never the node's), `X-Content-Type-Options: nosniff` and, where the
   route knows it, the file's `Content-Length`.
-- **Phone WebSocket route:** a WebSocket route pattern a paired phone's
-  credential may open (`PHONE_WEBSOCKET_ROUTES`). A phone credential on any
-  other WebSocket route is refused with `PHONE_ACCESS_ROUTE_REFUSED`.
+- **Phone list:** everything a paired phone's credential may use: named REST
+  routes, WebSocket routes and GraphQL queries and mutations
+  (`phone-permissions.ts`). Anything not on it is the owner's, what is added
+  later included. A WebSocket route outside it is refused with
+  `PHONE_ACCESS_ROUTE_REFUSED`.
+- **Content folder:** a folder inside a node's data folder that holds the
+  owner's content (the default workspace, memory, media, projects, skills,
+  agent definitions and the like) and stays readable on a phone. Every other
+  file of the data folder is closed to phones
+  (`NODE_FILE_CLOSED_TO_PHONE`). Outside the data folder, the system's process
+  information and a Docker or WSL node's server packages are closed too.
 - **Way to connect:** how a phone reaches a node (`connectionWay`):
   `company_address` (an address set up for the node), `tailscale`, `vpn` (the
   user's own VPN) or `local_network` (the same Wi-Fi or LAN). The desktop's
@@ -500,7 +509,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Listing entry:** one application in the application listing and its one released application package file.
 - **Listing ID:** a listing entry's identity, `<publisher id>/<application id>` (for example `autobyteus/lead-radar`).
 - **Application package file:** a released `.tar.gz` holding one `applications/<id>/` folder (and, at its root, plain
-  files such as a README): what a listing entry points at and what "Install from a file" takes. The devkit's `release`
+  files such as a README): what a listing entry points at and what a file install is made from. The devkit's `release`
   command writes it (`dist/<id>-<version>.tar.gz`) and prints its listing entry; it publishes nothing.
 - **Application declarations** (application devkit, autobyteus-810): the generated file
   `.autobyteus/types/application-declarations.d.ts` in an application project. It copies `application.json`'s

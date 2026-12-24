@@ -66,10 +66,12 @@ export type RemoteCollaborationServices = Readonly<{
 
 /**
  * Where another node may reach this node, in order (contract §2 `addresses`): its configured and current addresses, the
- * Docker host alias when it listens on loopback, then its interface addresses. The other node keeps the first that
- * answers as this node.
+ * Docker host alias when it listens on loopback, then its interface addresses. With `toward`, the address a pair is
+ * asked at, the ones on that network come first (autobyteus-944). The other node keeps the first that answers as this
+ * node.
  */
-const ownAddresses = (): readonly string[] => getServerAddressCandidateService().listCandidates().map((candidate) => candidate.baseUrl);
+const ownAddresses = (toward?: string): readonly string[] =>
+  getServerAddressCandidateService().listCandidates({ toward }).map((candidate) => candidate.baseUrl);
 
 /**
  * Builds the subsystem around the process's run services. The inbound handlers are given as factories over the

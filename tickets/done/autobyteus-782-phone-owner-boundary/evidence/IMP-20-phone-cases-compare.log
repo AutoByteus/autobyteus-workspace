@@ -1,0 +1,9 @@
+# check: IMP-20 (MSP-08, MSP-109, MSP-117 alternating: the built rule of 397e94a79a, and the same build with isClosedToPhone answering false)
+# command: evidence/IMP-20-phone-cases-compare.sh.txt (changes only the built file in dist, restores it)
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, 2026-12-23; load after each run is on its line
+round 1 rule=built MSP-08 Fail: locator.click: Timeout 30000ms exceeded.;MSP-109 Fail: Timed out waiting for the word-wrap-618 folder;MSP-117 Fail: Timed out waiting for the viewer-polish-647 folder; | load 39.04 47.32 49.24
+round 1 rule=off MSP-08 Pass;MSP-109 Pass;MSP-117 Pass; | load 28.00 42.64 47.31
+round 2 rule=built MSP-08 Fail: locator.click: Timeout 30000ms exceeded.;MSP-109 Fail: Timed out waiting for the word-wrap-618 folder;MSP-117 Fail: Timed out waiting for the viewer-polish-647 folder; | load 65.70 47.89 47.98
+round 2 rule=off MSP-08 Pass;MSP-109 Pass;MSP-117 Pass; | load 34.76 42.74 46.02
+round 3 rule=built MSP-08 Pass;MSP-109 Fail: Timed out waiting for the word-wrap-618 folder;MSP-117 Fail: Timed out waiting for the viewer-polish-647 folder; | load 55.15 47.77 47.55
+round 3 rule=off MSP-08 Pass;MSP-109 Pass;MSP-117 Pass; | load 28.98 42.15 45.48

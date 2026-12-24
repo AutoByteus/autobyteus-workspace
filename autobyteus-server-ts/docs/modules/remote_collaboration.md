@@ -76,8 +76,10 @@ later slices.
   answers B's own ordered `addresses`), then has A pair with it (`pairWithNode(address, addresses?, grant, nodeId?,
   name?)`): A asks the window's address of B, then B's addresses, and keeps the first that answers with B's node ID
   (CR-002); A sends `POST /rest/remote/pair {nodeId, name, publicKey,
-  addresses, grant}` (`addresses`: where B may reach A, in A's order: its configured and current addresses, the Docker
-  host alias when it listens on loopback, its interface addresses; at most 8). B checks the grant (unused, unexpired,
+  addresses, grant}` (`addresses`: where B may reach A, in A's order: the addresses on the network of the address A
+  asked first (autobyteus-944: B keeps the first that answers, so a pair asked over one network stays on it), then its
+  configured and current addresses, the Docker host alias when it listens on loopback, its interface addresses; at most
+  8). B checks the grant (unused, unexpired,
   `forMachine` = the caller's machine when set), asks each address's identity route at once (5 s each) and keeps the
   first, in order, that answers with A's node ID as the record's `address` (none: 409 `PAIR_ADDRESS_UNREACHABLE`, the
   grant stays unused; the message and `addresses` say why each one did not answer, which only a grant holder learns,

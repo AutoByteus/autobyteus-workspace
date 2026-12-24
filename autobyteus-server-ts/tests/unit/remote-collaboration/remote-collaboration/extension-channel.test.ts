@@ -51,14 +51,14 @@ describe("ExtensionChannelReceiver", () => {
     method: "GET", url: "/rest/remote/extension-streams", headers: { [PEER_SIGNATURE_HEADER]: "request-signature" }, handOver: handOver as never,
   });
 
-  it("NAS-94 answers an own node's question with the extension's output, naming the asking node", async () => {
+  it("NAS-99 answers an own node's question with the extension's output, naming the asking node", async () => {
     const { subject } = receiver();
     await expect(subject.message(question, null)).resolves.toEqual({
       status: 200, answer: { nodeId: "node-a", accepted: true, output: { from: { nodeId: "node-b", name: "Studio B" }, asked: { n: 1 } } },
     });
   });
 
-  it.each(NOT_OWN_PEERS)("NAS-95 refuses %s without calling the extension: a question and a stream", async (_what, overrides) => {
+  it.each(NOT_OWN_PEERS)("NAS-100 refuses %s without calling the extension: a question and a stream", async (_what, overrides) => {
     const { subject, extensions, carrier } = receiver({ peer: node(overrides) });
     const handOver = vi.fn(() => ({}));
     expect((await subject.message(question, null)).answer).toMatchObject({ accepted: false, code: "NOT_AN_OWN_NODE" });
@@ -87,7 +87,7 @@ describe("ExtensionChannelReceiver", () => {
     expect(await early.subject.acceptStream(opening, null, upgrade(() => ({})))).toMatchObject({ status: 403, answer: { code: "EXTENSION_FAILED" } });
   });
 
-  it("NAS-94 hands a stream to the carrier with the answer signed for the carrier's certificate, and the part decides inside", async () => {
+  it("NAS-99 hands a stream to the carrier with the answer signed for the carrier's certificate, and the part decides inside", async () => {
     const joined = vi.fn();
     const { subject, carrier, extensions } = receiver({ extensions: {
       openFromOwnNode: vi.fn(async (_id: string, _from: unknown, input: unknown) =>

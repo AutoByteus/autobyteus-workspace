@@ -773,7 +773,6 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/composables/applications/`
   - `autobyteus-web/electron/links/`
   - `autobyteus-web/pages/__tests__/app-pages/`
-  - `autobyteus-web/services/applications/`
   - `autobyteus-web/services/runningApplications/`
   - `autobyteus-web/stores/__tests__/app-pages/`
   - `autobyteus-web/tests/e2e/app-pages/`

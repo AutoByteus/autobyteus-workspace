@@ -63,14 +63,14 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", () 
         const auditBefore = (await fixture.audit()).length;
         const stream = await fixture.connect(run);
         stream.send("Report runtime case: " + kind);
-        await until(() => stream.projected().some((m) => m.type === "ERROR"), "attributed terminal error");
-        const first = stream.projected();
+        await until(() => stream.agentFrames.some((m) => m.type === "ERROR"), "attributed terminal error");
+        const first = [...stream.agentFrames];
         const error = first.find((m) => m.type === "ERROR")!;
         expect(error.payload).toMatchObject({ code: "AGY_TURN_ERROR", message: expected, error_scope: "turn", error_effect: "terminal" });
         expect(error.payload.turn_id).toEqual(expect.any(String));
         expect(error.payload).not.toHaveProperty("provider_status", 429);
-        if (scope === "team") expect(error.payload).toMatchObject({ agent_run_id: run.runId });
-        if (scope === "org") expect(error).toMatchObject({ agentRunId: run.runId, memberAddress: run.address });
+        // A member's error is attributed by its stream: the member's own stream carries it, the root's does not.
+        if (scope !== "agent") expect(stream.frames.some((m) => m.type === "ERROR")).toBe(false);
         expect(first.filter((m) => m.type === "ERROR")).toHaveLength(1);
         expect(first.some((m) => m.type === "TURN_COMPLETED")).toBe(false);
         expect(first.filter((m) => m.type === "TOOL_EXECUTION_SUCCEEDED")).toHaveLength(1);
@@ -79,7 +79,7 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", () 
         expect(JSON.stringify(before)).toContain("COMPLETED_WORK_PRESERVED");
         const completedTool = before.activities.find((a: any) => a.toolName === "run_command");
         expect(completedTool).toMatchObject({ status: "success" });
-        expect(JSON.stringify([stream.frames, before])).not.toMatch(/PRIVATE_AGY_SECRET|PRIVATE_RESPONSE_MARKER|\[object Object\]/);
+        expect(JSON.stringify([stream.frames, first, before])).not.toMatch(/PRIVATE_AGY_SECRET|PRIVATE_RESPONSE_MARKER|\[object Object\]/);
         const diagnostic = await fixture.diagnostic(run);
         expect(diagnostic.text).toContain("PRIVATE_RESPONSE_MARKER"); expect(diagnostic.mode).toBe(0o600);
         const firstAudit = (await fixture.audit()).slice(auditBefore);
@@ -87,8 +87,8 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", () 
         const providerIdentity = firstAudit[0].conversation_id;
         const firstLength = first.length;
         stream.send("Continue the same work.");
-        await until(() => stream.projected().slice(firstLength).some((m) => m.type === "TURN_COMPLETED"), "next user turn completes");
-        const next = stream.projected().slice(firstLength);
+        await until(() => stream.agentFrames.slice(firstLength).some((m) => m.type === "TURN_COMPLETED"), "next user turn completes");
+        const next = stream.agentFrames.slice(firstLength);
         expect(next.filter((m) => m.type === "TURN_COMPLETED")).toHaveLength(1);
         expect(next.some((m) => m.type === "ERROR" || m.type.startsWith("TOOL_EXECUTION"))).toBe(false);
         expect(next.find((m) => m.type === "TURN_COMPLETED")!.payload.turn_id).not.toBe(error.payload.turn_id);
@@ -102,7 +102,7 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", () 
         const saved = await fixture.projection(run);
         expect(saved.activities.find((a: any) => a.invocationId === completedTool.invocationId)).toEqual(completedTool);
         expect(JSON.stringify(saved)).toContain("PARTIAL_WORK_PRESERVED");
-        await fixture.save(`API-${scopeId[scope]}-${kind}.json`, { run, expected, frames: stream.frames, before, after, saved,
+        await fixture.save(`API-${scopeId[scope]}-${kind}.json`, { run, expected, frames: stream.frames, agentFrames: stream.agentFrames, before, after, saved,
           audit, privateDiagnostic: { retained: true, mode: diagnostic.mode } });
       }), 60_000);
   }

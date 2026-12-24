@@ -2,7 +2,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { PHONE_WEBSOCKET_ROUTES, routeAccessFor } from "../../../src/api/security/node-route-permissions.js";
+import { routeAccessFor } from "../../../src/api/security/node-route-permissions.js";
+import { PHONE_WEBSOCKET_ROUTES } from "../../../src/api/security/phone-permissions.js";
 import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 /**
@@ -13,6 +14,8 @@ import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeou
  * - every phone WebSocket route is a registered route, and every registered WebSocket route has a permission;
  * - route handlers only read what the gate established (the client identity), register their sockets and know the
  *   browser WebSocket credential's query key; they never decide access themselves;
+ * - the phone list is read by the security boundary alone, the GraphQL permission check is put on the schema in one
+ *   place, and the phone's file rule (`node-files/`) depends on nothing in `api/`;
  * - every scenario of the contract's table (NAS-01…) is named by at least one test.
  */
 
@@ -89,6 +92,20 @@ describe("node access boundaries", () => {
       if (/from\s*"[^"]*\/node-route-permissions\.js"/.test(text)) offenders.push(`${name} imports the route permissions`);
     }
     expect(offenders).toEqual([]);
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+
+  it("keeps the phone list inside the security boundary, the GraphQL check in one place and the file rule below the API", () => {
+    const importing = (module: string) => sourceFiles(SRC)
+      .filter((file) => new RegExp(`from\\s*"[^"]*/${module}\\.js"`).test(read(file)))
+      .map((file) => relative(SERVER_ROOT, file)).sort();
+    expect(importing("phone-permissions")).toEqual([
+      "src/api/security/graphql-operation-permissions.ts",
+      "src/api/security/node-route-permissions.ts",
+    ]);
+    expect(importing("graphql-operation-permissions")).toEqual(["src/api/graphql/index.ts"]);
+    const upward = sourceFiles(join(SRC, "node-files"))
+      .filter((file) => /from\s*"[^"]*\/api\//.test(read(file))).map((file) => relative(SERVER_ROOT, file));
+    expect(upward).toEqual([]);
   }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("names every scenario of the contract's table (NAS-01…) in at least one test", () => {

@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { registerGraphql } from "../../../src/api/graphql/index.js";
 import { testExtensionManager } from "../../helpers/test-extension-manager.js";
+import { registerTestOwnerAccess } from "../../helpers/node-access-test-gate.js";
 import { registerWorkspaceRoutes } from "../../../src/api/rest/workspaces.js";
 import { getWorkspaceManager } from "../../../src/workspaces/workspace-manager.js";
 
@@ -57,6 +58,7 @@ describe("search to protected content over real HTTP", () => {
     fs.mkdirSync(path.join(owned, "data"));
     appConfigProvider.initialize({ appDataDir: path.join(owned, "data") });
     app = fastify();
+    await registerTestOwnerAccess(app);
     await app.register(async (graphqlApp) => registerGraphql(graphqlApp, { extensions: testExtensionManager(), fileShares: { list: async () => [] } }));
     await app.register(registerWorkspaceRoutes, { prefix: "/rest" });
     base = await app.listen({ port: 0, host: "127.0.0.1" });

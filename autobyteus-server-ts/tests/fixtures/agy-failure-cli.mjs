@@ -18,6 +18,9 @@ if (arg === "--version") {
   // script a used-up limit group (autobyteus-32 U4b); without it the command fails, as an unreadable usage does.
   if (process.env.AGY_FAKE_USAGE_FILE && existsSync(process.env.AGY_FAKE_USAGE_FILE)) process.stdout.write(readFileSync(process.env.AGY_FAKE_USAGE_FILE, "utf8"));
   else { process.stderr.write("Error: usage unavailable\n"); process.exitCode = 1; }
+} else if (arg === "login") {
+  // `agy login --status`, which names the signed-in account: a query, not a run. This CLI knows no account.
+  process.stderr.write("Error: no account information\n"); process.exitCode = 1;
 } else if (arg === "models") {
   // AGY_FAKE_EXTRA_MODELS (comma-separated ids) lists more models while it is set, so a test can retire a model
   // after a run was configured with it (as a provider retiring a model does).

@@ -1,0 +1,25 @@
+Case: API-05 side observation — phone Files, a folder tapped right after Files opens
+Where: phone page in headless Chrome on a test-owned Linux Docker node; 8 fresh page loads each; same phone web bundle code (the branch changes no web runtime code)
+Date: 2026-12-23. Base = 5d5d110536 (merge base, origin/personal); branch = server package of 40e3d50efb.
+
+== branch
+ATTEMPT 1 first=could-not-be-loaded second=listed
+ATTEMPT 2 first=listed second=null
+ATTEMPT 3 first=listed second=null
+ATTEMPT 4 first=listed second=null
+ATTEMPT 5 first=listed second=null
+ATTEMPT 6 first=listed second=null
+ATTEMPT 7 first=listed second=null
+ATTEMPT 8 first=could-not-be-loaded second=listed
+
+== base
+ATTEMPT 1 first=could-not-be-loaded second=listed
+ATTEMPT 2 first=listed second=null
+ATTEMPT 3 first=listed second=null
+ATTEMPT 4 first=listed second=null
+ATTEMPT 5 first=listed second=null
+ATTEMPT 6 first=listed second=null
+ATTEMPT 7 first=listed second=null
+ATTEMPT 8 first=could-not-be-loaded second=listed
+
+Node's answer to GetFolderChildren for docs-782 in a failing run (branch): the folder with its one child guide-782.md, no error (no refusal).

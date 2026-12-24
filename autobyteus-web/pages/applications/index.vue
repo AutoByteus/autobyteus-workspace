@@ -150,6 +150,7 @@
 
     <ApplicationInstallDialog
       v-if="owner && installDialog"
+      :node-name="nodeName"
       :reinstall-package-id="installDialog.reinstallPackageId"
       @close="installDialog = null"
     />

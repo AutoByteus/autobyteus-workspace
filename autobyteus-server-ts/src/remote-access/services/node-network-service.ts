@@ -164,6 +164,14 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
     };
   }
 
+  /**
+   * The IPv4 addresses other computers on this computer's local network use, best first (bridges and tunnels left out);
+   * none in a container. What an access code names and the node announces (autobyteus-944).
+   */
+  async localAddresses(): Promise<readonly string[]> {
+    return (await this.getNodeNetwork()).localNetwork?.addresses ?? [];
+  }
+
   /** PFU-004 (REQ-004…007): this computer's Tailscale Serve configuration, read-only. A container cannot see the
    * host's Tailscale state, so it answers `unreadable` without running anything (D-4 treats that as a safe default). */
   async getTailscaleServe(): Promise<TailscaleServeStatus> {

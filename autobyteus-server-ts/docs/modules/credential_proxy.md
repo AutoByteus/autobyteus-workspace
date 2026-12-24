@@ -393,8 +393,9 @@ events.
 clears it when it closes it. The process singletons read it: the model catalog,
 runtime availability and sign-in, the native provider settings, the Claude client
 and the Codex app-servers (`processNodeRelayAccess`), and Grok discovery. On a
-relayed node a singleton that finds no slot refuses loudly; the standalone host
-never sets it.
+relayed node a singleton that finds no slot refuses loudly. The standalone host sets
+it the same way, except on a relayed node: it has no peers, so its runtimes are
+refused there.
 
 ## Activity Log
 

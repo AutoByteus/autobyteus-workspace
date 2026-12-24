@@ -1,0 +1,36 @@
+Check: C-05. The one suite that failed in the folder run: its cause, and its rerun.
+Commit: 486a97448a (code abfd399c50). Environment: Linux, Node 22.23.2. Date: 2026-12-23.
+Look for: 'at validateVaultDatabaseIdentity' (part 2), then 'Tests  4 passed (4)' (part 3).
+
+1. Alone, shell umask 0002 (same command as below): failed in beforeAll.
+Look for: the 'Test Files' and 'Tests' summary lines at the end.
+ ❯ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests | 4 skipped) 57ms
+ FAIL  tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio
+SecretVaultError: SECRET_VAULT_UNAVAILABLE
+     87|       throw new SecretVaultError(
+ Test Files  1 failed (1)
+      Tests  4 skipped (4)
+exit=1
+
+2. One run with a temporary console.log in secret-vault-bootstrap.ts (removed again): where the vault refused.
+DIAG49 SecretVaultError: SECRET_VAULT_UNAVAILABLE
+    at vaultUnavailable (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-ts/src/secrets/vault/verify-established-vault.ts:30:3)
+    at validateVaultDatabaseIdentity (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-ts/src/secrets/vault/verify-established-vault.ts:44:13)
+    at SecretVaultBootstrap.initializeOrVerify (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/src/secret-management/bootstrap/secret-vault-bootstrap.ts:43:7)
+    at SecretVaultRuntime.initialize (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/src/secret-management/secret-vault-runtime.ts:35:20)
+    at openOwnVault (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts:22:5)
+    at openFixtureKeyrings (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/e2e/helpers/test-keyrings.ts:35:17)
+    at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts:106:17 undefined
+   verify-established-vault.ts refuses a database file with (mode & 0o022) != 0. The worktree's test database,
+   which the suite copies, had mode 664 (find tests/.tmp -name '*.db' -printf '%m %p').
+
+3. umask 022, chmod g-w of the worktree's own test databases, then under env -i:
+   vitest run tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts --no-watch
+ ✓ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests) 69839ms
+     ✓ agent: refused on first and later inputs, Continue and reopen  577ms
+     ✓ agent: missing on first and later inputs, Continue and reopen  1006ms
+     ✓ team member: refused on first and later inputs, Continue and reopen  1524ms
+     ✓ team member: missing on first and later inputs, Continue and reopen  1262ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit=0

@@ -328,7 +328,9 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
     another computer reaches (`GET /rest/node-access/access-codes/address`): the node makes the
     code (`POST /rest/node-access/access-codes`), shown with its QR, Copy, a 30-minute countdown
     and the password warning; "Used" once a new entry appears in Controlled by. While Your VPN is in
-    use, a line says the code carries the node's VPN address.
+    use, a line says the code carries the node's VPN address. The panel shows the code's default
+    address; the code also names the node's addresses on the local networks it accepts
+    (autobyteus-944).
 - **Asking to pair** (`PrivateNetworkCard.vue` part `requests`): requests from nodes this
   AutoByteus does not control, by account over the private network or "<name> at <address>" by
   plain address; Accept / Reject.
@@ -357,11 +359,15 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   (nodes this AutoByteus controls), the offer summary, Pair or the paired line, Open and Remove
   icons (a slot is kept for Open only when the host can open windows, and for Remove on the
   embedded node), and at most one notice with one fixing button. Pair on a controlled node is one
-  click, both sides, no confirmation (`nodeChangeDialogStore.pairDirect`; "Pairing…"). When both nodes are joined to
-  the same private network (each node's own `privateNetwork` read fresh from its server: this node's machine, and the
-  other node's machine in this node's list), the grant names this node's machine and this node pairs at the other's
-  machine, through its network relay, so both records keep the other's machine (autobyteus-661 PC-F2); otherwise the
-  pair goes by plain address. A paired
+  click, both sides, no confirmation (`nodeChangeDialogStore.pairDirect`; "Pairing…"). The address this window uses
+  for the other node decides the network (autobyteus-944). This node is asked about it
+  (`GET /rest/node-access/local-network`): on one of its local networks, the pair goes by that address, and while this
+  node does not accept connections from that network, the row asks to allow it first (`LocalAllowPrompt.vue`;
+  `allowLocalNetworkFirst` in `services/nodeCollaboration/nodeChangePlan.ts`). For any other address, when both nodes
+  are joined to the same private network (each node's own `privateNetwork` read fresh from its server: this node's
+  machine, and the other node's machine in this node's list), the grant names this node's machine and this node pairs
+  at the other's machine, through its network relay, so both records keep the other's machine (autobyteus-661 PC-F2);
+  otherwise the pair goes by plain address. A paired
   node shows "Paired · [Paired over Tailscale] · Unpair" (over a private network: its provider's
   name from the extension list, else the provider id; "Tailscale is not on" beside it, with a hollow
   dot, while that provider is not the one on, autobyteus-737 REQ-016; a pair made over Your VPN has no
@@ -449,12 +455,18 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   the window's (the card is a CSS size container, `.nodes-card`; autobyteus-685 C-2, 661 F-PC-01):
   one column below 36 rem of the card; from 36 rem the address takes the whole line, the name and
   the access code share the next, Add node beneath; from 56 rem one line, the address the widest.
-  Each input shows its whole placeholder wherever the band has more than one column. A pasted access code (`utils/accessCode.ts`) fills in the
-  address; Add node checks it (not a code, expired, already listed, another address typed), makes
+  Each input shows its whole placeholder wherever the band has more than one column. An access code
+  (`utils/accessCode.ts`) names a default address and may name others, the node's local-network ones
+  (autobyteus-944). Pasting a code fills the default into an Address field the owner has not typed in.
+  A typed address is used when the code names it; one it does not name is refused with the code's
+  addresses, and nothing is sent. An empty field means the default. Add node checks the code (not a
+  code, expired, an address it does not name, already listed), makes
   sure the node at that address is the code's node, lists it and exchanges the setup code inside
   for this app's owner credential (`composables/useAddWithAccessCode.ts`, "Reaching the node at
-  …", "Connecting to … as its owner…"; a used code removes the entry again). A code for a
-  private-network address waits until this computer's node has joined (`NodeJoinFirstNotice.vue`).
+  …", "Connecting to … as its owner…"; a used code removes the entry again). While the address that
+  will be used is a private-network one, Add waits until this computer's node has joined
+  (`NodeJoinFirstNotice.vue`). A "Needs connecting" row uses its own address, which the owner put
+  into the list himself, not the code's, and "join first" goes by it.
   The exchange, like every request the desktop's main process sends to a node (the revoke on
   Remove, the owner check, node update status), takes the windows' route
   (`electron/privateNetwork/nodeRequestFetch.ts`, its own in-memory session whose proxy
@@ -481,7 +493,16 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   list. Someone else's node: Pair, then "Waiting for … to accept" with Cancel, or "… declined" with
   Pair again. A machine of your own account that this AutoByteus does not control is flagged
   ("You did not add this node…") and comes under control only with its access code (Control, the
-  code inline). A node found on both networks appears once, under the private network.
+  code inline). A node found on both networks is in both lists, each row with that network's address:
+  the row clicked says which network Pair and Control use (autobyteus-944). The row's address is the
+  one saved, and nothing switches it to the other network later: a node controlled or paired from its
+  local-network row is reached only where that address works, so take the private-network row for a
+  node to be reached away from this network. On a local-network row,
+  Control needs a code that names that address, and Pair asks first to allow the local network while
+  this node does not accept it. The two lists are looked for apart, neither waiting for the other.
+  When the local card appears, and at its arrow, it asks this node 5 times, one after another (each
+  about 1 s), and stops when the card goes. While one row of a node is asking, its Pair in the other
+  list is disabled; a new request replaces one still waiting from the other list.
 - **Found on your VPN** (`VpnFoundCard.vue`, routed providers): nodes in neither list that turned on
   "Visible on my VPN", found by asking every address of a VPN range of /24 or smaller on ports 29695
   and 8000. A VPN says nothing about whose node it is, so each row offers Control (access code) and

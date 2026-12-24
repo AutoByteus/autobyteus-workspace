@@ -1,0 +1,60 @@
+# Case: API-06
+# Commit: 2960ad6cf8
+# Environment: macOS 25.5.0 arm64, Node v22.23.1
+# Date: 2026-12-23
+
+== pnpm check:module-cycles --ticket
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+-> exit 0
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10240
+-> exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129353
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presen
+-> exit 0
+== pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/claude-email-unknown-923
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3713 test files in 65 groups, 718 folder lines; OK
+-> exit 0
+== git diff --check 0b243f0d3e HEAD
+tickets/in-progress/claude-email-unknown-923/evidence/IMP-01-red-strategy-cases.log:21: new blank line at EOF.
+tickets/in-progress/claude-email-unknown-923/evidence/IMP-02-red-end-to-end.log:19: new blank line at EOF.
+tickets/in-progress/claude-email-unknown-923/evidence/IMP-04-runtime-management.log:83: new blank line at EOF.
+tickets/in-progress/claude-email-unknown-923/evidence/IMP-05-fake-cli-users.log:52: new blank line at EOF.
+tickets/in-progress/claude-email-unknown-923/evidence/IMP-06-others.log:101: new blank line at EOF.
+tickets/in-progress/claude-email-unknown-923/evidence/IMP-07-gates.log:66: new blank line at EOF.
+tickets/in-progress/claude-email-unknown-923/evidence/IMP-08-after-cleanup.log:56: new blank line at EOF.
+tickets/in-progress/claude-email-unknown-923/evidence/IMP-09-native-input-history.log:13: new blank line at EOF.
+-> exit 2
+== scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 3 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+-> exit 0
+
+== git diff --check 0b243f0d3e HEAD -- . ':(exclude)tickets'
+-> exit 0
+
+== check:module-cycles --ticket, header lines
+target:    origin/personal = 0b243f0d3e44a384ffe238f1708ce44846ae8f8c
+base:      0b243f0d3e44a384ffe238f1708ce44846ae8f8c
+
+== who starts `claude auth status` in the source
+autobyteus-server-ts/src/runtime-management/agent-runtimes/strategies/claude-agent-runtime-strategy.ts:68:   * `claude auth status --json`, asked without inheri
+autobyteus-server-ts/src/runtime-management/agent-runtimes/strategies/claude-agent-runtime-strategy.ts:74:      executable, ["auth", "status", "--json"], comman
+
+== runtime-group test folders that use the stand-in CLI or call the changed function
+-> exit 1 (1 = none)

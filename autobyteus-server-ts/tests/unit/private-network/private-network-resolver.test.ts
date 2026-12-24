@@ -16,7 +16,10 @@ import { bindProcessRemoteCollaboration, releaseProcessRemoteCollaboration } fro
 // machine; the container state has its own test (private-network-role.test.ts).
 vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
 
-/** autobyteus-661: the visibility switches through GraphQL are owner actions (NA-7); a refusal keeps its code. */
+/**
+ * autobyteus-661: the visibility switches through GraphQL; a refusal keeps its code. Who may call them is decided by the
+ * GraphQL permission check, proven over `/graphql` (autobyteus-782, phone-list-surface E2E).
+ */
 
 const NOT_ROUTED = { state: "notRouted", vpns: [], inUse: null, previous: null };
 
@@ -24,13 +27,8 @@ let composed: PrivateNetwork | null = null;
 let dataDir = "";
 afterEach(async () => { await composed?.close(); composed = null; if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); vi.restoreAllMocks(); });
 
-const context = (kind: "owner" | "phone") => ({
-  extensions: testExtensionManager(), requestAbortSignal: new AbortController().signal,
-  clientIdentity: kind === "owner" ? { kind: "owner" as const, credentialId: "launch" } : { kind: "phone" as const, deviceId: "phone-1" },
-}) as never;
-
 describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
-  it("NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on", async () => {
+  it("reads and changes the switches, and the local one names why it cannot turn on", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
@@ -42,43 +40,37 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
       return { ...state };
     });
     const resolver = new PrivateNetworkResolver();
-    expect(() => resolver.nodeVisibility(context("phone"))).toThrow(expect.objectContaining({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } }));
-    await expect(resolver.setNodeVisibility(true, null, context("phone"))).rejects.toMatchObject({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-    expect(resolver.nodeVisibility(context("owner"))).toEqual({ privateNetwork: false, localNetwork: false });
-    await expect(resolver.setNodeVisibility(true, null, context("owner"))).resolves.toEqual({ privateNetwork: true, localNetwork: false });
-    await expect(resolver.setNodeVisibility(null, true, context("owner"))).rejects.toMatchObject({ message: "allow first", extensions: { code: "LOCAL_NETWORK_NOT_ALLOWED" } });
+    expect(resolver.nodeVisibility()).toEqual({ privateNetwork: false, localNetwork: false });
+    await expect(resolver.setNodeVisibility(true, null)).resolves.toEqual({ privateNetwork: true, localNetwork: false });
+    await expect(resolver.setNodeVisibility(null, true)).rejects.toMatchObject({ message: "allow first", extensions: { code: "LOCAL_NETWORK_NOT_ALLOWED" } });
   });
 
-  it("NAS-08 Found is the owner's: a phone is refused; the owner reads both lists", async () => {
+  it("Found answers each network's list by its own query", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
     const resolver = new PrivateNetworkResolver();
-    await expect(resolver.foundNodes(context("phone"))).rejects.toMatchObject({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-    vi.spyOn(composed.found, "list").mockResolvedValue({
-      privateNetwork: { state: "joined", message: "Connected.", nodes: [{ nodeId: "srv_b", name: "linux-box", address: "http://100.88.80.80:8000",
+    vi.spyOn(composed.found, "onPrivateNetwork").mockResolvedValue({ state: "joined", message: "Connected.", nodes: [
+      { nodeId: "srv_b", name: "linux-box", address: "http://100.88.80.80:8000",
         machine: { id: "m", name: "linux", account: "ryan@example.com", sharedBy: null }, provider: "private-network-tailscale", mine: true },
-        { nodeId: "srv_v", name: "vpn-box", address: "http://10.77.0.3:29695", machine: null, provider: "private-network-own-vpn", mine: false }] },
-      localNetwork: [{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }],
-    });
-    await expect(resolver.foundNodes(context("owner"))).resolves.toMatchObject({
-      privateNetwork: { state: "joined", nodes: [{ nodeId: "srv_b", mine: true, machine: { account: "ryan@example.com" } },
-        { nodeId: "srv_v", machine: null, provider: "private-network-own-vpn" }] },
-      localNetwork: [{ nodeId: "srv_c", address: "http://192.168.2.40:29695" }] });
+      { nodeId: "srv_v", name: "vpn-box", address: "http://10.77.0.3:29695", machine: null, provider: "private-network-own-vpn", mine: false }] });
+    vi.spyOn(composed.found, "onLocalNetwork").mockResolvedValue([{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }]);
+    await expect(resolver.foundOnPrivateNetwork()).resolves.toMatchObject({ state: "joined", nodes: [
+      { nodeId: "srv_b", mine: true, machine: { account: "ryan@example.com" } }, { nodeId: "srv_v", machine: null, provider: "private-network-own-vpn" }] });
+    await expect(resolver.foundOnLocalNetwork()).resolves.toEqual([{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }]);
   });
 
-  it("NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines", async () => {
+  it("the private network's overview answers state and machines", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
     const resolver = new PrivateNetworkResolver();
-    await expect(resolver.privateNetwork(context("phone"))).rejects.toMatchObject({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
     // Not joined: no peer is read as possibly blocked (REQ-017).
-    await expect(resolver.privateNetwork(context("owner"))).resolves.toEqual({ state: "notSetUp", message: "No private network is set up on this node.",
+    await expect(resolver.privateNetwork()).resolves.toEqual({ state: "notSetUp", message: "No private network is set up on this node.",
       machine: null, machines: [], possiblyBlocked: [], vpn: NOT_ROUTED });
   });
 
-  it("NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers", async () => {
+  it("REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
@@ -95,19 +87,19 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     const services = { reachability, peers: { list: async () => peers } } as never;
     bindProcessRemoteCollaboration(services);
     try {
-      await expect(new PrivateNetworkResolver().privateNetwork(context("owner"))).resolves.toEqual({ state: "joined", message: "Connected.",
+      await expect(new PrivateNetworkResolver().privateNetwork()).resolves.toEqual({ state: "joined", message: "Connected.",
         machine, machines: [], possiblyBlocked: [{ nodeId: "srv_b", name: "linux-box" }], vpn: NOT_ROUTED });
     } finally {
       releaseProcessRemoteCollaboration(services);
     }
   });
 
-  it("autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code", async () => {
+  it("autobyteus-736 C-5: Use / Stop using this network answer the card's VPN part; a refusal keeps its code", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
     const { PrivateNetworkUnavailableError } = await import("../../../src/private-network/private-network-role.js");
-    const useNetwork = vi.spyOn(composed.role, "useNetwork").mockImplementation(async (address) => {
+    vi.spyOn(composed.role, "useNetwork").mockImplementation(async (address) => {
       if (address !== "10.77.0.2") throw new PrivateNetworkUnavailableError("VPN_NOT_CONNECTED", `No VPN is connected at ${address} on this computer.`);
       return { state: "joined", message: "", chosen: { range: "10.77.0.0/24" }, network: { address, range: "10.77.0.0/24", interface: "utun4" } };
     });
@@ -115,13 +107,10 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     vi.spyOn(composed.role, "vpnOverview").mockResolvedValue({ state: "vpnChanged", vpns: [{ address: "10.9.0.4", range: "10.9.0.0/24", interface: "utun5" }],
       inUse: null, previous: { range: "10.77.0.0/24" } });
     const resolver = new PrivateNetworkResolver();
-    await expect(resolver.useVpnNetwork("10.77.0.2", context("phone"))).rejects.toMatchObject({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-    await expect(resolver.stopUsingVpnNetwork(context("phone"))).rejects.toMatchObject({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-    expect(useNetwork).not.toHaveBeenCalled();
-    await expect(resolver.useVpnNetwork("10.77.0.2", context("owner"))).resolves.toEqual({ state: "vpnChanged",
+    await expect(resolver.useVpnNetwork("10.77.0.2")).resolves.toEqual({ state: "vpnChanged",
       vpns: [{ address: "10.9.0.4", range: "10.9.0.0/24", interface: "utun5" }], inUse: null, previous: { range: "10.77.0.0/24", address: null } });
-    await expect(resolver.useVpnNetwork("10.1.1.1", context("owner"))).rejects.toMatchObject({ extensions: { code: "VPN_NOT_CONNECTED" } });
-    await expect(resolver.stopUsingVpnNetwork(context("owner"))).resolves.toMatchObject({ state: "vpnChanged" });
+    await expect(resolver.useVpnNetwork("10.1.1.1")).rejects.toMatchObject({ extensions: { code: "VPN_NOT_CONNECTED" } });
+    await expect(resolver.stopUsingVpnNetwork()).resolves.toMatchObject({ state: "vpnChanged" });
     expect(stopUsing).toHaveBeenCalledOnce();
   });
 

@@ -446,7 +446,7 @@ export const buildStudioServer = async (input: {
           application: currentApplicationRuntime.rest,
           nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
           providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
-          extensions: nodeExtensions, applicationPackages: applicationServices.packageCommandService, privateNetwork: privateNetwork ?? undefined, pageTokens,
+          extensions: nodeExtensions, privateNetwork: privateNetwork ?? undefined, pageTokens,
           computers: computers.manager, sharedFolders: computers.sharedFolders, keyVaultPage: applicationServices.keyVaultPage }),
         { prefix: "/rest" },
       );

@@ -1,0 +1,5 @@
+Case: J-14 (supports AC-005, AC-008 on macOS)  Commit: 5998a3e0bd (source fb94197a58)  Env: the macOS host, read-only  Date: 2026-12-24
+Steps: the product's classifier on this Mac's os.networkInterfaces(); names and classes only, nothing announced.
+IPv4 interfaces in OS order: en0, bridge100
+local network (offered in this order): en0
+tailscale: none | vpn: none

@@ -1,0 +1,18 @@
+API-12 (round 2): repository gates
+Code c59f07026c with this round's test change. macOS arm64, 2026-12-23.
+
+pnpm -C autobyteus-server-ts typecheck (exit 0)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.7s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 40.0s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+pnpm check:test-catalog
+check:test-catalog: 3719 test files in 65 groups, 718 folder lines; OK
+
+git diff --check
+clean (exit 0)
+
+scripts/check_secrets.sh   (on commit 588630a138)
+secret gate: scanning 31 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)

@@ -483,7 +483,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     expect(peers.body.data.peerNodes).toEqual(expect.arrayContaining([{ nodeId: PEER_BEFORE_MODEL.nodeId, paired: false }, { nodeId: PEER_A.nodeId, paired: true }]));
   });
 
-  it("NAS-94 NAS-95 NAS-96 (autobyteus-834) only an own node's signed request reaches an extension here, by message or stream", async () => {
+  it("NAS-99 NAS-100 NAS-101 (autobyteus-834) only an own node's signed request reaches an extension here, by message or stream", async () => {
     const message = (fromNodeId: string) => JSON.stringify({ fromNodeId, toNodeId: ownNodeId, extensionId: "shared-file-system", input: { kind: "share" } });
     const stream = (fromNodeId: string) => "/rest/remote/extension-streams?" + new URLSearchParams({
       fromNodeId, toNodeId: ownNodeId, extensionId: "shared-file-system", certificate: "c".repeat(43),
@@ -493,16 +493,16 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
         headers: await signedHeaders(peer, "POST", "/rest/remote/extension-messages", message(peer.nodeId)) }),
       stream: await inject({ method: "GET", url: stream(peer.nodeId), headers: await signedHeaders(peer, "GET", stream(peer.nodeId), null) }),
     });
-    // NAS-94: an own node passes the gate and the own-node check; this node has no extension to give it.
+    // NAS-99: an own node passes the gate and the own-node check; this node has no extension to give it.
     const own = await asPeer(PEER_A);
     expect(own.message).toMatchObject({ statusCode: 200, body: { accepted: false, code: "EXTENSION_NOT_INSTALLED" } });
     expect(own.stream).toMatchObject({ statusCode: 403, body: { accepted: false, code: "EXTENSION_NOT_INSTALLED" } });
-    // NAS-95: a teammate's node is refused before any extension is asked.
+    // NAS-100: a teammate's node is refused before any extension is asked.
     const teammate = await asPeer(PEER_B);
     expect(teammate.message).toMatchObject({ statusCode: 200, body: { accepted: false, code: "NOT_AN_OWN_NODE" } });
     expect(teammate.stream).toMatchObject({ statusCode: 403, body: { accepted: false, code: "NOT_AN_OWN_NODE" } });
-    // NAS-96: no credential, a phone and the owner are refused as for every peer route, also as a real upgrade.
-    const phone = await pairPhone("NAS-96 phone");
+    // NAS-101: no credential, a phone and the owner are refused as for every peer route, also as a real upgrade.
+    const phone = await pairPhone("NAS-101 phone");
     for (const [credential, statusCode, code] of [
       [undefined, 401, "NODE_CREDENTIAL_REQUIRED"], [phone.credential, 403, "NODE_ROUTE_NOT_PERMITTED"], [started.ownerCredential, 403, "NODE_ROUTE_NOT_PERMITTED"],
     ] as const) {
@@ -653,7 +653,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     expect((await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body.sharing).toBe(true);
   });
 
-  it("a phone credential is refused every Key Vault view and write at /rest/vault, and the vault stays as it was (GraphQL is not proven: autobyteus-782)", async () => {
+  it("NAS-86 a phone credential is refused every Key Vault view and write at /rest/vault, and the vault stays as it was", async () => {
     const grant = await vaultGrant("Phone case client");
     const phone = await pairPhone("Vault Phone");
     const state = async () => ({ keyring: await sharedKeyring(), sharing: (await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body });

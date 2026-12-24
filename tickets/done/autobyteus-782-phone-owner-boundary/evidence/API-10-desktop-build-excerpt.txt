@@ -1,0 +1,28 @@
+# API-10: fresh-start desktop build, macOS arm64, unsigned (the release-desktop.yml macOS ARM64 job without the Apple secrets)
+# Clean clone at 40e3d50efb, 2026-12-23. Excerpts of the build log; the script's steps in order. Signing-policy step not run (needs Apple secrets).
+1:=== STEP install 12:26:46
+3:Lockfile is up to date, resolution step is skipped
+37:=== STEP hygiene 12:26:59
+38:Repository artifact hygiene check passed.
+42:=== STEP licensing 12:27:03
+45:=== STEP build 12:27:04
+535:The /mobile build holds no demo code.
+979:  • skipped macOS code signing  reason=identity explicitly is set to null
+980:  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20.dmg
+981:  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20.zip
+986:  '<clone>/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.20.dmg.blockmap',
+987:  '<clone>/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.20.dmg',
+988:  '<clone>/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.20.zip.blockmap',
+989:  '<clone>/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.20.zip'
+991:=== STEP prisma 12:34:18
+992:prisma ok
+993:=== STEP terminal 12:34:18
+995:[terminal-runtime] ok target helper: <clone>/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+996:[terminal-runtime] ok selected helper: <clone>/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+998:[terminal-runtime] ok target helper: <clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+999:[terminal-runtime] ok selected helper: <clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+1001:[terminal-runtime] ok target helper: <clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+1002:[terminal-runtime] ok selected helper: <clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+1003:[terminal-runtime] ok: node-pty spawn probe
+1004:=== STEP done 12:34:25
+script exit=0

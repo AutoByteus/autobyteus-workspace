@@ -1390,12 +1390,6 @@ export type FoundMachineGql = {
   sharedBy?: Maybe<Scalars['String']['output']>;
 };
 
-export type FoundNodesGql = {
-  __typename?: 'FoundNodesGql';
-  localNetwork: Array<FoundOnLocalNetworkGql>;
-  privateNetwork: FoundOnPrivateNetworkListGql;
-};
-
 export type FoundOnLocalNetworkGql = {
   __typename?: 'FoundOnLocalNetworkGql';
   address: Scalars['String']['output'];
@@ -1482,6 +1476,8 @@ export type ImportAgentPackageInput = {
 };
 
 export type ImportApplicationPackageInput = {
+  acceptUncheckedFile?: InputMaybe<Scalars['Boolean']['input']>;
+  replace?: InputMaybe<Scalars['Boolean']['input']>;
   source: Scalars['String']['input'];
   sourceKind: ApplicationPackageImportSourceKind;
 };
@@ -3252,7 +3248,8 @@ export type Query = {
   fileContent: Scalars['String']['output'];
   fileShares: Array<FileShare>;
   folderChildren: Scalars['String']['output'];
-  foundNodes: FoundNodesGql;
+  foundOnLocalNetwork: Array<FoundOnLocalNetworkGql>;
+  foundOnPrivateNetwork: FoundOnPrivateNetworkListGql;
   getAgentOrgExecutionCheckpoint: AgentOrgExecutionCheckpointPayload;
   getAgentOrgMemberFileChanges: Array<RunFileChangeEntryObject>;
   getAgentOrgMemberRunMemoryView: AgentMemoryView;
@@ -6386,10 +6383,15 @@ export type GetNodeVisibilityQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetNodeVisibilityQuery = { __typename?: 'Query', nodeVisibility: { __typename?: 'NodeVisibilityGql', privateNetwork: boolean, localNetwork: boolean } };
 
-export type GetFoundNodesQueryVariables = Exact<{ [key: string]: never; }>;
+export type GetFoundOnPrivateNetworkQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, mine: boolean, provider: string, machine?: { __typename?: 'FoundMachineGql', id: string, name: string, account?: string | null, sharedBy?: string | null } | null }> }, localNetwork: Array<{ __typename?: 'FoundOnLocalNetworkGql', nodeId: string, name: string, address: string }> } };
+export type GetFoundOnPrivateNetworkQuery = { __typename?: 'Query', foundOnPrivateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, mine: boolean, provider: string, machine?: { __typename?: 'FoundMachineGql', id: string, name: string, account?: string | null, sharedBy?: string | null } | null }> } };
+
+export type GetFoundOnLocalNetworkQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetFoundOnLocalNetworkQuery = { __typename?: 'Query', foundOnLocalNetwork: Array<{ __typename?: 'FoundOnLocalNetworkGql', nodeId: string, name: string, address: string }> };
 
 export type GetPairRequestsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6406,7 +6408,7 @@ export type GetPrivateNetworkVpnQuery = { __typename?: 'Query', privateNetwork: 
 export type GetVpnFoundNodesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetVpnFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, provider: string }> } } };
+export type GetVpnFoundNodesQuery = { __typename?: 'Query', foundOnPrivateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, provider: string }> } };
 
 export type ProjectFieldsFragment = { __typename?: 'Project', projectId: string, name: string, description: string, createdAt: string, updatedAt: string, taskCount: number, openTaskCount: number, workspaces: Array<{ __typename?: 'ProjectWorkspace', workspaceRootPath: string, displayName: string, description: string, availability: ProjectWorkspaceAvailability }> };
 
@@ -14577,54 +14579,76 @@ export function useGetNodeVisibilityLazyQuery(options: VueApolloComposable.UseQu
   return VueApolloComposable.useLazyQuery<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>(GetNodeVisibilityDocument, {}, options);
 }
 export type GetNodeVisibilityQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>;
-export const GetFoundNodesDocument = gql`
-    query GetFoundNodes {
-  foundNodes {
-    privateNetwork {
-      state
-      message
-      nodes {
-        nodeId
-        name
-        address
-        mine
-        provider
-        machine {
-          id
-          name
-          account
-          sharedBy
-        }
-      }
-    }
-    localNetwork {
+export const GetFoundOnPrivateNetworkDocument = gql`
+    query GetFoundOnPrivateNetwork {
+  foundOnPrivateNetwork {
+    state
+    message
+    nodes {
       nodeId
       name
       address
+      mine
+      provider
+      machine {
+        id
+        name
+        account
+        sharedBy
+      }
     }
   }
 }
     `;
 
 /**
- * __useGetFoundNodesQuery__
+ * __useGetFoundOnPrivateNetworkQuery__
  *
- * To run a query within a Vue component, call `useGetFoundNodesQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetFoundNodesQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * To run a query within a Vue component, call `useGetFoundOnPrivateNetworkQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFoundOnPrivateNetworkQuery` returns an object from Apollo Client that contains result, loading and error properties
  * you can use to render your UI.
  *
  * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
  *
  * @example
- * const { result, loading, error } = useGetFoundNodesQuery();
+ * const { result, loading, error } = useGetFoundOnPrivateNetworkQuery();
  */
-export function useGetFoundNodesQuery(options: VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetFoundNodesQuery, GetFoundNodesQueryVariables>(GetFoundNodesDocument, {}, options);
+export function useGetFoundOnPrivateNetworkQuery(options: VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>(GetFoundOnPrivateNetworkDocument, {}, options);
 }
-export function useGetFoundNodesLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetFoundNodesQuery, GetFoundNodesQueryVariables>(GetFoundNodesDocument, {}, options);
+export function useGetFoundOnPrivateNetworkLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>(GetFoundOnPrivateNetworkDocument, {}, options);
 }
-export type GetFoundNodesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFoundNodesQuery, GetFoundNodesQueryVariables>;
+export type GetFoundOnPrivateNetworkQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFoundOnPrivateNetworkQuery, GetFoundOnPrivateNetworkQueryVariables>;
+export const GetFoundOnLocalNetworkDocument = gql`
+    query GetFoundOnLocalNetwork {
+  foundOnLocalNetwork {
+    nodeId
+    name
+    address
+  }
+}
+    `;
+
+/**
+ * __useGetFoundOnLocalNetworkQuery__
+ *
+ * To run a query within a Vue component, call `useGetFoundOnLocalNetworkQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFoundOnLocalNetworkQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetFoundOnLocalNetworkQuery();
+ */
+export function useGetFoundOnLocalNetworkQuery(options: VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>(GetFoundOnLocalNetworkDocument, {}, options);
+}
+export function useGetFoundOnLocalNetworkLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>(GetFoundOnLocalNetworkDocument, {}, options);
+}
+export type GetFoundOnLocalNetworkQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFoundOnLocalNetworkQuery, GetFoundOnLocalNetworkQueryVariables>;
 export const GetPairRequestsDocument = gql`
     query GetPairRequests {
   pendingPairRequests {
@@ -14695,16 +14719,14 @@ export function useGetPrivateNetworkVpnLazyQuery(options: VueApolloComposable.Us
 export type GetPrivateNetworkVpnQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>;
 export const GetVpnFoundNodesDocument = gql`
     query GetVpnFoundNodes {
-  foundNodes {
-    privateNetwork {
-      state
-      message
-      nodes {
-        nodeId
-        name
-        address
-        provider
-      }
+  foundOnPrivateNetwork {
+    state
+    message
+    nodes {
+      nodeId
+      name
+      address
+      provider
     }
   }
 }
