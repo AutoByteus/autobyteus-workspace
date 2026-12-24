@@ -2,7 +2,7 @@
   <!-- autobyteus-945 (UC-005, REQ-013): a phone on a VPN the owner runs, with one scan: the WireGuard app scans the code,
        its switch goes on, and AutoByteus connects with one tap when it is opened. "AutoByteus asks for a code?" shows Phone
        Setup's own code instead: never two codes at once. -->
-  <div id="phone-panel-vpn" :role="titled ? 'region' : 'tabpanel'" :aria-labelledby="titled ? 'phone-vpn-title' : 'phone-tab-vpn'" class="mt-4 rounded-xl border border-slate-200 p-5" data-testid="phone-panel-vpn">
+  <div id="phone-panel-vpn" :role="titled ? 'region' : 'tabpanel'" :aria-labelledby="titled ? 'phone-vpn-title' : 'phone-tab-vpn'" class="mt-4 rounded-xl border border-slate-200 p-5" :class="titled ? 'max-w-2xl' : ''" data-testid="phone-panel-vpn">
     <h4 v-if="titled" id="phone-vpn-title" class="mb-3 text-base font-semibold leading-6 text-slate-900">{{ name }}</h4>
     <p v-if="!vpn.list && !vpn.failure" class="text-sm text-slate-500" role="status">{{ t('settings.components.settings.phone.panel.loading') }}</p>
 
