@@ -164,6 +164,15 @@
 - Grok's cancel order with a waiting message: `steer_settled queued_for_next_turn` -> `turn_completed cancelled` -> `queue/changed` running `remote-turn-…` -> the prompt's answer. `onPromptRunning` already cancels the next prompt of a turn that is being stopped.
 - `startedByAgent` is read from the prompt id (`identity`): any prefixed id counts as the agent's own prompt, so `remote-turn-…` would today open a turn of Grok's own with the user's text as a notice. Corrected in SR-005: Grok's own wakes are announced with the same prefix, so the start does not tell them apart.
 
+## The Message Box While An Agent Works (SR-007)
+
+- Reproduced by API/E2E in the desktop app: Enter with typed text stopped the run and its command; the text stayed (`evidence/api-e2e/J-CL/J-CL-composer-while-running.md`).
+- Cause, read in the code: `autobyteus-web/services/runSubmission/agentPrimaryAction.ts` answers `interrupt` for every Running run, before it looks at the draft. `AgentUserInputTextArea.vue` (Enter and the button), `activeContextStore.send` and `ChatComposer.vue` use this answer. The rule dates from `b1e96b73f0` (2026-08-02).
+- The box of an open run is `AgentUserInputForm` in `AgentEventMonitor.vue` only; its styles name the phone's `/mobile` root, so the phone uses the same box.
+- The view is ready for it: `pendingTray.ts` shows an own send that is not yet in a turn.
+- Precedent: `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-view.ts`, `stopMode`: Stop only while the box is empty (autobyteus-789, 2026-12-12). Ryan asked there for Stop on the send button; the designer named "typing turns it back into Send" to him; he let the Solution Designer's check stand as his approval.
+- My mistake: UC-001 took it as given that a user can send to a working agent. I had traced the path from the server's input queue on, not from the user's keyboard.
+
 ## Requirement Implications
 
 Claude, Grok 2 and AutoByteus need the same rule (wait 3 s, move, repeat until read) with a different mechanism each. The text for the agent matters as much as the move.

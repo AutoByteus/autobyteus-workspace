@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Approved`
-- Current solution revision ID: `SR-003`
+- Status: `Approved` for everything except UC-016 / REQ-011 / AC-015, which are `Ready for Approval` and wait for Ryan's answer to DEC-009
+- Current solution revision ID: `SR-007`
 - Package identifier: `autobyteus-925-message-to-busy-agent`
 - Request / ticket: Task autobyteus-925, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: agent `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-24
 - Approved by and reference: `Solution Designer within the direction (user informed)`; reference: the message "Requirements approved: what the agent does with a message that arrives during a command" in the Solution Designer's conversation, 2026-12-24. The correction of `SR-003` (Stop on AutoByteus, DEC-007): the message "Requirements corrected: Stop and a waiting message", same place, same day
-- Exact approved requirements baseline / solution revision: this document at `SR-003`
+- Exact approved requirements baseline / solution revision: this document at `SR-003`; `SR-007` only adds the open part named above
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -50,6 +50,7 @@
 | UC-013 | User | Several messages arrive while the command runs | All are read, in the order sent | - | Changed | All wait, in order | REQ-001 | Supported Normal Scenario |
 | UC-014 | User | The user looks at the agent after its command was moved to the background | The tool card says that the command is still running; on Claude and AutoByteus the Background Tasks panel lists it with its command and real start time | Grok's card shows Grok's own text; Grok has no Background Tasks panel today | Changed | Card runs until the command ends | REQ-009 | Supported Normal Scenario |
 | UC-015 | User | The user sends `/compact` to a busy Grok agent | It runs after the turn, as today | - | Passing through | Runs as its own prompt after the turn | Same as current | Supported Normal Scenario: `isCompactCommand` |
+| UC-016 | User | While the agent works, the user types a message in the app's message box and presses Enter or the button | The message goes to the agent and the turn continues (then UC-001, UC-010 or UC-012) | The app cannot reach the node: as for any send today | Proposed (DEC-009) | The box offers only Stop while the agent runs. Enter stops the turn and its command, and the text stays in the box (`evidence/api-e2e/J-CL/J-CL-composer-while-running.md`) | REQ-011 | Supported Normal Scenario: reproduced in the app; Ryan, a message "either comes from the user" |
 
 ### Rejected Or Unclear Scenarios
 
@@ -106,6 +107,7 @@ None.
 | REQ-008 | Stop ends the turn as today. A message handed to the turn but not read ends with the turn on Claude (as today) and on Grok 2 or later. On AutoByteus it is not lost: it starts the next turn, as today. A command already moved to the background stays, as other background tasks do | UC-009 | Must | Stop keeps its meaning | `grok-edge-cancel.log`; Claude's cancel of queued input today; `agent_execution.md`, input of a running AutoByteus turn (autobyteus-90) | DEC-003, DEC-007 |
 | REQ-009 | The tool card of a moved command shows that it is still running in the background. On Claude and AutoByteus the Background Tasks panel lists it with its command and the time the command started | UC-014 | Should | The user sees what runs | Existing panel | DEC-004 |
 | REQ-010 | Where a runtime cannot do this, the message is delivered as today, never lost, in order. The runtimes documentation names these runtimes and the tool calls that still hold a message | UC-010, 011, 015 | Must | Said plainly, no silent difference | Probes | Task scope |
+| REQ-011 | Proposed, waits for DEC-009. While the agent works, the message box shows Stop when there is nothing to send. As soon as there is something to send, the button is Send, and Enter sends the message without stopping the turn. An empty box shows Stop again. The same on desktop and phone, for every run that can be sent to. While a Stop is in progress nothing is sent, as today | UC-016 | Must | Without it a user cannot reach a working agent in the app at all | Application chats already work this way (`agent-chat-view.ts`, `stopMode`) | DEC-009 |
 
 ## Acceptance Criteria
 
@@ -125,12 +127,13 @@ None.
 | AC-012 | 010 | 010, 015 | A message to a busy agent on Antigravity, DeepSeek Harness, Grok 1.x; `/compact` on Grok 2 | Delivered after the turn, as today | - | Automated (existing and extended tests) |
 | AC-013 | 010 | 011 | A message arrives during a long MCP tool call on Claude, Grok, AutoByteus | Read when the tool ends, as today; nothing else changes | - | Automated |
 | AC-014 | 010 | 010, 011 | - | The runtimes documentation states what each runtime does, and which tool calls hold a message | - | Reading the docs |
+| AC-015 | 011 | 016 | Proposed. An agent runs a long command; the user types in the message box and presses Enter; in a second run, the button | The message is sent, the turn and the command go on, the box is empty; with an empty box the button is Stop and stops the turn | During "Stopping…" nothing is sent and the text stays | In the app, desktop and phone size; unit tests of the button's rule |
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: `No` new screens or controls. The card text and the panel entry (REQ-009) use the existing views.
+- Applicable: `No` new screens or controls in the approved part; the message box changes if DEC-009 is approved (REQ-011). The card text and the panel entry (REQ-009) use the existing views.
 - All Product design fields: `N/A — not applicable`.
-- Product decisions that need the user: none.
+- Product decisions that need the user: DEC-009, the message box while the agent works.
 
 ## Quality And Non-Functional Requirements
 
@@ -176,6 +179,7 @@ None.
 | DEC-006 | Other long tool calls | They hold messages on three runtimes | Build now; follow-up | Follow-up: the CLIs offer no way to release them today, and shell commands are the long ones Ryan met | Solution Designer | Decided |
 | DEC-007 | What does Stop do with a message an AutoByteus turn has not read? | `SR-001` said it ends with the turn on every runtime. The code shows that AutoByteus starts the next turn with it, on purpose, since autobyteus-90 | Change AutoByteus to drop it; keep it | Keep it: the message never reached the model, and nothing asks to drop it. On Claude and Grok 2 the message is already in the CLI's hands, so it ends with the turn. For Grok this is new: until now it waited in the app and ran after Stop. The user still sees it in the conversation and can send it again | Solution Designer | Decided |
 | DEC-008 | Which runtimes get it? | Some cannot do it | The table of UC-010 and the probes | Every runtime that can: Claude, Codex (already does), Grok 2 or later, AutoByteus. Not Antigravity (as we connect to it today), DeepSeek Harness or Grok 1. Ryan, 2026-12-24, in the Solution Designer's conversation: "if it's doable for any other runtime, we do it. [...] If for any runtime they don't support, we don't do it. That's fine." This confirms the scope; nothing changes | Ryan | Decided |
+| DEC-009 | How does the user send a message while the agent works? | The Task starts from the user's message, but the app's message box offers only Stop then, and Enter stops the work | (a) Stop while the box is empty, Send once something is typed; (b) Send and Stop as two buttons; (c) leave the box, so only other agents, the system and application chats can reach a working agent | (a). It is what the chat of our applications already does since autobyteus-789, where Ryan asked for Stop on the send button and the designer named this choice to him. Stop stays one press away: clear the box. Losing work by pressing Enter on a typed message ends. (b) adds a button to a narrow box, on the phone too. (c) leaves Ryan's first case unsolved | Ryan | Needs user |
 
 ## Traceability
 
@@ -191,6 +195,7 @@ None.
 | REQ-008 | UC-009 | AC-010 | probes |
 | REQ-009 | UC-014 | AC-011 | existing views |
 | REQ-010 | UC-010, 011, 015 | AC-012, 013, 014 | probes |
+| REQ-011 (proposed) | UC-016 | AC-015 | `evidence/api-e2e/J-CL/` |
 
 UC-003 has no criterion of its own in the app: system messages use the same queue and the same dispatch as UC-001 and UC-002, and AC-008's automated tests include one.
 

@@ -148,3 +148,23 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001, RSK-002; the empty wake after a settlement (Risks)
 - Next action: architecture review, round 5, of the corrected sentence
+
+### SR-007 — The app's message box cannot send while the agent works
+
+- Phase and classification: `Requirement Gap`
+- Trigger: message of `/api_e2e_engineer`, 2026-12-24; `evidence/api-e2e/J-CL/J-CL-composer-while-running.md`
+- Triggering finding IDs: J-CL (message box)
+- Reality check: real; reproduced in the app, and it is the first case the Task names
+- Prior authoritative status: requirements Approved (SR-003); design Ready (SR-006), review Pass (ARCH-REV-005)
+- Current authoritative status: requirements Approved (SR-003) except the proposed UC-016 / REQ-011 / AC-015, `Ready for Approval`; design unchanged and Ready for the approved part
+- Cause: UC-001 assumed that the user can send to a working agent; the path was not traced from the message box
+- What changed: the gap, a proposal and the question DEC-009 are recorded. FU-007 and FU-008 were sent
+- Canonical sections changed: `requirements-doc.md` (status, UC-016, REQ-011, AC-015, DEC-009); `investigation-notes.md`; `follow-ups.md`
+- Intended behavior changed: `Yes`, proposed: what the button and Enter do while an agent works
+- Approval: open; needs Ryan (visible behavior)
+- Affected design/review basis: none of the reviewed design. If approved, the design gains a part in `autobyteus-web`, which it leaves alone today
+- Checks run: none; code and records read
+- Post-design task-size/risk classification: to be repeated after the answer
+- Applied handoff-rule outcome: none; approval hold. `/api_e2e_engineer` continues with every other check and reports the message box as Not Proven
+- Remaining gaps: DEC-009, ASM-001, RSK-001, RSK-002
+- Next action: Ryan's answer
