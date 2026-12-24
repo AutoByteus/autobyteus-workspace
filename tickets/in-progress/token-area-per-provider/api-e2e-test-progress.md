@@ -1,0 +1,24 @@
+# API/E2E Test Progress
+
+- Execution coverage report: `api-e2e-execution-coverage-report.md`
+- Planned cases: `api-e2e-coverage-investigation.md`, Planned Cases
+- Work folder: `/private/tmp/api687` (clone, logs, scripts)
+
+| Time | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 2026-12-24 14:30 | API-40 | Started | | Background, log `/private/tmp/api687/logs/API-40-fresh-build.log` |
+| 2026-12-24 14:39 | API-40 | Checkpoint | | Everything passed up to the disk image: `hdiutil resize` failed (35, busy); packaging step repeated |
+| 2026-12-24 14:42 | API-40 | Completed | Pass | Second packaging run complete: app, dmg, zip; verify steps passed |
+| 2026-12-24 14:37 | API-20 | Started | | Earlier runs made in 1.5.21-beta.3, then this build on the same data |
+| 2026-12-24 14:43 | API-20 | Checkpoint | | Usage unchanged, new call counted, sort by cost right; Team and restart still open |
+| 2026-12-24 14:44 | API-14 | Started | | New e2e; two mistakes of the test itself corrected |
+| 2026-12-24 14:47 | API-14 | Completed | Pass | Fails with the notice broken on purpose |
+| 2026-12-24 14:48 | API-13 | Completed | Pass | Extended probe; fails with the sort before `5932b76a2f` |
+| 2026-12-24 14:50 | API-10, API-11, API-12 | Started | | One run, two workers |
+| 2026-12-24 14:53 | API-10, API-11, API-12 | Completed | Pass | 22 files, 73 tests; then the two files behind a switch, 3 tests |
+| 2026-12-24 14:54 | API-21, API-22 | Started | | Browser with German locale, own proxy; page reads recorded in a second run |
+| 2026-12-24 14:58 | API-21, API-22 | Completed | Pass | My quiet check first began too early; corrected and run again |
+| 2026-12-24 15:00 | API-23 | Completed | Pass | No key value found; control found |
+| 2026-12-24 15:02 | API-20 | Completed | Fail | Update and sort pass; earlier Team: API-F-001 and API-F-002 |
+| 2026-12-24 15:06 | API-14 | Checkpoint | | Consumer suite of the changed helper, typecheck and a last run of the final file: Pass |
+| 2026-12-24 15:07 | API-20 | Checkpoint | | Stored tokens without a price recorded beside what the pages said |

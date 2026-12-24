@@ -1,0 +1,63 @@
+# API-10, API-11, API-12 existing e2e files; commit cbac7983b4 (code 5932b76a2f), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24
+# env -i PATH HOME=<scratch> TMPDIR=<scratch> LANG RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run <files> --no-watch --maxWorkers=2
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts (4 tests) 79561ms
+     ✓ migrates the exact supported cohort, serves history and new work, and remains immutable on relaunch  5478ms
+     ✓ isolates mixed root and token warnings and fails closed on an unreadable history index without changing the released root  36281ms
+     ✓ keeps the server healthy after failed consolidation, admits a new current run, and imports disjoint legacy rows on restart retry  35448ms
+     ✓ rejects a legacy/current run-ID overlap before source cleanup while preserving both stores  2351ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts (11 tests) 85457ms
+     ✓ lists the Grok Build catalog from the agent handshake with the reasoning-effort schema (AC-002)  3433ms
+     ✓ streams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)  579ms
+     ✓ waits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)  73330ms
+       ✓ joins a message to Grok's own turn, and Stop cancels Grok's own turn (AC-022)  1880ms
+       ✓ holds during an input turn, then joins Grok's own turn at hand-over (AC-022)  1664ms
+       ✓ joins a message sent in the hand-over gap to Grok's own turn (AC-022)  3138ms
+ ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts (3 tests) 23505ms
+     ✓ OT-1 a closure removes the run from the tree (never stored in the tree file); token total and Memory page keep it  14108ms
+     ✓ OT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads no closed run; the first save keeps only what it must  5539ms
+     ✓ OT-3 a Task record that cannot be read hides its run with a warning naming the Task; restored, the run is back  3819ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-graphql.e2e.test.ts (4 tests) 827ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts (3 tests) 697ms
+ ✓ tests/e2e/token-usage/token-usage-unit-prices-graphql.e2e.test.ts (2 tests) 811ms
+ ✓ tests/e2e/token-usage/run-usage-notice-and-keys.e2e.test.ts (3 tests) 5333ms
+     ✓ RUN-USAGE-E2E-001: a Team is told of every member's usage, a delegated run's too, and counts it once, for its delegator  3415ms
+     ✓ RUN-USAGE-E2E-002: an Org in which nobody delegated is told of its usage  513ms
+     ✓ RUN-USAGE-E2E-003: a run on a company key, a private key and another runtime keeps them apart; the key's name follows the vault  978ms
+ ✓ tests/e2e/token-usage/token-usage-analytics-graphql.e2e.test.ts (5 tests) 930ms
+ ✓ tests/e2e/token-usage/token-usage-provider-name-snapshot-backfill-startup.e2e.test.ts (3 tests) 68ms
+ ✓ tests/e2e/token-usage/astra-fable-token-usage-accounting-graphql.e2e.test.ts (4 tests) 610ms
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts (2 tests) 5307ms
+     ✓ UC-2 a new server process starts with the unreadable run file present and the same holds  2550ms
+ ✓ tests/e2e/token-usage/claude-sdk-selected-model-graphql.e2e.test.ts (3 tests) 716ms
+ ✓ tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts (4 tests) 13157ms
+     ✓ shape 1: an install with a coverage record shows its earlier usage, and says from when it is known how usage is paid  2186ms
+     ✓ shape 12: without a coverage record it is the first start of the new version, also when the first migration failed  3963ms
+     ✓ shape 13: without any usage there is no such date  2152ms
+     ✓ shape 14: the standalone application host, which writes no coverage record, converts the usage and starts  2632ms
+ ✓ tests/e2e/token-usage/gpt56-token-usage-accounting-graphql.e2e.test.ts (6 tests) 613ms
+ ✓ tests/e2e/token-usage/token-usage-custom-provider-model-value-backfill-startup.e2e.test.ts (2 tests) 46ms
+ ✓ tests/e2e/token-usage/agy-token-usage-upgrade-continuation.e2e.test.ts (2 tests) 595ms
+ ✓ tests/e2e/token-usage/gemini-native-pricing-graphql.e2e.test.ts (5 tests) 641ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-token-usage-transport.e2e.test.ts (1 test) 1447ms
+     ✓ streams per-turn deltas and persists gross = input + cache read, miss = input (AE-001)  1077ms
+ ✓ tests/e2e/token-usage/token-usage-record-restart-graphql.e2e.test.ts (1 test) 3956ms
+     ✓ reopens unchanged standalone and exact team-member records through built-server GraphQL  3954ms
+ ✓ tests/e2e/token-usage/token-usage-model-list.e2e.test.ts (2 tests) 66ms
+ ✓ tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts (2 tests) 3851ms
+     ✓ EIS-1 announces readiness, starts and listens, and a shell stop request ends it with complete and exit 0  2314ms
+     ✓ EIS-2 a channel the shell closes during start-up ends the server with exit 1 and one readiness failure line  1528ms
+ ✓ tests/e2e/startup/data-folder-state-locations.e2e.test.ts (1 test) 2096ms
+     ✓ ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env  2095ms
+ ↓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts (1 test | 1 skipped)
+ Test Files  22 passed | 2 skipped (24)
+      Tests  73 passed | 3 skipped (76)
+real	4m23.202s
+## the two files behind a switch: RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1
+ ✓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (2 tests) 9720ms
+     ✓ server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind  6315ms
+     ✓ application: an application terminating its busy run interrupts the turn  3404ms
+ ✓ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts (1 test) 4923ms
+     ✓ stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources  4921ms
+ Test Files  2 passed (2)
+      Tests  3 passed (3)

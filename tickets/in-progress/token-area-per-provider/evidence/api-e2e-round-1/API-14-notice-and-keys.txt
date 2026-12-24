@@ -1,0 +1,20 @@
+# API-14 run-usage-notice-and-keys.e2e.test.ts; commit cbac7983b4 (code 5932b76a2f), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24 plus the test
+ ✓ tests/e2e/token-usage/run-usage-notice-and-keys.e2e.test.ts (3 tests) 6563ms
+     ✓ RUN-USAGE-E2E-001: a Team is told of every member's usage, a delegated run's too, and counts it once, for its delegator  3449ms
+     ✓ RUN-USAGE-E2E-002: an Org in which nobody delegated is told of its usage  584ms
+     ✓ RUN-USAGE-E2E-003: a run on a company key, a private key and another runtime keeps them apart; the key's name follows the vault  1122ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+## control: run-usage-feed.ts changed so that only the calling run is told (expected: 001 and 002 fail)
+     × RUN-USAGE-E2E-001: a Team is told of every member's usage, a delegated run's too, and counts it once, for its delegator 23396ms
+     × RUN-USAGE-E2E-002: an Org in which nobody delegated is told of its usage 20445ms
+     ✓ RUN-USAGE-E2E-003: a run on a company key, a private key and another runtime keeps them apart; the key's name follows the vault  981ms
+Error: Timed out waiting for the Team is told of the delegated run's usage
+Error: Timed out waiting for the Org is told of its usage
+ Test Files  1 failed (1)
+## a suite that uses the changed helper, and typecheck
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 48.7s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS

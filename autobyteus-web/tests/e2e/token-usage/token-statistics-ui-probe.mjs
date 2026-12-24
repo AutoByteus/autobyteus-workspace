@@ -586,7 +586,18 @@ try {
     await page.getByText('No run had usage on these days.').waitFor({ state: 'visible' });
     await fetchDays(evidence.fixture.runRange.start, evidence.fixture.runRange.end);
     await page.getByText('Standalone Assistant', { exact: true }).waitFor({ state: 'visible' });
-    return { helper, teamAmounts, teamLifetimeInput: 1500, teamLifetimeOutput: 500 };
+
+    // The expensive runs are found whoever paid: an amount is compared with its own kind only.
+    const byCost = async (direction) => {
+      await page.getByRole('button', { name: /Sort Est\. cost/ }).click();
+      await page.locator(`th[aria-sort="${direction}"]`).filter({ hasText: 'Est. cost' }).waitFor({ state: 'visible' });
+      return (await page.locator('tbody > tr > td:first-child div.font-medium').allInnerTexts()).filter((name) => !name.startsWith('↳'));
+    };
+    const runsByCost = { descending: await byCost('descending'), ascending: await byCost('ascending') };
+    const expected = evidence.fixture.runsByCost;
+    assert(JSON.stringify(runsByCost) === JSON.stringify({ descending: expected, ascending: [...expected].reverse() }), 'Runs are not in the order of their estimated cost', runsByCost);
+    await page.screenshot({ path: path.join(outputDir, 'run-details-by-cost.png'), fullPage: true });
+    return { helper, teamAmounts, teamLifetimeInput: 1500, teamLifetimeOutput: 500, runsByCost };
   })();
 
   await page.getByRole('tab', { name: 'Analytics' }).click();

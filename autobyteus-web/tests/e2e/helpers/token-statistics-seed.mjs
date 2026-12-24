@@ -294,6 +294,13 @@ export const seedTokenStatisticsFixture = async ({ serverDir, databaseUrl, now =
       [identities.partial, { runId: 'e2e-team-member-b', rootTeamRunId: teamRunId, teamName: 'E2E Product Team', agentName: 'Writer', memberDisplayName: '/writer', runSummary: 'Validation report', createdAt, observedAt, input: 600, output: 200, standard: 500, cacheRead: 100, reasoning: 40, inputCost: 0.10, outputCost: 0.20, totalCost: 0.30 }],
       [identities.complete, { runId: 'e2e-standalone', agentName: 'Standalone Assistant', runSummary: 'Fallback creation evidence', createdAt: null, observedAt: addDays(today, -5), input: 300, output: 100, standard: 250, cacheRead: 50, reasoning: 20, inputCost: 0.05, outputCost: 0.05, totalCost: 0.10 }],
     ];
+    // Runs whose billed cost is empty: a subscription, and runs that nobody knows who paid (all usage from before billing was recorded).
+    const usedOn = { createdAt: null, observedAt: addDays(today, -5), input: 200, output: 50, standard: 200, cacheRead: 0, reasoning: 0 };
+    runs.push(
+      [identities.unknown, { ...usedOn, runId: 'e2e-unknown-small', agentName: 'Unknown billing, small', runSummary: null, inputCost: 0.03, outputCost: 0.04, totalCost: 0.07 }],
+      [identities.unknown, { ...usedOn, runId: 'e2e-unknown-large', agentName: 'Unknown billing, large', runSummary: null, inputCost: 4, outputCost: 5.02, totalCost: 9.02 }],
+      [identities.subscription, { ...usedOn, runId: 'e2e-subscription', agentName: 'Subscription only', runSummary: null, inputCost: 1.2, outputCost: 1.2, totalCost: 2.4 }],
+    );
     for (const [identity, run] of runs) {
       const record = runRecordData({ ...identity, ...run });
       await prisma.tokenUsageRunRecord.create({ data: record });
@@ -317,6 +324,8 @@ export const seedTokenStatisticsFixture = async ({ serverDir, databaseUrl, now =
       teamUseDay: observedAt.toISOString().slice(0, 10),
       runRange: { start: addDays(today, -7).toISOString().slice(0, 10), end: today.toISOString().slice(0, 10) },
       teamRunId,
+      /** Runs by estimated cost, the highest first: billed amounts, then a subscription's, then unknown billing. */
+      runsByCost: ['E2E Product Team', 'Standalone Assistant', 'Subscription only', 'Unknown billing, large', 'Unknown billing, small'],
     };
   } finally {
     await prisma.$disconnect();

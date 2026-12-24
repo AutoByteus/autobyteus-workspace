@@ -1,0 +1,18 @@
+# API-20 update from the released app; commit cbac7983b4 (code 5932b76a2f), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24; packaged app of API-40, isolated instance, own data folder
+# agents: scripted Antigravity (tests/fixtures/agy-failure-cli.mjs; for the new build a copy whose step numbers go on after a restart, as the real CLI's)
+## made in the released app 1.5.21-beta.3
+run_id|i|o|c|s|n
+quick_helper_18d71bc4f15f4e46a294697b8203356c|250000|9000||price_missing|1
+report_writer_4bbe4aebcade4003885a837b7340efe2|750000|27000||price_missing|3
+team_lead_3eacb8c13b9a4720b9daaa13956067e1|250000|9000||price_missing|1
+team_mate_fd0ea3865cfe42078523e77720ceb8c3|500000|18000||price_missing|2
+trip_budget_5518645a348e4ba0a83ed3e2964e3a66|250000|9000|0.22125|estimated|1
+trip_planner_dad04aef7a534c24a9d70d1662b7a379|250000|9000||price_missing|1
+year_budget_0bd18f6c43b244b3bc461df6c92c6314|750000|27000|0.66375|estimated|3
+year_planner_4a4a0b9476b947d6be8b5c3cfd81ea0b|750000|27000||price_missing|3
+## the same table after the first start of the new build: diff
+no difference
+## the Token tab, earlier run and earlier Team, before and after a new call
+EARLIER RUN, AFTER ANOTHER RESTART: Latest prompt 250,000 · context limit unavailable Estimated cost $0.89 Billing unknown · Input 1M · Output 36K · Cache hit 0.0% gemini-3.8-flash · Antigravity CLI · Billing unknown · 4 calls Part Tokens Per 1M Est. cost Uncached input 1,000,000 $0.75 $0.75 Output 36,000 $3.75 $0.14
+EARLIER TEAM: Latest prompt 250,000 · context limit unavailable Estimated cost No price · Input 250K · Output 9,000 · Cache hit 0.0% gemini-3.8-flash-low · Antigravity CLI · Billing unknown · 1 call · Not in the price list Part Tokens Uncached input 250,000 Output 9,000 Team Member Input Output Est. cost lead 250K 9,000 No price mate 500K 18K No price Team total 750K 27K No price
+EARLIER TEAM AFTER A NEW CALL: Latest prompt 250,000 · context limit unavailable Estimated cost $0.22 Billing unknown · Input 500K · Output 18K · Cache hit 0.0% gemini-3.8-flash-low · Antigravity CLI · Billing unknown · 2 calls Part Tokens Per 1M Est. cost Uncached input 500,000 $0.75 $0.19 Output 18,000 $3.75 $0.03 Team Member Input Output Est. cost lead 500K 18K $0.22 Billing unknown mate 500K 18K No price Team total 1M 36K $0.22 Billing unknown

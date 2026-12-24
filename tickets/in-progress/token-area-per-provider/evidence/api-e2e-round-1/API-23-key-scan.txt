@@ -1,0 +1,19 @@
+# API-23 search for key values and account data; commit cbac7983b4 (code 5932b76a2f), 2026-12-24T14:00:51Z; sqlite3 and grep over the kept data folder and the output of API-14, all keys made up
+database rows that name a key:
+run_id|runtime_kind|billing|key_id
+usage_mate_9bde9d_bbb7ca0b72f643a98367325a63db4af9|autobyteus|per_token|9da085fbdd30
+usage_helper_9bde9d_2474451bc31d4b70835453ed45819d59|autobyteus|per_token|9da085fbdd30
+usage_manager_9bde9d_9ff527f0a848412a910a2d0c7f3c9637|autobyteus|per_token|9da085fbdd30
+usage_manager_9bde9d_9ff527f0a848412a910a2d0c7f3c9637|autobyteus|per_token|0853af08b816
+billing|key_id
+per_token|9da085fbdd30
+unknown|
+per_token|0853af08b816
+key values in the data folder and the test's whole output (expected 0):
+       0
+control, the same search for a run id that must be there (expected more than 0):
+       9
+token usage tables, words that would be account data (expected 0):
+0
+control, rows searched:
+20
