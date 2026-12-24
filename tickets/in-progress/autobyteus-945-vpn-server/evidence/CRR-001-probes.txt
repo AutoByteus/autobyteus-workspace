@@ -1,0 +1,43 @@
+Check: code review probes for CRR-001 (source: CRR-001-probes.go.txt)
+Command: go test -count=1 -run TestReview ./internal/vpnprogram/ -v
+Commit: autobyteus-tailscale ac9a642, in a scratch copy
+Environment: macOS arm64, go1.27.4, loopback only, load average about 11
+Keys below are public keys of throwaway test devices.
+
+=== RUN   TestReviewPortProven
+    zz_review_test.go:50: right after the change: portProven=true
+    zz_review_test.go:53: 3 s later: portProven=true phone=old
+    zz_review_test.go:55: R1: the new port counts as proven though no device connected on it
+--- FAIL: TestReviewPortProven (4.57s)
+=== RUN   TestReviewSwappedCodes
+    zz_review_test.go:79: desktop with laptop's code: {Refused: State:member Server:Home Mac IP:10.94.0.3 Address: AddressKind: Placement: Code: ID: Content: FileName: Device: QRText: Port:55481 Problem:<nil> Answers:true PortProven:false ExpiresAt:0001-01-01 00:00:00 +0000 UTC Devices:[] LastCode:<nil> DomainUpdate:<nil>}
+    zz_review_test.go:80: server rows: [{ID:dev_8eae6677da6a76c5 Name:Desktop IP:10.94.0.2 PublicKey:PcykPJI8mtcuICWKCTDW5RKXfWZmgR2pi3tlQw6UR3E=} {ID:dev_b1d3b828bfdf68b6 Name:Laptop IP:10.94.0.3 PublicKey:PcykPJI8mtcuICWKCTDW5RKXfWZmgR2pi3tlQw6UR3E=}]
+    tunnel.go:84: wireguard: peer(TziU…3EBk) - Failed to send handshake initiation: no known endpoint for peer
+    zz_review_test.go:82: laptop with desktop's code: {Refused: State:member Server:Home Mac IP:10.94.0.2 Address: AddressKind: Placement: Code: ID: Content: FileName: Device: QRText: Port:55481 Problem:<nil> Answers:true PortProven:false ExpiresAt:0001-01-01 00:00:00 +0000 UTC Devices:[] LastCode:<nil> DomainUpdate:<nil>}
+    zz_review_test.go:83: server rows: [{ID:dev_8eae6677da6a76c5 Name:Desktop IP:10.94.0.2 PublicKey:TziUEYfsHYv8wGtfLxznLtLennT5SGWjPM2+BIi3EBk=} {ID:dev_b1d3b828bfdf68b6 Name:Laptop IP:10.94.0.3 PublicKey:PcykPJI8mtcuICWKCTDW5RKXfWZmgR2pi3tlQw6UR3E=}]
+    zz_review_test.go:86: 25 s later: desktop answers=false, laptop answers=true; page=[{ID:dev_8eae6677da6a76c5 Kind:computer Name:Desktop State:connected LastSeenAt:2026-12-24 13:21:25 +0000 UTC} {ID:dev_b1d3b828bfdf68b6 Kind:computer Name:Laptop State:away LastSeenAt:2026-12-24 13:21:01 +0000 UTC}]
+    zz_review_test.go:88: R2: a computer that was told it joined is cut off
+--- FAIL: TestReviewSwappedCodes (25.95s)
+=== RUN   TestReviewWrongComputer
+    zz_review_test.go:104: before the restart: desktop answers=true; [{ID:dev_23515eb320ce7809 Name:Laptop IP:10.94.0.2 PublicKey:VNcDAYtloFf9bQPpNnhnJwN/nM1iBtarBpuGPnbwQy4=} {ID:dev_019bbc6838c7c3fa Name:Desktop IP:10.94.0.3 PublicKey:VNcDAYtloFf9bQPpNnhnJwN/nM1iBtarBpuGPnbwQy4=}]
+    zz_review_test.go:108: 25 s after the restart: desktop answers=false; [{ID:dev_23515eb320ce7809 Kind:computer Name:Laptop State:away LastSeenAt:2026-12-24 13:21:53 +0000 UTC} {ID:dev_019bbc6838c7c3fa Kind:computer Name:Desktop State:away LastSeenAt:2026-12-24 13:21:53 +0000 UTC}]
+    zz_review_test.go:110: R2b: after a restart of the server the computer stays cut off
+--- FAIL: TestReviewWrongComputer (27.72s)
+=== RUN   TestReviewLookBeforeLocalHost
+=== RUN   TestReviewLookBeforeLocalHost/look_first
+    zz_review_test.go:133: look first: problem="addressChanged" address=198.51.100.4 phone=old
+    zz_review_test.go:135: R3: not seen as another network
+=== RUN   TestReviewLookBeforeLocalHost/localHost_first
+    zz_review_test.go:133: localHost first: problem="anotherNetwork" address=203.0.113.7 phone=new
+--- FAIL: TestReviewLookBeforeLocalHost (3.57s)
+    --- FAIL: TestReviewLookBeforeLocalHost/look_first (2.04s)
+    --- PASS: TestReviewLookBeforeLocalHost/localHost_first (1.53s)
+=== RUN   TestReviewStartElsewhere
+    zz_review_test.go:155: problem="anotherNetwork" address=198.51.100.4
+    zz_review_test.go:157: R3b: the address was changed
+--- FAIL: TestReviewStartElsewhere (1.63s)
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	63.837s
+FAIL
+
+Also run, no defect found: closing a tunnel right after a connection (23 rounds) and under traffic (7451 rounds), 60 s each, no panic.
