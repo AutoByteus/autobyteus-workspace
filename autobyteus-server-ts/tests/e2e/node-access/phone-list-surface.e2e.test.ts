@@ -69,7 +69,7 @@ const REACHED_WITHOUT_A_ROUTE_PERMISSION = new Set([
 const OWNER_SETTINGS_OPERATIONS = [
   "applicationPackages", "applicationPackageDetails", "importApplicationPackage", "reloadApplicationPackage", "removeApplicationPackage",
   "applicationListing", "installListedApplication", "updateListedApplication", "reinstallListedApplication",
-  "nodeVisibility", "setNodeVisibility", "privateNetwork", "foundNodes", "useVpnNetwork", "stopUsingVpnNetwork",
+  "nodeVisibility", "setNodeVisibility", "privateNetwork", "foundOnPrivateNetwork", "foundOnLocalNetwork", "useVpnNetwork", "stopUsingVpnNetwork",
   "createPairingGrant", "pairWithNode", "acceptPairRequest", "rejectPairRequest", "cancelPairRequest", "unpairPeerNode",
   "pendingPairRequests", "outstandingPairRequests",
 ];

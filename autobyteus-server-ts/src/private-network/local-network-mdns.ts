@@ -1,4 +1,5 @@
 import type { EventEmitter } from "node:events";
+import { isIPv4 } from "node:net";
 import { Bonjour } from "bonjour-service";
 
 /** DNS-SD service type of AutoByteus nodes (contract §4b): `_autobyteus._tcp`. */
@@ -6,11 +7,29 @@ export const LOCAL_NETWORK_SERVICE_TYPE = "autobyteus";
 /** A node ID as announced in TXT `id`. */
 export const ANNOUNCED_NODE_ID = /^srv_[A-Za-z0-9_-]{32,}$/;
 
+/**
+ * The node's local-network IPv4 addresses in TXT `addresses` (autobyteus-944), best first, comma-separated, at most 8:
+ * the addresses it has when it publishes. The address records a DNS-SD library publishes are those of every interface,
+ * container bridges included, and it builds them once.
+ */
+const ANNOUNCED_ADDRESSES_MAX = 8;
+
+export const announcedTxt = (nodeId: string, addresses: readonly string[]): Readonly<{ id: string; addresses: string }> =>
+  Object.freeze({ id: nodeId, addresses: addresses.slice(0, ANNOUNCED_ADDRESSES_MAX).join(",") });
+
+/** The TXT `addresses` of an announcement, read strictly; none when the list is missing or anything in it is not one. */
+export const announcedAddresses = (txt: unknown): readonly string[] => {
+  const value = (txt as { addresses?: unknown } | undefined)?.addresses;
+  if (typeof value !== "string") return [];
+  const addresses = value.split(",");
+  return addresses.length <= ANNOUNCED_ADDRESSES_MAX && addresses.every((address) => isIPv4(address)) ? addresses : [];
+};
+
 /** One announcement as it was published; `stop` withdraws it (goodbye packets). */
 export type MdnsAnnouncement = Readonly<{ stop(callback?: () => void): void }>;
 
-/** A service seen on the local network: its instance name, port, TXT record and addresses. */
-export type MdnsService = Readonly<{ name: string; host: string; port: number; txt?: unknown; addresses?: readonly string[] }>;
+/** A service seen on the local network: its instance name, port and TXT record. */
+export type MdnsService = Readonly<{ name: string; host: string; port: number; txt?: unknown }>;
 
 export type MdnsBrowser = Readonly<{
   readonly services: readonly MdnsService[];

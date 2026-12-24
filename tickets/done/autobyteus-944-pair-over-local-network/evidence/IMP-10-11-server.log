@@ -1,0 +1,144 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-10-server-typecheck.log
+# check: IMP-10
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/ab944.yXGTEf/home.fPQQex COREPACK_HOME=<home>/.cache/node/corepack pnpm typecheck)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:59 CET, load 8.30 7.09 10.03
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-11-server-unit.log
+# check: IMP-11
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/ab944.yXGTEf/home.fPQQex COREPACK_HOME=<home>/.cache/node/corepack pnpm exec vitest run tests/unit/node-access tests/unit/server-addressing tests/unit/private-network tests/unit/remote-collaboration/remote-collaboration tests/unit/api/rest/remote-collaboration tests/unit/api/security tests/unit/node-files tests/unit/services/node-access tests/unit/secret-management/node-access tests/unit/credential-proxy tests/unit/computers/computer-kept.test.ts tests/unit/e2e-helpers tests/unit/secret-management/others tests/unit/setup tests/unit/test-setup tests/architecture/others tests/integration/others tests/integration/credential-proxy --no-watch --maxWorkers=2)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:00 CET, load 6.83 6.91 9.78
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 3993ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts (24 tests) 840ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts (16 tests) 1181ms
+ ✓ tests/unit/computers/computer-kept.test.ts (28 tests) 3502ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts (38 tests) 374ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts (16 tests) 1159ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts (25 tests) 61ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts (9 tests) 300ms
+ ✓ tests/integration/credential-proxy/provider-relay-peer.integration.test.ts (13 tests) 494ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 7492ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts (18 tests) 15ms
+ ✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 213ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts (16 tests) 19ms
+ ✓ tests/unit/credential-proxy/provider-relays.test.ts (23 tests) 15ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts (9 tests) 110ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts (16 tests) 12ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts (10 tests) 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts (7 tests) 13ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts (12 tests) 384ms
+ ✓ tests/unit/secret-management/node-access/local-environment-source-reader.test.ts (20 tests) 40ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts (5 tests) 10ms
+ ✓ tests/unit/private-network/provider-switch.test.ts (5 tests) 161ms
+ ✓ tests/unit/private-network/node-info.test.ts (12 tests) 85ms
+ ✓ tests/integration/credential-proxy/integration-catalog.integration.test.ts (13 tests) 280ms
+ ✓ tests/unit/private-network/found-nodes.test.ts (7 tests) 87ms
+ ✓ tests/unit/credential-proxy/relayed-launch-shapes.test.ts (14 tests) 11ms
+ ✓ tests/unit/private-network/local-network.test.ts (8 tests) 61ms
+ ✓ tests/unit/node-access/network-admission.test.ts (16 tests) 14ms
+ ✓ tests/integration/credential-proxy/provider-relay.integration.test.ts (5 tests) 149ms
+ ✓ tests/integration/credential-proxy/credential-proxy-host.integration.test.ts (17 tests) 315ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts (5 tests) 15ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts (9 tests) 142ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts (4 tests) 104ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-view-sequence.test.ts (2 tests) 11ms
+ ✓ tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts (6 tests) 50ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts (5 tests) 123ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts (9 tests) 504ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 35ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts (8 tests) 166ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts (6 tests) 6ms
+ ✓ tests/unit/private-network/private-network-gate.test.ts (4 tests) 69ms
+ ✓ tests/unit/node-access/access-code.test.ts (11 tests) 71ms
+ ✓ tests/unit/private-network/private-network-role.test.ts (9 tests) 8ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 6ms
+ ✓ tests/unit/credential-proxy/credential-proxy-core.test.ts (20 tests) 44ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts (6 tests) 16ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 929ms
+ ✓ tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts (2 tests) 661ms
+ ✓ tests/unit/node-access/node-key-peer-verifier.test.ts (9 tests) 9ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 17ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts (8 tests) 43ms
+ ✓ tests/integration/credential-proxy/integration-connection-service.integration.test.ts (6 tests) 178ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 740ms
+ ✓ tests/unit/node-access/node-https-port.test.ts (4 tests) 5168ms
+ ✓ tests/unit/node-access/owner-credential-service.test.ts (7 tests) 163ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/private-network-reachability.test.ts (5 tests) 10ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts (6 tests) 48ms
+ ✓ tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts (25 tests) 7ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts (4 tests) 106ms
+ ✓ tests/unit/api/rest/remote-collaboration/remote-run-observations-route.test.ts (2 tests) 312ms
+ ✓ tests/unit/credential-proxy/integration-manifest.test.ts (14 tests) 22ms
+ ✓ tests/unit/node-access/reachable-addresses.test.ts (7 tests) 11ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (7 tests) 6ms
+ ✓ tests/unit/secret-management/node-access/test-shared-vault.test.ts (4 tests) 84ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-catalog-lister.test.ts (3 tests) 6ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 73ms
+ ✓ tests/unit/secret-management/node-access/key-vault-sharing-addresses.test.ts (15 tests) 6ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 252ms
+ ✓ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts (4 tests) 51ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-store.test.ts (4 tests) 36ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-agent-stream.test.ts (2 tests) 7ms
+ ✓ tests/unit/services/node-access/server-setting-secret-names.test.ts (18 tests) 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts (5 tests) 5ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 27ms
+ ✓ tests/unit/secret-management/node-access/test-vault-policy.test.ts (6 tests) 4ms
+ ✓ tests/unit/secret-management/node-access/test-vault-module-graph.test.ts (6 tests) 276ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 140ms
+ ✓ tests/unit/e2e-helpers/agy-live-model.test.ts (7 tests) 31ms
+ ✓ tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts (2 tests) 13ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-started-run-launches.test.ts (2 tests) 48ms
+ ✓ tests/unit/secret-management/node-access/provider-credential-catalog.test.ts (31 tests) 5ms
+ ✓ tests/unit/node-files/node-file-reader.test.ts (5 tests) 12ms
+ ✓ tests/unit/node-access/phone-file-access.test.ts (6 tests) 36ms
+ ✓ tests/unit/node-access/local-control-socket.test.ts (4 tests) 13ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 51ms
+ ✓ tests/unit/credential-proxy/relay-login-token-reader.test.ts (3 tests) 7ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 125ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 144ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 4373ms
+ ✓ tests/unit/e2e-helpers/restore-by-member-message.test.ts (3 tests) 1438ms
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 430ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2482ms
+ ✓ tests/unit/e2e-helpers/built-test-server-live-data.test.ts (4 tests) 7ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 381ms
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 291ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 188ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1079ms
+ ✓ tests/unit/e2e-helpers/probe-timeout-evidence.test.ts (2 tests) 3ms
+ ✓ tests/unit/e2e-helpers/live-model-choice.test.ts (5 tests) 3ms
+ ✓ tests/unit/server-addressing/listen-address.test.ts (6 tests) 6ms
+ ✓ tests/unit/server-addressing/server-address-candidate-service.test.ts (3 tests) 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts (3 tests) 6ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 5ms
+ ✓ tests/unit/api/rest/remote-collaboration/remote-peer-activity-hook.test.ts (2 tests) 78ms
+ ✓ tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts (6 tests) 5ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 12ms
+ ✓ tests/unit/setup/outside-request-guard.test.ts (19 tests) 8ms
+ ✓ tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts (6 tests) 4ms
+ ✓ tests/unit/secret-management/node-access/live-test-secret.test.ts (3 tests) 5ms
+ ✓ tests/unit/private-network/vpn-scanner.test.ts (2 tests) 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/transport-failure-reason.test.ts (2 tests) 2ms
+ ✓ tests/unit/api/security/application-page-origin.test.ts (3 tests) 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-child-output-projection.test.ts (1 test) 2ms
+ ✓ tests/unit/server-addressing/url-normalization.test.ts (3 tests) 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/available-agent-runtimes-answer.test.ts (2 tests) 3ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 3ms
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 4ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 2ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 2ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/unit/server-addressing/ip-address-ranges.test.ts (2 tests) 3ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 2ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+ Test Files  124 passed (124)
+      Tests  970 passed (970)
+   Duration  103.38s (transform 9.85s, setup 5.62s, import 42.50s, tests 43.50s, environment 7ms)
+exit 0

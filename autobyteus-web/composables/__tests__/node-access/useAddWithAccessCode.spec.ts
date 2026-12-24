@@ -52,16 +52,40 @@ describe('useAddWithAccessCode', () => {
     await expect(add(code())).resolves.toMatchObject({ name: '192.168.2.31' })
   })
 
-  it('refuses before connecting: not a code, expired, another node, another typed address, already listed', async () => {
+  it('refuses before connecting: not a code, expired, another node, an address the code does not name, already listed', async () => {
     await expect(add('abps_cut')).resolves.toEqual({ ok: false, field: 'code', message: 'This is not an access code. Copy the whole code from the node, starting with abps_.' })
     await expect(add(code({ expiresAt: new Date(Date.now() - 1000).toISOString() }))).resolves
       .toEqual({ ok: false, field: 'code', message: 'This access code expired before it was used. Create a new one on the node.' })
     await expect(add(code(), { expectNodeId: 'srv_otherNodeXXXXXXXXXXXXXXXXXXXXXXXXXXX', expectName: 'bob-box' })).resolves
       .toEqual({ ok: false, field: 'code', message: 'This access code is for another node, not bob-box. Create one on bob-box.' })
-    await expect(add(code(), { typedAddress: 'http://10.0.0.9:8001' })).resolves
-      .toEqual({ ok: false, field: 'address', message: 'This access code is for the node at 192.168.2.31:8001. Clear the address, or use that one.' })
+    await expect(add(code(), { address: 'http://10.0.0.9:8001' })).resolves
+      .toEqual({ ok: false, field: 'address', message: 'This access code is for the node at 192.168.2.31:8001. Clear the address, or use one of those.' })
     nodeStore.nodes.push({ id: 'remote-1', name: 'studio', baseUrl: 'http://192.168.2.31:8001', nodeId: NODE, nodeType: 'remote', createdAt: 'x', updatedAt: 'x' } as never)
     await expect(add(code())).resolves.toEqual({ ok: false, field: 'duplicate', existing: 'studio' })
+    expect(nodeStore.addRemoteNode).not.toHaveBeenCalled()
+    expect(access.connect).not.toHaveBeenCalled()
+  })
+
+  it('autobyteus-944 AC-006/AC-009 connects at the address asked for when the code names it, typed or a found row\'s; else at the default one', async () => {
+    const named = code({ address: '100.64.0.2:8000', otherAddresses: ['192.0.2.10:29695', 'Office-PC:29695'] })
+    for (const [asked, used] of [['http://192.0.2.10:29695', '192.0.2.10:29695'], [' office-pc:29695/ ', 'Office-PC:29695'], ['', '100.64.0.2:8000']]) {
+      vi.mocked(nodeStore.addRemoteNode).mockClear()
+      h.probe.mockClear()
+      steps = []
+      await expect(add(named, { address: asked })).resolves.toMatchObject({ ok: true })
+      expect(h.probe).toHaveBeenCalledWith(`http://${used}`)
+      expect(nodeStore.addRemoteNode).toHaveBeenCalledWith({ name: used!.replace(/:\d+$/, ''), baseUrl: `http://${used}`, nodeId: NODE })
+      expect(steps[0]).toBe(`Reaching the node at ${used!.replace(/:\d+$/, '')}…`)
+    }
+  })
+
+  it('autobyteus-944 AC-007/QR-002 sends nothing to an address the code does not name, and keeps the code unused', async () => {
+    const named = code({ address: '100.64.0.2:8000', otherAddresses: ['192.0.2.10:29695'] })
+    for (const asked of ['http://192.0.2.66:29695', '192.0.2.10:29696', '192.0.2.10']) {
+      await expect(add(named, { address: asked, expectNodeId: NODE })).resolves.toEqual({ ok: false, field: 'address',
+        message: 'This access code is for the node at 100.64.0.2:8000, 192.0.2.10:29695. Clear the address, or use one of those.' })
+    }
+    expect(h.probe).not.toHaveBeenCalled()
     expect(nodeStore.addRemoteNode).not.toHaveBeenCalled()
     expect(access.connect).not.toHaveBeenCalled()
   })

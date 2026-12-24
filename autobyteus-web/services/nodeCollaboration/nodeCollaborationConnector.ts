@@ -1,5 +1,6 @@
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
 import type { NodeCredentialRevocation } from '~/types/node'
+import type { LocalNetworkAnswer } from '~/types/remoteAccess'
 import type { NodeCollaborationApi } from '~/services/nodeCollaboration/nodeCollaborationApi'
 import {
   STOP_ON_FAILURE,
@@ -27,6 +28,8 @@ export interface NodeCollaborationConnectorDependencies {
      * over the private network, at that machine.
      */
     pairWith(input: { address: string; addresses: string[]; grant: string; nodeId: string; name: string; machine?: string | null }): Promise<unknown>
+    /** autobyteus-944: whether `address` is on a local network this node is on, and whether this node accepts it. */
+    localNetworkOf(address: string): Promise<LocalNetworkAnswer>
     /** PC-F2: this node's machine and its network's machines, from this node's server now; `null` when not joined. */
     privateNetworkMachines(): Promise<PrivateNetworkMachines | null>
     renamePeer(nodeId: string, name: string): Promise<unknown>
@@ -96,8 +99,9 @@ const requireId = (nodeId: string | null, what: string): string => {
  * DS-003): `plan` gathers the facts and lists only the needed steps; `run` carries the steps out in order, by the plan
  * kind's run rule (design § Run Rules), and reports each step. Two nodes collaborate exactly when paired (autobyteus-661
  * D-2, D-4): this app controls both, so the other node makes a grant and this node pairs with it at the address this
- * window reaches it at; one step stores both records, each with the other's node key. Stateless between calls: the
- * plan holds everything.
+ * window reaches it at; one step stores both records, each with the other's node key. That address also says which
+ * network the pair uses (autobyteus-944): one on this node's own local network is paired over it. Stateless between
+ * calls: the plan holds everything.
  */
 export const createNodeCollaborationConnector = (deps: NodeCollaborationConnectorDependencies) => {
   const api = (plan: NodeChangePlan): NodeCollaborationApi =>
@@ -110,7 +114,8 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
   const planConnect = async (kind: 'connect' | 'finish', target: NodeChangeTarget, here: NodeChangeHere): Promise<NodeChangePlan> => {
     const nodeId = requireId(target.nodeId, target.name)
     const hereId = requireId(here.nodeId, here.name)
-    const other = deps.there(requireId(target.windowAddress, target.name))
+    const windowAddress = requireId(target.windowAddress, target.name)
+    const other = deps.there(windowAddress)
     const [herePeers, therePeers] = await Promise.all([deps.here.loadPeers(), other.peers()])
     const herePeer = herePeers.find((peer) => peer.nodeId === nodeId)
     const therePeer = therePeers.find((peer) => peer.nodeId === hereId)
@@ -122,7 +127,8 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
       const nameThere = therePeer?.name ?? registrationName(here.name, therePeers.map((peer) => peer.name))
       steps.push(step('pair', { name, nameThere, ...(herePeer ? {} : { wanted: target.name }) }))
     }
-    return { kind, target, here, steps, phase: 'confirm' }
+    const allowFirst = steps.some((entry) => entry.id === 'pair') && await deps.here.localNetworkOf(windowAddress) === 'notAccepted'
+    return { kind, target, here, steps, phase: 'confirm', ...(allowFirst ? { allowLocalNetworkFirst: true as const } : {}) }
   }
 
   /** Disconnect and remove: this node's registration there is removed when it is there, or when that cannot be read now. */
@@ -174,15 +180,21 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
     const nodeId = plan.target.nodeId
     switch (current.id) {
       case 'pair': {
-        // Contract §3 case 1 (PC-F2): both nodes joined to the same private network pair over it: the grant names this
-        // node's machine, and this node asks at the other's machine through its relay. Each machine from its own server.
+        // autobyteus-944: an address on this node's own local network is paired over that network. Any other one (`none`:
+        // another network, this computer, a private-network address) keeps contract §3 case 1 (PC-F2): both nodes joined
+        // to the same private network pair over it: the grant names this node's machine, and this node asks at the
+        // other's machine through its relay. Each machine from its own server.
         const there = api(plan)
-        const [hereMachines, thereMachines] = await Promise.all([deps.here.privateNetworkMachines().catch(() => null), there.privateNetworkMachines()])
-        const route = privateNetworkPairRoute(hereMachines, thereMachines)
+        const address = requireId(plan.target.windowAddress, plan.target.name)
+        let route: ReturnType<typeof privateNetworkPairRoute> = null
+        if (await deps.here.localNetworkOf(address) === 'none') {
+          const [hereMachines, thereMachines] = await Promise.all([deps.here.privateNetworkMachines().catch(() => null), there.privateNetworkMachines()])
+          route = privateNetworkPairRoute(hereMachines, thereMachines)
+        }
         const { grant, addresses } = await there.createGrant({ forNodeId: requireId(plan.here.nodeId, plan.here.name), nameForAsker: current.nameThere!,
           forMachine: route?.forMachine ?? null })
-        await deps.here.pairWith({ address: requireId(plan.target.windowAddress, plan.target.name), addresses, grant,
-          nodeId: requireId(nodeId, plan.target.name), name: current.name!, machine: route?.machine ?? null })
+        await deps.here.pairWith({ address, addresses, grant, nodeId: requireId(nodeId, plan.target.name), name: current.name!,
+          machine: route?.machine ?? null })
         return
       }
       case 'removeHere': return absentAlready(() => deps.here.unpairPeer(requireId(nodeId, plan.target.name)))

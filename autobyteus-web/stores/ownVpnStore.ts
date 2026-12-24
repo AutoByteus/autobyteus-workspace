@@ -100,8 +100,8 @@ export const useOwnVpnStore = defineStore('ownVpn', () => {
     if (status.value?.state !== 'using') { found.value = []; lookState.value = null; return }
     looking.value = true
     try {
-      const data = await query<{ foundNodes: { privateNetwork: { state: string; nodes: FoundOnVpn[] } } }>(GetVpnFoundNodes)
-      const answer = data?.foundNodes.privateNetwork
+      const data = await query<{ foundOnPrivateNetwork: { state: string; nodes: FoundOnVpn[] } }>(GetVpnFoundNodes)
+      const answer = data?.foundOnPrivateNetwork
       found.value = answer?.nodes.map((node) => ({ nodeId: node.nodeId, name: node.name, address: node.address })) ?? []
       lookState.value = answer?.state === 'tooLarge' || answer?.state === 'rangeUnknown' ? answer.state : 'using'
     } catch {

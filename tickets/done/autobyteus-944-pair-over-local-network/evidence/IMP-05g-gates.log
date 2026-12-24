@@ -1,0 +1,40 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-05g-catalog.log
+# check: IMP-05g
+# command: (cd <repository root>; HOME=/private/tmp/ab944.yXGTEf/home.jwTcFg COREPACK_HOME=<home>/.cache/node/corepack pnpm check:test-catalog)
+# commit: 3060fe3960
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:54 CET, load 6.05 6.42 11.35
+check:test-catalog: 3719 test files in 65 groups, 717 folder lines; OK
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-05g-boundary.log
+# check: IMP-05g
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.jwTcFg COREPACK_HOME=<home>/.cache/node/corepack pnpm guard:web-boundary)
+# commit: 3060fe3960
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:54 CET, load 6.05 6.42 11.35
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-05g-locboundary.log
+# check: IMP-05g
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.jwTcFg COREPACK_HOME=<home>/.cache/node/corepack pnpm guard:localization-boundary)
+# commit: 3060fe3960
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:54 CET, load 6.05 6.42 11.35
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-05g-literals.log
+# check: IMP-05g
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.jwTcFg COREPACK_HOME=<home>/.cache/node/corepack pnpm audit:localization-literals)
+# commit: 3060fe3960
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:54 CET, load 5.96 6.39 11.31
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-05g-icons.log
+# check: IMP-05g
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.jwTcFg COREPACK_HOME=<home>/.cache/node/corepack pnpm icons:check)
+# commit: 3060fe3960
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:54 CET, load 5.96 6.39 11.31
+exit 0

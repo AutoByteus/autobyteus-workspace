@@ -1,0 +1,25 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-21-fresh-start.log
+# check: IMP-21
+# command: (cd <repository root>; HOME=/private/tmp/ab944.yXGTEf/home.JA0lkK bash /private/tmp/ab944.yXGTEf/fresh-start.sh /private/tmp/ab944.yXGTEf <worktree> fb94197a58)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:28 CET, load 5.47 6.64 7.35
+step: clone at fb94197a58, pnpm 10.28.2, node v22.23.1
+Tracked files scanned: 129697
+Licensing is consistent.
+Tracked files scanned: 10250
+step: metadata checks passed
+step: frozen install passed
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.2.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.2.zip
+step: build:electron:mac --arm64 passed
+step: bundled Prisma ARM64 engines present
+[terminal-runtime] ok target helper: /private/tmp/ab944.yXGTEf/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/ab944.yXGTEf/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok target helper: /private/tmp/ab944.yXGTEf/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwi
+[terminal-runtime] ok selected helper: /private/tmp/ab944.yXGTEf/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release
+step: packaged terminal runtime verified
+FRESH_START_OK
+exit 0
