@@ -232,3 +232,7 @@
 ### SR-028: one button for the panel
 
 - The user on `e4e55264`: the collapsed panel shows two icons, but it is one panel. REQ-018 changed. I had seen the picture and not noticed it.
+
+### SR-029: a team as builder is set up like a team
+
+- The user: with a team as builder, the page should follow the setup of an agent team. New chat already does it (E-33): REQ-024, AC-019 new.

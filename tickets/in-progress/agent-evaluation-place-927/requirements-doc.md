@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-028); the design follows
-- Current solution revision ID: SR-028
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-029); the design follows
+- Current solution revision ID: SR-029
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -137,6 +137,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-019 | The builder improves without an app release: a change in its GitHub package reaches the page with the package's update. The page knows nothing about how the builder creates or evaluates | UC-001 | Package updates exist (E-20) |
 | REQ-021 | The package can put another agent, or a team instead of an agent, in the builder's place. New pieces of work then go to it, with the same app. Earlier conversations stay readable | UC-001, UC-009 | Architecture phase |
 | REQ-020 | When no agent or team has the category, one sentence in place of the message field says which package is needed and leads to it on GitHub and to Agent Packages in Settings, with the address filled in. The page itself installs nothing | UC-016 | Importing a GitHub package exists there (E-20); the package is public |
+| REQ-024 | The page follows the kind of the builder, as New chat does (the user, 2026-12-24). An agent: one runtime, model and effort. A team: the same field sets them for all members, and the line below it lets the user give a member its own; after sending, the app's normal view of a team opens, and he writes to the coordinator | UC-001, UC-004 | All of it exists in New chat (E-33) |
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs an application starts are left out of Workspaces today (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | When a test is not possible, the user knows what is missing: a login or key, or a tool that does not exist in a test copy. A login other than the default one is not used | UC-008 | E-28 |
@@ -162,6 +163,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-015 | REQ-020 | UC-016 | On a node without the package, opening the page and its links installs nothing. After the user has imported the package in Settings, the page has the message field without a restart, and the first message gets an answer |
 | AC-012 | REQ-016, REQ-023 | UC-014 | With a Claude subscription signed in on this computer and no key, the first test runs without asking for anything. After it, no process and no data folder of a test copy is left |
 | AC-013 | REQ-016 | UC-009 | The app is closed or stopped by force during a test: after the next start no test copy is left running, and the conversation can go on |
+| AC-019 | REQ-024 | UC-001 | With the Agent Package Creator Team as builder, the user gives its reviewer another model than the creator, sends, and both run with their own. With a single agent as builder, no line about members is shown |
 | AC-011 | REQ-015 | UC-001 | With one builder on the node, the opening page has no choice of a builder. With a second one it has, ours is chosen, and the first message goes to the chosen one. In Agents, New chat and @ the Agent Package Creator is found as today |
 
 Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.
