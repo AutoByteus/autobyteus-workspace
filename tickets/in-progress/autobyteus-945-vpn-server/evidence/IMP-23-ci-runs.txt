@@ -17,7 +17,7 @@ PASS  a taken port is refused and no container is run
 All launcher access-code checks passed.
 
 == program, run 51634679757: success
-https://github.com/AutoByteus/autobyteus-network/actions/runs/51634679757
+https://github.com/AutoByteus/autobyteus-tailscale/actions/runs/51634679757
 Test (ubuntu-24.04): success
 Build every platform: success
 Test (macos-15): success

@@ -1,20 +1,38 @@
-# Implementation Handoff — autobyteus-945: AutoByteus VPN (IR-004: the complete implementation)
+# Implementation Handoff — autobyteus-945: AutoByteus VPN (IR-005: the full review's two findings fixed)
 
 Everything in the design is built: the program, the phone apps, the launcher command, the node, the extension package,
-the web app and the documents. It is ready for the full code review. API/E2E has not started.
+the web app and the documents. The full code review (`CRR-003`) passed all but two findings, now fixed. API/E2E has not started.
 
 Nothing is released. Releases are Delivery's (design-spec "Release order").
+
+## This Round: CRR-003's Two Findings
+
+A targeted review is enough (`CRR-003`): workspace `git diff 3af8e0cc66..HEAD`, extensions `git diff feddd17..b878fef`.
+The program did not change.
+
+| Finding | Fix | Where | Proof |
+| --- | --- | --- | --- |
+| CR-945-05 (High): the VPN tab waited for ever while the VPN program did not run | Without a list and after a failed question the tab shows "not ready" with the extension's line, or the node's answer where that line reports no problem. It asks again every 2 s until a phone can be added, and reads the extension's line and the ways again: after a restart the node can answer before it is on the VPN | `stores/vpnPhonesStore.ts` (`failure`), `VpnPhoneSetup.vue` (`recover`) | two new cases in `VpnPhoneSetup.spec.ts`, failing without the fix (IMP-25); the running app, en and zh-CN, 1440 and 390 (IMP-27) |
+| CR-945-06 (Low): the document limited the address lookup to home | The sentence now gives `Due`'s rule, and says that only taking an address over and updating the domain name are limited to home | `docs/modules/private_network.md` | read against `internal/vpn/address/keeper.go` |
+
+Also done, in the extension's server part:
+
+- The reviewer's suggestion: after a failed start the package no longer says `needsSetup`, so the card is amber "Not
+  ready", not grey "Not set up", as Tailscale's is.
+- A fault found on the way: while the program could not start, every question from the page or the node added another
+  permanent retry of the program (a waiting retry was not cleared before the next). The new tab asks every 2 s, so it
+  mattered here. One retry waits now (IMP-26). Tailscale's released package has the same fault: `FU-006`.
 
 ## What To Review, And From Which Base
 
 | Repository | Worktree / branch `codex/autobyteus-945-vpn-server` | Review range | Pushed |
 | --- | --- | --- | --- |
 | `autobyteus-workspace` | this worktree | `git diff 480382a1bb..HEAD` (merge `15edf41b37` of `origin/personal`, which holds autobyteus-834's `a2b36d98ca`) | Yes |
-| `autobyteus-extensions` | `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-945-vpn-server` | `git diff b3ec7c6..feddd17` (merge `feddd17` of `origin/main`, which holds `445864b`), 14 files | **No** |
-| the program (`AutoByteus/autobyteus-network`, formerly `autobyteus-tailscale`, public) | `/Users/normy/autobyteus_org/autobyteus-network-worktrees/autobyteus-945-vpn-server` | `git diff c0ab487..0c66797`, 54 files | Yes |
+| `autobyteus-extensions` | `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-945-vpn-server` | `git diff b3ec7c6..b878fef` (merge `feddd17` of `origin/main`, which holds `445864b`), 14 files | **No** |
+| the program (`AutoByteus/autobyteus-tailscale`, public; `autobyteus-network` only redirects to it) | `/Users/normy/autobyteus_org/autobyteus-network-worktrees/autobyteus-945-vpn-server` | `git diff c0ab487..0c66797`, 54 files | Yes |
 
-834's code is in neither range. `origin/personal` has since gained two commits (application SDK 0.6.1: 7 files, none
-changed by this ticket, no extension contract code); they are not merged.
+834's code is in neither range. `origin/personal` (`674938a23c`) has since gained four commits (25 files, none changed
+by this ticket, no extension contract code; a trial merge is clean). They are not merged.
 
 **Already passed (`CRR-002`):** the program up to `db78824`, the launcher at `df626dc18c`, the phone apps at
 `5ea971deba`. Since then: the name "AutoByteus VPN" in help texts, comments and READMEs, the launcher's revision hash
@@ -49,13 +67,13 @@ Paths are relative to this folder unless given in full.
 | 5. Web app; launcher `vpn` | `autobyteus-web`; `scripts/public/docker` | Web new; launcher passed by `CRR-002` |
 | 6. Documents | `docs/private_vpn.md`, `GLOSSARY.md`, server and web docs, extensions `README.md` | New |
 
-- Implementation cycle: `Initial` (first complete implementation; `IR-001` to `IR-003` were parts)
+- Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-004`
+- Current implementation revision ID: `IR-005`
 - Related solution revision IDs: `SR-006` (design), `SR-007` (releases), `SR-009`, `SR-010` (name), `SR-011` (on 834)
 - Related architecture-review revision IDs: `ARCH-REV-003`, `ARCH-REV-004`
-- Related code-review revision IDs: `CRR-001`, `CRR-002`. API/E2E, delivery: `N/A`
-- Triggering finding IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`, `CRR-002`, `CRR-003`. API/E2E, delivery: `N/A`
+- Triggering finding IDs: `CR-945-05`, `CR-945-06`
 
 **The releases (`SR-007`, REQ-016, AC-013, DEC-011).** Delivery follows "Release order": (1) the program's `vpn-v…`
 release, which must not touch Tailscale's `v…` releases; (2) its SHA-256 per platform into the extension's server part;
@@ -160,6 +178,9 @@ Differences from the approved screens (none changes what the user decides):
   should take something out.
 - One Android instrumented case failed once (`WebShellWindowInsetsTest`) and then passed; see IMP-09.
 - FU-005: the phone apps' "Can't reach" screen mentions Tailscale to a phone that used this VPN.
+- FU-007: after a failed start the card keeps "Could not start: …" even once the program has recovered by itself.
+- After a failed question the VPN tab asks every 2 s until a phone can be added; on a node never set up that means for
+  as long as the tab stays open.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -189,9 +210,9 @@ Differences from the approved screens (none changes what the user decides):
 - Canonical shared design guidance reapplied: `Yes`
 - Deviations from a design principle: `None`
 - Source-file size guardrails: `Yes`. No source file over 500 effective lines. Over the 220-line signal and kept whole:
-  `VpnPhoneSetup.vue` (one screen and its states), the extension's server part (478 lines: one provider's server part,
+  `VpnPhoneSetup.vue` (one screen and its states), the extension's server part (481 lines: one provider's server part,
   as the other packages have it) and page script (407), and the program's `member.go`, `server.go`, `devices.go`
-- Follow-ups: `FU-001` to `FU-005` (`follow-ups.md`); `FU-003` and `FU-004` are sent, `FU-005` is not urgent
+- Follow-ups: `FU-001` to `FU-008` (`follow-ups.md`); `FU-003` and `FU-004` are sent, none of the rest is urgent
 
 ## Persisted Data Transition Check (When Applicable)
 
@@ -281,6 +302,8 @@ Coverage decisions:
 | `e2e/{remote-access,node-desktop,private-network,remote-collaboration}` route and two-server tests | several | `Still Valid` | AC-009 | new inputs are optional for them |
 | web `ExtensionCard`, `ExtensionDialogs`, `ExtensionsManager`, `extensionPageBridge`, `extensionsStore` specs | `extensions` | `Needs Update` | UC-002, 009 | "Not set up", settings open, Remove text, `openPage`, `saveFile` |
 | web `components/settings/phone/__tests__/VpnPhoneSetup.spec.ts` | `remote-access` | `Add` | AC-010 | the VPN tab, through `PhonesPanel` with the real `vpnPhonesStore` (no separate store spec) |
+| web `VpnPhoneSetup.spec.ts`, two new cases | `remote-access` | `Add` | UC-005 | the node cannot list the phones; then it can (`CRR-003`) |
+| extensions `private-network-autobyteus.test.mjs`, one new case | — | `Add` | UC-002 | a program that cannot start |
 | web `phoneConnectionWays.spec.ts` | `remote-access` | `Needs Update` | AC-009 | the VPN way |
 | web `components/settings/nodes/__tests__/remote-collaboration/OwnerRunVpn.spec.ts` | `remote-collaboration` | `Add` | AC-002, 009 | this provider's card, found nodes, pair request |
 | web `OwnVpn.spec.ts`, `NodeManager.spec.ts`, `privateNetworkNodesStore.spec.ts`, `ownVpnStore.spec.ts` | `remote-collaboration` | `Needs Update` | AC-009 | texts by provider, address range, switch cause |
@@ -290,7 +313,7 @@ Coverage decisions:
 | extensions `tests/{private-network-tailscale,private-network-own-vpn}.test.mjs` | — | `Needs Update` | AC-009 | `needsSetup`, `ownerRun` rule |
 | extensions, the other test files | — | `Still Valid` | AC-009 | not changed |
 
-- Selected to run: IMP-16 to IMP-24; earlier results reused as listed below.
+- Selected to run: IMP-16 to IMP-27; earlier results reused as listed below.
 
 ## Checks Run
 
@@ -307,6 +330,9 @@ Evidence files are in `evidence/`. "ws" is this worktree, "ts" the program repos
 | IMP-22 | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` | ws `da27226b86` | macOS, fake Docker, no pwsh | bash launcher | UC-001, AC-009, 012 | Pass | `IMP-22-launcher-tests.txt` | `Ran 99 tests` … `OK (skipped=9)` |
 | IMP-23 | CI: `docker-launcher-windows.yml`; the program's `ci.yml` | ws `da27226b86`; ts `0c66797` | GitHub runners (Windows, Ubuntu, macOS) | PowerShell launcher; program | UC-001, AC-012; program | Pass | `IMP-23-ci-runs.txt` | Windows 40 `PASS`, `All launcher access-code checks passed.`; program jobs `success` |
 | IMP-24 | the new `host()` test, with and without the rule; server typecheck; test catalog | ws `1445659ae9` | macOS, Node 22 | `private-network-composition.ts` | UC-008 | Pass | `IMP-24-host-test.txt` | `3 passed (3)`; without the rule `1 failed`; `[typecheck] PASS` |
+| IMP-25 | the VPN tab spec with and without the fix; phone, phone-access and store specs; web typecheck and guards; module cycles | ws `57bf4ae5e5` | macOS, Node 22 | `VpnPhoneSetup.vue`, `vpnPhonesStore.ts` | UC-005 | Pass | `IMP-25-vpn-tab-fix.txt` | without the fix `2 failed`; with it `11 passed`; 142 files (1485 tests); `[typecheck] PASS` |
+| IMP-26 | the new extension case before and after; the package's tests; the whole suite | ext `b878fef` | macOS, Node 22, scripted program | the server part's `status` and restart | UC-002 | Pass | `IMP-26-extension-start-failure.txt` | before: `actual 5, expected 4`; after: `tests 181 … pass 181` |
+| IMP-27 | built server, web dev server, a program that exits with 3 and then runs; the pages left open | ws `57bf4ae5e5`; ext `b878fef` | macOS, 127.0.0.1, headless Chrome | the whole path of CR-945-05 | UC-005 | Pass | `IMP-27-vpn-tab-running-app.txt` | the reason with "Open AutoByteus VPN", then the three steps within 2 s; `page errors: []` |
 
 Earlier results that still stand (their code has not changed beyond the name in help texts and comments):
 
@@ -325,6 +351,9 @@ Earlier results that still stand (their code has not changed beyond the name in 
     application-SDK chat styles and probes. The two sides meet in documents only (one conflict, in
     `node_access_model.md`, both texts kept). IMP-19 to IMP-22 all ran after it. Nothing else is owed.
   - `feddd17` changed no file of the extensions branch's tree.
+- After `CRR-003`'s fixes: reran what they reach (IMP-25, IMP-26). IMP-16 is covered again by IMP-26. IMP-17 stands (the
+  page and its texts are unchanged), IMP-18 stands for the working-VPN path (the fix acts only after a failed question,
+  and the tab's specs pass), and the server, launcher, program and phone results stand (no code of theirs changed).
 - Not run, and why:
   - A real iPhone or Android phone with the WireGuard app; a real router, the internet, a domain provider (need the
     user's yes; AC-006 has a test stand-in only, AC-007 is his phone).
@@ -345,6 +374,9 @@ Earlier results that still stand (their code has not changed beyond the name in 
 - Found and corrected: the page did not redraw at once after an action and cut the cloud command; a pair request read
   "added by , wants to pair"; Connected phones stayed empty after a one-tap connect; on the phones, two questions at
   Android's start and a long name wrapping left-aligned on iPhone.
+- This round (IMP-27): the VPN tab while the program cannot start and after it can, in en and zh-CN at 1440 and en at
+  390; the card while it cannot. Seen and not changed, both older than this ticket: the panel's header is cut at 390 px
+  (`FU-008`), and the card keeps the start failure after a recovery (`FU-007`).
 - Not verified in the running app: the switch dialog (VIS-032–034) and a phone's new code (VIS-058, 059), both covered
   by specs; iPad and tablet layouts; very large system text; screen readers; real devices.
 

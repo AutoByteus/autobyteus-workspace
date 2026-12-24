@@ -8,6 +8,7 @@
 | IR-002 | Solution Designer, `solution-revision-record.md`, SR-008 | None | `Requirement Gap` | `SR-008`, `ARCH-REV-003` | The finished parts go to code review; no code change |
 | IR-003 | code reviewer, `code-review-report.md`, round 1 (`CRR-001`) | CR-945-01 to 04, AR-016 | `Local Fix` (01, 03, 04); `Design Impact`, answered by `SR-009` (02) | `SR-009`, `ARCH-REV-004`, `CRR-001` | The four findings fixed in the VPN program; back to code review as parts |
 | IR-004 | Solution Designer, `solution-revision-record.md`, SR-011; code reviewer, `CRR-002` | None | `Initial Baseline` of the complete implementation | `SR-010`, `SR-011`, `ARCH-REV-004`, `CRR-002` | Complete; to the full code review |
+| IR-005 | code reviewer, `code-review-report.md`, round 3 (`CRR-003`) | CR-945-05, CR-945-06 | `Local Fix` | `CRR-003` | Both fixed; to a targeted code review |
 
 ## Revision Entries
 
@@ -97,3 +98,23 @@
   new module cycle
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: the handoff's "Known Risks"; no real phone, WireGuard app, router or domain
+
+### IR-005 — The VPN tab says why when the VPN does not run, and recovers
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, round 3 (`CRR-003`, Fail, Local Fix)
+- Triggering finding IDs: `CR-945-05` (High), `CR-945-06` (Low)
+- Classification: `Local Fix`
+- Prior authoritative result: `CRR-003` Fail on `IR-004`
+- Current authoritative result: both findings fixed; back to code review
+- Related solution revision IDs: `N/A`
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-003`. API/E2E, delivery: `N/A`
+- Why this revision is recorded: rework after a failed full review
+- Approved behavior or requirement IDs affected: UC-005, UC-002
+- Implementation delta: workspace `57bf4ae5e5` (the tab and its store; one sentence in `private_network.md`);
+  extensions `b878fef` (no `needsSetup` beside a start failure, after the review's suggestion; one retry waits at a time,
+  a fault found while fixing)
+- Changed files or areas: `implementation-handoff.md`, "This Round"
+- Local validation and result: IMP-25 to IMP-27 pass
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: `FU-006` to `FU-008`; no real phone, WireGuard app, router or domain
