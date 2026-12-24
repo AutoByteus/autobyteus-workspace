@@ -132,21 +132,21 @@
             </div>
           </div>
           <div class="pn-actions flex flex-shrink-0 items-center gap-2">
-            <template v-if="network.phases[node.nodeId] === 'declined'">
+            <template v-if="phaseOf(node) === 'declined'">
               <span class="text-sm text-slate-600" role="status" :data-testid="`private-network-declined-${node.name}`">{{ owner(node) ? t(k('found.declined'), { account: owner(node) }) : t(k('found.declinedUnknown')) }}</span>
-              <button type="button" class="h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`private-network-pair-again-${node.name}`" @click="pair(node)">{{ t(k('found.pairAgain')) }}</button>
+              <button type="button" class="h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60" :disabled="askingOnLocal(node)" :data-testid="`private-network-pair-again-${node.name}`" @click="pair(node)">{{ t(k('found.pairAgain')) }}</button>
             </template>
-            <template v-else-if="network.phases[node.nodeId] === 'waiting'">
+            <template v-else-if="phaseOf(node) === 'waiting'">
               <span class="text-sm text-slate-600" role="status">{{ owner(node) ? t(k('found.waiting'), { account: owner(node) }) : t(k('found.waitingUnknown')) }}</span>
-              <button type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`private-network-cancel-${node.name}`" @click="network.cancel(node.nodeId)">{{ t(k('found.cancel')) }}</button>
+              <button type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`private-network-cancel-${node.name}`" @click="network.cancel(keyOf(node))">{{ t(k('found.cancel')) }}</button>
             </template>
-            <span v-else-if="network.phases[node.nodeId] === 'reaching'" class="inline-flex items-center gap-2 text-sm text-slate-600" role="status"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t(k('found.pairing')) }}</span>
+            <span v-else-if="phaseOf(node) === 'reaching'" class="inline-flex items-center gap-2 text-sm text-slate-600" role="status"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t(k('found.pairing')) }}</span>
             <!-- someone else's node: Pair sends a request; its owner accepts -->
             <button
               v-else-if="kindOf(node) === 'teammate'"
               type="button"
               class="h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60"
-              :disabled="!online(node)"
+              :disabled="!online(node) || askingOnLocal(node)"
               :data-testid="`private-network-pair-${node.name}`"
               @click="pair(node)"
             >{{ t(k('found.pair')) }}</button>
@@ -206,7 +206,7 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
-import { usePrivateNetworkNodesStore, type FoundOnPrivateNetwork } from '~/stores/privateNetworkNodesStore'
+import { foundPairKey, usePrivateNetworkNodesStore, type FoundOnPrivateNetwork, type PairPhase } from '~/stores/privateNetworkNodesStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { extensionTextOf } from '~/types/extensions'
 import { EMBEDDED_ENTRY_ID } from '~/types/node'
@@ -355,11 +355,15 @@ async function reject(id: string): Promise<void> {
 }
 
 // ---- Pair with someone else's node (a request its owner accepts)
+const keyOf = (node: FoundOnPrivateNetwork): string => foundPairKey('private', node.nodeId)
+const phaseOf = (node: FoundOnPrivateNetwork): PairPhase | undefined => network.phases[keyOf(node)]
+/** The node's row under Found on your local network is asking right now: one request per node at a time (autobyteus-944). */
+const askingOnLocal = (node: FoundOnPrivateNetwork): boolean => network.phases[foundPairKey('local', node.nodeId)] === 'reaching'
 const pairError = reactive<Record<string, string>>({})
 async function pair(node: FoundOnPrivateNetwork): Promise<void> {
   delete pairError[node.nodeId]
   try {
-    await network.requestPair({ key: node.nodeId, address: node.address, nodeId: node.nodeId, machine: node.machine.id, name: node.name }, () => list.askAll())
+    await network.requestPair({ key: keyOf(node), address: node.address, nodeId: node.nodeId, machine: node.machine.id, name: node.name }, () => list.askAll())
   } catch (error) {
     pairError[node.nodeId] = failureText(error)
   }

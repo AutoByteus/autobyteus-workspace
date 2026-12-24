@@ -1,0 +1,58 @@
+Case: J-09 (UC-008; AC-009; QR-002)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM; packaged app on computer-e (10.77.0.15, no private network, fresh), B visible on both networks  Date: 2026-12-24
+Steps: lab/j09.sh. The code field is blurred in screenshots; setup codes are not written.
+e interfaces: lo 127.0.0.1 | eth0 10.77.0.15
+from e, B at its tailnet address: 000
+unreachable
+
+--- B's owner creates an access code
+b access code addresses: {"address":"100.64.0.2:8000","otherAddresses":["10.77.0.12:29695"],"expiresAt":"2026-12-24T08:51:14.400Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode
+
+--- e: the Add node form
+lists on this computer: {"local":"r-d at 10.77.0.14:46575 | Control | Pair | computer-b at 10.77.0.12:29695 | Control | Pair","private":"(absent)"}
+1. nothing typed, code pasted: address="100.64.0.2:8000" | code read: (absent) | join first: This access code is for a node on your private network (100.64.0.2). This computer’s node must join your private network first. | Install one in Extensions | error: (absent) / (absent) | Add enabled: false
+shot J-09-default-join-first.png
+2. local address typed first, then the code: address="http://10.77.0.12:29695" | code read: Access code for the node at 10.77.0.12:29695: this AutoByteus will control it. | join first: (absent) | error: (absent) / (absent) | Add enabled: true
+shot J-09-typed-first.png
+3. code first, then the local address typed over the default: address="10.77.0.12:29695" | code read: Access code for the node at 10.77.0.12:29695: this AutoByteus will control it. | join first: (absent) | error: (absent) / (absent) | Add enabled: true
+4. an address the code does not name: address="http://10.77.0.14:29695" | code read: (absent) | join first: (absent) | error: (absent) / (absent) | Add enabled: true
+4b. after pressing Add: address="http://10.77.0.14:29695" | code read: (absent) | join first: (absent) | error: This access code is for the node at 100.64.0.2:8000, 10.77.0.12:29695. Clear the address, or use one of those. / (absent) | Add enabled: true
+shot J-09-unnamed-refused.png
+5. the field cleared again: address="" | code read: (absent) | join first: This access code is for a node on your private network (100.64.0.2). This computer’s node must join your private network first. | Install one in Extensions | error: This access code is for the node at 100.64.0.2:8000, 10.77.0.12:29695. Clear the address, or use one of those. / (absent) | Add enabled: false
+6. Add with the typed local address -> controlled nodes: eus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | 10.77.0.12 | 10.77.0.12:29695 | Server 1.5.21-beta.2 | Pair | Agents here can't work with 10.77.0.12 yet.
+6. errors: (absent) / (absent)
+shot J-09-added.png
+
+--- requests e sent on the home LAN
+      1 10.77.0.15 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.15 -> 10.77.0.12.29695  POST /rest/node-access/setup-exchanges
+      1 10.77.0.15 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.15 -> 10.77.0.12.29695  GET /rest/node-update?target=1.5.21-beta.2
+      1 10.77.0.15 -> 10.77.0.12.29695  POST /graphql
+
+===== J-09b: a row added by B's local address, then B's code pasted into the row (lab/rowadd.mjs) =====
+b access code addresses: {"address":"100.64.0.2:8000","otherAddresses":["10.77.0.12:29695"],"expiresAt":"2026-12-24T09:16:09.595Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode
+after remove, rows with 10.77.0.12: 0
+locator.innerText: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid^="node-row-"]').filter({ hasText: '10.77.0.12' }).first()
+
+    at default (/home/labuser/lab/rowadd.mjs:18:49)
+    at async file:///home/labuser/lab/drive.mjs:19:3
+shot debug-e.png
+requests e sent on the home LAN
+      1 10.77.0.15 -> 10.77.0.12.29695  POST /graphql
+      1 10.77.0.15 -> 10.77.0.12.29695  DELETE /rest/node-access/owner-credentials/owncred_564ac599a4fbeb6f24ad98d569bf8c1b
+b access code addresses: {"address":"100.64.0.2:8000","otherAddresses":["10.77.0.12:29695"],"expiresAt":"2026-12-24T09:18:11.752Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode
+after remove, rows with 10.77.0.12: 0
+row without a code: Lab B | 10.77.0.12:29695 | Needs connecting. This AutoByteus does not control Lab B yet. On the computer it runs on, run “autobyteus-docker status” to find its node name (the one with port 29695), the
+row with the code pasted: join first: (absent) | Connect enabled: true
+row after Connect: Lab B | 10.77.0.12:29695 | Server 1.5.21-beta.2 | Pair | Agents here can't work with Lab B yet.
+shot J-09-row-connected.png
+requests e sent on the home LAN
+      2 10.77.0.15 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.15 -> 10.77.0.12.29695  POST /graphql
+      1 10.77.0.15 -> 10.77.0.12.29695  POST /rest/node-access/setup-exchanges
+      1 10.77.0.15 -> 10.77.0.12.29695  GET /rest/node-update?target=1.5.21-beta.2
+      1 10.77.0.15 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.15 -> 10.77.0.12.29695  GET /rest/node-update?target=1.5.21-beta.2
+      1 10.77.0.15 -> 10.77.0.12.29695  POST /graphql

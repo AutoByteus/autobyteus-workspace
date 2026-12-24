@@ -14,8 +14,9 @@ import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
  * Access code · Add node. A code fills in the address and adds the node under control; without one the node is listed and
  * asks for a code on its row. No "Pair with it" (DEC-015). Codes and addresses are made up.
  */
-const encode = (address: string) => `abps_${Buffer.from(JSON.stringify({
-  nodeId: 'srv_studioSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', address, setupCode: 'made-up', expiresAt: new Date(Date.now() + 600_000).toISOString(),
+const encode = (address: string, otherAddresses: string[] = []) => `abps_${Buffer.from(JSON.stringify({
+  nodeId: 'srv_studioSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', address, ...(otherAddresses.length ? { otherAddresses } : {}), setupCode: 'made-up',
+  expiresAt: new Date(Date.now() + 600_000).toISOString(),
 })).toString('base64url')}`
 const submit = async (wrapper: ReturnType<typeof mount>) => {
   await wrapper.get('[data-testid="add-node-panel"]').trigger('submit')
@@ -39,7 +40,7 @@ describe('AddNodePanel', () => {
     expect(wrapper.get('[data-testid="add-node-code-read"]').text()).toBe('Access code for the node at 192.168.2.31:8001: this AutoByteus will control it.')
     expect(wrapper.get('[data-testid="add-node-name"]').attributes('placeholder')).toBe('Name (optional)')
     await submit(wrapper)
-    expect(h.add).toHaveBeenCalledWith(code, expect.objectContaining({ name: '', typedAddress: '192.168.2.31:8001' }))
+    expect(h.add).toHaveBeenCalledWith(code, expect.objectContaining({ name: '', address: '192.168.2.31:8001' }))
     expect(h.list.addNode).not.toHaveBeenCalled()
     expect((wrapper.get('[data-testid="add-node-code"]').element as HTMLInputElement).value).toBe('')
   })
@@ -74,6 +75,52 @@ describe('AddNodePanel', () => {
     await wrapper.get('[data-testid="add-node-name"]').setValue('x')
     await submit(wrapper)
     expect(wrapper.get('[data-testid="add-node-duplicate"]').text()).toBe('This is studio, already in your list.')
+  })
+
+  it('autobyteus-944 AC-009 a pasted code keeps a typed address, and "code read" and "join first" go by the address used (also a cleared field)', async () => {
+    h.add.mockResolvedValue({ ok: false, field: 'address', message: 'refused' })
+    const wrapper = mount(AddNodePanel)
+    const address = () => (wrapper.get('[data-testid="add-node-address"]').element as HTMLInputElement).value
+    const paste = async (text: string) => {
+      await wrapper.get('[data-testid="add-node-code"]').setValue(text)
+      await wrapper.get('[data-testid="add-node-code"]').trigger('input')
+    }
+    const joinFirst = () => wrapper.find('[data-testid="node-join-first"]')
+    const readText = () => wrapper.find('[data-testid="add-node-code-read"]')
+    // This computer's node is not on the private network; the code's default address is a private one.
+    const code = encode('100.64.9.9:8000', ['192.168.2.31:8001'])
+
+    // Typed first, pasted after: the typed address stays, and is the one used.
+    await wrapper.get('[data-testid="add-node-address"]').setValue('http://192.168.2.31:8001')
+    await paste(code)
+    expect(address()).toBe('http://192.168.2.31:8001')
+    expect(joinFirst().exists()).toBe(false)
+    expect(readText().text()).toBe('Access code for the node at 192.168.2.31:8001: this AutoByteus will control it.')
+    expect(wrapper.get('[data-testid="add-node-submit"]').attributes('disabled')).toBeUndefined()
+    await submit(wrapper)
+    expect(h.add).toHaveBeenLastCalledWith(code, expect.objectContaining({ address: 'http://192.168.2.31:8001' }))
+
+    // Cleared: the code's default is used, so this computer joins first.
+    await wrapper.get('[data-testid="add-node-address"]').setValue('')
+    expect(joinFirst().text()).toContain('100.64.9.9')
+    expect(readText().exists()).toBe(false)
+    expect(wrapper.get('[data-testid="add-node-submit"]').attributes('disabled')).toBeDefined()
+
+    // A code fills an empty field, and a later code replaces what an earlier one filled, never what was typed.
+    await paste(code)
+    expect(address()).toBe('100.64.9.9:8000')
+    await paste(encode('192.168.2.40:8001'))
+    expect(address()).toBe('192.168.2.40:8001')
+    await wrapper.get('[data-testid="add-node-address"]').setValue('192.168.2.31:8001')
+    await paste(encode('192.168.2.50:8001'))
+    expect(address()).toBe('192.168.2.31:8001')
+
+    // An address the code does not name: nothing is promised about it (also a private one), and Add is where it is refused.
+    expect(readText().exists()).toBe(false)
+    await wrapper.get('[data-testid="add-node-address"]').setValue('100.64.7.7:8000')
+    expect(joinFirst().exists()).toBe(false)
+    expect(readText().exists()).toBe(false)
+    expect(wrapper.get('[data-testid="add-node-submit"]').attributes('disabled')).toBeUndefined()
   })
 
   it('REQ-010: a code for a private-network address waits for this computer to join first; the title names a found-able network', async () => {

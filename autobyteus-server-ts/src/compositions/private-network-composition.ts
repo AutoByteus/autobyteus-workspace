@@ -142,6 +142,7 @@ export const composePrivateNetwork = async (input: Readonly<{
   const visibility = new NodeVisibility({ settings: getServerSettingsService(), localNetworkAllowed, changed: () => void announcer?.sync() });
   announcer = new LocalNetworkAnnouncer({
     visibility, localNetworkAllowed, ownNodeId, ownName: () => readComputerName(),
+    localAddresses: () => getNodeNetworkService().localAddresses(),
     port: () => { const address = input.httpServer().address(); return address && typeof address === "object" ? address.port : null; },
   });
   const announcing = announcer;

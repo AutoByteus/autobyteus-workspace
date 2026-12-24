@@ -1,0 +1,38 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-22-new-states.log
+# check: IMP-22
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.h9xsOX COREPACK_HOME=<home>/.cache/node/corepack node /private/tmp/ab944.yXGTEf/states/states-probe.mjs <worktree>/autobyteus-web /private/tmp/ab944.yXGTEf/states/out)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:38 CET, load 10.91 11.64 9.84
+en filled address: "100.88.80.80:8000"
+en code read, default: null
+en code read, other address typed: "Access code for the node at 192.168.2.45:8000: this AutoByteus will control it."
+en address not in code: "This access code is for the node at 100.88.80.80:8000, 192.168.2.45:8000. Clear the address, or use one of those."
+en cleared field: null
+en requests during add-form states: []
+en looking icon spins: "h-[18px] w-[18px] animate-spin motion-reduce:animate-none"
+en local Pair disabled while private row asks: [true,false]
+en control with a code lacking the row address: "This access code doesn’t include 192.168.2.45:8000. Create a new one on linux-box while it is on this local network."
+en requests during control refusal: []
+en allow prompt: "erin at 192.168.2.40:29695 Control Pair Accept connections from this network? To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and off
+en pair when this node does not answer: "erin at 192.168.2.40:29695 Control Pair This node did not answer."
+en by address when this node does not answer: "This node did not answer. Pair"
+en by address panel: "Paired nodes Other people’s nodes that this node works with. Agents on both nodes can work together; you don’t control them. Pair with someone else’s node This node did not answer. Pair No paired no
+en sideways scroll: false
+zh-CN filled address: "100.88.80.80:8000"
+zh-CN code read, default: null
+zh-CN code read, other address typed: "192.168.2.45:8000 上节点的访问码：此 AutoByteus 将控制它。"
+zh-CN address not in code: "此访问码属于 100.88.80.80:8000, 192.168.2.45:8000 上的节点。请清空地址，或使用其中一个地址。"
+zh-CN cleared field: null
+zh-CN requests during add-form states: []
+zh-CN looking icon spins: "h-[18px] w-[18px] animate-spin motion-reduce:animate-none"
+zh-CN local Pair disabled while private row asks: [true,false]
+zh-CN control with a code lacking the row address: "此访问码不包含 192.168.2.45:8000。请在 linux-box 连接到此局域网时，在其上新建一个访问码。"
+zh-CN requests during control refusal: []
+zh-CN allow prompt: "erin 位于 192.168.2.40:29695 控制 配对 接受来自此网络的连接？ 要配对，此节点必须接受来自此局域网的连接：对方节点会连回这里。适用于家庭和办公网络，不适用于公共 Wi-Fi。 允许并配对 取消"
+zh-CN pair when this node does not answer: "erin 位于 192.168.2.40:29695 控制 配对 This node did not answer."
+zh-CN by address when this node does not answer: "This node did not answer. 配对"
+zh-CN by address panel: "已配对的节点 与本节点协作的其他人的节点。两个节点上的智能体可以协作；你不控制它们。 与别人的节点配对 This node did not answer. 配对 还没有其他人的已配对节点。"
+zh-CN sideways scroll: false
+page errors: []
+exit 0

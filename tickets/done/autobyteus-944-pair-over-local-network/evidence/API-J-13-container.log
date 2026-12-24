@@ -1,0 +1,14 @@
+Case: J-13 (UC-006, UC-011; AC-008)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM; ubuntu:24.04 container running the built server; computer-c outside a container  Date: 2026-12-24
+Steps: lab/j13.sh. Only the address fields of codes are printed.
+
+docker.io/library/ubuntu:24.04
+container: /.dockerenv /.dockerenv; node health after 3 tries; interfaces: lo 127.0.0.1 | eth0 172.17.0.2
+1. the launcher's in-container client, with the address the launcher published:
+  code: address=10.77.0.1:8001 otherAddresses=null fields=address,expiresAt,nodeId,setupCode
+2. the server's own command, no --address:
+  no code; output: This node has no address another computer can reach. Pass --address <host:port> (where the other computer reaches it).
+3. the server's own command with --address:
+  code: address=10.77.0.1:8001 otherAddresses=null fields=address,expiresAt,nodeId,setupCode
+4. the same build outside a container, computer c (private network and local network accepted):
+  code: address=100.64.0.3:8000 otherAddresses=["10.88.0.13:34597"] fields=address,expiresAt,nodeId,otherAddresses,setupCode
+container removed
