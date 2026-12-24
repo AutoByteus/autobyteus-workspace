@@ -869,3 +869,12 @@ Principle 19 (the design walk); see also Case 65.
 - **How it was found:** a refused git commit was about to be accepted as a limit because "nothing is lost". That had been tested with one way of committing. The reviewer tested the sentence itself, with other commands and with ordinary edits.
 - **The fix adopted:** a file is asked about again at each open; folders are still remembered. The local program repeats an answer for 50 ms, because macOS otherwise asks at every small read.
 - **How to notice it:** for every cache or delay ask what a program does next with the old value. If it writes something derived from it, the delay is a lost update. And before "nothing is lost" goes into a document, test it with each ordinary way of changing data, not with the one that raised the question.
+
+### Case 68: One Seen-Set For Two Readers Of The Same Event (autobyteus-880 F-004, autobyteus-687)
+
+Principle 10 (one owner per fact); see also Case 6.
+
+- **The design said:** a Team member's usage event reaches the page on the member's own stream and on the Team's stream. The page adds it to the member's card or to the Team total, and one set of seen event IDs keeps a repeated event from being counted twice.
+- **What it missed:** the two copies have different jobs. When the member's copy came first, the set called the Team's copy a repeat and dropped it: the Team total missed the call. In the other order the member's card stayed old. Behind it was a second owner: the page added up a total that the server also had.
+- **The fix (autobyteus-687):** the page adds up nothing. Each agent's summary carries a revision, and the page keeps the higher one, so order and repeats do not matter. A Team's, Org's or host's total is the server's sum; the server says that it changed, and the page reads it.
+- **Notice it by:** when a page adds up events, ask who else has the sum. When one event arrives on two paths, ask what each copy is for before removing one as a repeat. Prefer a value with a revision over a change that must be applied exactly once.

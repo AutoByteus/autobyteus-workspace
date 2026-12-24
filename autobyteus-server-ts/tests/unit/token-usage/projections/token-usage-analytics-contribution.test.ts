@@ -20,15 +20,15 @@ describe("token usage analytics contribution projection", () => {
     const repeated = projectTokenUsageAnalyticsContribution(payload);
 
     expect(projected.bucketStart.toISOString()).toBe("2026-08-01T00:00:00.000Z");
-    expect(projected.runtimeKind).toBe("codex_app_server");
-    expect(projected.modelProvider).toBe("OPENAI");
-    expect(projected.providerName).toBeNull();
-    expect(projected.identityKey).toBe(repeated.identityKey);
+    expect(projected.identity.runtimeKind).toBe("codex_app_server");
+    expect(projected.identity.modelProvider).toBe("OPENAI");
+    expect(projected.identity.providerName).toBeNull();
+    expect(projected.runtimeModelKey).toBe(repeated.runtimeModelKey);
     expect(projected.facetKey).toBe(repeated.facetKey);
     expect([
       projected.providerKey,
       projected.modelKey,
-      projected.identityKey,
+      projected.runtimeModelKey,
       projected.facetKey,
     ].every(isTokenUsageAnalyticsOpaqueKey)).toBe(true);
   });
@@ -41,8 +41,8 @@ describe("token usage analytics contribution projection", () => {
         modelValue: null,
       }));
 
-    expect(project("a", "bc").identityKey).not.toBe(project("ab", "c").identityKey);
-    expect(project(null, "N;S1:x;").identityKey).not.toBe(project("N;", "S1:x;").identityKey);
+    expect(project("a", "bc").runtimeModelKey).not.toBe(project("ab", "c").runtimeModelKey);
+    expect(project(null, "N;S1:x;").runtimeModelKey).not.toBe(project("N;", "S1:x;").runtimeModelKey);
     expect(project("   ", "gpt-test").providerKey).toBe(project(null, "gpt-test").providerKey);
 
     const providerKeys = new Set(Array.from({ length: 128 }, (_, index) =>
@@ -74,12 +74,12 @@ describe("token usage analytics contribution projection", () => {
 
   it("accepts the SafeInt boundary and rejects overflow, negatives, and invalid observation time", () => {
     const boundary = buildCurrentTokenUsagePayload({ inputTokens: Number.MAX_SAFE_INTEGER, outputTokens: 0 });
-    expect(projectTokenUsageAnalyticsContribution(boundary).tokenTotals.accounting_total_tokens)
+    expect(projectTokenUsageAnalyticsContribution(boundary).tokenTotals.accounting_input_tokens)
       .toBe(BigInt(Number.MAX_SAFE_INTEGER));
 
     expect(() => projectTokenUsageAnalyticsContribution({
       ...boundary,
-      accounting_total_tokens: Number.MAX_SAFE_INTEGER + 1,
+      accounting_input_tokens: Number.MAX_SAFE_INTEGER + 1,
     })).toThrow(/outside JavaScript SafeInt/);
     expect(() => projectTokenUsageAnalyticsContribution({
       ...boundary,

@@ -1,0 +1,44 @@
+# API-15 web, API-16 server: the tests that guard API-F-001 and API-F-002; commit 5233050c71 (code 200e79806a), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24
+# vitest run tests/unit/token-usage tests/app-data-migrations/token-usage-earlier-usage-rows tests/integration/token-usage; test:nuxt components/workspace/usage components/settings/token-usage components/usage graphql/queries services/agentStreaming
+## API-16 server
+      Tests  210 passed (210)
+ Test Files  28 passed (28)
+ ✓ tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts (16 tests) 2101ms
+ ✓ tests/unit/token-usage/projections/unpriced-tokens.test.ts (17 tests) 17ms
+ ✓ tests/unit/token-usage/projections/usage-figures.test.ts (6 tests) 11ms
+## API-16 control, buildUsageFigures with the count rule of round 1 (expected: fails)
+      Tests  13 failed | 102 passed (115)
+     × a count that is not known stays so after a new call, in the row and in every sum with it; the amounts stay 1ms
+     × a model that gets its price between two calls keeps the tokens of the first in the count of the run and its Team 2ms
+     × a new call on usage that had a price only in part: how many tokens have none stays unknown, the amounts add up 115ms
+     × a period counts what its days count 1ms
+     × a price list without every price of the listed model 1ms
+     × a price list without the 1 h price 1ms
+     × a price list without the 5 min price 1ms
+     × a price list without the input price 4ms
+     × a price list without the output price, thinking counted once 1ms
+     × a price list without the price of cache reads 1ms
+     × a price list without the price of cache writes of an untold lifetime 1ms
+     × a price list without two prices 1ms
+     × counts only the part of a call that has no price 0ms
+ Test Files  2 failed | 15 passed (17)
+ ✓ tests/unit/token-usage/projections/usage-figures.test.ts (6 tests) 11ms
+## API-15 web
+      Tests  406 passed (406)
+ Test Files  41 passed (41)
+ ✓ components/settings/token-usage/__tests__/TokenUsageTaskStatisticsTable.spec.ts (10 tests) 169ms
+ ✓ components/settings/token-usage/analytics/__tests__/TokenUsageBreakdown.spec.ts (10 tests) 148ms
+ ✓ components/settings/token-usage/analytics/__tests__/TokenUsageTrendChart.spec.ts (7 tests) 100ms
+ ✓ components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts (24 tests) 588ms
+ ✓ graphql/queries/__tests__/operationDocuments.spec.ts (2 tests) 20ms
+## API-15 control, the five components as before the fix, d281288fca (expected: fails)
+      Tests  7 failed | 59 passed (66)
+   × a Team > says under the amount of a member and of the Team that a part has no price (AC-002) 37ms
+   × a run's usage > an amount for a part of the tokens (AC-002, DEC-030) > says it under the amount of a run's only model: null without a price 17ms
+   × a run's usage > an amount for a part of the tokens (AC-002, DEC-030) > without any amount it says only that there is no price, also when the count is not known 17ms
+   × the rows of a period > a group adds the counts of its rows, a row says it under its amount: 0 of its tokens (AC-002) 13ms
+   × the rows of a period > a group adds the counts of its rows, a row says it under its amount: 259000 of its tokens (AC-002) 12ms
+   × the rows of a period > a group adds the counts of its rows, a row says it under its amount: null of its tokens (AC-002) 9ms
+   × the runs of a period > says under the amount of a run that a part has no price: null tokens (AC-002) 11ms
+ Test Files  3 failed | 4 passed (7)
+ ✓ components/settings/token-usage/analytics/__tests__/TokenUsageTrendChart.spec.ts (7 tests) 107ms

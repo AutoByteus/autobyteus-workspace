@@ -14,7 +14,7 @@ export function releaseAgent() {
   return { marker, instructions, toolNames: [tool] };
 }
 
-type Usage = { getAgentRunTokenUsageSummary: { totalTokens: number; usageReportCount: number } };
+type Usage = { getAgentRunTokenUsageSummary: { grossInputTokens: number; outputTokens: number; modelCallCount: number } };
 
 type Graphql = (query: string, variables: { id: string }) => Promise<Usage>;
 
@@ -25,10 +25,11 @@ async function matchesLedger(graphql: Graphql, id: string, totals: number[]) {
   const deadline = Date.now() + 5000;
   do {
     const data = await graphql(
-      "query($id:String!){getAgentRunTokenUsageSummary(runId:$id){totalTokens usageReportCount}}", { id });
+      "query($id:String!){getAgentRunTokenUsageSummary(runId:$id){grossInputTokens outputTokens modelCallCount}}", { id });
     const usage = data.getAgentRunTokenUsageSummary;
-    if (usage?.totalTokens === total || Date.now() >= deadline) {
-      return usage && { totalEqual: usage.totalTokens === total, noCallCount: usage.usageReportCount === 0 };
+    const totalEqual = usage && usage.grossInputTokens + usage.outputTokens === total;
+    if (totalEqual || Date.now() >= deadline) {
+      return usage && { totalEqual, noCallCount: usage.modelCallCount === 0 };
     }
     await pause(100);
   } while (true);

@@ -156,10 +156,23 @@ export class ActiveCollaborationRootDirectory {
    * active root holds it (application- or system-owned runs). Reads only. One root holds a run; if several boundaries
    * claim it, that is logged and the run's own agent's claim wins.
    */
-  placeOf(agentRunIdInput: string): Readonly<{ root: RootExecutionIdentity; place: CollaborationRunPlace }> | null {
+  placeOf(agentRunId: string): Readonly<{ root: RootExecutionIdentity; place: CollaborationRunPlace }> | null {
+    return this.claimOn(agentRunId, (boundary, id) => boundary.hasAgentExecution(id));
+  }
+
+  /**
+   * The active root this agent run belongs to, as `placeOf`, and also for a member that left its Team and still works
+   * (autobyteus-687 C-5a: its usage counts for the Team). Reads only.
+   */
+  rootOwning(agentRunId: string): RootExecutionIdentity | null {
+    return this.claimOn(agentRunId, (boundary, id) => boundary.ownsAgentRun(id))?.root ?? null;
+  }
+
+  private claimOn(agentRunIdInput: string, holds: (boundary: ActiveRootMessageBoundary, agentRunId: string) => boolean):
+    Readonly<{ root: RootExecutionIdentity; place: CollaborationRunPlace }> | null {
     const agentRunId = agentRunIdInput.trim();
     const claims = [...this.active.values()]
-      .filter(({ boundary }) => boundary.hasAgentExecution(agentRunId))
+      .filter(({ boundary }) => holds(boundary, agentRunId))
       .map(({ root, boundary }) => Object.freeze({
         root: cloneRootExecutionIdentity(root),
         place: root.rootSubjectKind === "agent" && root.rootRunId === agentRunId ? "host" as const : "member" as const,

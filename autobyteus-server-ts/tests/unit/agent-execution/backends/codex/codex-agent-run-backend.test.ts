@@ -59,7 +59,7 @@ const waitForCondition = async (
   }
 };
 
-const createBackend = (overrides: Record<string, unknown> = {}) => {
+const createBackend = (overrides: Record<string, unknown> = {}, readAccount?: () => Promise<unknown>) => {
   const threadManager = {
     processAccount: vi.fn(() => ({ accountId: "default", signInRevision: 0 })),
     hasThread: vi.fn().mockReturnValue(true),
@@ -94,11 +94,9 @@ const createBackend = (overrides: Record<string, unknown> = {}) => {
   };
 
   const client = {
-    request: vi.fn().mockResolvedValue({
-      turn: {
-        id: "turn-1",
-      },
-    }),
+    request: vi.fn((method: string) => method === "account/read" && readAccount
+      ? readAccount()
+      : Promise.resolve({ turn: { id: "turn-1" } })),
     respondSuccess: vi.fn(),
     respondError: vi.fn(),
   };
@@ -393,6 +391,34 @@ describe("CodexAgentRunBackend", () => {
       await expect(backend.terminate()).resolves.toMatchObject({ accepted: false, code: "RUNTIME_COMMAND_FAILED" });
       errorLog.mockRestore();
     });
+  });
+
+  it.each([
+    ["a ChatGPT sign-in", async () => ({ account: { type: "chatgpt", planType: "plus" } }), "subscription"],
+    ["an API key", async () => ({ account: { type: "apiKey" } }), "per_token"],
+    ["an account type Codex adds later", async () => ({ account: { type: "made-up" } }), "unknown"],
+    ["no account (a custom provider)", async () => ({ account: null, requiresOpenaiAuth: false }), "unknown"],
+    ["an answer that fails", async () => { throw new Error("account/read failed"); }, "unknown"],
+  ])("reports how calls are paid on %s, asked once, and the usage before its turn's end", async (_name, readAccount, billing) => {
+    const { backend, codexThread, emitThreadEvent } = createBackend({}, readAccount as () => Promise<unknown>);
+    codexThread.runContext.runtimeContext.activeTurnId = "turn-paid";
+    const emitted: Array<{ eventType: string; payload: Record<string, unknown> }> = [];
+    backend.subscribeToSourceEventBatches((events) => { emitted.push(...events as never[]); });
+    await codexThread.billing.read();
+    const usage = (totalTokens: number) => ({
+      method: CodexThreadEventName.THREAD_TOKEN_USAGE_UPDATED,
+      params: { threadId: "thread-1", turnId: "turn-paid", tokenUsage: {
+        total: { totalTokens, inputTokens: totalTokens - 5, cachedInputTokens: 0, outputTokens: 5 },
+        last: { totalTokens: 15, inputTokens: 10, cachedInputTokens: 0, outputTokens: 5 } } },
+    });
+    emitThreadEvent(usage(15));
+    emitThreadEvent(usage(30));
+    emitThreadEvent({ method: CodexThreadEventName.TURN_COMPLETED, params: { threadId: "thread-1", turn: { id: "turn-paid" } } });
+    const usages = emitted.filter((event) => event.eventType === AgentRunEventType.TOKEN_USAGE_UPDATED);
+    expect(usages.map((event) => event.payload.billing)).toEqual([billing, billing]);
+    const lastUsage = emitted.lastIndexOf(usages.at(-1)!);
+    expect(emitted.findIndex((event) => event.eventType === AgentRunEventType.TURN_COMPLETED)).toBeGreaterThan(lastUsage);
+    expect(codexThread.client.request).toHaveBeenCalledTimes(1);
   });
 
   it("dispatches idle lifecycle events even when token usage updates were observed earlier", async () => {

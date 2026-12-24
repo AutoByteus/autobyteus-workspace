@@ -5,8 +5,8 @@
 // supplied by token-meter-tps-transport.e2e.test.ts, production AgentStreamingService/WS intake. The page reaches that
 // server through this Nuxt dev proxy, which adds the owner credential of AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL; the
 // server must allow the origin of --frontend-port (TESTING.md § Browser probes).
-// Cases: "—"/120 generation/tiny call kept/90 end-to-end/model vs totals/offline/keyboard help/en/zh narrow/
-// selection/reload "—"; live: scripted AGY end-to-end + generation + tiny calls on the real per-call event.
+// Cases: no card/120 generation/tiny call kept/90 end-to-end/model vs the run's rows/offline/keyboard help/en/zh narrow/
+// selection/reload without a card; live: scripted AGY end-to-end + generation + tiny calls on the real per-call event.
 // Browser errors fail; receipts retain hashes, wire frames, checks and cleanup. No paid inference.
 import fs from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
@@ -32,6 +32,11 @@ const result = { layer: backend ? 'Real scripted runtime/server/WS/browser' : 'D
 for (const file of ['components/workspace/usage/TokenUsageThroughputCard.vue', 'components/workspace/usage/TokenUsageMeterPanel.vue', 'stores/tokenUsageThroughput.ts', 'stores/tokenUsageMeterStore.ts', 'composables/useTokenUsageWorkspaceScope.ts']) {
   result.hashes[file] = createHash('sha256').update(await fs.readFile(path.join(web, file))).digest('hex');
 }
+/** The node's answer for a run without usage. */
+const noUsage = runId => ({ __typename: 'TokenUsageRunSummaryGraphql', runId, delegatedRunCount: 0, grossInputTokens: 0, outputTokens: 0,
+  cacheReadInputTokenRate: null, cacheState: 'unknown', billedCost: null, unbilledApiPriceCost: null, otherCost: null, unpricedTokens: 0,
+  runtimeModels: [], latestPromptTokens: null, effectiveContextWindowTokens: null, contextWindowUsagePercent: null,
+  contextCompactionThresholdTokens: null, latestRuntimeKind: null, hasCacheWriteRateAssumption: false, revision: 0 });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const port = async () => {
   const server = net.createServer(); await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -69,9 +74,8 @@ try {
   if (!backend) {
     await page.route('**/rest/health', r => r.fulfill({ contentType: 'application/json', body: '{"status":"ok"}' }));
     await page.route('**/graphql', r => {
-      const q = r.request().postDataJSON()?.query ?? '';
-      const data = q.includes('getStandaloneRunTokenUsageSummary') ? { getStandaloneRunTokenUsageSummary: null }
-        : q.includes('getAgentRunTokenUsageSummary') ? { getAgentRunTokenUsageSummary: null }
+      const { query: q = '', variables } = r.request().postDataJSON() ?? {};
+      const data = q.includes('getAgentRunTokenUsageSummary') ? { getAgentRunTokenUsageSummary: noUsage(variables.runId) }
         : q.includes('serverSettings') ? { serverSettings: [] }
         : q.includes('agentDefinitions') ? { agentDefinitions: [] }
         : q.includes('agentTeamDefinitions') ? { agentTeamDefinitions: [] }
@@ -80,18 +84,21 @@ try {
       return r.fulfill({ status: data === null ? 500 : 200, contentType: 'application/json', body: JSON.stringify({ data }) });
     });
     await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, ws => ws.send(JSON.stringify({ type: 'connected' })));
+    await page.routeWebSocket(/\/ws\/run-status(\?|$)/, () => undefined);
     // Two more requests every window makes since autobyteus-210 and the voice input extension.
     await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
     await page.route('**/rest/voice-input', r => r.fulfill({ json: { available: false } }));
   }
-  await page.goto(url); await page.locator('[data-test="throughput-card"]').waitFor();
+  await page.goto(url); await page.locator('[data-testid="token-tab"]').waitFor();
   await pause(4000); // settle cold Vite optimization/reload
   const read = selector => page.locator(`[data-test="${selector}"]`).innerText();
+  /** Without a reading there is no card. */
+  const noCard = () => page.locator('[data-test="throughput-card"]').waitFor({ state: 'detached' });
   const click = text => page.getByRole('button', { name: text, exact: true }).click();
   const probeState = async () => JSON.parse(await page.locator('[data-test="probe-state"]').textContent());
   const format = value => new Intl.NumberFormat('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value) + ' tokens/s';
   if (backend) {
-    assert.equal(await read('throughput-empty'), '—');
+    await noCard();
     await click('Connect');
     const connectedDeadline = Date.now() + 15000;
     while (!result.frames.some(row => row.type === 'CONNECTED')) {
@@ -111,8 +118,8 @@ try {
     const state = await probeState();
     const calls = result.frames.filter(row => row.type === 'TOKEN_USAGE_UPDATED');
     assert.equal(calls.length, 3);
-    assert.equal(new Set(calls.map(row => row.payload.turn_id)).size, 1);
-    assert.deepEqual(calls[0].payload.output_throughput, { method: 'end_to_end', output_tokens: 999, duration_ms: 2674 });
+    assert.deepEqual(calls.map(row => row.payload.reports_model_call), [true, true, true]);
+    assert.deepEqual(calls[0].payload.output_throughput, { method: 'end_to_end', output_tokens: 999, duration_ms: 2674, model: 'gemini-3.8-flash-low' });
     assert.equal(calls[1].payload.output_throughput.method, 'generation');
     assert.equal(calls[1].payload.output_throughput.output_tokens, 200);
     assert(calls[1].payload.output_throughput.duration_ms >= 850, JSON.stringify(calls[1].payload.output_throughput));
@@ -123,16 +130,16 @@ try {
     const displayed = await read('throughput-value');
     assert.equal(displayed, format(state.outputTokens / (state.durationMs / 1000)));
     assert.equal(await read('throughput-model'), 'gemini-3.8-flash-low');
-    await click('Other'); assert.equal(await read('throughput-empty'), '—');
+    await click('Other'); await noCard();
     await click('Live'); assert.equal(await read('throughput-value'), displayed);
     await click('Disconnect'); await pause(1200); assert.equal(await read('throughput-value'), displayed);
     await page.screenshot({ path: path.join(out, 'live-scripted.png'), fullPage: true });
     result.liveState = state;
-    result.checks = ['three same-turn calls carry their own output_throughput', 'AGY fractional duration rounded (end to end)',
+    result.checks = ['three calls carry their own output_throughput', 'AGY fractional duration rounded (end to end)',
       'generation window from first text_delta', 'tiny call carries none and keeps the shown value', 'exact run and reported model',
       'selection isolation', 'kept after disconnect'];
   } else {
-    assert.equal(await read('throughput-empty'), '—');
+    await noCard();
     assert.equal(await page.locator('[data-test="token-usage-primary"]').count(), 0);
     await page.screenshot({ path: path.join(out, 'no-reading.png'), fullPage: true });
     await click('Generation'); assert.equal(await read('throughput-value'), '120.0 tokens/s');
@@ -143,7 +150,7 @@ try {
     }
     await click('Tiny'); assert.equal(await read('throughput-value'), '120.0 tokens/s');
     await click('Totals'); assert.match(await read('throughput-model'), /exact-reported-model/);
-    assert.match(await page.locator('[data-test="token-usage-primary"]').innerText(), /aggregate-child-model/);
+    assert.match(await page.locator('[data-test="token-usage-primary"]').innerText(), /other-model-of-the-run/);
     const help = page.locator('[data-test="throughput-help"] summary'); await help.focus(); await page.keyboard.press('Enter');
     assert.equal(await page.locator('[data-test="throughput-help"]').getAttribute('open'), '');
     assert(await help.evaluate(el => el === document.activeElement));
@@ -160,15 +167,15 @@ try {
     const geometry = await page.locator('[data-test="throughput-card"]').evaluate(el => ({ client: el.clientWidth, scroll: el.scrollWidth, width: el.getBoundingClientRect().width }));
     assert(geometry.scroll <= geometry.client, JSON.stringify(geometry)); result.geometry = geometry;
     await page.screenshot({ path: path.join(out, 'end-to-end-zh-narrow.png'), fullPage: true });
-    await click('Other'); assert.equal(await read('throughput-empty'), '—');
+    await click('Other'); await noCard();
     await page.screenshot({ path: path.join(out, 'no-reading-zh-narrow.png'), fullPage: true });
     await click('Host'); assert.match(await read('throughput-value'), /90.0/);
     await click('English');
-    await page.reload(); await page.locator('[data-test="throughput-card"]').waitFor(); await pause(1500);
-    assert.equal(await read('throughput-empty'), '—');
-    result.checks = ['"—" without a reading', '120 generation on a single call', 'removed words absent', 'tiny call keeps value',
-      'reported model vs aggregate totals', 'keyboard help with method numbers', 'offline keeps value', '90 end-to-end with qualifier',
-      'zh-CN 320px no card overflow', 'selection switches immediately', 'reload shows "—"'];
+    await page.reload(); await page.locator('[data-testid="token-tab"]').waitFor(); await pause(1500);
+    await noCard();
+    result.checks = ['no card without a reading', '120 generation on a single call', 'removed words absent', 'tiny call keeps value',
+      'reported model vs the rows of the run', 'keyboard help with method numbers', 'offline keeps value', '90 end-to-end with qualifier',
+      'zh-CN 320px no card overflow', 'selection switches immediately', 'reload keeps no reading'];
   }
   assert.deepEqual(result.errors, []);
   result.status = 'pass';

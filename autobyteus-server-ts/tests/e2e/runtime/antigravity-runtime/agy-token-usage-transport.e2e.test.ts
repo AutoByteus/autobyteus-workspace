@@ -11,6 +11,8 @@ import { rootPrismaClient } from "repository_prisma";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+import { tokenUsageQueries, onlyRuntimeModel } from "../../helpers/token-usage-graphql.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
 import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
 
 // AGY token usage through the real server (REQ-002, AC-002, server side of AC-003). The fake AGY CLI
@@ -18,20 +20,14 @@ import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
 // AGY 1.2.16 recording: the DONE `agent_response` step with that call's usage (`input_tokens` without the cache
 // reads, `total_tokens = input + output`), then the turn's cumulative `result`. Usage is taken per step (one model
 // call each; token-meter-accuracy D-5) and the result's cumulative usage is not mapped. The Token Meter must count
-// gross input = input + cache read and the cache miss = input, on the WebSocket deltas and on the persisted run
-// record read through GraphQL.
+// gross input = input + cache read and the cache miss = input, on each recorded step and on the run's summary
+// read through GraphQL, which the live event also carries.
 // Run: RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs
 const fakeCommand = process.env["ANTIGRAVITY_CLI_COMMAND"] ?? "";
 const enabled = process.env["RUN_AGY_FAILURE_E2E"] === "1" &&
   spawnSync(fakeCommand, ["--version"], { stdio: "ignore" })["status"] === 0;
 const suite = enabled ? describe : describe.skip;
 type Wire = { type: string; payload: Record<string, unknown> };
-type Summary = {
-  grossInputTokens: number; standardInputTokens: number; cacheMissInputTokens: number; cacheReadInputTokens: number;
-  outputTokens: number; totalTokens: number; cacheReadInputTokenRate: number | null; cacheState: string;
-  apiCostStatus: string; estimatedApiTotalCost: number | null; latestRuntimeKind: string | null;
-  latestModelIdentifier: string | null; usageReportCount: number;
-};
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The recording has 11 turns, one model call each, with two automatic AGY compactions (turns 5 and 9). Cumulative
@@ -64,11 +60,7 @@ suite("AGY token usage counts cache reads in gross input through the real server
     if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
     return body.data;
   };
-  const summary = async (): Promise<Summary> => (await graphql<{ getAgentRunTokenUsageSummary: Summary }>(
-    `query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) { grossInputTokens standardInputTokens
-      cacheMissInputTokens cacheReadInputTokens outputTokens totalTokens cacheReadInputTokenRate cacheState
-      apiCostStatus estimatedApiTotalCost latestRuntimeKind latestModelIdentifier usageReportCount } }`,
-    { runId })).getAgentRunTokenUsageSummary;
+  const usage = watchRecordedUsage();
 
   beforeAll(async () => {
     process.env["AGY_FAKE_CASE"] = "usage_report";
@@ -86,6 +78,7 @@ suite("AGY token usage counts cache reads in gross input through the real server
         instructions: "Reply briefly.", category: "runtime-e2e", toolNames: [] } })).createAgentDefinition.id;
   });
   afterAll(async () => {
+    usage.stop();
     if (socket?.readyState === WebSocket.OPEN) socket.close();
     if (url) {
       if (runId) await graphql("mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }",
@@ -128,11 +121,11 @@ suite("AGY token usage counts cache reads in gross input through the real server
       sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `Turn ${index + 1}.` });
       await until(() => messages.filter((m) => m.type === "TURN_COMPLETED").length === index + 1
         && usageFrames().length === index + 1, `turn ${index + 1}`);
-      const frame = usageFrames()[index]!.payload;
-      expect(frame["quality_flags"], `turn ${index + 1} flags`).not.toContain("cumulative_snapshot_regressed");
+      const step = usage.of(runId)[index]!;
+      expect(step.quality_flags, `turn ${index + 1} flags`).not.toContain("cumulative_snapshot_regressed");
       const expected = expectedTurnDeltas[index];
       if (!expected) continue;
-      expect(frame, `turn ${index + 1} usage frame`).toMatchObject({
+      expect(step, `turn ${index + 1} usage`).toMatchObject({
         runtime_kind: "antigravity_cli",
         usage_scope: "per_call",
         input_token_semantic: "base_excludes_cache",
@@ -148,22 +141,20 @@ suite("AGY token usage counts cache reads in gross input through the real server
 
     // Persisted run record through the public read path (what the Token Meter loads).
     await wait(250);
-    const persisted = await summary();
+    const persisted = await tokenUsageQueries(graphql).summaryOf(runId);
     expect(persisted).toMatchObject({
       grossInputTokens: 696_661 + 904_704,
       standardInputTokens: 696_661,
-      cacheMissInputTokens: 696_661,
       cacheReadInputTokens: 904_704,
       outputTokens: 43,
-      totalTokens: 696_661 + 904_704 + 43,
       cacheState: "positive",
-      // AGY model ids are not in the catalog (out of scope): no cost, unchanged.
-      apiCostStatus: "price_missing",
-      estimatedApiTotalCost: null,
       latestRuntimeKind: "antigravity_cli",
       latestModelIdentifier: "gemini-3.8-flash-low",
-      usageReportCount: recordedTurnCount,
+      modelCallCount: recordedTurnCount,
     });
+    expect(usageFrames().at(-1)!.payload).toMatchObject({ run_id: runId, run_summary_after_event: {
+      gross_input_tokens: persisted.grossInputTokens, output_tokens: persisted.outputTokens, revision: persisted.revision } });
+    expect(onlyRuntimeModel(persisted)).toMatchObject({ runtimeKind: "antigravity_cli", modelDisplayName: "gemini-3.8-flash-low" });
     // AC-003 on the server side: gross covers the cache reads and the hit stays below 100% with uncached input.
     expect(persisted.grossInputTokens).toBeGreaterThanOrEqual(persisted.cacheReadInputTokens);
     expect(persisted.cacheReadInputTokenRate).toBeCloseTo(904_704 / (696_661 + 904_704), 9);

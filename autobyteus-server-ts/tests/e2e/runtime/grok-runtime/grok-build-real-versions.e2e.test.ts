@@ -182,11 +182,11 @@ async function change(runId: string, llmModelIdentifier: string, effort?: string
 async function tokens(runId: string, calls: number, counted: number, unified: boolean) {
   await vi.waitFor(async () => {
     const result = await graphql<{ getAgentRunTokenUsageSummary: object }>(
-      "query($id:String!) { getAgentRunTokenUsageSummary(runId:$id){ totalTokens grossInputTokens cacheReadInputTokens outputTokens usageReportCount latestModelIdentifier latestRuntimeKind latestPromptTokens } }",
+      "query($id:String!) { getAgentRunTokenUsageSummary(runId:$id){ grossInputTokens cacheReadInputTokens outputTokens modelCallCount latestModelIdentifier latestRuntimeKind latestPromptTokens } }",
       { id: runId });
     expect(result.getAgentRunTokenUsageSummary).toMatchObject({
-      totalTokens: calls * 120, grossInputTokens: calls * 100, cacheReadInputTokens: calls * 40, outputTokens: calls * 20,
-      usageReportCount: counted, latestRuntimeKind: "grok_build", latestModelIdentifier: expect.stringMatching(/^grok/),
+      grossInputTokens: calls * 100, cacheReadInputTokens: calls * 40, outputTokens: calls * 20,
+      modelCallCount: counted, latestRuntimeKind: "grok_build", latestModelIdentifier: expect.stringMatching(/^grok/),
       latestPromptTokens: unified ? null : 100,
     });
   }, { timeout: 5000 });
@@ -309,8 +309,8 @@ for (const { line, installer } of versions) {
         }
         // Only the negative ledger control changes the reader, after the real HTTP result.
         const badLedger = async (query: string, variables: object) => {
-          const result = await graphql<{ getAgentRunTokenUsageSummary: { totalTokens: number; usageReportCount: number } }>(query, variables);
-          result.getAgentRunTokenUsageSummary.totalTokens++;
+          const result = await graphql<{ getAgentRunTokenUsageSummary: { grossInputTokens: number; outputTokens: number; modelCallCount: number } }>(query, variables);
+          result.getAgentRunTokenUsageSummary.outputTokens++;
           return result;
         };
         const proof = await releaseTurn(server.mainUrl.host, run, marker, scenario === "wrong ledger" ? badLedger : graphql, 40000);
