@@ -9,6 +9,8 @@
 | CRR-003 | `code-review-report.md` | Correction after the Solution Designer's answer; SR-008 | Fail, `Local Fix` | Fail, `Local Fix` and `Design Impact` | CR-008 new; CR-007 reworded |
 | CRR-004 | `code-review-report.md` | Implementation Review; IR-003, IR-004 | Fail, `Local Fix` and `Design Impact` | Pass | CR-006, CR-007, CR-008 resolved |
 | CRR-005 | `api-e2e-test-review-report.md` | Test-code review; API-REV-001 | Pass | Not Applicable for test code; `Requirement Gap` | TR-001 new |
+| CRR-006 | `code-review-report.md` | Implementation Review; IR-005 | Pass (CRR-004); TR-001 open (CRR-005) | Pass | TR-001 resolved; CR-009, CR-010 new (Low) |
+| CRR-007 | `api-e2e-test-review-report.md` | Test-code review; API-REV-002 | Pass | Pass | CR-009 resolved; CR-010 open (Low) |
 
 ## Revision Entries
 
@@ -153,3 +155,61 @@ None open.
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: N-1 with the signed app blocks the release; the merge with `personal`; the user-only checks in the execution report
 - Evidence: `evidence/api-e2e/E09-disk.log`, `E19-mac-git-after-another.log`, `E19-AC009-three-computers-mac.log`, `E19-macos.log`
+
+### CRR-006 — A Mac asks again about each file; the target is merged
+
+- Canonical review report updated: `code-review-report.md` (and the state of TR-001 in `api-e2e-test-review-report.md`)
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; AR-014, AR-015, CRR-004's integration steps
+- Relevant solution revision IDs: SR-009, SR-010
+- Relevant architecture-review revision IDs: ARCH-REV-007, ARCH-REV-008
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-001 (before this change)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-004); `Requirement Gap` (CRR-005)
+- Current authoritative result: Pass
+- What changed in the review result and why: SR-010 is built as designed and the merge is right. The tests do not hold one half of the door's rule, and one line of a document is wrong; both are Low.
+- Supported product scenario / material-premise basis changes: S-6 added; candidates C-21 to C-24
+- Correction: CRR-005 passed on "no work was lost" for the refused commits and called accepting them reasonable. It had been measured with one way of committing only. The architecture review tested it and found that ordinary edits on a Mac did remove another computer's change (AR-014).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open, `Requirement Gap` | Resolved | SR-009, SR-010, IR-005 | REQ-004, REQ-005, AC-009, AC-011, DEC-834-10, 21 and 22 read; the limits stand in the three documents; the refused commits are gone (IMP-46) |
+
+- New or remaining finding IDs: CR-009 (Low), CR-010 (Low)
+- Material score or classification changes: 10 → 9.9; categories 10 and 11 at 9.5
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the Mac side again on joined nodes; QR-002 on a Mac; the phone's workspace menu; N-1
+- Evidence: `review-evidence/crr-006/`, IMP-39 to IMP-47
+
+### CRR-007 — The missing test of the door's rule
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: the one changed test
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; R11, CR-009
+- Relevant solution revision IDs: SR-010, SR-011
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-006)
+- Current authoritative result: Pass
+- What changed in the review result and why: the test CR-009 asked for is in the file server and is right.
+- Supported product scenario / material-premise basis changes: none. SR-011 restates QR-002 for a Mac (25 s); no code change
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-009 | Open, Low | Resolved | API-REV-002, `dc633cd` | The test read; it fails without the condition (`R11-door-test.log`) |
+| CR-010 | Open, Low | Open | — | `file_shares.md:24` is unchanged; to delivery's documentation sync |
+
+- New or remaining finding IDs: CR-010 (Low)
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: N-1 blocks the release; restart and force-kill were not repeated with the new Mac mount options; the user-only checks in the execution report
+- Evidence: `evidence/api-e2e/R11-door-test.log`
