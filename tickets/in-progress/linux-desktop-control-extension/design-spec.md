@@ -1,12 +1,12 @@
 # Design Spec: Desktop Control (autobyteus-60)
 
 ## Solution And Approval Basis
-- Current solution revision ID: SR-002
-- Approved requirements: `requirements-doc.md`, SR-002, by the user on 2026-12-24 (quoted there)
+- Current solution revision ID: SR-003 (answers ARCH-REV-001, AR-001 to AR-008)
+- Approved requirements: `requirements-doc.md`, by the user on 2026-12-24 (quoted there); SR-003 changes no approved behavior
 - Behavior-defining supplement: `card/desktop-control-card.html` and `.png`
 - User approval of the design: Not required (he delegated design choices)
 - Design status: Ready
-- Investigation notes: `investigation-notes.md` (E-01 to E-17)
+- Investigation notes: `investigation-notes.md` (E-01 to E-24)
 - Authorities read (2026-12-24): `references/design-principles.md`; `DESIGN.md` of autobyteus-workspace and of autobyteus-extensions
 - Conflicts with project principles: None. The extension contract grows only by optional fields (DESIGN.md, "the second
   exception"): the new `stop` argument and the extra program files are optional; the new role needs contract version 5.
@@ -24,7 +24,7 @@
 - Architectural risk: High. A new trust boundary (agents see and operate the user's real desktop), a frozen contract that
   grows, behavior that depends on GNOME.
 - Escalation trigger: any need to reach the desktop other than through the portal, to show a prompt without the user
-  pressing Allow, or to store pictures or typed text elsewhere: back to the Solution Designer.
+  pressing Allow beyond the one case DEC-008 accepts, or to store pictures or typed text elsewhere: back to the Solution Designer.
 
 ## Architecture Investigation Evidence
 | Source | Observation | Decision supported | Uncertainty |
@@ -33,10 +33,17 @@
 | E-05 | First event of a session is lost; unknown key symbols vanish; paste is exact | Warm-up at start; text always by paste | None |
 | E-06 | The remembered permission reopens after a top-bar stop | `stopped` is stored | None |
 | E-12 (P1 to P6) | The message contract below carried the whole flow | Data contract | Node as parent |
+| E-18 | Interaction, clipboard and "remember" can each be off; without the last there is no token | `incomplete` with `turnOn` | None |
+| E-19 | `Lookup` tells without a prompt whether the permission exists | A tool's start checks it first | None |
+| E-20 | A restore took at most 0.10 s with four busy loops per core | A tool's start waits 1 s | None |
+| E-21 | With the shared screen gone, the portal opens no window, returns no stream and empties the stored permission for good | `screenGone`: delete it, ask again | Real unplugging |
+| E-22, E-23 | A logout closes the session; a killed program's session ends at once; a stop during a failing command is still seen | Failure rules | Real logout |
+| E-24 | Team members have no run-catalog row | Name from the live run's agent definition | None |
 | E-13 | Positions are in the frame's real pixels; the portal bounds them by the scaled size | The session program alone maps positions | Several screens |
 | E-14 | A dead parent must not keep a session open | Ending never depends on reporting | None |
 | `server-part-host.ts:36-44`, `extension-manager.ts` `unload` | One `stop` for all causes | `stop(ctx, { removing })` | None |
-| `computer-composition.ts` | `isApplicationRun`, agent name from the run catalog | Same two facts, same sources | None |
+| `computer-composition.ts` | `isApplicationRun` | Same fact, same source | None |
+| `run-events-composition.ts:114-119` | A live run's agent name through `config.agentDefinitionId` | Same source for the name | None |
 
 ## Intended Change
 Add the extension `desktop-control`, which fills a new node role of the same name, and six opt-in agent tools in core that
@@ -61,7 +68,7 @@ call it. Teach the Computer Use Operator to use them.
 | UC | Status | Current path | Target path | Spines |
 | --- | --- | --- | --- | --- |
 | UC-001 | New | Extension Manager install (exists) | Install, `start(ctx)` checks the desktop, the card shows ready, missing or unsupported | DS-005 |
-| UC-002 | New | None | Card → `allow` → session program → GNOME's prompt → permission stored | DS-002 |
+| UC-002 | New | None | Card → `allow` → session program → GNOME's prompt → permission stored, or a notice for each other answer | DS-002 |
 | UC-003 | New | None | Tool → DesktopControl → role action → Control → session program → portal | DS-001 |
 | UC-004 | New | None | Top bar closes the session → `ended: stopped` → stored; or card → `stop` | DS-003 |
 | UC-005 | New | None | Lock closes the session → `ended: locked`, nothing stored | DS-003 |
@@ -96,11 +103,12 @@ call it. Teach the Computer Use Operator to use them.
 | Permission record | `ctx.dir/permission.json`, 0600 | `restoreToken` | Names the remembered permission; replaced by what each start returns | Permission section | Permission section |
 | | | `stopped` | The user stopped control; only Resume clears it | Same | Same |
 | Picture | `ctx.dir/pictures/<uuid>.png`, 0600 | PNG, longest side at most 1568 | What one look showed; deleted after 24 h | Session program | The agent, by path |
-| Role action `view` | Core → extension | `run: { id, agentName }` | Who asks; `agentName` may be null | Core | Control |
+| Role action `view` | Core → extension | `run: { id, agentName }` | Who asks; `agentName` is null only when its definition cannot be read | Core | Control |
 | Role action `act` | Core → extension | `run`, `action` (below) | One action | Core | Control |
 | Role answer | Extension → core | `outcome: "done"`, for `view` also `picture: { path, width, height }` | Done | Control | Core, strictly |
 | | | `outcome: "refused"`, `reason`, `message` | Not done, and what the user can do | Control | Core, strictly; it passes `reason` on and never interprets it |
-| Page action `status` | Extension → page | `state`, `notice`, `agentName`, `missing`, `command`, `words` | What the card shows | Control | Page |
+| Page action `status` | Extension → page | `state`, `notice`, `inUse`, `agentName`, `missing`, `command`, `words` | What the card shows | Control | Page |
+| Part `status(ctx)` | Extension → node | `ready`, `message` | The generic card's pill and line | Control | Core |
 
 Actions (`x`, `y` in pixels of the picture `view` returned):
 ```
@@ -113,9 +121,14 @@ Actions (`x`, `y` in pixels of the picture `view` returned):
 Refusal reasons, owned by the extension: `not_ready` (missing package or unsupported desktop), `not_allowed`, `stopped`,
 `locked`, `in_use`, `outside_picture`, `unknown_key`, `not_pasted` (no window took the text).
 
-Page `state`: `needs` | `notSupported` | `notAllowed` | `asking` | `allowed` | `stopped`. `notice` (only with
-`notAllowed`): `cancelled` | `noAnswer` | `viewOnly` | null. `agentName` is set only while a run holds the desktop.
-`words`: the prompt's own labels in the system's language, `{ interaction, remember, share }`.
+Page `state`: `needs` | `notSupported` | `notAllowed` | `asking` | `allowed` | `stopped`.
+- `inUse` (boolean): a run holds the desktop. `agentName`: its name, or null; the card then says "An agent". Stop is shown
+  whenever `inUse` is true, whatever the name.
+- `notice` (only with `notAllowed`, in memory only, null after a restart): `{ kind }`, kind `cancelled` | `noAnswer` |
+  `incomplete` | `locked` | `permissionGone` | `screenGone` | `failed`; `incomplete` also has
+  `turnOn: ("interaction" | "clipboard" | "remember")[]`. Each kind's text is in the supplement.
+- `words`: the prompt's own labels in the system's language without their underscore, `{ interaction, clipboard, remember, share, cancel }`.
+- `missing`: package names with apt, else plain names; `command`: the one command line, or null.
 
 **Session program messages** (JSON lines; first line is the job):
 ```
@@ -123,38 +136,97 @@ Page `state`: `needs` | `notSupported` | `notAllowed` | `asking` | `allowed` | `
 { "do": "forget", "restoreToken" }      -> { done: true } and exits
 { "do": "session", "restoreToken"|null, "promptSeconds" }
   -> { "event": "started", "restoreToken" }
-  -> { "event": "ended", "reason": "cancelled"|"noAnswer"|"viewOnly"|"locked"|"stopped"|"ended", "restoreToken"? }
+  -> { "event": "ended", "reason": <below>, "message"?, "turnOn"?, "restoreToken"? }
+     before started: "permissionGone" | "cancelled" | "noAnswer" | "incomplete" | "screenGone" | "locked" | "failed"
+     after started:  "locked" | "stopped" | "failed" | "ended"
 { "id", "do": "view", "path" }          -> { id, ok, width, height }
 { "id", "do": "act", "action" }         -> { id, ok } or { id, refused: "outside_picture"|"not_pasted", message }
 { "do": "end" }                         -> ended
 ```
 The keys action carries key symbols: the Control section turns names into them and refuses unknown ones before sending.
-The token goes over stdin, never as an argument. `viewOnly` returns the token so that the useless permission is deleted.
+The token goes over stdin, never as an argument. `incomplete` returns the token, if there is one, so that the useless
+permission is deleted. A command that fails has no answer of its own: the program ends with `failed` and a message.
+
+**Before a tool's session starts** the program asks the permission store (`Lookup`), which opens no window. No entry:
+`permissionGone`. `Start` then waits `promptSeconds`: 120 for `allow`, 1 for a tool.
+
+**How each end is handled** (one rule: only `stopped` is the user's stop; every other end leaves the next call free to try):
+| End | During | Permission | Card | The agent's call gets |
+| --- | --- | --- | --- | --- |
+| `started`, then we end it | `allow` | Token stored, `stopped: false` | `allowed` | - |
+| `cancelled`, `noAnswer`, `incomplete`, `screenGone` | `allow` | Entry and record deleted | `notAllowed` with the notice | - |
+| `locked`, `failed` | `allow` | Nothing stored | `notAllowed` with the notice | - |
+| `permissionGone`, `noAnswer`, `cancelled`, `incomplete` | A tool's start | Entry and record deleted | `notAllowed`, notice `permissionGone` | `not_allowed` |
+| `screenGone` | A tool's start | Same | `notAllowed`, notice `screenGone` | `not_allowed` |
+| `locked` | Start or session | Kept | `allowed` | `locked` |
+| `stopped` | Session | `stopped: true`, before the answer | `stopped` | `stopped` |
+| `failed`; or the program exits without `ended`; or it does not answer in 15 s and is killed | Start or session | Kept | `allowed` | Thrown error with the message, `DESKTOP_CONTROL_FAILED` |
+| Card's Stop | Session | `stopped: true` first, then the program is killed | `stopped` | `stopped` |
+| `stop(ctx)` | Start or session | Kept, or deleted with `removing` | Off or gone | Thrown error "Desktop Control was turned off, updated or removed." |
+| 2 minutes without use | Between calls | Kept | `allowed` | - |
+
+A stop wins over a failure: before it reports `failed`, the program handles a close that is already waiting (0.3 s). When the
+desktop itself ends (`org.gnome.Shell` left the bus: logout, shutdown) the reason is `failed`, not `stopped`.
 
 - Identities: one permission per node; one session program per session; one holder run at a time.
 - Invariants: `stopped` exists only with a permission. No session exists while `stopped`. A prompt appears only for `allow`;
-  a tool's start waits at most 3 s, then withdraws the request and answers `not_allowed`.
-- Permission lifecycle: created by a successful `allow`; its token replaced at each start; deleted by Forget, Remove, a
-  view-only answer, or a tool's start that got `noAnswer`, `cancelled` or `viewOnly` (the desktop no longer honours it).
+  the one exception is DEC-008, at most 1 s.
+- Permission lifecycle: created by a successful `allow`; its token replaced at each start; deleted by Forget, Remove and the
+  ends in the table above.
+- Picture lifecycle: created by `view`; deleted after 24 h by an hourly check while the extension is on; all deleted at
+  `start` and at `stop(ctx)`, so none stays while it is Off and none outlives a crash once it is on again.
 
 Examples:
 ```json
 { "restoreToken": "2f77ab47-e683-4af4-85e1-4353a3075993", "stopped": false }
 { "run": { "id": "r1", "agentName": "Computer Use Operator" }, "action": { "type": "click", "x": 512, "y": 120, "button": "left", "count": 1 } }
 { "outcome": "refused", "reason": "stopped", "message": "The user stopped Desktop Control. Ask them to press Resume in Settings → Extensions → Desktop Control. Do not try again before that." }
-{ "state": "notAllowed", "notice": "viewOnly", "agentName": null, "missing": [], "command": null, "words": { "interaction": "Fernzugriff zulassen", "remember": "Diese Auswahl merken", "share": "Freigeben" } }
+{ "state": "notAllowed", "notice": { "kind": "incomplete", "turnOn": ["clipboard"] }, "inUse": false, "agentName": null, "missing": [], "command": null,
+  "words": { "interaction": "Fernzugriff zulassen", "clipboard": "Zugriff auf die Zwischenablage erlauben", "remember": "Diese Auswahl merken", "share": "Freigeben", "cancel": "Abbrechen" } }
+{ "state": "allowed", "notice": null, "inUse": true, "agentName": null, "missing": [], "command": null, "words": { } }
+{ "event": "ended", "reason": "failed", "message": "no picture arrived" }
 ```
+
+**Readiness rule** (Control, at `start` and on "Check again"; opens no window):
+1. `notSupported` when any of these fails, read from the node's environment without Python: `XDG_SESSION_TYPE` is `wayland`;
+   `XDG_CURRENT_DESKTOP`, split at `:`, contains `GNOME`; `DBUS_SESSION_BUS_ADDRESS` is set. So a server without a desktop,
+   another desktop and Linux inside Windows get this.
+2. `needs` when a part is missing:
+| Part | How it is found | apt package | Named elsewhere |
+| --- | --- | --- | --- |
+| Python | Starting `/usr/bin/python3` fails with "not found" | `python3`, and the four below | Python 3 |
+| Python bindings | `import gi`, guarded, inside `check` | `python3-gi`, and the three below, which cannot be looked up without it | PyGObject |
+| GStreamer binding | `gi.require_version('Gst', '1.0')` | `gir1.2-gstreamer-1.0` | GStreamer's introspection data |
+| GStreamer plugins | Elements `pipewiresrc`; `videoconvert` | `gstreamer1.0-pipewire`; `gstreamer1.0-plugins-base` | GStreamer's PipeWire plugin; its base plugins |
+| Picture library | `gi.require_version('GdkPixbuf', '2.0')` | `gir1.2-gdkpixbuf-2.0` | GdkPixbuf's introspection data |
+| Desktop portal | No RemoteDesktop interface | `xdg-desktop-portal-gnome` | GNOME's desktop portal |
+3. `notSupported` when RemoteDesktop is below version 2 or the Clipboard interface is absent: the desktop is too old.
+`command` is `sudo apt install <missing>` when `/etc/os-release` names Debian or Ubuntu in `ID` or `ID_LIKE` (the Computer
+Engine's rule), else null: no other distribution was tested (DEC-005), so the card names the parts instead.
+
+**`status(ctx)`** answers from memory:
+| State | `ready` | `message` |
+| --- | --- | --- |
+| `needs` / `notSupported` | false | "A system package is missing." / "Not available on this desktop." |
+| `notAllowed` / `asking` | false | "Not allowed yet." / "Waiting for your answer." |
+| `allowed`, in use or not | true | "Allowed. An agent is using the screen." / "Allowed." |
+| `stopped` | true | "Stopped by you." |
+| Loaded but not started (Off) | false | "" |
 
 ### Data Contract Validation
 | UC | Step | Reads | Writes | Served? |
 | --- | --- | --- | --- | --- |
 | 001 | Check, missing package, other desktop | `check` answer | None | Yes |
-| 002 | Allow; cancel; no answer; view only | `ended` or `started` | Permission record | No at first: the view-only token was not returned, so its permission stayed. Added |
+| 002 | Allow; cancel; no answer; each of the three switches off; lock; failure | `ended` or `started` | Permission record | No at first: only interaction was handled (AR-002). `incomplete` with `turnOn` |
+| 002, 003 | Permission no longer there; screen no longer there | Permission store; no stream | Record deleted | No at first: a tool opened the prompt (AR-006). `permissionGone`, `screenGone` |
+| 003, 004 | A team member uses the desktop; the user looks at the card | `inUse`, `agentName` | None | No at first: the name stood for both (AR-001). `inUse` |
+| 003 | A command fails; the program dies; Off during a call | `ended: failed`, exit | None | No at first: no message (AR-004). Added with the table |
+| 003 | Picture after 24 h, also when Off | File age | Files deleted | No at first: Off had no owner for it (AR-005). `stop` deletes all |
 | 003 | First use after a restart; look; act | Record, frame size | Token, picture | No at first: the announced size mapped clicks wrongly at 1.25. The size no longer crosses the contract |
 | 003 | In use by another run; outside; unknown key; no text field | Holder, frame size, key table | None | Yes |
 | 004 | Top bar, card Stop, Resume, restart | `ended: stopped` | `stopped` | Yes |
 | 005 | Lock, use while locked, unlock | `ended: locked` | None | Yes |
-| 006 | Forget; Remove | Token | Record deleted | No at first: Remove was invisible. Added `removing` |
+| 006 | Forget; Remove; the store does not answer | Token | Record deleted | No at first: Remove was invisible. Added `removing` |
 
 - Checks run: `evidence/results/prototype-contract.md`, in the GNOME test desktop. The prototype sent real positions and
   sizes; in the target the session program does the mapping itself, with the prototype's proven formula.
@@ -182,7 +254,7 @@ Not Affected: new data only, in the extension's own new folder. A missing or unr
 - DS-005: `ExtensionManager → part.start → Control → DesktopProgram (check)`
 
 ## Return Or Event Spines
-- DS-003, at `Control`: `desktop closes session → session program (locked?) → ended → DesktopProgram → Control → Permission (stopped) → call in flight refused → card polls status`
+- DS-003, at `Control`: `desktop closes session → session program (desktop gone? locked?) → ended → DesktopProgram → Control → Permission (stopped) → call in flight refused → card polls status`
 
 ## Bounded Local Spines
 - DS-006, at `Control`: `call answered → (re)set 2-minute timer → end session → holder cleared`.
@@ -192,9 +264,9 @@ Not Affected: new data only, in the extension's own new folder. A missing or unr
 | ID | Narrative | Nodes | Owner | Off-spine |
 | --- | --- | --- | --- | --- |
 | DS-001 | The tool checks the arguments' shape and names its run. `DesktopControl` refuses an application's run, finds the provider and calls `view` or `act`. `Control` refuses by its state (not ready, asking, not allowed, stopped, in use), opens a session if none is open, and sends one command. The session program maps picture pixels to the screen, acts, waits 0.3 s for the screen to react, and answers. Core turns the answer into the tool's result | DesktopControl, Control, session program | DesktopControl for who may ask; Control for whether and when | Work-journal line, picture cleaning |
-| DS-002 | `allow` answers at once with `asking`; the page polls. The session program opens the prompt for up to 120 s. On success the token is stored and the session ended at once | Control, Permission, session program | Control | Prompt labels |
-| DS-003 | A session that closes without our asking means the user stopped it, unless the screen is locked | Session program, Control | Control | None |
-| DS-004 | End the session, delete the entry from the desktop's permission store, delete the record. If the store cannot be reached the record is still deleted and the log says so | Control, Permission | Control | None |
+| DS-002 | `allow` answers at once with `asking`; the page polls. The session program opens the prompt for up to 120 s. With all three switches on, the token is stored and the session ended at once; any other answer becomes a notice | Control, Permission, session program | Control | Prompt labels |
+| DS-003 | A close the desktop reports without our asking means the user stopped it, unless the screen is locked or the desktop itself is gone. A program that dies reports nothing: a failure, never a stop | Session program, Control | Control | None |
+| DS-004 | End the session, delete the entry from the desktop's permission store, delete the record. If the store does not answer in 2.5 s the record is still deleted and the log says so | Control, Permission | Control | None |
 | DS-005 | `check` runs at start and on "Check again"; it opens no prompt | Control | Control | None |
 
 ## Spine Actors / Main-Line Nodes
@@ -231,15 +303,17 @@ Permission (same file, section; planned)
 - Does not own: when to stop or forget (Control)
 
 Pictures (same file, section; planned)
-- Decides: a picture's path and when it is deleted (24 h: at start, at each look, hourly)
+- Decides: a picture's path and when it is deleted (older than 24 h: hourly; all: at start and at stop)
+- Starts: the hourly timer; `stop` clears it
 
 DesktopProgram (same file, section; planned)
 - Starts: the session program; one session at a time; kills it when it does not answer or end in time
-- Decides: time limits (15 s a command, 1 s to end)
+- Decides: time limits. 15 s for a command, then it kills the program. In `stop(ctx)`: kill at once, then at most 2.5 s for
+  `forget`, so it fits the node's 5 s
 - Does not own: what an end means (Control)
 
 Session program (desktop-control/server/desktop_session.py; planned)
-- Decides: position mapping, warm-up, paste and clipboard restore, picture size, whether an end was a lock or a stop
+- Decides: position mapping, warm-up, paste and clipboard restore, picture size, whether an end was a lock, a stop or a failure
 - Holds: one portal session, the user's clipboard text while pasting
 - Does not own: the token's storage, retries, who may ask
 
@@ -266,7 +340,7 @@ Card page (desktop-control/ui/index.html; planned)
 | --- | --- | --- | --- | --- |
 | Call an extension by role | `enabledProvider`, `callAction` | `extension-manager.ts:202,230` | Reuse | |
 | Is it an application's run | `isApplicationRun`, `getLookupByRunId` | `computer-composition.ts`; the studio's one `applicationRunLookup` | Reuse the lookup | |
-| Agent name of a run | `getCatalogRow` | `AgentRunHistoryCatalogService` | Reuse | |
+| Agent name of a live run | `getCatalogRow`; `describeRun` | `AgentRunHistoryCatalogService` (no row for a team member); `run-events-composition.ts:114` (every live run) | Reuse the second source: `AgentRunManager.getActiveRun(runId)?.config.agentDefinitionId`, then `getAgentDefinitionById` | |
 | Why a role is not on | `ComputerEngineRole.unavailable` | Computer texts for nine cases | Create one text | An agent can only tell the user to open Settings → Extensions, where the card already gives the reason |
 | Screen of a node | `node-desktop`, `desktop-streams` | The virtual desktop inside a Docker node | Not reused | Another desktop, another protocol (RFB) |
 | Settings page style | `private-network-own-vpn/ui/index.html` | Styles, translation, polling, resize | Follow the pattern; the page stays self-contained | Packages share no files |
@@ -282,12 +356,15 @@ Card page (desktop-control/ui/index.html; planned)
 | --- | --- | --- | --- | --- | --- |
 | 1 | Argument limits | Tool contract; Control | One owner each | The tool contract owns shapes. The picture's edge and key names are known only in the extension | Control and the session program check only those |
 | 1 | Position mapping | Control; session program | One owner | The frame size is known only with the frame | Session program; the size left the contract |
+| 1 | "In use" | Control's holder; `agentName` | One owner | A missing name must not hide a user of the screen | `inUse` from the holder |
 | 1 | "Stopped" | Permission; Control | One owner per fact | Permission stores, Control decides | None |
 | 1 | Texts for missing states | Control (agent messages); page (card texts) | Separate owners | Different readers and languages; rewording the card touches only the page | The page gets states, never texts |
 | 1 | Who may use it | Agent definition; DesktopControl; Control | Separate owners | Opt-in list; application rule; one at a time | None |
 | 2 | Not-ready reason | Core text; Control | Separate owners | Core speaks only when no provider is on; then the extension cannot | None |
 | 2 | Lock against stop | Session program; Control | One owner | Only the program can ask at the moment of closing | Control stores by reason |
-A third pass found nothing new.
+| 3 | Permission still valid | Permission record; the desktop's store | Separate owners | The store is the desktop's and can change without us; the record is only our key to it | Asked before each tool's start |
+| 3 | End of a picture | Pictures; `stop` in Control | One owner | Control calls Pictures' `deleteAll` | None |
+A fourth pass, over the SR-003 changes, found nothing new.
 
 ## Ownership Boundaries
 Core never reads the desktop, the token or the extension's files; the extension never learns about agent definitions or
@@ -305,8 +382,8 @@ applications. `Control` is the only way to a session: page and role actions both
 | --- | --- | --- | --- |
 | `src/agent-tools/desktop-control/*` | `src/desktop-control/{desktop-control-process-binding,desktop-control-contract}` | DS-001 | Allowed |
 | `src/agent-tools/mcp/providers/desktop-control-tools-mcp-adapter-provider` | `src/agent-tools/desktop-control/desktop-control-tool-manifest` | DS-001 | Allowed |
-| `src/desktop-control/desktop-control` | types of `ExtensionManager`; `ExtensionError` | DS-001 | Allowed |
-| `src/compositions/desktop-control-composition` | `src/desktop-control/*`, run catalog, run lookup, ExtensionManager | Composition | Allowed |
+| `src/desktop-control/desktop-control` | `src/extensions/services/extension-manager` (type), `src/extensions/domain/extension-error`, `src/extensions/domain/extension-description` (type `ExtensionRole`) | DS-001 | Allowed |
+| `src/compositions/desktop-control-composition` | `src/desktop-control/*`, `AgentRunManager`, the agent definition service, run lookup, ExtensionManager | Composition | Allowed |
 | `src/extensions/**` | `src/desktop-control/**`, `src/agent-tools/**` | | Forbidden (back edge) |
 | `src/desktop-control/**` | `src/agent-tools/**`, `src/computers/**` | | Forbidden |
 | `desktop-control/server/index.mjs` | Node built-ins; starts `desktop_session.py` beside it | DS-001 | Allowed |
@@ -317,7 +394,7 @@ applications. `Control` is the only way to a session: page and role actions both
 | `stop(ctx, { removing })` | `server-part-host.ts` | Extensions by contract | DS-004 |
 | Session program messages | `desktop_session.py`, header comment | `index.mjs` by shape | DS-001 to DS-005 |
 
-Collaborators arrive by constructor from `composeDesktopControl` (`extensions`, `isApplicationRun`, `agentNameOf`). One
+Collaborators arrive by constructor from `composeDesktopControl` (`extensions`, `isApplicationRun`, `agentNameOf`, for any live run). One
 process-wide binding, as for computers: tools are registered statically before the studio exists; the binding is set
 before the server serves, a call without it fails loudly, and release clears it.
 
@@ -360,7 +437,7 @@ Same as the final mapping below; no file was merged or split after the draft.
 | Structure | One meaning per field | Redundant removed | Overlap risk | Action |
 | --- | --- | --- | --- | --- |
 | Action | Yes; `x`, `y` always picture pixels | Yes | Low | None |
-| Page status | Yes; `notice` only with `notAllowed` | Yes | Low | None |
+| Page status | Yes; `inUse` and `agentName` are separate; `notice` only with `notAllowed` | Yes | Low | None |
 
 ## Final File Responsibility Mapping
 See the next table: it gives each file's owner and single concern.
@@ -443,6 +520,8 @@ Tool → who may ask (core) → whether and when (extension) → how (session pr
 | Position | Agent clicks (512, 120) as seen in the picture; the session program maps it with the frame size | Core or the agent multiplying by a scale | Scale errors hit the wrong button |
 | Ending | Close the session even if the end cannot be reported | `print` first, then close | E-14 |
 | Stop | `ended: stopped` → store, then answer | Answer, then store | A crash between would let an agent come back |
+| Failure | Handle a waiting close, then `failed` | `failed` at once | The user's stop would be forgotten and the next call would reconnect |
+| In use | `inUse: true, agentName: null` → "An agent is using the screen", Stop | Deriving "in use" from the name | A team member has no catalog row |
 
 ## Change / Refactor Sequence
 1. Core: version 5, role, `stop` argument; DesktopControl; tools; journal; web type; docs. Released app needed before step 3 reaches users.
@@ -454,24 +533,30 @@ Tool → who may ask (core) → whether and when (extension) → how (session pr
 - A Python session program: Node has no D-Bus or PipeWire; Ubuntu's own packages have both, so nothing is downloaded.
 - Pasting changes the clipboard for about a second, and a clipboard that held no text (an image) is not brought back.
   Clipboard history tools can see typed text. In exchange every character arrives on every keyboard layout.
+  A stop in the middle of a paste leaves the agent's text on the clipboard: stopping at once matters more.
 - The session ends after 2 minutes: a new start costs about 0.8 s.
 
 ## Risks
-- The permission may be tied to how the app was started, so an update could ask again: the agent gets `not_allowed` and
-  the card says so. Checked with the user on his desktop.
+- DEC-008: the permission may be tied to how the app was started, so after an app update the desktop may not accept it.
+  `Lookup` cannot show that. The first tool call then opens the prompt for at most 1 s, with keyboard focus; the agent gets
+  `not_allowed`, the permission is deleted, so it happens once, and the card asks for Allow. A timeout may delete it: a
+  restore took at most 0.10 s under heavy load, and a wrong deletion costs one more Allow. Checked with the user on his desktop.
+- A program that hangs and is killed cannot report a stop pressed in that moment, so the next call would reconnect. The
+  prototype bounds every wait inside the program at 5 s, below the 15 s limit.
+- GNOME's private format in the permission store is never read, only the entry's existence.
 - A static screen may send no frame to a new reader: after 1 s without one, nudge the pointer by one pixel and read again.
 - A GNOME update can change the prompt or lock behaviour: the live tests are the check.
-- The real lock was only simulated (AC-007 with the user).
+- The real lock (AC-007 with the user), a real logout and a real unplugged screen were only simulated.
 - A program that holds the node owner's credential can call the role's actions directly with an invented run, as it can for
   the Computer Engine. It is the same class as REQ-012's harmful program (E-09); agent sandboxing is autobyteus-55.
 
 ## Design Walk
 | Walk | Result | What failed and changed |
 | --- | --- | --- |
-| UC-001 | Pass | |
-| UC-002 | Fixed | View-only permission stayed behind: `ended` returns its token |
-| UC-003 | Fixed | Mapping at 1.25; first event; both in the session program |
-| UC-004 | Pass | Stop during a prompt: the card offers no Stop then, GNOME's Cancel ends it |
+| UC-001 | Fixed | No readiness rule, no `status(ctx)` (AR-007): both written, tables above |
+| UC-002 | Fixed | Clipboard and remember switches, cancel, no answer, lock during the prompt (AR-002, AR-003): `incomplete`, notices, card states 3 to 9 |
+| UC-003 | Fixed | Mapping at 1.25; first event; failures (AR-004); permission or screen gone (AR-006); pictures while Off (AR-005) |
+| UC-004 | Fixed | The Operator as a member of `marketing-team`: no catalog row → name from its definition; were that unreadable, `inUse` still shows "An agent" and Stop (AR-001). Stop during a prompt: the card offers none, GNOME's Cancel ends it. Logout: not stored as a stop |
 | UC-005 | Pass | |
 | UC-006 | Fixed | Remove: `stop(ctx, { removing: true })`; also for an extension that is Off |
 | UC-007 | Pass | |
@@ -479,7 +564,9 @@ Tool → who may ask (core) → whether and when (extension) → how (session pr
 
 ## Guidance For Implementation
 - Start from `evidence/gnome-lab/desktop_session.py`, a prototype: keep its order and formulas, not its density. Write it
-  readable, in functions by owner, and add `check`, `forget`, picture-pixel actions and the returned view-only token.
+  readable, in functions by owner, and add `check`, `forget`, picture-pixel actions and the returned token of an incomplete permission. The card's
+  Chinese texts follow the supplement's English.
+- `gi` is imported inside `check` with a guard, never at the top of the file, or a missing `gi` cannot be reported.
 - The lock service must be allowed to auto-start when asked (`GetActive`), else a lock looks like a stop.
 - Never log or throw typed text, the token or a picture path's content: the Extension Manager logs every thrown message.
 - Test only in the test desktop. Nothing may open a prompt, take a picture or send input on the user's desktop without

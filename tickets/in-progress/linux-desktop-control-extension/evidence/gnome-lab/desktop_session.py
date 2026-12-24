@@ -22,9 +22,19 @@ def wait(seconds, until=lambda: False):
 def locked():
     try: return bus.call_sync('org.gnome.ScreenSaver', '/org/gnome/ScreenSaver', 'org.gnome.ScreenSaver', 'GetActive', None, None, 0, 2000, None).unpack()[0]
     except GLib.Error: return False
-def finish(reason, message=''):
+STORE = ('org.freedesktop.impl.portal.PermissionStore', '/org/freedesktop/impl/portal/PermissionStore', 'org.freedesktop.impl.portal.PermissionStore')
+def permission_exists(token):
+    try: bus.call_sync(*STORE, 'Lookup', V('(ss)', ('remote-desktop', token)), None, 0, 2000, None); return True
+    except GLib.Error as error:
+        if 'NotFound' in error.message: return False
+        raise
+def desktop_runs(): return bus.call_sync('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'NameHasOwner', V('(s)', ('org.gnome.Shell',)), None, 0, 2000, None).unpack()[0]
+def fail(message):
+    wait(0.3)  # a close that is already on its way wins: the user's stop is never reported as a failure
+    finish('failed', message)
+def finish(reason, message='', **more):
     global session
-    try: say(event='ended', reason=reason, message=message)
+    try: say(event='ended', reason=reason, message=message, **more)
     except OSError: os.dup2(os.open(os.devnull, os.O_WRONLY), 1)  # the parent is gone: still close the session
     if session:
         s, session = session, None
@@ -34,8 +44,8 @@ def finish(reason, message=''):
 def on_closed(*_):
     global session
     session = None
-    wait(1.0, locked)
-    finish('locked' if locked() else 'stopped')
+    wait(1.0, lambda: locked() or not desktop_runs())
+    finish('failed', 'the desktop session ended') if not desktop_runs() else finish('locked' if locked() else 'stopped')
 bus.signal_subscribe(P, 'org.freedesktop.portal.Request', 'Response', None, None, 0, lambda c, s, p, i, g, a: responses.__setitem__(p, a.unpack()))
 
 def request(interface, method, signature, values, options, seconds):
@@ -54,6 +64,7 @@ def request(interface, method, signature, values, options, seconds):
 def start(token, seconds):
     global session, node, screen, announced, fd
     if locked(): finish('locked')
+    if token and not permission_exists(token): finish('notAllowed')
     session = request(RD, 'CreateSession', '(a{sv})', (), {'session_handle_token': V('s', 'ab' + uuid.uuid4().hex)}, 15)['session_handle']
     bus.signal_subscribe(P, 'org.freedesktop.portal.Session', 'Closed', session, None, 0, on_closed)
     options = {'types': V('u', 3), 'persist_mode': V('u', 2)}
@@ -62,7 +73,9 @@ def start(token, seconds):
     request(SC, 'SelectSources', '(oa{sv})', (session,), {'types': V('u', 1), 'cursor_mode': V('u', 2)}, 15)
     call(CL, 'RequestClipboard', '(oa{sv})', session, {})
     result = request(RD, 'Start', '(osa{sv})', (session, ''), {}, seconds)
-    if result.get('devices', 0) & 3 != 3: finish('viewOnly')
+    if not result.get('streams'): finish('screenGone')  # GNOME empties the stored permission without a window: it never works again
+    turn_on = [n for n, ok in (('interaction', result.get('devices', 0) & 3 == 3), ('clipboard', result.get('clipboard_enabled', False)), ('remember', bool(result.get('restore_token')))) if not ok]
+    if turn_on: finish('incomplete', turnOn=turn_on, token='yes' if result.get('restore_token') else 'none')
     node, meta = result['streams'][0]; screen = announced = meta['size']
     bus.signal_subscribe(P, CL, 'SelectionOwnerChanged', None, None, 0, lambda c, s, p, i, g, a: clip.update(offered=a.unpack()[1].get('mime_types', []), own=a.unpack()[1].get('session_is_owner', False)))
     bus.signal_subscribe(P, CL, 'SelectionTransfer', None, None, 0, on_transfer)
@@ -140,7 +153,9 @@ def on_input(source, condition):
     command = json.loads(line)
     if command['do'] == 'end': finish('ended')
     try: say(id=command['id'], ok=True, **(DO[command['do']](command) or {}))
-    except (GLib.Error, RuntimeError) as error: say(id=command['id'], ok=False, message=str(error))
+    except (GLib.Error, RuntimeError) as error: fail(str(error))
     return True
-first = json.loads(sys.stdin.readline()); start(first.get('restoreToken'), first['promptSeconds'])
+first = json.loads(sys.stdin.readline())
+try: start(first.get('restoreToken'), first['promptSeconds'])
+except (GLib.Error, RuntimeError) as error: fail(str(error))
 GLib.io_add_watch(sys.stdin, GLib.IOCondition.IN | GLib.IOCondition.HUP, on_input); GLib.MainLoop().run()

@@ -3,7 +3,7 @@
 - Worktree/branch: `autobyteus-worktrees/autobyteus-60-linux-computer-use`, `codex/autobyteus-60-linux-computer-use`
 - Base and finalization target: `origin/personal` at `3060fe3960`; also affected later: `AutoByteus/autobyteus-extensions`
   (read at `16d283b`) and `AutoByteus/autobyteus-agents` (operator skill, last change `a77bdb2`)
-- Bootstrap: done. SR-002. Authorities read 2026-12-24: requirements-engineering, ticket-scope, finding-the-cause, handoff, reality-check;
+- Bootstrap: done. SR-003. Authorities read 2026-12-24: requirements-engineering, ticket-scope, finding-the-cause, handoff, reality-check;
   design gate: design-principles, design-spec template, project-documents, `DESIGN.md` of this repository and of autobyteus-extensions
 - Status: feasibility proven in a GNOME test desktop; the user's own desktop was only queried (no prompt, picture or input)
 
@@ -30,6 +30,13 @@
 | E-15 | On the user's German system the prompt reads "Fernzugriff zulassen", "Diese Auswahl merken", "Freigeben" (Python `gettext`, domain `xdg-desktop-portal-gnome`, exact message ids). An earlier note of ours called two of them untranslated: wrong, it searched without the access-key underscore | Measured |
 | E-16 | Pictures an agent reads are copied into its run's `working_context_media/`, and tool arguments are kept in run traces | Read |
 | E-17 | GdkPixbuf is on the user's system, GstVideo's Python binding is not | Measured |
+| E-18 | Prompt choices left off: remember → no token; clipboard → typing refused, also after a restore; all three reported in one answer by the prototype | Reproduced (first by the architecture reviewer) |
+| E-19 | `PermissionStore.Lookup` answers without a window; a deleted permission is refused in 0.1 s | Reproduced |
+| E-20 | Restoring took 0.011 to 0.018 s idle and 0.028 to 0.104 s with four busy loops per core (10 runs each) | Measured (`restore_time.py`) |
+| E-21 | Shared second screen switched off (`gdctl`): the open session gives no more pictures; the next start opens no window, returns no stream, and the store entry is emptied, so it stays useless after the screen is back. With several screens Share is disabled until one is chosen | Reproduced |
+| E-22 | GNOME Shell ended during a session: the session closes and `org.gnome.Shell` has left the bus, which tells it from a stop | Reproduced (SIGTERM, not a real logout) |
+| E-23 | A killed helper's session is gone within 0.5 s; a top-bar stop during a command that then fails is still reported as a stop; a permission store that does not answer fails after 2 s | Reproduced |
+| E-24 | Only standalone runs have a run-catalog row; a live run's `config.agentDefinitionId` covers team members too (`run-events-composition.ts:114`) | Read |
 
 ## Codebase facts
 - Extension contract (`docs/modules/extensions.md`, `src/extensions/`): a server part with owner-only actions, no way to
