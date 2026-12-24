@@ -10,7 +10,7 @@
 
 ## Why Docs Were Updated
 
-- Summary: the implementation had already rewritten the two main token documents. Seven passages elsewhere still described the state before this ticket.
+- Summary: the implementation had already rewritten the two main token documents. Eight passages elsewhere still described the state before this ticket.
 - Why this should live in long-lived project docs: which table is the authority for usage, and which runtime reports what, decide later work on limits (autobyteus-937).
 
 ## Long-Lived Docs Reviewed
@@ -36,6 +36,7 @@ No name that this ticket removed from the code is left in a long-lived document 
 | `ARCHITECTURE.md`, `modules/README.md` | Correction | The authority is one row per run and runtime model, `token_usage_run_runtime_models` | They named the run record |
 | `agent_websocket_streaming_protocol.md` | Correction, addition | A member's `TOKEN_USAGE_UPDATED` is its own summary; `RUN_USAGE_CHANGED` on `/ws/run-status` and what a client does with it | The notice was not in the protocol document |
 | The three `autobyteus-ts` documents | Correction | Newer Codex versions report `cacheWriteInputTokens`, and the server maps it | They said that Codex reports no cache writes |
+| `autobyteus-server-ts/docs/modules/grok_build_runtime.md` | Correction (second round) | The calls that Grok 2.x names in its turn report are counted, and the average call chooses the price tier | It still said "no call count" and that a long turn can get a higher tier |
 | `autobyteus-web/README.md` | Addition | What the Token tab shows besides TPS | Only TPS was described |
 
 ## Durable Design / Runtime Knowledge Promoted

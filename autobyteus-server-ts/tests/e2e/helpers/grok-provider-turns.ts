@@ -14,7 +14,7 @@ type Fixture = {
   start: () => Promise<string>;
   model: () => Model;
   host: () => string;
-  tokens: (run: string, calls: number, counted: number, unified: boolean) => Promise<void>;
+  tokens: (run: string, calls: number, unified: boolean) => Promise<void>;
   stop: (run: string) => Promise<void>;
 };
 
@@ -101,7 +101,7 @@ export function providerTurns(fixture: Fixture) {
       await t.finish(calls.length);
       expect(contentTextOf(t.turn(calls.length - 1))).toContain("RESUMED");
       const total = calls.flat().reduce((a, b) => a + b, 0);
-      await fixture.tokens(run, total, unified ? 0 : total, unified);
+      await fixture.tokens(run, total, unified);
       usage(t, recordedUsage.of(run), unified, calls);
     } finally {
       recordedUsage.stop();

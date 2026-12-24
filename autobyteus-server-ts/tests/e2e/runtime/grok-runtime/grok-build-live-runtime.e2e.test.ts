@@ -313,15 +313,20 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     expect(messages.slice(from).some((m) => m.type === "ERROR")).toBe(false);
 
     const readSummary = () => tokenUsageQueries(graphql).summaryOf(runId);
+    // Grok 2.x names the number of calls in each turn's total; the run counts exactly those.
+    const namedCalls = () => recordedUsage.of(runId).reduce((sum, { raw_usage_json: raw }) => sum + Number(raw?.modelCalls ?? 0), 0);
     let summary = await readSummary();
     for (let attempt = 0; attempt < 40; attempt++) {
-      if (unified ? summary.latestRuntimeKind === "grok_build" : summary.modelCallCount >= usageA.length + 3) break;
+      if (summary.modelCallCount >= (unified ? Math.max(1, namedCalls()) : usageA.length + 3)) break;
       await wait(250);
       summary = await readSummary();
     }
     expect(summary.latestRuntimeKind).toBe("grok_build");
     expect(onlyRuntimeModel(summary).priceStatus).toBe("priced");
-    if (unified) expect(summary.modelCallCount).toBe(0);
+    if (unified) {
+      expect(namedCalls()).toBeGreaterThan(0);
+      expect(summary.modelCallCount).toBe(namedCalls());
+    }
     console.info("GROK_LIVE_STANDALONE", JSON.stringify({ runId, sessionId, modelCalls: summary.modelCallCount,
       stepAUsageRows: usageA.length, interruptLatencyMs }));
   }, 900_000);

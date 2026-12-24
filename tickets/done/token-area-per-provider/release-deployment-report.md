@@ -8,12 +8,12 @@ Finalization into `origin/personal` and one beta release. No stable release and 
 
 - Release guide path and revision: `RELEASE.md` as of `480382a1bb`
 - Deviations from the guide and why: None
-- Proposed guide fixes, and whether the user agreed: one, not asked yet. The Secret Gate says "Keep keys out of screenshots". It should also say that a user's own screenshot (names, workspaces, conversations) never becomes ticket evidence in this public repository. The gate cannot find it, and this one got through every stage
+- Proposed guide fixes, and whether the user agreed: two, not asked yet. The Secret Gate says "Keep keys out of screenshots". It should also say that a user's own screenshot (names, workspaces, conversations) never becomes ticket evidence in this public repository. The gate cannot find it, and this one got through every stage. Second, for the separate signed-in Grok check: "without inventing a model call count" should say that the count equals the one that Grok reports
 
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`, `Updated`
-- Delivery revision record: `delivery-revision-record.md`, `DR-002`
+- Delivery revision record: `delivery-revision-record.md`, `DR-003`
 
 ## Initial Delivery Integration Refresh
 
@@ -87,11 +87,31 @@ Finalization into `origin/personal` and one beta release. No stable release and 
 
 - Ticket branch: `codex/token-area-per-provider`
 - Finalization target: `origin`, `personal`
-- Repository finalization status: recorded after the merge
+- Merge into `origin/personal`: `Completed`, `5aba31aaea` (second parent `1d6b60f172`, same tree), pushed 2026-12-24. Secret Gate before and after: PASS
+- The user's checkout: updated to `5aba31aaea` with `--ff-only`; its 53 uncommitted files were left as they were
+- Repository finalization status: `Completed`; a test-only fix follows (below)
 
 ## Release / Publication / Deployment
 
-- Applicable: `Yes`. The result is recorded after the release
+- Applicable: `Yes`. Result: `Blocked before tagging`. No tag, nothing published. The next free version is `1.5.21-beta.6`
+- Checks before tagging, on `5aba31aaea`:
+
+| Check | Result |
+| --- | --- |
+| Licensing, hygiene, Secret Gate `v1.5.21-beta.5..HEAD` | Pass |
+| Desktop signing readiness | Pass. It refuses this computer's SSH alias of `origin`, so it ran with the plain GitHub address for that one command |
+| Extensions catalog; applications listing with the built node | Pass; key equal, `voice-input` listed; listing verified, 2 entries |
+| Grok plan before the checks | Within the rule |
+| Release smoke | **Fail.** Claude, Codex, signed-in Grok, Grok 1.x, Antigravity and AutoByteus pass. Grok 2.x with the local model: 21 tests of `grok-build-real-versions.e2e.test.ts` fail |
+| Signed-in Grok 2.x check | Not run: it uses the same outdated condition and would fail |
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| Release smoke, Grok 2.x | `Ours`: outdated tests; the product is right | `- "modelCallCount": 0, + "modelCallCount": 2`; `- "noCallCount": true, + "noCallCount": false`. No other difference | To API/E2E | Open |
+
+- Cause: REQ-030 and AC-028 count the calls that Grok's turn report names (`modelCalls`). The tests and `tests/e2e/helpers/grok-release-turn.ts:32` still require 0. The numbers received equal the calls that each test made.
+- Why it was not seen earlier: the implementation handoff lists this file as not run, "needs the founder's approval". It uses the real Grok program with a local model and costs nothing. I took that line over and did not question it before the merge. Evidence: `evidence/delivery/release-smoke-failure.txt`
+- Until it is fixed, no release can be tagged from `personal`. Reverting the merge is not needed
 
 ## Post-Finalization Cleanup
 
@@ -119,8 +139,8 @@ Revert the merge on `personal`. A user can go back: I started 1.5.21-beta.3 on a
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No`
+- Repository finalization complete: `Yes`, for the software; the test fix follows
 - Applicable release/deployment/rollout complete or not required: `No`
 - Applicable safe cleanup complete or not required: `No`
-- Unresolved blocker: `None`
+- Unresolved blocker: the release smoke check (outdated Grok 2.x tests)
 - Successful terminal package eligible for return: `No`

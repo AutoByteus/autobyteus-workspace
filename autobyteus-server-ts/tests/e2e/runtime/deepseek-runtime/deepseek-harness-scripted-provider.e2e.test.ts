@@ -13,6 +13,7 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
 import { addKey, vaultRequest } from "../../helpers/key-vault.js";
 import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { fakeRuntimeState, prepareFakeRuntimes } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
@@ -92,6 +93,7 @@ const FILLER = Array.from({ length: 90 }, (_, index) =>
   `Filler sentence number ${index + 1} talks about warehouses, shipping routes, pallets and invoices in some detail.`).join(" ");
 
 describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)", () => {
+  const recordedUsage = watchRecordedUsage();
   let dataDir = "";
   let app: FastifyInstance | null = null;
   let upstream: http.Server | null = null;
@@ -226,6 +228,7 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
   }, 120_000);
 
   afterAll(async () => {
+    recordedUsage.stop();
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
     if (app) {
       for (const runId of runIds) {
@@ -384,13 +387,13 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
       const calls = requests.slice(from);
       const compactionCalls = calls.filter((request) => request.compaction);
       const statuses = messages.filter((m) => m.type === "COMPACTION_STATUS").map((m) => m.payload);
-      const usage = messages.filter((m) => m.type === "TOKEN_USAGE_UPDATED").map((m) => m.payload);
+      const usage = recordedUsage.withFrames(runId, messages);
       const files = await rawTraceFiles(runId);
       log("COMPACTION", {
         calls: calls.map((request) => ({ n: request.n, compaction: request.compaction, inputTokens: request.inputTokens, key: request.keyLabel,
           session: request.sessionHeader })),
         statuses: statuses.map((status) => [status.status, status.source_surface, status.rotation_eligible]),
-        usage: usage.map((entry) => [entry.ingestion_kind ?? entry.usage_kind ?? null, entry.reported_input_tokens]),
+        usage: usage.map(({ usage: report }) => [report.ingestion_kind, report.reported_input_tokens]),
         files: files.map((file) => file.kind),
       });
       expect(compactionCalls.length, "dsh made at least one compaction call (x-deepseek-harness-compact: 1)").toBeGreaterThanOrEqual(1);
