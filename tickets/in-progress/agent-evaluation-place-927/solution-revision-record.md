@@ -272,3 +272,8 @@
 
 - The user, to the designer, about `d2cf3f19`: a more stylish font that catches the eye, or a drawn picture like an infographic. DEC-027, REQ-001 changed. Design `8e098f77`; pictures 101, 106, 110, 118 checked. No finding. Not yet seen by the user.
 - For the architecture: the first font file in the app (Bricolage Grotesque, Open Font License, 41 KB) ships with its licence text; nothing is loaded from the network.
+
+### SR-037: the diagrams are always there; Improve says it can decide by itself
+
+- The user, to the designer, about `8e098f77`: "This is great"; no info button, good at every width, and Improve says that one can tell what is wrong or let it decide. DEC-027, REQ-001 changed. Design `ee7e000a`; pictures 101, 108, 123 checked. No finding. The final approval is open.
+- Open question of the user: a tool for the evaluation environment, and a tab at the right for progress and results.
