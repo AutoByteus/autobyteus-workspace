@@ -9,6 +9,7 @@
 | IR-003 | `code_reviewer`, `code-review-report.md`, CRR-002 (Fail) | CR-006 | `Local Fix` | `CRR-002`, `CRR-003`, `SR-007`, `ARCH-REV-005` | CR-006 fixed; CR-008 waits for SR-008 |
 | IR-004 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-006 (SR-008 passed); `code_reviewer`, CRR-003 | CR-008 | `Design Impact` (design revised: SR-008) | `SR-008`, `ARCH-REV-006`, `CRR-003` | CR-008 built; CR-006 and CR-008 ready for source review |
 | IR-005 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-008 (SR-010 passed) | AR-014, AR-015 (AR-016: no code) | `Design Impact` (design revised: SR-010) | `SR-009`, `SR-010`, `ARCH-REV-007`, `ARCH-REV-008`, `CRR-004`, `API-REV-001` | SR-010 built and `origin/personal` merged; ready for source review |
+| IR-006 | `architecture_reviewer`, `design-review-report.md`, ARCH-REV-009 (SR-013 passed), after delivery's DR-001 | N1-A, N1-B | `Design Impact` and `Requirement Gap` (design revised: SR-013) | `SR-013`, `ARCH-REV-009`, `CRR-006`, `CRR-007`, `API-REV-002`, `DR-001` | SR-013 built; ready for source review |
 
 ## Revision Entries
 
@@ -174,3 +175,34 @@
 - Next recipient or routing: source review.
 - Remaining limitations or risks: AR-016; the built AutoByteus nodes were not joined on two machines again; the items of
   the handoff's "Not run".
+
+### IR-006 — SR-013: Disconnect works after "Don't Allow"; a network drive is refused
+
+- Triggering role, report path, and round: `architecture_reviewer`, `design-review-report.md`, ARCH-REV-009 (SR-013
+  passed, 10). SR-013 answers delivery's two failures with the signed beta (DR-001, `release-deployment-report.md`).
+- Triggering finding IDs: N1-A (after "Don't Allow", `umount` is refused and the connection is stuck), N1-B (a folder on
+  a network drive fails with no reason).
+- Classification: `Design Impact` (N1-A) and `Requirement Gap` (N1-B), resolved upstream by SR-013; implemented here
+- Prior authoritative result: IR-005; passed source review (CRR-006) and API/E2E (API-REV-002).
+- Current authoritative result: SR-013 built and committed (file server `3842a84`, extensions `b56bb72`); no AutoByteus
+  code change; `Large` / `High` unchanged.
+- Related solution revision IDs: `SR-013`
+- Related architecture-review revision IDs: `ARCH-REV-009`
+- Related code-review revision IDs: `CRR-006`, `CRR-007`
+- Related API/E2E revision IDs: `API-REV-002`
+- Related delivery revision IDs: `DR-001`
+- Why this change is recorded: how a mounted folder is taken away changed, and one refusal is new.
+- Approved behavior or requirement IDs affected: REQ-001, AC-001, AC-013, DEC-834-25.
+- Implementation delta:
+  - File server: `Check` refuses `networkDrive` from the mount list (`internal/folder/check.go`), before "no disk at this
+    place" and "a whole disk". `README.md` lists it.
+  - Extensions: `unmount` falls back to `diskutil unmount force` on a Mac; `release` unmounts a refused connection
+    before its stream ends; a look cut off by Disconnect no longer counts as "allowed"; the page's sentence in two
+    languages and "Files & Folders"; `README.md`.
+- Changed files or areas: as above, with `tests/shared-file-system.test.mjs` and `internal/folder/check_test.go`.
+- Local validation and result: IMP-48 to IMP-52 in the handoff. All pass on the designed paths. Delivery's N1-B was
+  reproduced with the program before the change and is refused with it (IMP-50); N1-A was not reproduced here (it needs
+  macOS's protection on), so the unmount rules are proven by unit tests and a real mount with the refusal stood in.
+- Next recipient or routing: source review.
+- Remaining limitations or risks: the signed app is untested with the fix; with `umount` refused and the stream ended
+  first an unmount takes 5.2 to 5.5 s on a real mount (the designed order for a refused connection avoids it).
