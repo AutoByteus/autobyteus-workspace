@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Draft` (the direction is approved; screens and the phone and internet proofs are open)
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
 - Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24
@@ -19,14 +19,15 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 
 | UC ID | Actor and trigger | Steps and outcome | Errors and refusals |
 | --- | --- | --- | --- |
-| UC-001 | Owner on a cloud server: Install, Start | The server runs. Its public address is filled in. The page shows the port to allow in the provider's firewall | Port in use; download failed; no public address found |
+| UC-001 | Owner on a cloud server, which has no window: one command installs the extension, starts the VPN and prints a join code and an access code. With a window: Install, Start | The server runs. Its public address is filled in. The page or the command shows the port to allow in the provider's firewall. At home the owner joins with the first code and controls the server with the second | Port in use: retry or choose another port; download failed; no public address found: the owner enters it |
 | UC-002 | Owner at home: Install, Start | As UC-001, plus: which port to open on the router and for which computer; a domain name is optional | Not reachable from outside: said plainly, with what to check |
-| UC-003 | Owner enters a domain name with its update password | The node keeps the name on the current public address | Provider refuses the password; provider unreachable |
+| UC-003 | Owner enters a domain name with its update password | The owner picks the provider and enters the user name and update password. The node keeps the name on the current public address | Provider refuses the password; provider unreachable |
 | UC-004 | Owner makes a join code; another computer pastes it | That computer is on the VPN and sees the network's nodes; Control and Pair work as with other providers | Code used, expired or wrong; server unreachable |
 | UC-005 | Owner adds a phone | **One scan.** The phone scans one QR code with the WireGuard app and switches the VPN on. When AutoByteus is then opened on the phone, it connects to this node without a second code | Another VPN is active on the phone |
 | UC-006 | Owner makes a WireGuard file for a computer | The whole computer is on the VPN through the WireGuard app | As UC-005 |
-| UC-007 | Owner sees the devices and removes one | It is cut off at once | None |
-| UC-008 | System: the server restarts, the computer wakes, the public address changes | Joined computers come back by themselves | Server off: each device says so |
+| UC-007 | Owner sees the devices and removes one | It is cut off at once. A phone is also revoked on this node | None |
+| UC-008 | System: the server restarts, the computer wakes, or the public address behind a domain name changes | Joined computers come back by themselves | Server off: a joined computer says it gets no answer. Public address changed without a domain name: the server's page says so and each device gets a new code, keeping its name |
+| UC-011 | Owner changes the address, domain name or port while devices exist | Connected computers learn it by themselves | Phones, WireGuard files and computers not connected at that moment are named and need a new code |
 | UC-009 | Owner stops the server, switches provider, or removes the extension | The VPN ends for every device, after a warning naming that | None |
 | UC-010 | User of "Your VPN" or Tailscale | `Passing through`: same as current | None |
 
@@ -44,14 +45,16 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 | REQ-002 | The server runs with no administrator password and no change to the computer's network settings | 001, 002 | Measured, hub-probe, macOS. Linux and Windows: Unclear |
 | REQ-003 | A public IP address is enough. A domain name is optional and can be added or changed later | 001–003 | Known |
 | REQ-004 | Joined devices reach the server's node and each other's nodes | 004, 005 | Measured on loopback |
-| REQ-005 | A join code works once and expires. A phone's code is shown once. Neither is logged | 004, 005 | Known |
+| REQ-005 | A join code works once and for 30 minutes. It joins the network only: control still needs an access code. A phone's code is shown once. No code is logged | 004, 005 | Known |
 | REQ-006 | Only added devices are answered. A removed device is cut off without a restart | 007 | Measured |
 | REQ-007 | After a server restart, a joined computer is back within 30 s of the server running | 008 | Plain WireGuard fails it: an idle device took 132 s in 5 of 5 restarts (evidence/02). The fix (saved addresses, the server contacting devices at once, the joined program checking) is not measured |
 | REQ-008 | With a domain name, a joined computer is back within 5 minutes of a public address change | 008 | Partly: 4 to 5 s once told; name update time not measured |
 | REQ-009 | A phone recovers from the same events, or the page says what to do on it | 005, 008 | Unclear: needs a real phone |
 | REQ-010 | Phone Setup and access codes offer the node's address on this VPN | 004, 005 | Read: today's VPN way lists interface addresses only |
 | REQ-011 | The same server program runs on a cloud server, in Docker too, with its port published | 001 | Unclear |
-| REQ-013 | A phone needs one scan (UC-005). The node recognises a phone its owner has just added by that phone's own VPN key and gives it the usual phone credential, once and only for a short time after the code was made. Any other phone pairs with a code as today. If the phone app cannot do this, Phone Setup's scan is the second step | 005 | Unclear: needs a change in the Android and iPhone apps |
+| REQ-013 | A phone needs one scan (UC-005). The node recognises a phone its owner has just added by that phone's own VPN key and gives it the usual phone credential, once and only within 30 minutes of making the code. The phone app must not connect to a stranger's computer that uses the same address; if that can't be ensured, one tap confirms the node's name. Any other phone pairs with a code as today. If the phone app cannot do this, Phone Setup's scan is the second step | 005 | Unclear: needs a change in the Android and iPhone apps |
+| REQ-014 | The UDP port can be changed (default 51820), because a router may already use it for another computer | 001, 002, 011 | Known |
+| REQ-015 | Connected computers learn a new address, name or port by themselves; for the others a new code replaces the old one without removing the device | 008, 011 | Not measured |
 | REQ-012 | How to add a device is written down for the owner | 004–006 | Known |
 
 ## Acceptance Criteria
@@ -66,6 +69,8 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 | AC-007 | 009, 010 | A phone on mobile data opens a node with Tailscale off | The user's phone, with his yes |
 | AC-010 | 013 | After one scan and switching the VPN on, opening AutoByteus shows the node; a phone not just added is refused | Phone emulator, then the user's phone |
 | AC-008 | 011 | A Docker node on Linux hosts; an outside device joins | Throwaway container and server |
+| AC-011 | 014, 015 | With one computer connected and one off, change the port: the first is back by itself, the second is named and back after a new code, still under its name | Automated |
+| AC-012 | 001, 011 | On a server without a window, the command gives a join code and an access code that work from another computer | Throwaway server |
 | AC-009 | all | "Your VPN" and Tailscale behave as before | Existing tests |
 
 ## Data Continuity
@@ -81,7 +86,8 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 | DEC-005 | Name | "AutoByteus WireGuard VPN" (the user, 2026-12-24). The WireGuard trademark policy (B.i.1) forbids the mark in a product name without permission, so permission is needed before anything is published under it; without it, "AutoByteus VPN". The stored extension id does not contain the mark, so only the shown name would change | User | Decided; permission open |
 | DEC-008 | How many scans on the phone | One is the goal ("just scan, that's it … that would be the perfect way"). It changes today's rule that being on a VPN is never enough for a phone, only for a phone the owner has just added | User, 2026-12-24 | Decided |
 | DEC-006 | Payment | Later, its own Task | Solution Designer, user informed | Decided |
+| DEC-009 | Smaller choices from the design review | `product-design-review.md` | Solution Designer, user to be informed | Decided |
 | DEC-007 | Who designs the screens | The Product Team (`product-design-request.md`) | User, 2026-12-24 ("Good points. Yeah.") | Decided |
 
 ## Readiness
-Not ready for approval: the screens, and proofs for REQ-007, 009 and 011.
+Not ready for approval: the screens (reviewed, seven points to change), and proofs for REQ-007, 009, 011, 013 and 015.

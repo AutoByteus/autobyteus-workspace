@@ -3,6 +3,7 @@
 | Revision ID | Phase | Trigger | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | The user's direction of 2026-12-24 | N/A | Draft | all | First coherent baseline |
+| SR-002 | Requirements | Review of the Product Team's design | Draft | Draft | UC-001, 003, 007, 008, 011; REQ-005, 013, 014, 015; AC-011, 012; DEC-009 | Port can be changed; cloud start by command; new codes without removing devices |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -13,3 +14,8 @@
 - 2026-12-24, after SR-001: DEC-005 (name) and DEC-007 (Product Team) decided; `product-design-request.md` added. No change to intended behavior.
 - 2026-12-24: DEC-005 changed by the user to "AutoByteus WireGuard VPN"; trademark permission is needed before publishing.
 - 2026-12-24: one scan on the phone (DEC-008, REQ-013, AC-010), the user's direction. REQ-007 evidence corrected: plain WireGuard takes 132 s for an idle device. The user ended the experiments; the reconnect fix is proven in implementation and API/E2E (AC-005).
+
+## SR-002 — from the design review
+- Cause: the design showed a fixed port, no way to start on a server without a window, and an address change that made the owner remove every device.
+- Result: `product-design-review.md`. The main path of the design is approved; the final pictures are pending.
+- Next: the final design, then the data contract and the architecture.
