@@ -1,0 +1,31 @@
+Case API-04: the message-box probe with MB-06 (screen scaling 125, 150, 175 %), fixed source and old source
+Command: node autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs --browser-executable=/usr/bin/google-chrome --output-dir=<new>
+Commit: 85ae6c2ea5 plus this round's probe change; old run: agent-chat-styles.ts and agent-chat-view.ts taken from 3060fe3960 for the run, then restored
+Environment: Linux x64, Node v22.23.2, Chrome 151 headless with scrollbars; 2026-12-24 09:11
+
+FIXED source: result: Pass; 43 cases, 0 fail
+   MB-06 border-box 1280x850 at 1.25 Pass - 
+   MB-06 content-box 1280x850 at 1.25 Pass - 
+   MB-06 border-box 390x720 at 1.25 Pass - 
+   MB-06 content-box 390x720 at 1.25 Pass - 
+   MB-06 border-box 1280x850 at 1.5 Pass - 
+   MB-06 content-box 1280x850 at 1.5 Pass - 
+   MB-06 border-box 390x720 at 1.5 Pass - 
+   MB-06 content-box 390x720 at 1.5 Pass - 
+   MB-06 border-box 1280x850 at 1.75 Pass - 
+   MB-06 content-box 1280x850 at 1.75 Pass - 
+   MB-06 border-box 390x720 at 1.75 Pass - 
+   MB-06 content-box 390x720 at 1.75 Pass - 
+OLD source (base): result: Fail; 43 cases, 19 fail
+   MB-06 border-box 1280x850 at 1.25 Fail - empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a s
+   MB-06 content-box 1280x850 at 1.25 Pass - 
+   MB-06 border-box 390x720 at 1.25 Fail - empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a s
+   MB-06 content-box 390x720 at 1.25 Pass - 
+   MB-06 border-box 1280x850 at 1.5 Fail - empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a s
+   MB-06 content-box 1280x850 at 1.5 Pass - 
+   MB-06 border-box 390x720 at 1.5 Fail - empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a s
+   MB-06 content-box 390x720 at 1.5 Pass - 
+   MB-06 border-box 1280x850 at 1.75 Fail - empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a s
+   MB-06 content-box 1280x850 at 1.75 Pass - 
+   MB-06 border-box 390x720 at 1.75 Fail - empty: 2 px higher than the box; empty: a scrollbar takes 15 px; 1 line: 2 px higher than the box; 1 line: a s
+   MB-06 content-box 390x720 at 1.75 Pass - 

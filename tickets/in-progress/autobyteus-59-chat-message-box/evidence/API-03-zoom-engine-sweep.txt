@@ -1,0 +1,66 @@
+Case API-03: zoom and engine sweep of the SDK chat panel (REQ-001, REQ-003)
+Command: node zoom-sweep.mjs chromium|firefox|webkit ; node webkit-subpx.mjs webkit   (scripts beside this file)
+Commit: fix source = 85ae6c2ea5 (same files as 6cbd4cec65); control 'base' = SDK src of 3060fe3960
+Environment: Linux x64, Node v22.23.2; Chrome 151 headless with scrollbars; Playwright 1.66.1 Firefox 162.0.1 and WebKit 27.2
+Date: 2026-12-24 09:11
+A zoom factor is reproduced with deviceScaleFactor; a case fails if scrollHeight > clientHeight (or a scrollbar over 0.5 px wide) below 168 px.
+
+engine | source | cases | failing | factors with a failure
+chromium 151.0.7922.173 | base | 1056 | 528 | [0.5, 0.67, 0.75, 0.8, 0.833, 0.9, 0.913, 1, 1.095, 1.1, 1.2, 1.25, 1.314, 1.33, 1.44, 1.5, 1.577, 1.728, 1.75, 2, 2.5, 3]
+chromium 151.0.7922.173 | fix | 1056 | 0 | []
+firefox 162.0.1 | base | 1056 | 528 | [0.5, 0.67, 0.75, 0.8, 0.833, 0.9, 0.913, 1, 1.095, 1.1, 1.2, 1.25, 1.314, 1.33, 1.44, 1.5, 1.577, 1.728, 1.75, 2, 2.5, 3]
+firefox 162.0.1 | fix | 1056 | 0 | []
+webkit 27.2 | base | 1056 | 528 | [0.5, 0.67, 0.75, 0.8, 0.833, 0.9, 0.913, 1, 1.095, 1.1, 1.2, 1.25, 1.314, 1.33, 1.44, 1.5, 1.577, 1.728, 1.75, 2, 2.5, 3]
+webkit 27.2 | fix | 1056 | 24 | [0.75, 0.833]
+
+WebKit, the fix, can the box really be scrolled (maxScrollTop):
+webkit 1280x850@0.75 dpr=0.75
+  empty: h=44 client=41 scroll=42 maxScrollTop=1 border=1.333333
+  1L: h=44 client=41 scroll=42 maxScrollTop=1 border=1.333333
+  3L: h=87 client=84 scroll=85 maxScrollTop=1 border=1.333333
+  6L: h=153 client=150 scroll=151 maxScrollTop=1 border=1.333333
+webkit 1280x850@0.833 dpr=0.8330000042915344
+  empty: h=44 client=42 scroll=42 maxScrollTop=0 border=1.20048
+  1L: h=44 client=42 scroll=42 maxScrollTop=0 border=1.20048
+  3L: h=87 client=85 scroll=85 maxScrollTop=0 border=1.20048
+  6L: h=153 client=151 scroll=151 maxScrollTop=0 border=1.20048
+webkit 1280x850@0.85 dpr=0.8500000238418579
+  empty: h=44 client=44 scroll=44 maxScrollTop=0 border=1.176471
+  1L: h=44 client=44 scroll=44 maxScrollTop=0 border=1.176471
+  3L: h=85 client=85 scroll=85 maxScrollTop=0 border=1.176471
+  6L: h=151 client=151 scroll=151 maxScrollTop=0 border=1.176471
+webkit 1280x850@0.67 dpr=0.6700000166893005
+  empty: h=45 client=42 scroll=42 maxScrollTop=0 border=1.492537
+  1L: h=45 client=42 scroll=42 maxScrollTop=0 border=1.492537
+  3L: h=88 client=85 scroll=85 maxScrollTop=0 border=1.492537
+  6L: h=154 client=151 scroll=151 maxScrollTop=0 border=1.492537
+webkit 1280x850@1 dpr=1
+  empty: h=44 client=42 scroll=42 maxScrollTop=0 border=1
+  1L: h=44 client=42 scroll=42 maxScrollTop=0 border=1
+  3L: h=87 client=85 scroll=85 maxScrollTop=0 border=1
+  6L: h=153 client=151 scroll=151 maxScrollTop=0 border=1
+webkit 1280x850@1.15 dpr=1.149999976158142
+  empty: h=44 client=42 scroll=42 maxScrollTop=0 border=0.869565
+  1L: h=44 client=42 scroll=42 maxScrollTop=0 border=0.869565
+  3L: h=87 client=85 scroll=85 maxScrollTop=0 border=0.869565
+  6L: h=153 client=151 scroll=151 maxScrollTop=0 border=0.869565
+webkit 1280x850@1.25 dpr=1.25
+  empty: h=44 client=42 scroll=42 maxScrollTop=0 border=0.8
+  1L: h=44 client=42 scroll=42 maxScrollTop=0 border=0.8
+  3L: h=87 client=85 scroll=85 maxScrollTop=0 border=0.8
+  6L: h=153 client=151 scroll=151 maxScrollTop=0 border=0.8
+webkit 1280x850@2 dpr=2
+  empty: h=45 client=43 scroll=43 maxScrollTop=0 border=1
+  1L: h=45 client=43 scroll=43 maxScrollTop=0 border=1
+  3L: h=92 client=90 scroll=90 maxScrollTop=0 border=1
+  6L: h=161 client=159 scroll=159 maxScrollTop=0 border=1
+webkit 390x720@2 dpr=2
+  empty: h=45 client=43 scroll=43 maxScrollTop=0 border=1
+  1L: h=45 client=43 scroll=43 maxScrollTop=0 border=1
+  3L: h=92 client=90 scroll=90 maxScrollTop=0 border=1
+  6L: h=161 client=159 scroll=159 maxScrollTop=0 border=1
+webkit 390x720@3 dpr=3
+  empty: h=45 client=43 scroll=43 maxScrollTop=0 border=1
+  1L: h=45 client=43 scroll=43 maxScrollTop=0 border=1
+  3L: h=92 client=90 scroll=90 maxScrollTop=0 border=1
+  6L: h=161 client=159 scroll=159 maxScrollTop=0 border=1
