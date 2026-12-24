@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review of the finished parts, IR-002 | N/A | Fail | CR-945-01 to CR-945-04 |
+| CRR-002 | `code-review-report.md` | Implementation Review of the finished parts, IR-003 | Fail | Pass | CR-945-01 to CR-945-04 resolved |
 
 ## Revision Entries
 
@@ -32,3 +33,33 @@ None.
 - Material score or classification changes: first scores. CR-945-02 is `Design Impact`; the others are `Local Fix`
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: no run on Windows, Docker Desktop or a real iPhone; the node's side is not built, so no end-to-end path was seen
+
+### CRR-002 — The four findings are resolved; the finished parts pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`, program `git diff ac9a642..db78824`; launcher and phone apps unchanged
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-945-01 to CR-945-04
+- Relevant solution revision IDs: SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, 9.4 / 10
+- Current authoritative result: Pass, 10 / 10
+- What changed in the review result and why: all four findings are fixed, and the delta has no new one
+- Supported product scenario / material-premise basis changes: SR-009 makes exact which network a lookup belongs to (C8). MP-007 is new upstream and confirmed
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-945-01 | Open, High | Resolved | IR-003 | `internal/vpn/server/watch.go` `reachedPortLocked`: a handshake counts only if made after the tunnel began to listen on the present port. `portproof_test.go` fails without it (M1). Q1: with a computer connected at the change, the port is unproven at first and proven after that computer connects on it |
+| CR-945-02 | Open, High | Resolved | SR-009, ARCH-REV-004, IR-003 | `internal/vpn/server/keeper.go`, `internal/vpn/address/keeper.go`: the program's own clock is gone; a changed address waits for the next report of the same network. `lookup_test.go` covers both orders, a slow lookup, a start elsewhere, a save and the domain provider, and fails without the rule (M2). Q2: no race, no deadlock |
+| CR-945-03 | Open, Medium | Resolved | SR-009, IR-003 | `internal/vpn/server/codes.go` `admit` refuses with the computer's name and leaves the code unused. `renewal_test.go`, with a restart, fails without it (M3). IMP-04 shows it on the built program |
+| CR-945-04 | Open, Medium | Resolved | IR-003 | `go list`: only `tunnel` and `tunnel/tunneltest` import wireguard-go |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10, category 2 from 8 to 10, category 4 from 8 to 10
+- Recommended recipient: `/solution_designer`. This Pass does not start API/E2E
+- Remaining risks or uncertainty: the node's reports are not built; a real router, Windows, Docker Desktop and a real iPhone were not tried
