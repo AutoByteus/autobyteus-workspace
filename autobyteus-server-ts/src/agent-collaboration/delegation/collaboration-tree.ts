@@ -15,7 +15,8 @@ import type { OrgContainerPort } from "../domain/org-container-port.js";
 import type { ContainedIn } from "../domain/contained-in.js";
 import { runIdentityOf, runReferenceOf } from "../execution/task/task-execution-resource-port.js";
 import type { ConfiguredAgentExecutionNode, ConfiguredTeamExecutionNode } from "../../run-history/domain/run-execution-tree-shared-records.js";
-import type { DelegatedChild, DelegationIndex } from "./delegation-index.js";
+import type { DelegatedChild } from "./delegated-child.js";
+import type { DelegationIndex } from "./delegation-index.js";
 import type { RunPartsReader } from "./run-parts.js";
 
 /** An org run's configured placements, from its own file: its definition, its direct agents' addresses, its handoffs. */

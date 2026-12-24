@@ -19,10 +19,10 @@ import { buildClaudeTurnTerminalErrorEvent } from "./claude-session-output-event
 import { ClaudeCompactionOperationTracker, resolveClaudeCompactionCloseReason } from "./claude-compaction-operation-tracker.js";
 import { formatClaudeRuntimeError, type ClaudeProcessDiagnostics } from "./claude-process-diagnostics.js";
 import { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";
-import type { Billing } from "../../../../token-usage/domain/runtime-model.js";
 import { claudeBillingOf, emitClaudeTokenUsageEvent } from "./claude-session-token-usage.js";
 import { ClaudeCallUsageTracker } from "./claude-call-usage-tracker.js";
 import { bindClaudeSelectedModel } from "./claude-selected-model-binding.js";
+import { openProcessStateOf, type ClaudeOpenProcessState } from "./claude-open-process-state.js";
 import { processOrderedClaudeContentBlocks } from "./claude-session-content-block-processor.js";
 import { ClaudeAgentToolsMcpSessionState } from "../agent-tools-mcp/claude-agent-tools-mcp-session-state.js";
 import type { ClaudeSessionDependencies, ClaudeSessionStateInput } from "./claude-session-state-input.js";
@@ -45,9 +45,8 @@ import { buildBackgroundTaskUpdatedPayload } from "../../../domain/agent-backgro
 import type { ClaudeSdkSessionBinding } from "../../../../runtime-management/claude/client/claude-sdk-session-binding.js";
 import {
   CLAUDE_CANCEL_QUEUED_CAPABILITY,
-  type ClaudeSdkStreamingSession,
 } from "../../../../runtime-management/claude/client/claude-sdk-streaming-session.js";
-import type { ClaudeSdkQueryKind, ClaudeSdkSelectedBinding } from "../../../domain/claude-sdk-usage.js";
+import type { ClaudeSdkSelectedBinding } from "../../../domain/claude-sdk-usage.js";
 import type { AgentBackgroundTask } from "../../../domain/agent-background-task.js";
 import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import { verifyClaudeSessionResumable } from "./claude-session-resume-check.js";
@@ -59,21 +58,6 @@ type ClaudeSessionStatus = "OFFLINE" | "IDLE" | "RUNNING" | "ERROR";
 export type ClaudeSessionInputResult =
   | Readonly<{ accepted: true; turnId: string }>
   | Readonly<{ accepted: false; code: string; message: string }>;
-
-type ClaudeOpenProcessState = {
-  session: ClaudeSdkStreamingSession;
-  queryKind: ClaudeSdkQueryKind;
-  selectedBinding: Promise<ClaudeSdkSelectedBinding>;
-  capabilitiesChecked: boolean;
-  /** How this process pays its calls, from its start message. */
-  billing: Billing;
-  /**
-   * A `resume`-opened process restarts cumulative `modelUsage` from an unknown origin, so its
-   * first emitted usage observation is marked as a series restart (SR-012). The mark is
-   * consumed only when an event is actually emitted (IC-5).
-   */
-  seriesRestartPending: boolean;
-};
 
 const isFrameOfType = (frame: unknown, type: string, subtype?: string): boolean => {
   const payload = frame && typeof frame === "object" ? (frame as Record<string, unknown>) : null;
@@ -388,15 +372,7 @@ export class ClaudeSession {
       suppliedAt: Date.now() / 1000, emitEvent: event => this.emitRuntimeEvent(event) });
     this.selectedBinding = bindClaudeSelectedModel.initial(this.model);
     this.callUsageTracker.reset();
-    this.openProcess = {
-      session: opened.session,
-      queryKind: opened.binding.kind,
-      selectedBinding: bindClaudeSelectedModel.resolve(opened.session, this.model)
-        .catch(() => bindClaudeSelectedModel.initial(this.model)),
-      capabilitiesChecked: false,
-      billing: "unknown",
-      seriesRestartPending: opened.binding.kind === "resume",
-    };
+    this.openProcess = openProcessStateOf(opened, this.model);
   }
 
   private async handleFrame(frame: unknown): Promise<void> {

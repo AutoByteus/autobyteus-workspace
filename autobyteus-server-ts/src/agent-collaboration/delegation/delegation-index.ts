@@ -1,27 +1,13 @@
 import { rootExecutionIdentityKey, type RootExecutionIdentity } from "../execution/domain/root-execution-identity.js";
 import {
   runIdentityOf, runReferenceOf,
-  type PeerRunMember, type RunDelegatedFrom, type TaskEntriesListener, type TaskExecutionResourcePort, type TaskRunEntry,
+  type RunDelegatedFrom, type TaskEntriesListener, type TaskExecutionResourcePort, type TaskRunEntry,
 } from "../execution/task/task-execution-resource-port.js";
 import type { TaskExecutionReference } from "../execution/task/task-execution-reference.js";
+import type { DelegatedChild } from "./delegated-child.js";
 import { CollaborationTree, type RunFilesReader, type SubtreeRow } from "./collaboration-tree.js";
 import type { RunAgent, RunParts, RunStanding } from "./run-parts.js";
 import type { OrgContainerPort } from "../domain/org-container-port.js";
-
-/** A run that a run delegated to, whose Task work is open (one hop, DS-8). */
-export type DelegatedChild = Readonly<{
-  run: TaskExecutionReference;
-  /** Its newest open Task. */
-  taskId: string;
-  delegatorAgentRunId: string;
-  entryAgentRunId: string;
-  started: boolean;
-  linkedAt: string;
-  /** Its name under this run: the address it was delegated to. */
-  recipientAddress: string;
-  nodeId?: string;
-  members?: readonly PeerRunMember[];
-}>;
 
 /** A run's rows changed (DS-8, SR-042; at every depth, CR-461-033): the rows that came and the runs that left its view. */
 export type ChildRowsChange = Readonly<{
