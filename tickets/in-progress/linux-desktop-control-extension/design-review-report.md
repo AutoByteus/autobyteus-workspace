@@ -1,21 +1,21 @@
 # Design Review Report: Desktop Control (autobyteus-60)
 
-**Result: Pass, 9.9 / 10 (round 2, ARCH-REV-002, SR-003). All eight findings of round 1 are resolved. Two Low findings go along to implementation.**
+**Result: Pass, 9.9 / 10 (round 3, ARCH-REV-003, SR-005). The fixed app id removes the cause of CR-004: the permission no longer depends on how AutoByteus was started. One Low finding goes along to implementation.**
 
 ## Review Round Meta
-- Upstream Requirements Doc: `requirements-doc.md` (Approved, SR-003)
-- Upstream Investigation Notes: `investigation-notes.md` (E-01 to E-24)
+- Upstream Requirements Doc: `requirements-doc.md` (Approved, SR-005)
+- Upstream Investigation Notes: `investigation-notes.md` (E-01 to E-28)
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` at `a5fdbbe9ad`
-- Supplemental Task Artifacts Reviewed: `card/desktop-control-card.html` and `.png`, `evidence/gnome-lab/`, `evidence/results/`, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-001 to SR-003
+- Reviewed Design Spec: `design-spec.md` at `44c96f435f`
+- Supplemental Task Artifacts Reviewed: `card/desktop-control-card.html` and `.png`, `evidence/gnome-lab/`, `evidence/results/`, `evidence/app-id/`, `follow-ups.md`; also read: `code-review-report.md` (CR-004) and the API-V02 logs
+- Relevant Solution Revision IDs: SR-001 to SR-005
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: ARCH-REV-002
-- Current Review Round: 2. Trigger: the revised design, SR-003
-- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail). Latest Authoritative Round: 2
-- Current-State Evidence Basis: source at base `3060fe3960`; `autobyteus-extensions` at `16d283b`; `autobyteus-agents` at `758571a`; own runs of the prototype in the isolated GNOME test container (R-1 to R-8 below). Nothing was opened, captured or sent on the user's desktop.
+- Current Architecture Review Revision ID: ARCH-REV-003
+- Current Review Round: 3. Trigger: design revision SR-005, answering CR-004 (High, Design Impact)
+- Prior Review Round Reviewed: 2 (ARCH-REV-002, Pass). Latest Authoritative Round: 3
+- Current-State Evidence Basis: source at base `3060fe3960`; `autobyteus-extensions` at `16d283b`; `autobyteus-agents` at `758571a`; own runs of the prototype in the isolated GNOME test container (R-1 to R-11 below); in round 3 the built extension at `5d7fb8b` and the source of xdg-desktop-portal 1.21.1 and 1.20.0. Nothing was opened, captured or sent on the user's desktop.
 
-### Own runs (test container, GNOME Shell 50.1, the ticket's `desktop_session.py` and `drive.py`, container removed afterwards)
+### Own runs (test container, GNOME Shell 50.1, the ticket's `desktop_session.py` and `drive.py`, container removed afterwards; R-9 and R-10 in the extension's live test desktop, script and log in `evidence/architecture-review/`)
 | Run | Done | Result |
 | --- | --- | --- |
 | R-1 | Allow with "Remember This Selection" unticked, interaction on | `started`, pictures work, **no restore token**. The next start opens the prompt and ends `noAnswer` |
@@ -26,6 +26,9 @@
 | R-6 (round 2) | Session program killed while the prompt was open | The prompt was gone in the next picture, 1 s later: turning the extension off leaves no prompt |
 | R-7 (round 2) | Environment of the running app's own node process, only the two desktop variables read | `XDG_CURRENT_DESKTOP=ubuntu:GNOME`, `XDG_SESSION_TYPE=wayland`: the readiness rule gives the right answer. Electron does not change them here |
 | R-8 (round 2) | Ubuntu's Python with the environment of the app's node, imports only; `apt-cache policy` | `gi`, Gst, GdkPixbuf, `pipewiresrc` and `videoconvert` found; all named packages exist |
+| R-9 (round 3) | The app file written as the design says (whole, then renamed into place), `Register` 0 to 1000 ms later. Before each try the portal had looked for the file and not found it. Applications folder present, or new | Accepted 108 of 108 |
+| R-10 (round 3) | The same with no delay, portal killed 0.5 s before; and under load of 4 loops per processor | Portal just started: 5 of 5 idle (0.06 s), 5 of 5 under load (up to 0.46 s). Portal running, under load: 12 of 12 |
+| R-11 (round 3) | Portal source, `registry.c` and `xdp-app-info-host.c` of 1.21.1 | `Register` stores the given id for the connection. The scope's name is not used for it. A second `Register`, or one after another portal call, is an error |
 
 ## Routing Classification Review
 - Task size: Large. Architectural risk: High
@@ -45,11 +48,11 @@
 
 | UC ID | UC Status | Design Alignment | Trigger And Current-State Evidence | Spines And Outcome | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | New | Pass | Pass | Pass | Confirmed | None |
+| UC-001 | New | Pass | Pass | Pass | Confirmed | AR-011, wording |
 | UC-002 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-003 | New | Pass | Pass | Pass | Confirmed | None |
-| UC-004 | New | Pass | Pass | Pass | Confirmed | AR-009, wording |
-| UC-005 | New | Pass | Pass (real lock is AC-007) | Pass | Confirmed | None |
+| UC-004 | New | Pass | Pass | Pass | Confirmed | None |
+| UC-005 | New | Pass | Pass (a real lock passed on the virtual machine, API-V04; AC-007 stays with the user) | Pass | Confirmed | None |
 | UC-006 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-007 | Changed | Pass | Pass | Pass | Confirmed | None |
 
@@ -57,7 +60,8 @@
 | Artifact | Purpose And Scope | Linked | Internally Complete | Consistent | Status Clear | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | `card/desktop-control-card.*` | Pass | Pass | Pass | Pass | Pass | None: 17 states, each `state` and `notice` has one, the pill matches `status(ctx)` |
-| `evidence/gnome-lab/`, `evidence/results/` | Pass | Pass | Pass | Pass | Pass | AR-010, one broken table row |
+| `evidence/gnome-lab/`, `evidence/results/` | Pass | Pass | Pass | Pass | Pass | None (AR-010 is fixed) |
+| `evidence/app-id/` | Pass | Pass | Pass | Pass | Pass | None. Its "written right before" was about a second; R-9 and R-10 close that gap |
 
 ## Task Design Health Assessment Verdict
 | Assessment Area | Result | Evidence | Required Action |
@@ -72,15 +76,16 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `extension.json`, role, version 5 | Pass | Pass | Pass | Pass | Pass | Pass |
 | Permission record | Pass | Pass | Pass | Pass | Pass | Pass |
+| App file | Pass | Pass | Pass | Pass (R-9, R-10) | Pass | Pass |
 | Role actions and answers | Pass | Pass | Pass | Pass | Pass | Pass |
 | Page `status`, part `status(ctx)` | Pass | Pass | Pass | N/A | Pass | Pass |
-| Session program messages | Pass | Pass | Pass | Pass | Pass | Pass, with AR-009 (Low) |
+| Session program messages | Pass | Pass | Pass | Pass | Pass | Pass: `appId` in the job; `stopped` before `started` is in the program's header |
 | Picture files | Pass | Pass | Pass | Pass | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
 | Area | Decision | Evidence | Proportionate | Migration Safety | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `permission.json`, pictures | Not Affected, new data | Pass | Pass | N/A | Pass | An unreadable record reads as "not allowed": right |
+| `permission.json`, pictures, app file | Not Affected, new data | Pass | Pass | N/A | Pass | An unreadable record reads as "not allowed": right. Nothing is released, so permissions under another id exist only on test machines |
 
 ## Spine Inventory Verdict
 | Spine ID | Scope | Readable | Narrative | Facade Vs Owner | Naming | One Owner Per Node | Off-Spine | Attached | Verdict |
@@ -105,6 +110,7 @@
 | Call by role | Pass | Pass | Pass | Pass | No shared role class: the shared part already belongs to the manager |
 | Application's run | Pass | Pass | N/A | Pass | The lookup covers team members, and an application's run cannot delegate (`run-collaborator-port.ts:76`), so no run of it slips through |
 | Agent's name | Pass | Pass | N/A | Pass | The source `run-events-composition.ts` already uses |
+| A fixed app id | Pass | Pass | Pass | Pass | `managed.desktop` exists only for a managed install |
 
 ## Ownership Overlap Verdict
 | Item | Owners | Design's Verdict | Holds | Problem |
@@ -115,11 +121,13 @@
 | Lock or stop | Session program | One owner | Pass | None |
 | End of a picture | Pictures, called by Control at `start` and `stop` | One owner | Pass | None |
 | Permission still valid | Our record; the desktop's store | Separate | Pass | None. The store changes without us, and is asked before each tool's start |
+| App id | App identity; session program | One owner | Pass | None. The program is given the id |
+| App file | App identity | One owner | Pass | None. A second node of the same user writes the same content, whole |
 
 ## Dependency Graph Verdict
 Module graph of the current code: TypeScript parser over `autobyteus-server-ts/src`, type-only imports included, at `008b1e9a7b`: 2,474 files, 63 module pairs that import each other, all kept and none in this area. `extensions` imports only `distribution`. `agent-tools` already reaches `extensions` through `computers`.
 
-Carried from ARCH-REV-001: the base is unchanged, so the graph was not run again. The composition's new edges, to `AgentRunManager` and the agent definition service, are the ones `computer-composition.ts` and `run-events-composition.ts` have already.
+SR-005 changes no core file and adds no import between modules. Carried from ARCH-REV-001: the base is unchanged, so the graph was not run again. The composition's new edges, to `AgentRunManager` and the agent definition service, are the ones `computer-composition.ts` and `run-events-composition.ts` have already.
 
 The planned graph is explicit: `Pass`. The process-wide binding has its reason and meets Principle 13's conditions.
 
@@ -175,11 +183,13 @@ Derived consumers of the role listed: `Pass`. One vocabulary: `Pass` ("node desk
 | Item | Named | Replacement | Scope | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Product code | Pass | N/A | Pass | Pass | Nothing becomes obsolete; the X11 scripts still serve X11 |
+| App file on Remove | Pass | N/A | Pass | Pass | Also when the extension is Off or the permission store does not answer |
 
 ## Legacy / Backward-Compatibility Verdict
 | Area | Exists | Clean-Cut | Verdict | Notes |
 | --- | --- | --- | --- | --- |
 | Contract version 5, `removing` | No | Pass | Pass | Within the extension contract's exception in `DESIGN.md` |
+| Portals without `Registry` | No | Pass | Pass | "Not supported", no second way under a changing id. That way would bring CR-004 back |
 
 ## Change / Refactor Safety Verdict
 | Area | Sequence | Seams | Cleanup | Verdict |
@@ -194,13 +204,14 @@ Remove now loads a part that was never loaded and tells the `onStopping` listene
 | Contract messages | Yes | Pass | Pass | Pass | Failure, incomplete and nameless use have examples |
 
 ## Design Walk Verdict
-`Pass`. Walked again with the code and R-5 to R-8:
-- UC-001: each branch of the readiness rule ends in a card state and a pill.
-- UC-002: every control of the prompt, Cancel, no answer, a lock and a failure have an outcome and a text.
-- UC-003: gone permission, gone screen, failed command, dead program and a hung program each have one row in the table of ends. Each leaves the next call free to try, except the user's stop.
-- UC-004: a member of `marketing-team` is named; without a name the card still shows Stop. The stop is stored before the program is killed or the answer given.
-- UC-005, UC-007: pass.
-- UC-006: killing, then 2.5 s for `forget`, fits the node's 5 s. If the store does not answer, the record goes anyway.
+`Pass`. Walked again for SR-005, with the built code:
+- UC-001: a portal without `Registry` is "Not available on this desktop"; the card says "or too old". The agent's text does not (AR-011).
+- UC-002: the file is written, the program names itself, the window opens. The window looks the same: it names no app.
+- UC-003, the second use after any other start: same id, so no window. File deleted: written again. File not writable or name refused: `failed`, permission kept, next call tries again. `failed` is not one of the ends that delete the permission.
+- UC-004, UC-005, UC-007: unchanged.
+- UC-006: Forget keeps the file, Remove deletes it. A second node of the same user writes it again before its next session.
+
+Is anything left that ties the permission to the start? No. The id comes from `Register` alone (R-11), and `Lookup` and `forget` ask the permission store by token alone.
 
 ## Material Premise Validation
 ### MP-1: the agent has no history row
@@ -223,12 +234,23 @@ Remove now loads a part that was never loaded and tells the `onStopping` listene
 ### MP-4: the desktop no longer honours the stored permission
 - Requirement: REQ-002, UC-003. Basis kind: `System`
 - Trigger: the design's own first risk (an app update changes the app's identity). The stored entry also names the screen (R-4), so a replaced screen is a likely second cause, not tested
-- Path: an agent's call → `do: session` → prompt, R-3. Reachability: `Reachable`. Consequence: AR-006, resolved with DEC-008
+- Path: an agent's call → `do: session` → prompt, R-3. Reachability: `Reachable`. Consequence: AR-006, resolved with DEC-008. The app id as a cause is gone with SR-005
 
 ### MP-5: the user logs out or shuts down within 2 minutes of an agent's use
 - Requirement: REQ-008. Basis kind: `User`
 - Path: GNOME may close the session before the node ends it; that would be stored as the user's stop
 - Reachability: `Reachable` in a simulated logout (E-22). The design tells it apart from a stop by the desktop's name on the bus. No finding
+
+### MP-6: the desktop knows the program under changing app ids
+- Requirement: REQ-002, AC-002, UC-003. Basis kind: `User`
+- Trigger: he allows control, quits AutoByteus and starts it again from the app grid
+- Path: seen on the virtual machine (API-V02): the first start had no app id, a later one `autobyteus-managed`. The agent's call was refused and the permission deleted
+- Reachability: `Reachable`. It justifies the app file and `Register`
+
+### MP-7: a desktop with GNOME on Wayland whose portal is too old
+- Requirement: REQ-001. Basis kind: `User`
+- Trigger: the user installs the extension on Ubuntu 24.04 (portal 1.18, no `Registry`)
+- Reachability: `Reachable`. Consequence: AR-011
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 None.
@@ -237,30 +259,27 @@ None.
 `Pass`. Every category is at least 9.5, the behavior basis is confirmed, and no in-scope machinery rests on an unsupported premise.
 
 ## Findings
-AR-001 to AR-008 of round 1 are resolved; the evidence is in `architecture-review-revision-record.md`. Two new Low findings. Both are `Design Impact`, `Within Approved Scope`, change no approved behavior and need no new round: implementation corrects them in passing.
+AR-001 to AR-010 are resolved; the evidence is in `architecture-review-revision-record.md`. One new Low finding, `Design Impact`, `Within Approved Scope`: implementation corrects it in passing, no new round.
 
-### AR-009 (Low, category 2): `stopped` is missing from the ends before `started`
-- Protects: UC-004, REQ-008
-- Problem: GNOME shows its indicator as soon as the permission is restored, before `started` (the warm-up is about 0.7 s). A stop pressed then ends the start with `stopped`: read in the prototype's `on_closed`, not run. The message list names `stopped` only after `started`, and the table of ends says "Session". The rule above the table ("only `stopped` is the user's stop") already decides it, so nothing is built differently.
-- Evidence: `design-spec.md`, Session program messages and "How each end is handled"
-- Required update: when the contract moves into the program's header comment, list `stopped` in both groups. Treat it the same: stored first, then `stopped` to the agent.
-
-### AR-010 (Low, category 1): a broken row in the prototype results
-- In `evidence/results/prototype-contract.md` the first SR-003 row (the three switches) is joined to the row about idle time, so it does not show as its own row. Put it on its own line.
+### AR-011 (Low, category 1): the agent's "not supported" text is wrong for a desktop that is too old
+- Protects: UC-001, REQ-001 ("not available, with the reason")
+- Problem: with DEC-011, Ubuntu 24.04 is now "not supported", though it is GNOME with Wayland. The card says "a different one or too old". The agent is told "Desktop Control does not work on this desktop. It needs GNOME with Wayland." and would pass that on to a user who has exactly that. The handoff says the texts stay unchanged.
+- Evidence: `desktop-control/server/index.mjs`, `TEXT.notSupported`; `ui/index.html`, `notSupportedWhat`; MP-7
+- Required update: let the agent's text say that the desktop is another one or too old, as the card does. `README.md` names the portal version 1.19.4.
 
 ## Review Scorecard
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-010 |
-| 2 | `Data Contract And Persisted Data` | 9.5 | AR-009 |
-| 3 | `Data-Flow Spines` | 10 (carried from ARCH-REV-001) | |
-| 4 | `Boundary Encapsulation` | 10 (carried) | |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-011 |
+| 2 | `Data Contract And Persisted Data` | 10 | |
+| 3 | `Data-Flow Spines` | 10 | |
+| 4 | `Boundary Encapsulation` | 10 | |
 | 5 | `Ownership Overlap And Reuse` | 10 | |
-| 6 | `Dependency Graph` | 10 | |
+| 6 | `Dependency Graph` | 10 (carried) | |
 | 7 | `Interface Boundaries` | 10 (carried) | |
-| 8 | `Shared Structures` | 10 | |
-| 9 | `Owner-To-File Mapping` | 10 (carried) | |
-| 10 | `Removal And Legacy` | 10 (carried) | |
+| 8 | `Shared Structures` | 10 (carried) | |
+| 9 | `Owner-To-File Mapping` | 10 | |
+| 10 | `Removal And Legacy` | 10 | |
 | 11 | `Design Walk` | 10 | |
 
 Overall: 9.9.
@@ -272,13 +291,15 @@ Overall: 9.9.
 Implementation Engineer; the Solution Designer is informed.
 
 ## Residual Risks
-- DEC-008: after an app update a tool's call may show the prompt once, for at most 1 s. The Solution Designer decided it under the user's delegation; the requirements record that the user was informed. If he objects, it returns to the Solution Designer.
-- Only simulated: a real lock (AC-007), a real logout, a real unplugged screen. Whether the permission survives an app update is checked with the user.
-- Card's Stop kills the program, so the paste it interrupts does not put the user's clipboard text back. The design records this choice.
-- A program that hangs and is killed cannot report a stop pressed in that moment. The design bounds each wait at 5 s, below the 15 s limit: keep that bound.
+- Not run: real systemd scopes, log out, reboot and a real app update with the fixed id. The portal's source says the scope no longer matters (R-11). API-V02 and API-V05 on the virtual machine must prove it before any release.
+- ARCH-REV-002 passed with "whether the permission survives an app update" as a check for the user's desktop. It could have been tested earlier; CR-004 is that gap.
+- Read, not run: the portal refuses a name to a program it sees as sandboxed, for example a node started from a terminal inside a snap app. The call then fails and the permission stays.
+- DEC-008 is only a safety net now: at most 1 s, once.
+- Card's Stop kills the program, so an interrupted paste does not put the user's clipboard text back. The design records this choice.
+- A program that hangs and is killed cannot report a stop pressed in that moment. `Register` has the same 5 s bound as the other calls.
 
 ## Latest Authoritative Result
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.9/10; category 1: 9.5 (AR-010); category 2: 9.5 (AR-009)
-- Notes: implementation corrects AR-009 and AR-010 in passing
+- Score: overall 9.9/10; category 1: 9.5 (AR-011)
+- Notes: implementation corrects AR-011 in passing

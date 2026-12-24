@@ -5,6 +5,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | 1 / Architecture Design Complete | SR-002 | N/A | Fail (Design Impact) | 9.0; 7 | AR-001 to AR-008 |
 | ARCH-REV-002 | 2 / revised design | SR-003 | Fail | Pass | 9.9; 9.5 | AR-001 to AR-008 resolved; AR-009, AR-010 new |
+| ARCH-REV-003 | 3 / design revision for CR-004 | SR-004, SR-005 | Pass | Pass | 9.9; 9.5 | AR-009, AR-010 resolved; AR-011 new |
 
 ## Revision Entries
 
@@ -52,3 +53,25 @@ None
 - Score change: 9.0 to 9.9. Categories 1, 2, 5, 6 and 11 rose with the resolved findings
 - Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: DEC-008 if the user objects; the real lock, logout and unplugged screen
+
+### ARCH-REV-003: one fixed app id, Pass
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 3, design revision SR-005 (`44c96f435f`) after CRR-004
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; Code Reviewer's CR-004
+- Relevant solution revision IDs: SR-005. SR-004 adds only the releases (REQ-013, AC-011)
+- Prior authoritative decision: Pass
+- Current authoritative decision: Pass
+- What changed in the review result: ARCH-REV-002 had left the app id as a residual risk; the design now removes it. Reviewed: the app file, `Register`, the readiness rule, Remove
+- Own checks: R-9 to R-11, `evidence/architecture-review/`
+
+#### Prior Finding Resolution
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-009 | Open, Low | Resolved | Implementation | `desktop_session.py` lists `stopped` before `started`; `index.mjs` stores it and answers `stopped` |
+| AR-010 | Open, Low | Resolved | Implementation | The row in `prototype-contract.md` stands alone |
+
+- New or remaining finding IDs: AR-011 (Low)
+- Material classification changes: None (Large, High)
+- Score change: overall 9.9 as before. Category 2 rose to 10; category 1 stays 9.5, now for AR-011
+- Recommended recipient: Implementation Engineer
+- Remaining risks or uncertainty: the fixed id under real systemd scopes and over a real update (API-V02, API-V05)

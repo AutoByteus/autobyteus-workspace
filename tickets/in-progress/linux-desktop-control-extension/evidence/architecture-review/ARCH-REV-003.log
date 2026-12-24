@@ -1,0 +1,10 @@
+# ARCH-REV-003, 2026-12-24: is a newly written app file accepted at once?
+# Test desktop of tests/desktop-control-live (extensions 5d7fb8b), GNOME 50, in Docker. Both scripts copied to /tmp in the container
+# and run as its user. Each try: file absent, Register refused, file written and renamed into place, delay, Register.
+== ARCH-REV-003-app-file-timing.py 6   (accepted / tries)
+file only    0, 20, 50, 100, 150, 200, 300, 500, 1000 ms: 6/6 each
+folder new   0, 20, 50, 100, 150, 200, 300, 500, 1000 ms: 6/6 each
+== ARCH-REV-003-portal-cold-and-load.py   (portal killed 0.5 s before each cold try; seconds for Register)
+cold idle (5, 5, [0.059, 0.055, 0.052, 0.048, 0.05])
+cold load (5, 5, [0.349, 0.31, 0.287, 0.443, 0.461])   4 busy loops per processor
+warm load 0 ms 12/12
