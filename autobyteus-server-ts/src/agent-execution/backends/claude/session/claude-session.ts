@@ -19,7 +19,8 @@ import { buildClaudeTurnTerminalErrorEvent } from "./claude-session-output-event
 import { ClaudeCompactionOperationTracker, resolveClaudeCompactionCloseReason } from "./claude-compaction-operation-tracker.js";
 import { formatClaudeRuntimeError, type ClaudeProcessDiagnostics } from "./claude-process-diagnostics.js";
 import { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";
-import { emitClaudeTokenUsageEvent } from "./claude-session-token-usage.js";
+import type { Billing } from "../../../../token-usage/domain/runtime-model.js";
+import { claudeBillingOf, emitClaudeTokenUsageEvent } from "./claude-session-token-usage.js";
 import { ClaudeCallUsageTracker } from "./claude-call-usage-tracker.js";
 import { bindClaudeSelectedModel } from "./claude-selected-model-binding.js";
 import { processOrderedClaudeContentBlocks } from "./claude-session-content-block-processor.js";
@@ -64,6 +65,8 @@ type ClaudeOpenProcessState = {
   queryKind: ClaudeSdkQueryKind;
   selectedBinding: Promise<ClaudeSdkSelectedBinding>;
   capabilitiesChecked: boolean;
+  /** How this process pays its calls, from its start message. */
+  billing: Billing;
   /**
    * A `resume`-opened process restarts cumulative `modelUsage` from an unknown origin, so its
    * first emitted usage observation is marked as a series restart (SR-012). The mark is
@@ -125,6 +128,7 @@ export class ClaudeSession {
       runId: this.runId,
       getSessionId: () => this.sessionId,
       getActiveTurnId: () => this.turnTracker.activeTurnId,
+      getBilling: () => this.openProcess?.billing ?? "unknown",
       readContextUsage: async () => this.openProcess?.session.readContextUsage() ?? null,
       emitEvent: (event) => this.emitRuntimeEvent(event),
     });
@@ -390,6 +394,7 @@ export class ClaudeSession {
       selectedBinding: bindClaudeSelectedModel.resolve(opened.session, this.model)
         .catch(() => bindClaudeSelectedModel.initial(this.model)),
       capabilitiesChecked: false,
+      billing: "unknown",
       seriesRestartPending: opened.binding.kind === "resume",
     };
   }
@@ -409,6 +414,7 @@ export class ClaudeSession {
     const openProcess = this.openProcess;
     if (openProcess && isFrameOfType(frame, "system", "init") && !openProcess.capabilitiesChecked) {
       openProcess.capabilitiesChecked = true;
+      openProcess.billing = claudeBillingOf(frame);
       if (!this.process.capabilities?.has(CLAUDE_CANCEL_QUEUED_CAPABILITY)) {
         logger.warn(
           `Claude CLI for run '${this.runId}' does not advertise '${CLAUDE_CANCEL_QUEUED_CAPABILITY}'; ` +
@@ -451,6 +457,7 @@ export class ClaudeSession {
         const emitted = emitClaudeTokenUsageEvent(
           frame, this.runId, turnId, this.sessionId, this.model,
           openProcess?.queryKind ?? "unknown", this.selectedBinding,
+          openProcess?.billing ?? "unknown",
           (event) => this.emitRuntimeEvent(event),
           openProcess?.seriesRestartPending ?? false,
         );

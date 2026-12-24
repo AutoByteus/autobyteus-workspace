@@ -36,7 +36,7 @@ const foldAll = async (payloads: ReturnType<typeof call>[]): Promise<TokenUsageR
   const prices = new TokenPriceConfigProvider();
   let record: TokenUsageRunRecord | null = null;
   for (const payload of payloads) {
-    const folded = foldTokenUsageObservation({ current: record, payload, pricingPolicy: await prices.resolvePolicy(payload) });
+    const folded = foldTokenUsageObservation({ current: record, rows: [], payload, pricingPolicy: await prices.resolvePolicy(payload) });
     record = folded.record;
   }
   return record!;

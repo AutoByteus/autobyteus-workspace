@@ -3,7 +3,6 @@ import { TokenCostCalculator } from "../pricing/token-cost-calculator.js";
 import { isSupportedClaudeSdkPricingProvider, isClaudeSdkResultIdentity } from "../../agent-execution/domain/claude-sdk-usage.js";
 import { buildTokenUsageRunSummaryFromRecords } from "../projections/token-usage-run-aggregate.js";
 import { foldTokenUsageObservation } from "../projections/token-usage-run-fold.js";
-import { tokenUsageObservationContributes } from "../projections/token-usage-run-record-state.js";
 import { SqlTokenUsageRunRepository } from "../repositories/sql/token-usage-run-repository.js";
 import { TokenUsageAnalyticsProjectionWriter } from "./token-usage-analytics-projection-writer.js";
 
@@ -40,9 +39,10 @@ export class TokenUsageRunAccumulator {
               model_identifier: canonical, model_value: canonical })
           : null
         : await this.costCalculator.resolvePolicy(payload);
-      const folded = await this.repository.withRunTransaction(payload.run_id, async (transaction, current) => {
+      const folded = await this.repository.withRunTransaction(payload.run_id, async (transaction, stored) => {
         const folded = foldTokenUsageObservation({
-          current,
+          current: stored.record,
+          rows: stored.rows,
           payload,
           pricingPolicy,
           costCalculator: this.costCalculator,
@@ -50,8 +50,9 @@ export class TokenUsageRunAccumulator {
         const persisted = folded.kind === "CHANGED" && folded.record
           ? await this.repository.save(transaction, folded.record)
           : folded.record;
-        // Reading-only and zero-remainder saves add nothing to the daily facets (D-4).
-        if (folded.kind === "CHANGED" && folded.record && tokenUsageObservationContributes(folded.authoritativePayload)) {
+        // A context reading and an empty remainder add no usage: no row, no day, no daily facet.
+        if (folded.changedRow) {
+          await this.repository.saveUsage(transaction, folded.changedRow, new Date(folded.authoritativePayload.observed_at));
           await this.analyticsWriter.record(transaction, folded.authoritativePayload);
         }
         return { authoritativePayload: folded.authoritativePayload, persisted };

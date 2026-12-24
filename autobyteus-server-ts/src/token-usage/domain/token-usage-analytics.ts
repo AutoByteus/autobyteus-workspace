@@ -5,6 +5,7 @@ import type {
   TokenUsagePricingSummary,
   TokenUsageTokenTotals,
 } from "./token-usage-accounting-summary.js";
+import type { Billing } from "./runtime-model.js";
 import type { CacheState } from "./token-usage-component-basis.js";
 
 export const TOKEN_USAGE_ANALYTICS_COVERAGE_ID = 1;
@@ -45,6 +46,8 @@ export interface TokenUsageAnalyticsDailyFacet extends TokenUsageAccountingSumma
   providerName: string | null;
   modelIdentifier: string | null;
   modelValue: string | null;
+  billing: Billing;
+  keyId: string | null;
 }
 
 export interface TokenUsageAnalyticsFacetIncrement {
@@ -58,6 +61,8 @@ export interface TokenUsageAnalyticsFacetIncrement {
   providerName: string | null;
   modelIdentifier: string | null;
   modelValue: string | null;
+  billing: Billing;
+  keyId: string | null;
   cacheState: CacheState;
   pricingSummary: TokenUsagePricingSummary;
   tokenTotals: TokenUsageTokenTotals;

@@ -10,9 +10,6 @@ import { emptyTokenUsageCostTotals, emptyTokenUsageTokenTotals } from "../../../
 import { emptyTokenUsagePricingSummary, mergeTokenUsagePricingSummaries, pricingSummaryFromPayload } from "../../../../src/token-usage/projections/token-usage-pricing-summary.js";
 import { TOKEN_USAGE_COST_FIELDS, TOKEN_USAGE_TOKEN_FIELDS, type TokenUsageCostTotals, type TokenUsagePricingSummary, type TokenUsageTokenTotals } from "../../../../src/token-usage/domain/token-usage-accounting-summary.js";
 import type { TokenUsageRunRecord } from "../../../../src/token-usage/domain/token-usage-run-record.js";
-import { ClaudeCallUsageTracker } from "../../../../src/agent-execution/backends/claude/session/claude-call-usage-tracker.js";
-import { buildClaudeTokenUsageEvent } from "../../../../src/agent-execution/backends/claude/session/claude-session-token-usage.js";
-import { P3_HAIKU_AUTOCOMPACT, callFrames, resultFrame } from "../../../fixtures/claude-sdk-usage/claude-sdk-probe-frames.js";
 
 type Billing = "per_token" | "subscription" | "local" | "unknown";
 
@@ -103,7 +100,7 @@ const runFlow = async (runId: string, steps: Array<[TokenUsageUpdatedPayload, Bi
   const rows = new Map<string, RuntimeModelRow>();
   let record = start;
   for (const [payload, billing] of steps) {
-    const folded = foldTokenUsageObservation({ current: record, payload, pricingPolicy: await prices.resolvePolicy(payload) });
+    const folded = foldTokenUsageObservation({ current: record, rows: [], payload, pricingPolicy: await prices.resolvePolicy(payload) });
     record = folded.record;
     foldRow(rows, runId, folded.authoritativePayload, billing);
   }
@@ -174,39 +171,12 @@ describe("per-runtime-model contract prototype", () => {
     const rows = new Map<string, number>();
     let record: TokenUsageRunRecord | null = null;
     for (const [index, [payload]] of steps.entries()) {
-      const folded = foldTokenUsageObservation({ current: record, payload, pricingPolicy: await prices.resolvePolicy(payload) });
+      const folded = foldTokenUsageObservation({ current: record, rows: [], payload, pricingPolicy: await prices.resolvePolicy(payload) });
       record = folded.record;
       const key = keyOf(folded.authoritativePayload, "per_token") + "\u0000" + keys[index];
       rows.set(key, (rows.get(key) ?? 0) + (folded.authoritativePayload.estimated_api_total_cost ?? 0));
     }
     expect(rows.size).toBe(2);
     expect([...rows.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(record!.costTotals.estimated_api_total_cost!, 10);
-  });
-
-  it("W10 Claude names one model two ways: a compacted run gets two rows today, one with the naming rule", async () => {
-    const dated = "claude-haiku-4-5-20251001";
-    const session = P3_HAIKU_AUTOCOMPACT;
-    const identities: Array<string | null> = [];
-    const prices = new TokenPriceConfigProvider();
-    let record: TokenUsageRunRecord | null = null;
-    const admit = async (params: Record<string, unknown>) => {
-      const payload = createTokenUsageUpdatedPayload({ runId: "run-w10", payload: { ...params, observed_at: new Date(Date.UTC(2026, 11, 2, 0, 0, ++seq)).toISOString() } });
-      const folded = foldTokenUsageObservation({ current: record, payload, pricingPolicy: await prices.resolvePolicy(payload) });
-      record = folded.record;
-      const added = folded.authoritativePayload;
-      if (added.reports_model_call || TOKEN_USAGE_TOKEN_FIELDS.some((f) => (added[f] ?? 0) > 0)) identities.push(added.model_identifier);
-    };
-    for (const turn of session.turns) {
-      const emitted: Record<string, unknown>[] = [];
-      const tracker = new ClaudeCallUsageTracker({ runId: "run-w10", getSessionId: () => "s", getActiveTurnId: () => turn.resultId,
-        readContextUsage: async () => null, emitEvent: (event) => { emitted.push(event.params as Record<string, unknown>); } });
-      for (const c of turn.calls) for (const frame of callFrames(c, dated, "s")) await tracker.observe(frame);
-      for (const params of emitted) await admit(params);
-      await admit(buildClaudeTokenUsageEvent({ chunk: resultFrame(session, turn, "s"), runId: "run-w10", turnId: turn.resultId, sessionId: "s", model: session.model,
-        queryKind: "create", selectedBinding: { selectedModelValue: session.model, selectedResolvedRawModelId: session.rawModelId, resolution: "resolved" } })!.params as Record<string, unknown>);
-    }
-    expect(new Set(identities)).toEqual(new Set([dated, "claude-haiku-4-5"]));
-    const oneName = (id: string | null) => id?.replace(/\[1m\]$/, "").replace(/-\d{8}$/, "");
-    expect(new Set(identities.map(oneName))).toEqual(new Set(["claude-haiku-4-5"]));
   });
 });

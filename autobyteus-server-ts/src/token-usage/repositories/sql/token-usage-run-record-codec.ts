@@ -18,12 +18,10 @@ import {
   decodeTokenUsageIdentitySummary,
   decodeTokenUsagePricingSummary,
   normalizeTokenUsageQualityFlags,
+  toPrismaField,
 } from "./token-usage-run-summary-codec.js";
 
 export { normalizeTokenUsageQualityFlags } from "./token-usage-run-summary-codec.js";
-
-const toPrismaField = (field: string): string =>
-  field.replace(/_([a-z0-9])/g, (_match, character: string) => character.toUpperCase());
 
 export const toPrismaTokenUsageRunRecordData = (
   record: TokenUsageRunRecord,

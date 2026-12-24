@@ -45,12 +45,12 @@ export class SqlTokenUsageAnalyticsRepository {
   async incrementFacet(transaction: TokenUsageRunTransaction, facet: TokenUsageAnalyticsFacetIncrement): Promise<void> {
     const columns = [
       "bucket_start", "facet_key", "identity_key", "provider_key", "model_key", "runtime_kind",
-      "model_provider", "provider_name", "model_identifier", "model_value", "cache_state", "pricing_summary_json",
+      "model_provider", "provider_name", "model_identifier", "model_value", "billing", "key_id", "cache_state", "pricing_summary_json",
       ...TOKEN_USAGE_TOKEN_FIELDS, ...TOKEN_USAGE_COST_FIELDS, "usage_report_count", "latest_observed_at",
     ];
     const values: unknown[] = [
       facet.bucketStart, facet.facetKey, facet.identityKey, facet.providerKey, facet.modelKey, facet.runtimeKind,
-      facet.modelProvider, facet.providerName, facet.modelIdentifier, facet.modelValue, facet.cacheState,
+      facet.modelProvider, facet.providerName, facet.modelIdentifier, facet.modelValue, facet.billing, facet.keyId, facet.cacheState,
       JSON.stringify(facet.pricingSummary),
       ...TOKEN_USAGE_TOKEN_FIELDS.map((field) => facet.tokenTotals[field]),
       ...TOKEN_USAGE_COST_FIELDS.map((field) => facet.costTotals[field]),

@@ -40,7 +40,7 @@ const observedAt = (): string => new Date(clock++).toISOString();
 const callObservations = async (session: ProbeSession, turn: ProbeTurn): Promise<TokenUsageUpdatedPayload[]> => {
   const readings = turn.calls.map((call) => call.context);
   const emitted: Record<string, unknown>[] = [];
-  const tracker = new ClaudeCallUsageTracker({
+  const tracker = new ClaudeCallUsageTracker({ getBilling: () => "unknown",
     runId: RUN_ID,
     getSessionId: () => SESSION_ID,
     getActiveTurnId: () => turn.resultId,
@@ -65,7 +65,7 @@ const resultObservation = (session: ProbeSession, turn: ProbeTurn, extra: Record
 };
 
 const fold = (current: TokenUsageRunRecord | null, payload: TokenUsageUpdatedPayload) =>
-  foldTokenUsageObservation({ current, payload, pricingPolicy: price });
+  foldTokenUsageObservation({ current, rows: [], payload, pricingPolicy: price });
 
 const foldAll = (current: TokenUsageRunRecord | null, payloads: TokenUsageUpdatedPayload[]) =>
   payloads.reduce((record, payload) => fold(record, payload).record, current);

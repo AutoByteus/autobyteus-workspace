@@ -9,6 +9,10 @@ import {
 const localRuntimeKinds = new Set(["ollama", "lmstudio"]);
 const localProviders = new Set(["OLLAMA", "LMSTUDIO"]);
 
+/** Served by a model on this computer: no provider bills it. */
+export const isLocalModel = (model: { runtimeKind: string; modelProvider: string | null }): boolean =>
+  localRuntimeKinds.has(model.runtimeKind.toLowerCase()) || (model.modelProvider !== null && localProviders.has(model.modelProvider));
+
 const policyKey = (info: Pick<ResolvedTokenPricingPolicy, "price_config_id" | "model_provider" | "canonical_name" | "model_identifier">): string | null =>
   info.price_config_id ?? (
     info.model_provider && (info.canonical_name ?? info.model_identifier)
@@ -146,7 +150,7 @@ const localPolicy = (payload: Pick<TokenUsageUpdatedPayload, "model_provider" | 
 
 export class TokenPriceConfigProvider {
   async resolvePolicy(payload: Pick<TokenUsageUpdatedPayload, "model_provider" | "model_identifier" | "model_value" | "runtime_kind" | "observed_at">): Promise<ResolvedTokenPricingPolicy> {
-    if (localRuntimeKinds.has(payload.runtime_kind.toLowerCase()) || (payload.model_provider && localProviders.has(payload.model_provider))) {
+    if (isLocalModel({ runtimeKind: payload.runtime_kind, modelProvider: payload.model_provider })) {
       return localPolicy(payload);
     }
     const info = await LLMFactory.getModelPricingInfo({

@@ -1061,7 +1061,7 @@ describe("CodexThread token usage readiness", () => {
       },
     } as never);
 
-    expect(thread.getReadyTokenUsageUpdates()).toEqual([
+    expect(thread.takeReadyTokenUsageUpdates()).toEqual([
       expect.objectContaining({
         turnId: "turn-usage-1",
         runtime_kind: "codex_app_server",
@@ -1125,7 +1125,7 @@ describe("CodexThread token usage readiness", () => {
       },
     } as never);
 
-    expect(thread.getReadyTokenUsageUpdates()).toEqual([
+    expect(thread.takeReadyTokenUsageUpdates()).toEqual([
       expect.objectContaining({
         turnId: "turn-usage-rich-1",
         usage_scope: "cumulative_snapshot",
@@ -1187,7 +1187,7 @@ describe("CodexThread token usage readiness", () => {
       },
     } as never);
 
-    const [usage] = thread.getReadyTokenUsageUpdates();
+    const [usage] = thread.takeReadyTokenUsageUpdates();
     expect(usage).toMatchObject({
       reported_input_tokens: 100,
       cache_read_input_tokens: 60,
@@ -1264,8 +1264,7 @@ describe("CodexThread token usage readiness", () => {
       } as never);
     }
 
-    expect(thread.getReadyTokenUsageUpdates()).toHaveLength(3);
-    expect(thread.getReadyTokenUsageUpdates().map((usage) => usage.reported_input_tokens)).toEqual([1000, 1150, 1300]);
+    expect(thread.takeReadyTokenUsageUpdates().map((usage) => usage.reported_input_tokens)).toEqual([1000, 1150, 1300]);
   });
 
   it("keeps late token usage as an immediately consumable cumulative snapshot after turn completion", () => {
@@ -1300,7 +1299,7 @@ describe("CodexThread token usage readiness", () => {
       },
     } as never);
 
-    expect(thread.getReadyTokenUsageUpdates()).toEqual([
+    expect(thread.takeReadyTokenUsageUpdates()).toEqual([
       expect.objectContaining({
         turnId: "turn-usage-late-1",
         usage_scope: "cumulative_snapshot",
@@ -1342,7 +1341,7 @@ describe("CodexThread token usage readiness", () => {
       },
     } as never);
 
-    expect(thread.getReadyTokenUsageUpdates()).toEqual([
+    expect(thread.takeReadyTokenUsageUpdates()).toEqual([
       expect.objectContaining({
         turnId: "turn-usage-total-1",
         usage_scope: "cumulative_snapshot",

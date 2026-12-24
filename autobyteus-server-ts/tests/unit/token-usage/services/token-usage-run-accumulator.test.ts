@@ -225,7 +225,7 @@ describe("TokenUsageRunAccumulator", () => {
       applyPolicy: vi.fn((payload) => payload),
     };
     const initial = foldTokenUsageObservation({
-      current: null,
+      current: null, rows: [],
       payload: directPayload("1"),
       pricingPolicy: policy,
       costCalculator: calculator as never,

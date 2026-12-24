@@ -73,7 +73,7 @@ describe('Claude SDK per-call usage and turn-end remainder to SQL and GraphQL', 
   const callObservations = async (runId: string, sessionId: string, session: ProbeSession, turn: ProbeTurn) => {
     const readings = turn.calls.map((call) => call.context);
     const emitted: Record<string, unknown>[] = [];
-    const tracker = new ClaudeCallUsageTracker({
+    const tracker = new ClaudeCallUsageTracker({ getBilling: () => "unknown",
       runId,
       getSessionId: () => sessionId,
       getActiveTurnId: () => turn.resultId,

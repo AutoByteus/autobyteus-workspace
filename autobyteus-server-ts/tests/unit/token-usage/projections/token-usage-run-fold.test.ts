@@ -127,7 +127,7 @@ const normalize = (payload: ReturnType<typeof createTokenUsageUpdatedPayload>) =
   new TokenUsageSnapshotDeltaNormalizer().normalizeAccountingDelta(new TokenUsageComponentBasisResolver().resolve(payload));
 
 const fold = (current: ReturnType<typeof foldTokenUsageObservation>["record"], payload: ReturnType<typeof snapshot>) =>
-  foldTokenUsageObservation({ current, payload, pricingPolicy: policy });
+  foldTokenUsageObservation({ current, rows: [], payload, pricingPolicy: policy });
 
 const cacheObservation = (input: {
   event: string;
@@ -165,7 +165,7 @@ const cacheObservation = (input: {
 
 const foldCacheStates = (states: CacheState[]) => states.reduce(
   (current, cacheState, index) => foldTokenUsageObservation({
-    current,
+    current, rows: [],
     payload: cacheObservation({ event: String(index + 1), cacheState }),
     pricingPolicy: policy,
     componentResolver: { resolve: (payload) => payload } as never,
@@ -177,7 +177,7 @@ const foldCacheStates = (states: CacheState[]) => states.reduce(
 describe("token usage current run fold", () => {
   it("uses the first admitted cache observation instead of the empty-record sentinel", () => {
     const local = foldTokenUsageObservation({
-      current: null,
+      current: null, rows: [],
       payload: cacheObservation({ event: "1", cacheState: "unknown", runtimeKind: "OLLAMA" }),
       pricingPolicy: policy,
     });
@@ -306,12 +306,12 @@ describe("token usage current run fold", () => {
 
   it("preserves the run-specific Mixed identity summary across records", () => {
     const first = foldTokenUsageObservation({
-      current: null,
+      current: null, rows: [],
       payload: cacheObservation({ event: "1", cacheState: "positive", runtimeKind: "autobyteus" }),
       pricingPolicy: policy,
     }).record!;
     const second = foldTokenUsageObservation({
-      current: null,
+      current: null, rows: [],
       payload: cacheObservation({ event: "2", cacheState: "positive", runtimeKind: "codex_app_server" }),
       pricingPolicy: policy,
     }).record!;

@@ -1,3 +1,4 @@
+import { reportedBilling } from '../../helpers/reported-usage-billing.js';
 import "reflect-metadata";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -84,7 +85,7 @@ describe("AGY run record written before the semantic fix continues after it", ()
         step_type: "agent_response", state: "DONE", usage } })
         .find((item) => item.eventType === AgentRunEventType.TOKEN_USAGE_UPDATED)!;
     const payload = { ...event.payload, observed_at: new Date(Date.UTC(2026, 9, 9, 10, turn.turn)).toISOString() };
-    const enriched = await new TokenUsageEventEnrichmentTransformer().transform({ runContext,
+    const enriched = await new TokenUsageEventEnrichmentTransformer(reportedBilling).transform({ runContext,
       events: [{ ...event, payload } as typeof event] });
     const persisted = await new TokenUsageRunPersistenceTransformer().transform({ runContext, events: enriched });
     return persisted[0]!.payload as unknown as TokenUsageUpdatedPayload;

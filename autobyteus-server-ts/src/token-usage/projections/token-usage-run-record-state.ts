@@ -1,5 +1,6 @@
 import {
   isUncountedCallsTurn,
+  modelCallsOf,
   type TokenUsageApiCostStatus,
   type TokenUsageUpdatedPayload,
 } from "../../agent-execution/domain/agent-run-token-usage.js";
@@ -15,6 +16,13 @@ import {
   type TokenUsageCostTotals,
   type TokenUsageTokenTotals,
 } from "../domain/token-usage-accounting-summary.js";
+import {
+  RUNTIME_MODEL_TOKEN_FIELDS,
+  runtimeModelKey,
+  type RuntimeModelIdentity,
+  type RuntimeModelTokenTotals,
+  type TokenUsageRuntimeModelRow,
+} from "../domain/runtime-model.js";
 import type { TokenUsageIdentitySummary, TokenUsageRunRecord } from "../domain/token-usage-run-record.js";
 import {
   compareAdmissionMarkers,
@@ -119,9 +127,9 @@ export const createEmptyRunRecord = (
   };
 };
 
-/** True when the observation adds tokens or reports a model call (D-4); only then are totals and facets touched. */
+/** True when the observation adds tokens or stands for a model call; only then are the row, the day and the facet touched. */
 export const tokenUsageObservationContributes = (payload: TokenUsageUpdatedPayload): boolean =>
-  payload.reports_model_call || TOKEN_USAGE_TOKEN_FIELDS.some((field) => (payload[field] ?? 0) > 0);
+  modelCallsOf(payload) > 0 || TOKEN_USAGE_TOKEN_FIELDS.some((field) => (payload[field] ?? 0) > 0);
 
 /**
  * Only contributions add tokens; only reported calls increment the call count. A latest
@@ -169,7 +177,7 @@ export const applyTokenUsageContribution = (input: {
     firstObservedAt: nextDate < record.firstObservedAt ? nextDate : record.firstObservedAt,
     latestObservedAt: isLatest ? nextDate : record.latestObservedAt,
     latestObservation: isLatest ? marker : record.latestObservation,
-    usageReportCount: record.usageReportCount + (payload.reports_model_call ? 1n : 0n),
+    usageReportCount: record.usageReportCount + BigInt(modelCallsOf(payload)),
     tokenTotals: Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [
       field,
       record.tokenTotals[field] + (contributes ? nonNegativeBigInt(payload[field], field) : 0n),
@@ -203,5 +211,47 @@ export const applyTokenUsageContribution = (input: {
     contextCompactionThresholdTokens: latestReading
       ? nullableBigInt(payload.context_compaction_threshold_tokens, "context_compaction_threshold_tokens")
       : record.contextCompactionThresholdTokens,
+  };
+};
+
+const nonblank = (value: string | null): string | null => value?.trim() || null;
+
+/** Who served and paid the call: the identity of its row and of its daily row. */
+export const runtimeModelIdentityOf = (payload: TokenUsageUpdatedPayload): RuntimeModelIdentity => ({
+  runtimeKind: nonblank(payload.runtime_kind),
+  modelProvider: nonblank(payload.model_provider),
+  providerName: nonblank(payload.provider_name),
+  modelIdentifier: nonblank(payload.model_identifier),
+  modelValue: nonblank(payload.model_value),
+  billing: payload.billing,
+  keyId: nonblank(payload.key_id),
+});
+
+/** The contribution added to its runtime model's row: the run's own one, or a new row at the first use. */
+export const addToRuntimeModelRow = (input: {
+  runId: string;
+  rows: readonly TokenUsageRuntimeModelRow[];
+  payload: TokenUsageUpdatedPayload;
+}): TokenUsageRuntimeModelRow => {
+  const { payload } = input;
+  const identity = runtimeModelIdentityOf(payload);
+  const key = runtimeModelKey(identity);
+  const current = input.rows.find((row) => row.runtimeModelKey === key);
+  const observedAt = new Date(payload.observed_at);
+  const added = pricingSummaryFromPayload(payload);
+  return {
+    runId: input.runId,
+    runtimeModelKey: key,
+    identity,
+    firstObservedAt: current && current.firstObservedAt <= observedAt ? current.firstObservedAt : observedAt,
+    modelCallCount: (current?.modelCallCount ?? 0n) + BigInt(modelCallsOf(payload)),
+    tokenTotals: Object.fromEntries(RUNTIME_MODEL_TOKEN_FIELDS.map((field) => [
+      field, (current?.tokenTotals[field] ?? 0n) + nonNegativeBigInt(payload[field], field),
+    ])) as RuntimeModelTokenTotals,
+    costTotals: Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [
+      field, addCost(current?.costTotals[field] ?? null, payload[field]),
+    ])) as TokenUsageCostTotals,
+    cacheState: current ? summarizeCacheState([current.cacheState, payload.cache_state]) : payload.cache_state,
+    pricingSummary: current ? mergeTokenUsagePricingSummaries(current.pricingSummary, added) : added,
   };
 };

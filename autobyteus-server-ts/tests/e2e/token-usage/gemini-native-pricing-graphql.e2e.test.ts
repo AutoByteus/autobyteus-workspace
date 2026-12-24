@@ -1,3 +1,4 @@
+import { reportedBilling } from '../../helpers/reported-usage-billing.js';
 import "reflect-metadata";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -61,7 +62,7 @@ const recordNativeGeminiCall = async (input: {
     ingestion_kind: "autobyteus_llm_phase", idempotency_key: `${runId}:call-1`,
     latest_prompt_tokens: input.promptTokens, observed_at: input.observedAt,
   } }];
-  const enriched = await new TokenUsageEventEnrichmentTransformer().transform({ runContext, events });
+  const enriched = await new TokenUsageEventEnrichmentTransformer(reportedBilling).transform({ runContext, events });
   const persisted = await new TokenUsageRunPersistenceTransformer().transform({ runContext, events: enriched });
   return { runId, priced: persisted[0]!.payload as unknown as TokenUsageUpdatedPayload };
 };

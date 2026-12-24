@@ -1,3 +1,4 @@
+import { isBilling } from "../../domain/runtime-model.js";
 import { isCacheState } from "../../domain/token-usage-component-basis.js";
 import {
   TOKEN_USAGE_COST_FIELDS,
@@ -19,6 +20,8 @@ export type TokenUsageAnalyticsFacetRow = Record<string, unknown> & {
   provider_name: string | null;
   model_identifier: string | null;
   model_value: string | null;
+  billing: string;
+  key_id: string | null;
   cache_state: string;
   pricing_summary_json: string;
   usage_report_count: bigint | number;
@@ -55,6 +58,8 @@ export const fromTokenUsageAnalyticsFacetRow = (row: TokenUsageAnalyticsFacetRow
     providerName: row.provider_name,
     modelIdentifier: row.model_identifier,
     modelValue: row.model_value,
+    billing: isBilling(row.billing) ? row.billing : "unknown",
+    keyId: row.key_id,
     cacheState: row.cache_state,
     pricingSummary: decodeTokenUsagePricingSummary(row.pricing_summary_json),
     tokenTotals: Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [field, bigint(row[field], field)])) as TokenUsageTokenTotals,

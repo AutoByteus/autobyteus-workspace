@@ -1,6 +1,8 @@
 import { stampRuntimeFailures } from "../../shared/runtime-account-failures.js";
 import type { CodexThreadManager } from "../thread/codex-thread-manager.js";
 import type { CodexThread } from "../thread/codex-thread.js";
+import type { CodexReadyTokenUsageUpdate } from "../thread/codex-thread-token-usage.js";
+import type { Billing } from "../../../../token-usage/domain/runtime-model.js";
 import {
   CodexThreadEventConverter,
 } from "../events/codex-thread-event-converter.js";
@@ -82,6 +84,7 @@ export class CodexAgentRunBackend implements AgentRunBackend {
       this.codexThread.workingDirectory,
       () => this.getLifecycleSnapshot(),
     );
+    void this.codexThread.billing.read();
     this.unsubscribeFromThread = this.codexThread.subscribeAppServerMessages((event) => {
       const work = this.handleAppServerMessage(event);
       this.sourceEventWork.add(work);
@@ -306,7 +309,11 @@ export class CodexAgentRunBackend implements AgentRunBackend {
 
   private async handleAppServerMessage(event: CodexThreadEventMessage): Promise<void> {
     const convertedEvents = this.eventConverter.convert(event);
-    const tokenUsageEvents = this.consumeReadyTokenUsageEvents();
+    const readyUsages = this.codexThread.takeReadyTokenUsageUpdates();
+    // Known when usage arrives (`CodexThreadBilling`); waiting for it would let the turn's end overtake its usage.
+    const tokenUsageEvents = readyUsages.length === 0
+      ? []
+      : this.toTokenUsageEvents(readyUsages, this.codexThread.billing.known ?? await this.codexThread.billing.read());
     const events = [...convertedEvents, ...tokenUsageEvents];
     if (events.length === 0) {
       return;
@@ -315,12 +322,8 @@ export class CodexAgentRunBackend implements AgentRunBackend {
     for (const listener of this.sourceListeners) await listener(stamped);
   }
 
-  private consumeReadyTokenUsageEvents(): AgentRunEvent[] {
-    const readyUsages = this.codexThread.getReadyTokenUsageUpdates();
-    if (readyUsages.length === 0) {
-      return [];
-    }
-    const events = readyUsages.map((usage): AgentRunEvent => ({
+  private toTokenUsageEvents(readyUsages: readonly CodexReadyTokenUsageUpdate[], billing: Billing): AgentRunEvent[] {
+    return readyUsages.map((usage): AgentRunEvent => ({
       eventType: AgentRunEventType.TOKEN_USAGE_UPDATED,
       runId: this.runId,
       payload: {
@@ -335,6 +338,7 @@ export class CodexAgentRunBackend implements AgentRunBackend {
         provider_name: usage.provider_name,
         model_identifier: usage.model_identifier,
         model_value: usage.model_value,
+        billing,
         reported_input_tokens: usage.reported_input_tokens,
         reported_output_tokens: usage.reported_output_tokens,
         reported_total_tokens: usage.reported_total_tokens,
@@ -353,9 +357,5 @@ export class CodexAgentRunBackend implements AgentRunBackend {
       },
       statusHint: null,
     }));
-    for (const usage of readyUsages) {
-      this.codexThread.markTokenUsageUpdatePersisted(usage.idempotency_key);
-    }
-    return events;
   }
 }

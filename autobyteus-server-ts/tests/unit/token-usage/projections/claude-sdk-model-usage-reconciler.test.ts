@@ -42,7 +42,7 @@ const observation = (input: {
   return createTokenUsageUpdatedPayload({ runId: 'sdk-run', payload: event.params });
 };
 const fold = (current: TokenUsageRunRecord | null, payload: ReturnType<typeof observation>, policy: ResolvedTokenPricingPolicy | null = price) =>
-  foldTokenUsageObservation({ current, payload, pricingPolicy: policy });
+  foldTokenUsageObservation({ current, rows: [], payload, pricingPolicy: policy });
 
 const opusRow = (inputTokens: number, extras: Record<string, unknown> = {}) => row(inputTokens,
   { canonicalModel: 'claude-opus-5-5', ...extras });

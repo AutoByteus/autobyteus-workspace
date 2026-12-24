@@ -1210,7 +1210,7 @@ describe("ClaudeSession per-call usage (D-1, D-2, D-10)", () => {
     for (const [index, event] of usage.entries()) {
       const payload = createTokenUsageUpdatedPayload({ runId: "run-1",
         payload: { ...event.params, observed_at: new Date(Date.UTC(2026, 9, 9, 12, 0, index)).toISOString() } });
-      record = foldTokenUsageObservation({ current: record, payload, pricingPolicy: CLAUDE_TEST_PRICE }).record;
+      record = foldTokenUsageObservation({ current: record, rows: [], payload, pricingPolicy: CLAUDE_TEST_PRICE }).record;
     }
     const selected = P4_HAIKU_MIDTURN.turns[0]!.selected;
     expect(record!.tokenTotals.standard_input_tokens).toBe(BigInt(selected.inputTokens));

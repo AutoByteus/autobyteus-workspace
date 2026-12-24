@@ -52,7 +52,7 @@ const codexObservation = async (update: (typeof P6_UPDATES)[number]): Promise<To
 };
 
 const fold = (current: TokenUsageRunRecord | null, payload: TokenUsageUpdatedPayload) =>
-  foldTokenUsageObservation({ current, payload, pricingPolicy: policy });
+  foldTokenUsageObservation({ current, rows: [], payload, pricingPolicy: policy });
 
 describe("model calls, context readings and revisions in the run fold (D-4, D-6, D-9)", () => {
   it("stores the Codex post-compaction reading with an unchanged call count and a new revision (P6, AC-006)", async () => {

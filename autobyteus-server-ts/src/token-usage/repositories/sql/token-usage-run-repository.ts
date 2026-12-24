@@ -3,26 +3,41 @@ import type {
   PrismaClient,
 } from "@prisma/client";
 import { rootPrismaClient } from "repository_prisma";
+import type { TokenUsageRuntimeModelRow } from "../../domain/runtime-model.js";
 import type { TokenUsageRunRecord } from "../../domain/token-usage-run-record.js";
 import {
   fromPrismaTokenUsageRunRecord,
   toPrismaTokenUsageRunRecordData,
 } from "./token-usage-run-record-codec.js";
+import { fromPrismaRuntimeModelRow, toPrismaRuntimeModelRow } from "./token-usage-runtime-model-codec.js";
 
 export type TokenUsageRunTransaction = Prisma.TransactionClient;
+
+/** A run as stored: its record and its runtime models' rows, both empty before its first usage. */
+export type StoredTokenUsageRun = Readonly<{
+  record: TokenUsageRunRecord | null;
+  rows: readonly TokenUsageRuntimeModelRow[];
+}>;
+
+const utcDayOf = (moment: Date): Date =>
+  new Date(Date.UTC(moment.getUTCFullYear(), moment.getUTCMonth(), moment.getUTCDate()));
 
 export class SqlTokenUsageRunRepository {
   constructor(private readonly client: PrismaClient = rootPrismaClient) {}
 
   async withRunTransaction<T>(
     runId: string,
-    work: (transaction: TokenUsageRunTransaction, current: TokenUsageRunRecord | null) => Promise<T>,
+    work: (transaction: TokenUsageRunTransaction, stored: StoredTokenUsageRun) => Promise<T>,
   ): Promise<T> {
     const normalized = runId.trim();
     if (!normalized) throw new Error("Token usage run ID is required.");
     return this.client.$transaction(async (transaction) => {
       const persisted = await transaction.tokenUsageRunRecord.findUnique({ where: { runId: normalized } });
-      return work(transaction, persisted ? fromPrismaTokenUsageRunRecord(persisted) : null);
+      const rows = await transaction.tokenUsageRunRuntimeModel.findMany({ where: { runId: normalized } });
+      return work(transaction, {
+        record: persisted ? fromPrismaTokenUsageRunRecord(persisted) : null,
+        rows: rows.map(fromPrismaRuntimeModelRow),
+      });
     }, { maxWait: 30_000, timeout: 120_000 });
   }
 
@@ -37,6 +52,22 @@ export class SqlTokenUsageRunRepository {
       update: data,
     });
     return fromPrismaTokenUsageRunRecord(persisted);
+  }
+
+  /** The call's row, and that the run had usage on the call's UTC day. */
+  async saveUsage(
+    transaction: TokenUsageRunTransaction,
+    row: TokenUsageRuntimeModelRow,
+    observedAt: Date,
+  ): Promise<void> {
+    const data = toPrismaRuntimeModelRow(row);
+    await transaction.tokenUsageRunRuntimeModel.upsert({
+      where: { runId_runtimeModelKey: { runId: row.runId, runtimeModelKey: row.runtimeModelKey } },
+      create: data,
+      update: data,
+    });
+    const day = { runId: row.runId, day: utcDayOf(observedAt) };
+    await transaction.tokenUsageRunDay.upsert({ where: { runId_day: day }, create: day, update: {} });
   }
 
   async getByRunId(runId: string): Promise<TokenUsageRunRecord | null> {

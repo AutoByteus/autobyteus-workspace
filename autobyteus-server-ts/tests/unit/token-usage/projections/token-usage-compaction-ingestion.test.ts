@@ -69,8 +69,8 @@ describe("token usage of compaction summary attempts", () => {
   } });
 
   it("adds autobyteus_compaction calls to the run totals and cost, priced with cache components", () => {
-    const first = foldTokenUsageObservation({ current: null, payload: agentCall, pricingPolicy: opus55 });
-    const second = foldTokenUsageObservation({ current: first.record, payload: compactionCall, pricingPolicy: opus55 });
+    const first = foldTokenUsageObservation({ current: null, rows: [], payload: agentCall, pricingPolicy: opus55 });
+    const second = foldTokenUsageObservation({ current: first.record, rows: [], payload: compactionCall, pricingPolicy: opus55 });
 
     expect(second.kind).toBe("CHANGED");
     expect(second.authoritativePayload.ingestion_kind).toBe("autobyteus_compaction");
@@ -87,8 +87,8 @@ describe("token usage of compaction summary attempts", () => {
   });
 
   it("keeps the agent's latest context reading through a compaction call until its next call (D-12)", () => {
-    const first = foldTokenUsageObservation({ current: null, payload: agentCall, pricingPolicy: opus55 });
-    const second = foldTokenUsageObservation({ current: first.record, payload: compactionCall, pricingPolicy: opus55 });
+    const first = foldTokenUsageObservation({ current: null, rows: [], payload: agentCall, pricingPolicy: opus55 });
+    const second = foldTokenUsageObservation({ current: first.record, rows: [], payload: compactionCall, pricingPolicy: opus55 });
     // The compaction call carries no reading of the agent's context, so the previous one stays.
     expect(second.record).toMatchObject({
       latestPromptTokens: 911_000n,
@@ -106,7 +106,7 @@ describe("token usage of compaction summary attempts", () => {
       latest_prompt_tokens: 42_000, effective_context_window_tokens: 1_000_000, context_window_usage_percent: 4.2,
       context_compaction_threshold_tokens: 800_000,
     } });
-    const third = foldTokenUsageObservation({ current: second.record, payload: nextCall, pricingPolicy: opus55 });
+    const third = foldTokenUsageObservation({ current: second.record, rows: [], payload: nextCall, pricingPolicy: opus55 });
     expect(third.record).toMatchObject({ latestPromptTokens: 42_000n, contextWindowUsagePercent: 4.2, usageReportCount: 3n });
   });
 

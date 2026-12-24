@@ -88,12 +88,12 @@ describe("token usage pricing summary", () => {
 
   it("normalizes an inconsistent stored mixed-currency summary at aggregate read time", () => {
     const first = foldTokenUsageObservation({
-      current: null,
+      current: null, rows: [],
       payload: payload("1", "USD"),
       pricingPolicy: policy("USD"),
     }).record!;
     const mixedRecord = foldTokenUsageObservation({
-      current: first,
+      current: first, rows: [],
       payload: payload("2", "CNY"),
       pricingPolicy: policy("CNY"),
     }).record!;

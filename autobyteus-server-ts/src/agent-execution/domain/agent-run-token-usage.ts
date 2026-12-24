@@ -5,9 +5,10 @@ import {
   type CacheState,
   type InputTokenSemantic,
 } from "../../token-usage/domain/token-usage-component-basis.js";
+import { isBilling, type Billing } from "../../token-usage/domain/runtime-model.js";
 import type { TokenUsageUnitPrices } from "../../token-usage/domain/token-usage-unit-price-summary.js";
 import { acceptModelCallThroughput, type ModelCallThroughput } from "./model-call-throughput.js";
-import { isClaudeSdkResultIdentity, isClaudeSdkModelUsageArray, type ClaudeSdkModelUsage, type ClaudeSdkSelectedMatchState, type ClaudeSdkQueryKind } from "./claude-sdk-usage.js";
+import { claudeModelId, isClaudeSdkResultIdentity, isClaudeSdkModelUsageArray, type ClaudeSdkModelUsage, type ClaudeSdkSelectedMatchState, type ClaudeSdkQueryKind } from "./claude-sdk-usage.js";
 
 export type TokenUsageScope = "per_call" | "per_turn" | "cumulative_snapshot";
 export type TokenUsageRuntimeKind = "autobyteus" | "codex_app_server" | "claude_agent_sdk" | "grok_build" | "deepseek_harness" | string;
@@ -102,6 +103,10 @@ export interface TokenUsageUpdatedPayload {
   provider_name: string | null;
   model_identifier: string | null;
   model_value: string | null;
+  /** How the call was paid: an adapter reports what its own sign-in says, `UsageBillingResolver` decides. */
+  billing: Billing;
+  /** The Key Vault key the call was paid with, or null when none did or this node does not know it. */
+  key_id: string | null;
   selected_match_state?: ClaudeSdkSelectedMatchState | null;
   selected_model_value?: string | null;
   selected_resolved_raw_model_id?: string | null;
@@ -114,6 +119,8 @@ export interface TokenUsageUpdatedPayload {
   usage_scope: TokenUsageScope;
   /** True when this observation reports exactly one provider model call (D-4). */
   reports_model_call: boolean;
+  /** How many model calls a turn total stands for; null for a single call and when the runtime does not say. */
+  model_calls_in_total: number | null;
   snapshot_series_key: string | null;
   previous_snapshot_event_id: string | null;
   input_token_semantic: InputTokenSemantic;
@@ -227,6 +234,10 @@ const asApiCostStatus = (value: unknown): TokenUsageApiCostStatus => {
     : "price_missing";
 };
 
+/** The model calls this observation stands for. */
+export const modelCallsOf = (payload: Pick<TokenUsageUpdatedPayload, "reports_model_call" | "model_calls_in_total">): number =>
+  payload.reports_model_call ? 1 : payload.model_calls_in_total ?? 0;
+
 /** Unlike a reconciliation, this total represents calls for which there were no individual reports. */
 export const isUncountedCallsTurn = (payload: TokenUsageUpdatedPayload): boolean =>
   payload.ingestion_kind === "grok_acp_turn";
@@ -316,7 +327,7 @@ export const createTokenUsageUpdatedPayload = (input: {
   const sdkResolvedRawId = sdkIdentityValid ? asString(source.selected_resolved_raw_model_id) : null;
   const sdkMatchedRow = sdkMatchState === "matched"
     ? sdkRows.find((row) => row.rawModelId === sdkResolvedRawId) : null;
-  const sdkModelIdentifier = sdkMatchedRow ? sdkMatchedRow.canonicalModel ?? sdkMatchedRow.rawModelId : null;
+  const sdkModelIdentifier = sdkMatchedRow ? claudeModelId(sdkMatchedRow.canonicalModel ?? sdkMatchedRow.rawModelId) : null;
   const reportsModelCall = source.reports_model_call === true;
   return {
     usage_event_id: usageEventId,
@@ -340,6 +351,8 @@ export const createTokenUsageUpdatedPayload = (input: {
     provider_name: providerName,
     model_identifier: isSdk ? sdkModelIdentifier : asString(source.model_identifier) ?? asString(usage?.model_identifier),
     model_value: isSdk ? sdkModelIdentifier : asString(source.model_value) ?? asString(usage?.model_value),
+    billing: isBilling(source.billing) ? source.billing : "unknown",
+    key_id: asString(source.key_id),
     selected_match_state: sdkMatchState,
     selected_model_value: isSdk ? asString(source.selected_model_value) : null,
     selected_resolved_raw_model_id: sdkResolvedRawId,
@@ -351,6 +364,7 @@ export const createTokenUsageUpdatedPayload = (input: {
     ingestion_kind: ingestionKind,
     usage_scope: usageScope,
     reports_model_call: reportsModelCall,
+    model_calls_in_total: asNonNegativeInt(source.model_calls_in_total),
     snapshot_series_key: asString(source.snapshot_series_key),
     previous_snapshot_event_id: asString(source.previous_snapshot_event_id),
     input_token_semantic: inputTokenSemantic,

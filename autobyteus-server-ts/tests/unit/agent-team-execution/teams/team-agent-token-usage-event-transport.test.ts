@@ -94,7 +94,7 @@ const productionFixture = (): {
     },
   });
   const folded = foldTokenUsageObservation({
-    current: null,
+    current: null, rows: [],
     payload: observation,
     pricingPolicy,
   });
