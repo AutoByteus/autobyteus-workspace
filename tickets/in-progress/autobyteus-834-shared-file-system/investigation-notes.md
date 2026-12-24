@@ -326,6 +326,7 @@ What the prototypes taught, used in the design:
 - **C-19 (AR-001, established by the reviewer's measurement and confirmed by reading):** the server and `autobyteus-ts` use a workspace with blocking calls and start programs in it (`claude-sdk-client.ts:102`, `claude-sdk-process-owner.ts:86`, `codex-app-server-client.ts:101`, `autobyteus-ts/src/tools/file/workspace-path-utils.ts:22,27`, `tools/terminal/execution-cwd.ts:16,21,35`, `api/rest/workspaces.ts:45`). With the stream in the same thread such a call waited 62 to 125 s.
 - **P-13:** with the stream in a child process on both computers the same calls take milliseconds; two nodes that use each other's folder with blocking calls at the same time: 0 failures in 9,000 (Linux) and 4,000 (macOS) calls each, slowest 134 and 166 ms; storage lost: one wait of 5.0 s, frozen: one of 13.1 s, then errors at once. Evidence 13.
 - **P-14:** a save that would leave the end of another computer's text can be prevented by the server: it answers such a create once so that the client looks again. All save, append and open cases then pass on Linux 7.0 and 6.8 and on macOS 26, and 640 opens by 8 programs at once give no error (`evidence/14-look-again-before-a-create.txt`, `probes/look-again/`).
+- **P-15 (2026-12-24, after CRR-005):** a shorter memory in the Mac's file client, 1 ms each way, one VM (`evidence/15-shorter-memory-on-a-mac.txt`, `probes/mac-cache-options/`). Commits refused when the Mac looked just before and commits at once after the other computer: 39 of 40 with the design's 3 s, 15 of 40 with 1 s, 0 of 40 with folders not remembered or `noac`; every refused commit worked at the next try, and `git fsck` was clean. Cost of never refusing: 500 small files 32 s instead of 11 s, a commit of them 162 s instead of 43 s, five `git status` 28 s instead of 2.5 s. The rate is far above API/E2E's 1 of 20 and 2 of 5, because there more than 3 s often passed since the Mac's last look. So within the 3 s a refusal is the rule, not a rare case.
 - **C-20:** a worker thread cannot be given an accepted connection; a child process can (`child.send(message, socket)`), also for a connection from the private network's Unix socket. Established by running (evidence 13).
 - **C-21:** `@fastify/websocket` upgrades inside its route handler, so a route that hands over the raw connection must take it before, in `preHandler`. Established by reading and running.
 - **C-22:** the server listens before the extensions start, and an action reaches a part that is not started yet (`server-runtime.ts:253, 274`; `extension-manager.ts:202-226`).
@@ -342,7 +343,7 @@ What the prototypes taught, used in the design:
 | --- | --- | --- | --- |
 | `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-file-system-834/ui-ux-spec.md` @ `0c0a91d7` and its `visual-references/` | The approved screens (behaviour-defining) | Product Team | Approved (DEC-834-08) |
 | `product-design-request.md`, `product-design-review-1.md`, `-2.md` | The brief and my two rounds of findings | Solution Designer | History |
-| `evidence/01…13` | Outputs of the probes | Solution Designer | Evidence |
+| `evidence/01…15` | Outputs of the probes | Solution Designer | Evidence |
 | `probes/` | The prototypes. Not product code; the build starts from the design, not from them | Solution Designer | Evidence |
 
 ## Not proven

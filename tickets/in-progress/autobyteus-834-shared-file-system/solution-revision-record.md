@@ -12,6 +12,7 @@
 | SR-006 | Design | ARCH-REV-003 (Fail, Design Impact) | AR-012 | Reviewed in round 3 (SR-005) | Reviewed in round 4 | `KnownShares`' file write | No import from the server's import cycle |
 | SR-007 | Design | ARCH-REV-004 (Fail, Design Impact) | AR-013 | Reviewed in round 4 (SR-006) | Passed (ARCH-REV-005) | The place of `carrier-process.ts` | A folder of its own; no new import pair |
 | SR-008 | Evidence, Design | CRR-002, CR-007 and its accepted limit on AC-009 | CR-007 | Passed (SR-007), in implementation | Passed (ARCH-REV-006), with S-1 taken | UC-003; AC-009; the opening of a stream | Rule for creates corrected; a mixed file is prevented instead of accepted |
+| SR-009 | Requirements, Evidence | CRR-005 (Requirement Gap) after the API/E2E pass | TR-001 | Passed (SR-008), built, API/E2E passed | Approved; ready for its review | REQ-004, 005; AC-009, 011; DEC-834-10, new 21 and 22 | Three measured limits accepted and named for the user; no technical change |
 
 ## Revision Entries
 
@@ -145,3 +146,16 @@
 - **Intended behavior changed:** No; AC-009 already said that no text is lost. **Approval impact:** none; the founder is told. **Classification:** unchanged, Large / High.
 - **Review:** ARCH-REV-006, Pass. Its suggestion S-1 is taken: the mark also names the file's number, so a file deleted and made again within 10 s is not mistaken for the first one. The reviewer tested it on all three systems (`review-evidence/arch-rev-006/`); no new review is needed.
 - **Next action:** the Implementation Engineer builds SR-008 with S-1.
+
+### SR-009 — Three measured limits, accepted and named
+
+- **Phase and classification:** Requirement Gap; requirements, evidence, and the known limits in the design.
+- **Trigger:** the Code Reviewer's CRR-005, TR-001 (`api-e2e-test-review-report.md`), on API/E2E's questions Q1 to Q3 (FU-834-09).
+- **Prior status:** SR-008 passed (ARCH-REV-006), built (IR-004), source review passed (CRR-004), API/E2E passed (API-REV-001). **Current status:** requirements Approved again; ready for the review of this difference.
+- **Pulled disk (Q2):** accepted. DEC-834-10 named only a power cut; that was my omission, the window is the designed one. It is smaller than what the system itself risks for a local program.
+- **Git on a Mac (Q1):** accepted after a test, because the design's reason ("several times slower") had never been measured. It holds: note P-15. The limit is also stronger than reported: within the 3 s a refusal is the rule.
+- **Letter case (Q3):** accepted. The shared disk's own rule.
+- **Changed:** REQ-004, REQ-005 by DEC-834-10, AC-009, AC-011, Acceptable loss, DEC-834-10, new DEC-834-21 and 22; `design-spec.md` tradeoffs and known limits with the texts for three documents; note P-15; FU-834-09. Supplements: `evidence/15-…`, `probes/mac-cache-options/`.
+- **Intended behavior changed:** Yes, the stated behavior; the built behavior stays. **Approval:** the Solution Designer within the direction (no work is lost without the user's own act or a power cut; no scope, screen or data change); the founder told in the conversation, 2026-12-24.
+- **Technical design, code and tests changed:** none. **Classification of the completed solution:** unchanged, Large / High.
+- **Next action:** the Architecture Reviewer checks this difference. Then the Implementation Engineer: the texts in the three documents, and the merge with `origin/personal` as `code-review-report.md` describes ("Integration With The Target"), with `fileShares` in `PHONE_QUERIES`.

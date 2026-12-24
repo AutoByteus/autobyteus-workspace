@@ -11,21 +11,21 @@ repository, `F:` is the file server repository.
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (index)
 - Design Spec Reviewed As Context: `design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: the approved UI/UX specification, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-007; SR-008 (in architecture review, not built yet)
+- Relevant Solution Revision IDs: SR-007, SR-008
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-005
+- Relevant Architecture Review Revision IDs: ARCH-REV-005, ARCH-REV-006
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-002 (after IR-001)
+- Relevant Implementation Revision IDs: IR-003 (CR-006) and IR-004 (CR-008)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-003 (a correction of CRR-002; no new code was reviewed)
-- Current Review Round: 2
+- Current Code Review Revision ID: CRR-004
+- Current Review Round: 3
 - Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): the change since round 1 is bounded to the five findings: 11 product files in AutoByteus, 3 in the file server, a README in the extensions. Each changed file was read with its callers; the rest stands from CRR-001
-- Trigger: Implementation Engineer, IR-002, CR-001 to CR-005
-- Prior Review Round Reviewed: 1 (CRR-001, Fail)
-- Latest Authoritative Round: 2
+- Review Scope Evidence (round >1): the change since round 2 is bounded: creates in the file server, one field (`system`) in the extension's opening, no product file in AutoByteus. Each changed file was read whole with its callers; the rest stands from CRR-001 and CRR-002
+- Trigger: Implementation Engineer, IR-003 and IR-004, CR-006 and CR-008
+- Prior Review Round Reviewed: 2 (CRR-002, corrected by CRR-003, Fail)
+- Latest Authoritative Round: 3
 - Failure-origin and delivery re-entry fields: N/A
 
 ## Routing Classification Review
@@ -39,21 +39,18 @@ repository, `F:` is the file server repository.
 ## Review Scope
 
 - Changed implementation and behavior reviewed (this round; round 1 covered the whole ticket):
-  - AutoByteus `941c742a3f..070691b156` (last code `6f62379da8`)
-  - extensions `8a03ffb..79820d8` (README only)
-  - file server `fa59c1b..917c3e1`
-- Files / areas reviewed: every product file changed since round 1, its tests, and the evidence IMP-20 to IMP-27. Round 1: every changed product file in the three repositories; the documentation; the file server's workflows and its signing script (skimmed); the tests of the channel, the extension, the file shares, the workspace manager and the file server (the others by their case names).
-- Explicit exclusions:
-  - the uncommitted change to `docs/design-cases.md` in the AutoByteus worktree, which is not this ticket's;
-  - generated GraphQL files;
-  - macOS end to end, which the handoff names as open.
+  - file server `917c3e1..d2b23db` (last product code `ff25524`)
+  - extensions `79820d8..28cffb6`
+  - AutoByteus `070691b156..7d07dfc871`: ticket files and `docs/design-cases.md` only; the last product code is still `6f62379da8`
+- Files / areas reviewed: every file changed since round 2, its tests, and the evidence IMP-28 to IMP-38. A trial merge with `origin/personal` (`9e4924fa17`), without a commit.
+- Explicit exclusions: generated GraphQL files; macOS end to end, which the handoff names as open.
 
 ## Use Cases And Behavior Basis
 
 - Approved requirements basis understood: one computer shares one chosen folder; the owner's other nodes use it at the same path, with the contents that were written (REQ-004), errors instead of hangs, and return without a click (REQ-005).
 - Design spec's use cases and production paths verified against the implementation: yes, by the handoff's behavior trace, each followed in the code.
-- Design review report and round confirmed: ARCH-REV-005, Pass.
-- Behavior-basis status: `Confirmed`. The approved behavior is clear; the code breaks it in the places CR-006 and CR-008 name.
+- Design review reports confirmed: ARCH-REV-005 and ARCH-REV-006, Pass.
+- Behavior-basis status: `Confirmed`
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none
 
@@ -61,7 +58,7 @@ repository, `F:` is the file server repository.
 | --- | --- | --- | --- |
 | UC-001 | Confirmed | `E:ui/page.js` → page bridge → `share` in `E:server/index.mjs` → `F:internal/folder`, `share`, `nfs` | — |
 | UC-002 | Confirmed | `connect` → `door` → `ctx.ownNodes.open` → `S:remote-collaboration/channel/peer-extension-client.ts` → carrier → `inbound/extension-channel-receiver.ts` → mount | — |
-| UC-003 | Confirmed; the code breaks it in two cases (CR-006, CR-008). CR-001, CR-002 and CR-004 are resolved | `S:file-shares/`, `S:workspaces/workspace-manager.ts`; file work in `F:internal/share/operations.go` | — |
+| UC-003 | Confirmed; CR-001, CR-002, CR-004, CR-006 and CR-008 are resolved | `S:file-shares/`, `S:workspaces/workspace-manager.ts`; file work in `F:internal/share/operations.go`; a create that must look again in `F:internal/nfs/again.go` | — |
 | UC-004 | Confirmed; CR-003 and CR-004 are resolved | states in `E:server/index.mjs`, `S:file-shares/share-unavailable-text.ts` | — |
 | UC-005 | Confirmed | `stopSharing`, `disconnect`, `stop(ctx)`, `W:ExtensionDialogs.vue` | — |
 | UC-006 | Confirmed; CR-003 is resolved | `start(ctx)`, `S:restart-resume/runs-back-after-restart.ts` | — |
@@ -89,10 +86,10 @@ repository, `F:` is the file server repository.
 | C-3 | A 401 ends a connection for good | S-3 | The storage node restarts and the other computer retries every second. One condition: its clock is behind by more than the start takes (seconds), or five minutes off | Unmounted, "stopped sharing", never tried again | Reading; `extension-channel.test.ts` fixes 401 → `notOwnNode` | Promote | This ticket | CR-003, resolved |
 | C-4 | The folder is looked at before the share check | S-4 | The owner, with the first agent in that share. No coincidence beyond AC-022's own | He reads "No folder exists at the workspace path" or a raw I/O error | `cr-004-first-start.log` | Promote | This ticket | CR-004, resolved |
 | C-5 | Collaborators decided by their absence | DESIGN.md, "A second instance of a service told apart by what it was not given"; Principle 13 | Engineering contract: the next developer who adds a runtime | Shared workspaces silently break for that runtime | Lines in CR-005 | Promote | This ticket | CR-005, resolved |
-| C-12 | A create that names a size also sets it on a file the owner made read-only | S-5 | An agent or script saves over a file somebody protected; that is what the protection is for. One condition: this computer has not looked at the file. No other coincidence | The protected text is gone and the program is told that all went well | `review-evidence/crr-002/cr-006-readonly.log` | Promote | This ticket | CR-006 |
-| C-13 | "A create never empties a file that is there" is no longer true | Engineering contract: `DESIGN.md` is what later changes follow | The next developer who reads the rule and takes the size out again | The rule contradicts the code and REQ-004 | `F:DESIGN.md:24`, `design-spec.md:842` | Promote | This ticket | CR-007 |
-| C-14 | An older Linux client, and macOS for about 3 s, name no size when the name was looked up and not found just before | S-1 | Agent A looks for a file, agent B on another computer makes it, A saves its own: several agents in one folder, which is what the feature is for. On Linux 6.8 the time between does not matter | The file holds a mix of both texts and nobody is told | IMP-20; `evidence/14-look-again-before-a-create.txt` | Promote | This ticket | CR-008. CRR-002 rejected it because "the server cannot know it". I had not tested that, and it is wrong |
-| C-15 | An append to a read-only file this computer has not looked at goes through on Linux 7.0 | S-5 | As C-12, with an append | One text is added | By reading: such a create names no size, and looks like a permitted opening for reading | Reject | — | The server cannot tell it apart; a residual risk |
+| C-12 | A create that names a size also sets it on a file the owner made read-only | S-5 | An agent or script saves over a file somebody protected; that is what the protection is for. One condition: this computer has not looked at the file. No other coincidence | The protected text is gone and the program is told that all went well | `review-evidence/crr-002/cr-006-readonly.log` | Promote | This ticket | CR-006, resolved |
+| C-13 | "A create never empties a file that is there" is no longer true | Engineering contract: `DESIGN.md` is what later changes follow | The next developer who reads the rule and takes the size out again | The rule contradicts the code and REQ-004 | `F:DESIGN.md:24`, `design-spec.md:842` | Promote | This ticket | CR-007, resolved |
+| C-14 | An older Linux client, and macOS for about 3 s, name no size when the name was looked up and not found just before | S-1 | Agent A looks for a file, agent B on another computer makes it, A saves its own: several agents in one folder, which is what the feature is for. On Linux 6.8 the time between does not matter | The file holds a mix of both texts and nobody is told | IMP-20; `evidence/14-look-again-before-a-create.txt` | Promote | This ticket | CR-008, resolved. CRR-002 rejected it because "the server cannot know it". I had not tested that, and it is wrong |
+| C-15 | An append to a read-only file this computer has not looked at goes through on Linux 7.0 | S-5 | As C-12, with an append | One text is added | IR-003's run on 7.0 | Reject | — | The server cannot tell it from a permitted opening for reading. SR-008 names it as a limit; both READMEs say it |
 | C-16 | Two calls remove both names of one file at the same moment, and it stays open for a while | S-2 | Nobody does this | — | Reading | Reject | — | Contrived |
 | C-6 | A 404 from something else at the node's address ends the connection | S-3 | Another web server at the same address and port | — | Reading | Reject | — | Not a real sequence |
 | C-7 | A carrier stream stuck for 6 s by back-pressure is ended | S-1 | A very slow storage disk with a full window | It reconnects by itself | Reading | Reject | — | Speculative; a residual risk |
@@ -100,12 +97,16 @@ repository, `F:` is the file server repository.
 | C-9 | `Find` reads the device number without the lock | S-1 | — | None: the value does not change while it is read | Reading | Reject | — | No consequence |
 | C-10 | Two small maps in the extension only grow | S-3 | — | A few bytes per connection | Reading | Reject | — | No consequence |
 | C-11 | The check for a run's folder is reached by every runtime separately | S-4 | — | Every runtime goes through it | Reading | Reject | — | No defect |
+| C-17 | A file is renamed away and back within 10 s, between the two creates | S-1 | Three programs in one exact order within one save | The first text's end could stay | Reading; named in the handoff | Reject | — | Contrived |
+| C-18 | Two saves of one file at the same moment mix their texts | S-1 | Two agents, one file, one moment | As on a local disk | Reading | Reject | — | REQ-004 asks for a local disk's results |
+| C-19 | The mark's key holds the birth time, which SR-008 does not name | S-1 | — | None: it makes the key stricter, because ext4 gives a deleted file's number to the next file | `F:internal/share/identity.go`, `Key` | Reject | — | Sound; ARCH-REV-006 S-1 asked for this protection |
+| C-20 | After the merge a phone may not call `fileShares`: autobyteus-782 closed every operation that its phone list does not name | UC-003, `design-spec.md:738` ("phones included") | Every phone, once both tickets are on `personal` | The phone's workspace menu shows no shared folder, without an error | Trial merge; `S:api/security/phone-permissions.ts` on `personal`; `W:stores/fileSharesStore.ts` | Hold | Integration | Not a defect of this source: the list came to the target later. An incoming test stops the merge without it. See Integration With The Target |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each confirmed use case | 1 | Fail | CR-006, CR-008. The fixes of CR-001 to CR-004 were traced and hold | As the findings say |
+| Runtime correctness of each confirmed use case | 1 | Pass | CR-006 and CR-008 are fixed; traced from `F:internal/nfs/changing.go` to `Share.Create`, and shown on Linux 7.0, Linux 6.8 and macOS (IMP-33 to IMP-35) | — |
 | Implementation matches approved supplemental artifacts | 1 | Pass | Texts, states, focus and dialogs compared with the UI/UX specification; decisions k and l are recorded | — |
 | Data contract followed | 2 | Pass | `known-shares.json`, `share.json`, `connections.json`, the `sharedFiles` wire fields and contract 5 as designed | — |
 | Persisted-data transition decision followed | 2 | Pass | New files only; no old shape is read | — |
@@ -128,12 +129,12 @@ repository, `F:` is the file server repository.
 | Flat or over-split layout | 7 | Pass | — | — |
 | Naming | 8 | Pass | GLOSSARY has the new words; no version number in a name | — |
 | Patch-on-patch complexity | 9 | Pass | — | — |
-| Test scenarios clear and requirement-aligned | 11 | Pass | The tests CRR-001 named now prove the right behavior; CR-006 needs one more | With CR-006 |
+| Test scenarios clear and requirement-aligned | 11 | Pass | I took each fix out in a copy: `TestACreateThatNamesASizeIsRefusedForAReadOnlyFile` fails without the refusal, four tests fail without "look again" | — |
 | Fixtures reusable, structure coherent | 11 | Pass | `F:internal/nfstest`, the extension's two joined computers | — |
 | No stale tests | 11 | Pass | The NFS Guide's specs are gone | — |
 | Test plan: tests outside the picked groups | 11 | Pass | None found | — |
 | Test plan: folder and name of each new test | 11 | Pass | New folders under `file-shares` | — |
-| Test plan: catalog | 11 | Pass | New group `file-shares`; IMP-27: OK (3721 files, 66 groups) | — |
+| Test plan: catalog | 11 | Pass | Group `file-shares`; no test file was added in AutoByteus since IMP-27 | — |
 | API/E2E readiness | 11 | Pass | Handoff lists what is open | — |
 
 ## Source File Size And Structure Audit
@@ -156,8 +157,9 @@ Non-empty lines. Listed: every changed source file above 400 lines, and every ot
 | `S:remote-collaboration/channel/stream-carrier/stream-carrier.ts` | 0 | 208 | Pass | Above: new owner | Pass | Pass | — | — |
 | `E:server/index.mjs` | 0 | 1359 | Pass — deviation recorded, reason holds (decision f) | Above: new | Sections by concern | Pass | — | — |
 | `E:ui/page.js` | 0 | 496 | Pass | Above: new | Pass | Pass | — | — |
-| `F:internal/share/operations.go` | 0 | 379 | Pass | Above: new | Pass | Pass | — | — |
-| `F:internal/share/identity.go` | 0 | 333 | Pass | Above: new | Pass | Pass | — | — |
+| `F:internal/share/operations.go` | 0 | 390 | Pass | Above: new | Pass | Pass | — | — |
+| `F:internal/share/identity.go` | 0 | 337 | Pass | Above: new | Pass | Pass | — | — |
+| `F:internal/nfs/again.go` | 0 | 40 | Pass | New owner of the marks | Pass | Pass | — | — |
 | `F:internal/nfstest/client.go` | 0 | 297 | Pass | Above: test client, not in the program | Pass | Pass | — | — |
 | `F:internal/door/door.go` | 0 | 292 | Pass | Above: new | Pass | Pass | — | — |
 | `F:internal/nfs/reading.go`, `share/share.go`, `folder/folder.go`, `cmd/.../main.go` | 0 | 265, 234, 205, 212 | Pass | Above: new | Pass | Pass | — | — |
@@ -176,9 +178,8 @@ None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`
-- Why: `F:DESIGN.md:24` (CR-007). `file_shares.md` ("asks before it touches the workspace's folder") is true now, and `extensions.md` says what a 401 means.
-- Files or areas likely affected: `F:DESIGN.md`, `design-spec.md`
+- Docs impact: `No` for this source. `F:DESIGN.md`, `F:README.md`, `F:TESTING.md`, the extension's README and `design-spec.md` say what the code does.
+- The merge changes two shared documents; see Integration With The Target.
 
 ## Additional Material Premise Validation
 
@@ -188,7 +189,7 @@ Upstream decisions: unchanged. New or reclassified: None; S-1 to S-5 hold what t
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-006, CR-008 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — |
 | 2 | `Data Contract And Data-Model Tightness` | 10 (carried from CRR-001) | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 (carried from CRR-001) | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 (carried from CRR-001) | — |
@@ -197,50 +198,28 @@ Upstream decisions: unchanged. New or reclassified: None; S-1 to S-5 hold what t
 | 7 | `Separation Of Concerns And File Placement` | 10 (carried from CRR-001) | — |
 | 8 | `Naming Quality And Local Readability` | 10 | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 (carried from CRR-001) | — |
-| 10 | `Cleanup Completeness` | 9.5 | CR-007 |
+| 10 | `Cleanup Completeness` | 10 | — |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 9.7. Category 1 is below the pass bar of 9.2.
+Overall: 10.
 
 ## Findings
 
-CR-001 to CR-005 are resolved; the evidence is in `code-review-revision-record.md`, CRR-002.
+None open. CR-001 to CR-008 are resolved; the evidence is in `code-review-revision-record.md`, CRR-002 and CRR-004.
 
-### CR-006 — On a current Linux computer, a save over a read-only file goes through
+## Integration With The Target
 
-- Severity and category: `High`, 1 (the user's file is overwritten)
-- Protects: UC-003, REQ-004, AC-008 ("the same results and contents as on a local disk"), and the file server's rule "The user's files come first"; candidate C-12
-- Problem: `F:internal/share/operations.go`, `Create`, the branch for a file that is there. It calls `SetAttributes`, which opens the file through `use(…, write)`. That lifts a read-only mode for the moment of opening, which is right for a file a program still has open (git), but not here. The Linux 7.0 client does not check the permission itself after such a create. So nobody does.
-- Evidence: a real mount, kernel 7.0.0-44, `review-evidence/crr-002/cr-006-readonly.sh` and `.log`, with a file of mode 444:
+`origin/personal` (`9e4924fa17`) is 90 commits ahead of this branch and conflicts with it. The handoff's "`git merge-tree` shows no conflict" was true for an older target. The cause is autobyteus-782 (what a phone may call). No product source conflicts. This is not a finding against this source, but the merge needs these steps:
 
-  | Where | Not looked at | Looked at before |
-  | --- | --- | --- |
-  | Local disk | Permission denied, text kept | Permission denied, text kept |
-  | Our server | **no error, text replaced** | Permission denied, text kept |
-  | Linux's own server | no error, text replaced | Permission denied, text kept |
+| Where | What the merge must do |
+| --- | --- |
+| `S:api/security/phone-permissions.ts` (merges without a conflict) | Add `fileShares` to `PHONE_QUERIES`. Without it a phone gets an empty list. The incoming `phone-permissions-match-phone-page.test.ts` should fail without it, because `GetFileShares` is among the demo's operations (by reading) |
+| `autobyteus-server-ts/docs/design/node_access_model.md` | Both tickets took NAS-94 to NAS-96, autobyteus-782 up to NAS-98. Give this ticket's three the next free numbers, also in `node-access-model.e2e.test.ts` and `extension-channel.test.ts`. Those two do not conflict, so nothing points them out |
+| `docs/design-cases.md` | Both have a Case 63. Give this ticket's Cases 63 and 64 the next free numbers |
+| `search-content-http.e2e.test.ts` | Keep both: `registerTestOwnerAccess(app)` and `fileShares` |
+| `peer-node-offer-resolver.test.ts` | Take the target's side: the context argument is gone |
 
-  A shell `>` and Node's `writeFileSync` gave the same.
-- When it began: before CR-001's fix the same save also went through and damaged the file (by reading: the write lifts the mode too). I missed it in round 1; the fix did not cause it.
-- Why it is a finding although Linux's own server does the same: here the server can know. A client names a size in a create only when a program opens the file to empty it, and that always needs the right to write. The case the handoff reports is a finding of its own (CR-008).
-- Required action: in that branch, when a size is named and the owner may not write the file (mode without `0200`), answer "permission denied" (`EACCES`) and change nothing. Add a Go test, and the case to `probes/fix-crr-001/saves.sh`.
-- Tried by me in a scratch copy, three lines: all read-only cases then matched the local disk, `saves.sh` gave `failed: 0`, `git-flush.sh` 202 of 202 (`cr-006-readonly-with-refusal.log`). The Go tests passed there too, apart from `TestAnOrdinaryFolderMayBeShared`, which only fails because the copy is under `/tmp`.
-- Classification and owner: `Local Fix`, Implementation Engineer
-
-### CR-007 — The design rule on creates contradicts the code
-
-- Severity and category: `Low`, 10
-- Problem: `F:DESIGN.md` and `design-spec.md` said "A create never empties a file that is there"; REQ-004 and AC-009 need the opposite for a create of size 0.
-- State: reworded by the Solution Designer in both files (SR-008), not committed yet. It is closed when the committed text is checked in the next round.
-
-### CR-008 — A save can mix two agents' texts in one file
-
-- Severity and category: `High`, 1 (the user's file is damaged, and nobody is told)
-- Protects: UC-003, REQ-004, AC-009 ("No text of another is lost"); candidate C-14
-- Problem: a computer looks for a name and finds nothing, another computer makes the file, and the first saves a shorter text over it. The client then sends a create without a size. `Share.Create` gives it the file as it is, and the end of the other text stays. Linux 6.8 does this at any time later, macOS within about 3 s.
-- Evidence: IMP-20 (`failed: 2` on 6.8, `LIMIT` on macOS); `evidence/14-look-again-before-a-create.txt`, the Solution Designer's runs. I did not repeat them.
-- Correction: CRR-002 accepted this as a limit. That was wrong. The prototype in `probes/look-again/` answers such a create once with an error that makes the client look again, and passed all save cases on Linux 7.0, Linux 6.8 and macOS 26.
-- Required action: build SR-008 after its architecture review, and remove the limit from both READMEs and from the handoff's Known Risks. The checks are the save cases of AC-009 on Linux 6.8, Linux 7.0 and macOS.
-- Classification and owner: `Design Impact`, Solution Designer (SR-008); then built by the Implementation Engineer
+The two new routes under `/rest/remote/` need nothing: the merged table still opens them to peers only.
 
 ## Follow-ups
 
@@ -248,33 +227,33 @@ CR-001 to CR-005 are resolved; the evidence is in `code-review-revision-record.m
 
 ## Classification
 
-`Local Fix` for CR-006. `Design Impact` for CR-008, answered by SR-008. CR-007 is reworded.
+`Pass`
 
 ## Recommended Recipient
 
-- `/implementation_engineer` for CR-006 (rule: source review identifies an implementation-owned Local Fix). It returns for source review before API/E2E.
-- CR-008 is with `/architecture_reviewer` as SR-008. **The source does not go to API/E2E before SR-008 is built and reviewed.**
+`/api_e2e_engineer`
 
 ## Residual Risks
 
-- macOS was never run end to end, and what macOS asks with a signed app (N-1) is open. It blocks the release, not this review.
+- What macOS asks with a signed app (N-1) is open and macOS was never run end to end. It blocks the release, not this review.
 - The real network program's relay (N-8) was shown through a stand-in only.
 - AC-022 with real agents on the page, and UC-007 between two real nodes, are still to be run in API/E2E.
-- The joined two-VM run (IMP-16) was not repeated on the fixed server and file program. API/E2E runs that path.
-- CR-003 is shown by unit tests only. A real restart of the storage computer with a clock some seconds apart is worth one run in API/E2E.
-- `codex-thread-bootstrapper.integration.test.ts` was changed and is live-gated: IMP-24 skipped its 4 tests, so they have not run since.
-- C-15: an append to a read-only file that a Linux 7.0 computer has not looked at should go through (by reading). The server cannot tell it from a permitted opening for reading. SR-008 should not change this on 7.0, which sends the create again without looking (by reading). To be named in the READMEs.
+- SR-008 was run with one mounted computer at a time. Two or three computers saving in one folder, each with what it remembers, is ARCH-REV-006's open point.
+- CR-003 is shown by unit tests only. A real restart of the storage computer with a clock some seconds apart is worth one run.
+- `codex-thread-bootstrapper.integration.test.ts` was changed, and its 4 live tests were skipped (typechecked only).
+- In IMP-35, `agent-shapes.sh` shows one FAIL on macOS, "read-only, saved over (look, 0 s)". The script's own `chmod` failed there because macOS still thought the name absent. `saves.sh` runs the same case with the mode set on the storage disk, and it passes.
+- C-15: a Linux 7.0 computer can append to a read-only file it has not looked at. Accepted in SR-008.
 - AC-008 and AC-009 should run on both the 6.8 and the newer Ubuntu 24.04 kernel, with files the client has not looked at.
 - A very slow storage disk could hold a stream longer than the 6 s limit; it would reconnect by itself. Not seen.
-- I did not rerun the suites, the typechecks, the module check or the secret scan; IMP-20 to IMP-27 stand.
+- Not repeated after IR-004: the N-4 suite, IMP-16's 30 stop cycles, and the AutoByteus server suites, whose code did not change. I ran the Go tests of `internal/nfs`, `internal/share` and `cmd` at `d2b23db`; for the rest IMP-20 to IMP-38 stand.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7 `/10`; category 1: 7 (CR-006, CR-008); category 10: 9.5 (CR-007)
+- Score: overall 10 `/10`; every category 10
 - Failure Origin (when applicable): N/A
-- Recommended Recipient: `/implementation_engineer` (CR-006); CR-008 is with the Solution Designer and `/architecture_reviewer` (SR-008)
-- Notes: nothing in the product worktrees was changed by this review.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: the pass is for the three heads named in Review Scope, not for the merge with `personal`. Nothing in the product worktrees was changed by this review.

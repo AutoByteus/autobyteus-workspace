@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision ID:** SR-008 (the rule for creates, after CRR-002; SR-007 one file's place, after ARCH-REV-004; SR-006 one correction after ARCH-REV-003; SR-005 after ARCH-REV-002; it also holds the founder's request REQ-011).
-- **Approved requirements baseline:** `requirements-doc.md` at SR-001, with DEC-834-19 added in SR-002. Approval: see its Document Status.
+- **Current solution revision ID:** SR-009 (three measured limits accepted after CRR-005; no technical change. SR-008: the rule for creates, after CRR-002; SR-007 one file's place, after ARCH-REV-004; SR-006 one correction after ARCH-REV-003; SR-005 after ARCH-REV-002; it also holds the founder's request REQ-011).
+- **Approved requirements baseline:** `requirements-doc.md` at SR-001, with DEC-834-19 added in SR-002, SR-005 and SR-009. Approval: see its Document Status.
 - **Behavior-defining supplement:** the Product Team's `ui-ux-spec.md` @ `0c0a91d7` (DEC-834-08). Called "the screens" here.
 - **User approval of the design:** **Approved by the founder (Ryan) on 2026-12-23**, in the Solution Designer's conversation, for the design at SR-003. SR-004 changes no behavior he approved; he is told what changed. SR-005 adds his own request of the same day (DEC-834-20). It was his answer to the summary that ended "do you approve this design?" and said that a yes leads to the review and then the build. His words: "I trust your, to be honest, as long as you propose reasonable solutions, I trust it because you did tons of investigation. … as long as you follow common sense … Provide a good user experience … I think you can propose very good solutions." Not covered by it: anything on his own machines, and any release or catalog change; each needs his separate yes.
 - **Design status:** SR-007 passed the review (ARCH-REV-005). SR-008 changes the rule for creates and adds one field to the opening of a stream; passed (ARCH-REV-006), with its suggestion S-1 taken.
@@ -905,8 +905,9 @@ No persisted-data migration.
 - **NFS version 3 over a private local port, not FUSE:** no kernel extension and nothing to install on either system. The price: NFS's own habits, which the door and server handle.
 - **One more process per node, only where the extension is used** (about 50 MB of memory): without it a node that uses a shared folder stops itself (evidence 13). It also takes the work of a big copy off the node's main thread.
 - **The carrier is ours and in Node, not in the Go program:** route, relay, signature and encryption stay once, in core, for every later extension; the program stays a file server.
-- **A short memory in the operating system (3 s):** another computer sees a change after up to about 3 to 5 s. Without it, listing folders would be several times slower.
-- **A second of data at a power cut** (DEC-834-10).
+- **A short memory in the operating system (3 s):** another computer sees a change after up to about 3 to 5 s. Without it, git and small files are 3 to 11 times slower on a Mac (evidence 15).
+- **A second of data at a power cut or a pulled disk** (DEC-834-10).
+- **Git on a connected Mac may refuse a commit within about 3 s of another computer's** (DEC-834-21). Tested instead: folders not remembered (`acdirmax=0`) and `noac` never refuse, and are 3 to 11 times slower for git and small files; `actimeo=1` still refuses 15 of 40; `nonegnamecache` changes nothing (evidence 15).
 
 ## Risks
 
@@ -919,7 +920,13 @@ No persisted-data migration.
 | Another program of the same user can use the helper or change AutoByteus itself | It already has that user's rights; it gains no root |
 | Long distance: git and small files are slow | Said on the page |
 
-**Known limits, for the document:** the app's file list does not show another computer's change by itself; macOS makes `._` files; SQLite's WAL mode is not available; a disk that is shared cannot be ejected until sharing stops; a program inside the folder when AutoByteus crashes can wait up to a minute on Linux; locks between computers only by lock files; a run that was working on a connected computer while the extension there was turned off, updated or disconnected keeps the old, dead folder: stop it and write to it again (Update shows no warning, so the extension's README and its section in `extensions.md` say it where they describe Update); a terminal is not checked at its start, one opened before the folder is there must be opened again.
+**Known limits, for the documents** (SR-009, texts below): the last second of saves; git on a Mac; letter case. **Also:** the app's file list does not show another computer's change by itself; macOS makes `._` files; SQLite's WAL mode is not available; a disk that is shared cannot be ejected until sharing stops; a program inside the folder when AutoByteus crashes can wait up to a minute on Linux; locks between computers only by lock files; a run that was working on a connected computer while the extension there was turned off, updated or disconnected keeps the old, dead folder: stop it and write to it again (Update shows no warning, so the extension's README and its section in `extensions.md` say it where they describe Update); a terminal is not checked at its start, one opened before the folder is there must be opened again.
+
+**The three limits of SR-009, as the documents say them.** They go into the file server's `README.md` ("Limits"), `autobyteus-server-ts/docs/modules/file_shares.md` ("Known limits") and the extensions repository's `README.md` (section "Shared File System", which has no limits today). The wording may be fitted to each place, not the content. No screen changes.
+
+- A save is on the shared disk within a second. If the storage computer loses power, or the disk is pulled out without ejecting it, saves of the last second can be lost. Stop sharing and eject the disk first.
+- A connected Mac sees another computer's change after up to about 3 seconds. Until then a new file may not be found there, and `git commit` right after another computer's commit can be refused ("cannot lock ref 'HEAD'"). Nothing is lost: try again.
+- Letter case follows the shared disk. On a Mac's usual disk `Readme.txt` and `README.txt` are one file, also when a Linux computer makes them: the second save replaces the first.
 
 ## Design Walk (Mandatory)
 

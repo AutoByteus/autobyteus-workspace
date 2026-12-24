@@ -1,10 +1,22 @@
 # Handoff to the architecture review — autobyteus-834
 
-**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High. **Revision:** SR-008. **For:** a review of one change during the build, after ARCH-REV-005 (Pass) and CRR-002.
+**Result:** Architecture Design Complete, revised. **Task size:** Large. **Architectural risk:** High (the classification of the whole solution; this round changes no code design). **Revision:** SR-009. **For:** a short review of one difference, after ARCH-REV-006 (Pass), the source review's Pass (CRR-004), API/E2E's Pass (API-REV-001) and the Code Reviewer's `Requirement Gap` TR-001 (CRR-005).
 
-The founder approved the design at SR-003 on 2026-12-23 (his words are in the design spec's approval basis). SR-004 changes no approved behavior; SR-005 adds one request of his own (REQ-011). A Pass follows the configured route to implementation.
+The founder approved the design at SR-003 on 2026-12-23. SR-009 is approved by the Solution Designer within his direction; he is told in the conversation (2026-12-24).
 
-**Changed since the Pass (SR-008):** the rule for creates in the file server, and one field `system` in the opening of a stream.
+**Changed since the last Pass (SR-009):** three limits measured by API/E2E are accepted and named. The built behavior stays.
+- Read: `api-e2e-test-review-report.md` (TR-001); SR-009 in `solution-revision-record.md`; REQ-004, REQ-005, AC-009, AC-011, "Acceptable loss", DEC-834-10, 21 and 22; in the design "Key Tradeoffs" and "Known limits, for the documents" with the texts; note P-15; `evidence/15-shorter-memory-on-a-mac.txt`; `probes/mac-cache-options/`.
+- To judge: are the three rightly accepted, and do the texts say what a user must know?
+- `git diff 664281b8b4 -- tickets/in-progress/autobyteus-834-shared-file-system` shows the difference (the two `code-review-*` files in it are the Code Reviewer's).
+
+**After a Pass, for the Implementation Engineer** (one round, before delivery):
+1. The three texts into the file server's `README.md` ("Limits"), `autobyteus-server-ts/docs/modules/file_shares.md` ("Known limits") and the extensions repository's `README.md` (section "Shared File System"). No code or screen change for them.
+2. The merge with `origin/personal` as `code-review-report.md`, "Integration With The Target", describes: four conflicts, and `fileShares` in `PHONE_QUERIES` (`autobyteus-server-ts/src/api/security/phone-permissions.ts`), else a phone shows no shared folders.
+3. Then the short source review, and API/E2E for the phone's workspace menu and the node-access cases that it has not run.
+
+## Earlier rounds
+
+**Changed in SR-008:** the rule for creates in the file server, and one field `system` in the opening of a stream.
 - Read: in the design, contract part 4 (the row "Open"), part 6 (`share`) and the first two "File server rules"; AC-009; note P-14; `evidence/14-look-again-before-a-create.txt`; SR-008 in the revision record; the same rule in the file server's `DESIGN.md` (worktree `/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system`, uncommitted).
 - Why: a computer that looked for a file before another made it could save a mix of both texts. CRR-002 had accepted that as a limit no server can avoid; the evidence shows that it can.
 - The build goes on. The Implementation Engineer needs this change before the package goes to API/E2E.
@@ -29,22 +41,16 @@ The founder wants one computer (another Mac with a big disk, or a Linux machine 
 
 | File | |
 | --- | --- |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/requirements-doc.md` | Approved, SR-001 with DEC-834-19; test cases added in SR-004; REQ-011 with its criteria in SR-005 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/requirements-doc.md` | Approved, SR-009 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/design-spec.md` | To review |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/investigation-notes.md` | Facts C-1 to C-28, results P-1 to P-13, unproven N-1 to N-9 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/investigation-notes.md` | Facts C-1 to C-28, results P-1 to P-15, unproven N-1 to N-9 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/solution-revision-record.md` | |
-| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/follow-ups.md` | FU-834-01 to 03 |
+| `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/follow-ups.md` | FU-834-01 to 11; 09 is resolved by SR-009 |
 | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/10*`, `11*`, `12*`, `13*` and `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/probes/` | Results and prototypes |
 | `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-file-system-834/ui-ux-spec.md` @ `0c0a91d7` | Approved screens (DEC-834-08) |
 
-**Workspace:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system`, branch `codex/autobyteus-834-shared-file-system` at `0b243f0d3e`; the ticket folder is untracked, `docs/design-cases.md` is changed; no product code changed. **Finalization target:** `origin/personal`. The extensions repository (`/Users/normy/autobyteus_org/autobyteus-extensions`, `main`) and the NFS project (`/Users/normy/autobyteus_org/autobyteus-nfs`, `main` @ `6fe01d6`) get their own worktrees when they change.
-
-## Where a second pair of eyes helps most
-
-1. **DS-014:** runs that wait for a share, their reminders and the running-run record. By reading only.
-2. **Core's own list:** whether every moment it must change is named, and what a wrong or missing one does.
-3. **The two known limits:** a run on a connected computer keeps the dead folder after Off, Update or Disconnect there; a terminal is not checked.
+**Workspaces:** AutoByteus `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system`, branch `codex/autobyteus-834-shared-file-system`, base `0b243f0d3e`. File server `/Users/normy/autobyteus_org/autobyteus-nfs-worktrees/autobyteus-834-shared-file-system` at `d2b23db`. Extensions `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-834-shared-file-system` at `28cffb6`. **Finalization target:** `origin/personal`; for the other two their `main`.
 
 ## Open risks
 
-N-1 (macOS's question and a later "allow"); N-4, N-5, N-8, N-9 (first steps of the build); N-6 (one run of 38 s, unexplained).
+N-1 (what macOS asks with the signed app; blocks the release, not this review). Only the founder can check: a real x86-64 computer, a real USB disk, his Tailscale account, a slow real network.
