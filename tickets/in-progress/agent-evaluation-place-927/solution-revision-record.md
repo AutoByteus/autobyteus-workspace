@@ -255,3 +255,7 @@
 - He describes improving as looking at how the agent or team worked in the past. The builder does that today only when asked: REQ-025, AC-020 new, a change of its skill.
 - Checked: design `4d607758`, pictures in every state. The exact text stands in the design's `ui-ux-spec.md`.
 - For the architecture: the skill change for REQ-025 must be in `autobyteus-agents` before the app with this text is released. The text is the one place where the app names what the builder does (REQ-019); a change there needs an app release.
+
+### SR-033: two cards with one short sentence each
+
+- The user saw the long text on the page: too many words, and it looks like text put on the page. Two cards, one simple sentence each. DEC-027, REQ-001, AC-001 changed. REQ-025 stays.
