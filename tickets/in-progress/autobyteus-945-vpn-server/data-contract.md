@@ -1,6 +1,6 @@
-# Data contract — AutoByteus WireGuard VPN (autobyteus-945, SR-004)
+# Data contract — AutoByteus WireGuard VPN (autobyteus-945, SR-005)
 
-Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C7 were read against the code, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
+Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C8 were read against the code and the approved screens, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
 
 ## What stays as it is
 The provider is an **overlay** provider like Tailscale (no `networkKind`). Reused unchanged: the role actions `status`, `machines`, `relay`; the caller socket and its line; port 8000 on the private address. In the caller line `machine` is the device's id and `account` is null. Found, Control and Pair need no new messages.
@@ -17,8 +17,9 @@ A server's file:
 | `privateKey` | this computer's WireGuard key | the tunnel |
 | `port` | UDP port, default 51820 | listening, codes |
 | `address` | public IP address or domain name; null = not found yet | codes, the page |
-| `addressSource` | `found` (asked from an outside service) or `entered` | whether to keep checking it |
-| `homeNetwork` | the local network's id when the address was set | "on another network" |
+| `addressSource` | `found` (asked from an outside service) or `entered`; an entered address equal to the found one is `found` | whether to keep checking it |
+| `changedFrom` | the public address before it changed by itself; null when the owner saves an address or no device has an old one | the problem `addressChanged` |
+| `home` | null, or `{networkId, publicAddress}`: the network the port was opened on and its public address, set at Start and at each saved address | the problem `anotherNetwork` |
 | `outsidePort` | the port a device from outside was last seen on; null = none yet | the port note |
 | `domainUpdate` | null, or `{provider, updateAddress, user, password, lastSent, refused}` | keeping the name current |
 | `devices[]` | below | who may connect |
@@ -34,12 +35,12 @@ A member's file: `role: "member"`, `id`, `name`, `privateKey`, `ip`, `server {na
 
 No file = not set up.
 
-**What the server part keeps** (`ctx.dir/last-known.json`): `{role, serverName, devices: [names]}`, written when the program reports a change, removed when nothing is set up. The node asks an extension's `status()` while it is off too, when no program runs: `needsSetup` and `removeWarning` then come from here. It is a copy for texts only; the Tailscale extension keeps `last-machine.json` the same way.
+**What the server part keeps** (`ctx.dir/last-known.json`): `{role, serverName, devices: [names of devices that have connected before]}`, written when the program reports a change, removed when nothing is set up. The node asks an extension's `status()` while it is off too, when no program runs: `needsSetup` and `removeWarning` then come from here. It is a copy for texts only; the Tailscale extension keeps `last-machine.json` the same way.
 
 The network is always `10.94.0.0/24` and the server `10.94.0.1`: the phone app can't read the WireGuard app, so it must know where to ask.
 
 ## C2. The join code (`abvpn_` + base32)
-Server name, server public key, public address and port, local address, a **one-time private key and its own one-time ip**, expiry. About 160 characters. The joining program tries the public address, then the local one, sends its own new public key and name, and gets its id and ip.
+Server name, server public key, public address and port, local address, a **one-time private key and its own one-time ip**, expiry. About 160 characters. The joining program tries the public address, then the local one, sends its public key and name, and gets its id and ip. The key is a new one, except when this computer already belongs to that server: then it uses the key it has, so it keeps its row even with an ordinary new code.
 
 The one-time ip comes from `10.94.0.224/27`, kept for codes only. The server lets that range reach the join port `8001` and nothing else: not the node, not other devices. The server keeps the one-time key until the expiry, only to answer "used". The same computer may ask again with the same key, in case its answer got lost.
 
@@ -51,6 +52,8 @@ One connection per joined computer, kept open, JSON lines:
 - member → server: `join {publicKey, name}` (one-time key only); `hello`; `ping` every 3 s; `ack {port}` when it has taken a new address or port. Only an `ack` updates `knows`
 - server → member: `joined {id, ip}` or `refused {code: used | expired}`; `network {address, port, machines[]}` at `hello` and at each change; `pong`
 
+A machine is `{id, name, ip, kind: "server" | "computer" | "phone" | "file", online}`. The list holds the server and every device, the receiver included. `online`: a computer while its connection is open, a phone or file while its last handshake is under 3 minutes old, the server always. A member names a caller from this list, so phones are in it; role `machines` gives the node the server and the computers only, without this one.
+
 This one connection serves three needs: the machine list, learning a new address or port, and noticing quickly that the server does not answer.
 
 ## C5. Additions to the extension contract (version 6, on top of autobyteus-834's version 5)
@@ -58,16 +61,16 @@ All optional, so an older extension reads as before.
 
 | Part | Addition | Written by | Read by |
 | --- | --- | --- | --- |
-| 1 description | `ownerRun: true`: the owner makes this network in the extension's settings | this package | the app (opens the settings when not set up, after Install and after a switch), the switch (does not wait for it to join), the visibility default (on) |
+| 1 description | `ownerRun: true`: the owner makes this network in the extension's settings | this package | the app (opens the settings after Install and after a switch while it needs setup), the switch (is done at once while it needs setup; otherwise it waits as today), the visibility default (on) |
 | 4 `status()` | `needsSetup: boolean` | all three network packages | the card's grey "Not set up"; the switch dialog |
 | 4 `status()` | `removeWarning {text, translations}` (the shape of `turnOffWarning`) | this package | the Remove dialog |
 | 4 role `status` | `range: "10.94.0.0/24"` | this package | which addresses lie on this network |
-| 4 role `status` | `server {name, here, devices[]}`; `devices` are names, only when `here` | this package | Phone Setup, the switch dialog |
+| 4 role `status` | `server {name, here, port, devices[]}`; `devices` are the names of devices that have connected before, only when `here` | this package | Phone Setup, the switch dialog |
 | 4 role action | `addPhone {device?}` → `{device, qrText}` or `{refused: "notServer" \| "noAddress"}` | this package | core, for Phone Setup |
-| 4 role action | `phones` → `[{device, name, state: "waiting" \| "onNetwork"}]` | this package | core, for Phone Setup |
+| 4 role action | `phones` → `[{device, name, onNetwork}]`; true once the phone connected with its latest code | this package | core, for Phone Setup |
 | 4 role action | `namePhone {device, name}` | core | this package: the phone's row |
-| 4 `ctx.privateNetwork` | `host()` → `{name, runsInContainer, localNetwork: {id, address} \| null}` | core | this package: names, codes, notes |
-| 4 `ctx.privateNetwork` | `deviceRemoved(id)` | this package | core, to revoke that phone |
+| 4 `ctx.privateNetwork` | `host()` → `{name, runsInContainer, localNetwork: {id, address} \| null}`; null in a container or when there is none | core | this package: names, codes, notes |
+| 4 `ctx.privateNetwork` | `deviceRemoved(id)`; the node adds which extension calls | this package | core, to revoke that phone |
 | 5 bridge | `{openPage: "phoneSetup" \| "manageNodes", device?}` | the page | the app |
 | 5 bridge | `{saveFile: {fileName, content}}`: a `.conf` name, at most 64 KB | the page | the app |
 
@@ -76,44 +79,125 @@ From autobyteus-834, used as they are: `messageTranslations`, `turnOffWarning`, 
 ## C6. The node's new routes
 | Route | Who | Answer |
 | --- | --- | --- |
-| `POST /rest/private-network/phones {device?}` | owner | `{device, qrText, expiresAt}`, `no-store`; opens the 30 minutes for that phone; 409 when this node is not the server |
-| `GET /rest/private-network/phones` | owner | `{server: {name, here} \| null, phones: [{device, name, state}]}`; `state` also `paired` |
-| `GET /rest/remote-access/added-phone` | exempt, private network only | `{name}` (this node) for a phone just added; anyone else gets the server's ordinary "not found" |
-| `POST /rest/remote-access/added-phone {deviceName}` | the same | `{mobileUrl}`: an **ordinary pairing link**, single use, 5 minutes; the phone app then does what it does after a scan today |
+| `POST /rest/private-network/phones {device?}` | owner | `{device, qrText, expiresAt}`, `no-store`; opens the 30 minutes for that phone, unless it is paired already; 409 when this node is not the server |
+| `GET /rest/private-network/phones` | owner | `{server: {name, here, port} \| null, phones: [{device, name, onNetwork, paired}]}` |
+| `GET /rest/remote-access/added-phone` | exempt | `{name}` (this node) for a phone just added; anyone else gets the 404 that `/rest/remote/info` gives when the node is not visible |
+| `POST /rest/remote-access/added-phone` | the same | `{mobileUrl}`: an **ordinary pairing link** at this node's VPN address, way to connect `vpn`, single use, 5 minutes; the phone app then does what it does after a scan today |
 
-The node takes the phone's identity from the caller line, never from the request. The first successful pairing ends the 30 minutes. The window is kept in memory, like today's pairing codes.
+**One writer links a paired phone to its VPN device.** The paired phone's record gets one optional field, `privateNetworkDevice {provider, device}`. `POST /rest/remote-access/pairing-exchanges` writes it: when the exchange arrives over the private network from a phone of this node's own VPN server, the route passes that device along. So it is the same for the ordinary link after the tap and for Phone Setup's usual code (the second step). The same call gives the device the phone's name.
+- Not written for other providers, for a phone of a server elsewhere, or for a phone paired over Wi-Fi: this node could not act on it.
+- `paired` = an active paired phone carries this device. It ends the 30 minutes.
+- Remove revokes what carries the device. Access the same phone got earlier another way, such as over Wi-Fi, stays listed under Connected phones and is revoked there.
+- Existing records lack the field and stay valid: no migration.
 
-The paired phone's record gets one optional field, `privateNetworkDevice {provider, device}`. Existing records lack it and stay valid: no migration.
+The node takes the phone's identity from the caller line, never from the request. The 30 minutes are kept in memory, like today's pairing codes.
 
 ## C7. The node's local control socket (for the cloud command)
-`vpn-start <port>\n` → one JSON line, answered at once; the launcher repeats it every second:
+`vpn-start {"port": 51820 | null, "address": "203.0.113.7" | null}\n` → one JSON line, answered at once; the launcher repeats it every second. `null` keeps what is set, or takes 51820 and the found address. Values given are applied also to a VPN that runs already.
 - `{"state":"installing"}` or `{"state":"starting"}`
 - `{"state":"running","joinCode":"abvpn_…","expiresAt":"…","port":51820,"address":"…"}`
-- `{"error":"PROVIDER_ON" | "JOINED_ELSEWHERE" | "PORT_IN_USE" | "NO_ADDRESS" | "FAILED","message":"…"}`
+- `{"error":"PROVIDER_ON" | "MEMBER" | "PORT_IN_USE" | "NO_ADDRESS" | "FAILED","message":"…"}`
+
+After `NO_ADDRESS` the launcher says: run it again with `--address <public address>`.
+
+## C8. The page, the server part and the program
+The page calls an action by name; the server part passes it on and gives back the program's answer unchanged. Every answer is data. A refusal is `{refused: "<code>", …}` and changes nothing; the page holds the sentence for each code. The program sends the event `changed` whenever the answer of `page` changes; the page asks again every 2 s while it is open.
+
+### The answer of `page`
+One of four, by `state`:
+- `{"state":"new"}` and `{"state":"starting"}`
+- `{"state":"member","server":"Home Mac","port":51820,"ip":"10.94.0.2","answers":true}`
+- a server:
+
+| Field | Meaning |
+| --- | --- |
+| `address`, `port` | what codes carry now; `address` null when not found |
+| `addressKind` | `ip` or `name` |
+| `domainUpdate` | null, or `{provider, updateAddress, user}`; never the password |
+| `localAddress` | for the router line; null when unknown |
+| `placement` | `container` when the node says so, else `cloud` when the public address is on one of this computer's own interfaces, else `home` |
+| `portProven` | a device has connected from outside on this port |
+| `problem` | null or one of the table below |
+| `devices[]` | `{id, kind, name, state, lastSeenAt}` |
+| `lastCode` | null, or `{id, expiresAt, joined}`: the newest join code and the name of who used it |
+
+```json
+{"state":"server","address":"203.0.113.7","addressKind":"ip","port":51820,"domainUpdate":null,"localAddress":"192.168.1.20","placement":"home","portProven":true,"problem":null,
+ "devices":[{"id":"dev_21aa","kind":"computer","name":"Laptop","state":"connected","lastSeenAt":"2026-12-24T10:00:00Z"},{"id":"dev_90bc","kind":"phone","name":"Pixel 9","state":"old","lastSeenAt":null}],
+ "lastCode":{"id":"c_1","expiresAt":"2026-12-24T10:30:00Z","joined":"Laptop"}}
+```
+
+A device's `state`, first match wins:
+
+| `state` | When | Words on the page |
+| --- | --- | --- |
+| `moving` | a computer whose connection was open at the last change of address or port and that has not confirmed it yet, for 2 minutes at most | Reconnecting… |
+| `old` | `knows` differs from the current address and port | Old address |
+| `new` | never connected | Not connected yet |
+| `connected` | `online` as in C4 | Connected |
+| `away` | otherwise | Last seen … |
+
+### Conditions, one table for every reader
+Role `state` answers one question: is this node on its VPN at its address? A server with a wrong public address still is. First match wins.
+
+| Condition | `problem` | Role `state`; `machine` | Card line; ready |
+| --- | --- | --- | --- |
+| not set up | – | `notJoined`; none | none; no (`needsSetup`) |
+| starting | – | `unreachable`; none | Starting…; no |
+| server, UDP port taken | `portInUse` | `unreachable`; none | The VPN is not running.; no |
+| server, no public address | `noAddress` | `joined`; `10.94.0.1` | The VPN needs this computer's internet address.; no |
+| server, on another network | `anotherNetwork` | `joined` | Devices can't reach this computer.; no |
+| server, address changed by itself | `addressChanged` | `joined` | Devices can't find this computer.; no |
+| server, name not updated | `domainRefused`, `domainUnreachable` | `joined` | The VPN runs on this computer.; yes |
+| server, fine | null | `joined` | The VPN runs on this computer.; yes |
+| member, server answers | – | `joined`; its ip | On the VPN of {server}.; yes |
+| member, server silent | – | `unreachable`; none | {server} does not answer.; no |
+
+- `anotherNetwork`: both network ids are known, they differ, and the public address differs from `home.publicAddress`. An unknown id (container, most cloud servers) never means this. While it holds, no domain update is sent and the address is left alone. Saving an address there makes that network the home.
+- `addressChanged`: `changedFrom` is set and a device has an old address. Without devices the new address is taken silently.
+- An address lookup that fails changes nothing, except that a server that never had an address has `noAddress`.
+
+### Actions
+| Action | Input | Answer | Refusals |
+| --- | --- | --- | --- |
+| `start` | `{port?, address?}` | `page` | `PORT_INVALID`, `ADDRESS_INVALID`, `ALREADY_SET_UP` |
+| `join` | `{code}` | `page` | `CODE_WRONG`, `CODE_EXPIRED`, `CODE_USED`, `CODE_OWN`, `NO_ANSWER {server, port}`, `ALREADY_SET_UP` (this computer is a server). Until the new server has answered, the old membership stays |
+| `leave` | – | `page` | `NOT_MEMBER` |
+| `addComputer` | `{device?}` | `{id, code, expiresAt}` | `NO_ADDRESS`, `NO_DEVICE` |
+| `makeFile` | `{name}` or `{device}` | `{fileName, content}` | `NAME_MISSING`, `NO_ADDRESS`, `NO_DEVICE` |
+| `remove` | `{device}` | `page` | `NO_DEVICE` |
+| `setAddress` | `{address, port, domainUpdate: null \| {provider, updateAddress?, user, password?}}` | `page` | `ADDRESS_INVALID`, `PORT_INVALID`, `FIELDS`, `DOMAIN_REFUSED`. No password keeps the stored one, only for the same provider, address and user. A provider that does not answer: saved, problem `domainUnreachable` |
+| `retry` | – | `page` | – (opens the UDP port again) |
+| `localHost` | what `host()` gives | `{}` | from the server part only, at start and when changed; not a page action |
+
+`provider` is `strato`, `noip`, `dynu` or `other`; only `other` has `updateAddress`. The program knows each provider's address, the page its name.
+
+On a node that is not a server, an action for servers answers `NOT_SERVER`. Anything unexpected is an error without details; the page says "That did not work. Try again."
 
 ## Examples
 ```json
-{"role":"server","id":"dev_7c1e","name":"Home Mac","privateKey":"…","port":51820,"address":"203.0.113.7","addressSource":"found","homeNetwork":"gw_0f3a","outsidePort":null,"domainUpdate":null,
+{"role":"server","id":"dev_7c1e","name":"Home Mac","privateKey":"…","port":51820,"address":"203.0.113.7","addressSource":"found","changedFrom":null,"home":{"networkId":"gw_0f3a","publicAddress":"203.0.113.7"},"outsidePort":null,"domainUpdate":null,
  "devices":[
   {"id":"dev_21aa","kind":"computer","name":"Laptop","publicKey":"…","ip":"10.94.0.2","knows":"203.0.113.7:51820","lastEndpoint":"198.51.100.4:61022","lastSeenAt":"2026-12-24T10:00:00Z"},
   {"id":"dev_90bc","kind":"phone","name":"Pixel 9","publicKey":"…","ip":"10.94.0.3","knows":"203.0.113.7:51000","lastEndpoint":null,"lastSeenAt":null}]}
 ```
 The phone's `knows` differs from the current port, so its row says "Old address". Role `status` of a joined computer:
 ```json
-{"state":"joined","message":"","machine":{"name":"Laptop","ip":"10.94.0.2","id":"dev_21aa","account":null},"range":"10.94.0.0/24","server":{"name":"Home Mac","here":false}}
+{"state":"joined","message":"","machine":{"name":"Laptop","ip":"10.94.0.2","id":"dev_21aa","account":null},"range":"10.94.0.0/24","server":{"name":"Home Mac","here":false,"port":51820}}
 ```
 
 ## Walked against the use cases
 | Use case | Reads and writes | Served? |
 | --- | --- | --- |
-| UC-001 cloud command | C7 writes C1, answers a C2 code; the access code is today's | Yes; Yes for a used port and another provider through `error` |
-| UC-002 start at home | `host()` → C1; `outsidePort` drives the note | Yes |
-| UC-003 domain name | `domainUpdate`; `refused` keeps a wrong password from being sent again and again | Yes: `lastSent` and `refused` added |
-| UC-004 join, used, expired | C2, C4; expiry is read from the code itself | Yes (run) |
-| UC-005 phone, one scan | `addPhone`, C6 | Yes: C6 answers an ordinary pairing link instead of a credential |
-| UC-006 file | C3 | Yes |
-| UC-007 remove | C1; `deviceRemoved` → `privateNetworkDevice` | Yes |
-| UC-008 restart, new address | `lastEndpoint`; C4 `ping`; `homeNetwork` tells "moved" from "address changed" | Yes: `homeNetwork` added (restart run) |
-| UC-009 stop, switch, remove | `turnOffWarning`, `removeWarning`, `server.devices`, `last-known.json` | Yes: `server.devices` added for the switch dialog, `last-known.json` for Remove and the switch while it is off |
-| UC-010 other providers | No field they lack is required | Yes |
-| UC-011 new address, name or port | C4 for connected computers; `knows` finds the others | Yes (run) |
+| UC-001 cloud command | C7 → `start`, `addComputer`; no address found → `--address` | Yes: `address` added (AR-004) |
+| UC-002 start at home; port taken | `start`, `page.problem`, `retry`, `setAddress` | Yes: C8 |
+| UC-003 domain name, wrong password, provider silent | `setAddress`; `refused` is kept, so a wrong password is not sent again | Yes: C8 |
+| UC-004 join, used, expired, own code, no answer | `join`, `lastCode.joined`; C2, C4 | Yes (join run) |
+| UC-005 one scan; later than 30 minutes; an older phone app | `addPhone`, C6; the usual code is linked by the same writer | Yes: writer moved to the exchange (AR-001) |
+| UC-005 on a member | `server.here`, `name` | Yes |
+| UC-006 file | `makeFile`, `saveFile` | Yes |
+| UC-007 remove | `remove` → `deviceRemoved` → `privateNetworkDevice` | Yes |
+| UC-008 restart, new address, laptop elsewhere | `lastEndpoint`, C4 `ping`, `changedFrom`, `home` | Yes (restart run) |
+| UC-009 stop, switch, remove; switch back while set up | the conditions table; `server.devices`; `last-known.json` | Yes: one rule (AR-005) |
+| UC-010 other providers | nothing they lack is required | Yes |
+| UC-011 new address, name or port | `setAddress`, `moving`, `old`, C4 `ack` | Yes (port run) |

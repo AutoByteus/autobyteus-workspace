@@ -6,6 +6,7 @@
 | SR-002 | Requirements | Review of the Product Team's design | Draft | Draft | UC-001, 003, 007, 008, 011; REQ-005, 013, 014, 015; AC-011, 012; DEC-009 | Port can be changed; cloud start by command; new codes without removing devices |
 | SR-003 | Requirements | The final design and its open choice | Draft | Draft | UC-005, REQ-013, AC-010, DEC-010 | Design approved; the phone connects with one tap |
 | SR-004 | Requirements approval and architecture | The merged design; the measurements | Draft | Requirements Approved; design Ready | all | Contract, design spec; Large, High |
+| SR-005 | Architecture | ARCH-REV-001, Fail (Design Impact) | Ready, not passed | Ready for review round 2 | AR-001 to AR-009 | Page and program contract added; eight rules corrected |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -35,3 +36,21 @@
 - Contract: version 6 on top of autobyteus-834; an added phone gets an ordinary pairing link; new fields `homeNetwork`, `lastSent`, `refused`, `server.devices`, `last-known.json`; the cloud command's messages.
 - Design: `design-spec.md`. Classified Large, High. Next: architecture review.
 - Order: the program, the launcher and the phone apps can start now; the node, the package and the web app wait for autobyteus-834.
+
+## SR-005 — answers to ARCH-REV-001
+All nine findings accepted. Requirements, approval and classification (Large, High) unchanged.
+
+| Finding | Answer | Where |
+| --- | --- | --- |
+| AR-001 | The pairing exchange is the one writer of `privateNetworkDevice`, for the tap and for the usual code; stored only for a phone of this node's own VPN server | C6, DS-4, Ownership Map |
+| AR-002 | C8: the answer of `page`, every action with its refusals, one table of conditions; machines in C4; the port in `server` | data contract |
+| AR-003 | `NodeVisibility` alone owns the defaults; the switch resets the shared setting only | DS-9, Ownership Map |
+| AR-004 | `--address` through the command, C7 and `start` | C7, launcher |
+| AR-005 | Not waited for only while it needs setup; otherwise today's rule | D-5, C5, DS-9, Ownership Map |
+| AR-006 | Look only with an own address in `10.94.0.0/24` | D-11 |
+| AR-007 | The socket declares the one method it asks; the composition passes the owner | Dependency Rules |
+| AR-008 | Way to connect `vpn`; `GLOSSARY.md` in the change list with its entries | D-12, file mapping |
+| AR-009 | The 404 of `/rest/remote/info` | Security rule 4, C6 |
+
+Residual notes taken in: `vpn-start` never waits; `describesSameExtension`; the calling extension's id on `deviceRemoved`; no local network in a container; what Remove can revoke; no domain update from another network; removing the extension does not revoke phones (changed from SR-004, because the dialog does not say it).
+Found while doing it: a computer that joins the same server again keeps its key, and so its row.

@@ -1,13 +1,13 @@
 # Design Spec — autobyteus-945: AutoByteus WireGuard VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-004`. Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24.
+- Solution revision: `SR-005` (answers ARCH-REV-001). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004), unchanged.
 - Behavior-defining supplements: the Product Team's approved screens, `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` (binding for words, layout and order). Contract: `data-contract.md`.
 - User approval of the design: not required (the architecture review's Pass is enough, `DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
 - Authorities read, 2026-12-24: `references/design-principles.md`; root `DESIGN.md`; `docs/design-cases.md` (index and the first cases); `autobyteus-server-ts/docs/modules/{extensions,private_network}.md`; `docs/design/node_access_model.md` (rules, scenarios).
 - Conflicts between project and general principles: none found.
-- File references are to `personal` at `76b3e1dce8`; `834:` means branch `codex/autobyteus-834-shared-file-system` at `f4e92880db`; `ts:` the repository `autobyteus-tailscale` at `c0ab487`; `ext:` `autobyteus-extensions` at `16d283b`.
+- File references are to `personal` at `76b3e1dce8`; `834:` means branch `codex/autobyteus-834-shared-file-system` at `f4e92880db` (its two later commits, to `b5fd55170b`, change documents only); `ts:` the repository `autobyteus-tailscale` at `c0ab487`; `ext:` `autobyteus-extensions` at `16d283b`.
 
 ## Words
 - **Server**: the computer that runs the VPN. **Member**: a computer that joined by code. **Device**: a member, phone or file. **Program**: `autobyteus-vpn`, the Go program the extension downloads.
@@ -17,7 +17,7 @@
 - Two places assume the overlay provider is Tailscale:
   - the relay accepts Tailscale's address ranges only (`ts:internal/relay/relay.go:44-52`);
   - the web app calls an address "private network" by Tailscale's ranges only (`stores/privateNetworkNodesStore.ts:59`; used at 124, 144 and in `ProviderSwitchDialog.vue:107,122`).
-- `ProviderSwitch` waits 60 s for an overlay target to be `joined`, then switches back (`provider-switch.ts`). A VPN that is not set up yet can never pass that.
+- `ProviderSwitch` waits 60 s for an overlay target to be `joined`, then switches back (`provider-switch.ts`). A VPN that is not set up yet can never pass that. After a switch it also turns "visible" off (`run`, step 5); so does removing a routed provider (`private-network-composition.ts`).
 - Phone Setup's VPN way lists interface addresses only (`phoneConnectionWays.ts`, `NodeNetwork.vpnAddresses`), so it does not see our address.
 - The phone apps open a pairing link through one path, `NodeConnectionFlow.connect` (Android and iPhone).
 - The Docker launcher publishes TCP only and asks the node through its local control socket (`container-config.sh`, `commands.sh`, `local-control-socket.ts`).
@@ -43,7 +43,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 ## Change Scope
 - In scope: UC-001 to UC-009, UC-011; UC-010 preserved.
 - Derived consumers of changed structures:
-  - `PairedDeviceRecord` gains `privateNetworkDevice`: read only by the new phones service; `toDeviceSummary` stays as it is.
+  - `PairedDeviceRecord` gains `privateNetworkDevice`: written by the pairing exchange, read only by the new phones service; `toDeviceSummary` stays as it is.
   - `ExtensionItem` gains `needsSetup`, `removeWarning`, `ownerRun`: GraphQL type, web type, card, dialogs.
   - `PrivateNetworkStatus` gains `range`, `server`: the overview, Phone Setup, the switch preview.
 - Deliberately left alone: Tailscale's program behavior; "Your VPN" (`routed`) code; the native pairing exchange; the admission rules (a caller-socket connection is admitted today).
@@ -57,12 +57,14 @@ A third network provider extension whose program is both VPN server and VPN clie
 | D-2 | Extension id `private-network-autobyteus`, program name `autobyteus-vpn`; only the shown name says WireGuard | If the trademark permission is refused, only the shown name changes |
 | D-3 | Both: the server contacts each device at its saved address, and a member checks the server every 3 s | Saved addresses bring phones and files back too. Only the check notices a new address or a server that was off for long |
 | D-4 | The program owns all network facts and answers codes, not sentences; the server part writes the card's sentences, the page its own | One place per fact; two languages without texts in the program |
-| D-5 | One description field, `ownerRun`, drives three things: open the settings, don't wait in a switch, visible by default | All three follow from one fact: the owner makes this network himself |
+| D-5 | One description field, `ownerRun`, drives three things: open the settings while it needs setup, a switch is done at once while it needs setup, visible by default | All three follow from one fact: the owner makes this network himself. A VPN that is set up already gets the switch's rule of today: `joined` within 60 s, or the old provider comes back |
 | D-6 | A phone just added gets an ordinary pairing link | No second way to issue credentials; both apps already handle it |
 | D-7 | A phone's 30 minutes live in the node's memory | As today's pairing codes; a restart only means a scan |
 | D-8 | Cloud command: `curl -fsSL https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker/autobyteus-docker.sh \| bash -s -- vpn` | One line, works with or without AutoByteus there, uses the launcher that exists. Needs Docker, as every server without a window today |
 | D-9 | Public address: `https://checkip.amazonaws.com`, then `https://api.ipify.org`, over IPv4, at start and every 60 s | Two independent answers. Only asked while the address is `found` or a name is kept up to date |
 | D-10 | Domain names: the DynDNS2 protocol. Named: STRATO, No-IP, Dynu; "Other" with an https update address | One protocol, no code per provider |
+| D-11 | The phone apps look only when one of the phone's own network interfaces has an address in `10.94.0.0/24` | One rule for both; no permission; a phone on another VPN is not kept waiting. That is what "the phone is on a VPN" in the screens' document means here |
+| D-12 | The way to connect of an added phone is `vpn` | It is the picture's "Connects through your VPN"; the phone does reach the node over the owner's VPN |
 
 ## Use Cases And Production Paths
 | UC | Status | Target path | Spines |
@@ -81,7 +83,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 ## Relevant Supplemental Task Artifacts
 | Artifact | Relationship |
 | --- | --- |
-| `data-contract.md` | C1 to C7, part of this design |
+| `data-contract.md` | C1 to C8, part of this design |
 | Product Team's `ui-ux-spec.md` and pictures | the screens, binding |
 | `product-design-review.md` | reasons behind the screens |
 | `probes/hub-probe` | working examples of C1 to C4; not product code |
@@ -110,7 +112,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 | DS-3 | Primary | 005 | - | Show QR code → phone on the network | `PrivateNetworkPhones` |
 | DS-4 | Primary | 005 | - | app opens → connected | phone app `AddedNodeFinder`, then `NodeConnectionFlow` |
 | DS-5 | Primary | 007 | - | Remove → cut off and revoked | program `Server` |
-| DS-6 | Bounded Local | 001 | DS-1 at the node | repeated `vpn-start` → running | `HeadlessVpnStart` |
+| DS-6 | Bounded Local | 001 | DS-1 at `HeadlessVpnStart` | repeated `vpn-start` → running | `HeadlessVpnStart` |
 | DS-7 | Bounded Local | 003, 008, 011 | DS-1 at `Server` | every 60 s: address → name, members | `AddressKeeper` |
 | DS-8 | Bounded Local | 008, 011 | DS-2 at `Member` | every 3 s: ping → new session | `Member` |
 | DS-9 | Primary | 009 | - | switch dialog → old off, new on | `ProviderSwitch` (existing) |
@@ -126,14 +128,19 @@ DS-3  Phone Setup → POST /rest/private-network/phones → PrivateNetworkPhones
         → server part → Server.addPhone → qrText → QR
       return: Phone Setup asks GET …/phones every 2 s → waiting → onNetwork → paired
 DS-4  app to front, VPN on → AddedNodeFinder GET http://10.94.0.1:8000/rest/remote-access/added-phone → name
-        → tap → POST … {deviceName} → PrivateNetworkPhones.link → RemoteAccessPairingService.createPairingSession
-        → mobileUrl → NodeConnectionFlow.connect → today's pairing
+        → tap → POST … → PrivateNetworkPhones.link → RemoteAccessPairingService.createPairingSession
+        → mobileUrl → NodeConnectionFlow.connect → today's pairing page
+        → POST …/pairing-exchanges → PrivateNetworkPhones.deviceOf(caller) → exchangePairingCode(…, device)
+        → PrivateNetworkPhones.paired(device, name) → PrivateNetworkRole.namePhone
+      second step (usual code): Phone Setup's code → scan → the same exchange, from "today's pairing page" on
 DS-5  page Remove → server part → Server.remove (key gone from the tunnel, then C1)
         → ctx.privateNetwork.deviceRemoved → PrivateNetworkPhones.removed → PairedDeviceService.revokeDevice
-DS-6  launcher → control socket "vpn-start 51820" → HeadlessVpnStart.advance → install | start | code → launcher repeats
+DS-6  launcher → control socket vpn-start {port, address} → HeadlessVpnStart.advance → install | start | code → launcher repeats
 DS-7  tick → public address → changed? → domain update | tell members | "address changed"
 DS-8  ping → no pong → new session (public address, then local) → hello → network → ack
-DS-9  dialog → preview → ProviderSwitch.start → old off → new on → ownerRun: done at once
+DS-9  dialog → preview → ProviderSwitch.start → old off → new on
+        → ownerRun and needsSetup: done | otherwise: joined within 60 s, or new off and old on again
+        → done: NodeVisibility.resetShared
 ```
 
 ## Ownership Map
@@ -167,12 +174,13 @@ server part (ext:private-network-autobyteus/server/index.mjs; planned)
 PrivateNetworkPhones (src/private-network/private-network-phones.ts; planned)
 - Decides: whether a phone was just added (30 minutes, once); its state for Phone Setup
 - Holds: that window, in memory
+- Answers: which device a caller is (only a phone of this node's own VPN server)
 - Calls: PrivateNetworkRole, RemoteAccessPairingService, PairedDeviceService
-- Does not own: codes of the VPN, pairing codes, credentials
+- Does not own: codes of the VPN, pairing codes, credentials; it does not write the paired phone's record
 
 HeadlessVpnStart (src/private-network/headless-vpn-start.ts; planned)
 - Decides: the next step from "nothing installed" to "running with a code"; refuses when another provider is on
-- Holds: nothing; each call reads the state and advances it
+- Holds: the step in progress and its failure, in memory. An answer never waits: the catalog may take 10 s, the socket closes after 5 s. A busy extension reads as `installing`; a failure is told once, then the next call tries again
 - Calls: ExtensionManager
 
 PrivateNetworkRole (existing, modified)
@@ -180,17 +188,22 @@ PrivateNetworkRole (existing, modified)
 
 ProviderSwitch (existing, modified)
 - Now: an overlay target is ready when joined. After: an ownerRun target that needs setup is ready at once;
-  the preview says so (needsSetup, from the extension list) and names the devices that lose the VPN
+  one that is set up already waits for `joined` as today. The preview says needsSetup (from the extension list)
+  and names the devices that lose the VPN
 
 NodeVisibility (existing, modified)
 - Now: one setting for the private network. After: asks whether the provider on is ownerRun and reads or writes that
-  provider's own setting; state() becomes async (3 callers, all async)
+  provider's own setting; state() becomes async (3 callers, all async).
+  It alone owns the defaults: resetShared() puts the shared setting back to off, resetOwn() the ownerRun one to on.
+  The switch and the removal of a routed provider call resetShared() instead of set(false), so a switch never touches
+  this VPN's own setting; removing an ownerRun provider calls resetOwn()
 
 RemoteAccessPairingService (existing, modified)
-- After: a session may carry privateNetworkDevice, written to the paired phone's record
+- After: exchangePairingCode takes an optional privateNetworkDevice and writes it to the paired phone's record.
+  Sessions stay as they are
 
 AddedNodeFinder (Android and iPhone; planned)
-- Decides: whether to look (a VPN is on), how long (3 s), which screen or row to show
+- Decides: whether to look (an own interface has an address in 10.94.0.0/24), how long (3 s), which screen or row to show
 - Hands the link to NodeConnectionFlow; saves nothing
 ```
 
@@ -211,7 +224,7 @@ AddedNodeFinder (Android and iPhone; planned)
 | Local network id, container, computer name | `NodeNetworkService`, `runsInContainer`, `readComputerName` | Reuse through `ctx.privateNetwork.host()` |
 | Start without a window | `LocalControlSocket`, launcher | Extend by one request and one command |
 | Texts on Off and Remove | `834:` `turnOffWarning` | Reuse; `removeWarning` has the same shape |
-| Tell removal of an extension | `ExtensionManager.onRemoved` | Reuse: phones of that provider are revoked |
+| Tell removal of an extension | `ExtensionManager.onRemoved` | Reuse, for the visibility default. Phones are not revoked by it: the dialog does not say so, and it is the same for Tailscale; the owner revokes them under Connected phones |
 
 ## Naming Check
 | Name | Meaning | Note |
@@ -224,13 +237,16 @@ AddedNodeFinder (Android and iPhone; planned)
 | Pass | Item | Owners | Verdict | Outcome |
 | --- | --- | --- | --- | --- |
 | 1 | Which addresses are the private network's | relay constant, web constant, program | One owner | The provider reports `range`; the web keeps Tailscale's ranges only as Tailscale's known range, in one function |
-| 1 | A phone's name | program device, paired-device record | Separate | The row on the VPN page and the connected phone. The app's `deviceName` sets both; renaming one later need not touch the other |
+| 1 | A phone's name | program device, paired-device record | Separate | The row on the VPN page and the connected phone. The pairing exchange sets both; renaming one later need not touch the other |
 | 1 | "Phone was added" time | program, node | One owner | The node only; the program does not know about pairing |
 | 1 | Local network id | node, program | One owner | The node computes, the program compares |
 | 2 | Is this network set up | program state, `needsSetup`, role `notJoined` | One owner | The program; the server part derives both answers from it |
 | 2 | Provider id `private-network-autobyteus` | package, `HeadlessVpnStart` | Separate | The start command must name what to install; one constant |
 | 2 | Device names | program state, `last-known.json` | One owner | The program; the file is a copy for texts while no program runs, rewritten at its next start |
-| 3 | none new | | | |
+| 3 | Default of "visible" | `NodeVisibility`, `ProviderSwitch.run`, routed removal in the composition | One owner | `NodeVisibility`; the other two call `resetShared()` (AR-003) |
+| 3 | A paired phone's VPN device | pairing session, pairing exchange | One owner | the exchange writes it, for both ways to pair (AR-001) |
+| 3 | What each condition means | card, role, page, switch | One owner | the conditions table in `data-contract.md`, C8 |
+| 4 | none new | | | |
 
 ## Boundaries
 | Boundary | Hides | Callers use it instead of |
@@ -251,7 +267,9 @@ AddedNodeFinder (Android and iPhone; planned)
 | `api/rest/private-network.ts`, `api/rest/remote-access.ts` | `PrivateNetworkPhones` (argument) | DS-3, 4 | Allowed |
 | `PrivateNetworkPhones` | the role, pairing and device services as narrowed types (constructor) | DS-3, 4, 5 | Allowed |
 | `src/remote-access/*` | `src/private-network/*` | | Forbidden: the pairing service only stores the field it is given |
-| `node-access/services/local-control-socket.ts` | `HeadlessVpnStart` as a narrowed type (constructor) | DS-6 | Allowed |
+| `node-access/*` | `src/private-network/*` | | Forbidden: the socket declares the one method it asks, `vpnStart.advance(request)`, as it does for access codes |
+| `compositions/node-access-composition.ts` | `HeadlessVpnStart` | DS-6, passed to the socket | Allowed |
+| `api/rest/remote-access.ts` (exchange route) | `PrivateNetworkPhones.deviceOf`, `paired` | DS-4 | Allowed |
 
 Connected after construction: `ctx.privateNetwork.host` and `deviceRemoved` read the composed private network at use, as `callerSocketPath` does today (`currentPrivateNetworkContext`). Before it is composed, `host()` rejects with a clear message and the server part tries again.
 
@@ -264,13 +282,13 @@ Connected after construction: `ctx.privateNetwork.host` and `deviceRemoved` read
 ## Interface Boundary Mapping
 | Interface | Subject | Identity |
 | --- | --- | --- |
-| program actions for the page: `page`, `start`, `join {code}`, `leave`, `addComputer {device?}`, `makeFile {name \| device}`, `remove {device}`, `setAddress {address, port, domainUpdate}`, `retry` | this network | the device's `id` |
-| program action `localHost {name, runsInContainer, localNetwork}` | facts from the node | sent at start and when changed (asked every 60 s) |
+| program actions for the page, and `localHost` | this network | the device's `id`; all shapes in `data-contract.md`, C8 |
 | role `addPhone {device?}`, `phones`, `namePhone {device, name}` | phones of the network | the device's `id` |
-| `PrivateNetworkPhones.add(device?)`, `list()`, `addedName(caller)`, `link(caller, deviceName)`, `removed(provider, device)` | an added phone | provider and device from the caller line |
-| `HeadlessVpnStart.advance(port)` | this node's VPN | none |
+| `PrivateNetworkPhones.add(device?)`, `list()`, `addedName(caller)`, `link(caller)`, `deviceOf(caller)`, `paired(device, name)`, `removed(provider, device)` | an added phone | provider and device from the caller line |
+| `HeadlessVpnStart.advance({port, address})` | this node's VPN | none |
+| `NodeVisibility.resetShared()`, `resetOwn()` | the defaults of "visible" | none |
 
-Page actions answer refusals as data (`{refused: "expired"}`), not as errors: an error's text goes into the extension's log. No action's error may contain a code, key or password.
+Page actions answer refusals as data (`{refused: "CODE_EXPIRED"}`), not as errors: an error's text goes into the extension's log. No action's error may contain a code, key or password.
 
 Every interface has one subject and an explicit identity; ambiguous selector risk is Low. `makeFile` takes a new name or an existing device, never both.
 
@@ -278,7 +296,7 @@ Every interface has one subject and an explicit identity; ambiguous selector ris
 1. The program listens on one UDP port and on 127.0.0.1 (relay). Nothing else.
 2. A one-time ip reaches `10.94.0.1:8001` only. Port 8001 accepts `join` from one-time ips and `hello` from computers only.
 3. The caller's identity comes from the WireGuard key that sent the packet. A member takes it from the server's machine list: the server is trusted to say who is who.
-4. `added-phone` answers only a private-network connection of the provider that is on, whose device is a phone just added, while Phone Access is on. Everyone else gets the server's ordinary "not found", the same bytes as an unknown route.
+4. `added-phone` answers only a private-network connection of the provider that is on, whose device is a phone just added, while Phone Access is on. Everyone else gets the 404 that `/rest/remote/info` gives when the node is not visible.
 5. `qrText`, join codes, the file and the domain password: `no-store`, never logged, the password never returned to the page.
 6. A domain update goes to an `https:` address only, follows no redirect, and stops after the provider refuses the password.
 7. The join code gives no control of any node.
@@ -314,17 +332,17 @@ Every interface has one subject and an explicit identity; ambiguous selector ris
 | Path | Change | Responsibility |
 | --- | --- | --- |
 | `src/extensions/domain/{extension-description,extension-item}.ts` | Modify | version 6, `ownerRun`, `needsSetup`, `removeWarning` |
-| `src/extensions/server-parts/server-part-host.ts`, `services/extension-manager.ts` | Modify | read them; `host`, `deviceRemoved` in the context |
+| `src/extensions/server-parts/server-part-host.ts`, `services/extension-manager.ts` | Modify | read them; `describesSameExtension` compares `ownerRun` too; `host`, `deviceRemoved` in the context, bound to the calling extension's id |
 | `src/private-network/private-network-role.ts` | Modify | `range`, `server`, phone actions |
 | `src/private-network/private-network-phones.ts` | Add | DS-3, 4, 5 |
 | `src/private-network/headless-vpn-start.ts` | Add | DS-6 |
 | `src/private-network/{provider-switch,node-visibility,node-info-responder,local-network-announcer}.ts` | Modify | as above; async `state()` |
-| `src/compositions/{private-network,node-access,extensions}-composition.ts` | Modify | wiring |
-| `src/remote-access/{domain/models,services/remote-access-pairing-service,services/paired-device-service}.ts` | Modify | `privateNetworkDevice` |
+| `src/compositions/{private-network,node-access,extensions}-composition.ts` | Modify | wiring; routed removal calls `resetShared()`; `HeadlessVpnStart` goes to the control socket |
+| `src/remote-access/{domain/models,services/remote-access-pairing-service,services/paired-device-service}.ts` | Modify | `privateNetworkDevice` as an argument of the exchange and in the record |
 | `src/remote-access/services/node-network-service.ts` | Keep | read by `host()` |
 | `src/api/rest/{private-network,remote-access}.ts`, `src/api/security/node-route-permissions.ts` | Modify | C6 |
 | `src/api/graphql/types/{extensions,private-network}.ts` | Modify | new fields |
-| `src/node-access/services/local-control-socket.ts` | Modify | C7 |
+| `src/node-access/services/local-control-socket.ts` | Modify | C7; one request line may be up to 512 bytes (a domain name) |
 | `docs/modules/{extensions,private_network}.md`, `docs/design/node_access_model.md` | Modify | contract version 6; NA-6 names the two routes; new scenarios: added phone, other phone, after 30 minutes, not over the private network |
 
 **Web app (`autobyteus-web`)**
@@ -351,13 +369,21 @@ Every interface has one subject and an explicit identity; ambiguous selector ris
 
 | Path | Change |
 | --- | --- |
-| `scripts/public/docker/autobyteus-docker.d/bash/{commands,container-config,core,docker-runtime}.sh` and the PowerShell twins | Modify: `vpn [--name <node>] [--port <port>]`; `VPN_PORT` in the node's state; `-p PORT:PORT/udp` |
+| `scripts/public/docker/autobyteus-docker.d/bash/{commands,container-config,core,docker-runtime}.sh` and the PowerShell twins | Modify: `vpn [--name <node>] [--port <port>] [--address <address>]`; `VPN_PORT` in the node's state; `-p PORT:PORT/udp` |
 | `launcher-revision.json`, `autobyteus-docker.sh`, `.ps1` | Modify: next revision |
 | `scripts/tests/test_public_docker_launcher_vpn.py` | Add |
 
-`vpn` uses the named node, or the only one, or makes one when there is none; with several and no name it lists them and stops. It prints, each on its own line: the join code, the access code, "Allow UDP port 51820 in your provider's firewall."
+`vpn` uses the named node, or the only one, or makes one when there is none; with several and no name it lists them and stops. Without `--port` it publishes the saved `VPN_PORT`, or 51820. When the node answers another port (the owner changed it on the page), it saves and publishes that one and asks again. It prints, each on its own line: the join code, the access code, "Allow UDP port 51820 in your provider's firewall."
 
 **The owner's guide**: `docs/private_vpn.md` (Add): start, add a computer, add a phone, a new address, REQ-012.
+
+**`GLOSSARY.md`** (Modify). Change:
+- *Overlay provider*: Tailscale and AutoByteus WireGuard VPN.
+- *Provider switch*: a network its owner still has to set up is not waited for.
+- *Visible on my private network*: off by default; on for a network the owner runs, with its own setting.
+- *Way to connect*, `vpn`: the user's own VPN, whether an app he already has or AutoByteus runs it.
+
+Add: *AutoByteus WireGuard VPN* (its server, a joined computer, a device), *Added phone*, *Join code* (not an access code: it gives no control), *Owner-run network* (`ownerRun`).
 
 ## Removal / Decommission Plan
 | Item | Why | Replaced by |
@@ -376,12 +402,12 @@ Legacy paths kept: `None`. Backward-compatibility mechanisms:
 | Topic | Good | Avoided |
 | --- | --- | --- |
 | Added phone | node answers `{mobileUrl}`; the app opens it like a scanned code | node answers a credential; two ways to become a paired phone |
-| Refusal | `{refused: "used"}` | an error text that lands in the log with the code |
+| Refusal | `{refused: "CODE_USED"}` | an error text that lands in the log with the code |
 | Provider texts | program: `{"problem":"portInUse","port":51820}`; page: the sentence | English sentences from the program |
 
 ## Change / Refactor Sequence
-1. **Program** (no need for 834): relay arguments; then `tunnel`, `state`, `codes`, `link`, `server`, `member`, `address`; both programs' tests. First checks here: Linux in a container without rights, Windows, and the published UDP port.
-2. **Phone apps** (no need for 834): the finder and its screens against a fake node.
+1. **Program** (no need for 834), against C1 to C4 and C8: relay arguments; then `tunnel`, `state`, `codes`, `link`, `server`, `member`, `address`; both programs' tests. First checks here: Linux in a container without rights, Windows, and the published UDP port.
+2. **Phone apps** (no need for 834): first check that both see an interface address in `10.94.0.0/24` (D-11); then the finder and its screens against a fake node.
 3. **Node**, after 834 is in `personal`: contract version 6, role, phones, visibility, switch, routes, control socket.
 4. **Extension package**: server part, page. Development runs use a local build of the program, as Tailscale's `AUTOBYTEUS_TAILSCALE_PROGRAM_URL` does.
 5. **Web app**, then the **launcher**.
@@ -398,24 +424,30 @@ Legacy paths kept: `None`. Backward-compatibility mechanisms:
 | WireGuard's name needs permission | ask after the user's yes; only the shown name changes if refused (D-2) |
 | macOS or Windows asks "allow incoming connections?" when their firewall is on | not tried: the firewall is off on the test Mac. First check of step 1; the page's "doesn't connect?" help names it if it happens |
 | A provider keeps a name's old address for longer than 5 minutes | measured with the user's domain at validation; the page says what to do |
+| An app may not see the VPN's address among the phone's interfaces | first check of step 2. If it can't, Phone Setup's code is the second step (REQ-013) and the rule comes back to the Solution Designer |
 | A phone may not recover from a new address by itself | the page already says: switch off and on |
 | 834 changes its contract before it merges | step 3 starts after the merge and rechecks C5 |
 
 ## Design Walk
 | Walk | Result | What changed |
 | --- | --- | --- |
-| UC-001 with another provider on; with the port taken | Fixed | `vpn-start` answers an error per case; repeated calls never make a second code before "running" |
-| UC-002, port in use, no public address | Pass | page problems 023, 025 |
-| UC-003 wrong password | Fixed | `refused` stored, so a restart does not send it again |
-| UC-004 answer lost; both addresses dead | Pass | same key may ask again; "no answer" after both |
-| UC-005 on a member; Phone Access off; after 30 minutes; phone app without the feature | Fixed | `server.here`; "not found"; Phone Setup's scan as the second step |
-| UC-005 a phone with a new code that is already paired | Fixed | no new 30 minutes: it still has its credential |
-| UC-007 phone and computer | Pass | a computer's control or pairing with nodes stays, as with other providers; it can't reach them |
-| UC-008 laptop on another network | Fixed | `homeNetwork`, from the node's own network id |
-| UC-009 switch to it from a window that reaches the node through the old provider | Pass | the preview says "needs setup", the dialog has no confirm |
-| Remove, or a switch to it, while it is off | Fixed | no program runs then: `last-known.json` answers |
-| UC-010 | Pass | a missing `needsSetup`, `range`, `server` or `ownerRun` reads as today |
-| Every spine step has its dependency; every removal its replacement | Pass | |
+| UC-001: clean server; another provider on; port taken; no address; run twice; port changed on the page before | Fixed | `--address` (AR-004); the launcher follows the node's port; an answer never waits for the catalog |
+| UC-002: port in use, no public address, public address on an own interface | Pass | C8 conditions |
+| UC-003: wrong password, provider silent, server elsewhere | Fixed | no update is sent from another network |
+| UC-004: answer lost; both addresses dead; joined before with an ordinary code | Fixed | a computer keeps its key for the same server, so it keeps its row |
+| UC-005: tap | Pass | link → exchange over the VPN → `privateNetworkDevice` → `paired` |
+| UC-005: after 30 minutes, or an older app: usual code | Fixed | the same exchange writes the link (AR-001) |
+| UC-005: on a member; Phone Access off; phone on another VPN | Fixed | `server.here`; 404; no looking (AR-006) |
+| UC-005: new code for a phone that is paired | Pass | no new 30 minutes; ends at `onNetwork` |
+| UC-007: phone paired by the tap or by the usual code; computer | Pass | the phone is revoked; a computer's control or pairing stays, as with other providers; it can't reach them |
+| UC-008: laptop on another network; new address with and without devices | Pass | `home`, `changedFrom` |
+| UC-009: switch from Tailscale to a VPN not set up | Fixed | done at once; visible stays on (AR-003) |
+| UC-009: switch back to a VPN that is set up: fine; port taken; server silent | Fixed | `joined`; else the old provider comes back after 60 s (AR-005) |
+| UC-009: switch from this VPN to Tailscale and back | Pass | the shared setting goes off; this VPN's own choice stays |
+| UC-009: from a window that reaches the node through the old provider | Pass | the preview says "needs setup", the dialog has no confirm |
+| Remove, or a switch to it, while it is off | Pass | `last-known.json` answers |
+| UC-010 | Pass | a missing `needsSetup`, `range`, `server` or `ownerRun` reads as today; `resetShared()` writes what `set(false)` wrote |
+| Every spine step has its dependency; every removal its replacement | Pass | the reviewer's module check found no cycle with AR-007's shape |
 
 ## Guidance For Implementation
 - Reproduction to start from: `None` (new). Working examples: `probes/hub-probe` (`go run . contract`, `crashes`).
