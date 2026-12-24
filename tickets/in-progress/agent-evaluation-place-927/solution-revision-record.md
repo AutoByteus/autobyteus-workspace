@@ -263,3 +263,7 @@
 ### SR-034: plain text at the top instead of cards
 
 - The user, to the designer: cards look like something to click, and the text belongs to the top, not right above the field. DEC-027, REQ-001 changed; the words stay. Design `53699648`; pictures 101, 105, 106, 110 checked. No finding.
+
+### SR-035: the text at the top, the title back in the middle, an info button
+
+- The user, to the designer, about `53699648`: only the two lines belong above, the title stays where it was, the text must not be grey, and an info button is possible. DEC-027, REQ-001 changed. Design `d2cf3f19`; pictures 101, 104, 110, 122 checked. No finding. Not yet seen by the user.

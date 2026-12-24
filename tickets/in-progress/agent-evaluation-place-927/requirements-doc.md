@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-034); the design follows
-- Current solution revision ID: SR-034
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-035); the design follows
+- Current solution revision ID: SR-035
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -118,7 +118,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 | ID | Requirement | Use Cases | Feasibility Evidence |
 | --- | --- | --- | --- |
-| REQ-001 | The place has its own entry in the main menu and opens ready to talk. Its middle is the New chat page: the same message field with files, workspace, approval, model and effort; the title is Agent Builder, and below it stands who does the work: "by" and the name of the agent or team with the category (DEC-026). At the top of the page, with the title, two lines of plain text say in one short sentence each what one can do here: create and improve; the message field stands alone in the middle (DEC-027) | UC-001 | N/A |
+| REQ-001 | The place has its own entry in the main menu and opens ready to talk. Its middle is the New chat page: the same message field with files, workspace, approval, model and effort; the title is Agent Builder, and below it stands who does the work: "by" and the name of the agent or team with the category (DEC-026). At the top of the page two lines of plain, dark text say in one short sentence each what one can do here: create and improve; an info button at the top right hides and shows them. Title and message field stay together in the middle (DEC-027) | UC-001 | N/A |
 | REQ-002 | One ready-made builder there creates, evaluates and improves agents and teams. The app has no copy of it and does not name it: the category `agent-builder` says which one it is | UC-002, UC-003, UC-006 | The Agent Package Creator does all three today (E-13); the app can talk to an agent and to a team |
 | REQ-003 | Creating and evaluating are steps of the same conversation, in any order | UC-003, UC-006 | E-13 |
 | REQ-004 | There is one chat field for everything. Evaluating and improving an existing agent needs no typing: put it into the field and send. The page then gives the builder one fixed order with the agent's name, and with it what he wrote, if anything. A new agent begins with what he writes there. The conversation then opens, and he goes on writing there when he wants | UC-001 to UC-003 | E-02; the builder works a task to the end today (E-13) |
@@ -208,7 +208,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-024 | Where do test runs happen, so that every user can evaluate with his subscription? | In two temporary test copies on the same computer, on the login that is there; only the default account. Passing the Mac's login to computers (relay) is forbidden by Anthropic for a shipped feature (924). Tried with the downloaded app: E-28. Accepted by the user: the tested agent also sees the Claude skills and hooks of this computer, as every agent of the app does. The tested agent works on the user's computer with his rights, as every agent does; it is no protection against an agent from a stranger. Replaces DEC-006 and DEC-012 | User, 2026-12-23 | Decided |
 | DEC-025 | Does the page install the missing package with one click? | No. The user: "it installs our agent package and then the user doesn't know what has been installed, then they feel scared". A sentence, and the user imports it himself where he sees what it is | User, 2026-12-23 | Decided |
 | DEC-026 | Does the page say who the builder is? | Yes, always, in small text below the title: "by Agent Package Creator Team". The title stays Agent Builder: it is the name in the menu, says what one can do there, and stays when the builder changes. The user asked for more transparency and chose this over the team's name as the title | User, 2026-12-24 | Decided |
-| DEC-027 | Does the page explain itself? | Yes, because without it a user asks why there is a second chat: two lines of plain text at the top, away from the field. Create: "Describe your task and get an agent or agent team." Improve: "Drag and drop the agent or agent team you want to improve." Nothing more: "Nobody wants to read so many words". No cards: "It makes people feel … I can click it" | User, 2026-12-24; the last part told to the Product Team's designer | Decided |
+| DEC-027 | Does the page explain itself? | Yes, because without it a user asks why there is a second chat: two lines of plain, well readable text at the top of the page; title and field stay in the middle. They are there from the start; an info button at the top right hides and shows them, and the page remembers it (the user named text and button as two ways; having both is the designer's choice). Create: "Describe your task and get an agent or agent team." Improve: "Drag and drop the agent or agent team you want to improve." Nothing more: "Nobody wants to read so many words". No cards: "It makes people feel … I can click it" | User, 2026-12-24; the last parts told to the Product Team's designer | Decided |
 
 IDs were assigned anew in SR-004; earlier meanings are in the Git history of this file.
 
