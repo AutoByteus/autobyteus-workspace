@@ -260,7 +260,7 @@ Evidence files are in `evidence/`. "ws" is this worktree, "ts" the program's.
 | IMP-11 | `xcodebuild … -only-testing:AutoByteusMobileCoreTests test` | ws `5ea971deba` | Xcode 26.1.1, own iPhone 17 simulator, iOS 26.1 | iPhone core | REQ-013, AC-009, 010 | Pass | `IMP-11-ios-core-tests.txt` | 106 tests, 1 skipped, 0 failures |
 | IMP-12 | `ios-simulator-smoke.sh`; rendered states | ws `5ea971deba` | same, fake node | iPhone app | UC-005, AC-010 | Pass | `IMP-12-ios-ui-smoke.txt`, `IMP-12-*.png` | `Executed 10 tests, with 0 failures` |
 | IMP-13 | the release workflow's tag and publish steps, `git` and `gh` stubbed | ts `cf6b3de` | macOS bash 3.2, not a runner | `release.yml` | SR-007 | Pass | `IMP-13-release-workflow-rehearsal.txt` | `[vpn-v1.2.3] … [--latest=false]`; Tailscale stays `v1.2.3` |
-| IMP-14 | `pnpm check:module-cycles --ticket`; `pnpm check:test-catalog`; licensing, artifact hygiene and secret checks | ws `957750fdcf` | macOS | repository rules | — | Pass | this row | `new reciprocal folder pairs: 0`; `3725 test files in 65 groups … OK`; `Licensing is consistent.`; `secret gate: PASS` |
+| IMP-14 | `pnpm check:module-cycles --ticket`; `pnpm check:test-catalog`; licensing, artifact hygiene and secret checks | ws `d5f72db7ea` | macOS | repository rules | — | Pass | `IMP-14-repository-gates.txt` | `new reciprocal folder pairs: 0`; `3725 test files in 65 groups … OK`; `Licensing is consistent.`; `secret gate: PASS` |
 
 The new log test (`internal/vpnprogram/log_test.go`) was checked once to fail when the join code is added to a log line.
 
