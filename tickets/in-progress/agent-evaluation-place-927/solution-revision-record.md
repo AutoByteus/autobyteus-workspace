@@ -253,3 +253,5 @@
 
 - The user: a normal user asks why there is another chat, and does not know what an agent or "optimizing" is. The text says for create and improve what he does and what he gets. DEC-027, REQ-001, AC-001 changed.
 - He describes improving as looking at how the agent or team worked in the past. The builder does that today only when asked: REQ-025, AC-020 new, a change of its skill.
+- Checked: design `4d607758`, pictures in every state. The exact text stands in the design's `ui-ux-spec.md`.
+- For the architecture: the skill change for REQ-025 must be in `autobyteus-agents` before the app with this text is released. The text is the one place where the app names what the builder does (REQ-019); a change there needs an app release.
