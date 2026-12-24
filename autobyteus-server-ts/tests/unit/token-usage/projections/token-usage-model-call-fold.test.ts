@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveCodexThreadTokenUsage } from "../../../../src/agent-execution/backends/codex/thread/codex-thread-token-usage.js";
 import { buildGrokBuildCallUsagePayload, buildGrokBuildTurnUsagePayload } from "../../../../src/agent-execution/backends/grok/grok-build-usage.js";
 import { createTokenUsageUpdatedPayload, type TokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
+import { TokenPriceConfigProvider } from "../../../../src/token-usage/pricing/token-price-config-provider.js";
 import { emptyTrustedDimensions, type ResolvedTokenPricingPolicy } from "../../../../src/token-usage/pricing/token-pricing-policy.js";
 import { projectTokenUsageAnalyticsContribution } from "../../../../src/token-usage/projections/token-usage-analytics-contribution.js";
 import { TokenUsageComponentBasisResolver } from "../../../../src/token-usage/projections/token-usage-component-basis-resolver.js";
@@ -19,8 +20,8 @@ const policy: ResolvedTokenPricingPolicy = {
 };
 
 const THREAD = "01a11ff9-4860-7bd2-a10b-e8e9d7dd7295";
-const usage = (totalTokens: number, inputTokens: number, cachedInputTokens: number, outputTokens: number) =>
-  ({ totalTokens, inputTokens, cachedInputTokens, cacheWriteInputTokens: 0, outputTokens, reasoningOutputTokens: 0 });
+const usage = (totalTokens: number, inputTokens: number, cachedInputTokens: number, outputTokens: number, cacheWriteInputTokens = 0) =>
+  ({ totalTokens, inputTokens, cachedInputTokens, cacheWriteInputTokens, outputTokens, reasoningOutputTokens: 0 });
 
 /** P6 (Codex 0.161.0, gpt-6-luna, `model_auto_compact_token_limit=60000`): updates in order. */
 const P6_UPDATES = [
@@ -50,6 +51,36 @@ const codexObservation = async (update: (typeof P6_UPDATES)[number]): Promise<To
 };
 
 const fold = (run: StoredUsageRun | null, payload: TokenUsageUpdatedPayload) => foldInto(run, payload, policy);
+
+describe("cache writes that Codex reports (AC-008)", () => {
+  /** P6's first two updates, with made-up cache writes: the probed sessions reported 0. */
+  const updates = [
+    { turnId: "t1", total: usage(51415, 51409, 7936, 6, 40_000), last: usage(51415, 51409, 7936, 6, 40_000) },
+    { turnId: "t2", total: usage(144357, 144345, 58880, 12, 41_500), last: usage(92942, 92936, 50944, 6, 1_500) },
+  ];
+
+  it("are a part of the input and have their own price", async () => {
+    const prices = new TokenPriceConfigProvider();
+    let run: StoredUsageRun | null = null;
+    for (const observation of await Promise.all(updates.map(codexObservation))) {
+      run = foldInto(run, observation, await prices.resolvePolicy(observation));
+    }
+    const [row] = run!.rows;
+    expect(row!.tokenTotals).toMatchObject({
+      accounting_input_tokens: 144_345n, cache_read_input_tokens: 58_880n, cache_creation_input_tokens: 41_500n,
+      standard_input_tokens: BigInt(144_345 - 58_880 - 41_500),
+    });
+    // gpt-6-luna: $0.125 per million tokens written.
+    expect(row!.costTotals.estimated_api_cache_creation_input_cost).toBeCloseTo(41_500 * 0.125 / 1_000_000, 12);
+    expect(row!.pricingSummary.apiCostStatuses).toEqual({ status: "single", value: "estimated" });
+  });
+
+  it("are read from the older field names too", () => {
+    const old = { total_tokens: 1_010, input_tokens: 1_000, cached_input_tokens: 0, cache_write_input_tokens: 600, output_tokens: 10 };
+    expect(resolveCodexThreadTokenUsage({ params: { tokenUsage: { total: old, last: old } }, runId: "r", turnId: "t", threadId: THREAD,
+      model: "gpt-6-luna", takeModelCallThroughput: () => null })).toMatchObject({ cache_creation_input_tokens: 600 });
+  });
+});
 
 describe("model calls, context readings and revisions in the run fold (D-4, D-6, D-9)", () => {
   it("stores the Codex post-compaction reading with an unchanged call count and a new revision (P6, AC-006)", async () => {

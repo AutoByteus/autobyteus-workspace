@@ -207,7 +207,7 @@ const asApiCostStatus = (value: unknown): TokenUsageApiCostStatus => {
 export const modelCallsOf = (payload: Pick<TokenUsageUpdatedPayload, "reports_model_call" | "model_calls_in_total">): number =>
   payload.reports_model_call ? 1 : payload.model_calls_in_total ?? 0;
 
-/** Unlike a reconciliation, this total represents calls for which there were no individual reports. */
+/** The turn's calls were not reported one by one: its total is the only record of them, unlike a reconciliation's. */
 export const isUncountedCallsTurn = (payload: TokenUsageUpdatedPayload): boolean =>
   payload.ingestion_kind === "grok_acp_turn";
 

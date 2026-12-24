@@ -1,5 +1,5 @@
 import { TokenPricingConfig } from './utils/llm-config.js';
-import type { LLMModel } from './models.js';
+import { PRICE_ONLY_MODELS } from './price-only-models.js';
 import type { LLMProvider } from './providers.js';
 import type {
   ModelPricingInfo,
@@ -37,9 +37,19 @@ const untrustedDimensions = (): PricingTrustDimensions => ({
   cached_input_write_1h: false,
 });
 
+/** What a price is found for: a model the product offers, or a price-only one. */
+type PricedModel = {
+  readonly provider: LLMProvider | string;
+  readonly modelIdentifier: string;
+  readonly value: string;
+  readonly name: string;
+  readonly canonicalName: string;
+};
+type CatalogModel = PricedModel & { readonly defaultConfig?: { readonly pricingConfig?: unknown } | null };
+
 const missingInfo = (
   input: ModelPricingLookupInput,
-  model: LLMModel | null,
+  model: PricedModel | null,
   reason: NonNullable<ModelPricingInfo['missing_reason']>,
 ): ModelPricingInfo => ({
   model_identifier: model?.modelIdentifier ?? input.modelIdentifier ?? null,
@@ -62,7 +72,7 @@ const missingInfo = (
   missing_reason: reason,
 });
 
-const findModel = (models: readonly LLMModel[], input: ModelPricingLookupInput): LLMModel | null => {
+const findModel = <Model extends PricedModel>(models: readonly Model[], input: ModelPricingLookupInput): Model | null => {
   const provider = input.modelProvider ? String(input.modelProvider) : null;
   const keys = [input.modelIdentifier, input.modelValue, input.canonicalName]
     .map((value) => value?.trim())
@@ -72,13 +82,29 @@ const findModel = (models: readonly LLMModel[], input: ModelPricingLookupInput):
   )) ?? null;
 };
 
+const priceOnlyModels = PRICE_ONLY_MODELS.map(({ provider, name, price }) => ({
+  provider, modelIdentifier: name, value: name, name, canonicalName: name, price,
+}));
+
+/** The price of a model the product offers; else of one that only a runtime offers. */
 export const buildModelPricingInfo = (
-  models: readonly LLMModel[],
+  models: readonly CatalogModel[],
   input: ModelPricingLookupInput,
 ): ModelPricingInfo => {
-  const model = findModel(models, input);
-  if (!model) return missingInfo(input, null, 'model_not_found');
-  const pricing = model.defaultConfig?.pricingConfig;
+  const offered = findModel(models, input);
+  if (offered) return pricingInfoOf(input, offered, offered.defaultConfig?.pricingConfig);
+  const priceOnly = findModel(priceOnlyModels, input);
+  if (!priceOnly) return missingInfo(input, null, 'model_not_found');
+  return priceOnly.price === 'no_public_price'
+    ? missingInfo(input, priceOnly, 'no_public_price')
+    : pricingInfoOf(input, priceOnly, priceOnly.price);
+};
+
+const pricingInfoOf = (
+  input: ModelPricingLookupInput,
+  model: PricedModel,
+  pricing: unknown,
+): ModelPricingInfo => {
   if (!(pricing instanceof TokenPricingConfig)) return missingInfo(input, model, 'pricing_config_absent');
   const inputTrusted = pricing.inputTokenPricingTrusted;
   const outputTrusted = pricing.outputTokenPricingTrusted;

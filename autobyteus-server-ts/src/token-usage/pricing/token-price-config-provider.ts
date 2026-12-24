@@ -1,5 +1,7 @@
 import { LLMFactory, type ModelPricingInfo } from "autobyteus-ts";
 import type { TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
+import { antigravityBaseModelId } from "../../runtime-management/antigravity-model-id.js";
+import { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import { selectTokenPricingSchedulePeriod } from "./token-pricing-schedule-selector.js";
 import {
   emptyTrustedDimensions,
@@ -148,6 +150,10 @@ const localPolicy = (payload: Pick<TokenUsageUpdatedPayload, "model_provider" | 
   pricing_schedule_peak_days_timezone: null,
 });
 
+/** The model's name on its provider's price page; Antigravity adds the effort to it. */
+const pricedName = (runtimeKind: string, model: string | null): string | null =>
+  model !== null && runtimeKind === RuntimeKind.ANTIGRAVITY_CLI ? antigravityBaseModelId(model) : model;
+
 export class TokenPriceConfigProvider {
   async resolvePolicy(payload: Pick<TokenUsageUpdatedPayload, "model_provider" | "model_identifier" | "model_value" | "runtime_kind" | "observed_at">): Promise<ResolvedTokenPricingPolicy> {
     if (isLocalModel({ runtimeKind: payload.runtime_kind, modelProvider: payload.model_provider })) {
@@ -155,8 +161,8 @@ export class TokenPriceConfigProvider {
     }
     const info = await LLMFactory.getModelPricingInfo({
       modelProvider: payload.model_provider,
-      modelIdentifier: payload.model_identifier,
-      modelValue: payload.model_value,
+      modelIdentifier: pricedName(payload.runtime_kind, payload.model_identifier),
+      modelValue: pricedName(payload.runtime_kind, payload.model_value),
     });
     return toPolicy(info, payload.observed_at);
   }

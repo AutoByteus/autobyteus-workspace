@@ -1199,7 +1199,7 @@ describe("CodexThread token usage readiness", () => {
         reasoningOutputTokens: 8,
       },
     });
-    expect(usage).not.toHaveProperty("cache_creation_input_tokens");
+    expect(usage?.cache_creation_input_tokens).toBeNull();
     expect(usage?.raw_usage_json).not.toHaveProperty("cacheWriteTokens");
     expect(usage?.raw_usage_json).not.toHaveProperty("cache_write_tokens");
 

@@ -345,6 +345,7 @@ export class CodexAgentRunBackend implements AgentRunBackend {
         input_token_semantic: usage.input_token_semantic,
         cache_state: usage.cache_state,
         cache_read_input_tokens: usage.cache_read_input_tokens,
+        cache_creation_input_tokens: usage.cache_creation_input_tokens,
         reasoning_output_tokens: usage.reasoning_output_tokens,
         latest_prompt_tokens: usage.latest_prompt_tokens,
         effective_context_window_tokens: usage.effective_context_window_tokens,
