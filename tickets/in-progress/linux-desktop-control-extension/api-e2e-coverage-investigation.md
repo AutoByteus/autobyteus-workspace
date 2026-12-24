@@ -2,24 +2,24 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (approved, SR-005)
-- Investigation Notes: `investigation-notes.md` (E-25 to E-28 are the app id)
-- Solution Revision Record: `solution-revision-record.md` (SR-005)
-- Design Spec: `design-spec.md` ("The app id")
+- Requirements Doc: `requirements-doc.md` (approved, SR-006)
+- Investigation Notes: `investigation-notes.md` (E-25 to E-28 the app id; E-29, E-30 the contract version)
+- Solution Revision Record: `solution-revision-record.md` (SR-006)
+- Design Spec: `design-spec.md` ("The contract version", "The app id")
 - Supplemental Task Artifacts: `card/desktop-control-card.html` and `.png`, `evidence/gnome-lab/`, `evidence/results/prototype-contract.md`, `evidence/app-id/`
 - Design Review Report: `design-review-report.md`
-- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-003)
+- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-004)
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-003)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-004)
 - Code Review Report: `code-review-report.md`
-- Code Review Revision Record: `code-review-revision-record.md` (CRR-005, Pass)
-- Delivery Revision Record: `N/A`
-- Relevant Delivery Revision IDs: `N/A`
+- Code Review Revision Record: `code-review-revision-record.md` (CRR-007, Pass)
+- Delivery Revision Record: `delivery-revision-record.md`, `release-deployment-report.md`
+- Relevant Delivery Revision IDs: `DR-001`
 - API/E2E Revision Record: `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-003`
-- Current Investigation Round: 3
-- Trigger: `/code_reviewer`, source review CRR-005 Pass of IR-003, the answer to API-V02 (one fixed app id)
-- Prior Investigation Reviewed: rounds 1 and 2 of this document
+- Current API/E2E Revision ID: `API-REV-003` (round 4 in progress)
+- Current Investigation Round: 4
+- Trigger: `/code_reviewer`, source review CRR-007 Pass of IR-004: both bases merged, Desktop Control at contract version 6
+- Prior Investigation Reviewed: rounds 1 to 3 of this document
 - Latest Authoritative Investigation: this document
 
 ## Current Requirement And Design Basis
@@ -46,6 +46,22 @@ update, on a real login session) and REQ-010 and AC-008 (Remove also deletes the
 - Recheck first: API-V02 (failed in round 2).
 - A permission left by the earlier code asks once more (expected; nothing is released, so it is not a product case).
 - Watch: FU-011, a look or action with no picture or "changed or is gone" on a still screen; record time and load.
+
+### Round 4 Delta
+
+| Repository | Commit, round 4 | Round 3 | Base merged |
+| --- | --- | --- | --- |
+| autobyteus-workspace (core) | code `6efea588d4` (HEAD `02394a435c` adds ticket documents only) | `62359603f4` | `origin/personal` `674938a23c`: Shared File System (autobyteus-834), autobyteus-944, -59, betas 3 to 5 |
+| autobyteus-extensions | `72e6baf` | `1b917e5` | `origin/main` `b3ec7c6`: the Shared File System extension |
+| autobyteus-agents | `f0de009` | same | did not move |
+
+- The extension is contract version 6; the card's status line also comes in Chinese. Session program, extension page,
+  live suite and the desktop app's own code are unchanged.
+- Recheck first: nothing failed in round 3.
+- New from the merge: released beta.4 and beta.5 exist and support versions up to 5 (AC-011's older node); Remove now
+  loads and stops an Off Shared File System, and with its mount helper installed that stop runs a root command.
+- Reuse: implementation's merge rerun plan (IMP-19 to IMP-23, IMP-25, IMP-26) ran on the code under test.
+- `origin/personal` has moved on to `a2354bba4f`; it is not part of this round, and delivery integrates it.
 
 ## Supported Scenarios And Real Usage
 
@@ -159,6 +175,26 @@ accounts; no changed path); `tool-management` and `mcp` e2e (the user's own MCP 
 agent-tools MCP route is covered by the integration files and API-D01); work-journal e2e (only new names were added to
 the converter map; `platform-completeness` and the converter unit test cover it).
 
+### Round 4 pick (after the merge of the base and version 6)
+
+Made before reading the implementation handoff's Test Impact Plan and rerun plan. Not fully blind: delivery's `DR-001`,
+the trigger of the round, holds a four-group plan and I had read it. Scope is where the two sides meet
+(`reusing-test-results.md`): the files both changed (extension description, availability, server-part host, Extension
+Manager, studio composition, web role type), the base's tests that import them, and the desktop app's own code, which the
+base did not change (empty diff of `autobyteus-web/electron` from `3060fe3960` to `674938a23c`).
+
+| Group | Reason | Cross-cutting kind |
+| --- | --- | --- |
+| `extensions` | Manager, part host, availability and versions changed on both sides; Remove now loads an Off part, also another extension's | 3 |
+| `desktop-control` | Contract version 6 | 3 |
+| `file-shares` | Its extension's Remove goes through the changed unload; its composition sits beside ours | 3 |
+| `computers` | Release order in the composition; pins the newest contract version | 9 |
+| `server-lifecycle`, `remote-collaboration`, `app-runtime`, `migrations`, `projects` | Studio composition changed on both sides | 9 |
+| `others` | Always | — |
+
+Not picked: `agent-tools`, `mcp-and-tool-lists`, `work-journal`, the runtime groups. The base changed no file of the tool
+exposure, the MCP adapters, the tool loader or the converters, so the two sides do not meet there.
+
 ## Existing Durable Coverage Inventory
 
 | Path / Test | Current Assertion Or Intent | Related | Validity Decision | Evidence | Action |
@@ -235,6 +271,30 @@ use them on a real run, or that the agent's name of a real run reaches the exten
 | API-V02 (start from a terminal) | The user starts AutoByteus from a terminal, later asks an agent to use the desktop | Users who start applications that way; AC-002 names "another way" | None | Nothing | Passed | |
 | API-P10 | A user chats with an agent, quits AutoByteus, starts it again and opens the conversation | Every user who returns to a conversation | None | Nothing | Passed | |
 
+### Round 4 Planned Cases
+
+Every case above that is not named here stands on its recorded result: the session program, the extension page and the
+desktop app's code did not change (API-V02, V04 to V06, P01 to P10, and the container journeys E01 to E05, E07 to E09).
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Round 4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-R06 | all | No user sequence | Implementation's merge rerun plan | Reused | IMP-19 (gates), IMP-20 (server, web, e2e; D01, D02, R02, R03), IMP-23 (extensions 211), IMP-21, IMP-25, IMP-26 | Reuse |
+| API-R07 | REQ-001 | No user sequence | The other incoming tests on changed code | Existing Test | the six base test files that build an Extension Manager or mock the composition | Run |
+| API-V08 | UC-001; AC-011 (older node), DEC-012 | Passed | The released AutoByteus 1.5.21-beta.5 app | Journey | install the published AppImage on the virtual desktop; its Extensions page reads a test catalog with the version-6 package and the version-5 Shared File System; try to install | New |
+| API-V09 | UC-006 (Shared File System's Remove, passing through) | Passed | The merged installed app, the real mount helper | Journey | set up and share a folder (the page's own administrator command); Turn off; restart the app; Remove | New |
+| API-V10 | UC-001 to UC-003, UC-006; AC-001, 002, 003, 008 | UC-002, as written | The merged installed app on the virtual desktop | Journey | install Desktop Control from the card; Allow; the Operator types and presses; restart and act again; Off; Remove | Rerun of V01, V03 and V07 on the merged build |
+| API-V11 | UC-006 (other extensions' Remove, passing through) | Passed | The merged installed app, the published packages | Journey | Voice Input, both private networks and the Computer Engine: install, Turn off, restart, Remove | New |
+| API-V12 | UC-006; REQ-008 (the node stops) | Passed | The installed app's quit while a session is held | Temporary Probe | the Operator acts; quit AutoByteus within the two minutes; no session program and no screen-sharing sign remain | New |
+
+#### Round 4 Reality Checks
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-V08 | Delivery publishes the catalog entry; a user still on beta.5 opens Settings → Extensions | Everyone who has not updated yet | None | The catalog is a test one holding the built packages, read through the developer override the release itself has | Passed | |
+| API-V09 | A user who shares a folder turns Shared File System off, later quits and reopens AutoByteus, and removes it | A user who no longer wants to share | None | Nothing; the folder is set up with the command the page shows | Passed | |
+| API-V11 | A user turns an extension off, later removes it | Every user who tries an extension and drops it | None | The catalog is a test one holding the published packages byte for byte | Passed | |
+| API-V12 | An agent has just used the desktop; the user quits AutoByteus | Every user at the end of a task | None | Nothing | Passed | |
+
 ## Durable Coverage To Add
 
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
@@ -292,7 +352,7 @@ None at planning time for round 3.
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Updated` this round, one teardown fix in API-D01's test (round 1's tests otherwise await their test-code review; the extension's new live cases cover the app id as far as a container can)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No` in round 4. The changed core behaviour has durable tests (unit cases with fake parts, API-D01 on a built node); the published extensions' code is unchanged, so their Remove is proven by probe (API-V09, V11)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: —
 - Notes: FU-007 and FU-011 are known; FU-008 and FU-009 are outside this change.

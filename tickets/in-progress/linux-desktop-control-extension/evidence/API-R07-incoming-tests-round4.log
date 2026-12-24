@@ -1,0 +1,14 @@
+API-R07, round 4: the other incoming test files on changed code (2026-12-25 00:02)
+Command: env -i PATH HOME=<temp> TMPDIR=/tmp/ab60r4 pnpm -C autobyteus-server-ts exec vitest run <the six files below> --no-watch
+Commit: core 02394a435c, code 6efea588d4.
+Look for: Test Files 6 passed.
+
+ ✓ tests/integration/api/user-files/run-file-changes-api.integration.test.ts (6 tests) 353ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts (21 tests) 589ms
+ ✓ tests/integration/api/collaboration/team-communication-api.integration.test.ts (3 tests) 1759ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts (6 tests) 24ms
+ ✓ tests/e2e/file-explorer/search-content-http.e2e.test.ts (6 tests) 346ms
+ ✓ tests/unit/api/graphql/server-lifecycle/graphql-request-context.test.ts (3 tests) 5ms
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+   Duration  58.36s (transform 8.33s, setup 772ms, import 18.82s, tests 3.08s, environment 1ms)

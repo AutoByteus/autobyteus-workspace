@@ -102,3 +102,7 @@
 | 2026-12-24 22:21 | API-P09 | Started | | 5 idle and 5 loaded sessions of 100 calls in the virtual machine |
 | 2026-12-24 22:35 | API-P09 | Completed | Pass | 1000 calls, 0 without success, 0 over 1 s, slowest 0.49 s; loaded half at load up to 12 on 6 processors |
 | 2026-12-24 22:35 | API-D01 | Completed | Pass | read as a later runner: fixed a teardown hang when the build is missing (480003c013); 6 of 6 |
+| 2026-12-25 00:02 | API-R07 | Started | | |
+| 2026-12-25 00:03 | API-R07 | Completed | Pass | 6 files, 45 tests |
+| 2026-12-25 00:03 | API-V08 | Started | | released beta.5 on the virtual machine |
+| 2026-12-25 00:16 | API-V08 | Completed | Pass | released beta.5: Desktop Control shows Needs a newer AutoByteus, no Install; other five installable |
