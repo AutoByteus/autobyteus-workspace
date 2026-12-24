@@ -1,0 +1,54 @@
+API-31 - Phone Setup makes another "new code" by itself, and the phone is cut off
+Result: FAIL
+Commit under test: workspace 1db6cbf876 (HEAD 9615d3c144) in the desktop build that shows the server's window.
+Correction (made before the report): the server node itself was the earlier image (286e4de772, package b878fef,
+program 0c66797). The header first said 69d9606 and 9e0ff5c. Those commits change behaviour only in the Windows
+app, and the onMounted line named below is unchanged by them.
+Nodes: VPN server in a Linux container; isolated desktop app (new build) with that node's window;
+phone = Android emulator, official WireGuard 1.0.20260315 and the debug AutoByteus build.
+Page: Nodes > Phone Setup of the server,
+address /nodes?nodeTab=phoneSetup&way=vpn&renew=dev_40c0f168e44d4301 (what "New code" opens).
+
+Expected (ui-ux-spec, Phone Setup): "The code is shown once and is made new each time. Only one phone waits at a
+time: a new code replaces an unused one." A phone's new code is made when the owner asks for it ("New code"),
+and the renew view ends with "{phone} is back on your VPN." and a way back.
+Observed: the page address keeps way=vpn&renew=<phone>. Every time the VPN panel is mounted again it asks for
+another code, with no press. The new code replaces the phone's key on the server, so the phone, which had just
+been repaired, is cut off at once.
+
+FIRST OCCURRENCE (during API-18; real buttons only, the camera scan replaced by importing the on-screen code)
+  20:44:40.254  phone: handshake answered on the new code's tunnel; app "Connected" 20:45:00
+  20:45:22      section tab "Manage Nodes", then "Phone Setup"
+  then          panel shows the renew steps with a new QR and "Waiting for the phone..." with nothing pressed
+  20:45:32.562  phone: "Handshake did not complete after 5 seconds, retrying (try 2)"
+  20:49:30.148  phone: "Handshake did not complete after 20 attempts, giving up"
+
+REPEAT (the renew view was opened by its address, because "New code" shows only while an address is out of date;
+everything after that is real buttons; requests recorded from the window)
+  20:56:56      pressed "Show QR code"        POST /rest/private-network/phones {"device":"dev_40c0f168e44d4301"}
+  20:57:32.157  phone: handshake answered on the tunnel made from that code
+  20:57:50      phone: GET http://10.94.0.1:8000/rest/health -> HTTP/1.1 200 OK
+  20:57:57      panel: "sdk_gphone64_arm64 is back on your VPN. / Open AutoByteus VPN"
+  20:57:57      clicked "Manage Nodes"        0 requests in the next 6 s
+  20:58:03      clicked "Phone Setup"         POST /rest/private-network/phones {"device":"dev_40c0f168e44d4301"}
+  20:58:11      nothing pressed: renew steps, a new QR, "Waiting for the phone..."
+  20:58:14      phone: the same health request gets no answer
+  20:58:34.591  phone: "Handshake did not complete after 5 seconds, retrying (try 2)"
+
+SECOND PATH (same panel, way tabs)
+  20:59:04      clicked way tab "Tailscale"   0 requests
+  20:59:08      clicked way tab "AutoByteus VPN"  POST /rest/private-network/phones {"device":"dev_40c0f168e44d4301"}
+
+Not a trigger: the sidebar entry "Nodes" opens /nodes without the query. "Open AutoByteus VPN" goes to the
+extension page and "Back to Workspace" from there to /workspace.
+The phone came back only by scanning the newest code again (21:00:09, health 200 OK).
+
+Where it comes from (read, not changed): autobyteus-web/components/settings/phone/VpnPhoneSetup.vue, onMounted:
+  if (props.showAtOnce && ready.value && store.phoneAccessEnabled && vpn.list?.server?.here) await showVpnCode();
+showAtOnce and renew are read from the route query (PhonesPanel.vue), which stays for as long as the page does;
+PhonesPanel.vue mounts the component with v-if on the selected way, NodeManager.vue keeps the query across its
+section tabs.
+From the code, not run: with way=vpn and no renew ("Add a phone" on the VPN page) the same remount makes a code
+for a new phone without a press; no existing device loses access that way.
+
+Screenshots: API-31-back-on-vpn.png, API-31-after-return-code-covered.png
