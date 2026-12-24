@@ -36,3 +36,16 @@ R2  What the server part says when its program cannot start (never set up), priv
       start()          throws "The network program stopped (exit 3)."
       status()         {"ready":false,"message":"The network program stopped (exit 3).","needsSetup":true}
       actions.status() throws "The network program stopped (exit 3)."  -> GET /rest/private-network/phones answers 502
+
+R3  The picked test files that no recorded run covers (IMP-19 and IMP-20 name their folders and groups)
+
+    web   the picked groups' specs outside components/settings, services/extensions, stores, utils/phoneAccess and
+          localization, without the build-release packaging specs (signing, installers, AppImage):
+          134 files: 124 passed, 1 skipped, 9 could not load, because @autobyteus/application-sdk-contracts is not built
+          in this worktree. In a copy with the integration prerequisites built, those files (16 with their folders):
+          "Test Files 16 passed (16)", "Tests 159 passed (159)".
+    server migrations that touch private networks, extensions or remote access, and the migration gate: passed.
+          standalone application host, tests/e2e/projects/projects, stored names at startup: the same missing build in the
+          worktree; in the copy "Test Files 10 passed | 22 skipped (32)", "Tests 66 passed | 102 skipped (168)" (the
+          skipped ones are gated live suites).
+    The copy was deleted afterwards.

@@ -61,6 +61,7 @@
 | R1, `evidence/CRR-003-probes.txt` | What does the VPN tab show while the node cannot list the phones? | "Looking for ways to connect…" for ever, asked once: CR-945-05 |
 | R2, same file | What does the package say when its program cannot start? | The reason, in `status()`; the role action fails, so the node answers 502 |
 | Package tests: autobyteus, own-vpn, tailscale | Do they pass on `feddd17`? | 45 pass, 0 fail |
+| R3, same file: picked tests that no recorded run covers (134 web files; server migrations, projects, standalone host) | Do they pass? | Yes. Some need the application SDK built, which this worktree does not have; they pass in a copy that has it |
 | Texts against the approved spec | Are the words the approved ones, en and zh-CN? | 106 page texts and 31 web texts equal; 0 differences |
 | `node scripts/module-cycles/check.mjs --ticket` | New cycles? | `new reciprocal folder pairs: 0`; two review entries, see Dependency graph |
 | `git merge-tree` with `origin/personal` (two commits ahead) | Does it still merge? | No conflict; the test IDs NAS-102 and NAS-103 are free |
@@ -140,7 +141,7 @@ CAND-1 to CAND-11 were decided in rounds 1 and 2.
 | Test scenarios clear and requirement-aligned | 11 | Pass | The refusals for the added-phone routes are driven through a real node. The two "not ready" cases of the VPN tab answer the list normally, which is true for those states; the missing case belongs to CR-945-05 | — |
 | Test fixtures reusable | 11 | Pass | — | — |
 | No stale or compatibility-only tests | 11 | Pass | — | — |
-| Tests outside the picked groups | 11 | Pass | None. Every changed test file is in a picked group | — |
+| Tests outside the picked groups | 11 | Pass | None. Every changed test file is in a picked group. IMP-20 ran five web folders, not all picked web specs; this round ran the rest (R3) | — |
 | Added tests' folder and name | 11 | Pass | — | — |
 | Catalog entries | 11 | Pass | None needed; the check is OK (IMP-21, IMP-24) | — |
 | API/E2E readiness | 11 | Pass | The handoff gives scenarios and limits. API/E2E starts after CR-945-05 is fixed | — |
