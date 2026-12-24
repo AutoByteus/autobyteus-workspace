@@ -1,10 +1,11 @@
 import Foundation
 import Network
 
-/// A real HTTP/1.1 server on a local port for the tests (Network.framework): it records each request's path and headers
+/// A real HTTP/1.1 server on a local port for the tests (Network.framework): it records each request's method, path and headers
 /// and answers with `handle`'s status, headers and body.
 final class TinyHTTPListener {
     struct Request {
+        let method: String
         let path: String
         let headers: [String: String]
         func header(_ name: String) -> String? { headers[name.lowercased()] }
@@ -56,7 +57,8 @@ final class TinyHTTPListener {
                 guard let colon = line.firstIndex(of: ":") else { continue }
                 headers[line[..<colon].trimmingCharacters(in: .whitespaces).lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
             }
-            let request = Request(path: path, headers: headers)
+            let method = head.first?.split(separator: " ").first.map(String.init) ?? "GET"
+            let request = Request(method: method, path: path, headers: headers)
             self.lock.lock(); self._requests.append(request); self.lock.unlock()
             let (status, answerHeaders, body) = self.handle(request)
             var text = "HTTP/1.1 \(status) X\r\n"
