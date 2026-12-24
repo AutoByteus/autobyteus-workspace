@@ -74,11 +74,13 @@ None.
 - Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: SR-005,
   IR-003, CRR-004, CRR-005
 - Why this revision was recorded: completed round 3
-- Coverage decisions or durable test paths changed: no durable test changed. `TESTING.md` gained how to test a real
-  update of a managed install. New surfaces: the app's own installer and updater on the virtual desktop; a headless GNOME
+- Coverage decisions or durable test paths changed: one fix in
+  `tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts` (`480003c013`: a missing build left teardown
+  waiting on a publisher that never started). `TESTING.md` gained how to test a real update of a managed install and what
+  Remove must leave behind. New surfaces: the app's own installer and updater on the virtual desktop; a headless GNOME
   of Ubuntu 24.04
-- Cases added, changed, removed, or rechecked: rerun E02 to E05, E07, V01 to V04; new P08, P09, P10, V05, V07; reused R01
-  to R05, D01, D02, P01 to P04, P06, P07, V06, E01, E08, E09; P05 and E06 stay superseded
+- Cases added, changed, removed, or rechecked: rerun D01 (after the fix), E02 to E05, E07, V01 to V04; new P08, P09,
+  P10, V05, V07; reused R01 to R05, D02, P01 to P04, P06, P07, V06, E01, E08, E09; P05 and E06 stay superseded
 - Commands, environment, fixture, or broader-validation delta: the managed install is made by the app's installer, not by
   script; two builds with a loopback test origin for a real update; scripts in `evidence/API-V-vm-scripts/` and
   `evidence/API-E-journey-scripts/`
