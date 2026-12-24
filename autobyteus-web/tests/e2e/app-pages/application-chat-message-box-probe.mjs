@@ -14,9 +14,11 @@
 //   MB-03 12 lines: 168 px, a scrollbar, and the last line can be reached
 //   MB-04 one line again after deleting the text, and after sending it
 //   MB-05 the microphone and Send stay 44 px, on the same bottom line as the box
-// And with Chrome started at a device scale factor of 1.25, 1.5, 1.75, 2 and 3, as an operating system's screen scaling gives
-// it (Playwright's emulated `deviceScaleFactor` does not round the layout the same way and misses faults), with the panel in a
-// frame of each of the three sizes, on both kinds of page:
+//   MB-07 texts that wrap: the box is as many lines high as the text has, up to 168 px
+//   MB-08 the page also styles `textarea { height: 120px }`: the box is as high as on a page that does not
+// And with Chrome started at a device scale factor of 0.76, 0.83, 0.91 and 1.1, as the desktop app's zoom gives it, and 1.25,
+// 1.5, 1.75, 2 and 3, as an operating system's screen scaling does (Playwright's emulated `deviceScaleFactor` does not round
+// the layout the same way and misses faults), with the panel in a frame of each of the three sizes, on both kinds of page:
 //   MB-06 empty and 1 to 6 lines: the box holds its text and no scrollbar takes width
 //
 // Prerequisites: `pnpm install` (no build); a Chromium (see --browser-executable).
@@ -49,8 +51,10 @@ const TEXTS = [
   ['long wrapping line', 'a long line that wraps '.repeat(4)],
 ];
 const TWELVE_LINES = Array.from({ length: 12 }, (_, index) => `line ${index + 1}`).join('\n');
+const WRAPPING_TEXTS = [...Array.from({ length: 14 }, (_, index) => 'words '.repeat(6 + index * 2).trim()),
+  'word and more '.repeat(9).trim(), 'x'.repeat(130)];
 const MAX_HEIGHT = 168;
-const SCALES = [1.25, 1.5, 1.75, 2, 3];
+const SCALES = [0.76, 0.83, 0.91, 1.1, 1.25, 1.5, 1.75, 2, 3];
 const SCALED_TEXTS = Array.from({ length: 7 }, (_, lines) => [lines ? `${lines} lines` : 'empty',
   Array.from({ length: lines }, (_, index) => `line ${index + 1}`).join('\n')]);
 /** A scrollbar is several pixels wide; at a fractional scale the rounded widths around the border differ by less. */
@@ -121,6 +125,21 @@ const measure = page => page.evaluate(() => {
   };
 });
 
+/** How many lines the box's text takes, from a copy of it laid out on its own in the box's width without a scrollbar. */
+const textLines = input => input.evaluate(box => {
+  const style = getComputedStyle(box);
+  const px = name => parseFloat(style[name]);
+  const copy = document.createElement('div');
+  Object.assign(copy.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word',
+    font: style.font, lineHeight: style.lineHeight, width: `${box.getBoundingClientRect().width
+      - px('paddingLeft') - px('paddingRight') - px('borderLeftWidth') - px('borderRightWidth')}px` });
+  copy.textContent = `${box.value}\u200b`;
+  document.body.append(copy);
+  const lines = Math.round(copy.getBoundingClientRect().height / px('lineHeight'));
+  copy.remove();
+  return { lines, height: lines * px('lineHeight') + px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') };
+});
+
 let browser;
 try {
   const script = await pageScript();
@@ -166,6 +185,35 @@ try {
         for (const name of ['empty', '1 line']) {
           assert(near(states[name].height, oneLine(size.width)), `${name}: ${states[name].height} px, expected ${oneLine(size.width)}`);
         }
+      });
+
+      await runCase(`MB-07 ${where}`, async measured => {
+        const wrong = [];
+        const counts = new Set();
+        for (const [index, wrapping] of WRAPPING_TEXTS.entries()) {
+          await input.fill(wrapping);
+          const expected = await textLines(input);
+          const { height, scrollbarWidth } = await measure(page);
+          counts.add(expected.lines);
+          measured[`text ${index + 1}`] = { lines: expected.lines, height, scrollbarWidth };
+          const limit = Math.min(MAX_HEIGHT, Math.max(oneLine(size.width), expected.height));
+          if (!near(height, limit)) wrong.push(`text ${index + 1}, ${expected.lines} lines: ${height} px, expected ${limit}`);
+          if (expected.height < MAX_HEIGHT && scrollbarWidth !== 0) wrong.push(`text ${index + 1}: a scrollbar takes ${scrollbarWidth} px`);
+        }
+        if (size.width < 900) assert(counts.has(4), `no text wraps to four lines: ${[...counts]}`);
+        assert(wrong.length === 0, wrong.join('; '));
+      });
+
+      await runCase(`MB-08 ${where}`, async measured => {
+        const own = await page.addStyleTag({ content: 'textarea{height:120px}' });
+        const wrong = [];
+        for (const [name, text] of TEXTS.filter(([name]) => ['empty', '1 line', '3 lines'].includes(name))) {
+          await input.fill(text);
+          measured[name] = (await measure(page)).height;
+          if (!near(measured[name], states[name].height)) wrong.push(`${name}: ${measured[name]} px, ${states[name].height} without it`);
+        }
+        await own.evaluate(element => element.remove());
+        assert(wrong.length === 0, wrong.join('; '));
       });
 
       await runCase(`MB-05 ${where}`, async measured => {
@@ -227,7 +275,8 @@ try {
           await input.waitFor();
           await runCase(`MB-06 ${where}`, async measured => {
             const [ratio, width] = await frame.evaluate(() => [window.devicePixelRatio, window.innerWidth]);
-            assert(Math.abs(ratio - scale) < 0.001 && width === size.width, `the frame is ${width} wide at ${ratio}`);
+            // Below 100 % the frame's edges fall between device pixels, and its width may come out 1 px short.
+            assert(Math.abs(ratio - scale) < 0.001 && Math.abs(width - size.width) <= 1, `the frame is ${width} wide at ${ratio}`);
             const wrong = [];
             for (const [name, text] of SCALED_TEXTS) {
               await input.fill(text);
