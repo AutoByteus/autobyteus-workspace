@@ -1,0 +1,34 @@
+What macOS does to the signed AutoByteus after "Don't Allow", and the changed extension in it (SR-015)
+2026-12-24, 20:42 to 20:58 VM clock. Released AutoByteus 1.5.21-beta.5, signed, in a copy of the API/E2E machine e834-n
+(macOS 26, system protection on). Storage computer: Linux VM with the released 1.5.21-beta.5 node package. Extension
+b56bb72 with probes/mac-signed-app/prototype.diff, put into the installed package; file server 3842a84. macOS's question was
+answered in its own window. "Page" is what the extension's page showed, read every 0.1 s.
+
+ #  Step (each in the refused state)                      Result
+ 1  Disconnect                                            umount refused; the disk service took the folder after 10.7 s (see A).
+                                                          rmdir of the empty folder: EPERM. Row gone, "Connect" offered.
+ 2  Connect again at once                                 mount_nfs refused. Page after 0.1 s: "Not allowed by macOS", Disconnect.
+ 3  Disconnect while the mount is refused                 0.1 s
+ 4  How long the empty folder cannot be removed           asked every 5 s: refused until 93 s, removed 98 s after the unmount
+ 5  Turn off                                              umount refused, disk service 5.1 s; the switch was free after 4.6 s
+ 6  Turn on 42 s later                                    mounted at once; page "Not allowed by macOS"
+ 7  Quit                                                  folder gone within 1 s. macOS did NOT refuse umount here.
+ 8  Start again                                           mounted; page "Not allowed by macOS"
+ 9  kill -9 of everything, start again                    umount refused (7.6 s until it gave up), disk service; then the mount was refused
+                                                          for 62 s and then worked. Page all the time: "Not allowed by macOS", Disconnect
+10  Allowed in System Settings while the mount is refused  "Connected" 5 s later, without a restart ("Later" in macOS's dialog)
+11  Storage computer: Stop sharing                         "Not reachable" at 0.5 s, "No longer shared" with Dismiss at 5.1 s, folder unmounted
+12  Dismiss                                               0.1 s; the empty folder stays (EPERM), then as 4
+13  Connect while macOS's question is open                "Connecting…" with Disconnect beside it
+
+A. Why step 1 took 10.7 s. macOS's log: umount refused at 53.352; diskutil asked the disk service at 53.390; the disk
+   service asked about 25 programs for their approval, all had answered at 53.398 except one, and at 43:04.051:
+     diskarbitrationd: timed out session, id = PhotosReliveWidget [570]:54719.
+     diskarbitrationd: PhotosReliveWidget [570]:54719 not responding.
+     diskarbitrationd: unmounted disk, id = /Volumes/autobyteus-files/projects, success.
+   The disk service waits 10 s for a program that does not answer, here a widget of Apple's Photos. It does this for every
+   disk on the Mac, also with "force". The later unmounts of this session did not wait for it again. This is the likely
+   reason for the reviewer's one run over 15 s (CRR-008): 10 s here and 5 s for the door.
+
+B. Not tried: sharing an own folder under the name while the empty folder cannot be removed. The page refuses the name as
+   long as the other computer shares it.

@@ -1,0 +1,83 @@
+# check: E48
+# command: access allowed, connected; storage VM powered off; the row; AutoByteus quit and started; Disconnect beside 'Connecting…'; the same on the Linux computer
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:41 CET
+
+22:42:15.159 Shared from other computers
+projectsConnected
+/Volumes/autobyteus-files/projects
+office · 9 GB free
+Copy path
+Disconnect
+Shared from this computer
+## storage computer powered off while both are connected
+1798152142635 projectsConnected | /Volumes/autobyteus-files/projects | office · 9 GB free | Copy path | Disconnect
+1798152148143 projectsNot reachable | /Volumes/autobyteus-files/projects | Agents working in it get errors until office is back; it reconnects by itself. | Disconnect
+## mount watcher
+22:43:08.060 Shared from other computers
+projectsNot reachable
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until office is back; it reconnects by itself.
+Disconnect
+Shared from this computer
+## quit and start with the storage computer off
+quit pressed 1798152194469
+processes gone within 1 polls
+0
+1798152203086 projects | office | Connecting… | Disconnect
+1798152203712 projectsNot reachable | /Volumes/autobyteus-files/projects | Agents working in it get errors until office is back; it reconnects by itself. | Disconnect
+22:43:43.440 Shared from other computers
+projectsNot reachable
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until office is back; it reconnects by itself.
+Disconnect
+Shared from this computer
+## press Disconnect on that row
+22:44:06.589 pressed 1798152224839 no answer in 20 s
+22:44:06.590 ["Shared from other computers","No other computer shares a folder yet.","To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If that computer isn’t paired with this one yet, pair them under Nodes first.","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files.","Folder","Browse…"]
+## mount watcher since the start
+1798152198189 not-mounted folder mode 555 doors=1 41298
+1798152224912 not-mounted no-folder doors=0 
+drwxr-xr-x  4 root   wheel  128 Dec 24 22:16 ..
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+       0
+## extension log
+2026-12-24T22:43:18.082Z start: starting
+2026-12-24T22:43:18.101Z start: started
+## Linux computer, storage still off
+22:44:28 linux row with the storage computer off unreachable
+22:44:28 disconnect answered in 96 ms (ssh included)
+22:44:29 mounts left: 0 entries: . .. .skills
+22:44:29 rows: [["projects","unreachable"]]
+## a storage computer that accepts and never answers: the app quit, then the forwarder for it replaced by a silent listener
+quit pressed 1798152327554
+processes gone within 1 polls
+silent on 192.168.64.1:18800
+1798152337072 projects | office | Connecting… | Disconnect
+1798152337700 projectsNot reachable | /Volumes/autobyteus-files/projects | Agents working in it get errors until office is back; it reconnects by itself. | Disconnect
+22:46:02.381 Shared from other computers
+projectsNot reachable
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until office is back; it reconnects by itself.
+Disconnect
+Shared from this computer
+## press Disconnect while it says Connecting
+22:46:03.783 pressed 1798152363805 answered +6 ms
+22:46:03.784 ["Shared from other computers","projectsNot reachable","/Volumes/autobyteus-files/projects","Agents working in it get errors until office is back; it reconnects by itself.","Disconnect","Disconnect projects?","The files stay on office. Agents working in it here get errors.","Disconnecting…"]
+1798152404221 No other computer shares a folder yet. | To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If that computer isn’t paired with this one yet, pair them under Nodes first.
+## mount watcher since the start
+1798152332173 not-mounted folder mode 555 doors=1 45102
+1798152363876 not-mounted no-folder doors=0 
+drwxr-xr-x  4 root   wheel  128 Dec 24 22:16 ..
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+       0
+## extension log
+2026-12-24T22:45:32.060Z start: starting
+2026-12-24T22:45:32.086Z start: started
+## second silent run: how long the dialog says Disconnecting
+1798152484676 projects | office | Connecting… | Disconnect
+1798152485304 projectsNot reachable | /Volumes/autobyteus-files/projects | Agents working in it get errors until office is back; it reconnects by itself. | Disconnect
+22:48:14.018 pressed 1798152493989 answered +59 ms
+22:48:14.019 ["Shared from other computers","No other computer shares a folder yet.","To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If that computer isn’t paired with this one yet, pair them under Nodes first.","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files.","Folder","Browse…"]
+1798152494057 not-mounted no-folder doors=0 

@@ -878,3 +878,13 @@ Principle 10 (one owner per fact); see also Case 6.
 - **What it missed:** the two copies have different jobs. When the member's copy came first, the set called the Team's copy a repeat and dropped it: the Team total missed the call. In the other order the member's card stayed old. Behind it was a second owner: the page added up a total that the server also had.
 - **The fix (autobyteus-687):** the page adds up nothing. Each agent's summary carries a revision, and the page keeps the higher one, so order and repeats do not matter. A Team's, Org's or host's total is the server's sum; the server says that it changed, and the page reads it.
 - **Notice it by:** when a page adds up events, ask who else has the sum. When one event arrives on two paths, ask what each copy is for before removing one as a repeat. Prefer a value with a revision over a change that must be applied exactly once.
+
+### Case 69: Proven In A Stand-In, Step By Step But Not To The End (autobyteus-834, CR-012 to CR-014)
+
+Principle 19 (the design walk).
+
+- **The design said:** when macOS refuses AutoByteus a mounted folder, its disk service can still unmount it, so Disconnect works. A small test app with the same refusal had proven that.
+- **What it missed:** Disconnect does more than unmount. After it, macOS also refused to remove the empty folder and, for a while, to mount it again. The code forgot the connection only after the removal, so the user was left with "Connecting…" and no button. And the app ends an extension's streams before it stops the extension, an order the test app did not have.
+- **Why the tests missed it:** the stand-in for macOS in the test suite refused exactly the one call the design knew about.
+- **The fix adopted:** a connection is ended when its folder is unmounted; cleaning up is tried and may fail. Every state of a row has a button that ends it. The change was tried in the released, signed app, from the first press to the next start, before it was handed on.
+- **How to notice it:** when a system refuses one call, assume that it refuses the neighbours of that call too, and walk the whole user action in the real program. In a clean-up with several steps, mark the step after which the user is done; nothing after it may keep him waiting.

@@ -1,0 +1,183 @@
+# mac-denied-episodes (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+# Every episode in the round, from the macOS log below (VM clock). Turn on / starts are in the extension log and the progress log.
+rmdir denied 19:54:28, 0.1 s after the unmount
+denied mounts x23: 19:57:10 to 19:57:33; since the unmount: 162..185 s; then: mounted at 19:58:08 (219 s after the unmount)
+denied mounts x17: 20:00:08 to 20:00:24; since the unmount: 22..38 s; then: mounted at 20:00:25 (40 s after the unmount)
+rmdir denied 20:06:01, 0.1 s after the unmount
+denied mounts x30: 20:07:14 to 20:07:44; since the unmount: 0..30 s; then: mounted at 20:08:28 (74 s after the unmount)
+denied mounts x33: 20:24:52 to 20:25:25; since the unmount: 3..36 s; then: mounted at 20:25:26 (37 s after the unmount)
+# 19:57:34 and 20:07:44 are my Disconnect presses, which stop the retries, so those two episodes have no natural end.
+# macOS log lines
+Timestamp              TID]
+2026-12-24 19:53:20.652iond[118:4610] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 19:54:13.604c] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(4758) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:54:18.610c] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(4866) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:54:23.617f] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(4959) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:54:28.461f] [com.apple.sandbox.reporting:violation] System Policy: umount(5051) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 19:54:28.4972] [com.apple.sandbox.reporting:violation] System Policy: diskutil(5053) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:54:28.511iond[118:4610] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 19:54:28.6185] [com.apple.sandbox.reporting:violation] System Policy: AutoByteus(1450) deny(1) file-write-unlink /Volumes/autobyteus-files/projects
+2026-12-24 19:57:10.644a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8365) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:11.6887] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8390) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:12.721c] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8412) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:13.7480] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8434) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:14.7846] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8457) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:15.821c] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8479) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:16.850a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8503) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:17.880f] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8526) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:18.9107] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8549) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:19.9419] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8586) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:20.9862] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8609) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:22.0137] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8631) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:23.0446] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8655) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:24.0693] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8677) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:25.1099] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8700) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:26.1392] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8723) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:27.1669] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8745) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:28.1997] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8770) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:29.229e] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8792) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:30.2668] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8818) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:31.2932] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8840) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:32.3201] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8865) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:57:33.363b] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(8903) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 19:58:08.001iond[118:7dcb] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 19:58:29.872f] [com.apple.sandbox.reporting:violation] System Policy: umount(10209) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 19:58:29.9124] [com.apple.sandbox.reporting:violation] System Policy: diskutil(10212) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:58:29.930iond[118:7dcb] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 19:59:23.032iond[118:826d] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 19:59:41.1249] [com.apple.sandbox.reporting:violation] System Policy: umount(11942) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 19:59:41.163d] [com.apple.sandbox.reporting:violation] System Policy: diskutil(11944) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 19:59:46.336iond[118:8f42] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:00:08.2991] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12488) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:09.329f] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12513) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:10.358b] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12536) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:11.3873] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12559) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:12.420b] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12581) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:13.4521] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12603) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:14.4845] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12625) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:15.515f] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12648) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:16.5517] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12671) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:17.579c] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12692) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:18.6103] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12715) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:19.6405] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12754) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:20.6711] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12777) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:21.7007] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12800) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:22.7274] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12824) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:23.752f] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12847) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:24.799b] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(12869) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:00:25.887iond[118:93c8] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:01:37.303iond[118:9d1e] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:02:11.875iond[118:aba6] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:02:30.4316] [com.apple.sandbox.reporting:violation] System Policy: umount(15596) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 20:02:30.468b] [com.apple.sandbox.reporting:violation] System Policy: diskutil(15598) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:02:35.506iond[118:b51a] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:04:57.540iond[118:b990] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:05:37.200iond[118:d10a] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:05:45.127iond[118:d870] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:05:45.2095] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(19386) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:05:50.2273] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(19586) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:05:55.2338] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(19677) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:06:01.117b] [com.apple.sandbox.reporting:violation] System Policy: umount(19801) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 20:06:01.1510] [com.apple.sandbox.reporting:violation] System Policy: diskutil(19804) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:06:01.163iond[118:d870] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:06:01.2736] [com.apple.sandbox.reporting:violation] System Policy: AutoByteus(19325) deny(1) file-write-unlink /Volumes/autobyteus-files/projects
+2026-12-24 20:06:42.130iond[118:d870] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:07:04.7880] [com.apple.sandbox.reporting:violation] System Policy: umount(21359) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:12.4637] [com.apple.sandbox.reporting:violation] System Policy: diskutil(21362) deny(60) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:07:13.869iond[118:e9ea] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:07:14.097d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21645) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:15.1384] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21667) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:16.184b] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21689) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:17.2267] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21711) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:18.259d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21733) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:19.297a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21756) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:20.3321] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21778) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:21.3715] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21799) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:22.402d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21821) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:23.430a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21843) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:24.461e] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21878) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:25.4913] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21900) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:26.5312] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21923) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:27.5622] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21948) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:28.5920] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21971) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:29.6321] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21995) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:30.6669] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22017) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:31.696c] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22038) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:32.726b] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22061) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:33.7601] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22084) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:34.7940] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22122) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:35.8284] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22144) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:36.870e] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22166) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:37.9009] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22189) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:38.929d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22210) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:39.9714] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22233) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:41.016c] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22255) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:42.0532] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22276) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:43.0805] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22302) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:44.1101] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22335) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:08:28.277iond[118:f33d] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:08:45.090bc] [com.apple.sandbox.reporting:violation] System Policy: umount(23921) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 20:08:49.134bf] [com.apple.sandbox.reporting:violation] System Policy: diskutil(23923) deny(5) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:08:49.157iond[118:104be] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:13:51.975iond[118:150ec] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:14:00.662iond[118:154a2] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:14:31.458iond[118:154a2] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:14:40.113iond[118:15e45] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:15:20.789iond[118:161f2] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:15:30.471iond[118:16d56] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:17:17.355iond[118:16f49] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:17:29.2575e] [com.apple.sandbox.reporting:violation] System Policy: umount(36638) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 20:17:29.29861] [com.apple.sandbox.reporting:violation] System Policy: diskutil(36640) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:17:29.312iond[118:185f0] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:18:08.718iond[118:18876] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:18:40.133iond[118:19234] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:24:29.670iond[118:1ddb0] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:24:43.57771] [com.apple.sandbox.reporting:violation] System Policy: umount(45645) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 20:24:48.78375] [com.apple.sandbox.reporting:violation] System Policy: diskutil(45648) deny(5) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:24:48.797iond[118:1ddb0] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:24:52.1441b] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45818) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:24:53.1735d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45843) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:24:54.21195] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45865) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:24:55.251ca] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45887) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:24:56.279fe] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45909) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:24:57.31237] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45931) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:24:58.3397a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45955) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:24:59.375b0] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45977) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:00.409f1] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(45999) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:01.44128] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46021) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:02.4735c] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46044) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:03.51091] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46065) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:04.546d8] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46088) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:05.5730d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46111) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:06.60342] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46133) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:07.632a0] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46167) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:08.663d4] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46189) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:09.69735] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46212) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:10.72568] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46233) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:11.7599e] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46256) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:12.793d6] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46279) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:13.8260a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46300) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:14.85951] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46326) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:15.88985] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46347) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:16.922bd] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46369) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:17.957f2] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46391) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:18.98828] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46413) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:20.0266b] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46437) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:21.057a9] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46460) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:22.092fb] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46498) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:23.13032] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46520) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:24.16069] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46541) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:25.1969a] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(46562) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 20:25:26.241iond[118:1e9f2] [com.apple.DiskArbitration.diskarbitrationd:default] created disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 20:26:06.34033] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(47348) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:26:11.35266] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(47521) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:26:16.36744] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(47614) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:26:21.37431] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(47708) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:27:06.459db] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(48594) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:27:11.465ac] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(48683) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:27:16.471a8] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(48782) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:27:21.479b8] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(48882) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:28:06.567b6] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(49788) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:28:11.5729c] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(49882) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:28:16.58686] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(49983) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:28:21.59590] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(50091) deny(1) file-read-data /Volumes/autobyteus-files/projects

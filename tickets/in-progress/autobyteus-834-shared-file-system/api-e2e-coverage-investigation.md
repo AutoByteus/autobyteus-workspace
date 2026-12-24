@@ -324,3 +324,131 @@ which E01 covers).
   E03's result is judged against the restated text and was not repeated.
 - E30: the phone app has no "Shared File System" group (its new-run sheet has its own folder list); the plan's "workspace
   menu shows the share" step does not exist there. No requirement names the phone app.
+
+## Round 3 (API-REV-003): after SR-013, SR-014 and IR-006 (the two failures delivery found with the signed app)
+
+- Trigger: source review pass CRR-009 from `/code_reviewer`.
+- Code under test: extensions `b56bb72`, file server `3842a84`; AutoByteus is the released beta `1.5.21-beta.5`
+  (its code is unchanged by this round; the ticket branch differs from that tag only outside the node).
+- Guidelines read: AutoByteus `TESTING.md` (desktop: drive the packaged window over Chromium remote debugging; a
+  refusal is judged by what a desktop user sees, in a disposable guest), extensions `TESTING.md`, file server `TESTING.md`.
+- Changed behaviour: (N1-A) on a Mac, when `umount -f` leaves the folder mounted, `diskutil unmount force` follows, and a
+  refused folder is unmounted before its stream ends; (N1-B) `check` refuses a folder on a network drive.
+- What is left from before: API-REV-002's cases stand for everything else. The changed lines run only on an unmount and
+  on `check`.
+
+### Independent Group Pick (round 3)
+
+Picked from the two diffs before reading the implementation handoff.
+
+| Group | Why |
+| --- | --- |
+| extensions `tests/shared-file-system.test.mjs`, `pack-and-catalog` | the extension's server, page words and package changed |
+| file server `go test ./...` (`internal/folder`) and the four platform builds | `check.go` changed |
+| AutoByteus catalog groups (`file-shares` and others) | none: no AutoByteus code changed since API-REV-002 |
+
+### Planned Cases (round 3)
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| R13 | AC-001, 013 | No user sequence | extension | Existing Test | `node --test` of the shared-file-system and package suites on `b56bb72`, or reuse | changed suite |
+| R14 | AC-001 | No user sequence | file server | Existing Test | `go test ./...`, `vet`, four platform builds on `3842a84`, or reuse | changed check |
+| R15 | UC-002 | No user sequence | packaging | Temporary Probe | fresh clones: pack the extension, build the programs, sign a test catalog | the build inputs of this round's run |
+| E34 | UC-002; AC-006 | UC-002, as written | signed beta on a macOS VM with system protection on; Linux storage computer | Journey | install the app, install the extension from the test list, pair, connect | the setup every case below needs |
+| E35 | UC-005; AC-013 (refused), REQ-009 | Passed | signed app | Journey | "Don't Allow", then Disconnect; time until the folder is gone | N1-A |
+| E36 | UC-005; AC-013 (Turn off) | Passed | signed app | Journey | "Don't Allow", then Turn off; folder locked; Turn on | N1-A |
+| E37 | UC-005; AC-013 (Remove) | Passed | signed app | Journey | "Don't Allow", then Remove | N1-A |
+| E38 | UC-006, 005; AC-013 (quit) | Passed | signed app | Journey | "Don't Allow", quit AutoByteus, start it again, Disconnect | N1-A, the restart |
+| E39 | UC-006; REQ-009 | Passed | signed app | Journey | refused and mounted, the app is force-quit, started again | what a killed node left is cleared with the same unmount |
+| E40 | UC-005; AC-013 | Passed | signed app, System Settings | Journey | "Don't Allow", later allow, then Disconnect | asked for; delivery saw it stay stuck |
+| E41 | UC-004, 005; AC-013, DEC-834-26 | Passed | signed app and storage computer | Journey | Mac refused: Stop sharing on the storage computer, several runs; storage lost, then Disconnect; time until gone | the 10 s case |
+| E42 | UC-005; AC-013 | UC-005, as written | signed app with access | Journey | "Allow", then Disconnect, timed | regression of the normal path |
+| E43 | UC-005; AC-013 | UC-005, as written | real Linux connected computer | Journey | connect, Disconnect, timed | asked for; Linux path unchanged |
+| E44 | UC-001; REQ-001, AC-001 | Passed | signed app's page on the Mac | Journey | Share on an SMB and on an NFS drive (en, zh), with a name fault at once, through a link; a disk image is still shared | N1-B; SMB never tried |
+| E45 | UC-001; REQ-001 | Passed | real Linux node with its page's action | Journey | Share on CIFS, NFS and SSHFS drives and through a link; a second local disk is still shared | N1-B on Linux |
+
+### Reality Checks (round 3)
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| E35, E36, E37 | Connect on a Mac, macOS asks, the user presses "Don't Allow", later ends the connection or the extension | the owner; "Don't Allow" is macOS's highlighted button | none | the answer is clicked in the system's own window | Passed | — |
+| E38 | The same, then he quits AutoByteus and opens it again | the owner | none | — | Passed | — |
+| E39 | A refused folder is mounted; AutoByteus is force-quit or crashes; he opens it again | a crash or a force quit of a desktop app | one: the app ends without stopping | the app is killed | Passed | — |
+| E40 | "Don't Allow", he reads the page's sentence, allows it in System Settings, then disconnects | the owner, following the page | none | — | Passed | — |
+| E41 | A Mac that refused keeps the connection; on the other computer he presses Stop sharing, or that computer goes away | the owner with two computers | two: refused and kept, then ended elsewhere | the storage computer's network is cut for "lost" | Passed | — |
+| E44, E45 | He picks a folder on his NAS to share | an owner with a network drive mounted | none | — | Passed | — |
+| E46 | Disconnect or Turn off while macOS's question is still open | the owner, clicking behind a system alert | one | — | Drop | SR-014 asks for no evidence; AC-013's sentence does not name it |
+
+### Changes To The Plan While Running (round 3)
+
+- **Added E35b** (a second "Don't Allow" then Disconnect, from a reset permission) and **E36b** (the same for Turn off and
+  on): the first failures came out of one session, so each was repeated from a clean refusal. Both reality checks are
+  those of E35 and E36. Results in the report.
+- **E37** was extended by installing the extension again and connecting, the step a user takes next; **E41** by pressing
+  Dismiss, the only button the stopped row offers.
+- Durable coverage: nothing added. The failures lie in how macOS and the node answer, which the extension's stand-ins do
+  not model; the report's scorecard names what the stand-in should do, for the fix.
+- E46 stayed dropped.
+
+
+## Round 4 (API-REV-004): after SR-015, IR-007 and CRR-011 (the fix for F-01 to F-03)
+
+- Trigger: source review pass CRR-011 from `/code_reviewer`.
+- Code under test: extensions `fc0bbf5` (changed since `b56bb72`), file server `3842a84` (unchanged); AutoByteus is the
+  released `1.5.21-beta.5` (the ticket branch changed only documents since round 3).
+- Guidelines read: AutoByteus `TESTING.md`, extensions `TESTING.md` (with its Fresh-start build section).
+- Changed behaviour (diff `b56bb72..fc0bbf5`): a connection is over once its folder is unmounted, a refused removal of
+  the empty folder no longer fails it; a refused mount is `notAllowedHere` and tried again every 5 s; "Disconnect" beside
+  "Connecting…"; `unmount` compares the mount's source; `drop` takes a connection up again when both unmounts fail.
+  These run on every Disconnect and Dismiss, on both systems, not only on a refused Mac.
+
+### Independent Group Pick (round 4)
+
+Picked from the diffs, the changed requirements and the design before opening the implementation handoff.
+
+| Group | Why |
+| --- | --- |
+| extensions `tests/shared-file-system.test.mjs`, `pack-and-catalog`, with the release job's commands on a fresh clone | the extension's server, page and package changed |
+| file server `go test ./...` | none needed: unchanged since IMP-48 |
+| AutoByteus catalog groups | none: no AutoByteus code changed |
+
+### Planned Cases (round 4)
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| R16 | AC-001, 013, 014 | No user sequence | extension | Reused (IMP-54) | judge its log | changed suite |
+| R17 | AC-001 | No user sequence | file server | Reused (IMP-48) | `3842a84` unchanged | — |
+| R18 | UC-002 | No user sequence | build and packaging | Temporary Probe | fresh clone of `fc0bbf5`: `npm test`, `pack.mjs shared-file-system --expect-version 1.0.0` | a runner starts with nothing; the pack is what the VMs install |
+| E50 | UC-002; AC-006 | UC-002, as written | signed app, protection on; Linux storage and connected computers | Journey | install the new build from a test list, pair, share, connect | setup for every case below |
+| E35 | UC-005; AC-013, 014 | Passed | signed app | Journey | "Don't Allow", Disconnect; time until unmounted; row, record, folder | F-01 again |
+| E35b | UC-005; AC-013, 014 | Passed | signed app | Journey | fresh refusal, Disconnect, Connect again at once | F-01 again, and the mount macOS then refuses |
+| E36 | UC-005; AC-013 (Turn off), 014 | Passed | signed app | Journey | refused, Turn off (timed), Turn on | F-02, F-03 again |
+| E36b | UC-005; AC-014 | Passed | signed app | Journey | refused, Turn off and at once Turn on, several times; count connections and door programs; read the log | reviewer's item 2; the source comparison |
+| E37 | UC-005; AC-013 (Remove) | Passed | signed app | Journey | refused, Remove (timed), install again, connect | not run on this build by anyone |
+| E38 | UC-005, 006; AC-013 (quit), 014 | Passed | signed app | Journey | refused, quit, start, Disconnect | failed in round 3 |
+| E39 | UC-006; AC-013, 014 | Passed | signed app | Journey | refused and mounted, force-quit, start; row and button; Disconnect | failed in round 3 |
+| E41 | UC-004, 005; AC-013 | Passed | signed app and storage computer | Journey | refused: Stop sharing on the storage computer (timed), then Dismiss | failed in round 3 |
+| E47 | UC-005; AC-014 | Passed | signed app, System Settings | Journey | a mount macOS refused; allow in System Settings; do not press anything | reviewer's item 3 |
+| E42 | UC-005; AC-013 | UC-005, as written | signed app with access | Journey | "Allow", files, Disconnect, Turn off and on (timed) | `unmount` and `drop` changed for every case |
+| E43 | UC-005; AC-013 | UC-005, as written | real Linux connected computer | Journey | connect, files, Disconnect (timed) | `drop` changed |
+| E48 | UC-006; AC-014 | Passed | signed app and Linux, storage computer off | Journey | the app starts while the storage computer is off; press the button beside "Connecting…" | new button, outside a refusal |
+| E44, E45 | UC-001; AC-001 | (as round 3) | — | Reused | network drives refused: file server and `check` unchanged | — |
+
+### Reality Checks (round 4)
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| E35 to E39, E41 | As in round 3 (reality checks there) | the owner | as there | as there | Passed | — |
+| E47 | "Don't Allow", end the connection, connect again within the minutes macOS still refuses (or restart), the row says "Not allowed by macOS", he allows it in System Settings | the owner, following the page | none | the answer and the switch are clicked in macOS's own windows | Passed | — |
+| E48 | The storage computer is switched off or asleep; he opens AutoByteus on the other one; the share says "Connecting…"; he presses "Disconnect" | the owner with two computers | none | the storage computer's VM is stopped or its network cut | Passed | — |
+| E49 | Both `umount` and `diskutil unmount force` fail on a Disconnect | nobody: no real sequence known that leaves a forced unmount failing | would need me to break the system's tool | the tool itself | Drop | the stand-in suite covers the code (IMP-54); not proven on a real system |
+
+### Changes To The Plan While Running (round 4)
+
+- **E47 ran three times.** macOS let the mount through by itself before the switch could be flipped in the first two; the
+  third had System Settings opened in advance, and there the mount was still refused when it was allowed.
+- **E48** also ran with a storage computer that accepts and never answers, because with the machine powered off the
+  forwarder closed at once and "Connecting…" lasted under a second. It did in both.
+- **E49** stayed dropped. **E44, E45** reused. Durable coverage: nothing added; the extension's macOS stand-in now does
+  what round 3 asked for (refuses `rmdir` and the next mount; streams end before `stop`).
+
