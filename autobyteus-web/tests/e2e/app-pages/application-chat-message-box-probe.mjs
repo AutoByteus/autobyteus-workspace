@@ -14,6 +14,9 @@
 //   MB-03 12 lines: 168 px, a scrollbar, and the last line can be reached
 //   MB-04 one line again after deleting the text, and after sending it
 //   MB-05 the microphone and Send stay 44 px, on the same bottom line as the box
+// And at 1.25, 1.5 and 1.75 device pixels per point (common screen scaling, where the 1 px border is a fraction of a point),
+// at 1280x850 and 390x720, on both kinds of page:
+//   MB-06 empty, 1, 3 and 5 lines: the box holds its text and no scrollbar takes width
 //
 // Prerequisites: `pnpm install` (no build); a Chromium (see --browser-executable).
 // Run: `pnpm -C autobyteus-web test:e2e:application-chat-message-box [--output-dir=<new folder>]
@@ -46,6 +49,10 @@ const TEXTS = [
 ];
 const TWELVE_LINES = Array.from({ length: 12 }, (_, index) => `line ${index + 1}`).join('\n');
 const MAX_HEIGHT = 168;
+const SCALES = [1.25, 1.5, 1.75];
+const SCALED_TEXTS = TEXTS.filter(([name]) => ['empty', '1 line', '3 lines', '5 lines'].includes(name));
+/** A scrollbar is several pixels wide; at a fractional scale the rounded widths around the border differ by less. */
+const SCROLLBAR_AT_LEAST = 2;
 /** One line, by the panel's breakpoint: 15 px text on a wide page, 16 px on a narrow one. */
 const oneLine = width => (width >= 900 ? 44 : 45);
 
@@ -196,6 +203,34 @@ try {
       });
 
       await context.close();
+    }
+  }
+
+  for (const scale of SCALES) {
+    for (const size of SIZES.slice(0, 2)) {
+      for (const kind of PAGES) {
+        const where = `${kind.name} ${size.width}x${size.height} at ${scale}`;
+        const context = await browser.newContext({ viewport: size, deviceScaleFactor: scale });
+        const page = await context.newPage();
+        page.on('pageerror', error => evidence.browserErrors.push(`${where}: ${error.message}`));
+        await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width"><style>${kind.css} body{margin:0;font-family:system-ui}</style><body></body>`);
+        await page.addScriptTag({ content: script });
+        const input = page.locator('[data-testid="agent-chat-input"]');
+        await input.waitFor();
+        await runCase(`MB-06 ${where}`, async measured => {
+          assert(await page.evaluate(() => window.devicePixelRatio) === scale, 'the page is not at this scale');
+          const wrong = [];
+          for (const [name, text] of SCALED_TEXTS) {
+            await input.fill(text);
+            const state = await measure(page);
+            measured[name] = { height: state.height, clientHeight: state.clientHeight, scrollHeight: state.scrollHeight, scrollbarWidth: state.scrollbarWidth };
+            if (state.scrollHeight > state.clientHeight) wrong.push(`${name}: ${state.scrollHeight - state.clientHeight} px higher than the box`);
+            if (state.scrollbarWidth >= SCROLLBAR_AT_LEAST) wrong.push(`${name}: a scrollbar takes ${state.scrollbarWidth} px`);
+          }
+          assert(wrong.length === 0, wrong.join('; '));
+        });
+        await context.close();
+      }
     }
   }
 
