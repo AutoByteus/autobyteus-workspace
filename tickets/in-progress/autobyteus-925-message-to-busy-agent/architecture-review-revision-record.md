@@ -10,6 +10,7 @@ The latest `design-review-report.md` remains authoritative.
 | ARCH-REV-002 | Round 2 / design revised | SR-003 | Fail | Fail | 9.8; Removal And Legacy 8 | AR-001 to AR-005 resolved; AR-006 new |
 | ARCH-REV-003 | Round 3 / design revised | SR-004 | Fail | Pass | 9.95; Removal And Legacy 9.5 | AR-006 resolved; AR-007 new (Low) |
 | ARCH-REV-004 | Round 4 / IMP-DI1 | SR-005 | Pass | Fail | 9.8; Design Walk 8 | AR-007 resolved; AR-008 new |
+| ARCH-REV-005 | Round 5 / design revised | SR-006 | Fail | Pass | 10; none below 10 | AR-008 resolved |
 
 ## Revision Entries
 
@@ -102,3 +103,25 @@ None.
 - Score change and the resolved or new findings behind it: 9.95 to 9.8. Category 10 rises to 10 (AR-007); category 11 falls to 8 (AR-008)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the empty wake after a settlement; Grok's methods and names aren't public; no full-app run; WSL and Antigravity not probed
+
+### ARCH-REV-005 — Only a settled message is used up by a prompt's end
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 5, SR-006
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`, AR-008
+- Relevant solution revision IDs: `SR-006`; requirements at `SR-003`
+- Prior authoritative decision: `Fail` (ARCH-REV-004)
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: the corrected sentence is the rule that brought all seven recordings out right in the replay. Nothing else in the design changed.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-008 | Open, Medium | Resolved | `design-spec.md`: Ownership Map (`AcpTurnPrompts`), Design Walk (UC-012), Guidance 9, Risks | `evidence/review-grok-end-rule.log`, first half: `goal-empty` gives one turn, U5 to U7, with "D" in it; the other six are right too |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: 9.8 to 10; category 11 rises to 10 (AR-008)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: an empty wake after a settlement; a settlement after its prompt's end (never seen); Grok's methods and names aren't public; no full-app run; WSL and Antigravity not probed
