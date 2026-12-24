@@ -52,6 +52,34 @@ describe('the runs of a period', () => {
     expect(wrapper.findAll('thead th')[2]!.attributes('aria-sort')).toBe('ascending');
   });
 
+  describe('ordered by cost', () => {
+    const money = (name: string, amounts: Partial<Record<'billedCost' | 'unbilledApiPriceCost' | 'otherCost', number>>) => row({
+      rowId: `agent:${name}`, runId: name, displayName: name, summary: null, figures: figures({ billedCost: null, unbilledApiPriceCost: null, otherCost: null, ...amounts }),
+    });
+    /** The names in both directions: the first click has the highest first. */
+    const ordered = async (rows: TokenUsageTaskStatisticsRow[]) => {
+      const wrapper = mount(TokenUsageTaskStatisticsTable, { props: { rows } });
+      await sortBy(wrapper, 'Est. cost');
+      const highestFirst = names(wrapper);
+      await sortBy(wrapper, 'Est. cost');
+      return { highestFirst, lowestFirst: names(wrapper) };
+    };
+
+    it.each(['billedCost', 'unbilledApiPriceCost', 'otherCost'] as const)('orders runs that have only %s by that amount', async (kind) => {
+      expect(await ordered([money('a-five', { [kind]: 5 }), money('b-ninety', { [kind]: 90 }), money('c-half', { [kind]: 0.5 })]))
+        .toEqual({ highestFirst: ['b-ninety', 'a-five', 'c-half'], lowestFirst: ['c-half', 'a-five', 'b-ninety'] });
+    });
+
+    it('compares each kind only with itself, in the order they are shown, and adds up nothing', async () => {
+      const highestFirst = ['billed-2', 'billed-1-subscription-9', 'billed-1', 'subscription-50', 'subscription-3-unknown-1', 'subscription-3', 'unknown-90', 'zero-unknown', 'no-money'];
+      const rows = [
+        money('no-money', {}), money('unknown-90', { otherCost: 90 }), money('subscription-3', { unbilledApiPriceCost: 3 }), money('billed-1', { billedCost: 1 }), money('zero-unknown', { otherCost: 0 }),
+        money('subscription-50', { unbilledApiPriceCost: 50 }), money('billed-2', { billedCost: 2 }), money('subscription-3-unknown-1', { unbilledApiPriceCost: 3, otherCost: 1 }), money('billed-1-subscription-9', { billedCost: 1, unbilledApiPriceCost: 9 }),
+      ];
+      expect(await ordered(rows)).toEqual({ highestFirst, lowestFirst: [...highestFirst].reverse() });
+    });
+  });
+
   it('opens a run to its parts, or to its rows when it used several runtimes or models', async () => {
     const wrapper = table();
     const details = wrapper.findAll('[data-testid^="run-details-"]');

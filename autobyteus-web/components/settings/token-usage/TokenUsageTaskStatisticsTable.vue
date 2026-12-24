@@ -190,7 +190,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import type { TokenUsageSortDirection, TokenUsageTaskSortKey, TokenUsageTaskStatisticsRow } from '~/types/tokenUsageRunStatistics';
 import RunRuntimeModels from '~/components/usage/RunRuntimeModels.vue';
 import UsageMoneyFigures from '~/components/usage/UsageMoneyFigures.vue';
-import { onlyLocal, useUsageFormat } from '~/components/usage/usageFormatting';
+import { compareMoney, onlyLocal, useUsageFormat } from '~/components/usage/usageFormatting';
 import type { RuntimeModelUsage } from '~/types/usageFigures';
 import { createTokenUsageStatisticsFormatter, shortId } from './tokenUsageStatisticsUi';
 import { tableHead } from '~/components/settings/styles/settingsStyles';
@@ -213,22 +213,23 @@ const detailRows = reactive(new Set<string>());
 
 const valueForSort = (row: TokenUsageTaskStatisticsRow): string | number => {
   if (sortKey.value === 'createdAt') return new Date(row.createdAt).getTime();
-  if (sortKey.value === 'totalCost') return row.figures.billedCost ?? -1;
   if (sortKey.value === 'input') return row.figures.inputTokens;
   if (sortKey.value === 'output') return row.figures.outputTokens;
   if (sortKey.value === 'runtime') return row.figures.runtimeModels.map(runtimeModel).join(', ');
   return `${row.displayName} ${row.summary ?? ''}`;
 };
 
-const sortedRows = computed(() => [...props.rows].sort((a, b) => {
+const compareRows = (a: TokenUsageTaskStatisticsRow, b: TokenUsageTaskStatisticsRow): number => {
+  if (sortKey.value === 'totalCost') return compareMoney(a.figures, b.figures);
   const aValue = valueForSort(a);
   const bValue = valueForSort(b);
+  return typeof aValue === 'number' && typeof bValue === 'number' ? aValue - bValue : String(aValue).localeCompare(String(bValue));
+};
+
+const sortedRows = computed(() => {
   const multiplier = sortDirection.value === 'asc' ? 1 : -1;
-  if (typeof aValue === 'number' && typeof bValue === 'number') {
-    return (aValue - bValue) * multiplier || a.rowId.localeCompare(b.rowId);
-  }
-  return String(aValue).localeCompare(String(bValue)) * multiplier || a.rowId.localeCompare(b.rowId);
-}));
+  return [...props.rows].sort((a, b) => compareRows(a, b) * multiplier || a.rowId.localeCompare(b.rowId));
+});
 
 const appendVisibleRows = (
   output: VisibleTaskRow[],

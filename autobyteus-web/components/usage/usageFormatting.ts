@@ -9,10 +9,21 @@ const PARTS: UsagePart[] = ['uncachedInput', 'cacheRead', 'cacheWrite5m', 'cache
 
 export type MoneyKind = 'billed' | 'subscription' | 'unknown';
 export interface MoneyFigure { kind: MoneyKind; amount: number }
-/** The kinds of money that are there, in their fixed order. They are never added. */
-export const moneyFigures = (money: UsageMoney): MoneyFigure[] => ([
-  ['billed', money.billedCost], ['subscription', money.unbilledApiPriceCost], ['unknown', money.otherCost],
-] as const).flatMap(([kind, amount]) => (amount === null || amount === undefined ? [] : [{ kind, amount }]));
+/** The kinds of money in their fixed order. They are never added. */
+const MONEY = [['billed', 'billedCost'], ['subscription', 'unbilledApiPriceCost'], ['unknown', 'otherCost']] as const;
+/** The kinds of money that are there. */
+export const moneyFigures = (money: UsageMoney): MoneyFigure[] => MONEY.flatMap(([kind, field]) => {
+  const amount = money[field];
+  return amount === null || amount === undefined ? [] : [{ kind, amount }];
+});
+/** Orders by the first kind that differs, the lower amount first; a kind that is not there is below every amount. */
+export const compareMoney = (left: UsageMoney, right: UsageMoney): number => {
+  for (const [, field] of MONEY) {
+    const difference = (left[field] ?? -1) - (right[field] ?? -1);
+    if (difference) return difference;
+  }
+  return 0;
+};
 
 /** Only local models: there is no bill. */
 export const onlyLocal = ({ runtimeModels }: Pick<UsageFigures, 'runtimeModels'>): boolean => runtimeModels.every((row) => row.priceStatus === 'local');
