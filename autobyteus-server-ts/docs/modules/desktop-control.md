@@ -19,7 +19,10 @@ and an Agent Tools MCP form with one contract (`src/agent-tools/desktop-control/
 | `type_on_desktop` | `text` (at most 10000 characters), `terminal?` | `{ done: true }` |
 | `press_keys_on_desktop` | `keys`, as `ctrl+l` | `{ done: true }` |
 
-Points are pixels of the last picture; the extension alone maps them to the screen, whatever its scaling.
+Points are pixels of the last picture; the extension alone maps them to the screen, whatever its scaling. Before an
+action sends anything, the extension reads the shared screen once: if it has changed or is gone, nothing is sent, the
+action fails (`DESKTOP_CONTROL_FAILED`) and its message says to look again. A single character in `keys` must be one on
+the user's keyboard; `type_on_desktop` types any text.
 
 ## Errors
 

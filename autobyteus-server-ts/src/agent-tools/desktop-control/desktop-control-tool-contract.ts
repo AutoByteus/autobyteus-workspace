@@ -46,7 +46,8 @@ export const TYPE_ON_DESKTOP_TOOL_DESCRIPTION = [
 export const PRESS_KEYS_ON_DESKTOP_TOOL_DESCRIPTION = [
   "Press one key or key combination on the user's own screen, names joined by \"+\", for example \"enter\", \"ctrl+l\" or",
   "\"alt+tab\". Names: ctrl, alt, shift, super, enter, tab, escape, backspace, delete, insert, space, up, down, left,",
-  "right, home, end, pageup, pagedown, f1 to f12, and single characters.",
+  "right, home, end, pageup, pagedown, f1 to f12, and single characters that are on the user's keyboard. To write",
+  "text, or any other character, use type_on_desktop: it types any text.",
 ].join(" ");
 
 /** An argument a desktop tool refuses: a missing or wrong-typed field, or an unknown one. */
