@@ -1,0 +1,84 @@
+# Requirements Document — autobyteus-945: AutoByteus VPN, our own VPN server as a network provider
+
+## Document Status
+- Status: `Draft` (the direction is approved; screens, DEC-007 and the phone and internet proofs are open)
+- Current solution revision ID: SR-001
+- Package identifier: `autobyteus-945-vpn-server`
+- Request / ticket: Project Task autobyteus-945
+- Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24
+- Requirements owner: Solution Designer. Date: 2026-12-24
+- Direction approved by: User, 2026-12-24, "if public IP is directly okay, then that's fine from my side as well. Let's build it."
+
+## Problem And Desired Outcome
+- Problem: the user finds Tailscale unstable. AutoByteus can use a VPN somebody already runs ("Your VPN"), but cannot run one.
+- Desired outcome: install one extension, press Start, and this node runs a WireGuard VPN server. Other computers join with a code, a phone by scanning. No other server software, no administrator password.
+- Success: his computers and phone reach his nodes at home and away with Tailscale off, and still do after a restart and a change of the public address.
+
+## Use Cases
+All are `New` (no current supported behavior) and `Supported Normal Scenario` unless noted. Basis: the user's direction of 2026-12-24.
+
+| UC ID | Actor and trigger | Steps and outcome | Errors and refusals |
+| --- | --- | --- | --- |
+| UC-001 | Owner on a cloud server: Install, Start | The server runs. Its public address is filled in. The page shows the port to allow in the provider's firewall | Port in use; download failed; no public address found |
+| UC-002 | Owner at home: Install, Start | As UC-001, plus: which port to open on the router and for which computer; a domain name is optional | Not reachable from outside: said plainly, with what to check |
+| UC-003 | Owner enters a domain name with its update password | The node keeps the name on the current public address | Provider refuses the password; provider unreachable |
+| UC-004 | Owner makes a join code; another computer pastes it | That computer is on the VPN and sees the network's nodes; Control and Pair work as with other providers | Code used, expired or wrong; server unreachable |
+| UC-005 | Owner adds a phone | One QR code for the WireGuard app, shown once; then Phone Setup pairs the phone with a node over the VPN | Another VPN is active on the phone |
+| UC-006 | Owner makes a WireGuard file for a computer | The whole computer is on the VPN through the WireGuard app | As UC-005 |
+| UC-007 | Owner sees the devices and removes one | It is cut off at once | None |
+| UC-008 | System: the server restarts, the computer wakes, the public address changes | Joined computers come back by themselves | Server off: each device says so |
+| UC-009 | Owner stops the server, switches provider, or removes the extension | The VPN ends for every device, after a warning naming that | None |
+| UC-010 | User of "Your VPN" or Tailscale | `Passing through`: same as current | None |
+
+## Scope Guardrail
+- Out of scope: payment and licences; servers run by AutoByteus for customers; an AutoByteus phone app with WireGuard inside; sending internet traffic through the VPN; opening the router port automatically; autobyteus-944; any change to the VPN on the friend's computer.
+- Non-goals: hiding WireGuard on networks that block it; working from behind an internet connection with no reachable public address.
+- Preserved: UC-010; one network provider on per node; every request still needs a credential; AutoByteus itself is never opened to the internet.
+- Prerequisites: none known.
+- Review authority: as in the team's template.
+
+## Requirements
+| ID | Requirement | UC | Feasibility |
+| --- | --- | --- | --- |
+| REQ-001 | A separate network provider extension. Installing it brings the server program; no other software | 001, 002, 004 | The provider role already hands a program's connections to the node (Tailscale extension) |
+| REQ-002 | The server runs with no administrator password and no change to the computer's network settings | 001, 002 | Measured, hub-probe, macOS. Linux and Windows: Unclear |
+| REQ-003 | A public IP address is enough. A domain name is optional and can be added or changed later | 001–003 | Known |
+| REQ-004 | Joined devices reach the server's node and each other's nodes | 004, 005 | Measured on loopback |
+| REQ-005 | A join code works once and expires. A phone's code is shown once. Neither is logged | 004, 005 | Known |
+| REQ-006 | Only added devices are answered. A removed device is cut off without a restart | 007 | Measured |
+| REQ-007 | After a server restart, a joined computer is back within 30 s of the server running | 008 | Unclear: 13 to 15 s, but one run over 61 s |
+| REQ-008 | With a domain name, a joined computer is back within 5 minutes of a public address change | 008 | Partly: 4 to 5 s once told; name update time not measured |
+| REQ-009 | A phone recovers from the same events, or the page says what to do on it | 005, 008 | Unclear: needs a real phone |
+| REQ-010 | Phone Setup and access codes offer the node's address on this VPN | 004, 005 | Read: today's VPN way lists interface addresses only |
+| REQ-011 | The same server program runs on a cloud server, in Docker too, with its port published | 001 | Unclear |
+| REQ-012 | How to add a device is written down for the owner | 004–006 | Known |
+
+## Acceptance Criteria
+| ID | REQ | Observable outcome | Verification intent |
+| --- | --- | --- | --- |
+| AC-001 | 001, 002, 003 | Install and Start on a clean node: the server runs, no password asked, no interface added | Fresh node on macOS, Linux, Windows' Linux |
+| AC-002 | 004, 005, 010 | A second computer joins by code and controls and pairs with a node | Two separate nodes |
+| AC-003 | 005 | A used or expired code is refused, and no code or key is in any log | Automated |
+| AC-004 | 006 | A removed device's next request fails; unknown packets get no reply | Automated |
+| AC-005 | 007 | 20 restarts in a row, idle devices included: each back within 30 s | Automated |
+| AC-006 | 008 | The name moves to a new address: joined computers are back within 5 minutes | Test name server |
+| AC-007 | 009, 010 | A phone on mobile data opens a node with Tailscale off | The user's phone, with his yes |
+| AC-008 | 011 | A Docker node on Linux hosts; an outside device joins | Throwaway container and server |
+| AC-009 | all | "Your VPN" and Tailscale behave as before | Existing tests |
+
+## Data Continuity
+New data only: the server's key, its devices and its settings. Keys and the domain's update password are stored as secrets. Updates keep them; removing the extension deletes them.
+
+## Decisions
+| ID | Question | Decision and reason | Owner | Status |
+| --- | --- | --- | --- | --- |
+| DEC-001 | WireGuard or Headscale | WireGuard: one UDP port, no certificate, no Tailscale app | User accepted | Decided |
+| DEC-002 | Part of "Your VPN" or separate | Separate. The program structure differs, "Your VPN" stays free and unchanged, and it can be sold later | User left it open ("why not") | Decided |
+| DEC-003 | Is a domain needed | No, optional | User | Decided |
+| DEC-004 | Traffic | AutoByteus only on joined computers; the WireGuard file for a whole computer | Solution Designer, user informed | Decided |
+| DEC-005 | Name | Working name "AutoByteus VPN" | Solution Designer, user informed | Decided |
+| DEC-006 | Payment | Later, its own Task | Solution Designer, user informed | Decided |
+| DEC-007 | Who designs the screens | Recommend the Product Team, as for "Your VPN" | User | Needs user |
+
+## Readiness
+Not ready for approval: DEC-007, the screens, and proofs for REQ-007, 009 and 011.

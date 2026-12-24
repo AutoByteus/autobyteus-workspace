@@ -1,0 +1,30 @@
+# Investigation Notes — autobyteus-945: our own VPN server inside "Your VPN"
+
+- Worktree `autobyteus-worktrees/autobyteus-945-vpn-server`, branch `codex/autobyteus-945-vpn-server`, base origin/personal `3060fe3960`, finalization target `personal`.
+- The user's domain, addresses and router details stay out of this file (public repository).
+
+## 2026-12-24: the user's direction (his conversation with the Solution Designer)
+- The VPN server is started from the extension itself: it downloads, starts, and that is it. "I want to make it as simple as possible." If a permission is needed, the extension handles it.
+- On another computer he only configures it. Hosting starts on the current computer (a laptop); later the same server on a cloud computer.
+- An existing VPN (WireGuard deployed elsewhere) stays usable. He leans to one extension: the server inside "Your VPN".
+- People could buy it. What exactly is sold is not confirmed.
+- Open: what is unstable with Tailscale (asked, not answered).
+
+## Facts
+- November's plan was hosting with Headscale (`autobyteus-661-private-network/private-network-types.md` §3); December's was WireGuard (`autobyteus-736-own-vpn/investigation-notes.md`).
+- Headscale needs a public HTTPS address and keeps the Tailscale apps. WireGuard needs one UDP port.
+- The home router updates one dynamic-DNS name only; a second name needs its own updater.
+- `tailscale netcheck` found no automatic port mapping on the router: the port is opened by hand.
+
+## Probe `probes/hub-probe` (evidence/01-hub-probe.txt), Measured on macOS arm64, loopback only
+- A WireGuard server inside an ordinary program, no administrator rights, no network interface: member to server, member to member, add and remove while running all pass; 440 to 461 Mbit/s member to member.
+- Restart: in the first run (61 s limit) a quiet member had NOT come back; in the second it was back after 15 s, and after 13 s when the server started with saved member addresses. One run each: the benefit of saved addresses is not proven.
+- Server address changed: a plain member stays cut off (26 s observed) until told the new address; then 4 to 5 s. Our own program can look the name up again. The phone app's behaviour is unknown.
+- Not proven: a real phone, the official WireGuard apps, a path over the internet and router, Windows, Linux, macOS firewall prompts, sleep and wake.
+
+## Limit to design for
+- Without administrator rights only AutoByteus uses the VPN on a computer. To put the whole computer on it, use the WireGuard app with a file from the server, as on the phone.
+
+## Current code (Read)
+- `docs/modules/extensions.md`, `private-network-role.ts`: a provider with `provides: "private-network"` and no `networkKind` (the overlay kind, as Tailscale) runs its own program, which hands each connection to the node's caller socket and answers `status`, `machines`, `relay`. The new provider fits this role; which fields it cannot fill (`account`) is a design question.
+- `network-interface-classifier.ts`: `vpnAddresses` come from the computer's interfaces, so Phone Setup would not see an address that exists only inside the program (REQ-010).

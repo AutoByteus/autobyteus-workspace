@@ -1,0 +1,11 @@
+# Solution Revision Record — autobyteus-945
+
+| Revision ID | Phase | Trigger | Prior Status | Current Status | Affected IDs | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| SR-001 | Requirements | The user's direction of 2026-12-24 | N/A | Draft | all | First coherent baseline |
+
+## SR-001 — a VPN server as its own network provider
+- Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
+- Approval: the direction is the user's ("Let's build it"). The requirements are not yet approved as a whole.
+- Evidence: `probes/hub-probe`, `evidence/01-hub-probe.txt`.
+- Next: DEC-007, the open proofs, then the data contract and the design.
