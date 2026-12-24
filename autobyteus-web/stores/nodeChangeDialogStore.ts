@@ -20,6 +20,12 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
   /** Loading the facts for a dialog; the row whose button asked. */
   const preparing = ref<string | null>(null)
   const connector = useNodeCollaborationConnector()
+  /**
+   * autobyteus-944: the row control whose pair goes over this node's local network while this node refuses connections
+   * from it. Its row asks to allow that network; `allowed` then repeats the control with a new plan.
+   */
+  const allowFirst = ref<{ key: string; then: 'pair' | 'finish' } | null>(null)
+  const cancelAllow = (): void => { allowFirst.value = null }
 
   /** Opens the confirmation for a row: the switch, Turn on, a fixing button, the trash icon, the add form. */
   const request = async (kind: DialogKind, key: string): Promise<void> => {
@@ -27,9 +33,11 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     const subject = list.changeSubjectOf(key)
     if (!subject || preparing.value) return
     preparing.value = key
+    if (allowFirst.value?.key === key) cancelAllow()
     try {
       const next = await connector.plan(kind, subject.target, subject.here)
       if (!next.steps.length) { list.askAgain(key); return }
+      if (next.allowLocalNetworkFirst) { allowFirst.value = { key, then: 'finish' }; return }
       plan.value = next
     } catch {
       // The node could not be read now: its row says why, with Check again.
@@ -71,14 +79,24 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     const subject = list.changeSubjectOf(key)
     if (!subject || pairing.value.includes(key)) return
     pairing.value = [...pairing.value, key]
+    if (allowFirst.value?.key === key) cancelAllow()
     try {
       const next = await connector.plan('connect', subject.target, subject.here)
-      if (next.steps.length) { await connector.run(next); finishRun(next) } else list.askAgain(key)
+      if (next.allowLocalNetworkFirst) allowFirst.value = { key, then: 'pair' }
+      else if (next.steps.length) { await connector.run(next); finishRun(next) } else list.askAgain(key)
     } catch {
       list.askAgain(key)
     } finally {
       pairing.value = pairing.value.filter((entry) => entry !== key)
     }
+  }
+
+  /** The owner allowed this node's local network: the control that waited for it runs. */
+  const allowed = async (): Promise<void> => {
+    const held = allowFirst.value
+    cancelAllow()
+    if (held?.then === 'pair') await pairDirect(held.key)
+    else if (held) await request('finish', held.key)
   }
 
   /** Unpair, confirmed below its row (like every Unpair): the app removes the pairing on both sides without showing the steps. */
@@ -99,5 +117,5 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     if (plan.value?.phase !== 'running') plan.value = null
   }
 
-  return { plan, preparing, request, confirm, cancel, pairDirect, unpairDirect, pairing }
+  return { plan, preparing, request, confirm, cancel, pairDirect, unpairDirect, pairing, allowFirst, allowed, cancelAllow }
 })

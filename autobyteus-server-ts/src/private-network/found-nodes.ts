@@ -33,10 +33,8 @@ export type FoundState = PrivateNetworkState | "notSetUp" | "tooLarge" | "rangeU
 /** A node found on the local network (contract §4b): "<name> at <address>". */
 export type FoundOnLocalNetwork = Readonly<{ nodeId: string; name: string; address: string }>;
 
-export type FoundNodesList = Readonly<{
-  privateNetwork: Readonly<{ state: FoundState; message: string; nodes: readonly FoundOnPrivateNetwork[] }>;
-  localNetwork: readonly FoundOnLocalNetwork[];
-}>;
+/** The private network's Found list: its state and, while joined, the nodes found there. */
+export type FoundOnPrivateNetworkList = Readonly<{ state: FoundState; message: string; nodes: readonly FoundOnPrivateNetwork[] }>;
 
 const mapLimited = async <T, R>(items: readonly T[], limit: number, work: (item: T) => Promise<R>): Promise<R[]> => {
   const results: R[] = new Array(items.length);
@@ -51,11 +49,12 @@ const mapLimited = async <T, R>(items: readonly T[], limit: number, work: (item:
 };
 
 /**
- * The Nodes tab's Found lists (autobyteus-661 design DS-3, contract §4 and §4b). Private network: every online machine
- * of the network but this one is asked who it is through this node's network relay; the AutoByteus nodes visible there
- * answer. Local network: the nodes `LocalNetworkBrowser` resolved. Both leave out this node and the nodes it is paired
- * with; a node found on both is listed once, from the private network (it knows "added by"). The nodes the app
- * controls are left out by the app, which knows them. Distinct from `PeerNodeDiscovery`, which lists what a peer offers.
+ * The Nodes tab's Found lists (autobyteus-661 design DS-3, contract §4 and §4b), one per network, neither waiting for
+ * the other. Private network: every online machine of the network but this one is asked who it is through this node's
+ * network relay; the AutoByteus nodes visible there answer. Local network: the nodes `LocalNetworkBrowser` resolved.
+ * Both leave out this node and the nodes it is paired with; a node on both networks is in both lists, each with that
+ * network's address (autobyteus-944). The nodes the app controls are left out by the app, which knows them. Distinct
+ * from `PeerNodeDiscovery`, which lists what a peer offers.
  */
 export class FoundNodes {
   constructor(private readonly dependencies: Readonly<{
@@ -69,25 +68,24 @@ export class FoundNodes {
     vpn?: Pick<VpnScanner, "scan">;
   }>) {}
 
-  async list(): Promise<FoundNodesList> {
-    const own = await this.dependencies.ownNodeId();
-    const paired = new Set((await this.dependencies.peers.list()).map((peer) => peer.nodeId));
-    // Both networks are looked at the same time.
-    const [privateNetwork, foundLocally] = await Promise.all([
-      this.onPrivateNetwork((nodeId) => nodeId !== own && !paired.has(nodeId)),
-      this.dependencies.localNetwork?.found().catch(() => []) ?? Promise.resolve([]),
-    ]);
-    const onPrivate = new Set(privateNetwork.nodes.map((node) => node.nodeId));
-    const seen = new Set<string>();
-    const localNetwork = foundLocally.filter((node) => {
-      if (node.nodeId === own || paired.has(node.nodeId) || onPrivate.has(node.nodeId) || seen.has(node.nodeId)) return false;
-      seen.add(node.nodeId);
-      return true;
-    });
-    return Object.freeze({ privateNetwork, localNetwork: Object.freeze(localNetwork) });
+  async onPrivateNetwork(): Promise<FoundOnPrivateNetworkList> {
+    return this.lookOnPrivateNetwork(await this.listed());
   }
 
-  private async onPrivateNetwork(wanted: (nodeId: string) => boolean): Promise<FoundNodesList["privateNetwork"]> {
+  async onLocalNetwork(): Promise<readonly FoundOnLocalNetwork[]> {
+    const listed = await this.listed();
+    const found = await this.dependencies.localNetwork?.found().catch(() => []) ?? [];
+    return Object.freeze(found.filter((node) => listed(node.nodeId)));
+  }
+
+  /** Whether a found node is listed: not this node and not one it is paired with. */
+  private async listed(): Promise<(nodeId: string) => boolean> {
+    const own = await this.dependencies.ownNodeId();
+    const paired = new Set((await this.dependencies.peers.list()).map((peer) => peer.nodeId));
+    return (nodeId) => nodeId !== own && !paired.has(nodeId);
+  }
+
+  private async lookOnPrivateNetwork(wanted: (nodeId: string) => boolean): Promise<FoundOnPrivateNetworkList> {
     let status: Awaited<ReturnType<PrivateNetworkRole["status"]>>;
     try {
       const provider = await this.dependencies.role.providerId();
@@ -112,7 +110,7 @@ export class FoundNodes {
   }
 
   /** Over a routed provider in use: every visible node of its VPN's range (≤ /24), asked directly (DS-3). */
-  private async onVpn(provider: string, wanted: (nodeId: string) => boolean): Promise<FoundNodesList["privateNetwork"]> {
+  private async onVpn(provider: string, wanted: (nodeId: string) => boolean): Promise<FoundOnPrivateNetworkList> {
     const status = await this.dependencies.role.routedStatus();
     const vpn = status.network ? await this.dependencies.role.vpnInUse() : null;
     if (!vpn) return Object.freeze({ state: status.state === "joined" ? "notJoined" : status.state, message: status.message, nodes: [] });

@@ -45,21 +45,19 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     await expect(resolver.setNodeVisibility(null, true)).rejects.toMatchObject({ message: "allow first", extensions: { code: "LOCAL_NETWORK_NOT_ALLOWED" } });
   });
 
-  it("Found answers both lists", async () => {
+  it("Found answers each network's list by its own query", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
     const resolver = new PrivateNetworkResolver();
-    vi.spyOn(composed.found, "list").mockResolvedValue({
-      privateNetwork: { state: "joined", message: "Connected.", nodes: [{ nodeId: "srv_b", name: "linux-box", address: "http://100.88.80.80:8000",
+    vi.spyOn(composed.found, "onPrivateNetwork").mockResolvedValue({ state: "joined", message: "Connected.", nodes: [
+      { nodeId: "srv_b", name: "linux-box", address: "http://100.88.80.80:8000",
         machine: { id: "m", name: "linux", account: "ryan@example.com", sharedBy: null }, provider: "private-network-tailscale", mine: true },
-        { nodeId: "srv_v", name: "vpn-box", address: "http://10.77.0.3:29695", machine: null, provider: "private-network-own-vpn", mine: false }] },
-      localNetwork: [{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }],
-    });
-    await expect(resolver.foundNodes()).resolves.toMatchObject({
-      privateNetwork: { state: "joined", nodes: [{ nodeId: "srv_b", mine: true, machine: { account: "ryan@example.com" } },
-        { nodeId: "srv_v", machine: null, provider: "private-network-own-vpn" }] },
-      localNetwork: [{ nodeId: "srv_c", address: "http://192.168.2.40:29695" }] });
+      { nodeId: "srv_v", name: "vpn-box", address: "http://10.77.0.3:29695", machine: null, provider: "private-network-own-vpn", mine: false }] });
+    vi.spyOn(composed.found, "onLocalNetwork").mockResolvedValue([{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }]);
+    await expect(resolver.foundOnPrivateNetwork()).resolves.toMatchObject({ state: "joined", nodes: [
+      { nodeId: "srv_b", mine: true, machine: { account: "ryan@example.com" } }, { nodeId: "srv_v", machine: null, provider: "private-network-own-vpn" }] });
+    await expect(resolver.foundOnLocalNetwork()).resolves.toEqual([{ nodeId: "srv_c", name: "office-pc", address: "http://192.168.2.40:29695" }]);
   });
 
   it("the private network's overview answers state and machines", async () => {

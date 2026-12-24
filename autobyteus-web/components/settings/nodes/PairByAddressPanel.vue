@@ -80,8 +80,18 @@ async function submit(): Promise<void> {
       : legacy ? t('nodes.pairByAddress.errorLegacy', { name: row.name }) : t('nodes.pairByAddress.errorPaired', { name: row.name })
     return
   }
-  // F-5: the other owner's Accept comes back to this node over the local network: ask first when it does not accept that yet.
-  if (network.needsLocalAllow(typed)) { asking.value = typed; return }
+  // F-5: the other node connects back over the local network: ask first when this node does not accept that yet. The
+  // node's answer can take a moment (a host name is looked up), so the button is busy from here.
+  asking.value = null
+  busy.value = true
+  try {
+    if (await network.needsLocalAllow(typed)) { asking.value = typed; return }
+  } catch (failure) {
+    error.value = failure instanceof Error ? failure.message : String(failure)
+    return
+  } finally {
+    busy.value = false
+  }
   await send(typed)
 }
 const sendAsked = async (): Promise<void> => { const typed = asking.value; asking.value = null; if (typed) await send(typed) }

@@ -184,4 +184,30 @@ describe("NetworkAdmission", () => {
     await expect(unread.acceptsNetworkOf("192.168.2.10")).resolves.toBe(false);
     warn.mockRestore();
   });
+  it("autobyteus-944 AC-010 AC-011: says whether an address is another computer's on a local network of this one, and whether it is admitted from there", async () => {
+    const asks = async (facts: NetworkAdmissionFacts, address: string, configured: IpNetwork[] = []) =>
+      admission(facts, configured).admission.localNetworkOf(address);
+    const refused = { ...HOME, localNetwork: { subnets: ["192.168.2.10/24"], allowed: false } };
+    await expect(asks(HOME, "192.168.2.40")).resolves.toBe("accepted");
+    await expect(asks(refused, "192.168.2.40")).resolves.toBe("notAccepted");
+    // Accepted by AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS alone.
+    await expect(asks(refused, "192.168.2.40", [parseIpNetwork("192.168.2.0/24")!])).resolves.toBe("accepted");
+    // This computer's own address (a container here), another subnet, loopback and a name that is no address.
+    for (const address of ["192.168.2.10", "192.168.7.40", "127.0.0.1", "::1", "office-pc"]) {
+      await expect(asks(HOME, address)).resolves.toBe("none");
+      await expect(asks(refused, address)).resolves.toBe("none");
+    }
+    // A Tailscale address, also inside a local subnet (a tunnel that was not recognized).
+    await expect(asks({ ...HOME, localNetwork: { subnets: ["100.64.0.2/10"], allowed: true } }, "100.101.7.9")).resolves.toBe("none");
+    await expect(asks({ ...HOME, localNetwork: null }, "192.168.2.40")).resolves.toBe("none");
+    await expect(asks({ runsInContainer: true, tailscaleAddresses: [], localNetwork: null, vpnNetwork: null }, "192.168.2.40")).resolves.toBe("none");
+  });
+
+  it("autobyteus-944: reads the facts again before it says, and changes nothing about who is admitted", async () => {
+    const f = admission({ ...HOME, localNetwork: { subnets: ["192.168.2.10/24"], allowed: false } });
+    await expect(f.admission.localNetworkOf("192.168.2.40")).resolves.toBe("notAccepted");
+    f.set(HOME);
+    await expect(f.admission.localNetworkOf("192.168.2.40")).resolves.toBe("accepted");
+    expect(f.source.readAdmissionFacts).toHaveBeenCalledTimes(2);
+  });
 });
