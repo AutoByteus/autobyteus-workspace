@@ -28,6 +28,7 @@
 | SR-021 | Contract, architecture design | ARCH-REV-001, round 1, `Fail` (Design Impact) | AR-001 to AR-007, all accepted | SR-020 | Approval stands; design `Ready` for round 2 | C-3b, C-5, C-5a, C-5b, C-6, M-1; AC-009, AC-014 | See entry |
 | SR-022 | Contract, architecture design | ARCH-REV-002, round 2, `Fail` (Design Impact) | AR-006, AR-008, AR-009, all accepted | SR-021 | Approval stands; design `Ready` for round 3 | C-5b, M-1 | See entry |
 | SR-023 | Contract, architecture design, one acceptance criterion | API-REV-001, round 1, `Fail`; CRR-003 (Design Impact) | API-F-002, API-F-001 | SR-022 | Approval stands; design `Ready` for review | C-1, C-5, C-6, § 3, M-1; AC-002; DEC-030 | See entry |
+| SR-024 | Requirements (acceptance and release) | Founder 2026-12-24, after DR-001 | - | SR-023 | Accepted; beta release asked for | AC-013, DEC-031 | Sent to the delivery engineer |
 
 ## Revision Entries
 
@@ -213,3 +214,9 @@
 - Not chosen: counting from the daily rows (they do not name the run); one row per price status (one model would then have two rows on the screen); showing the known part of an unknown sum (a number that is too small).
 - Size and risk: unchanged, `Large` and `High`.
 - Approval impact: none. REQ-003 and the approved screens already say this; no text and no picture changes.
+
+### SR-024 - The founder accepts and asks for a beta release
+
+- His words, 2026-12-24: "Can you write into the requirement and then notify the delivery, ask the delivery engine to do a beta release?"
+- AC-013 is closed by it: he was told that he could look first or accept the Solution Designer's check. He did not say that he looked himself.
+- Behavior, contract, design and code: unchanged. No review or test is needed because of this entry.

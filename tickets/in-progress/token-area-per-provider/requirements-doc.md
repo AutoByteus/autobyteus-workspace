@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-023`
+- Current solution revision ID: `SR-024`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50 and 307 merged in, and F-002 and F-004 of autobyteus-880, FU-004 of autobyteus-882; 668 and 873 go to the second ticket)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -12,6 +12,7 @@
 - Approved by and reference: Solution Designer within the direction, user informed. The founder, 2026-12-21, after the summary of SR-004: "you should first design ... the data contract. After you design the data contract, then dedicate a task to the product team to work on the UI ... send you back so that you can review the UI, and if it's logical and consistent ... [I] do separate check".
 - The founder's final approval, 2026-12-23, after the report that asked him (1) to build it like the running design and (2) whether the update may move the stored totals after a backup: "if you think its consistant and the data model is clean now. im satisfied as well you can go on with your work. you have good recommendation"
 - Exact approved requirements baseline: SR-019. Built on SR-005, with the corrections of SR-006 and SR-007 and the addition of SR-008 (UC-019, from his own words of 2026-12-22), SR-012 (Spending tab, his decision of 2026-12-23), SR-013 (less on the screens, same facts) and SR-014 (the Spending tab shows only the keys he has, his decision of 2026-12-23); reduced by SR-017 (the split); words and earlier usage per SR-018. SR-019 adds no behavior beyond two texts for rare cases (an unreadable key name; days before the update in Run details). SR-020 writes into REQ-005 and AC-005 what the approved screens already say of a member's figures; SR-021 the same for AC-009 (a Team is listed whole, as in the approved reference); SR-023 writes into AC-002 the case that API/E2E round 1 found, with DEC-030. No screen and no text changes
+- **The founder's word for the merge and a beta release, 2026-12-24**, to the Solution Designer: "Can you write into the requirement and then notify the delivery, ask the delivery engine to do a beta release?". It answers two questions: may this be merged into `personal` (he could look first, or say so if the Solution Designer's check is enough for him), and does he want a release. He did not say that he looked at the test copy himself. It covers this ticket's merge and one beta release, not a stable release
 - Behavior-defining supplements: `data-contract.md` (SR-023, approved with the above); the UI design, `tickets/done/token-area-687/` in `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32`. Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
@@ -113,7 +114,7 @@ None.
 | AC-010 | REQ-011 | UC-005 | Usage with 5m and 1h cache writes | Breakdown shows both | — | Component test |
 | AC-011 | REQ-012, 013 | UC-001, UC-005 | App language English and Simplified Chinese (the two the app has), also on a computer set to German | Every number on the Meter and Statistics, percentages included, uses the app language; labels name measured vs estimated | — | Web tests (en, zh-CN; German system locale) |
 | AC-012 | REQ-014 | UC-006 | After R-1 to R-5 | All token tests pass unchanged in meaning; the meter store is under 500 lines | — | Test suites |
-| AC-013 | REQ-001–007 | UC-001, UC-002, UC-003, UC-005 | Founder's check in the desktop app with synthesized data | He confirms the per-runtime Meter reflects the facts | — | User verification |
+| AC-013 | REQ-001–007 | UC-001, UC-002, UC-003, UC-005 | Founder's check in the desktop app with synthesized data | He confirms the per-runtime Meter reflects the facts | He may accept it on the team's check instead. He did so on 2026-12-24 by asking for the beta release (Document Status) | User verification |
 | AC-014 | REQ-015 | UC-007 | The same member event on both streams: member first, Team first, and each repeated | Both cards show the new prompt; the Team total counts one call each time, also in a Team that never delegated | An older event arriving late changes nothing | Web store tests for all four orders, from autobyteus-880's probe |
 | AC-015 | REQ-016 | UC-008 | Calls happen while the page is disconnected; it reconnects | Run, member and Team figures are current without a new call | Failed read: old values, no error card | Web stream tests; browser check |
 | AC-016 | REQ-017 | UC-009 | Compaction, then a reload before the next call | Live: the note. After the reload: no note; "Latest prompt" shows the last recorded size | - | Panel tests |
@@ -172,6 +173,7 @@ None.
 | DEC-028 | The words for the kinds of money | "Billed per token", "at API prices"; "API cost", "API-equivalent cost" | On screen: "API cost"; "Subscription, API-equivalent cost"; "Billing unknown, API-equivalent cost"; the totals line is only "Input · Output · Cache hit"; its tooltip says that it covers all model calls so far. Where this document says "billed per token" or "not billed per token", it means the kind of money, not the text. The contract's value stays `per_token` | Founder | His remarks, 2026-12-23: "Billed per token, kidding me? ... per million of token"; "equivalent API prices for subscription" |
 | DEC-029 | Details of a row | always closed; always open; open with one row | Open when there is exactly one row, closed with several: most conversations use one model, and the founder missed the details | Solution Designer, user informed | Decided 2026-12-23 |
 | DEC-030 | Earlier usage that had a price only in part: its count is not known | show the known part; show 0; say that a part has no price | "part has no price", without a number, under every amount that contains it, with one exception: a run's card with several rows, where the row right below says it (approved picture VIS-04). A number that is too small would be false | Solution Designer | Decided 2026-12-24 |
+| DEC-031 | Release | merge only; beta release; stable release | A beta release with this ticket, after the merge into `personal` | Founder | His word, 2026-12-24 (Document Status) |
 
 ## Traceability
 
