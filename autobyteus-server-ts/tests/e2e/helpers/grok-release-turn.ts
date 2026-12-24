@@ -18,18 +18,20 @@ type Usage = { getAgentRunTokenUsageSummary: { grossInputTokens: number; outputT
 
 type Graphql = (query: string, variables: { id: string }) => Promise<Usage>;
 
-async function matchesLedger(graphql: Graphql, id: string, totals: number[]) {
+type Report = { total: number; calls: number };
+
+async function matchesLedger(graphql: Graphql, id: string, reports: Report[]) {
   // A missing vendor report is not evidence that the two sides both counted zero.
-  const [total] = totals;
-  if (totals.length !== 1 || !Number.isSafeInteger(total) || total <= 0) return null;
+  const [report] = reports;
+  if (reports.length !== 1 || ![report.total, report.calls].every(n => Number.isSafeInteger(n) && n > 0)) return null;
   const deadline = Date.now() + 5000;
   do {
     const data = await graphql(
       "query($id:String!){getAgentRunTokenUsageSummary(runId:$id){grossInputTokens outputTokens modelCallCount}}", { id });
     const usage = data.getAgentRunTokenUsageSummary;
-    const totalEqual = usage && usage.grossInputTokens + usage.outputTokens === total;
+    const totalEqual = usage && usage.grossInputTokens + usage.outputTokens === report.total;
     if (totalEqual || Date.now() >= deadline) {
-      return usage && { totalEqual, noCallCount: usage.modelCallCount === 0 };
+      return usage && { totalEqual, callsEqual: usage.modelCallCount === report.calls };
     }
     await pause(100);
   } while (true);
@@ -67,14 +69,14 @@ export async function releaseTurn(host: string, runId: string, marker: string, g
   socket.on("message", data => frames.push(...agentStreamFramesOf(JSON.parse(String(data)))));
   socket.on("error", () => frames.push({ type: "ERROR", payload: {} }));
   const denied: string[] = [];
-  const totals: number[] = [];
+  const reports: Report[] = [];
   let stopReason = "unknown";
   const original = AcpAgentSession.prototype.onExtNotification;
   const spy = vi.spyOn(AcpAgentSession.prototype, "onExtNotification")
     .mockImplementation(function(this: AcpAgentSession, method, params) {
-      const update = params.update as { sessionUpdate?: string; stop_reason?: string; usage?: { totalTokens?: number } } | undefined;
+      const update = params.update as { sessionUpdate?: string; stop_reason?: string; usage?: { totalTokens?: number; modelCalls?: number } } | undefined;
       if (method === "_x.ai/session_notification" && update?.sessionUpdate === "turn_completed") {
-        totals.push(Number(update.usage?.totalTokens));
+        reports.push({ total: Number(update.usage?.totalTokens), calls: Number(update.usage?.modelCalls) });
         stopReason = label(update.stop_reason);
       }
       original.call(this, method, params);
@@ -88,15 +90,15 @@ export async function releaseTurn(host: string, runId: string, marker: string, g
     const toolNames = tools.map(f => label(f.payload.tool_name));
     const toolPassed = denied.length === 0 && tools.length === 1 && toolNames[0] === tool
       && frames.some(f => f.type === "TOOL_EXECUTION_SUCCEEDED" && f.payload.invocation_id === tools[0]!.payload.invocation_id);
-    const usage = await matchesLedger(graphql, runId, totals).catch(() => null);
+    const usage = await matchesLedger(graphql, runId, reports).catch(() => null);
     const totalEqual = usage?.totalEqual ?? null;
-    const noCallCount = usage?.noCallCount ?? null;
+    const callsEqual = usage?.callsEqual ?? null;
     return {
       markerPresent: pos >= 0, textBefore: pos > 0, textAfter: pos >= 0 && pos + marker.length < reply.length,
       otherText: reply.replace(marker, "").trim().length > 0,
-      toolNames, denied, toolPassed, totalEqual, noCallCount, terminal, stopReason,
+      toolNames, denied, toolPassed, totalEqual, callsEqual, terminal, stopReason,
       passed: terminal === "TURN_COMPLETED" && stopReason === "end_turn" && pos >= 0 && toolPassed
-        && totalEqual === true && noCallCount === true,
+        && totalEqual === true && callsEqual === true,
     };
   } finally {
     spy.mockRestore();
