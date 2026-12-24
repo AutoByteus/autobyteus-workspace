@@ -9,7 +9,7 @@
         <div class="min-w-0">
           <h4 class="text-sm font-semibold leading-6 text-slate-900">{{ t(k('title')) }}</h4>
           <p v-if="networkName" class="text-sm leading-6 text-slate-700" data-testid="private-network-provider">{{ t(k('setup.provider'), { name: networkName }) }}</p>
-          <p class="max-w-3xl text-sm leading-6" :class="mode === 'notReady' ? 'text-amber-900' : mode === 'vpnOffer' ? 'text-slate-700' : 'text-slate-500'" :lang="mode === 'notReady' && !vpnText ? 'en' : undefined" data-testid="private-network-setup-text">{{ setupText }}</p>
+          <p class="max-w-3xl text-sm leading-6" :class="mode === 'notReady' ? 'text-amber-900' : mode === 'vpnOffer' ? 'text-slate-700' : 'text-slate-500'" :lang="setupLang" data-testid="private-network-setup-text">{{ setupText }}</p>
           <!-- autobyteus-736 (UI/UX spec own-vpn-736): what using the VPN means, before the owner chooses it -->
           <p v-if="mode === 'vpnOffer'" class="mt-0.5 max-w-2xl text-sm leading-6 text-slate-500">{{ t('nodes.ownVpn.foundHelp') }}</p>
           <!-- Several VPNs connected at once (a company VPN and WireGuard): one line each; only one can be in use -->
@@ -38,8 +38,9 @@
       ><span v-if="vpn.using" class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true" />{{ vpn.using ? t('nodes.ownVpn.using') : t('nodes.ownVpn.use') }}</button>
       <NuxtLink
         v-else-if="!vpnText && mode !== 'vpnOffer'"
-        to="/settings?section=extensions#network-providers"
-        class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        :to="setupLink"
+        class="pn-setup-action inline-flex min-h-9 max-w-full flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-center text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        :class="{ 'pn-setup-action--wide': ownerRun }"
         data-testid="private-network-setup-link"
       >{{ setupAction }}</NuxtLink>
     </div>
@@ -61,10 +62,10 @@
       <!-- Label and switch share a line; the explanation runs the card's width below (narrow windows too). -->
       <div class="px-5 pb-4 pt-3" data-testid="private-network-findable">
         <div class="flex items-center justify-between gap-4">
-          <p id="pn-findable-label" class="min-w-0 text-sm font-medium text-slate-900">{{ isVpn ? t('nodes.ownVpn.findable.label') : t(k('findable.label')) }}</p>
+          <p id="pn-findable-label" class="min-w-0 text-sm font-medium text-slate-900">{{ isVpn || ownerRun ? t('nodes.ownVpn.findable.label') : t(k('findable.label')) }}</p>
           <SwitchControl :on="network.visibility.privateNetwork" labelled-by="pn-findable-label" test-id="private-network-findable-switch" @toggle="toggleVisible" />
         </div>
-        <p class="mt-0.5 max-w-2xl text-sm leading-6 text-slate-500">{{ isVpn ? t('nodes.ownVpn.findable.help') : t(k('findable.help')) }}</p>
+        <p class="mt-0.5 max-w-2xl text-sm leading-6 text-slate-500">{{ ownerRun ? t('nodes.abVpn.findableHelp') : isVpn ? t('nodes.ownVpn.findable.help') : t(k('findable.help')) }}</p>
       </div>
     </div>
   </template>
@@ -100,8 +101,8 @@
     </ul>
   </section>
 
-  <!-- autobyteus-736 (UI/UX spec own-vpn-736): Found on your VPN, for the Your VPN provider -->
-  <VpnFoundCard v-else-if="part === 'found' && mode === 'found' && isVpn" />
+  <!-- Found on your VPN: for Your VPN (autobyteus-736) and for a VPN the owner runs (autobyteus-945) -->
+  <VpnFoundCard v-else-if="part === 'found' && mode === 'found' && (isVpn || ownerRun)" />
   <!-- Found on your private network: nodes in neither "Controlled nodes" nor "Paired nodes" -->
   <section v-else-if="part === 'found' && mode === 'found'" class="pn-section overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="private-network-found-card">
     <div class="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
@@ -208,7 +209,7 @@ import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
 import { foundPairKey, usePrivateNetworkNodesStore, type FoundOnPrivateNetwork, type PairPhase } from '~/stores/privateNetworkNodesStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
-import { extensionTextOf } from '~/types/extensions'
+import { extensionMessageTextOf, extensionTextOf } from '~/types/extensions'
 import { EMBEDDED_ENTRY_ID } from '~/types/node'
 import { readAccessCode } from '~/utils/accessCode'
 import { NodeSettingsError } from '~/utils/nodeSettingsError'
@@ -239,11 +240,18 @@ const networkLabel = computed(() => {
   const name = networkName.value ?? t(k('title'))
   // autobyteus-736 (UI/UX spec own-vpn-736): "Your VPN · 10.77.0.2": the VPN knows no accounts; this computer's VPN address instead.
   if (isVpn.value && vpn.status?.vpn) return `${name} · ${vpn.status.vpn.address}`
+  if (ownerRun.value && network.thisMachine) return `${name} · ${network.thisMachine.ip}`
   return network.ownerAccount ? `${name} · ${network.ownerAccount}` : name
 })
 /** autobyteus-736 (UI/UX spec own-vpn-736): the Your VPN provider (autobyteus-736 mode 1) and its own status (the VPN this computer is on). */
 const vpn = useOwnVpnStore()
 const isVpn = computed(() => item.value?.networkKind === 'routed')
+/** autobyteus-945: a VPN the owner runs himself (AutoByteus VPN): it knows no accounts, and is set up in its settings. */
+const ownerRun = computed(() => item.value?.ownerRun === true)
+const needsSetup = computed(() => ownerRun.value && item.value?.state === 'installed' && item.value.enabled === true && item.value.needsSetup)
+/** The extension's own status line, in the app's language. */
+const itemMessage = computed(() => (item.value ? extensionMessageTextOf(item.value, String(resolvedLocale.value ?? 'en')) : null))
+const setupLink = computed(() => (ownerRun.value ? `/settings?section=extensions&extension=${item.value!.id}` : '/settings?section=extensions#network-providers'))
 /** Another installed network provider that could take over (the switch link; one provider is on per node). */
 const otherProvider = computed(() => extensions.networkProviders.find((other) => other.id !== item.value?.id && other.state === 'installed') ?? null)
 const otherProviderName = computed(() => (otherProvider.value ? extensionTextOf(otherProvider.value, String(resolvedLocale.value ?? 'en')).name : ''))
@@ -274,6 +282,7 @@ const mode = computed<'setup' | 'notReady' | 'found' | 'vpnOffer'>(() => {
   // Starting right after Install or On: not "turned off"; the extension's own message ("Starting the network program…").
   if (item.value?.starting) return 'notReady'
   if (item.value && (item.value.state !== 'installed' || item.value.enabled === false)) return 'setup'
+  if (needsSetup.value) return 'setup'
   // autobyteus-736 (UI/UX spec own-vpn-736): Your VPN: a VPN found and not used yet offers "Use this network"; none found is a quiet setup line;
   // the VPN app off is a condition (amber) that ends by itself when the app connects again.
   if (isVpn.value) {
@@ -289,11 +298,18 @@ const mode = computed<'setup' | 'notReady' | 'found' | 'vpnOffer'>(() => {
 const shownRequests = computed(() => network.pending.filter((request) => !request.machine || mode.value === 'found'))
 const setupText = computed(() => {
   if (vpnText.value) return vpnText.value
+  if (needsSetup.value) return t('nodes.abVpn.notSetUp')
+  if (mode.value === 'notReady' && ownerRun.value && itemMessage.value?.text) return itemMessage.value.text
   if (mode.value === 'notReady') return (item.value?.starting ? item.value.message : null) ?? network.overview?.message ?? ''
   const name = networkName.value
   if (!name) return t(k('setup.none'))
   // A provider being installed, updated or failed says so on its own card in Extensions.
   return item.value?.state === 'installed' ? t(k('setup.off'), { name }) : (item.value?.failureMessage ?? item.value?.progress?.message ?? item.value?.message ?? '')
+})
+/** A line a provider wrote is in its own language; the app's texts are in the app's. */
+const setupLang = computed(() => {
+  if (mode.value !== 'notReady' || vpnText.value) return undefined
+  return ownerRun.value && itemMessage.value?.text ? itemMessage.value.lang : 'en'
 })
 /** "Open Tailscale" with a provider installed; "Install one in Extensions" without one. */
 const setupAction = computed(() => (networkName.value ? t(k('setup.open'), { name: networkName.value }) : t(k('setup.install'))))
@@ -441,6 +457,7 @@ const SwitchControl = defineComponent({
 .pn-section { container-type: inline-size; }
 .pn-split { display: flex; flex-direction: column; }
 .pn-setup-action { align-self: flex-start; }
+.pn-setup-action--wide { align-self: stretch; }
 .pn-actions { padding-left: 1.25rem; }
 @container (min-width: 36rem) {
   .pn-split { flex-direction: row; align-items: flex-start; justify-content: space-between; }

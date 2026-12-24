@@ -17,10 +17,12 @@ describe('connectExtensionPage', () => {
     const openUrl = vi.fn()
     let picker: (() => Promise<string | null>) | null = null
     const statusChanged = vi.fn()
-    const bridge = connectExtensionPage({ extensionId, frame: () => frame, call, resize, openUrl, folderPicker: () => picker, statusChanged, now: () => clock })
+    const openPage = vi.fn()
+    const saveFile = vi.fn()
+    const bridge = connectExtensionPage({ extensionId, frame: () => frame, call, resize, openUrl, folderPicker: () => picker, statusChanged, openPage, saveFile, now: () => clock })
     const setPicker = (next: typeof picker) => { picker = next }
     const send = (data: unknown, source: unknown = page) => window.dispatchEvent(new MessageEvent('message', { data, source: source as Window }))
-    return { bridge, call, resize, openUrl, statusChanged, setPicker, posted, send }
+    return { bridge, call, resize, openUrl, statusChanged, openPage, saveFile, setPicker, posted, send }
   }
 
   it('turns its own frame\'s { id, call, input } into one action and replies to that frame', async () => {
@@ -139,5 +141,32 @@ describe('connectExtensionPage', () => {
     warn.mockRestore()
     first.bridge.dispose()
     other.bridge.dispose()
+  })
+
+  it('autobyteus-945: opens Phone Setup or the nodes page, and no other page', () => {
+    const { bridge, call, openPage, send } = setup()
+    send({ openPage: 'phoneSetup', device: 'dev_90bc' })
+    send({ openPage: 'manageNodes' })
+    send({ openPage: 'settings' })
+    send({ openPage: 'https://example.com' })
+    send({ openPage: 'phoneSetup', device: 'x'.repeat(200) })
+    expect(openPage.mock.calls).toEqual([['phoneSetup', 'dev_90bc'], ['manageNodes', null], ['phoneSetup', null]])
+    expect(call).not.toHaveBeenCalled()
+    bridge.dispose()
+  })
+
+  it('autobyteus-945: saves a .conf file of at most 64 KB and nothing else; the content is never logged', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const { bridge, saveFile, send } = setup()
+    send({ saveFile: { fileName: 'Home Mac.conf', content: '[Interface]' } })
+    for (const refused of [
+      { fileName: 'run.sh', content: 'x' }, { fileName: '../up.conf', content: 'x' }, { fileName: 'a/b.conf', content: 'x' },
+      { fileName: '.hidden.conf', content: 'x' }, { fileName: 'big.conf', content: 'secret-'.repeat(10_000) }, { fileName: 'n.conf', content: 7 },
+    ]) send({ saveFile: refused })
+    expect(saveFile.mock.calls).toEqual([['Home Mac.conf', '[Interface]']])
+    expect(warn).toHaveBeenCalledTimes(6)
+    expect(warn.mock.calls.flat().join(' ')).not.toContain('secret-')
+    warn.mockRestore()
+    bridge.dispose()
   })
 })

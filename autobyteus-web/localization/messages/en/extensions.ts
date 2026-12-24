@@ -25,6 +25,7 @@ const extensionsMessages = {
   'extensions.state.removing': 'Removing',
   'extensions.state.failed': 'Failed',
   'extensions.state.off': 'Off',
+  'extensions.state.notSetUp': 'Not set up',
   'extensions.state.notReady': 'Not ready',
   'extensions.state.on': 'On',
   'extensions.card.updateAvailable': '{{version}} available',

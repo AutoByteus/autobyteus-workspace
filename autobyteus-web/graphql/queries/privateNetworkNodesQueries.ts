@@ -6,6 +6,8 @@ export const GetPrivateNetworkOverview = gql`
     privateNetwork {
       state
       message
+      range
+      server { name here port devices }
       machine { name ip id account }
       machines { name ip id account sharedBy online }
       possiblyBlocked { nodeId name }

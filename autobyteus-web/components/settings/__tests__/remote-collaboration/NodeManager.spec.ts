@@ -61,6 +61,7 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
 
 vi.mock('vue-router', () => ({
   useRoute: () => routeMock,
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 // one-nodes-tab: Manage Nodes is "This node" and the one list; their behavior has its own tests.

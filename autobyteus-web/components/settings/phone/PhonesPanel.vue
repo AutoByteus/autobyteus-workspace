@@ -56,22 +56,33 @@
               :aria-selected="store.selectedWay === way"
               :aria-controls="`phone-panel-${way}`"
               :tabindex="store.selectedWay === way ? 0 : -1"
-              class="flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              class="flex max-w-full items-center gap-2 rounded-[1.25rem] px-4 py-2 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               :class="store.selectedWay === way ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
               :data-testid="`phone-tab-${way}`"
               @click="store.selectWay(way)"
               @keydown="onTabKey($event, way)"
             >
               <span class="h-2 w-2 flex-shrink-0 rounded-full" :class="store.readiness[way].ready ? 'bg-emerald-500' : 'bg-slate-300'" aria-hidden="true" />
-              {{ t(`settings.components.settings.phone.way.${way}`) }}
-              <span v-if="store.recommendedWay === way" class="rounded-full bg-blue-50 px-2 py-0.5 text-[0.6875rem] font-semibold leading-4 text-blue-700" data-testid="phone-recommended">
-                {{ t('settings.components.settings.phone.tabs.recommended') }}
+              <!-- autobyteus-945: a VPN's name can be long; on a narrow window "Recommended" goes under it. -->
+              <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                {{ way === 'vpn' && ownVpn ? ownVpnName : t(`settings.components.settings.phone.way.${way}`) }}
+                <span v-if="recommendedWay === way" class="whitespace-nowrap rounded-full bg-blue-50 px-2 py-0.5 text-[0.6875rem] font-semibold leading-4 text-blue-700" data-testid="phone-recommended">
+                  {{ t('settings.components.settings.phone.tabs.recommended') }}
+                </span>
               </span>
             </button>
           </div>
         </div>
 
-        <PhoneWayTab :key="store.selectedWay" :way="store.selectedWay" />
+        <!-- autobyteus-945: with a VPN the owner runs as the node's provider, the VPN tab adds the phone to it. -->
+        <VpnPhoneSetup
+          v-if="ownVpn && store.selectedWay === 'vpn'"
+          :extension-id="ownVpn.id"
+          :name="ownVpnName"
+          :show-at-once="route?.query.way === 'vpn'"
+          :renew="typeof route?.query.renew === 'string' ? route.query.renew : ''"
+        />
+        <PhoneWayTab v-else :key="store.selectedWay" :way="store.selectedWay" />
       </template>
     </div>
 
@@ -83,21 +94,35 @@
 import WslNetworkSetupCard from './WslNetworkSetupCard.vue';
 import { Icon } from '@iconify/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 import ConnectedPhones from '~/components/settings/phone/ConnectedPhones.vue';
 import PhoneWayTab from '~/components/settings/phone/PhoneWayTab.vue';
+import VpnPhoneSetup from '~/components/settings/phone/VpnPhoneSetup.vue';
+import { useExtensionsStore } from '~/stores/extensionsStore';
+import { extensionTextOf } from '~/types/extensions';
 import { phoneSetupTextKey } from '~/utils/phoneAccess/phoneSetupTextKey';
 import { useLocalization } from '~/composables/useLocalization';
 import { usePhoneAccessStore } from '~/stores/phoneAccessStore';
 import type { ConnectionWay } from '~/types/remoteAccess';
 import { CONNECTION_WAY_TABS } from '~/utils/phoneAccess/phoneConnectionWays';
 
-const { t } = useLocalization();
+const { t, resolvedLocale } = useLocalization();
 const store = usePhoneAccessStore();
+const route = useRoute();
+/** autobyteus-945: the node's provider while it is a VPN the owner runs, and on; its tab carries its name. */
+const extensions = useExtensionsStore();
+const ownVpn = computed(() => {
+  const item = extensions.networkExtension;
+  return item?.ownerRun && item.state === 'installed' && item.enabled ? item : null;
+});
+const ownVpnName = computed(() => (ownVpn.value ? extensionTextOf(ownVpn.value, String(resolvedLocale.value ?? 'en')).name : ''));
+const recommendedWay = computed(() => (ownVpn.value && store.readiness.vpn.ready ? 'vpn' : store.recommendedWay));
 
 const NAME_MARK = '⁣';
 /** The subtitle around the node's name, so the name can be set in its own weight. */
 const subtitle = computed(() => {
-  const [before = '', after = ''] = t('settings.components.settings.phone.panel.subtitle', { name: NAME_MARK }).split(NAME_MARK);
+  const key = ownVpn.value && store.selectedWay === 'vpn' ? 'phoneVpn.subtitle' : 'settings.components.settings.phone.panel.subtitle';
+  const [before = '', after = ''] = t(key, { name: NAME_MARK }).split(NAME_MARK);
   return { before, after };
 });
 
@@ -124,8 +149,10 @@ function onTabKey(event: KeyboardEvent, way: ConnectionWay): void {
   void nextTick(() => document.getElementById(`phone-tab-${nextWay}`)?.focus());
 }
 
-onMounted(() => {
-  void store.load();
+onMounted(async () => {
+  await Promise.all([store.load(), extensions.refresh()]);
+  // Its tab opens first; "Add a phone" on the VPN's own page asks for it too.
+  if (ownVpn.value && (route?.query.way === 'vpn' || store.readiness.vpn.ready)) store.selectWay('vpn');
 });
 
 // Leaving the page discards the shown code (REQ-015).

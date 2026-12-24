@@ -28,6 +28,7 @@ import remoteCollaborationSettingsMessages from './remoteCollaborationSettings';
 import nodesPageMessages from './nodesPage';
 import privateNetworkNodesMessages from './privateNetworkNodes';
 import ownVpnMessages from './ownVpn';
+import autobyteusVpnMessages from './autobyteusVpn';
 import remoteRunsMessages from './remoteRuns';
 import mobileNodeDesktopMessages from './mobileNodeDesktop';
 import mobileSettingsMessages from './mobileSettings';
@@ -89,6 +90,7 @@ const enMessages: TranslationCatalog = {
   ...nodesPageMessages,
   ...privateNetworkNodesMessages,
   ...ownVpnMessages,
+  ...autobyteusVpnMessages,
   ...remoteRunsMessages,
   ...mobileNodeDesktopMessages,
   ...mobileSettingsMessages,

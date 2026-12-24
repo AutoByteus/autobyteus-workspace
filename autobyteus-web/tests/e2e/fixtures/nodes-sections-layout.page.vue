@@ -161,8 +161,8 @@ onMounted(() => {
     // The switch dialog (UIS-005): to Your VPN with two VPNs to choose from, or back to Tailscale with peers paired over Your VPN.
     openSwitch: (to: 'private-network-own-vpn' | 'private-network-tailscale') => {
       preview = to === 'private-network-own-vpn'
-        ? { from: 'private-network-tailscale', toRouted: true, vpn: { connected: true, address: null, range: null, several: 2, offers: [WG, OFFICE] }, pairedOver: [{ nodeId: 'srv_bob', name: 'bobs-laptop' }] }
-        : { from: 'private-network-own-vpn', toRouted: false, vpn: { connected: true, address: WG.address, range: WG.range, several: 1, offers: [] }, pairedOver: [{ nodeId: 'srv_vpn2', name: 'nas' }] }
+        ? { from: 'private-network-tailscale', toRouted: true, vpn: { connected: true, address: null, range: null, several: 2, offers: [WG, OFFICE] }, pairedOver: [{ nodeId: 'srv_bob', name: 'bobs-laptop' }], needsSetup: false, endsFor: [] }
+        : { from: 'private-network-own-vpn', toRouted: false, vpn: { connected: true, address: WG.address, range: WG.range, several: 1, offers: [] }, pairedOver: [{ nodeId: 'srv_vpn2', name: 'nas' }], needsSetup: false, endsFor: [] }
       vpn.switchFor = to
     },
   }

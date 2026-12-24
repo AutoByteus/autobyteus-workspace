@@ -10,7 +10,7 @@
         <p v-if="!preview" class="mt-3 flex items-center gap-2 text-sm text-gray-600" role="status"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('extensions.page.loading') }}</p>
         <template v-else>
           <p v-if="blocked" id="provider-switch-lead" class="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-5 text-amber-900" data-testid="provider-switch-no-vpn">
-            <NodeNoticeIcon class="mt-0.5" tone="warn" />{{ t('nodes.providerSwitch.noVpn', { node: nodeName }) }}
+            <NodeNoticeIcon class="mt-0.5" tone="warn" />{{ farAway ? t('nodes.providerSwitch.farAway', { node: nodeName, from: fromName, to: toName }) : t('nodes.providerSwitch.noVpn', { node: nodeName }) }}
           </p>
           <template v-else>
             <p id="provider-switch-lead" class="mt-2 text-sm leading-6 text-gray-600">{{ lead }}</p>
@@ -34,8 +34,10 @@
           <p v-if="error" class="mt-3 text-sm text-red-600" role="alert" data-testid="provider-switch-error">{{ error }}</p>
         </template>
         <div class="mt-6 flex justify-end gap-2">
-          <button ref="cancelButton" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :disabled="switching" @click="close">{{ t('extensions.dialog.cancel') }}</button>
+          <button ref="cancelButton" type="button" class="flex-shrink-0 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :disabled="switching" @click="close">{{ t('extensions.dialog.cancel') }}</button>
+          <!-- autobyteus-945: nothing to confirm when the switch has to happen on that computer itself. -->
           <button
+            v-if="!farAway"
             type="button"
             class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50"
             :disabled="!preview || blocked || switching || (vpnChoices.length > 1 && !chosenVpn)"
@@ -53,17 +55,19 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
-import { useOwnVpnStore, type SwitchPreview } from '~/stores/ownVpnStore'
+import { useOwnVpnStore, type SwitchCause, type SwitchPreview } from '~/stores/ownVpnStore'
 import { isPrivateNetworkAddress, usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { useThisNodeAccessStore } from '~/stores/thisNodeAccessStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { extensionTextOf } from '~/types/extensions'
 import { EMBEDDED_ENTRY_ID } from '~/types/node'
+import { isInIpv4Range } from '~/utils/privateNetwork/ipv4Range'
 
 const { t, resolvedLocale } = useLocalization()
 const vpn = useOwnVpnStore()
@@ -76,6 +80,8 @@ const preview = ref<SwitchPreview | null>(null)
 const switching = ref(false)
 const error = ref('')
 const cancelButton = ref<HTMLButtonElement | null>(null)
+const route = useRoute()
+const router = useRouter()
 
 const nameOf = (id: string | null | undefined): string => {
   const item = id ? extensions.itemOf(id) : null
@@ -87,48 +93,49 @@ const nodeName = computed(() => nodeStore.nodes.find((entry) => entry.id === win
 /** The connected VPNs to choose from in the dialog (only when several are connected and none is chosen yet). */
 const vpnChoices = computed(() => (preview.value?.toRouted ? preview.value.vpn?.offers ?? [] : []))
 const chosenVpn = ref<string | null>(null)
+/**
+ * autobyteus-945: a network still to set up is started or joined after the switch, so a window that reaches its node over
+ * the network switched off could no longer do it: the switch happens on that computer itself.
+ */
+const farAway = computed(() => preview.value?.needsSetup === true && windowOnOldNetwork.value)
 /** To a routed provider (Your VPN) needs a connected VPN on the node: otherwise the node would be left with no private network. */
-const blocked = computed(() => preview.value?.toRouted === true && !preview.value.vpn?.connected)
+const blocked = computed(() => farAway.value || (preview.value?.toRouted === true && !preview.value.vpn?.connected))
 /** The provider switched off uses the computer's own VPN (back from Your VPN). */
 const fromRouted = computed(() => (preview.value?.from ? extensions.itemOf(preview.value.from)?.networkKind === 'routed' : false))
 const lead = computed(() => {
   const v = preview.value?.vpn
+  if (preview.value?.needsSetup) return t('nodes.providerSwitch.leadSetup', { node: nodeName.value, from: fromName.value, to: toName.value })
   if (!preview.value?.toRouted) return t('nodes.providerSwitch.leadBack', { node: nodeName.value, from: fromName.value, to: toName.value })
   // Several VPNs connected and none chosen yet: the switch turns Your VPN on; the card then offers each (C7).
   if (v && v.several > 1) return t('nodes.providerSwitch.leadSeveral', { node: nodeName.value, from: fromName.value, count: v.several })
   return t('nodes.providerSwitch.leadVpn', { node: nodeName.value, from: fromName.value, address: v?.address ?? '', range: v?.range ?? t('nodes.ownVpn.rangeUnknown') })
 })
 const hostOf = (url: string): string => String(url).replace(/^https?:\/\//i, '').split(/[:/]/)[0] ?? ''
+/** An address on the network that is switched off: in its range (the node's answer names it), else Tailscale's. */
+const onOldNetwork = (url: string): boolean => isPrivateNetworkAddress(url, network.overview?.range)
 /**
- * Controlled nodes this computer reaches at a Tailscale address (through its own node, which is the Tailscale machine):
+ * Controlled nodes this computer reaches at an address of the old network (through its own node, which is on it):
  * unreachable from here after the switch. Not for Your VPN: the VPN app keeps this computer on the VPN either way.
  */
 const reachedOverOld = computed(() => (windowNode.isEmbeddedWindow && preview.value?.from && !fromRouted.value
-  ? nodeStore.nodes.filter((entry) => entry.id !== EMBEDDED_ENTRY_ID && isPrivateNetworkAddress(entry.baseUrl)).map((entry) => entry.name)
+  ? nodeStore.nodes.filter((entry) => entry.id !== EMBEDDED_ENTRY_ID && onOldNetwork(entry.baseUrl)).map((entry) => entry.name)
   : []))
-/** An IPv4 address inside a CIDR range ("10.77.0.0/24"). */
-const inRange = (host: string, range: string | null | undefined): boolean => {
-  const [base, bits] = String(range ?? '').split('/')
-  const toInt = (ip: string): number | null => { const p = ip.split('.').map(Number); return p.length === 4 && p.every((n) => n >= 0 && n <= 255) ? ((p[0]! << 24) >>> 0) + (p[1]! << 16) + (p[2]! << 8) + p[3]! : null }
-  const a = toInt(host), b = toInt(base ?? ''), n = Number(bits)
-  if (a === null || b === null || !(n >= 0 && n <= 32)) return false
-  const mask = n === 0 ? 0 : (~0 << (32 - n)) >>> 0
-  return ((a & mask) >>> 0) === ((b & mask) >>> 0)
-}
-/** This window reaches its node at an address on the network that is switched off (Tailscale's, or the VPN's range). */
+/** This window reaches its node at an address on the network that is switched off. */
 const windowOnOldNetwork = computed(() => {
   if (windowNode.isEmbeddedWindow || !preview.value) return false
   const url = nodeStore.nodes.find((entry) => entry.id === windowNode.entryId)?.baseUrl ?? windowNode.nodeBaseUrl
-  if (!fromRouted.value) return isPrivateNetworkAddress(url)
+  if (!fromRouted.value) return onOldNetwork(url)
   // Over Your VPN: an address in its range, or its own VPN address when the range is not known.
   const host = hostOf(url)
-  return inRange(host, preview.value.vpn?.range) || host === preview.value.vpn?.address
+  return isInIpv4Range(host, preview.value.vpn?.range) || host === preview.value.vpn?.address
 })
 const changes = computed(() => {
   const p = preview.value
   if (!p) return []
   const from = fromName.value
   const lines: { key: string; text: string; warn: boolean }[] = []
+  // autobyteus-945: this computer is the present network's server: it ends for every device.
+  if (p.endsFor.length) lines.push({ key: 'ends', text: t('nodes.providerSwitch.ends', { names: p.endsFor.join(', ') }), warn: true })
   if (windowOnOldNetwork.value) lines.push({ key: 'remote', text: t('nodes.providerSwitch.remote', { node: nodeName.value, from }), warn: true })
   if (p.pairedOver.length) lines.push({ key: 'paired', text: t('nodes.providerSwitch.paired', { from, names: p.pairedOver.map((peer) => peer.name).join(', ') }), warn: false })
   if (reachedOverOld.value.length) lines.push({ key: 'controlled', text: t('nodes.providerSwitch.controlled', { from, names: reachedOverOld.value.join(', ') }), warn: false })
@@ -143,21 +150,35 @@ watch(() => vpn.switchFor, async (value) => {
   if (!value) return
   await nextTick()
   cancelButton.value?.focus()
-  preview.value = await vpn.switchPreview(value)
+  // The overview names the present network's range.
+  const [next] = await Promise.all([vpn.switchPreview(value), network.loadOverview()])
+  preview.value = next
 })
 const close = (): void => { if (!switching.value) vpn.switchFor = null }
+/** autobyteus-945: why the network did not come up, in the window's words (the node's `reason` when it names no cause). */
+const causeText = (cause: SwitchCause): string => t(`nodes.providerSwitch.cause.${cause.code}`, {
+  node: nodeName.value, from: fromName.value, to: toName.value, server: cause.server ?? '', port: String(cause.port ?? ''),
+})
+/** autobyteus-945: the settings of a network still to set up open after the switch, where it is started or joined. */
+async function openSettings(id: string): Promise<void> {
+  extensions.openPages[id] = true
+  if (route.query.section !== 'extensions') await router.push({ path: '/settings', query: { section: 'extensions', extension: id } })
+}
 async function confirm(): Promise<void> {
-  if (!vpn.switchFor) return
+  const to = vpn.switchFor
+  if (!to) return
+  const needsSetup = preview.value?.needsSetup === true
   switching.value = true
   error.value = ''
-  const result = await vpn.switchTo(vpn.switchFor, chosenVpn.value)
+  const result = await vpn.switchTo(to, chosenVpn.value)
   switching.value = false
-  if (!result.ok) { error.value = result.message; return }
+  if (!result.ok) { error.value = result.cause ? causeText(result.cause) : result.message; return }
   vpn.switchFor = null
   await Promise.all([extensions.refresh().catch(() => undefined), vpn.refresh()])
   void network.load({ isEmbeddedWindow: windowNode.isEmbeddedWindow, embeddedBaseUrl: nodeStore.nodes.find((entry) => entry.id === EMBEDDED_ENTRY_ID)?.baseUrl ?? null })
   void vpn.look()
   void useThisNodeAccessStore().refreshCodeAddress()
   list.askAll()
+  if (needsSetup) await openSettings(to)
 }
 </script>

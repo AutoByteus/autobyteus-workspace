@@ -74,7 +74,7 @@
         <p
           v-else-if="installed && shownMessage"
           class="mt-3 flex items-center gap-2 text-sm"
-          :class="item.enabled && !item.ready && !item.starting ? 'text-amber-800' : 'text-gray-500'"
+          :class="item.enabled && !item.ready && !item.starting && !item.needsSetup ? 'text-amber-800' : 'text-gray-500'"
           :data-testid="`extension-message-${item.id}`"
           aria-live="polite"
         >
@@ -169,7 +169,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useOwnVpnStore } from '~/stores/ownVpnStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
-import { PRIVATE_NETWORK_ROLE, extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { PRIVATE_NETWORK_ROLE, extensionMessageTextOf, extensionTextOf, type ExtensionItem } from '~/types/extensions';
 
 /**
  * The common card AutoByteus draws for every extension (DEC-014): name, version, state, the action of the state,
@@ -212,12 +212,9 @@ const progress = computed(() => (removing.value
   ? { message: t('extensions.state.removing'), percent: null }
   : props.item.state === 'installing' || props.item.state === 'updating' ? props.item.progress : null));
 /** The extension's status line, in the app's language when it has one (autobyteus-834). */
-const status = computed(() => {
-  const locale = String(resolvedLocale.value ?? 'en');
-  const message = props.item.message && props.item.message !== SERVER_READY_STATUS ? props.item.message : '';
-  const translated = message ? props.item.messageTranslations?.[locale] : undefined;
-  return translated ? { text: translated, lang: locale } : { text: message, lang: 'en' };
-});
+const status = computed(() => (props.item.message === SERVER_READY_STATUS
+  ? { text: '', lang: 'en' }
+  : extensionMessageTextOf(props.item, String(resolvedLocale.value ?? 'en'))));
 const shownMessage = computed(() => {
   if (props.statusInPage && (open.value || !props.item.enabled)) return '';
   const message = status.value.text;
@@ -241,6 +238,8 @@ const pill = computed<{ label: string; class: string; dot?: string }>(() => {
     case 'failed': return { label: t('extensions.state.failed'), class: 'bg-red-50 text-red-700', dot: 'bg-red-500' };
     case 'installed':
       if (!item.enabled) return { label: t('extensions.state.off'), class: 'bg-gray-100 text-gray-700', dot: 'bg-gray-400' };
+      // autobyteus-945: a network not set up yet is not a fault: neutral, not amber.
+      if (!item.ready && item.needsSetup && !item.starting) return { label: t('extensions.state.notSetUp'), class: 'bg-gray-100 text-gray-700' };
       if (!item.ready) return { label: t('extensions.state.notReady'), class: 'bg-amber-50 text-amber-800', dot: 'bg-amber-500' };
       return { label: t('extensions.state.on'), class: 'bg-green-50 text-green-700', dot: 'bg-green-500' };
   }
