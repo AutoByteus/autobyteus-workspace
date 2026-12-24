@@ -1,0 +1,20 @@
+Check: IMP-04 — the program in a Linux container without rights, reached over a published UDP port
+Command: python3 -I probes/container-check/check.py <share folder> <engine log>   (share: the linux/arm64 build of autobyteus-vpn and node.py)
+Commit: autobyteus-tailscale eef8553 (version string 0.0.0-test)
+Environment: throwaway test engine (test-engine-host.mjs, Docker server 29.10.2 linux/arm64) on macOS arm64; containers --cap-drop ALL --security-opt no-new-privileges --user 10001 --read-only
+Date: 2026-12-24 11:50 UTC
+
+engine: server 29.10.2 linux/arm64
+server container: 10001
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+no /dev/net
+server page: state server problem None port 51820
+member page after join: {"state": "member", "server": "Server", "port": 51820, "ip": "10.94.0.2", "answers": true} (it reaches the server only at 172.19.0.1:51820, the published port)
+member -> server: server sees {"machine":"dev_af9a01b0587f2554","account":null,"ip":"10.94.0.2"}
+server -> member: member sees {"machine":"dev_d98b52918d9fdaa9","account":null,"ip":"10.94.0.1"}
+server page devices: [('Member', 'connected')]
+server container listens on: ['tcp 0B00007F:45955', 'tcp 0100007F:33223', 'udp 00000000:51820', 'udp 0B00007F:37084', 'udp6 00000000000000000000000000000000:51820']
+after the server container was killed and started again, the member reached it after 4.3 s: server sees {"machine":"dev_af9a01b0587f2554","account":null,"ip":"10.94.0.2"}
+both programs ended with 0 0 after stdin closed

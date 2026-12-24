@@ -1,0 +1,19 @@
+Check: IMP-02 — the VPN packages and the relay with the race detector
+Command: go test -race -count=1 ./internal/vpn/... ./internal/vpnprogram ./internal/relay
+Commit: autobyteus-tailscale eef8553
+Environment: macOS 26.7.5 arm64, go1.27.4, load { 10.56 20.12 29.38 }
+Date: 2026-12-24 11:53 UTC
+
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/address	1.418s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes	1.676s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/link	2.300s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/member	[no test files]
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/server	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/state	1.992s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel	11.923s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/wgkey	2.364s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	59.043s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/relay	3.357s
+exit=0

@@ -1,0 +1,32 @@
+Check: IMP-03 — format, vet, cross-builds, modules, notices
+Command: gofmt -l .; go vet ./... (and GOOS=linux, windows); CGO_ENABLED=0 go build ./cmd/... for darwin/linux arm64+amd64, windows amd64; go mod verify
+Commit: autobyteus-tailscale eef8553
+Environment: macOS 26.7.5 arm64, go1.27.4, load { 11.00 18.57 28.17 }
+Date: 2026-12-24 11:54 UTC
+
+== gofmt -l .
+exit=0
+== GOOS=darwin go vet ./...
+exit=0
+== GOOS=linux go vet ./...
+exit=0
+== GOOS=windows go vet ./...
+exit=0
+== build darwin/arm64 autobyteus-tailscale: ok
+== build darwin/arm64 autobyteus-vpn: ok
+== build darwin/amd64 autobyteus-tailscale: ok
+== build darwin/amd64 autobyteus-vpn: ok
+== build linux/arm64 autobyteus-tailscale: ok
+== build linux/arm64 autobyteus-vpn: ok
+== build linux/amd64 autobyteus-tailscale: ok
+== build linux/amd64 autobyteus-vpn: ok
+== build windows/amd64 autobyteus-tailscale: ok
+== build windows/amd64 autobyteus-vpn: ok
+== go mod verify
+all modules verified
+exit=0
+== packages of the module golang.zx2c4.com/wireguard (the one this ticket adds) linked into the Tailscale program
+darwin: 0
+linux: 0
+windows: 0
+(Windows links golang.zx2c4.com/wireguard/windows, another module, which origin/main already required.)

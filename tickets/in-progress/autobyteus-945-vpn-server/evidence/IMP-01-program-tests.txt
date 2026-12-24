@@ -1,0 +1,27 @@
+Check: IMP-01 — the program repository's tests
+Command: go test -count=1 ./...
+Commit: autobyteus-tailscale eef8553
+Environment: macOS 26.7.5 arm64, go1.27.4, load { 12.01 23.49 31.52 }
+Date: 2026-12-24 11:51 UTC
+
+ok  	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-tailscale	28.291s
+?   	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-vpn	[no test files]
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/control	0.330s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/handover	0.602s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/membership	1.421s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	92.076s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/relay	2.363s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/address	3.629s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes	2.676s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/link	3.103s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/member	[no test files]
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/server	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/state	3.356s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel	12.762s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/wgkey	3.574s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	57.534s
+?   	github.com/AutoByteus/autobyteus-tailscale/tools/notices	[no test files]
+exit=0
