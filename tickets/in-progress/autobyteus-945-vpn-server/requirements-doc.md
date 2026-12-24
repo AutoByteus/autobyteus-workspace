@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-006 (design only; the requirements are those approved in SR-004)
+- Current solution revision ID: SR-007 (adds the releases, REQ-016; everything else as approved in SR-004)
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
 - Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24
@@ -10,6 +10,7 @@
 - Direction approved by: User, 2026-12-24, "if public IP is directly okay, then that's fine from my side as well. Let's build it."
 
 - Approved by: Solution Designer, 2026-12-24 (SR-004), within that direction and the user's words "Your solution designer, you decide, okay?". Baseline: this document and the Product Team's merged design (below). The user is informed in the conversation.
+- Addition approved by: User, 2026-12-24, "this ticket includes the release of the extension … We should have release for both our core product and our extension" (REQ-016).
 - Screens: `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` and its pictures, merged there as `87ccf2c7`.
 
 ## Problem And Desired Outcome
@@ -59,6 +60,7 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 | REQ-014 | The UDP port can be changed (default 51820), because a router may already use it for another computer | 001, 002, 011 | Known |
 | REQ-015 | Connected computers learn a new address, name or port by themselves; for the others a new code replaces the old one without removing the device | 008, 011 | Measured on loopback: back in 3.3 s; exactly the others named (evidence/03) |
 | REQ-012 | How to add a device is written down for the owner | 004–006 | Known |
+| REQ-016 | The ticket includes its releases: the extension (its VPN program, its package, its catalog entry) and AutoByteus itself with everything this ticket changes in it | all | Read: the three repositories' release guides; order in `design-spec.md`, Release order |
 
 ## Acceptance Criteria
 | ID | REQ | Observable outcome | Verification intent |
@@ -74,6 +76,7 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 | AC-008 | 011 | A Docker node on Linux hosts; an outside device joins | Throwaway container and server |
 | AC-011 | 014, 015 | With one computer connected and one off, change the port: the first is back by itself, the second is named and back after a new code, still under its name | Automated |
 | AC-012 | 001, 011 | On a server without a window, the command gives a join code and an access code that work from another computer | Throwaway server |
+| AC-013 | 016 | On a computer with the released AutoByteus, the extension is offered under Extensions, installs and starts; on a clean server the printed command works as printed | The published releases, not local builds |
 | AC-009 | all | "Your VPN" and Tailscale behave as before | Existing tests |
 
 ## Data Continuity
@@ -92,11 +95,14 @@ New data only: the server's key, its devices and its settings. Keys and the doma
 | DEC-010 | Phone: by itself or one tap | One tap, still one scan. Reason in REQ-013 | Solution Designer, user to be informed | Decided |
 | DEC-009 | Smaller choices from the design review | `product-design-review.md` | Solution Designer, user to be informed | Decided |
 | DEC-007 | Who designs the screens | The Product Team (`product-design-request.md`) | User, 2026-12-24 ("Good points. Yeah.") | Decided |
+| DEC-011 | What is released, and how | The extension and AutoByteus, both in this ticket (the user, words above). First AutoByteus as a beta together with the extension, so that he can try it on his own devices; then stable, which he decides after trying it. Reason: a real phone, his router and a cloud server can only be proven there; an AutoByteus older than this one shows "Needs a newer AutoByteus", so nobody else can install it by accident | Scope: user. Beta first: Solution Designer, user informed | Decided |
 
 ## Readiness
 Approved. No decision waits for the user before implementation. Later steps that each need his yes:
 - asking for the trademark permission, before anything is published under the name (DEC-005);
 - opening his router's port, his domain name, his phone, his computers;
-- the release.
+- the stable release, after he has tried the beta.
+
+The extension's release and the AutoByteus beta need no further yes: he asked for them in this ticket. They still wait for the checks to pass and for the name (DEC-005): with no permission by then, the shown name is "AutoByteus VPN" unless he decides otherwise.
 
 Proved only at validation, first on the list there: a real phone, a path over the internet, Docker, Windows, a domain update.

@@ -8,6 +8,7 @@
 | SR-004 | Requirements approval and architecture | The merged design; the measurements | Draft | Requirements Approved; design Ready | all | Contract, design spec; Large, High |
 | SR-005 | Architecture | ARCH-REV-001, Fail (Design Impact) | Ready, not passed | Ready for review round 2 | AR-001 to AR-009 | Page and program contract added; eight rules corrected |
 | SR-006 | Architecture | ARCH-REV-002, Fail (Design Impact) | Ready, not passed | Ready for review round 3 | AR-010 to AR-014 | Three error cases decided, two lists completed |
+| SR-007 | Requirements | The user, 2026-12-24: the ticket includes the releases | Approved; design passed (ARCH-REV-003) | Approved | REQ-016, AC-013, DEC-011 | Release order added; software design unchanged |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -68,3 +69,9 @@ All five findings accepted. Requirements, approval and classification (Large, Hi
 | AR-014 | `noAddress` in C6, `PORT_INVALID` and `ADDRESS_INVALID` in C7 | C6; C7 |
 
 The three sentences of AR-012 are new: the approved screens have no text for a switch that went back.
+
+## SR-007 — the releases belong to this ticket
+- Trigger: the user, 2026-12-24: "Of course, this ticket includes the release of the extension. And if our products also are updated, should release both updates, please update your requirements. We should have release for both our core product and our extension."
+- Added: REQ-016, AC-013, DEC-011; design, "Release order" (from the existing release guides).
+- Not changed: product behavior, contract, owners, files. No new architecture review: ARCH-REV-003 still covers the software design. Classification unchanged (Large, High).
+- Effect on permissions: his word for the extension's release and the AutoByteus beta is given. Stable waits until he has tried the beta. His own router, domain, phone and servers still need his yes each time.

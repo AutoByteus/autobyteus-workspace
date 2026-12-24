@@ -1,7 +1,7 @@
 # Design Spec — autobyteus-945: AutoByteus WireGuard VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-006` (answers ARCH-REV-002). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004), unchanged.
+- Solution revision: `SR-007` (adds the release order; the software design is SR-006, passed by ARCH-REV-003). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
 - Behavior-defining supplements: the Product Team's approved screens, `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` (binding for words, layout and order). Contract: `data-contract.md`.
 - User approval of the design: not required (the architecture review's Pass is enough, `DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
@@ -421,7 +421,20 @@ Legacy paths kept: `None`. Backward-compatibility mechanisms:
 3. **Node**, after 834 is in `personal`: contract version 6, role, phones, visibility, switch, routes, control socket.
 4. **Extension package**: server part, page. Development runs use a local build of the program, as Tailscale's `AUTOBYTEUS_TAILSCALE_PROGRAM_URL` does.
 5. **Web app**, then the **launcher**.
-6. Documents. Nothing is published: the program's release, the catalog and the name each wait for the user's yes.
+6. Documents, then the releases (REQ-016).
+
+### Release order
+Delivery follows the three release guides (`RELEASE.md` here, `ext:RELEASE.md`, and `RELEASE.md`'s section on the Tailscale program for `ts:`). In this ticket the order is:
+1. **Program**: release `vpn-v…` from the `ts:` repository. Its release job must not touch Tailscale's own `v…` releases.
+2. **Pins**: the program's SHA-256 per platform into the extension's server part. No package goes out with a placeholder.
+3. **AutoByteus beta**: merge, then tag. The merge alone publishes the launcher's `vpn` command; until the beta's image exists it answers that the node is too old. So the tag follows in the same session.
+4. **Package**, then its **catalog entry** and the catalog. It needs contract version 6, so an older AutoByteus shows "Needs a newer AutoByteus".
+5. **Check the published parts** (AC-013). On a server the beta needs `vpn --tag beta`, because without `--tag` the launcher takes `latest`, the newest stable.
+6. **The user tries it** on his devices, each step with his yes (AC-007, AC-010, AC-012).
+7. **AutoByteus stable**, on his word. From then on the command works as the page prints it.
+
+The iPhone app goes to TestFlight and the Android app onto the GitHub release, as with every tag; the App Store step stays outside this ticket.
+The shown name is settled before step 2 (DEC-005): the package carries it.
 
 ## Key Tradeoffs
 - All traffic between devices goes through the server. Simple, and it works from everywhere; the server must be on and its upload speed is the limit.
