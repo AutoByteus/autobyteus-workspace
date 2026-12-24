@@ -7,6 +7,7 @@
 | IR-001 | `/architecture_reviewer`, `design-review-report.md`, round 2 (Pass) | AR-009, AR-010 (Low, fixed in passing) | `Initial Baseline` | SR-003, ARCH-REV-002 | Implemented; ready for source review |
 | IR-002 | `/code_reviewer`, `code-review-report.md`, round 2 (failure origin) | CR-003 (High), CR-001, CR-002 (Low); API-P01, API-P02 | `Local Fix` | SR-003, ARCH-REV-002, CRR-002, API-REV-001 | Fixed; ready for source review |
 | IR-003 | `/architecture_reviewer`, `architecture-review-revision-record.md`, ARCH-REV-003 on SR-005 (after CRR-004, API-REV-002) | CR-004 (High), AR-011 (Low); API-V02 | `Design Impact`, answered by SR-005 | SR-005, ARCH-REV-003, CRR-004, API-REV-002 | Implemented; ready for source review |
+| IR-004 | `/architecture_reviewer`, `architecture-review-revision-record.md`, ARCH-REV-004 on SR-006 (after delivery DR-001) | DR-001 (contract version 5 taken) | `Design Impact`, answered upstream | SR-006, ARCH-REV-004, CRR-006, API-REV-003, DR-001 | Both bases merged; contract version 6; card line in Chinese; ready for source review |
 
 ## Revision Entries
 
@@ -70,3 +71,24 @@
 - Local validation and result: the new live cases fail on the old code with CR-004's `not_allowed` (IMP-14), 9 unit cases too (IMP-15); live suite 22/22 (IMP-16); `npm test` 188/188, pack, gitleaks (IMP-18). One earlier whole run had one look with no picture, not reproduced (IMP-17, FU-011)
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: real scopes, log out, reboot and update not proven (API-V02, API-V05); a node whose `XDG_DATA_HOME` differs from the session's cannot be named and fails safely; `index.mjs` is now over 500 lines (533 without comment-only lines) with no second module allowed
+
+### IR-004 — New bases merged; Desktop Control takes contract version 6
+
+- Triggering role, report path, and round: `/architecture_reviewer`, `architecture-review-revision-record.md`, ARCH-REV-004 (Pass on SR-006). The failure it answers: `release-deployment-report.md`, DR-001
+- Triggering finding IDs: DR-001
+- Classification: `Design Impact`, answered upstream by SR-006; `Large` / `High` confirmed
+- Prior authoritative result: DR-001 `Blocked` (IR-003 had passed source review, CRR-005, and API/E2E round 3)
+- Current authoritative result: merged, implemented and checked at implementation scope; ready for source review
+- Related solution revision IDs: `SR-006`
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review, API/E2E, delivery revision IDs: `CRR-006`, `API-REV-003`, `DR-001`
+- Why recorded: rework after a design revision, with a base merge
+- Approved behavior or requirement IDs affected: UC-001, UC-006; REQ-001, REQ-012; AC-001, AC-005
+- Cause: autobyteus-834 released contract version 5 for the Shared File System while this ticket was in validation.
+- Implementation delta: core merge `6efea588d4` (of `origin/personal` `674938a23c`); extensions merge `d3b5802` (of `origin/main` `b3ec7c6`) and `72e6baf`; agents unchanged
+  - Contract: versions 1 to 6; `desktop-control` from 6; the packer packs all of `server/` from 6. Both features kept at each resolved place.
+  - `index.mjs`: each card status line carries its Chinese in `messageTranslations`.
+  - Tests moved: Desktop Control at 6, "newer than this app" at 7; unit cases for the Chinese lines.
+- Local validation and result: cheap gates (IMP-19); rerun plan in four groups (IMP-20); extensions `npm test` 211/211 and byte-identical packages at version 5 and lower (IMP-23); Remove of an Off Shared File System (IMP-22); real package and card on the merged node (IMP-25, IMP-26); released betas refuse version 6 (IMP-21); gitleaks (IMP-24). All pass
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: `autobyteus-945` also takes 6; the catalog entry must follow the AutoByteus beta; the API/E2E and delivery evidence before the merge has not been repeated beyond the plan

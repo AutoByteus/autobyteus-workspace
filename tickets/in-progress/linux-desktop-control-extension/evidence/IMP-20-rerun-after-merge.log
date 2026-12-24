@@ -1,0 +1,116 @@
+Check: IMP-20
+Command: per step below; e2e files one run each; TMPDIR=/tmp/ab60t for the e2e files that needed it
+Commit: core 6efea588d4
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME; CEL-01 in a fresh container (--network none) of autobyteus/autobyteus-server:beta
+Date: 2026-12-24
+
+Reading it: every step passes. Four e2e files first failed on the runner's own long TMPDIR (a socket path over the
+Unix limit; readiness timeouts in three of them), two more on a relative ANTIGRAVITY_CLI_COMMAND, and CEL-01 on a
+container image without openssl. All pass once that is put right; why three of the four stall without an error under the
+long TMPDIR was not traced. Those attempts are listed at the end.
+
+##### server-build: pnpm -C autobyteus-server-ts build
+Command: pnpm -C autobyteus-server-ts build
+(built; the built-server cases below ran on it)
+
+##### server-selected: server unit, architecture and composition files (plan groups 2 to 4, API-D02)
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/extensions tests/unit/file-shares/file-shares-composition.test.ts tests/unit/api/rest/extensions/extensions-routes.test.ts tests/unit/remote-collaboration/remote-collaboration/extension-channel.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts tests/integration/desktop-control/desktop-control-composition.integration.test.ts --no-watch
+ Test Files  11 passed (11)
+      Tests  118 passed (118)
+
+##### api-r02: API-R02, four integration files
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts --no-watch
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+
+##### web-extensions: web extension specs, five files
+Command: pnpm -C autobyteus-web test:nuxt components/settings/__tests__/extensions/ExtensionsManager.spec.ts components/settings/extensions/__tests__/ExtensionCard.spec.ts components/settings/extensions/__tests__/ExtensionDialogs.spec.ts services/extensions/__tests__/extensionPageBridge.spec.ts stores/__tests__/extensions/extensionsStore.spec.ts --run --maxWorkers=2
+ Test Files  5 passed (5)
+      Tests  60 passed (60)
+
+##### api-d01: API-D01, built server
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+##### channel-two-server: extension channel between two real servers
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+##### api-r03-data-folder: API-R03
+Command:  pnpm -C autobyteus-server-ts exec vitest run tests/e2e/startup/data-folder-state-locations.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+##### api-r03-ipc-shutdown: API-R03
+Command:  pnpm -C autobyteus-server-ts exec vitest run tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+##### api-r03-busy-stop: API-R03
+Command: TMPDIR=/tmp/ab60t RUN_BUSY_STOP_NOW_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+##### api-r03-standalone-shutdown: API-R03
+Command: TMPDIR=/tmp/ab60t RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+##### api-r03-ptm-startup: API-R03
+Command: TMPDIR=/tmp/ab60t  pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+##### api-r03-app-conversation: API-R03
+Command: TMPDIR=/tmp/ab60t  pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+##### api-r03-list-running-agents: API-R03
+Command: TMPDIR=/tmp/ab60t RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktrees>/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+##### api-r03-ad-hoc-delegation: API-R03
+Command: TMPDIR=/tmp/ab60t RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktrees>/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+##### api-r03-cel-01: API-R03, computers CEL-01 (newer contract is refused)
+Command: docker run --network none, a fresh container of autobyteus/autobyteus-server:beta (worktree at /w, /.dockerenv removed, caller's uid, RUN_COMPUTER_ENGINE_LIVE_E2E=1) vitest run tests/e2e/computers/computer-engine-live.e2e.test.ts -t CEL-01
+ Test Files  1 passed (1)
+      Tests  1 passed | 13 skipped (14)
+
+##### earlier attempts
+--- channel-two-server.long-tmpdir
+Error: the caller socket path is over the Unix limit: <scratch>/tmp/ec2s-p68nQe/a/data/private-network/caller.sock
+ Test Files  1 failed (1)
+      Tests  9 skipped (9)
+--- api-r03-busy-stop.long-tmpdir
+{"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://<worktrees>/autobyteus-60-linux-computer-use/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixtur
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+--- api-r03-standalone-shutdown.long-tmpdir
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+--- api-r03-ptm-startup.long-tmpdir
+Error: Timed out Studio readiness: 
+Error: Timed out Studio readiness: 
+Error: Timed out Studio readiness: 
+Error: Timed out Studio readiness: 
+--- api-r03-list-running-agents.relative-cli
+AssertionError: Error: spawn tests/fixtures/agy-failure-cli.mjs ENOENT: expected false to be true // Object.is equality
+AssertionError: {"detail":"spawn tests/fixtures/agy-failure-cli.mjs ENOENT"}: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+--- api-r03-ad-hoc-delegation.relative-cli
+Error in createAgentRun: Error: spawn tests/fixtures/agy-failure-cli.mjs ENOENT
+AssertionError: Error: spawn tests/fixtures/agy-failure-cli.mjs ENOENT: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+--- api-r03-cel-01.no-openssl
+Error: spawnSync openssl ENOENT
+ Test Files  1 failed (1)
+      Tests  14 skipped (14)
