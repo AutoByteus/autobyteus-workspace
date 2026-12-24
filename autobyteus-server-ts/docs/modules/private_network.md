@@ -145,8 +145,9 @@ overlay provider like Tailscale (caller socket, relay, port 8000, pairing by `ma
 - **Visibility.** Only devices the owner added are on this network, so its switch is its own and on by default. A
   provider switch turns the shared switch off, not this one; removing the extension puts this one back to on.
 - **Facts of the computer.** The program cannot tell which local network it is on; the node can. Its server part gets
-  `ctx.privateNetwork.host()` and reports it to the program. The public address is looked up, and a domain name updated,
-  only while the computer is on the local network where the address was set.
+  `ctx.privateNetwork.host()` and reports it to the program. The program looks up the public address while it keeps that
+  address, or a domain name, current, and while the computer is on another local network than its home (where the address
+  was set). It takes over a changed address, and updates the domain name, only at home.
 - **A phone** (`PrivateNetworkPhones`, DS-4). "Show QR code" on the server makes a WireGuard configuration for a new
   device (`POST /rest/private-network/phones`). For 30 minutes, kept in memory, and until it has paired, that device,
   and no other, may ask over the network who this node is (`GET /rest/remote-access/added-phone`) and get an ordinary

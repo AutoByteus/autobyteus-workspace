@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import apiService from '~/services/api'
+import { formatPhoneAccessRequestError } from '~/utils/phoneAccessRemoteNode'
 
 /** A phone of the VPN's server: `onNetwork` once it connected with its latest code; `paired` once it uses this node. */
 export interface VpnPhone { device: string; name: string; onNetwork: boolean; paired: boolean }
@@ -16,12 +17,16 @@ export type VpnPhoneRefusal = 'notServer' | 'noAddress'
 /** autobyteus-945: the node's owner routes for the phones of a VPN the owner runs (`/private-network/phones`). */
 export const useVpnPhonesStore = defineStore('vpnPhones', () => {
   const list = ref<VpnPhones | null>(null)
+  /** The node's words for the last read that failed; `null` once it answers. */
+  const failure = ref<string | null>(null)
 
   /** A failed read keeps the last answer. */
   async function refresh(): Promise<void> {
     try {
       list.value = (await apiService.get<VpnPhones>('/private-network/phones')).data
+      failure.value = null
     } catch (error) {
+      failure.value = formatPhoneAccessRequestError(error)
       console.warn('Phone Setup: the phones of the VPN could not be read', error instanceof Error ? error.message : String(error))
     }
   }
@@ -38,5 +43,5 @@ export const useVpnPhonesStore = defineStore('vpnPhones', () => {
     }
   }
 
-  return { list, refresh, add }
+  return { list, failure, refresh, add }
 })

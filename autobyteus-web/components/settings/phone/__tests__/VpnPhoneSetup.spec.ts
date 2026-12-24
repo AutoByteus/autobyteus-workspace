@@ -77,13 +77,29 @@ const serve = () => {
 };
 
 /** The node's provider as its Extensions list has it. */
+const providerList = (over: Record<string, unknown> = {}) => ({ catalog: 'verified', extensions: [{
+  id: VPN, name: 'AutoByteus VPN', description: '', translations: null, provides: 'private-network', networkKind: null,
+  state: 'installed', ownerRun: true, needsSetup: false, enabled: true, ready: true, starting: false, message: null, messageTranslations: null, ...over,
+}] }) as never;
 const setProvider = (over: Record<string, unknown> = {}) => {
   const extensions = useExtensionsStore();
-  extensions.list = { catalog: 'verified', extensions: [{
-    id: VPN, name: 'AutoByteus VPN', description: '', translations: null, provides: 'private-network', networkKind: null,
-    state: 'installed', ownerRun: true, needsSetup: false, enabled: true, ready: true, starting: false, message: null, messageTranslations: null, ...over,
-  }] } as never;
+  extensions.list = providerList(over);
   vi.spyOn(extensions, 'refresh').mockResolvedValue();
+};
+/** What the Extensions list says from the next time it is read. */
+const providerBecomes = (over: Record<string, unknown> = {}) => {
+  const extensions = useExtensionsStore();
+  vi.mocked(extensions.refresh).mockImplementation(async () => { extensions.list = providerList(over); });
+};
+/** The node cannot list the phones: it answers 502 with `message` until `answer()`. */
+const listFails = (message: string) => {
+  const answered = apiServiceMock.get.getMockImplementation()!;
+  let failing = true;
+  apiServiceMock.get.mockImplementation(async (url: string) => {
+    if (failing && url === '/private-network/phones') throw { response: { status: 502, data: { message } } };
+    return answered(url);
+  });
+  return { answer: () => { failing = false; } };
 };
 
 const mountPanel = async () => {
@@ -233,6 +249,45 @@ describe('Phone Setup on a VPN the owner runs', () => {
     await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
     await flushPromises();
     expect(wrapper.get('[data-testid="phone-vpn-not-ready"]').text()).toContain('Home Mac does not answer.');
+    wrapper.unmount();
+  });
+
+  it('the VPN\'s program does not run: says why, asks again, and can add a phone once the VPN is back', async () => {
+    ownAddress.current = null;
+    setProvider({ ready: false, message: 'The network program stopped (exit 3).' });
+    const node = listFails('The network program stopped (exit 3).');
+    const wrapper = await mountPanel();
+    await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
+    await flushPromises();
+    const said = () => wrapper.get('[data-testid="phone-vpn-not-ready"]').text();
+    expect(said()).toContain('The network program stopped (exit 3).');
+    expect(wrapper.get('[data-testid="phone-vpn-open"]').attributes('href')).toBe(`/settings?section=extensions&extension=${VPN}`);
+    await later();
+    expect(said()).toContain('The network program stopped (exit 3).');
+
+    // The program runs again: the node lists the phones, but for a moment it is not on the VPN yet.
+    node.answer();
+    providerBecomes({ ready: false, message: 'Starting…' });
+    await later();
+    expect(said()).toContain('Starting…');
+
+    providerBecomes();
+    ownAddress.current = 'http://10.94.0.1:8000';
+    await later();
+    expect(wrapper.find('[data-testid="phone-vpn-not-ready"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="phone-vpn-show"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('only the list of phones fails while the extension reports no problem: the node\'s answer, then the tab as usual', async () => {
+    setProvider();
+    const node = listFails('The node could not answer. Try again.');
+    const wrapper = await mountPanel();
+    expect(wrapper.get('[data-testid="phone-vpn-not-ready"]').text()).toContain('The node could not answer. Try again.');
+
+    node.answer();
+    await later();
+    expect(wrapper.find('[data-testid="phone-vpn-show"]').exists()).toBe(true);
     wrapper.unmount();
   });
 

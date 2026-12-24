@@ -3,9 +3,9 @@
        its switch goes on, and AutoByteus connects with one tap when it is opened. "AutoByteus asks for a code?" shows Phone
        Setup's own code instead: never two codes at once. -->
   <div id="phone-panel-vpn" role="tabpanel" aria-labelledby="phone-tab-vpn" class="mt-4 rounded-xl border border-slate-200 p-5" data-testid="phone-panel-vpn">
-    <p v-if="!vpn.list" class="text-sm text-slate-500" role="status">{{ t('settings.components.settings.phone.panel.loading') }}</p>
+    <p v-if="!vpn.list && !vpn.failure" class="text-sm text-slate-500" role="status">{{ t('settings.components.settings.phone.panel.loading') }}</p>
 
-    <div v-else-if="!ready || noAddress" class="flex flex-col items-start gap-3" data-testid="phone-vpn-not-ready">
+    <div v-else-if="!ready || noAddress || !vpn.list" class="flex flex-col items-start gap-3" data-testid="phone-vpn-not-ready">
       <p class="text-sm text-slate-700" :lang="notReady.lang">{{ notReady.text }}</p>
       <NuxtLink :to="settingsLink" :class="SECONDARY" data-testid="phone-vpn-open">{{ t('phoneVpn.open', { name }) }}</NuxtLink>
     </div>
@@ -134,15 +134,18 @@ const steps = computed(() => (renewingName.value
 const showLabel = computed(() => (store.codePhase === 'creating'
   ? t('settings.components.settings.phone.button.creating')
   : store.phoneAccessEnabled ? t('settings.components.settings.phone.button.showQr') : t('settings.components.settings.phone.button.turnOnAndShowQr')));
-/** Why no phone can be added now: the address is unknown, the network is not set up, or what its extension says. */
+/** Why no phone can be added now: the address is unknown, the network is not set up, or what its extension says; the
+ *  node's own answer where the extension reports no problem and only the list of phones fails. */
 const notReady = computed(() => {
   if (noAddress.value) return { text: t('phoneVpn.noAddress'), lang: undefined };
   const item = extensions.itemOf(props.extensionId);
-  const line = item && !item.needsSetup ? extensionMessageTextOf(item, String(resolvedLocale.value ?? 'en')) : null;
-  return line?.text ? line : { text: t('phoneVpn.notReady'), lang: undefined };
+  const line = item && !item.needsSetup && !(item.ready && vpn.failure) ? extensionMessageTextOf(item, String(resolvedLocale.value ?? 'en')) : null;
+  return line?.text ? line : { text: vpn.failure ?? t('phoneVpn.notReady'), lang: undefined };
 });
 
 let disposed = false;
+/** The node could not list the phones, and no phone can be added yet since. */
+let recovering = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function finish(name: string): void {
@@ -153,8 +156,21 @@ function finish(name: string): void {
   void store.discardCode();
 }
 
+/**
+ * The node could not list the phones (the VPN's program does not run): asks until it can and a phone can be added. The
+ * extension's line, and the ways a phone can use once this node is on the VPN, are read again: it may just be back.
+ */
+async function recover(): Promise<void> {
+  recovering = true;
+  await Promise.all([vpn.refresh(), extensions.refresh()]);
+  if (disposed || vpn.failure || !vpn.list?.server) return;
+  await store.checkAgain('vpn');
+  recovering = !ready.value;
+}
+
 /** Looks for what the phone did, while a code is shown. */
 async function follow(): Promise<void> {
+  if (recovering || vpn.failure) return recover();
   if (!qr.value && store.codePhase !== 'shown') return;
   await vpn.refresh();
   if (disposed) return;
