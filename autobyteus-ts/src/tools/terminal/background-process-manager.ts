@@ -77,9 +77,14 @@ const pidExists = (pid: number): boolean => {
 /** The watched process no longer exists (host only: WSL pids are not host pids). */
 const processGone = (record: TaskRecord): boolean =>
   record.handle.invocation.processTarget.kind === 'host' && !pidExists(record.watchedPid);
-/** Whether `command` names the process group of `pid`, as a moved task's `stopCommand` does (`kill -- -<pid>`). */
-const namesProcessGroup = (command: string, pid: number): boolean =>
-  new RegExp(`(?<![\\w.-])-${pid}(?![\\w.-])`).test(command);
+/**
+ * Whether `command` names the process group of `pid`, as a moved task's `stopCommand` does (`kill -- -<pid>`), in a
+ * part that is more than a `kill -0` probe.
+ */
+const namesProcessGroup = (command: string, pid: number): boolean => {
+  const group = new RegExp(`(?<![\\w.-])-${pid}(?![\\w.-])`);
+  return command.split(/[;&|\n]/).some(part => group.test(part) && !/\bkill\s+(-s\s+)?-?0\s/.test(part));
+};
 
 /**
  * The per-agent owner of native commands beyond their call: runs every `run_bash` call through the command

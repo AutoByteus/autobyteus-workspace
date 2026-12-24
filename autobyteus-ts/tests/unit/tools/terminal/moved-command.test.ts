@@ -155,7 +155,8 @@ describe.skipIf(process.platform === 'win32')('a foreground command moved to the
     const outcome = await runAndMove('sleep 30');
     const { pid, outputFile } = outcome.task;
 
-    for (const command of ['echo quick', `tail -n 5 ${outputFile}`, `kill -0 ${pid}`, `kill -- -${pid}0`]) {
+    for (const command of ['echo quick', `tail -n 5 ${outputFile}`, `kill -0 ${pid}`, `kill -- -${pid}0`,
+      `kill -0 -- -${pid} && echo alive`, `kill -s 0 -- -${pid} 2>&1`]) {
       const began = Date.now();
       expect(await manager.takeEndsSince(manager.markCallStart(), command)).toEqual([]);
       // A call that stops the command may wait a second for its shell to exit; these do not wait at all.
