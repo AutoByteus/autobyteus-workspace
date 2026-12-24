@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: done; no dependencies installed in the worktree
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-003` (requirements), `SR-005` (design)
+- Current solution revision ID: `SR-003` (requirements), `SR-006` (design)
 - Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `project-documents.md`, `handoff.md`, repository `DESIGN.md`, `TESTING.md` (2026-12-24)
 - Investigation status: complete
 
@@ -107,6 +107,7 @@
 | `probes/review-admission-order.mjs` (architecture reviewer) | A small model of the admission rules: all 24 orders of two refusals, the turn's end and a third message | The order is always kept | Measured by the reviewer, on a model | UC-013 | `design-review-report.md`, round 2 |
 | Word search of every member and export of the changed files | Dead code | Dead: `queuedEntryCount`, `isInterruptRequested`, `pendingCount`, `setMcpServers?`. Used by tests only and kept: `processState`, `setCachedModuleForTesting`. Library entry points without a product caller: FU-003 | Measured | none | `design-spec.md`, Removal Plan |
 | `probes/grok-prompt-names.mjs` (idle, error, empty, two-and-wake, goal-end, goal-empty, stop-and-wake) | How Grok 2.0.25 names its prompts; real CLI, scripted local model, throwaway home, no account | Every prompt Grok starts is announced as `remote-turn-<uuid>`. A wake's note, output and end carry its real name (`task-completed-…`, `notifications-goal-…`). A resent message keeps `remote-turn-` in output and end, also with `stop_reason: error`; it has no note, and its text can come in `runningText`. An empty wake has no output and ends as `remote-turn-`. A goal's wake ran before the resent message. Grok asks the model again after an empty answer | Reproduced | none (REQ-007 stays) | `grok-names-*.log` |
+| `probes/review-grok-end-rule.mjs` (architecture reviewer) | The seven recordings replayed through the step 4 code with the SR-005 rule | Six right; the message during an empty wake lost its place, because an undecided message was used up. All seven right when only a settled message is used up | Measured by the reviewer | UC-012 | `review-grok-end-rule.log` |
 | Antigravity `agy` 1.6.4 | - | Not run: it needs Ryan's own sign-in. Its stream-json mode takes one prompt per process; steering exists in its ACP mode only (autobyteus-386) | Read | UC-010, ASM-001 | - |
 
 - Temporary diagnostics: none in the product. Probe scripts are in `probes/`; temporary files under `/tmp/ab925-*` are removed at the end.
@@ -142,7 +143,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `probes/*.mjs` | Solution Designer | Probe scripts | All runtimes | All | Complete | Evidence only |
 | `evidence/*.log` | Solution Designer | Probe logs | All runtimes | All | Complete | Evidence only |
-| `probes/review-grok-two.mjs`, `probes/review-admission-order.mjs`, `evidence/review-grok-*.log` | Architecture Reviewer | Two messages and Stop on Grok; order model | Grok 2, AutoByteus | UC-009, 013 | Complete | Evidence only |
+| `probes/review-grok-two.mjs`, `probes/review-admission-order.mjs`, `probes/review-grok-end-rule.mjs`, `evidence/review-grok-*.log` | Architecture Reviewer | Two messages and Stop on Grok; order model; replay of the end rule | Grok 2, AutoByteus | UC-009, 013 | Complete | Evidence only |
 | `follow-ups.md` | Team | Follow-ups | - | - | Open | N/A |
 
 ## Assumptions, Unknowns, And Risks

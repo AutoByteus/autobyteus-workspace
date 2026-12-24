@@ -7,16 +7,16 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 - Upstream Requirements Doc: `requirements-doc.md` (SR-003)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-004)
+- Reviewed Design Spec: `design-spec.md` (SR-005)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md`, `probes/`, `evidence/`
-- Relevant Solution Revision IDs: `SR-001` to `SR-004`
+- Relevant Solution Revision IDs: `SR-001` to `SR-005`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: SR-004, the answer to ARCH-REV-002
-- Prior Review Round Reviewed: 2 (`ARCH-REV-002`)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis: worktree at `ef0fee9692` (base `3060fe3960`, still the tip of `origin/personal`). Round 3 checked the changed parts of the design and the callers of every member in the removal plan. The rest is carried from round 2, whose code and imports didn't change: the admission, `AgentRun`, termination, interrupt, row, notice and native intake code read in full; the module-cycle checker with all imports of SR-003 stubbed in a throwaway clone; a small model of the order rules (`probes/review-admission-order.mjs`); the Grok probes of round 1. Not run: the full app, Antigravity, WSL.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: SR-005, the answer to the implementer's Design Impact IMP-DI1
+- Prior Review Round Reviewed: 3 (`ARCH-REV-003`)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis: worktree at `60ba5277f2` (base `3060fe3960`). Round 4 checked the changed Grok rule against the seven new recordings, the recordings of autobyteus-882, the existing Grok tests and the ACP code of step 4 (`cb8285c01a`). I replayed the seven recordings through that code's `AcpTurnPrompts`, changed to the new rule (`probes/review-grok-end-rule.mjs`, `evidence/review-grok-end-rule.log`). Everything else is carried from rounds 1 to 3. Not run: the repository's tests, the full app, Antigravity, WSL.
 
 ## Routing Classification Review
 
@@ -67,7 +67,7 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | --- | --- | --- | --- |
 | Assessment is present for the current task posture | Pass | `design-spec.md` L79-93 | none |
 | Root-cause classification is explicit and evidence-backed | Pass | `Missing Invariant` | none |
-| Refactor needed now / no refactor needed / deferred decision is explicit | Pass | the capability check, the `startedBy` union, and the entry file of the admission | none |
+| Refactor needed now / no refactor needed / deferred decision is explicit | Pass | the capability check and the entry file of the admission | none |
 | Refactor decision is supported by the concrete design sections or residual-risk rationale | Pass | file mapping, removal plan | none |
 
 ## Data Contract Verdict
@@ -79,7 +79,7 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 | `AgentRunBackendInputWaiting` | Pass | Pass: one per message, never rejects | Pass | Pass | Pass | Pass |
 | `BackgroundTaskStart.stopCommand?` | Pass | Pass | Pass | Pass: `kill -- -<pid>` run in macOS bash 3.2, parsed by dash | Pass | Pass |
 | Claude `updatedToolOutput` | Pass | Pass | Pass | Pass: `claude-hooks-by-id.log` | Pass | Pass |
-| `message_settled`, `startedBy` | Pass | Pass | Pass | Pass: two messages each settle and run once (`review-grok-two-idle.log`, `-two-cancel.log`, `-two-taken.log`) | Pass | Pass |
+| `message_settled`, `prompt_running` as today, `prompt_completed.mayBeResentMessage` | Pass | Pass | Pass | Pass: two messages each settle and run once (`review-grok-two-idle.log`, `-two-cancel.log`, `-two-taken.log`) | Pass | Pass |
 
 ## Persisted-Data Transition Verdict (When Applicable)
 
@@ -186,7 +186,7 @@ Empty indirection check: `Pass`
 
 | Shared Structure / Type / Schema | One Clear Meaning Per Field? | Redundant Attributes Removed? | Overlapping Representation Risk Is Controlled? | Shared Core Vs Specialized Variant / Composition Decision Is Sound? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `startedBy` | Pass | Pass | Pass | Pass | Pass | |
+| `prompt_completed.mayBeResentMessage` | Pass | Pass | Pass | Pass | Pass | It says only what the name allows |
 | `BackgroundTaskStart` | Pass | Pass | Pass | Pass | Pass | |
 
 Derived consumers listed with a decision for each: `Pass`
@@ -210,10 +210,10 @@ Each domain word keeps one meaning: `Pass`
 
 | Item / Area | Redundant / Obsolete Piece To Remove Is Named? | Replacement Owner / Structure Is Clear? | Removal / Decommission Scope Is Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `startedByAgent`, `isSendCancelled`, `capabilitiesChecked`, `isClaimForEntry`, the second dispatch check | Pass | Pass | Pass | Pass | All uses found by search are in the plan's files |
+| `isSendCancelled`, `capabilitiesChecked`, `isClaimForEntry`, the second dispatch check | Pass | Pass | Pass | Pass | All uses found by search are in the plan's files |
 | `queuedEntryCount`, `isInterruptRequested`, `pendingCount`, `setMcpServers?` | Pass | Pass | Pass | Pass | Search repeated: no caller in the product. `drainForProviderTurn()` and `pendingSnapshot()` can replace the test reads |
 | Kept: `processState`, `setCachedModuleForTesting` | Pass | N/A | Pass | Pass | Reasons hold: tests watch the CLI process, and tests put in a fake SDK |
-| Kept: `Agent.postInterAgentMessage`, `Agent.postToolExecutionResult` | Pass | N/A | Pass | Pass | Public methods of the exported `Agent` class; code outside the repository can call them, so they aren't dead in the sense of principle 17. FU-003 is rightly outside this ticket: removing them is a decision about the library and touches mostly other files. One wrong reference: AR-007 |
+| Kept: `Agent.postInterAgentMessage`, `Agent.postToolExecutionResult` | Pass | N/A | Pass | Pass | Public methods of the exported `Agent` class; code outside the repository can call them, so they aren't dead in the sense of principle 17. FU-003 is rightly outside this ticket: removing them is a decision about the library and touches mostly other files. The reference of AR-007 is corrected |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -235,7 +235,21 @@ Each domain word keeps one meaning: `Pass`
 
 ## Design Walk Verdict
 
-`Pass`
+`Fail`: AR-008.
+
+Walked in round 4 for SR-005, with the recorded frames:
+
+| Case | Result |
+| --- | --- |
+| A missed message; it fails; its first answer is empty | One turn; failed once when the prompt fails |
+| Two missed messages, and a command's wake after them | Both messages in this turn; the wake opens the next turn with its note |
+| A goal's wake before the message | The wake runs in this turn with its note and isn't counted; the turn stays open for the message |
+| Stop with a waiting message and a running background command | The message's prompt is cancelled in this turn; the wake opens its own |
+| An empty wake that ends before the message is settled (`grok-names-goal-empty.log`, 5043 to 5121) | Right only if the end uses up a *settled* message. As written, the end uses up the undecided one: AR-008 |
+| Wakes without a waiting message | As today: their own turn and note |
+
+- A `remote-turn-` announcement carried a text only for a user's own message, in every recording, so dropping that notice loses nothing. The wake's note comes with the wake's real name.
+- In every recording the settlement comes before the message's prompt starts, so a rule that counts settled messages always finds one.
 
 Walked in round 2 for SR-003; SR-004 changes none of it:
 
@@ -262,7 +276,7 @@ Walked in round 2 for SR-003; SR-004 changes none of it:
 - Forward current or approved target production caller/event path: `AcpAgentSession.joinTurn` -> interjection -> `steer_settled queued_for_next_turn` -> `prompt_running remote-turn-…` -> the provider answers this prompt with an error (usage limit, network) -> `turn_completed` with an error -> `onPromptCompleted` (`acp-agent-session.ts:394-401`)
 - Lifecycle preconditions and material consequence at the claimed point: the message has no `session/prompt` request of its own, so this signal is the only report of its failure
 - Reachability: `Reachable`. The provider-error path exists and is handled today for Grok's own prompts; I didn't provoke one in a resent prompt.
-- Review consequence / proportionate response: decided in SR-003 (`AcpTurnPrompts`, DS-007); AR-002 is resolved
+- Review consequence / proportionate response: decided at the prompt's own end signal (`AcpTurnPrompts`, DS-007); AR-002 stays resolved with SR-005
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -270,22 +284,23 @@ None.
 
 ## Review Decision
 
-`Pass`. The design is ready for implementation. AR-001 to AR-006 are resolved. One `Low` finding about a reference in the text stays open and can be fixed in passing.
+`Fail`, for one sentence of the new rule. Deciding at the end is right and fits all recordings. But the rule doesn't say clearly which message an end uses up, and as written it ends the turn too early in a recorded case. Steps 1 to 3 of the implementation aren't affected.
 
 ## Findings
 
-### AR-007 — The doc named for `postInterAgentMessage` doesn't name it
+### AR-008 — An empty wake uses up a message that Grok hasn't settled yet
 
 - Type: `Design Impact`
-- Severity: `Low`; category 10
-- Protects: the reason in the removal plan for keeping the method (follow-up FU-003)
+- Severity: `Medium`; category 11
+- Protects: REQ-007, UC-012, AC-009
 - Scope status: `Within Approved Scope`
 - Required update changes approved behavior: `No`
-- Problem: the plan calls both kept `Agent` methods documented in `agent_runtime_loop_and_interrupt.md`. That file names only `postToolExecutionResult`. For the other one the docs describe only its event, `InterAgentMessageReceivedEvent` (`autobyteus-ts/docs/event_driven_core_design.md:52`). The method still stays, because it is public in an exported class.
-- Evidence: word search over `autobyteus-ts/docs`
-- Required update: correct the reference in the "kept" list and in FU-003. Nothing in the build changes.
-- Proportionate because: one sentence.
-- Recommended recipient: whoever edits the design next
+- Affected behavior: a message that reaches Grok while one of its empty wakes runs
+- Problem: the rule defines an expected message as "undecided, or settled as `runs_next`" and then says that a prompt ending with `mayBeResentMessage` "uses up one expected message". So the end of an empty wake also uses up a message Grok hasn't decided on. The turn ends at once, and the message is answered in a turn that Grok opens. AC-009 asks for the same turn. The Risks section describes this early end only for a message that is already settled and says it wasn't seen; that fits a narrower rule than the one written.
+- Evidence: `design-spec.md`, Ownership Map, `AcpTurnPrompts`, first and third bullet; `evidence/grok-names-goal-empty.log` 5043 to 5121: the empty wake U5 starts, the message comes, U5 ends as `remote-turn-`, and only then the message is settled and runs as U7. My replay of this log: with the rule as written the turn ends at U5 and "D" comes in the next turn; when only a settled message is used up, "D" comes in the same turn. The other six recordings come out the same with both.
+- Required update: say that such an end uses up one message settled as `runs_next`, and none when no message is settled yet; an undecided message stays expected. Name the recorded case in the walk with its result (one turn, U5 to U7).
+- Proportionate because: one sentence. In all recordings a message's own prompt starts after its settlement, so nothing else is needed.
+- Recommended recipient: `/solution_designer`
 
 ## Review Scorecard
 
@@ -300,28 +315,31 @@ None.
 | 7 | `Interface Boundaries` | Interface Boundary (8, 12) | 10 | - |
 | 8 | `Shared Structures` | Reusable Owned Structures, Shared Structure Tightness (14) | 10 | - |
 | 9 | `Owner-To-File Mapping` | Subsystem Allocation, File Responsibility, Placement (15) | 10 | - |
-| 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 9.5 | AR-007 |
-| 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 10 | - |
+| 10 | `Removal And Legacy` | Removal / Decommission, Legacy (16, 17) | 10 | - |
+| 11 | `Design Walk` | Change / Refactor Safety, Example Adequacy, Design Walk (18, 19) | 8 | AR-008 |
 
-Overall: `9.95` / 10. All categories but 10 are carried from ARCH-REV-002.
+Overall: `9.8` / 10. Categories 2, 8 and 11 were checked again for the changed rule; the others are carried from ARCH-REV-003.
 
 ## Classification
 
-N/A: the review passed.
+`Design Impact`
 
 ## Recommended Recipient
 
-`/implementation_engineer`
+`/solution_designer`
 
 ## Residual Risks
 
+- Accepted, as the design records it: an empty wake that runs after the settlement and before the message's prompt is taken for the message. Nothing is lost.
+- Suggestion for that case, not required: Grok's `_x.ai/queue/changed` lists the waiting message in `entries`, with its `remote-turn-` id, while a wake runs (`grok-names-goal-end.log` 5304). That could tell the two apart without the 300 s risk, if it ever matters.
+- `acp-agent-session.ts` has 496 non-empty lines of 500. The new field fits, but not much more.
 - On AutoByteus and Grok a quick command that starts after a message has already waited 3 s is moved within a second. The design records this tradeoff.
 - If Grok never settles an interjection, the turn ends through the 300 s idle timeout, and that fails the session. The design names it.
 - Grok's extension methods aren't a public contract (RSK-001). The probes ran against the CLIs, not in the full app (RSK-002). WSL and Antigravity weren't probed.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Fail`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.95`/10; category 10 `9.5` (AR-007)
-- Notes: the state `waiting_in_turn` holds in every case the Solution Designer named. AR-001 to AR-006 are resolved.
+- Score: overall `9.8`/10; category 11 `8` (AR-008)
+- Notes: AR-001 to AR-007 are resolved. Rounds 1 to 3 passed the old Grok rule although `grok-both.log` 52.8 already showed a wake announced as `remote-turn-`; the implementer's replay tests found it.

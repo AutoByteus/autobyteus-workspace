@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005`
+- Current solution revision ID: `SR-006`
 - Approved requirements baseline: `requirements-doc.md` at `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -270,7 +270,9 @@ AcpTurnPrompts (existing, modified)
     Otherwise it is the agent's next turn, as today
   - Every such prompt reports its own end and failure and keeps the turn open until then, as today. This covers a resent
     message, which has no request of its own (AR-002)
-  - A prompt that ends with `mayBeResentMessage` uses up one expected message. A wake with its real name uses up none
+  - A prompt that ends with `mayBeResentMessage` uses up one message settled as `runs_next`. When no message is settled
+    like that, it uses up none: it was an empty wake. An undecided message is never used up by an end; only its
+    settlement decides about it. A wake with its real name uses up none
   - A prompt the agent starts does not use up a waiting client prompt (`waitingToRun`), as today
 
 AcpAgentSession (existing, modified)
@@ -564,7 +566,7 @@ Not called by the product, and kept:
 - Grok changes its extension methods: the interjection is refused with an error, and the message waits for the turn's end; a missing settlement ends in the existing idle timeout of the turn.
 - A Claude CLI with background tasks disabled: warned once per process; as today.
 - An agent ignores the text and starts a conflicting command: the text forbids it, and the next command of the same step is held back. More would be the app deciding.
-- A goal's empty wake that Grok runs before a resent message, after having settled it, is taken for that message. The turn then ends early, and the message is answered in the turn Grok opens next. Nothing is lost or repeated. In the probes the settlement came after the empty wake (`grok-names-goal-empty.log`), so this case was not seen. Telling the two apart by their output would be exact, but a resent message that ends without output would then keep the turn open until the 300 s idle timeout, which fails the session.
+- A goal's empty wake that Grok runs before a resent message, after having settled it, is taken for that message. The turn then ends early, and the message is answered in the turn Grok opens next. Nothing is lost or repeated. In the probes the settlement came after the empty wake (`grok-names-goal-empty.log`), so this case was not seen. Telling the two apart by their output would be exact, but a resent message that ends without output would then keep the turn open until the 300 s idle timeout, which fails the session. `_x.ai/queue/changed` can list a waiting message in `entries` while a wake runs, but not always (a message that runs at once is never listed), so it would be a second rule for a case nobody has seen.
 
 ## Design Walk (Mandatory)
 
@@ -580,8 +582,9 @@ Not called by the product, and kept:
 | UC-009 | Fixed | Stop clears the watch first. On Grok the undecided message keeps the turn open until its resent prompt, which the existing code cancels, has ended. On AutoByteus the offers are refused in order: the first starts the next turn, the second is offered to that turn, each once (DEC-007) |
 | UC-010 | Pass | No `runningTurnMessages`: `acceptsJoin` only for a turn the agent started, as today |
 | UC-011 | Pass | Tries find nothing to move |
-| UC-012, a miss | Fixed (IMP-DI1) | The turn expects the message, so the next prompt Grok starts runs in it; its end as `remote-turn-` uses the expected message up, and the turn ends once. No notice: the text of such an announcement is the user's own message |
+| UC-012, a miss | Fixed (IMP-DI1) | The turn expects the message, so the next prompt Grok starts runs in it; its end as `remote-turn-` uses up the message settled as `runs_next`, and the turn ends once. No notice: the text of such an announcement is the user's own message |
 | UC-012, a goal's wake runs before the message | Pass | The wake runs in this turn, shows its note and ends with its real name; the turn stays open for the message (`grok-names-goal-end.log`) |
+| UC-012, the message arrives during an empty wake | Fixed (AR-008) | `grok-names-goal-empty.log`, 5043 to 5121: the empty wake U5 opens the turn, the message joins it, U5 ends as `remote-turn-` while the message is undecided and uses up nothing. The message is then settled and runs as U7. One turn, U5 to U7, with the answer in it |
 | UC-013, two missed messages, and a command that ends meanwhile | Pass | Both messages run in this turn, one after the other; the command's wake comes after them and opens the next turn (`grok-names-two-and-wake.log`) |
 | Grok's own wakes without a waiting message | Pass | Nothing is expected, so they open their own turn with their note, as today; the 22 replay tests of autobyteus-882 and 884 stay as they are |
 | UC-009, Stop with a waiting message and a running background command | Pass | The message's prompt is cancelled in this turn; the command's wake afterwards opens its own turn (`grok-names-stop-and-wake.log`) |
@@ -615,6 +618,6 @@ Not called by the product, and kept:
 6. **Claude frames.** Act only on uuids the tracker calls open; the CLI also queues its own items.
 7. **ACP order.** Register the message in `AcpTurnPrompts` and the watch before sending; take it back when the request fails, then check whether the turn is over with the last prompt's end. The settlement can arrive before the request's answer.
 8. **Grok.** Version = major of `_meta.agentVersion`, 2 or more; missing or unreadable means no. `text` is required; `content` (all blocks) only when the message has more than text. The background request takes the full tool call id in `terminalId`.
-9. **Tests.** Fake timers for the 3 s and 1 s rule in one place (the watch); runtime tests check what is moved, read and held back, not the numbers again. Replay the recorded Grok frames for UC-009 and UC-012, with those of `grok-names-*.log`: failed message, wake before the message, two messages and a wake, empty wake. The existing replay tests stay unchanged. Native: a real command that is moved, keeps writing, ends by itself and by `kill -- -<pid>`; output complete. Move a command in the middle of a multi-byte character and compare the log with the bytes written. Replay a failed resent prompt: the turn ends as failed, once. Admission and `AgentRun`: two waiting messages taken together, refused together, at Stop, at a root shutdown, and after a runtime failure; the published pending state in each. AutoByteus end to end with a scripted model: both messages in the same model request. Live tests follow `TESTING.md`.
+9. **Tests.** Fake timers for the 3 s and 1 s rule in one place (the watch); runtime tests check what is moved, read and held back, not the numbers again. Replay the recorded Grok frames for UC-009 and UC-012, with those of `grok-names-*.log`: failed message, wake before the message, two messages and a wake, and the message that arrives during an empty wake (one turn, U5 to U7). The existing replay tests stay unchanged. Native: a real command that is moved, keeps writing, ends by itself and by `kill -- -<pid>`; output complete. Move a command in the middle of a multi-byte character and compare the log with the bytes written. Replay a failed resent prompt: the turn ends as failed, once. Admission and `AgentRun`: two waiting messages taken together, refused together, at Stop, at a root shutdown, and after a runtime failure; the published pending state in each. AutoByteus end to end with a scripted model: both messages in the same model request. Live tests follow `TESTING.md`.
 10. `claude-session.ts` must end at or below its present size; `agent-run.ts` and `agent-run-input-admission-state.ts` at or below 500 non-empty lines.
 11. **Waiting in the turn.** The backend offers synchronously and answers at once, also when the offer is refused straight away. `AgentRun` puts the entry into `waiting_in_turn` in its dispatch queue before it listens to `settled`, so a result can never come before the state. The window shows a waiting message as `queued`, as today. `UnreadMessageWatch` gets one id per offer and drops it at `settled`, whatever the result.

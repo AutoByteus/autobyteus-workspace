@@ -1,8 +1,8 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-- Result: `Architecture Design Complete`, `SR-005` (one rule revised for the implementer's Design Impact IMP-DI1; everything else passed as SR-004, ARCH-REV-003)
+- Result: `Architecture Design Complete`, `SR-006` (one sentence of the Grok rule corrected for AR-008; the rest of SR-005 was confirmed in ARCH-REV-004)
 - Classification: `task_size=Large`, `architectural_risk=High` (evidence: `design-spec.md`, Task Size And Architectural Risk)
-- Route: independent architecture review, round 4 -> `/architecture_reviewer`
+- Route: independent architecture review, round 5 -> `/architecture_reviewer`
 - Original request: Task autobyteus-925 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, from `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`). Ryan wants a message to a busy agent read at once in the same turn; the agent, not the app, decides about its running command.
 - Goal: verified in the app with a real long command on every runtime that can; merged into `personal`; cleaned up. **No release without Ryan's word.**
 
@@ -23,7 +23,7 @@ When a message has waited 3 seconds unread, the running shell commands are moved
 ## What changed in SR-005
 
 - **Wrong rule:** a prompt that Grok announces as `remote-turn-…` was to be a resent message. Grok announces its own wake-ups with the same name, so they would have opened no turn and shown no note.
-- **New rule:** the start says only "client or agent", as today. While the turn expects a message, a prompt Grok starts runs in this turn. Its end tells what it was: with a real wake name it uses up nothing; ending as `remote-turn-` (`mayBeResentMessage`) it uses up one expected message. A `remote-turn-` announcement gives no notice.
+- **New rule:** the start says only "client or agent", as today. While the turn expects a message, a prompt Grok starts runs in this turn. Its end tells what it was: with a real wake name it uses up nothing; ending as `remote-turn-` (`mayBeResentMessage`) it uses up one message settled as `runs_next`, and none when there is none; an undecided message stays expected (SR-006, AR-008). A `remote-turn-` announcement gives no notice.
 - **Evidence:** seven cases on the real Grok 2.0.25 with a scripted model, `evidence/grok-names-*.log`, `probes/grok-prompt-names.mjs`.
 - **Accepted rare case:** a goal's empty wake between a settled message and its prompt; see Risks in `design-spec.md`.
 
@@ -56,4 +56,4 @@ AR-006: `queuedEntryCount`, `isInterruptRequested` and `pendingCount` are in the
 
 ## Expected next
 
-Architecture review, round 4, of the changed Grok turn rule against `requirements-doc.md` and `design-spec.md`.
+Architecture review, round 5, of the corrected Grok turn rule against `requirements-doc.md` and `design-spec.md`.

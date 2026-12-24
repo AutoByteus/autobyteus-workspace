@@ -9,6 +9,7 @@
 | SR-003 | Mixed | Architecture review round 1, ARCH-REV-001 (`design-review-report.md`) | AR-001 to AR-005 | Design Ready, review Fail | Requirements Approved, Design Ready | REQ-008, UC-009, AC-008, AC-010, DEC-007; UC-012, UC-013 | `Large` / `High`; to architecture review, round 2 |
 | SR-004 | Design | Architecture review round 2, ARCH-REV-002 | AR-006 | Design Ready, review Fail | Design Ready | none (intent unchanged) | `Large` / `High`; to architecture review, round 3 |
 | SR-005 | Design | Implementation, `Design Impact` IR-001 (`implementation-handoff.md`) | IMP-DI1 | Design Ready (Pass, ARCH-REV-003), step 4 blocked | Design Ready | UC-009, UC-012 on Grok (intent unchanged) | `Large` / `High`; to architecture review, round 4 |
+| SR-006 | Design | Architecture review round 4, ARCH-REV-004 | AR-008 | Design Ready, review Fail | Design Ready | UC-012 on Grok (intent unchanged) | `Large` / `High`; to architecture review, round 5 |
 
 ## Revision Entries
 
@@ -126,3 +127,24 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001, RSK-002; the empty wake before a settled message (design spec, Risks)
 - Next action: architecture review, round 4, of the changed rule; then step 4 of the implementation
+
+### SR-006 — An empty wake does not use up an undecided message
+
+- Phase and classification: `Design Impact`
+- Trigger: `design-review-report.md`, ARCH-REV-004, round 4, Fail
+- Triggering finding IDs: AR-008
+- Reality check: real; the case is in this ticket's own recording `grok-names-goal-empty.log`
+- Prior authoritative status: requirements Approved (SR-003); design Ready (SR-005), review Fail
+- Current authoritative status: requirements Approved (SR-003, unchanged); design Ready (SR-006)
+- Cause: SR-005 used one word, "expected", for two states, and the sentence about a prompt's end applied to both
+- What changed: an end with `mayBeResentMessage` uses up one message settled as `runs_next`, and none when there is none. The recorded case is in the walk and the tests. The optional use of `entries` was considered and not taken; the reason is in Risks
+- Scenario-basis changes: none
+- Canonical sections changed: `design-spec.md` (Ownership Map, Risks, Design Walk, Guidance 9); `investigation-notes.md`
+- Intended behavior changed: `No`
+- Approval: SR-003 stays valid
+- Affected design/review basis: round 4 confirmed the rest of SR-005
+- Checks run: none by the designer; the reviewer's replay of all seven recordings is right with this rule
+- Post-design task-size/risk classification: `Large`, `High` (unchanged)
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001, RSK-002; the empty wake after a settlement (Risks)
+- Next action: architecture review, round 5, of the corrected sentence

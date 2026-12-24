@@ -9,6 +9,7 @@ The latest `design-review-report.md` remains authoritative.
 | ARCH-REV-001 | Round 1 / first design | SR-001, SR-002 | N/A | Fail | 9.4; Design Walk 7 | AR-001, AR-002, AR-003, AR-004, AR-005 |
 | ARCH-REV-002 | Round 2 / design revised | SR-003 | Fail | Fail | 9.8; Removal And Legacy 8 | AR-001 to AR-005 resolved; AR-006 new |
 | ARCH-REV-003 | Round 3 / design revised | SR-004 | Fail | Pass | 9.95; Removal And Legacy 9.5 | AR-006 resolved; AR-007 new (Low) |
+| ARCH-REV-004 | Round 4 / IMP-DI1 | SR-005 | Pass | Fail | 9.8; Design Walk 8 | AR-007 resolved; AR-008 new |
 
 ## Revision Entries
 
@@ -79,3 +80,25 @@ None.
 - Score change and the resolved or new findings behind it: 9.8 to 9.95. Category 10 rises from 8 to 9.5 (AR-006 resolved, AR-007 open)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: no full-app run; Grok's methods aren't public; WSL and Antigravity not probed
+
+### ARCH-REV-004 — Deciding at the end is right; which message an end uses up is not
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 4, SR-005
+- Triggering role, report path, and finding IDs: Implementation Engineer through the Solution Designer, `implementation-handoff.md`, IMP-DI1
+- Relevant solution revision IDs: `SR-005`; requirements at `SR-003`
+- Prior authoritative decision: `Pass` (ARCH-REV-003)
+- Current authoritative decision: `Fail`, `Design Impact`, for the Grok turn rule only
+- What changed in the review result or what baseline was established: the old rule, which I had passed in three rounds, was wrong: Grok announces its own wakes as `remote-turn-` too, and `grok-both.log` 52.8 already showed it. The new rule was replayed on all seven new recordings. One of them ends the turn too early when the rule is followed as written.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-007 | Open, Low | Resolved | `design-spec.md`, "kept" list | The text now says that only `postToolExecutionResult` is documented |
+
+- New or remaining finding IDs: AR-008 (Medium)
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: 9.95 to 9.8. Category 10 rises to 10 (AR-007); category 11 falls to 8 (AR-008)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: the empty wake after a settlement; Grok's methods and names aren't public; no full-app run; WSL and Antigravity not probed
