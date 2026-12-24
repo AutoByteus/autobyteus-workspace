@@ -49,3 +49,17 @@
 | 2026-12-24 14:12 | API-E09 | Started | | missing system package named with its command; Check again; Chinese card |
 | 2026-12-24 14:14 | API-E09 | Completed | Pass | missing package named with its command (en, zh-CN), Check again returns to Allowed; evidence/API-E09-* |
 | 2026-12-24 14:18 | round 1 | Completed | Fail | API-P01, API-P02 fail; all other cases pass; report and API-REV-001 written; containers, image and scratch data removed |
+| 2026-12-24 15:18 | round 2 | Started | | plan written: rerun P01, P02 first; VM cases V01-V06 new; scratch scripts as round 1; VM data under /var/tmp/ab60-vm-* |
+| 2026-12-24 15:18 | API-P01 | Started | | round 2: probe in Docker test desktop on extensions 5d7fb8b; log evidence/API-P01-round2.log |
+| 2026-12-24 15:27 | API-P01 | Completed | Pass | scale/rotate: a first click is refused and reaches nothing, the next look and click land right; plug/unplug of an unshared screen: actions keep working; evidence/API-P01-round2.log |
+| 2026-12-24 15:27 | API-P02 | Completed | Pass | four variants: refused, only the warm-up Shift on the unshared screen, then screenGone; evidence/API-P02-round2.log |
+| 2026-12-24 15:28 | API-R04 | Completed | Pass | fresh clone of 5d7fb8b: 184/184, packed; evidence/API-R04-round2.log |
+| 2026-12-24 15:29 | API-D01 | Started | | on the server built from 62359603f4 |
+| 2026-12-24 15:30 | API-D01 | Completed | Fail | evidence/API-D01-round2.log |
+| 2026-12-24 15:30 | API-D02 | Started | | on the server built from 62359603f4 |
+| 2026-12-24 15:30 | API-D02 | Completed | Fail | evidence/API-D02-round2.log |
+| 2026-12-24 15:30 | API-D01, API-D02 | Checkpoint | | the two Fail rows above are my runner: corepack had no cache under the temp HOME and could not download pnpm, no test ran; rerunning with node_modules/.bin/vitest |
+| 2026-12-24 15:30 | API-D01 | Started | | on the server built from 62359603f4 |
+| 2026-12-24 15:33 | API-D01 | Completed | Pass | evidence/API-D01-round2.log |
+| 2026-12-24 15:33 | API-D02 | Started | | on the server built from 62359603f4 |
+| 2026-12-24 15:35 | API-D02 | Completed | Pass | evidence/API-D02-round2.log |
