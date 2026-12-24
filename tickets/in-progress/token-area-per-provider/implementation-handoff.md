@@ -1,16 +1,18 @@
 # Implementation Handoff: token-area-per-provider (autobyteus-687)
 
-Status: **Ready for targeted code review** (IR-002, after CRR-001). Task size `Large`, architectural risk `High`, both unchanged.
-Branch `codex/token-area-per-provider` (local, not pushed), code at `5932b76a2f`, base merged: `origin/personal` `13324d3376`.
+Status: **Ready for code review** (IR-003, after ARCH-REV-004: API-F-001 and API-F-002). Task size `Large`, architectural risk `High`, both unchanged.
+Branch `codex/token-area-per-provider` (local, not pushed), code at `7b70bd37af`, tests at `200e79806a`, base merged: `origin/personal` `13324d3376`.
+`origin/personal` has since moved to `58d0740f99` (autobyteus-834). It is not merged here: a trial merge has one conflict, in `docs/design-cases.md`; also changed on both sides are `GLOSSARY.md`, `generated/graphql.ts` and `active-collaboration-root-directory.ts`.
 
 ## Upstream Artifact Package
 
 - Requirements: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/requirements-doc.md`
 - Investigation: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/investigation-notes.md`
-- Design: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/design-spec.md` (SR-022); solution history: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/solution-revision-record.md`
+- Design: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/design-spec.md` (SR-023; step 7 is this round); solution history: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/solution-revision-record.md`
 - Data contract: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/data-contract.md`; audit: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/audit-report.md`; probes: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/probes/`
-- Architecture review: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/design-review-report.md` (ARCH-REV-003, pass), `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/architecture-review-revision-record.md`
+- Architecture review: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/design-review-report.md` (ARCH-REV-004 on SR-023, pass), `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/architecture-review-revision-record.md`
 - UI design (normative): `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`, commit `6d1adf32`, `tickets/done/token-area-687/`
+- Triggering findings: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/api-e2e-execution-coverage-report.md` (API-REV-001: API-15, API-16, API-20), `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider/tickets/in-progress/token-area-per-provider/code-review-report.md` (CRR-003)
 - `spend-limits/` is another ticket (autobyteus-937). Nothing of it is built.
 
 ## What Changed
@@ -27,11 +29,23 @@ A run's usage is kept per runtime model with who paid. The server makes every su
 | `6881d5f0e1` | Merge of `origin/personal` |
 | `e61f3bd83e`, `0cff88fece` | No new folder cycle; two files back under 500 lines. No behavior change |
 | `5932b76a2f` | CR-687-001: Run details sorts by every kind of cost it shows (`compareMoney` beside `moneyFigures`) |
+| `7b70bd37af` | API-F-001, API-F-002: a row of a run keeps how many of its tokens have no price; one rule decides which tokens count; the page shows the number, or "part has no price" where nobody knows it |
+| `200e79806a` | The Statistics probe checks those remarks |
+
+### This round: tokens without a price (SR-023)
+
+- `unpricedTokensOf` (`token-usage/projections/unpriced-tokens.ts`) is the only rule: contract § 3. The fold asks it for each call and adds the answer to the row's `unpriced_tokens`; a daily row asks it when it is read, because all its calls lack the same prices.
+- Empty means "not known" and stays empty, in a row and in every sum with it. Only earlier usage with several price states has it.
+- The migration writes the count in the same statement that makes the row.
+- The page: `UsageMoneyFigures` shows the number (amber), "part has no price" (gray, not known) or nothing (0). Its only exception is a run's card with several rows, where the row below says it (DEC-030, `rowsBelow`). "No bill" stands only when the count is 0.
+- The review's two suggestions are both done: the input that is in no part is never below 0, and the migration needs no second statement.
+- The Analytics query has its own list of row fields. Without the new field there, every row of Token Statistics would have said "part has no price", and TypeScript does not notice it. `operationDocuments.spec.ts` now checks both lists.
 
 ## Reviewed Behavior Implementation Trace
 
 | Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
+| AC-002 (UC-001, 002, 005) | The count has exactly the tokens without a price, in a run, a Team or Org and Token Statistics | `unpriced-tokens` → `token-usage-run-record-state` → row codec → `usage-figures` → GraphQL and live message → `UsageMoneyFigures`, `usageFormatting`, summary cards, chart table | Done in IR-003 |
 | UC-001 | One row per runtime model, live and after a restart | `token-usage-run-fold` → `token-usage-run-repository` (one transaction) → `token-usage-run-aggregate`, `usage-figures` → `tokenUsageMeterStore` → `RunUsageFigures`, `RuntimeModelUsageList` | Done |
 | UC-002 | Team, Org and delegated usage from one sum; notice after each call | `AgentTokenUsageSummaryService`, `DelegatedRunAgentsReader`, `DelegationIndex.subtreeOfAgent`; `run-usage-feed` → `RunStatusService` → `useTokenUsageWorkspaceScope` | Done |
 | UC-003 | Who paid, and the key's name | `UsageBillingResolver`, `codex-thread-billing`, `claudeBillingOf`, `RunKeys.heldKeyIdOf`, `token-usage-display-names` | Done |
@@ -101,7 +115,8 @@ Defects found on the way and fixed: unit prices of merged rows; and the run, Tea
 - Approved decision: `Migration Required` (design spec, Persisted Data / State Transition Decision; contract § 4)
 - Follows the approved decision without a version-specific fallback: `Yes`
 - Implementation: SQL `20261223120000_token_usage_runtime_models`; app-data `20261223_token_usage_earlier_usage_rows`, at startup, one transaction, only adds
-- Focused checks: SQL step, 15 unit cases on made-up copies of the old shapes, four shapes through a real server start, readiness of `token_usage_history`
+- IR-003 changed the SQL step in place (new column `unpriced_tokens`), because no released build has it. **A database made by an earlier build of this branch must be made again**; this concerns only test installs.
+- Focused checks: SQL step, unit cases on made-up copies of the old shapes, four shapes through a real server start, readiness of `token_usage_history`
 - Deviation: `None`
 
 ## Environment Or Dependency Notes
@@ -153,7 +168,21 @@ Not picked: projects, user files, context files, terminal, applications' package
 | Compaction (`compaction`) | `autobyteus-compaction-cache-reuse-live`, `autobyteus-compaction-token-reading-live` | Update: they read the new summary. **Changed and not run**: they call a paid model. The rest of the group is kept |
 | Live suites with a paid model | gated | Keep, not run: no billed call without approval |
 
+**IR-003.** Changed tests are in `token-usage`, `migrations`, `stream-contracts` and `run-history` (`operationDocuments.spec.ts`), all in the plan already.
+
+| Behavior | Tests | Decision |
+| --- | --- | --- |
+| Which tokens have no price | `unit/token-usage/projections/unpriced-tokens` | Added |
+| Count per call, kept in the row, summed, or not known | `usage-figures`, `token-usage-analytics-aggregation-policy`, `token-usage-record-repository.integration`, `token-usage-analytics-graphql.e2e` | Update. The last one expected the wrong 0; it is 240 |
+| Count of earlier usage | `token-usage-earlier-usage-rows-migration` | Add the four price states, and a new call on an unknown count |
+| Remarks on the page | `TokenUsageMeterPanel`, `TokenUsageTaskStatisticsTable`, `TokenUsageBreakdown`, `TokenUsageTrendChart`, `token-statistics-ui-probe` | Update |
+| Queries ask for every field of a row | `operationDocuments` | Update |
+| Org migrations on old data | `agent-org-flat-team-families-v1` | Its fixture builds a database from named SQL steps; it now has this ticket's |
+
 ## Local Implementation Checks Run
+
+IR-003, at the end of the table, covers more than the rounds before: **10 tests of the Org migration (`tests/app-data-migrations/agent-org-flat-team-families-v1`) had been failing since step 1 of this ticket, and my earlier runs did not include that folder.** Only their fixture was at fault: it had no tables of this ticket. They pass now.
+
 
 | Check | Commit | Result |
 | --- | --- | --- |
@@ -171,6 +200,12 @@ Not picked: projects, user files, context files, terminal, applications' package
 | **IR-002:** `tests/unit/secret-management`; `autobyteus-ts` `tests/unit/secrets` | tree of `5932b76a2f` | 186 and 42 passed |
 | **IR-002:** web typecheck, web boundary, localization boundary and literals, `check:test-catalog` | tree of `5932b76a2f` | Pass, 0 production errors, 84 test errors at the baseline |
 | **IR-002:** `check:module-cycles --ticket` | `5932b76a2f` | Exit 0, 0 new pairs, the same 8 review notes as before |
+| **IR-003:** all of the server's `pnpm test:unit` (unit, app-data migrations, architecture, work journal) | tree of `7b70bd37af` | 1,305 files, 11,745 passed, 9 skipped, 1 failed: `tracked-imports`, because the new files were not yet in git; passes after `git add` |
+| **IR-003:** server integration (token usage, startup, config, events), `tests/e2e/token-usage`, `tests/e2e/app-data-migrations` | tree of `7b70bd37af` | Pass after the two corrections in the plan above (fixture, 0 → 240) |
+| **IR-003:** contract packages | tree of `7b70bd37af` | 33, 41 and 9 passed |
+| **IR-003:** all of the web's Vitest | code of `200e79806a` | 910 files, 7,583 passed, 5 skipped, 1 failed: `server-setting-descriptions-catalog`, not from this ticket; the base has it too (FU-912-01 in `tickets/done/autobyteus-912-add-key-always/follow-ups.md`, same 41 against 42) |
+| **IR-003:** `token-statistics-ui-probe`, real server and Chrome, made-up data | code of `200e79806a` | 9 scenarios pass |
+| **IR-003:** both typechecks, module cycles, contract dist, test catalog, codegen, web boundary, localization boundary and literals | `7b70bd37af` | Pass, 0 production errors, test errors at the baseline (760, 84), 0 new pairs, the same 8 notes |
 
 **Merge and reruns** (TESTING.md). Merge `6881d5f0e1`; validated before it: `c48b0a6d57`. In both sets: `demo/graphql/unreachable-operations.json`, `generated/graphql.ts`, `GLOSSARY.md`, `docs/design-cases.md`. One conflict, in `docs/design-cases.md`: autobyteus-944 has Case 64, so this ticket's is Case 65. The generated types were made again from the merged schema. The runs above at `6881d5f0e1` and later are after the merge. No lockfile, Prisma or test-setup change came in.
 
@@ -180,11 +215,15 @@ Not picked: projects, user files, context files, terminal, applications' package
 - References: the approved package named above, VIS-01 to 07, 09 to 11, 13 to 16, 20, 22, 27, 29, 33, 34, 36, 37, 40
 - Rendered: English and Simplified Chinese, 390 and 1440 px, with the data of the approved pictures; four comparisons in `evidence/ui-comparison/`. They match except for dates
 - `token-statistics-ui-probe` against a real server: 9 scenarios pass at `e61f3bd83e`; `token-meter-tps-transport.e2e` (scripted CLI, real server, sockets and browser) passes at `e61f3bd83e`; `token-meter-tps-probe` passed at `eb2d59fe96`
+- IR-003: the remarks were looked at in Run details (English at 1440 px, Chinese at 390 px) and Analytics (English): amber number, gray "part has no price", nothing for 0. The run card in the Token tab was checked in its component only
 - Corrected on the way: the refused queries described above
 - Not seen: the Team and Org tables inside a live run (rendered from their components); the packaged desktop app; a real phone
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
+- API-15 and API-16 again: calls before and after a price, and a call with only a part priced. Server, page and period must give one number.
+- API-20 again, on installs made new: earlier usage of all four price states, then a new call in each. An unknown count stays unknown.
+- A Team in which one member's count is unknown: its total says "part has no price", without a number.
 - A Team whose member delegates a copy on another runtime: the member's row and the total grow while it works (AC-005); reconnect in between (AC-015).
 - A run that changes from one key to another, then rename and remove the first key (AC-029).
 - An update from an older version with usage, then a new call in an old run.

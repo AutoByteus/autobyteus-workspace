@@ -9,6 +9,7 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-001 | Round 1, handoff of 2026-12-23 | SR-020 | N/A | `Fail` | 9.1; category 3 Data-Flow Spines: 7 | AR-001 to AR-007 |
 | ARCH-REV-002 | Round 2, corrections of round 1 | SR-021 | `Fail` | `Fail` | 9.7; category 7 Interface Boundaries: 8 | AR-006, AR-008, AR-009 |
 | ARCH-REV-003 | Round 3, corrections of round 2 | SR-022 | `Fail` | `Pass` | 10; none below 10 | None open |
+| ARCH-REV-004 | Round 4, API/E2E round 1 failed AC-002 | SR-023 | `Pass` | `Pass` | 10; none below 10 | None open; API-F-001, API-F-002 |
 
 ## Revision Entries
 
@@ -83,3 +84,27 @@ None.
 - Score change and the findings behind it: 9.7 to 10. Category 3: 9.5 to 10 (AR-006); 7: 8 to 10 (AR-008); 11: 9.5 to 10 (AR-009)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the web side was read, not run; two suggestions under Residual Risks in the report
+
+### ARCH-REV-004 — Every token without a price is counted
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 4, `/solution_designer`, SR-023 at `a612321ead`
+- Triggering role, report path, and finding IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`, and `/code_reviewer`, `code-review-report.md` (CRR-003); API-F-001, API-F-002
+- Relevant solution revision IDs: `SR-023`
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Pass`
+- What changed: each row of a run stores how many of its tokens have no price. One function decides it, per call for a run and from the tokens of a daily row. Earlier usage priced in part has no known count (DEC-030).
+
+#### Prior Finding Resolution
+
+| Finding | Status | Verified by |
+| --- | --- | --- |
+| AR-001 to AR-009 | Stay resolved | Not touched by SR-023 |
+| API-F-002 | Corrected in the design | 6,000 random calls through the real fold and daily projection: the rule gives exactly the tokens without a cost, per call and per daily row. History of the daily row's identity and of the calculator read back to the table's first commit |
+| API-F-001 | Corrected in the design | Every place of the page with an amount walked; VIS-04 looked at |
+
+- New or remaining finding IDs: None
+- Material classification changes: None (`Large`, `High`)
+- Score change and the findings behind it: none, 10. The 10 of ARCH-REV-003 for categories 2 and 11 was too high: I had not compared C-5's definition of the count with REQ-003 for a row with and without a price
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the page and the changed migration were read, not run; two suggestions under Residual Risks in the report
