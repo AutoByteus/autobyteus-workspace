@@ -2,42 +2,47 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-001)
+- Requirements Doc: `requirements-doc.md` (SR-002)
 - Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md` (incl. the history rewrite of 2026-12-24)
-- Design Spec: `design-spec.md`
-- Supplemental Task Artifacts: `evidence/measure.mjs.txt`, `evidence/IMP-03-*`
+- Solution Revision Record: `solution-revision-record.md` (SR-001, the history rewrite of 2026-12-24, SR-002)
+- Design Spec: `design-spec.md` (SR-002)
+- Supplemental Task Artifacts: `evidence/SR-002-compare*`, `evidence/IMP-0*-SR-002-*`, `evidence/CRR-001-origin*`
 - Design Review Report / Architecture Review Revision Record: `N/A — not applicable`
-- Implementation Handoff: `implementation-handoff.md` (IR-001)
+- Implementation Handoff: `implementation-handoff.md` (IR-002)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report / Code Review Revision Record: `N/A — not applicable` (direct route)
+- Code Review Report / Revision Record: `code-review-report.md`, `code-review-revision-record.md` (`CRR-001`, failure-origin review)
 - Delivery Revision Record: `N/A`
-- API/E2E Revision Record: `api-e2e-revision-record.md` (after the first result)
-- Current API/E2E Revision ID: `N/A`
-- Current Investigation Round: 1
-- Trigger: `/implementation_engineer`, "autobyteus-59 is implemented and ready for API/E2E (direct route)"; `/solution_designer`, rewritten history (fix is now `6cbd4cec65`, was `6c268cee85`)
-- Prior Investigation Reviewed: `N/A`
+- API/E2E Revision Record: `api-e2e-revision-record.md`
+- Current API/E2E Revision ID: `API-REV-001` (round 2 adds `API-REV-002`)
+- Current Investigation Round: 2
+- Trigger: `/implementation_engineer`, "autobyteus-59 IR-002 is implemented and ready for API/E2E again (SR-002, after CRR-001 / CR-001; direct route)"
+- Prior Investigation Reviewed: round 1 of this document
 - Latest Authoritative Investigation: this document
 
 ## Current Requirement And Design Basis
 
-The ready-made agent chat of `@autobyteus/application-frontend-sdk/agent-chat` must show a message box that is as high as its text (one line 44 px wide / 45 px narrow, at most 168 px), with a scrollbar only past the limit, whether or not the application's page sets `border-box` (REQ-001 to 003, AC-001 to 003). The design changes two places: `.abc-input` (own box model, 10 px top and bottom padding) and `grow()` (counts the border). Size Small, risk Low.
+The ready-made agent chat of `@autobyteus/application-frontend-sdk/agent-chat` must show a message box that is as high as its text (at 100 %: one line 44 px wide / 45 px narrow, at most 168 px), with no scrollbar while the text fits: on a page with or without `border-box`, at 1280×850, 390×720 and 320×575, at 100 %, at real screen scales from 1.25 to 3 and at the desktop app's zoom steps (REQ-001 to 003, AC-001 to 003). SR-002 changes how the height is made: `grow()` writes no height; it counts the lines with the scrollbar off and sets `rows`; `.abc-input` has `height: auto`. Size Small, risk Low.
 
-Commit under test: `85ae6c2ea5` (head). `git diff 6c268cee85 6cbd4cec65` outside `tickets/` is empty, and `git diff 6cbd4cec65 HEAD` changes only `tickets/`, so results made on `6c268cee85` still hold.
+Commit under test: `fefad63c3e` (code `fe159a9ddb`; `git diff fe159a9ddb fefad63c3e` changes only `tickets/`).
 
 ## Supported Scenarios And Real Usage
 
 - Designer use cases covered: UC-001 (changed), UC-002 (passing through).
-- Real-use scenarios added: the user's zoom level or screen scaling, and another browser engine (API-03, DESK-02, PHONE-02), under UC-001.
-- Scenarios that fit no listed use case: the panel gets narrower while a draft is in the box (window resized, phone rotated) — DESK-03, see Ambiguities.
+- Real-use scenarios under UC-001, beyond the designer's list:
+  - the user's zoom level or screen scaling, and another browser engine (API-03, API-07, DESK-02, PHONE-02);
+  - text a person really types: a wrapping message, emoji, Chinese, Japanese, Korean, Thai, Hindi, Arabic (API-03, API-07). Fallback fonts have other heights than the page's font; a box sized by rows would be too low if they made a line taller;
+  - zooming while a draft is in the box (DESK-02);
+  - the box sized while it is not on screen: a draft kept while the panel is closed or reduced to its bar, or while the phone hides the kept application (DESK-01, PHONE-01);
+  - tapping or typing inside a long, scrolled draft (PHONE-01).
+- Scenarios that fit no listed use case: the box's width changes while a text stands in it: the page made narrower, the phone rotated. SR-002 puts it outside the ticket (FU-004).
 - Scenarios the designer rejected: a page that styles `.abc-*` itself.
 
 ## Changed Behavior Summary
 
 | UC ID / Boundary | Status | Upstream Evidence | Coverage Consequence |
 | --- | --- | --- | --- |
-| UC-001 the box fits its text | `Changed` | SR-001, E3/E4, IMP-01/02 | Prove in a real application page on desktop and phone, not only on a bare page |
-| UC-002 microphone, Send, Stop beside the box | `Passing through` | IMP-03, IMP-04 | Same place and size as before, checked again in the real page |
+| UC-001 the box fits its text | `Changed` (again) | SR-002, E7/E8, IMP-01/02 | Every round-1 case that reaches `grow()` is run again |
+| UC-002 microphone, Send, Stop beside the box | `Passing through` | IMP-03, IMP-04 | Same place and size, checked again in the real page |
 
 ## Changed Surface And Boundary Classification
 
@@ -45,85 +50,74 @@ Commit under test: `85ae6c2ea5` (head). `git diff 6c268cee85 6cbd4cec65` outside
 | --- | --- | --- | --- | --- | --- |
 | Domain / backend logic | No | — | — | — | — |
 | API / transport / contract | No | — | — | — | — |
-| Frontend component / state | Yes | `grow()`, `.abc-input` | message-box probe (Chrome, bare page, 100 %) | zoom/scaling, other engines | throwaway sweep |
-| Browser integration / user journey | Yes | the chat inside a sandboxed application page | voice-input probe (real host page, asserts no size) | the box's size in the real page | released desktop app, phone web app |
+| Frontend component / state | Yes | `grow()`, `.abc-input` | message-box probe (Chrome, bare page) | other engines; wrapping and non-Latin text at real scales | throwaway sweeps |
+| Browser integration / user journey | Yes | the chat inside a sandboxed application page | voice-input probe (real host page) | the box in the real page | released desktop app, phone web app |
 | Authentication / session / permissions | No | — | — | — | — |
-| Desktop renderer / web-equivalent UI | Yes | the same page in Electron's Chromium | none | Electron's engine and its zoom | released desktop app |
+| Desktop renderer / web-equivalent UI | Yes | the same page in Electron's Chromium | none | Electron's zoom | released desktop app |
 | Desktop shell / Electron-specific integration | No | — | — | — | — |
-| Process / lifecycle | No | — | — | a kept page hidden and shown again (size read while hidden) | phone leave and return |
+| Process / lifecycle | No | — | — | box sized while hidden | journeys |
 | Persisted-data transition | No | — | — | — | — |
 | Worker / queue / distributed coordination | No | — | — | — | — |
 | External integration | No | — | — | — | — |
 
 ## Project Execution Discovery
 
-- Assigned task worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-59-chat-message-box`
-- Project type: pnpm workspace; SDK in TypeScript; web in Nuxt; Electron desktop; server in Node
-- Testing guideline: `TESTING.md` (root), with `TEST-CATALOG.md`
-- Conflicting or unclear instructions: none found
-- Changed build-input paths: `autobyteus-application-frontend-sdk/**` matches; `autobyteus-web/package.json` changes one `test:*` line (not a build input). Fresh-start proof for the SDK is IMP-04 (fresh clone, the release `verify` job's steps) on identical files: reused.
-- Required environment variables or secrets: `N/A` — no provider key, no model
-
-| Instruction / Configuration Path | Authority / Purpose | Commands, Setup, Or Constraints Learned |
-| --- | --- | --- |
-| `TESTING.md` "Browser probes", "Rules" | probes own their stack; isolated instances only | never the user's AutoByteus; fresh `--output-dir` |
-| `TESTING.md` "Cheap gates" | `check:module-cycles --ticket`, catalog, licensing, hygiene, secret gate | on clean commits |
-| `docs/isolated-app-instances.md` | isolated desktop instance | `isolated-app start --app <extracted AppImage>` |
-| `application-voice-input-probe.mjs` header | built server and SDK, own node and Nuxt server | `env -i`, temp `HOME` |
+As round 1. Root `TESTING.md` with `TEST-CATALOG.md`; `docs/isolated-app-instances.md`. No provider key, no model. Fresh-start proof for the SDK: IMP-04 (fresh clone, the release `verify` job's steps) at `fe159a9ddb`: reused.
 
 | Component / Dependency | Working Directory | Start / Setup Command | Notes | Readiness Check | Stop / Cleanup |
 | --- | --- | --- | --- | --- | --- |
-| Released desktop app 1.5.21-beta.2 | scratch `app/` | `gh release download`, `--appimage-extract`, `isolated-app start --app` under `env -i` | own Xvnc display | instance reports its ports | `isolated-app stop`, stop Xvnc |
-| Built node + Nuxt (voice probe) | worktree | built by the probe | own ports and data | the probe's own waits | the probe removes them |
-| Playwright Firefox, WebKit | scratch `browsers/` | `playwright-core install`, three libraries unpacked without sudo | not installed system-wide | launch | delete the folder |
+| Released desktop app 1.5.21-beta.2 | scratch `app-x/` | `gh release download`, sha512, `--appimage-extract`, `isolated-app start --app` under `env -i` | own Xvnc display | instance reports its ports | `isolated-app stop`, stop Xvnc |
+| Built node + Nuxt (voice probe) | worktree | SDK and server builds, then the probe | own ports and data | the probe's own waits | the probe removes them; delete my builds |
+| Playwright 1.66.1 Firefox, WebKit | scratch `browsers/` | `scripts/setup.sh` | not installed system-wide | launch | delete the folder |
 
 | Data / Fixture / Identity Need | Mechanism | Safety | Cleanup |
 | --- | --- | --- | --- |
-| An application with the chat | a fixture package whose page is bundled from this checkout's SDK (and once from the base SDK as control); conversation stood in, so no model | invented words only | removed with the instance's data |
-| Phone pairing | the instance's own Phone Setup | test instance only | removed with the instance |
+| An application with the chat | a fixture package whose page is bundled from this checkout's SDK (controls: SR-001 and base SDK); conversation stood in, so no model | invented words only | removed with the instance's data |
+| Phone pairing | the test instance's own Phone Setup | test instance only | removed with the instance |
 
 ## Independent Group Pick
 
-Disclosure: I had already read the handoff's Test Impact Plan when I made this pick, so it is not independent. It was made again from the diff, the requirements and `TEST-CATALOG.md`.
+Disclosure: not independent. I had read the handoff's Test Impact Plan before picking. Made from the diff, the requirements and `TEST-CATALOG.md`.
 
 | Group | Reason | Cross-cutting kind |
 | --- | --- | --- |
 | `app-sdks` | the change is in the frontend SDK | — |
-| `app-pages` | how applications look to the user; the catalog entry names `agent-chat` | — |
+| `app-pages` | how applications look to the user | — |
 | `others` | every ticket | — |
 
 | Group | In Which Pick | What API/E2E Does With It |
 | --- | --- | --- |
 | `app-sdks` | `Both` | reuse IMP-04 |
-| `app-pages` | `Both` | reuse the new probe's result; run and extend the voice probe; journeys |
-| `others` | `Both` | reuse IMP-05, IMP-06 |
-
-The search over all tests (`abc-input`, `agent-chat`, `mountAgentChat`) also hits the phone cases `mobile-applications-39-cases.mjs` and `-781-cases.mjs`; no `phone` group change is involved.
+| `app-pages` | `Both` | run and extend the message-box probe; run the voice probe; journeys |
+| `others` | `Both` | reuse IMP-05, IMP-06: `git grep` finds no test outside `app-sdks` and `app-pages` that reads a changed file |
 
 ## Existing Durable Coverage Inventory
 
 | Path / Test | Current Intent | Related | Validity | Evidence | Action |
 | --- | --- | --- | --- | --- | --- |
-| `app-pages/application-chat-message-box-probe.mjs` (new) | height and scrollbar on a bare page | AC-001..003 | `Still Valid` | IMP-01 fails on old, IMP-02 passes | extend: screen scaling (API-04) |
-| `app-pages/application-voice-input-probe.mjs` | dictation into a real application page | UC-001 "dictates" | `Needs Update` (asserts no size) | header, VI-02 | add VI-16 (API-05) |
-| Frontend SDK `agent-chat-*` tests | behavior on a fake DOM, no layout | UC-002 | `Still Valid` | IMP-04 | keep |
-| `phone/mobile-applications-39-cases.mjs` | dictation on the phone; reads the box's text | — | `Still Valid` | no size assertion | keep, not run |
-| `phone/mobile-applications-781-cases.mjs` | builds a page with the chat entry | — | `Still Valid` | does not drive the box | keep, not run |
+| `app-pages/application-chat-message-box-probe.mjs` (MB-01..08) | height and scrollbar on a bare page | AC-001..003 | `Needs Update` | MB-06 types only short `line N` rows at real scales; AC-001 also names a long wrapping text | add it to MB-06 |
+| — its MB-06 width check, loosened by 1 px below 100 % | harness sanity: the frame has the intended size | — | `Still Valid` | the sizes are far from the 900 px breakpoint; the texts of MB-06 are not near a wrap | keep |
+| `app-pages/application-voice-input-probe.mjs` (VI-16) | dictation into a real application page | UC-001 | `Still Valid` | asserts the box's size after dictation | run |
+| Frontend SDK `agent-chat-*` tests | behavior on a fake DOM, no layout | UC-002 | `Still Valid` | fake window got `getComputedStyle` | keep |
+| `phone/mobile-applications-39-cases.mjs`, `-781-cases.mjs` | dictation and chat entry on the phone | — | `Still Valid` | no size assertion | keep, not run |
 
 ## Planned Cases
 
+Prior failures first: API-04, DESK-02, API-03.
+
 | Case ID | UC / Criteria | Reality Check | Boundary / Surface | Kind | Command Or Steps | Why |
 | --- | --- | --- | --- | --- | --- | --- |
-| API-01 | UC-001; AC-001, AC-002 | `UC-001, as written` | SDK panel, Chrome | `Reused` | IMP-01, IMP-02 | identical source and probe files |
-| API-02 | UC-002; AC-003 | `UC-002, as written` | SDK tests, typechecks, gates | `Reused` | IMP-03 to IMP-06 | identical files |
-| API-03 | UC-001; REQ-001, REQ-003 | `Passed` | SDK panel in Chrome, Firefox, WebKit at 22 zoom factors, old source as control | `Temporary Probe` | `zoom-sweep.mjs` | 3168 engine runs; engines are not installed for repository probes |
-| API-04 | UC-001; AC-001, REQ-001 | `Passed` | real screen scales 125 to 300 % at the three AC sizes | `Durable` | MB-06 in the message-box probe, Chrome started with `--force-device-scale-factor` | first planned with emulated scaling, which passed and missed the fault |
-| API-05 | UC-001 (dictates); AC-001, AC-002 | `UC-001, as written` | real application page, web renderer, real node | `Durable` | VI-16 in the voice probe; run the whole probe | dictation grows the box in the real page |
-| DESK-01 | UC-001, UC-002; AC-001..003 | `UC-001, as written` | released desktop app, application page | `Journey` | empty, lines, 12 lines, delete, send, close and reopen with a draft; both page box models; old SDK as control | the user saw the fault here |
-| DESK-02 | UC-001; REQ-001 | `Passed` | the desktop app's own zoom | `Temporary Probe` | Ctrl+plus / Ctrl+minus steps, measure | real zoom, not emulated |
-| DESK-03 | (no use case); REQ-001 | `Passed` | desktop window narrowed with a draft | `Temporary Probe` | type, narrow the window, measure | observation of behavior the ticket did not change |
-| PHONE-01 | UC-001, UC-002; AC-001..003 | `UC-001, as written` | phone web app, Chrome with visible scrollbars, 390×720 and 320×575 | `Journey` | as DESK-01, plus leave and return, rotate with a draft | narrow layout; the phone hides a kept page |
-| PHONE-02 | UC-001; AC-001 | `Passed` | phone web app, WebKit (iPhone engine) | `Journey` | empty, several lines, 12 lines | Safari's engine in the real app |
+| API-04 | UC-001; AC-001, REQ-001 | `Passed` | real screen scales and zoom-like factors, three sizes | `Durable` | MB-06 of the message-box probe, with a long wrapping text added | failed in round 1 |
+| DESK-02 | UC-001; REQ-001, AC-001 | `Passed` | the desktop app's own zoom | `Temporary Probe` | Ctrl+minus / Ctrl+plus steps, reload, open, type lines, a wrapping text, emoji and Chinese; zoom with a draft in the box | failed in round 1 |
+| API-03 | UC-001; REQ-001, 003 | `Passed` | Chrome, Firefox, WebKit: zoom factors and text shapes; Firefox also at a real scale | `Temporary Probe` | `rows-engines.mjs` | WebKit failed in round 1; Safari's engine not run by anyone on SR-002 |
+| API-07 | UC-001; AC-001, 002 | `Passed` | Chrome at 27 real scales, three sizes, both page kinds, text shapes, a long placeholder; SR-001 and base as controls | `Temporary Probe` | `rows-sweep.mjs` | rows assume every line is one line height |
+| API-01 | UC-001; AC-001, AC-002 | `UC-001, as written` | SDK panel, Chrome, 100 % | `Durable` | MB-01..05, 07, 08 | the probe is rerun with my addition |
+| API-02 | UC-002; AC-003 | `UC-002, as written` | SDK tests, typechecks | `Reused` | IMP-03 to IMP-05 | code identical at head |
+| API-05 | UC-001 (dictates); AC-001, AC-002 | `UC-001, as written` | real application page, real node | `Durable` | the voice probe, VI-16 | dictation sizes through `grow()` |
+| DESK-01 | UC-001, UC-002; AC-001..003 | `UC-001, as written` | released desktop app, application page | `Journey` | as round 1; SR-001 and base SDK as controls | `grow()` changed |
+| PHONE-01 | UC-001, UC-002; AC-001..003 | `UC-001, as written` | phone web app, Chrome with visible scrollbars, 390×720 and 320×575 | `Journey` | as DESK-01, plus reduce to the bar and back, leave and return, a long draft | narrow sheet |
+| PHONE-02 | UC-001; AC-001 | `Passed` | phone web app, WebKit (iPhone engine) | `Journey` | empty, several lines, wrapping text, 12 lines | Safari's engine in the real app |
+| DESK-03 | (no use case) | — | narrower window with a draft | — | not run | outside the ticket by SR-002 (FU-004) |
 | API-06 | — | `UC-001, as written` | cheap gates on the committed state | `Existing Test` | `check:module-cycles --ticket`, `check:test-catalog`, licensing, hygiene, secret gate | TESTING.md |
 
 - Test progress log needed: `Yes`
@@ -132,22 +126,20 @@ The search over all tests (`abc-input`, `agent-chat`, `mountAgentChat`) also hit
 
 | Case ID | The Whole Sequence | Who, And Why | Coincidences | What The Test Holds Or Scripts | Result |
 | --- | --- | --- | --- | --- | --- |
-| API-03 | A person who zooms the page or uses Firefox or Safari opens the chat and writes | a user with small or large text | none | zoom reproduced by the device scale factor | `Passed` |
-| API-04 | A person on a laptop at 150 % scaling writes a message | Windows default on many laptops | none | device scale factor | `Passed` |
-| DESK-02 | The user presses Ctrl+plus or Ctrl+minus, then writes | anyone who changes the text size | none | the real menu keys | `Passed` |
-| DESK-03 | The user types a draft, narrows the window or rotates the phone, sends later | ordinary | none | window resize | `Passed` |
+| API-03 | A person who uses Firefox or Safari, zoomed or not, opens the chat and writes | ordinary | none | zoom stood for by the device scale factor | `Passed` |
+| API-04, API-07 | A person on a scaled screen writes a message, in their language, with emoji | ordinary; 150 % is a common Windows default | none | the scale given to Chrome at start | `Passed` |
+| DESK-02 | The user presses Ctrl+plus or Ctrl+minus, then writes; or zooms while a draft is in the box | anyone who changes the text size | none | the real keys | `Passed` |
 | PHONE-02 | An iPhone user opens the application's chat and writes | ordinary | none | WebKit desktop build as the iPhone engine | `Passed` |
 
 ## Durable Coverage To Add
 
-| Case ID | Planned Test Path | Why |
-| --- | --- | --- |
-| API-04 | `autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs` (MB-06) | the probe measures only at 1 device pixel per CSS pixel |
-| API-05 | `autobyteus-web/tests/e2e/app-pages/application-voice-input-probe.mjs` (VI-16) | no test measures the box in a real application page |
+None new.
 
 ## Durable Coverage To Update
 
-None beyond the two additions.
+| Case ID | Test Path | Change | Why |
+| --- | --- | --- | --- |
+| API-04 | `autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs` (MB-06) | also a long wrapping text at each scale | AC-001 names it, and no real-scale case types a text that wraps |
 
 ## Durable Coverage To Remove
 
@@ -155,35 +147,32 @@ None.
 
 ## Desktop Application Validation Plan
 
-- Desktop framework: Electron.
-- Instructions used: `TESTING.md` "Test layers" and "Rules"; `docs/isolated-app-instances.md`.
-- Web-equivalent behavior: the whole change (it lives in the application's own page).
-- Shell-specific behavior: the zoom of the desktop window.
-- Approach: a released desktop app hosts a fixture application built with the commit's SDK. The fix reaches users exactly this way (the application is built again; AutoByteus needs no change), so no worktree desktop build is needed.
+- As round 1: a released desktop app hosts a fixture application built with the commit's SDK. The fix reaches users this way (the application is built again; AutoByteus needs no change).
+- Web-equivalent behavior: the whole change. Shell-specific: the window's zoom.
 - The user's running app is not touched: isolated instance, own display, `env -i`.
 
 ## Live Environment And Fixture Plan
 
-- Order: Xvnc; isolated instance; import the two fixture packages; desktop journeys; enable remote access, pair; phone journeys; stop.
-- Evidence: measured box geometry (`clientHeight`, `scrollHeight`, height, scrollbar width) as JSON, and screenshots.
+- Xvnc; isolated instance; import the fixture packages; desktop journeys; enable phone access, pair; phone journeys; stop.
+- Evidence: measured box geometry as JSON, and screenshots.
 - Owned processes: Xvnc, the isolated instance, headless browsers; scratch folder `scratch-59-api-e2e`.
 
 ## Not Tested / Infeasible / Deferred
 
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Follow-Up |
 | --- | --- | --- | --- | --- |
-| A real iPhone or Android phone, a real Safari | no device or macOS here | low: WebKit and a narrow Chrome are run | `No` — not required by any criterion | listed as residual |
+| A real iPhone or Android phone, a real Safari, macOS, Windows, a physical scaled screen | no device or system here | low: WebKit, a narrow Chrome and real device scale factors are run | `No` — not required by any criterion | listed as residual |
 
 ## Ambiguities Or Reroute Triggers
 
 | Issue | Classification | Evidence | Recommended Owner |
 | --- | --- | --- | --- |
-| A draft in the box while the panel gets narrower is not measured again (unchanged by this ticket; no listed use case names it) | `Design Impact` in the skill's terms, but outside the ticket by `ticket-scope.md`: a follow-up, not a reroute | `implementation-handoff.md` "Known Risks"; DESK-03 | Solution Designer through `follow-ups.md` |
+| A text in the box while its width changes | decided: outside the ticket | SR-002, FU-004 | — |
 
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (two additions)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (one update; one `TESTING.md` rule)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
-- Notes: API-03 was run while this plan was being written (it is a throwaway probe and changes nothing in the repository). What the run changed in the plan: emulated scale factors (API-03, first API-04) do not round layout as real zoom or screen scaling does. After DESK-02 and API-04 failed, DESK-03, PHONE-01 and PHONE-02 were left for the next round, because a new `grow()` changes what they measure.
+- Notes: the unchanged probe was run at `fefad63c3e` before this rewrite (97 of 97), and API-07 was started while it was written. Neither changes the repository.
