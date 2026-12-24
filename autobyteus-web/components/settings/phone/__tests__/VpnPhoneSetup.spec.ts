@@ -152,8 +152,11 @@ describe('Phone Setup on a VPN the owner runs', () => {
     expect(wrapper.find('[data-testid="phone-vpn-trouble"]').exists()).toBe(false);
 
     phones.phones[0]!.paired = true;
+    devices = [paired('device_new', 'Phone')];
     await later();
     expect(wrapper.get('[data-testid="phone-vpn-done"]').text()).toContain('Phone is connected to Home Mac.');
+    // VIS-055: the phone is in Connected phones at once, not only after the page is opened again.
+    expect(wrapper.get('[data-testid="phones-active-list"]').text()).toContain('Phone');
     expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(false);
 
     await wrapper.get('[data-testid="phone-vpn-another"]').trigger('click');

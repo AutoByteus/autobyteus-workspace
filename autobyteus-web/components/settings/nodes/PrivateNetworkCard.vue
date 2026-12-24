@@ -80,8 +80,9 @@
       <li v-for="request in shownRequests" :key="request.id" class="bg-blue-50/40 px-5 py-3.5" :data-testid="`private-network-request-${request.name}`">
         <div class="pn-split gap-3">
           <div class="min-w-0">
-            <!-- private-network-661 (D-5, REQ-008): by plain address the request names the address it gave; no account is known -->
-            <p v-if="!request.machine" class="text-sm font-semibold text-slate-900">{{ t(k('requests.wantsAddress'), { name: request.name, address: plainAddress(request.address) }) }}</p>
+            <!-- private-network-661 (D-5, REQ-008): without a known account (asked by plain address, or a VPN that has no
+              accounts, autobyteus-945) the request names the node's address -->
+            <p v-if="!request.machine || !request.account" class="text-sm font-semibold text-slate-900">{{ t(k('requests.wantsAddress'), { name: request.name, address: plainAddress(request.address) }) }}</p>
             <template v-else>
               <p class="text-sm font-semibold text-slate-900">{{ t(k('requests.wants'), { name: request.name, account: who(request.account) }) }}</p>
               <p class="mt-0.5 text-xs text-slate-500"><span class="font-mono">{{ network.machineOf(request.machine)?.ip ?? plainAddress(request.address) }}</span></p>

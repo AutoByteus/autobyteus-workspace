@@ -162,7 +162,12 @@ async function follow(): Promise<void> {
     if (renewed.value) qr.value = null;
     return;
   }
-  if (phone.value?.paired) { finish(phone.value.name); return; }
+  if (phone.value?.paired) {
+    const { name } = phone.value;
+    await store.refreshDevices().catch(() => undefined); // its row under Connected phones (VIS-055)
+    if (!disposed) finish(name);
+    return;
+  }
   if (!knownPhones) return;
   await store.refreshDevices().catch(() => undefined);
   const added = store.activeDevices.find((entry) => !knownPhones?.has(entry.deviceId));

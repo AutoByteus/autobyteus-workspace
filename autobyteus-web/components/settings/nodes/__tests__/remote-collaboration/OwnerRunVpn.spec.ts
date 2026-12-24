@@ -82,6 +82,17 @@ describe('Private network card with a VPN the owner runs', () => {
     expect(wrapper.get('[data-testid="private-network-setup-text"]').text()).toBe('Home Mac does not answer.')
   })
 
+  it('a request to pair names the node by its address: this VPN has no accounts', async () => {
+    setProviders({})
+    network.overview = overview({ machines: [{ name: 'Office PC', ip: '10.94.0.2', id: 'dev_office', account: null }] }) as never
+    network.pending = [{ id: 'req_1', nodeId: 'srv_office', name: 'Office PC', address: 'http://10.94.0.2:8000', machine: 'dev_office', account: null }] as never
+    const wrapper = mount(PrivateNetworkCard, { props: { part: 'requests' } })
+    await flushPromises()
+    const request = wrapper.get('[data-testid="private-network-request-Office PC"]')
+    expect(request.text()).toContain('Office PC at 10.94.0.2:8000 wants to pair')
+    expect(request.text()).not.toContain('added by')
+  })
+
   it('VIS-043 Found on your VPN lists the network\'s computers, each with Control and Pair', async () => {
     setProviders({})
     network.foundOnPrivate = [{ nodeId: 'srv_office', name: 'Office PC', address: 'http://10.94.0.2:8000', mine: false, provider: VPN,
