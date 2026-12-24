@@ -62,6 +62,9 @@ export const routeAccessFor = (request: RouteRequest): RouteAccess => {
   if (isPath(path, "/mobile")) return EXEMPT;
   if (path === "/rest/health") return EXEMPT;
   if (path === "/rest/remote-access/status" && method === "GET") return EXEMPT;
+  // autobyteus-945 C-6: the phone just added to this computer's VPN has no credential yet. The handler answers only that
+  // phone's connection over the network, and everyone else as a server without the route.
+  if (path === "/rest/remote-access/added-phone" && (method === "GET" || method === "POST")) return EXEMPT;
   if (EXEMPT_EXCHANGES.has(path) && method === "POST") return EXEMPT;
   if (isPath(path, "/mcp/gateway")) return TOOL_ENDPOINT;
   if (!request.isWebSocketUpgrade && isSharedVaultRead(method, path)) return VAULT_CLIENT;

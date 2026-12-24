@@ -1341,12 +1341,15 @@ export type ExtensionItemGql = {
   message?: Maybe<Scalars['String']['output']>;
   messageTranslations?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
+  needsSetup: Scalars['Boolean']['output'];
   networkKind?: Maybe<Scalars['String']['output']>;
   notAvailableReason?: Maybe<Scalars['String']['output']>;
+  ownerRun: Scalars['Boolean']['output'];
   platforms: Array<Scalars['String']['output']>;
   progress?: Maybe<ExtensionProgressGql>;
   provides?: Maybe<Scalars['String']['output']>;
   ready?: Maybe<Scalars['Boolean']['output']>;
+  removeWarning?: Maybe<Scalars['JSON']['output']>;
   starting: Scalars['Boolean']['output'];
   state: Scalars['String']['output'];
   translations?: Maybe<Scalars['JSON']['output']>;
@@ -3024,6 +3027,8 @@ export type PrivateNetworkGql = {
   machines: Array<PrivateNetworkMachineGql>;
   message: Scalars['String']['output'];
   possiblyBlocked: Array<PossiblyBlockedNodeGql>;
+  range?: Maybe<Scalars['String']['output']>;
+  server?: Maybe<PrivateNetworkServerGql>;
   state: Scalars['String']['output'];
   vpn: PrivateNetworkVpnGql;
 };
@@ -3036,6 +3041,14 @@ export type PrivateNetworkMachineGql = {
   name: Scalars['String']['output'];
   online: Scalars['Boolean']['output'];
   sharedBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type PrivateNetworkServerGql = {
+  __typename?: 'PrivateNetworkServerGql';
+  devices: Array<Scalars['String']['output']>;
+  here: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  port: Scalars['Int']['output'];
 };
 
 export type PrivateNetworkThisMachineGql = {

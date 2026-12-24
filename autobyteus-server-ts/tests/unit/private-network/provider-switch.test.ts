@@ -15,6 +15,8 @@ import type { HostVpn } from "../../../src/remote-access/services/vpn-facts.js";
 
 const OWN_VPN = "private-network-own-vpn";
 const STANDIN = "private-network-standin";
+/** A network its owner makes (autobyteus-945, `ownerRun`). */
+const OWNED = "private-network-owned";
 const VPN: HostVpn = Object.freeze({ interface: "utun4", address: "10.77.0.2", range: "10.77.0.0/24", acceptedRanges: Object.freeze(["10.77.0.0/24"]) });
 const OTHER_VPN: HostVpn = Object.freeze({ interface: "utun5", address: "10.9.0.4", range: "10.9.0.0/24", acceptedRanges: Object.freeze(["10.9.0.0/24"]) });
 /** A client on the VPN (another node over Your VPN), and one on the LAN. */
@@ -27,7 +29,10 @@ afterEach(() => { for (const stop of stops.splice(0)) stop(); });
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** One node: two installed providers (Your VPN routed, a stand-in overlay), the real role, admission and switch. */
-const nodeWith = (input: { on: string | null; standinJoins: boolean; vpns?: HostVpn[]; chosen?: string | null }) => {
+const nodeWith = (input: {
+  on: string | null; standinJoins: boolean; vpns?: HostVpn[]; chosen?: string | null;
+  owned?: { needsSetup: boolean; status: Record<string, unknown> };
+}) => {
   const enabled = new Set<string>(input.on ? [input.on] : []);
   const turned: string[] = [];
   let vpns = input.vpns ?? [VPN];
@@ -50,16 +55,22 @@ const nodeWith = (input: { on: string | null; standinJoins: boolean; vpns?: Host
         ? { state: "joined", message: "Connected.", machine: { name: "node", ip: "100.88.10.10", id: "m-1", account: null } }
         : { state: "notJoined", message: "Sign in.", machine: null };
     },
+    [OWNED]: (action) => {
+      if (action !== "status") throw new Error(`no ${action}`);
+      return input.owned!.status;
+    },
   };
-  const descriptions: Record<string, { provides: "private-network"; networkKind: "routed" | null }> = {
+  const descriptions: Record<string, { provides: "private-network"; networkKind: "routed" | null; ownerRun?: boolean }> = {
     [OWN_VPN]: { provides: "private-network", networkKind: "routed" },
     [STANDIN]: { provides: "private-network", networkKind: null },
+    [OWNED]: { provides: "private-network", networkKind: null, ownerRun: true },
   };
   const extensions = {
     enabledProvider: async () => [...enabled][0] ?? null,
     installedDescription: async (id: string) => (descriptions[id] ?? null) as never,
     list: async () => ({ catalog: "verified", platform: "darwin-arm64",
-      extensions: [{ id: OWN_VPN, name: "Your VPN" }, { id: STANDIN, name: "Stand-in" }] }) as never,
+      extensions: [{ id: OWN_VPN, name: "Your VPN" }, { id: STANDIN, name: "Stand-in" },
+        { id: OWNED, name: "AutoByteus VPN", ownerRun: true, needsSetup: input.owned?.needsSetup ?? false }] }) as never,
     callAction: async (id: string, action: string, actionInput: { json: unknown }) => {
       if (!enabled.has(id)) throw Object.assign(new Error(`${id} is turned off on this node.`), { code: "EXTENSION_OFF" });
       return parts[id]!(action, actionInput.json);
@@ -75,10 +86,7 @@ const nodeWith = (input: { on: string | null; standinJoins: boolean; vpns?: Host
   const changed = () => events.emit("changed");
   const role = new PrivateNetworkRole({ extensions, hostVpns: async () => vpns, runsInContainer: () => false, changed });
   let visible = true;
-  const visibility = { set: async (change: { privateNetwork?: boolean | null }) => {
-    if (typeof change.privateNetwork === "boolean") visible = change.privateNetwork;
-    return { privateNetwork: visible, localNetwork: false };
-  } };
+  const visibility = { resetShared: () => { visible = false; } };
   const peers = { list: async () => [{ nodeId: "srv_b", name: "linux-box", provider: OWN_VPN }, { nodeId: "srv_c", name: "nas", provider: null }] };
   const providerSwitch = new ProviderSwitch({ extensions, role, peers, visibility, changed, readyTimeoutMs: 150, pollMs: 10 });
   // As the composition: admission accepts the VPN in use and, during a switch, the held ranges.
@@ -178,7 +186,56 @@ describe("ProviderSwitch (autobyteus-736 C-6)", () => {
     const node = nodeWith({ on: OWN_VPN, standinJoins: false });
     await expect(node.providerSwitch.preview(STANDIN)).resolves.toEqual({
       from: OWN_VPN, to: STANDIN, toKind: "overlay", vpns: [{ address: "10.77.0.2", range: "10.77.0.0/24", interface: "utun4" }],
-      pairedOverFrom: [{ nodeId: "srv_b", name: "linux-box" }], needsChoice: false, blocked: null, targetReady: "unknown", switching: false, lastSwitch: null,
+      pairedOverFrom: [{ nodeId: "srv_b", name: "linux-box" }], needsChoice: false, blocked: null, targetReady: "unknown",
+      needsSetup: false, endsFor: [], switching: false, lastSwitch: null,
     });
+  });
+});
+
+describe("ProviderSwitch to and from a network its owner makes (autobyteus-945)", () => {
+  const joined = (extra: Record<string, unknown> = {}) => ({ state: "joined", message: "", machine: { name: "node", ip: "10.94.0.1", id: "server", account: null },
+    range: "10.94.0.0/24", ...extra });
+  const notOn = (problem: string | null) => ({ state: "unreachable", message: "The VPN is not running.", machine: null, range: "10.94.0.0/24",
+    server: { name: "Home Mac", here: true, port: 51820, devices: ["Laptop", "Sam's iPhone"] }, problem });
+
+  it("one not set up yet is switched to at once, without waiting for it", async () => {
+    const node = nodeWith({ on: STANDIN, standinJoins: true, owned: { needsSetup: true, status: { state: "notJoined", message: "", machine: null } } });
+    await expect(node.providerSwitch.preview(OWNED)).resolves.toMatchObject({ toKind: "overlay", needsSetup: true, endsFor: [] });
+    const before = Date.now();
+    await node.providerSwitch.start(OWNED);
+    await node.providerSwitch.settled();
+    expect(Date.now() - before).toBeLessThan(150);
+    expect([...node.enabled]).toEqual([OWNED]);
+    expect(node.visible()).toBe(false);
+    expect((await node.providerSwitch.preview(STANDIN)).lastSwitch).toMatchObject({ to: OWNED, outcome: "switched", reason: null, cause: null });
+  });
+
+  it("one that is set up and joins is switched to, as any overlay", async () => {
+    const node = nodeWith({ on: STANDIN, standinJoins: true, owned: { needsSetup: false, status: joined() } });
+    await node.providerSwitch.start(OWNED);
+    await node.providerSwitch.settled();
+    expect((await node.providerSwitch.preview(STANDIN)).lastSwitch).toMatchObject({ outcome: "switched", cause: null });
+  });
+
+  for (const [problem, code] of [["portInUse", "portInUse"], ["noAnswer", "noAnswer"], [null, "notStarted"]] as const) {
+    it(`one that is not on in time puts the old provider back and keeps the cause ${code}, read before it is off`, async () => {
+      const node = nodeWith({ on: STANDIN, standinJoins: true, owned: { needsSetup: false, status: notOn(problem) } });
+      await node.providerSwitch.start(OWNED);
+      await node.providerSwitch.settled();
+      expect(node.turned).toEqual([`${STANDIN} off`, `${OWNED} on`, `${OWNED} off`, `${STANDIN} on`]);
+      const { lastSwitch } = await node.providerSwitch.preview(OWNED);
+      expect(lastSwitch).toMatchObject({ to: OWNED, outcome: "failed", cause: { code, server: "Home Mac", port: 51820 } });
+      expect(lastSwitch!.reason).toMatch(/^AutoByteus VPN did not start within \d+ s\.$/);
+      expect(node.visible()).toBe(true);
+    });
+  }
+
+  it("away from it on its server: the preview names the devices for which its network ends", async () => {
+    const node = nodeWith({ on: OWNED, standinJoins: true, owned: { needsSetup: false,
+      status: joined({ server: { name: "Home Mac", here: true, port: 51820, devices: ["Laptop", "Sam's iPhone"] } }) } });
+    await expect(node.providerSwitch.preview(STANDIN)).resolves.toMatchObject({ from: OWNED, needsSetup: false, endsFor: ["Laptop", "Sam's iPhone"] });
+    const member = nodeWith({ on: OWNED, standinJoins: true, owned: { needsSetup: false,
+      status: joined({ server: { name: "Home Mac", here: false, port: 51820, devices: [] } }) } });
+    await expect(member.providerSwitch.preview(STANDIN)).resolves.toMatchObject({ endsFor: [] });
   });
 });

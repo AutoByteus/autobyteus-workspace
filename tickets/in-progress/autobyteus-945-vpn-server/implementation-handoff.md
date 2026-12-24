@@ -231,26 +231,28 @@ What the node must do so that the built parts work (the contract's C6 and C7, wi
 
 ## Test Impact Plan
 
-The launcher and phone rows were written before the workspace code changed (base: branch commit `d7183b3af5`) and
-updated as the change grew. The program repository has its own tests and no catalog; they are under Checks Run. The node
-and web rows are a first pick: their searches run when that work starts, because the code they search is not final.
+The launcher and phone rows were written before the workspace code changed (base: branch commit `d7183b3af5`). The
+node, extension-package and web rows were written before that code changed (`IR-004`, base: `86c6d9d81a`, which is this
+branch with 834's `a2b36d98ca` merged; extensions `445864b`). The program repository has its own tests and no catalog;
+they are under Checks Run. The extensions repository has no catalog: its `tests/<id>.test.mjs` files are listed below.
 
 Picked groups: every group whose feature the change touches, and every group the catalog names for this kind of change.
 
 | Group | Reason | Cross-cutting kind (or `—`) |
 | --- | --- | --- |
-| `build-release` | the launcher's scripts change; their offline tests are in `scripts/tests/` | — |
+| `build-release` | the launcher's scripts change (their offline tests are in `scripts/tests/`); the web's build-release specs check texts and GraphQL operations | — |
 | `android-app` | the start screen looks for a computer on the VPN and offers it | — |
 | `ios-app` | the same on the iPhone | — |
-| `remote-access` | the added-phone route, the paired device's `privateNetworkDevice`, the Phone Setup tab (node) | 3 (shape of a record) |
-| `remote-collaboration` | private-network role, phones, visibility, provider switch, Nodes page cards (node) | 3 |
-| `extensions` | contract version 6, `ownerRun`, `needsSetup`, `removeWarning`, Extensions page (node) | 3 |
-| `node-access` | two new routes and the control socket's `vpn-start` (node) | — |
-| `server-lifecycle` | compositions wire the new owners (node) | 9 |
+| `remote-access` | the added-phone routes, the paired record's `privateNetworkDevice`, the Phone Setup tab | 3 |
+| `remote-collaboration` | private-network role, phones, visibility, provider switch, headless start, Nodes page | 3, 5, 9 |
+| `extensions` | contract version 6, `ownerRun`, `needsSetup`, `removeWarning`, `host`/`deviceRemoved`, Extensions page | 3, 5 |
+| `computers` | the extension item and status gain fields; its role tests assert them | 5 |
+| `node-access` | two exempt routes, two owner routes, the control socket's `vpn-start` and its line limit | 3 |
+| `server-lifecycle` | compositions wire the new owners | 9 |
 | `migrations` | named by kind 9 | 9 |
-| `projects` | named by kind 9 | 9 |
+| `projects` | named by kinds 5 and 9 | 5, 9 |
 | `app-runtime` | named by kind 9 | 9 |
-| `web-shell` | new texts in `localization/messages/{en,zh-CN}` (node) | — |
+| `web-shell` | new texts in `localization/messages/{en,zh-CN}` | — |
 | `others` | every ticket | — |
 
 Unaffected areas: the groups not picked, gathered under one reason each.
@@ -260,42 +262,56 @@ Unaffected areas: the groups not picked, gathered under one reason each.
   `token-usage`, `agent-tools`, `mcp-and-tool-lists`, `skills`, `memory`, `memory-sync`, `work-journal`,
   `agent-definitions`, `agent-packages`, `teams`, `orgs`, `collaboration`, `run-history`, `restart-resume`,
   `context-files`, `user-files`
-- Not touched: `file-explorer`, `workspaces`, `terminal`, `app-catalog`, `app-config`, `app-pages`, `app-sdks`,
-  `llm-providers`, `updates`, `message-gateway`, `desktop-shell` (the Electron proxy is kept as it is), `settings`
-  (the changed Settings pages' tests belong to `extensions`, `remote-access` and `remote-collaboration`), `phone`
-  (the web's phone shell does not change; the native start screen is `android-app` / `ios-app`)
+- Not touched: `file-explorer`, `file-shares` (its server part and role do not change), `workspaces`, `terminal`,
+  `app-catalog`, `app-config`, `app-pages`, `app-sdks`, `llm-providers`, `updates`, `message-gateway`, `desktop-shell`
+  (the Electron proxy is kept as it is), `settings` (the changed Settings pages' tests belong to `extensions`,
+  `remote-access` and `remote-collaboration`), `phone` (the web's phone shell does not change)
 - No `autobyteus-ts` or stream-contract change: `ts-llm`, `ts-tools`, `ts-agent`, `ts-memory`, `ts-other`,
   `stream-contracts`
-- The launcher's existing commands keep their words: `computers` (its web command strings do not change)
+- The launcher's existing commands keep their words
 
 Search: every name the change removes or renames, and every owner it changes. A test found is a candidate whatever its group.
 
 | Name Or Owner | Command | Tests Found |
 | --- | --- | --- |
-| Launcher files, their revision and usage | `git grep -lE 'public/docker\|autobyteus-docker(\.sh\|\.ps1\|\.d)?\|launcher-revision' -- '*test*' '*spec*' 'scripts/tests'` | `scripts/tests/test_public_docker_launcher_{access_code,revision,shared_workspace,stop,update}.py`, `scripts/tests/test_docker_build_context_sources.py`, `scripts/tests/windows/launcher-access-code-smoke.ps1`, Docker starter tests (their messages name `upgrade --all`, unchanged), `dockerNodeLauncherCommands.spec.ts`, `DockerNodeStartGuideCard.spec.ts`, `NodeAccessNotice.spec.ts`, `NodeServerUpdate.spec.ts`, `node-update-routes.test.ts`, `remote-nodes-page-probe.mjs`, `remove-docker-desktop-computers-live.e2e.test.ts` |
-| The launcher's control-socket variable, renamed (`ACCESS_CODE_SOCKET` / `$Script:AccessCodeSocket` to `NODE_CONTROL_SOCKET` / `$Script:NodeControlSocket`) | `git grep -nE 'ACCESS_CODE_SOCKET\|AccessCodeSocket'` | `test_public_docker_launcher_access_code.py` (its PowerShell text contract; searched after the rename, when that case failed) |
-| Start screens (`StartScreen`, `StartViewController`, their callbacks) | `git grep -nE 'StartScreen\|StartViewController' -- autobyteus-android autobyteus-ios` | none (the Android device tests only share the words "start screen") |
-| The other changed phone-app owners and test helpers | `git grep -lE 'ShellUi\|ShellUI\|ShellStyle\|ConnectingScreen\|AppShellCoordinator\|SceneDelegate\|MainActivity\b\|TinyHttpServer\|TinyHTTPListener\|fake-mobile-server\|ios-simulator-smoke' -- '*Test*' '*test*' '*spec*' autobyteus-ios/scripts .github/workflows` | `MainActivityManifestTest.kt`, `NodeMediaHttpTest.kt`, `NodeMediaHTTPTests.swift`, the iPhone UI tests, `ios-release-contract-check.py`, `ios-simulator-smoke.sh`, `release-ios.yml` |
+| Launcher files, their revision and usage | `git grep -lE 'public/docker\|autobyteus-docker(\.sh\|\.ps1\|\.d)?\|launcher-revision' -- '*test*' '*spec*' 'scripts/tests'` | `scripts/tests/test_public_docker_launcher_{access_code,revision,shared_workspace,stop,update}.py`, `scripts/tests/test_docker_build_context_sources.py`, `scripts/tests/windows/launcher-access-code-smoke.ps1`, Docker starter tests, `dockerNodeLauncherCommands.spec.ts`, `DockerNodeStartGuideCard.spec.ts`, `NodeAccessNotice.spec.ts`, `NodeServerUpdate.spec.ts`, `node-update-routes.test.ts`, `remote-nodes-page-probe.mjs`, `remove-docker-desktop-computers-live.e2e.test.ts` |
+| The launcher's control-socket variable, renamed | `git grep -nE 'ACCESS_CODE_SOCKET\|AccessCodeSocket'` | `test_public_docker_launcher_access_code.py` |
+| Start screens and phone-app owners | `git grep -lE 'StartScreen\|StartViewController\|ShellUi\|ShellUI\|ShellStyle\|ConnectingScreen\|AppShellCoordinator\|SceneDelegate\|MainActivity\b\|TinyHttpServer\|TinyHTTPListener\|fake-mobile-server\|ios-simulator-smoke' -- '*Test*' '*test*' '*spec*' autobyteus-ios/scripts .github/workflows` | `MainActivityManifestTest.kt`, `NodeMediaHttpTest.kt`, `NodeMediaHTTPTests.swift`, the iPhone UI tests, `ios-release-contract-check.py`, `ios-simulator-smoke.sh`, `release-ios.yml` |
+| Server owners whose inputs change | `git grep -lE 'new NodeVisibility\(\|new ProviderSwitch\(\|new ServerPartHost\(\|new LocalControlSocket\(\|new PrivateNetworkRole\(\|new RemoteAccessPairingService\(\|new PairedDeviceService\(' -- '*/tests/*'` | `unit/private-network/{local-network,node-info,provider-switch,private-network-role}.test.ts`, `unit/extensions/extension-parts.test.ts`, `unit/node-access/{access-code,local-control-socket}.test.ts`, `unit/remote-access/{paired-phone-host,pairing-auth-service}.test.ts` |
+| Route registration and permissions | `git grep -lE 'registerRemoteAccessRoutes\|registerPrivateNetworkRoutes\|routeAccessFor\|pairing-exchanges'` | `unit/private-network/{found-nodes,node-info}.test.ts`, `unit/node-access/{node-route-permissions,access-code}.test.ts`, `unit/api/rest/extensions/{extensions,voice-input}-routes.test.ts`, `architecture/others/node-access-boundaries.test.ts`, `e2e/{node-desktop,remote-access,node-access,…}` pairing tests, `unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts` |
+| Extension description, item and status fields | `git grep -lE 'readExtensionDescription\|describesSameExtension\|needsHostNetwork\|turnOffWarning\|composeExtensions\|ExtensionItemFields'` | `fixtures/extension-packages.ts`, `unit/extensions/{extension-availability,extension-manager,extension-parts,extension-own-nodes-role,voice-input-availability}.test.ts`, `unit/computers/computer-engine-role.test.ts`, `e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts`, web `ExtensionCard`, `ExtensionDialogs`, `ExtensionsManager`, `extensionsStore` specs |
+| Web owners | `git grep -lE 'isPrivateNetworkAddress\|phoneConnectionWays\|composeConnectionWays\|useOwnVpnStore\|PhonesPanel\|ConnectedPhones\|PhoneWayTab\|PrivateNetworkCard\|ProviderSwitchDialog\|connectExtensionPage\|ExtensionPageFrame\|useExtensionsStore\|ExtensionCard\|ExtensionDialogs' -- 'autobyteus-web/**/__tests__/*' autobyteus-web/tests` | specs named in the table below, `tests/e2e/fixtures/nodes-sections-layout.page.vue`, `tests/e2e/extensions/computer-engine-extensions-page-probe.mjs`, `localizationLiteralAudit.spec.ts`, `app-font-size-fixed-px-audit.integration.test.ts` |
 
 Coverage decisions: the picked groups' tests and the search's hits. A new test goes into its group's folder.
 
 | Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
 | --- | --- | --- | --- | --- |
-| `scripts/tests/test_public_docker_launcher_vpn.py` | `build-release` | `Add` | UC-001, REQ-011, REQ-014, AC-012 | the `vpn` command, the UDP port check, what is left unchanged on refusal |
-| `scripts/tests/test_public_docker_launcher_{revision,update}.py` | `build-release` | `Needs Update` | AC-009 | each publishes revision 2 as the newer one; the launcher becomes revision 2 |
-| `scripts/tests/test_public_docker_launcher_shared_workspace.py` | `build-release` | `Needs Update` | AC-009 | its fake Docker learns the port check, `port`, `vpn-start` and a stopped container; its module lists gain `vpn.sh` / `Vpn.ps1` |
-| `scripts/tests/test_public_docker_launcher_access_code.py` | `build-release` | `Needs Update` | AC-009 | the renamed variable; `Vpn.ps1` in its parse list |
-| `scripts/tests/windows/launcher-access-code-smoke.ps1`, `docker.ps1` | `build-release` | `Needs Update` | AC-009, AC-012 | the smoke gains the `vpn` steps; its fake Docker the port |
-| `scripts/tests/test_public_docker_launcher_{stop,state_ownership}.py`, `test_docker_build_context_sources.py` | `build-release` | `Still Valid` | AC-009 | existing commands behave as before |
-| The other launcher search hits (web, server, starter) | several | `Still Valid` | AC-009 | they read launcher commands that keep their words |
-| Android `AddedNodeFinderTest.kt`, `AddedNodeOfferTest.kt` | `android-app` | `Add` | REQ-013, AC-010 | when a look starts, which answers count, the 3 s, the tap |
-| iPhone `AddedNodeFinderTests.swift`, `AddedNodeOfferTests.swift`, `AddedNodeUITests.swift` | `ios-app` | `Add` | REQ-013, AC-010 | the same, and the screens on the simulator |
-| `TinyHttpServer.kt`, `TinyHTTPListener.swift` | `android-app`, `ios-app` | `Needs Update` | — | test server records the request method |
-| `fake-mobile-server.py`, `ios-simulator-smoke.sh` | `ios-app` | `Needs Update` | — | the smoke runs every UI test and fails on a skip, so it starts the fake with `--added-phone-name` |
-| `MainActivityManifestTest.kt` | `android-app` | `Still Valid` for this ticket | — | no new permission here; it already fails on the base (`FU-003`) |
-| Other existing Android and iPhone tests | `android-app`, `ios-app` | `Still Valid` | AC-009 | no changed contract |
+| `scripts/tests/test_public_docker_launcher_vpn.py` | `build-release` | `Add` | UC-001, REQ-011, REQ-014, AC-012 | the `vpn` command, the UDP port check |
+| `scripts/tests/test_public_docker_launcher_{revision,update,shared_workspace,access_code}.py`, `windows/launcher-access-code-smoke.ps1` | `build-release` | `Needs Update` | AC-009 | revision 2, the renamed variable, the new files |
+| `scripts/tests/test_public_docker_launcher_{stop,state_ownership}.py`, `test_docker_build_context_sources.py`, the other launcher hits | several | `Still Valid` | AC-009 | existing commands keep their words |
+| Android `AddedNodeFinderTest.kt`, `AddedNodeOfferTest.kt`; iPhone `AddedNodeFinderTests.swift`, `AddedNodeOfferTests.swift`, `AddedNodeUITests.swift` | `android-app`, `ios-app` | `Add` | REQ-013, AC-010 | the one-tap look |
+| `TinyHttpServer.kt`, `TinyHTTPListener.swift`, `fake-mobile-server.py`, `ios-simulator-smoke.sh` | `android-app`, `ios-app` | `Needs Update` | — | test support for the above |
+| Other Android and iPhone tests | `android-app`, `ios-app` | `Still Valid` | AC-009 | no changed contract |
+| `unit/extensions/{extension-parts,extension-manager}.test.ts`, `fixtures/extension-packages.ts` | `extensions` | `Needs Update` | REQ-001, 010, AC-009 | version 6, `ownerRun`, `needsSetup`, `removeWarning`, `host`, `deviceRemoved` |
+| `unit/extensions/{extension-availability,extension-own-nodes-role,voice-input-availability}.test.ts`, `unit/computers/computer-engine-role.test.ts`, `unit/api/rest/extensions/*`, the extension e2e and migration tests | `extensions`, `computers` | `Still Valid` (run; update only an exact item shape) | AC-009 | behavior unchanged, items carry three more fields |
+| `unit/private-network/{provider-switch,private-network-role,node-info,local-network,found-nodes}.test.ts` | `remote-collaboration` | `Needs Update` | REQ-007, 010, AC-008, 009 | async visibility, its two resets, `cause`, new role fields and actions, new route input |
+| `unit/private-network/{private-network-phones,headless-vpn-start}.test.ts`, `added-phone-routes` cases | `remote-collaboration`, `remote-access` | `Add` | UC-001, 005, 007; REQ-007, 013, 014; AC-008, 010, 012 | the new owners and the four routes |
+| `unit/node-access/{local-control-socket,access-code,node-route-permissions}.test.ts` | `node-access` | `Needs Update` | REQ-011, 014 | third input, `vpn-start`, 512 bytes, new routes |
+| `e2e/node-access/node-access-model.e2e.test.ts` | `node-access` | `Needs Update` | REQ-013, AC-010 | the new NAS rows are named by tests |
+| `unit/remote-access/{pairing-auth-service,paired-phone-host}.test.ts` | `remote-access` | `Needs Update` | REQ-007, AC-008 | the exchange records the phone's VPN device |
+| `e2e/{remote-access,node-desktop,private-network,remote-collaboration}` two-server and route tests | several | `Still Valid` (run) | AC-009 | new inputs are optional for them |
+| `components/settings/extensions/__tests__/{ExtensionCard,ExtensionDialogs}.spec.ts`, `__tests__/extensions/ExtensionsManager.spec.ts`, `services/extensions/__tests__/extensionPageBridge.spec.ts`, `stores/__tests__/extensions/extensionsStore.spec.ts` | `extensions` | `Needs Update` | UC-002, 009; REQ-010 | "Not set up", settings opening, Remove text, `openPage`, `saveFile` |
+| `components/settings/phone/__tests__/PhonesPanel.spec.ts`, `utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts`; new `VpnPhoneSetup` and `vpnPhonesStore` specs | `remote-access` | `Needs Update` / `Add` | UC-005, REQ-013, AC-010 | the VPN tab |
+| `components/settings/phone/__tests__/ConnectedPhones.spec.ts`, `__tests__/remote-collaboration/NodeManager.spec.ts` | `remote-access`, `remote-collaboration` | `Still Valid` (run) | AC-009 | other providers' tabs keep their words |
+| `components/settings/nodes/__tests__/remote-collaboration/{PrivateNetworkCard,OwnVpn,ThisNodeCard,NodeRow}.spec.ts`, `stores/__tests__/remote-collaboration/{privateNetworkNodesStore,ownVpnStore}.spec.ts` | `remote-collaboration` | `Needs Update` | REQ-010, AC-009 | texts by provider, address range, switch cause |
+| `localizationLiteralAudit.spec.ts`, `mobileBuildChecks.spec.ts`, `app-font-size-fixed-px-audit.integration.test.ts`, `demoInventory.spec.ts` | `build-release`, `web-shell` | `Still Valid` (run) | — | gates over texts, operations and components |
+| extensions repo `tests/private-network-autobyteus.test.mjs` | — | `Add` | REQ-001–007, 010, 011, 015 | the new package |
+| extensions repo `tests/{pack-and-catalog,private-network-tailscale,private-network-own-vpn}.test.mjs` | — | `Needs Update` | REQ-010, AC-009 | `ownerRun` rule, `needsSetup` |
+| extensions repo `tests/{shared-file-system,computer-engine,voice-input}*.test.mjs` | — | `Still Valid` (full `npm test` once) | AC-009 | not changed |
 
-- Selected to run: IMP-06, IMP-07, IMP-09, IMP-10, IMP-11, IMP-12, IMP-14
+- Selected to run: the picked groups' server, web, launcher and architecture tests; the extensions repository's `npm
+  test`; both typechecks; the cheap gates. Phone-app results (IMP-09, IMP-11, IMP-12) are reused: this round changes only
+  a comment in those sources.
 
 ## Checks Run
 

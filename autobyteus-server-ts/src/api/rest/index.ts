@@ -46,7 +46,7 @@ export async function registerRestRoutes(
     /** The studio's remote collaboration, behind `/rest/remote/*` (autobyteus-500 FU-011). */
     remoteCollaboration: RemoteCollaborationServices;
     /** autobyteus-661: the private network's routes (`/rest/remote/info`, `/rest/private-network/relay`); a host without one has none. */
-    privateNetwork?: Pick<PrivateNetwork, "info" | "role" | "providerSwitch">;
+    privateNetwork?: Pick<PrivateNetwork, "info" | "role" | "providerSwitch" | "phones">;
     /** autobyteus-581: this node as a relay node, behind `/rest/remote/provider-relays/*`. */
     providerRelayPeerHandler: ProviderRelayPeerHandler;
     /** The node's extensions, behind `/rest/extensions/*` (autobyteus-516). */
@@ -62,7 +62,7 @@ export async function registerRestRoutes(
   },
 ): Promise<void> {
   await registerHealthRoutes(app);
-  await registerRemoteAccessRoutes(app);
+  await registerRemoteAccessRoutes(app, { addedPhones: dependencies.privateNetwork?.phones });
   await registerNodeAccessRoutes(app, dependencies.nodeAccess);
   await registerMcpGatewayOwnerRoutes(app, dependencies.nodeAccess.mcpGatewayTokens, dependencies.nodeAccess.mcpGatewayAddresses);
   await registerNodeUpdateRoutes(app);

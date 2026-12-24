@@ -1,12 +1,13 @@
 import type http from "node:http";
 import type { AddressInfo } from "node:net";
-import type { PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
+import type { PrivateNetworkAccess, PrivateNetworkHost } from "../extensions/server-parts/server-part-host.js";
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { FoundNodes } from "../private-network/found-nodes.js";
 import { LocalNetworkAnnouncer } from "../private-network/local-network-announcer.js";
 import { LocalNetworkBrowser } from "../private-network/local-network-browser.js";
 import { NodeInfoResponder } from "../private-network/node-info-responder.js";
 import { NodeVisibility } from "../private-network/node-visibility.js";
+import { PrivateNetworkPhones } from "../private-network/private-network-phones.js";
 import { PrivateNetworkListener } from "../private-network/private-network-listener.js";
 import { PrivateNetworkRole, PrivateNetworkUnavailableError, privateNetworkAddressOf, type PrivateNetworkRelay } from "../private-network/private-network-role.js";
 import { ProviderSwitch } from "../private-network/provider-switch.js";
@@ -22,6 +23,10 @@ import type { PairingPrivateNetwork } from "../remote-collaboration/pairing/peer
 import { readComputerName } from "../remote-access/services/computer-name.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import { getNodeNetworkService } from "../remote-access/services/node-network-service.js";
+import { getPairedDeviceService } from "../remote-access/services/paired-device-service.js";
+import { getRemoteAccessPairingService } from "../remote-access/services/remote-access-pairing-service.js";
+import { getRemoteAccessSettingsService } from "../remote-access/services/remote-access-settings-service.js";
+import { THIS_COMPUTER_NETWORK_ID } from "../remote-access/domain/models.js";
 import { getServerSettingsService } from "../services/server-settings-service.js";
 
 export type PrivateNetwork = Readonly<{
@@ -34,6 +39,8 @@ export type PrivateNetwork = Readonly<{
   found: FoundNodes;
   /** autobyteus-736 C-6: the one place that turns one network provider off and another on. */
   providerSwitch: ProviderSwitch;
+  /** autobyteus-945: the phones of an owner-run network whose server is this computer. */
+  phones: PrivateNetworkPhones;
   /** "Visible on my local network": the DNS-SD announcement that follows the switch. */
   announcer: LocalNetworkAnnouncer;
   httpServer(): http.Server;
@@ -42,15 +49,37 @@ export type PrivateNetwork = Readonly<{
 
 let processPrivateNetwork: PrivateNetwork | null = null;
 
+/** The computer as the network provider hears of it (contract 6 `host()`). */
+const readPrivateNetworkHost = async (): Promise<PrivateNetworkHost> => {
+  const network = await getNodeNetworkService().getNodeNetwork();
+  const local = network.runsInContainer ? null : network.localNetwork;
+  const address = local?.addresses[0];
+  return Object.freeze({
+    name: network.computerName,
+    runsInContainer: network.runsInContainer,
+    // A network that cannot be told apart from another (its gateway could not be read) is unknown, never "this computer".
+    localNetwork: local && address
+      ? Object.freeze({ id: local.networkId === THIS_COMPUTER_NETWORK_ID ? "" : local.networkId, address }) : null,
+  });
+};
+
+const composedNetwork = (): PrivateNetwork => {
+  if (!processPrivateNetwork) throw new Error("The node is still starting: its private network is not ready yet.");
+  return processPrivateNetwork;
+};
+
 /**
  * What the extension that provides `private-network` receives as `ctx.privateNetwork`: where its program hands
- * connections over, and the node's port. Both `null` until the node composed its private network and listens.
+ * connections over, and the node's port, both `null` until the node composed its private network and listens; the
+ * computer it runs on, and where a removed device is told. Those two reject until then, and the part asks again.
  */
-export const currentPrivateNetworkContext = (): PrivateNetworkContext => {
+export const currentPrivateNetworkContext = (): PrivateNetworkAccess => {
   const address = processPrivateNetwork?.httpServer().address();
   return Object.freeze({
     callerSocketPath: processPrivateNetwork?.listener.socketPath() ?? null,
     nodePort: address && typeof address === "object" ? (address as AddressInfo).port : null,
+    host: async () => { composedNetwork(); return readPrivateNetworkHost(); },
+    deviceRemoved: async (provider: string, device: string) => composedNetwork().phones.removed(provider, device),
   });
 };
 
@@ -139,7 +168,8 @@ export const composePrivateNetwork = async (input: Readonly<{
   const localNetworkAllowed = async () => (await getNodeNetworkService().readAdmissionFacts()).localNetwork?.allowed === true;
   const ownNodeId = () => getNodeIdentityService().getNodeId();
   let announcer: LocalNetworkAnnouncer | null = null;
-  const visibility = new NodeVisibility({ settings: getServerSettingsService(), localNetworkAllowed, changed: () => void announcer?.sync() });
+  const visibility = new NodeVisibility({ settings: getServerSettingsService(), localNetworkAllowed,
+    ownerRunNetworkOn: async () => (await role.ownerRunProvider()) !== null, changed: () => void announcer?.sync() });
   announcer = new LocalNetworkAnnouncer({
     visibility, localNetworkAllowed, ownNodeId, ownName: () => readComputerName(),
     localAddresses: () => getNodeNetworkService().localAddresses(),
@@ -156,10 +186,11 @@ export const composePrivateNetwork = async (input: Readonly<{
     onVpnInUse: async (clientAddress) => (await insideVpnInUse(role, clientAddress)) !== null });
   const providerSwitch = new ProviderSwitch({ extensions: input.extensions, role, peers: input.remoteCollaboration.peers, visibility, changed });
   // REQ-008: removing the routed provider that was on stops using its VPN (its choice goes with its folder) and turns
-  // visibility off.
+  // visibility off. Removing an owner-run network puts its own switch back to its default.
   const offRemoved = input.extensions.onRemoved(({ description, wasOn }) => {
+    if (description.ownerRun) { visibility.resetOwn(); return; }
     if (!wasOn || description.provides !== "private-network" || description.networkKind !== "routed") return;
-    void visibility.set({ privateNetwork: false }).catch(() => undefined);
+    visibility.resetShared();
     changed();
   });
   // C-3: admission accepts the VPN in use, and during a switch the old routed provider's VPN (the hold).
@@ -168,8 +199,11 @@ export const composePrivateNetwork = async (input: Readonly<{
     const ranges = [...(providerSwitch.heldRanges() ?? []), ...(inUse?.acceptedRanges ?? [])];
     return ranges.length ? Object.freeze({ acceptedRanges: Object.freeze([...new Set(ranges)]) }) : null;
   });
+  const phones = new PrivateNetworkPhones({ role, pairing: getRemoteAccessPairingService(), devices: getPairedDeviceService(),
+    phoneAccessEnabled: async () => (await getRemoteAccessSettingsService().getSettings()).phoneAccessEnabled,
+    ownName: () => readComputerName() });
   const composed: PrivateNetwork = Object.freeze({
-    listener, visibility, info, role, providerSwitch, httpServer: input.httpServer, announcer: announcing,
+    listener, visibility, info, role, providerSwitch, phones, httpServer: input.httpServer, announcer: announcing,
     found: new FoundNodes({ role, info: input.remoteCollaboration.client, peers: input.remoteCollaboration.peers, ownNodeId, localNetwork: browser,
       vpn: new VpnScanner({ info: input.remoteCollaboration.client }) }),
     close: async () => {

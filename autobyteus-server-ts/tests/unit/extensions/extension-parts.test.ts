@@ -38,7 +38,7 @@ describe("extension description (contract §1, §3)", () => {
       ...describeTestExtension(), icon: "ignored.png", translations: { "zh-CN": { name: "你好", description: "说你好" }, bad: { name: 1 } },
     });
     expect(description).toEqual({ ...describeTestExtension(), translations: { "zh-CN": { name: "你好", description: "说你好" } }, provides: null,
-      networkKind: null, needsHostNetwork: false });
+      networkKind: null, needsHostNetwork: false, ownerRun: false });
     // autobyteus-661: the optional role; an unknown one reads as none.
     expect(readExtensionDescription({ ...describeTestExtension(), provides: "private-network" }).provides).toBe("private-network");
     expect(readExtensionDescription({ ...describeTestExtension(), provides: "vpn" }).provides).toBeNull();
@@ -156,7 +156,7 @@ describe("ExtensionPackageInstaller (contract §2, §3)", () => {
     const files = { "extension.json": JSON.stringify(description), "server/index.mjs": "export default {}", "ui/index.html": "<p>" };
 
     const withLink = await archiveOf(files, async (dir) => { await fs.symlink("/etc/passwd", path.join(dir, "ui", "secret")); return ["ui/secret"]; });
-    const entry = { ...(await publisher.publishPackage(description)), translations: null, provides: null, networkKind: null, needsHostNetwork: false };
+    const entry = { ...(await publisher.publishPackage(description)), translations: null, provides: null, networkKind: null, needsHostNetwork: false, ownerRun: false };
     web.files.set(entry.packageUrl, withLink);
     const sha256 = (await import("node:crypto")).createHash("sha256").update(withLink).digest("hex");
     await expect(installer.stage({ ...entry, sha256 }, path.join(root, "staged"))).rejects.toThrow(/entry it may not have: ui\/secret/);
@@ -279,11 +279,35 @@ describe("ServerPartHost (contract §4)", () => {
     expect((await part.status()).message).toBe("start,stop");
   });
 
+  it("autobyteus-945: ctx.privateNetwork gives this computer's facts, and takes a removed device under the extension's own id", async () => {
+    const removed: Array<[string, string]> = [];
+    const facts = { name: "Home Mac", runsInContainer: false, localNetwork: { id: "net-1", address: "192.168.1.20" } };
+    const host = new ServerPartHost({ platform: "p", log: () => undefined, privateNetwork: () => ({ callerSocketPath: "/tmp/x.sock", nodePort: 8000,
+      host: async () => facts, deviceRemoved: async (provider, device) => { removed.push([provider, device]); } }) });
+    await writePart(path.join(root, "h"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"
+      + " async look(ctx) { await ctx.privateNetwork.deviceRemoved('dev_1'); return ctx.privateNetwork.host(); } } };");
+    const part = await host.load("h", path.join(root, "h"), path.join(root, "h-data"), { provides: "private-network", networkKind: null });
+    await expect(part.call("look", { json: null, bytes: null })).resolves.toEqual(facts);
+    expect(removed).toEqual([["h", "dev_1"]]);
+  });
+
+  it("autobyteus-945: a status says whether the network still has to be set up and what Remove stops; anything else reads as neither", async () => {
+    const host = new ServerPartHost({ platform: "p", log: () => undefined });
+    await writePart(path.join(root, "s"), "let n = 0; const answers = [{ needsSetup: true, removeWarning: { text: 'The VPN ends for {node}.',"
+      + " translations: { 'zh-CN': '结束。' } } }, { needsSetup: 'yes', removeWarning: 'soon' }, {}];"
+      + " export default { install() {}, async status() { return { ready: false, message: 'm', ...answers[n++] }; }, stop() {}, actions: {} };");
+    const part = await host.load("s", path.join(root, "s"), path.join(root, "s-data"));
+    await expect(part.status()).resolves.toMatchObject({ needsSetup: true,
+      removeWarning: { text: "The VPN ends for {node}.", translations: { "zh-CN": "结束。" } } });
+    await expect(part.status()).resolves.toMatchObject({ needsSetup: false, removeWarning: null });
+    await expect(part.status()).resolves.toMatchObject({ needsSetup: false, removeWarning: null });
+  });
+
   it("autobyteus-736 C-1: ctx.hostNetwork only for a routed private-network provider; ctx.privateNetwork for any provider of the role", async () => {
     const vpns = [{ interface: "utun4", address: "10.77.0.2", range: "10.77.0.0/24", acceptedRanges: ["10.77.0.0/24"] }];
     let changed = 0;
     const host = new ServerPartHost({ platform: "p", log: () => undefined,
-      privateNetwork: () => ({ callerSocketPath: "/tmp/x.sock", nodePort: 8000 }),
+      privateNetwork: () => ({ callerSocketPath: "/tmp/x.sock", nodePort: 8000, host: async () => null as never, deviceRemoved: async () => undefined }),
       hostNetwork: { vpns: async () => vpns, changed: () => { changed += 1; } } });
     await writePart(path.join(root, "g"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"
       + " async look(ctx) { const vpns = ctx.hostNetwork ? await ctx.hostNetwork.vpns() : null; ctx.hostNetwork?.changed();"

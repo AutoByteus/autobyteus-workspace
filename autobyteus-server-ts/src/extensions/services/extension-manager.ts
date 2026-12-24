@@ -5,7 +5,9 @@ import type { SignedList } from "../../distribution/signed-list.js";
 import { notAvailableText, roleUnavailableReason, unavailableReason, type ExtensionHost } from "../domain/extension-availability.js";
 import { isExtensionId, type ExtensionCatalogEntry, type ExtensionDescription, type ExtensionRole } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
-import type { ExtensionItem, ExtensionList, ExtensionProgress, ExtensionUpdate, ExtensionUpdateFailure } from "../domain/extension-item.js";
+import {
+  blankExtensionItem, type ExtensionItem, type ExtensionList, type ExtensionProgress, type ExtensionUpdate, type ExtensionUpdateFailure,
+} from "../domain/extension-item.js";
 import { withLeftover, type ExtensionPackageInstaller, type PackageSwap } from "../packages/extension-package-installer.js";
 import { sweepUnfinishedInstalls } from "./extension-install-sweep.js";
 import { ExtensionCalls } from "./extension-calls.js";
@@ -307,28 +309,9 @@ export class ExtensionManager {
   private async itemOf(id: string, entry: ExtensionCatalogEntry | null, states: ExtensionStates): Promise<ExtensionItem | null> {
     const installed = await this.readInstalled(id);
     const shown = installed.kind === "readable" ? installed.description : entry;
-    const base = {
-      id,
-      name: shown?.name ?? id,
-      description: shown?.description ?? "",
-      translations: shown?.translations ?? null,
-      platforms: shown?.platforms ?? [],
-      provides: shown?.provides ?? null,
-      networkKind: shown?.networkKind ?? null,
-      catalogVersion: entry?.version ?? null,
-      notAvailableReason: null,
-      progress: null,
-      installedVersion: installed.kind === "readable" ? installed.description.version : null,
-      enabled: null,
-      ready: null,
-      message: null,
-      messageTranslations: null,
-      turnOffWarning: null,
-      updateFailure: null,
-      starting: false,
-      update: null,
-      failureMessage: null,
-    } as const;
+    const base = blankExtensionItem(id, shown, {
+      catalog: entry?.version ?? null, installed: installed.kind === "readable" ? installed.description.version : null,
+    });
     const operation = this.operations.get(id);
     if (operation) return { ...base, state: operation.kind === "install" ? "installing" : "updating", progress: operation.progress };
     const installFailure = this.installFailures.get(id);
@@ -360,6 +343,8 @@ export class ExtensionManager {
       message: failure ?? status.message,
       messageTranslations: failure ? null : status.messageTranslations,
       turnOffWarning: status.turnOffWarning,
+      needsSetup: status.needsSetup,
+      removeWarning: status.removeWarning,
       updateFailure,
       starting: this.startTokens.has(id),
       update: this.updateOf(installed.description, entry),

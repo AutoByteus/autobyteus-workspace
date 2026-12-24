@@ -29,7 +29,7 @@ export class LocalNetworkAnnouncer {
   private tail: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly dependencies: Readonly<{
-    visibility: Readonly<{ state(): NodeVisibilityState }>;
+    visibility: Readonly<{ state(): Promise<NodeVisibilityState> }>;
     /** Whether this node accepts connections from the local network it is on now. */
     localNetworkAllowed(): Promise<boolean>;
     /** This computer's local-network IPv4 addresses now, best first. */
@@ -65,7 +65,7 @@ export class LocalNetworkAnnouncer {
 
   private async wanted(): Promise<Wanted | null> {
     const port = this.dependencies.port();
-    if (!this.dependencies.visibility.state().localNetwork || port === null || !await this.dependencies.localNetworkAllowed()) return null;
+    if (!(await this.dependencies.visibility.state()).localNetwork || port === null || !await this.dependencies.localNetworkAllowed()) return null;
     const nodeId = await this.dependencies.ownNodeId();
     const addresses = await this.dependencies.localAddresses();
     if (!ANNOUNCED_NODE_ID.test(nodeId) || !addresses.length) return null;
