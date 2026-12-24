@@ -1,112 +1,103 @@
 # API/E2E Execution Coverage Report: autobyteus-834 (Shared File System)
 
-**Result: Fail** (round 3). Confidence **72.6%**. With the signed, notarized app and macOS's protection on, SR-013's fix
-for "Don't Allow" gets the folder away but does not end the connection: **Disconnect still fails**. Network drives are
-now refused with the designed sentence everywhere tried (delivery's N1-B is closed).
+**Result: Pass** (round 4). Confidence **95.6%**. With the signed, notarized app and macOS's protection on, a Mac whose
+user answered "Don't Allow" can now end its connection: Disconnect, Dismiss, Turn off, Remove, Stop sharing and quit
+all completed, and allowing it later reconnects by itself. The three findings of round 3 are resolved.
 
-## Findings (round 3)
+## Findings (round 4)
 
-All three need a Mac whose user answered "Don't Allow" to macOS's network-volume question. Nothing was stood in: the
-answer was clicked in macOS's own window, the buttons were pressed on the app's own page.
+No failing case. Round 3's findings:
 
-### F-01 — While macOS refuses the folder, Disconnect and Dismiss fail and the row stays (AC-013; delivery's N1-A)
+| Finding | What it was | Now | Cases |
+| --- | --- | --- | --- |
+| F-01 | Disconnect and Dismiss failed on a refused Mac; the row stuck | Resolved: row and record go; the empty locked folder stays and macOS's refusal is only logged (`The empty folder stays: rmdir EPERM`) | E35, E35b, E38, E39, E41 |
+| F-02 | After Turn off → on, or a kill, "Not reachable" though the storage computer was up | Resolved: "Not allowed by macOS" with Disconnect, one log line, tried every 5 s | E36, E36b, E39 |
+| F-03 | Turn off and Remove took 5.1 to 5.3 s | Accepted limit (DEC-834-27, "about 5 s"): 5.31, 5.28 and 5.10 s | E36, E36b, E37 |
 
-- Cases: E35, E35b (two fresh refusals), E38 (after a restart), E39 (after a kill), E41 (Dismiss). Reality checks: Passed.
-- Sequence: Connect → "Don't Allow" → Disconnect (or, after the storage computer stopped sharing, Dismiss).
-- Expected: the connection is gone and the row offers Connect again.
-- Observed: `umount -f` is denied; `diskutil unmount force` takes the folder away (0.07 to 0.12 s, empty and locked, so
-  REQ-009 holds); then macOS refuses to remove the empty folder: kernel `AutoByteus deny(1) file-write-unlink`, log
-  `disconnect failed: EPERM: operation not permitted, rmdir '/Volumes/autobyteus-files/projects'`. The row shows
-  "Connecting…" and "It didn't work. View log has the details." with **no Disconnect button**; nothing retries.
-- How often: 7 of 7 presses in sessions where macOS had refused the unmount (6 Disconnect, 1 Dismiss).
-- A restart does not help: the connection is restored, refused again, and Disconnect fails again (E38).
-- Ways out found: allow it in System Settings, then Disconnect works (E40); or Remove the extension (E37).
-- When it does not happen: macOS does not always refuse the unmount. It refused it after a fresh "Don't Allow" and for
-  a connection restored at app start; it allowed it for a connection made with Connect after a restart
-  (`R3-mac-every-unmount.log`). There Disconnect works at once (link cut, then Disconnect: 36 ms).
+### Unmount times on a Mac that refuses (from the press or call to the folder leaving the mount table)
 
-### F-02 — Turn off then on, or a kill: the page says the storage computer cannot be reached (AC-014)
+| Action | Measured | Limit (AC-013) |
+| --- | --- | --- |
+| Disconnect | 10.7 s once (E35); 0.15, 0.11, 0.12, 0.10 s (E35b, E38, E39, E47) | about 5 s; about 15 s when another program does not answer macOS's disk service |
+| Turn off | 5.31 s (E36), 5.28 s (E36b); 0.09 s twice where macOS let `umount` through | about 5 s |
+| Remove | 5.10 s (E37) | about 5 s |
+| Stop sharing on the other computer | 5.34 s (E41) | about 5 s, normally within 10 s |
+| Quit | 0.78 s (E38) | within 5 s |
 
-- Cases: E36, E36b, E39. Reality checks: Passed.
-- Observed: after the disk service took the folder, macOS also refuses the next mount on it
-  (`mount_nfs deny(1) file-mount`); the extension retries every second and the page says "Not reachable … Agents working
-  in it get errors until office is back; it reconnects by itself". The storage computer is up the whole time.
-- How long: in the two Turn off → on runs it lifted by itself 40 s and 37 s after the unmount, and the row then said
-  "Not allowed by macOS". After a kill: 30 refused mounts in 30 s, then I pressed Disconnect. After a failed Disconnect
-  it was still refused 185 s after the unmount (`R3-mac-denied-episodes.log`).
-
-### F-03 — Turn off and Remove take 5.1 to 5.3 s, with the storage computer up (AC-013: within 5 s)
-
-- Cases: E36 (5.25 s), E36b (5.27 s), E37 (5.13 s). Disconnect takes 0.07 to 0.12 s, quit under 0.8 s.
-- DEC-834-26's 10 s is for a connection that has just ended; here it had not.
-- Likely cause, from reading the code (not instrumented): before the extension's `stop()` the node ends its streams
-  (`autobyteus-server-ts/src/compositions/build-studio-server.ts`: `onStopping(({ id }) => …endExtensionStreams(id))`,
-  autobyteus-770). So SR-013's "unmount before the stream ends" cannot happen on Turn off and Remove; the door then holds
-  calls for its 5 s and macOS's disk service waits. The log shows that 5 s wait (`R3-E36-turn-off-from-refused.log`,
-  `R3-E37-remove-from-refused.log`). Disconnect, where the extension ends the stream itself, does not wait.
+The 10.7 s run is the accepted case, seen in macOS's log: `PhotosReliveWidget … not responding` 10.7 s after the disk
+service was asked, then `unmounted disk … success` (`R4-E35-disconnect-while-refused.log`).
 
 ## Round
 
-- Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`, "Round 3"
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-003`
+- Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`, "Round 4"
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-004`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 3; source review pass CRR-009 on IR-006 from `/code_reviewer`
-- Prior round reviewed: API-REV-002 (Pass, 94.6%)
-- Base merged since the prior round: the reviewer states all three branches contain their targets. No AutoByteus code
-  changed for IR-006; the changed lines (extensions, file server) run only on an unmount and on the folder check.
-- Deviations from the investigation's plan, and why: E35b (a second fresh refusal) and E36b (Turn off and on from a
-  fresh refusal) were added to make sure of F-01 and F-02; Dismiss was pressed inside E41, a reinstall inside E37.
-- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/api-e2e/` (round 3: `R3-*`, scripts in `round3-scripts/`)
+- Round and trigger: 4; source review pass CRR-011 on IR-007 from `/code_reviewer`
+- Prior round reviewed: API-REV-003 (Fail, 72.6%)
+- Base merged since the prior round: none in the two changed or served repositories. The AutoByteus ticket branch is
+  behind `origin/personal` (reviewer: one conflict in `docs/design-cases.md`); it changes no code of this round and is
+  delivery's.
+- Deviations from the investigation's plan, and why: E47 was run three times, because macOS let the mount through by
+  itself before the switch in the first two; E48's "storage computer off" was also run with a computer that accepts and
+  never answers.
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/tickets/in-progress/autobyteus-834-shared-file-system/evidence/api-e2e/` (round 4: `R4-*`, scripts in `round4-scripts/`)
 
 ## Routing Classification
 
 - Task size: `Large`
 - Architectural risk: `High`
 - Input route: `Reviewed`
-- Successful-output route: not reached (result is Fail: failure-origin review)
-- Proportional test-code review decision: none (no durable test changed this round)
+- Successful-output route: back to `/code_reviewer`, which asked for this validation
+- Proportional test-code review decision: none needed from this round (no durable test changed by API/E2E; the
+  extension's tests of IR-007 were in the source review, CRR-011)
 
 ## Tested Builds And Environments
 
-Round 3 commits: extensions `b56bb72`, file server `3842a84`, AutoByteus the published beta `1.5.21-beta.5`
-(tag `480382a1bb`; the ticket branch at `9f66a15899` differs from it only outside the node). Rounds 1 and 2: below.
+Round 4 commits: extensions `fc0bbf5`, file server `3842a84`, AutoByteus the published beta `1.5.21-beta.5` (the ticket
+branch at `44c1e9ca59` differs from the previous round only in documents).
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
 | --- | --- | --- | --- | --- |
-| ENV-8 | round 3 | macOS 26.6.2 arm64 virtual machine (the connecting computer), **System Integrity Protection on, Gatekeeper on** | the published, signed and notarized `AutoByteus_personal_macos-arm64-1.5.21-beta.5.dmg` (sha256 `3993712e…`), installed to `/Applications`, started with `open` | Its own throwaway home and data. Added: the address and key of my test extension list, the file-server download address, the test network as allowed, and a debugging port. Permission reset with `tccutil` between cases |
-| ENV-9 | round 3 | two Ubuntu 24.04 arm64 virtual machines, kernel 7.0.0-44 (`office` stores, `laptop`) | the released `autobyteus-server-1.5.21-beta.5-linux-arm64` package, Node 22 | Each under `env -i` with its own data folder; computers joined through a forwarder on the virtual bridge; real CIFS, NFS, SSHFS servers on `laptop` |
-| — | extensions `b56bb72`, file server `3842a84` | built on this Mac from fresh clones | extension packed (sha256 `46d42f4b…`), both file-server programs | Offered as a test extension list signed with a throwaway key |
+| ENV-10 | round 4 | macOS 26.6.2 arm64 virtual machine (the connecting computer), **System Integrity Protection on, Gatekeeper on** | the published, signed and notarized `AutoByteus_personal_macos-arm64-1.5.21-beta.5.dmg`, installed to `/Applications`, started with `open` | Fresh node data for this round. Added: the address and key of my test extension list, the file-server download address, the test network as allowed, and a debugging port. Permission reset with `tccutil` between cases |
+| ENV-11 | round 4 | two Ubuntu arm64 virtual machines (`office` stores, `laptop`) | the released `autobyteus-server-1.5.21-beta.5-linux-arm64` package (sha256 `53a2e1a9…`, as its release file says) | Each under `env -i` with its own data folder; joined through a forwarder on the virtual bridge |
+| — | extensions `fc0bbf5`, file server `3842a84` | built on this Mac from fresh clones | extension packed (sha256 `13e43a0d…`, the same as IMP-54's), both file-server programs | Offered as a test extension list signed with a throwaway key |
 
-Rounds 1 and 2 (ENV-1 to ENV-7) are as in API-REV-002 (this file at `7e0279c5af`).
+Rounds 1 to 3 (ENV-1 to ENV-9) are as in API-REV-002 (this file at `7e0279c5af`) and API-REV-003 (at `25958715a5`).
 
 ## Cases
 
 Evidence paths are inside the evidence folder. Press = a click on the app's own page; times are on the machine's clock.
+"Refused" = a fresh "Don't Allow", clicked in macOS's own window after `tccutil reset`.
 
-### Run or reused in round 3
+### Run or reused in round 4
 
 | Case ID | Use Case And Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R13 | AC-001, 013 | extension | Reused: IMP-49 | — | Pass | `IMP-49-extensions-fresh-start.log` (in `evidence/`) | `# pass 166`, `# fail 0` | Same commit; its pack hash equals mine |
-| R14 | AC-001 | file server | Reused: IMP-48 | — | Pass | `IMP-48-file-server-go.log` (in `evidence/`) | `-race` `ok` for all packages | Same commit |
-| R15 | UC-002 | packaging | pack, build, sign a test list from fresh clones | — | Pass | — | — | Inputs of this round |
-| E34 | UC-002; AC-006 | signed app | install the app and the extension, pair, Connect, one Mac password | ENV-8, 9 | Pass | `R3-E35-01-question.png` | macOS: "“AutoByteus” would like to access files on a network volume." | |
-| E35 | UC-005; AC-013 | signed app | "Don't Allow", Disconnect | ENV-8 | **Fail** (F-01) | `R3-E35-disconnect-while-refused.log`, `R3-E35-02..04*.png` | `file-write-unlink`, `disconnect failed: EPERM` | Unmounted +119 ms |
-| E35b | same | signed app | the same, from a reset permission | ENV-8 | **Fail** (F-01) | `R3-E35b-02-second-fresh-refusal-disconnect.png`, `R3-mac-watch.log` | "Connecting… It didn't work" | Unmounted +92 ms |
-| E36 | UC-005; AC-013 | signed app | "Don't Allow", Turn off, Turn on | ENV-8 | **Fail** (F-02, F-03) | `R3-E36-*.log`, `R3-E36-*.png` | `queued solicitation` then success 5 s later; "Not reachable" | Folder empty, locked after Turn off |
-| E36b | same | signed app | the same, from a reset permission | ENV-8 | **Fail** (F-02, F-03) | `R3-E36b-04-page-after-on.png`, `R3-mac-denied-episodes.log` | `denied mounts x33 … mounted at 20:25:26` | Turn off 5.27 s |
-| E37 | UC-005; AC-013 | signed app | "Don't Allow", Remove; install again, Connect | ENV-8 | **Fail** (F-03); Remove itself works | `R3-E37-remove-from-refused.log`, `R3-E37-*.png` | 20:02:30.469 queued, 20:02:35.506 success | Empty locked folder stays (as designed); reinstall 45 s later removed it and connected |
-| E38 | UC-005, 006; AC-013 | signed app | "Don't Allow", quit from the menu, start, Disconnect | ENV-8 | **Fail** (F-01); quit passes | `R3-E38-*.png`, `R3-mac-watch.log` | mount gone under 0.8 s at quit; `EPERM` after | |
-| E39 | UC-006; REQ-009 | signed app | refused and mounted, `kill -9` all its processes, start | ENV-8 | **Fail** (F-01, F-02); old mount cleared | `R3-E39-killed-then-started.log`, `R3-E39-02-page-after-kill-and-start.png` | unmounted 9 s after start, then `file-mount` denials | |
-| E40 | UC-005; AC-013 | signed app, System Settings | refused, allow Network Volumes, "Later", Disconnect | ENV-8 | Pass | `R3-E40-*.png`, `R3-mac-watch.log` | "Connected", then folder gone +42 ms | macOS offers Quit & Reopen; not needed |
-| E41 | UC-004, 005; AC-013, DEC-834-26 | signed app, storage computer | Mac refused: Stop sharing (3 runs); link cut, Disconnect | ENV-8, 9 | Pass for the times; Dismiss fails (F-01) | `R3-mac-watch.log`, `R3-mac-every-unmount.log`, `R3-E41-*.png` | gone 5.19 s, 1.10 s, 1.08 s after Stop; link cut 36 ms | The 5.19 s run is the one where macOS refused the unmount |
-| E42 | UC-005; AC-013 | signed app | "Allow" (asked at start), Disconnect | ENV-8 | Pass | `R3-E42-*.png` | gone +33 ms, record `[]` | |
-| E43 | UC-005; AC-013 | Linux connected computer | connect, compare bytes, Disconnect | ENV-9 | Pass | `R3-E43-linux-disconnect.log` | `mount gone +21 ms`; same hash on both | |
+| R16 | AC-001, 013, 014 | extension | Reused: IMP-54 | — | Pass | `IMP-54-extensions-tests-and-mutations.log` (in `evidence/`) | `# pass 175`, `# fail 0`, 14 `CAUGHT` | Same commit, from a fresh clone. Its macOS stand-in now refuses `rmdir` and the next mount after the disk service, and ends streams before `stop`, as observed |
+| R17 | AC-001 | file server | Reused: IMP-48 | — | Pass | `IMP-48-file-server-go.log` (in `evidence/`) | `-race` `ok` for all packages | Unchanged commit |
+| R18 | UC-002 | packaging | fresh clone, `node scripts/pack.mjs shared-file-system --expect-version 1.0.0`; file server built | — | Pass | — | sha256 `13e43a0d…` equals IMP-54's | |
+| E50 | UC-002; AC-006 | signed app, Linux | install from the list, share, pair, connect | ENV-10, 11 | Pass | `R4-E35b-01-question.png` | macOS's question after the first Connect | Setup of every case below |
+| E35 | UC-005; AC-013, 014 | signed app | refused, Disconnect | ENV-10 | Pass | `R4-E35-disconnect-while-refused.log`, `R4-E35-02-after-disconnect.png` | `pressed …941698`, `not-mounted …952445`; `rmdir EPERM`; `records: []`; "Connect" offered | 10.7 s: Photos widget |
+| E35b | same | signed app | refused, Disconnect, Connect at once, Disconnect | ENV-10 | Pass | `R4-E35b-second-refusal-and-connect-again.log`, `R4-E35b-03-connect-again.png` | unmounted +147 ms; `mount_nfs … deny(1) file-mount` every 5 s; one `A connection failed` line; "Not allowed by macOS" + Disconnect; 61 ms | No door program left between tries |
+| E36 | UC-005; AC-013, 014 | signed app | refused, Turn off, Turn on, row watched 100 s | ENV-10 | Pass | `R4-E36-turn-off-and-on-refused.log`, `R4-E47b-allow-while-still-refused.log` | `…241530` → `…246836`; row "Not allowed by macOS … Disconnect", never "Not reachable" | Mounts refused from 22:27:26 to 22:29:26 (120 s), then through (`mounted #7`, in the second log) |
+| E36b | same | signed app | refused, Turn off and on the moment the switch is free; two more rounds | ENV-10 | Pass | `R4-E36b-off-and-at-once-on.log`, `R4-E36b-02-after-round-1.png` | round 1: disk service `success` 0.66 s after "on" was pressed; rounds 2, 3: `mounted #12`, `#13`, `doors=1`; no `unmounting failed` | In rounds 2 and 3 macOS let `umount` through |
+| E37 | UC-005; AC-013 | signed app | refused, Remove, install again, Connect | ENV-10 | Pass | `R4-E37-remove-refused.log`, `R4-E37-03-removed.png`, `R4-E37-05-row.png` | `…684302` → `…689405`; "Not installed"; `no file server program left` | The empty locked folder stayed; the reinstall removed it |
+| E38 | UC-005, 006; AC-013 | signed app | refused, quit from the menu, start, Disconnect | ENV-10 | Pass | `R4-E38-quit-then-start.log` | quit `…037947` → `…038722`; after start "Not allowed by macOS"; Disconnect 106 ms | |
+| E39 | UC-006; AC-013, 014 | signed app | refused and mounted, `kill -9` all processes, start, Disconnect | ENV-10 | Pass | `R4-E39-killed-then-started.log`, `R4-E39-02-after-start.png` | "Connecting… | Disconnect", then "Not allowed by macOS"; `mounted #17`; folder removed | The start took 9 s to clear the old mount (`umount` waits before macOS refuses it) |
+| E41 | UC-004, 005; AC-013 | signed app, storage computer | refused, Stop sharing on the storage computer, Dismiss | ENV-10, 11 | Pass | `R4-E41-stop-sharing-then-dismiss.log`, `R4-E41-02-ended.png`, `R4-E41-03-dismissed.png` | `gone +5344 ms`; "No longer shared … Dismiss"; row gone in 61 ms | |
+| E47 | UC-005; AC-014 | signed app, System Settings | a mount macOS refused; Network Volumes on; "Later"; nothing pressed in the app | ENV-10 | Pass | `R4-E47c-allow-while-mount-refused.log`, `R4-E47c-page-after-allow.png`, `R4-E47-02-network-volumes-off.png`, `R4-E47*.log` | Connect → `file-mount` denied → switch → `mounted #9` on the next retry, row "Connected" | In two earlier runs the mount went through by itself before the switch, then the same row |
+| E42 | UC-005; AC-013 | signed app with access | files both ways, Disconnect, Connect, Turn off, Turn on | ENV-10, 11 | Pass | `R4-E42-with-access.log`, `R4-E42-06-page-after-on.png` | same hash both sides; unmounted +87 ms and +118 ms | |
+| E43 | UC-005; AC-013 | Linux connected computer | connect, compare bytes, Disconnect | ENV-11 | Pass | `R4-E43-linux-disconnect.log` | `disconnect answered +59 ms, mount gone +20 ms` | |
+| E48 | UC-006; AC-014 | signed app, Linux | storage computer powered off, then one that never answers; app restart; Disconnect | ENV-10, 11 | Pass | `R4-E48-disconnect-with-storage-off.log`, `R4-E48-02-storage-off-while-running.png`, `R4-E48-06-silent-not-reachable.png` | "Not reachable … Disconnect"; "Connecting… | Disconnect"; folder gone in 68 to 73 ms; Linux `mounts left: 0` | |
+| E49 | — | — | both ways to unmount fail | — | Not run (Drop) | — | — | No real sequence; covered by R16 only |
 | E44 | UC-001; REQ-001, AC-001 | signed app's page | Share on SMB and NFS (whole drive, subfolder, link), en and zh-CN, with a name fault; disk image | ENV-8 | Pass | `R3-E44-mac-network-drives.log`, `R3-E44-*.png` | "is on a network drive" / 位于网络磁盘上 | Also while the app was refused |
 | E45 | UC-001; REQ-001 | Linux node, its page actions | CIFS, NFS, SSHFS, link; second local disk | ENV-9 | Pass | `R3-E45-linux-network-drives.log` | `"code":"networkDrive"` for all six folders; `"state":"ok"` for the local disk | |
 
-At the end the two files on the storage computer had their first times, and no mounted token or file name was in the
-nodes' logs (`R3-end-state-and-logs.log`).
+E44 and E45 are round 3's runs, reused: the folder check and the file server did not change.
+
+The storage computer's files kept their content and times, and the logs held no mounted token and none of the searched
+file names (`R4-logs-and-storage.log`; on the Mac the extension's log starts again at E37's reinstall). The Mac's whole
+mount history and every refusal: `R4-mac-watch.log`, `R4-mac-every-unmount.log`.
 
 ### Still standing from round 2
 
@@ -170,15 +161,15 @@ and the logs named.
 | AC-003 | Yes | E14, E31, R03 | Proven | |
 | AC-004 | Yes | E14, E29 | Proven | |
 | AC-005 | Yes | E14, E25, E29 | Proven | |
-| AC-006 | Yes | E01, E05, E19, E34 | Proven, now also with the signed app (protection on) | |
+| AC-006 | Yes | E01, E05, E19, E50 | Proven, also with the signed app (protection on) | |
 | AC-007 | Yes | E15, E19, R06 | Proven | |
 | AC-008 | Yes | E03, E19, E26, R07 | Proven | |
 | AC-009 | Yes | E20, E27, E28, E32, E02 | Proven, with DEC-834-21's limit | Edits begun less than 0.05 s after another save: measured, can remove it and can leave a NUL byte; accepted |
 | AC-010 | Yes | E08, E18, E19 | Proven | |
 | AC-011 | Yes | E09, E22 | Proven | |
-| AC-012 | Yes | E05, E05f, E24, E39 | Proven (no dead mount stays) | On a Mac that refuses, after a kill the page shows a wrong state for a while (F-02) |
-| AC-013 | Yes | Proven parts: E07, E38 (quit), E40, E41, E42, E43. Failing: E35, E35b, E36, E36b, E37, E38, E39 | **Not Proven: fails on a Mac that refuses** (F-01, F-03) | A program standing in an ended folder gets its errors after up to 180 s (FU-834-10) |
-| AC-014 | No | R05, E01; Reused: IMP-15 | **Not Proven for a Mac that refuses** (F-01, F-02) | Elsewhere as in round 2; I did not compare VIS-01 to VIS-64 image by image |
+| AC-012 | Yes | E05, E05f, E24, E39 | Proven | On a Mac that refuses, after a kill the row says "Not allowed by macOS" with its button |
+| AC-013 | Yes | Mac that refuses: E35, E35b, E36, E36b, E37, E38, E41, E47. Elsewhere: E07, E42, E43, E48 | **Proven** (times under "Unmount times") | A program standing in an ended folder gets its errors after up to 180 s (FU-834-10) |
+| AC-014 | No | R05, E01; E35b, E36, E39, E47, E48 (signed app); Reused: IMP-15, IMP-55 (Chinese, 390 px) | Proven | Page scripted answers only for Chinese and 390 px; I did not compare VIS-01 to VIS-64 image by image. "Connecting…" lasted under 1 s here, so the button beside it was seen, not pressed during it |
 | AC-015 | No | R05, R10, E04, E21; Reused: IMP-15 | Proven | |
 | AC-016 | Yes | E10, R02 | Proven | |
 | AC-017 | Yes | E11, E23 | Proven | |
@@ -189,39 +180,38 @@ and the logs named.
 | AC-022 | Yes | E04, E12, E30, R02 | Proven | |
 | AC-023 | Yes | E12, R02 | Proven | "Updated" by unit test and code, not run live |
 | QR-002 | — | E03 | Met as restated (DEC-834-23) | Measured in VMs on a loaded Mac, 0.5 ms ping |
-| N-1 (design; blocks release) | Yes | E34 to E42 | **Fails** (F-01 to F-03) | Run by me with the signed app and protection on, in a virtual machine: macOS asks for network volumes; Allow, Don't Allow, allow later. The external-disk question stays unchecked (DEC-834-25, accepted) |
+| N-1 (design; blocks release) | Yes | E35 to E42, E47 | **Passes** | Run by me with the signed app and protection on, in a virtual machine: macOS asks for network volumes; Allow, Don't Allow, allow later. The external-disk question stays unchecked (DEC-834-25, accepted) |
 
 ## Validation Confidence Scorecard (Mandatory)
 
 | Confidence Category | Post-Repository | Final | What Supports It | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 75% | 50% | AC-001 and the rest of AC-013 pass; AC-013 fails on a Mac that refuses (F-01, F-03) | — | The fix |
-| Changed-boundary execution directness | 50% | 98% | the signed app, macOS's own question and denials | SIGKILL stands for a crash | — |
-| Cross-boundary integration realism and mock gap | 50% | 95% | real disk service, real network drives, two real kernels | a forwarder, not the user's network; a test extension list | The published list |
-| Environment, configuration, identity, and fixture fidelity | 50% | 95% | notarized app, protection and Gatekeeper on, released node package | virtual machines only | — |
-| Failure, edge-case, lifecycle, and recovery evidence | 50% | 50% | Turn off, Remove, quit, kill, allow later, Stop sharing, link cut | recovery fails (F-01, F-02); why macOS refuses the unmount in some sessions only is not known | — |
-| User-surface, browser, and desktop-shell confidence | 50% | 50% | the packaged app's page | a stuck row and a wrong state (F-01, F-02) | — |
-| Durable regression coverage quality and relevance | 70% | 70% | 166 extension tests, Go tests | they stand in for macOS and pass while the real system does otherwise | Make the stand-in refuse `rmdir` and `mount` after a disk-service unmount, and end the streams before `stop()` as the node does |
+| Requirement and acceptance-criteria proof | 75% | 96% | AC-013 and AC-014 on a refused Mac proven in the signed app; the rest stands | the "about 15 s" case was met once, not produced on purpose | — |
+| Changed-boundary execution directness | 75% | 96% | the changed extension in the released app with macOS's own refusals | both unmounts failing, and a newer mount beside a slow old unmount, only in the stand-in and IMP-53 | — |
+| Cross-boundary integration realism and mock gap | 75% | 95% | real disk service, real storage computer, released Linux node | a forwarder, not the user's network; a test extension list | The published list |
+| Environment, configuration, identity, and fixture fidelity | 50% | 95% | notarized app, protection and Gatekeeper on | virtual machines, one macOS version, arm64 | A real Mac of the founder's |
+| Failure, edge-case, lifecycle, and recovery evidence | 75% | 95% | refusal with Turn off, off → on, Remove, quit, kill, Stop sharing, allow later, storage off | macOS holding a mount over 30 s was not seen (read by the reviewer in the code) | — |
+| User-surface, browser, and desktop-shell confidence | 75% | 96% | the packaged app's page in each state | Chinese and 390 px from a rendered page with scripted answers | — |
+| Durable regression coverage quality and relevance | 96% | 96% | 175 extension tests, 14 of 14 breakages caught; the stand-in now does what macOS did here | no test can stand for macOS sometimes allowing `umount` | — |
 
-- Overall post-repository confidence: **56.4%**
-- Overall final confidence: **72.6%**
+- Overall post-repository confidence: **74.4%**
+- Overall final confidence: **95.6%**
 - Calculation method: simple average of the seven categories.
-- Every critical acceptance criterion directly proven: `No` (AC-013)
-- Any final applicable category below `90%`: `Yes`
-- Default final confidence target of `95%` met: `No`
-- Confidence-limiting residual risks: F-01 to F-03.
+- Every critical acceptance criterion directly proven: `Yes` (accepted parts: DEC-834-21, DEC-834-23, DEC-834-25)
+- Any final applicable category below `90%`: `No`
+- Default final confidence target of `95%` met: `Yes`
+- Confidence-limiting residual risks: none that blocks; see Observations.
 
 ## Broader Validation Decision (Mandatory)
 
 - Decision: `Required` (done)
 - Execution mode: `Worker or Distributed`, `Browser` (the app's window), `Lifecycle`
-- Gap addressed: the implementation ran this only with protection off and the refusal stood in. Every finding here
-  needs the real refusal.
+- Gap addressed: the implementation ran this with protection off and the refusal stood in.
 
 ## Desktop Application Validation
 
-- Approach: the published signed app installed and run inside a throwaway macOS virtual machine; its window driven over
-  Chromium's debugging port, macOS's own windows over the machine's screen (VNC).
+- Approach: the published signed app inside a throwaway macOS virtual machine; its window driven over Chromium's
+  debugging port, macOS's own windows over the machine's screen (VNC).
 - Effect on any already-running desktop application: `None` (nothing ran on this Mac's desktop)
 - Not directly proven: macOS's question for a real external disk (DEC-834-25, accepted).
 
@@ -245,43 +235,38 @@ and the logs named.
 
 | Dependency | Method | Why | Confidence Limitation |
 | --- | --- | --- | --- |
-| Published extension list | my own list, signed with a throwaway key, served on each machine | the new extension is not published | the publishing step itself is delivery's |
+| Published extension list | my own list, signed with a throwaway key, served on each machine | the new extension is not published | the publishing step is delivery's |
 | Network between computers | plain forwarder on the virtual bridge | the virtual machines are isolated | not a real slow or lossy network |
-| NAS | Samba, NFS and SSHFS servers on my own Linux machine; macOS's own NFS export | none here | a real NAS is not tried |
-| Round 1 and 2 stand-ins (desktop shell, model endpoint, disks, phone, x86-64) | as in API-REV-002 | — | — |
+| A storage computer that hangs | a listener that accepts and never answers, in the forwarder's place (E48) | to keep the row connecting | not a real sleeping computer |
+| Round 1 and 2 stand-ins (desktop shell, model endpoint, disks, phone, x86-64, NAS servers) | as in API-REV-002 and 003 | — | — |
 
 ## Temporary Methods And Cleanup
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
-| VMs `e834-a`, `e834-b` | Yes | stopped and deleted by name | gone |
-| VM `e834-n` (macOS, protection on, the signed app installed) | Yes | test mounts and NFS export removed, app quit, shut down, **kept for the re-check** | stopped; delete with `~/.cache/mac-vm-834/t.sh delete e834-n` |
-| VMs `linux-c`, `linux-d`, `mac-c` | No | left | — |
+| VMs `e834-a`, `e834-b`, `e834-n` | Yes | stopped and deleted by name | gone |
+| VMs `linux-c`, `linux-d`, `mac-c` | No | left | `linux-d` is the implementer's, to delete after validation |
 | Forwarders, SSH tunnel, caffeinate | Yes | stopped by their recorded process ids | gone |
-| SSH key, clones, downloads and test builds under `~/.cache/e834-api/` | Yes | removed | left: scripts, screenshots, logs (76 MB) |
+| SSH key, clones, downloads and test builds under `~/.cache/e834-api/` | Yes | removed | left: scripts, screenshots, logs |
 | This Mac's apps, nodes and drives | No | untouched | |
 
 ## Observations (Not Failures)
 
-- While macOS's question was still open at app start, the page already said "Connected" (E42).
-- macOS also asks "Allow “AutoByteus” to find devices on local networks?" at first use of the local network. It is not
-  this ticket's question; refusing it was not tried.
-- A link on the Mac's own disk into a network drive was not tried while the app was refused.
-- After Remove, the empty locked folder stays until the extension is installed again (design: removed at Disconnect).
-- Carried from round 2: the phone app has no Shared File System group; CR-010's doc line; symlink modes on a Mac; late
-  errors in an ended share (FU-834-10).
+- macOS does not always refuse `umount` after "Don't Allow", and how long it refuses the next mount varied from under
+  20 s to 120 s.
+- One Disconnect took 10.7 s because Apple's Photos widget did not answer the disk service (accepted, DEC-834-27).
+- "Connecting…" with a storage computer off or silent lasted under 1 s before "Not reachable".
+- While macOS's question is open at app start, the page already says "Connected" (as in round 3).
+- After Remove, an empty locked folder stays until the extension is installed again.
+- Not tried: Update while refused; a real external disk's question; a real NAS; Intel Macs and x86-64 Linux in this
+  round.
 
 ## Latest Authoritative Result
 
-- Result: `Fail`
-- Failing: F-01 (E35, E35b, E38, E39, E41), F-02 (E36, E36b, E39), F-03 (E36, E36b, E37); AC-013 not proven, AC-014 not
-  proven for a refused Mac.
+- Result: `Pass`
+- Failing: none. F-01, F-02 and F-03 of API-REV-003 are resolved (F-03 by the changed limit).
 - Criteria accepted or only for the user: DEC-834-25 (external disk question), DEC-834-21, DEC-834-23; a real x86-64
   computer, his Tailscale account, a slow network, a real phone.
 - Evidence decisions requested: none open.
-- Preliminary classification and recommended owner: `Design Impact`, Solution Designer. SR-013 assumes that once the disk
-  service has taken the folder, Disconnect completes, and that a refused folder is unmounted before its stream ends.
-  Neither holds: macOS then refuses `rmdir` and `mount` on that folder, and the node ends streams before `stop()`. Part
-  of F-01 may be a bounded change (do not fail Disconnect when only the empty folder cannot be removed), but what then
-  happens to that folder and the next mount needs a design decision.
-- Next recipient from `get_handoff_rules`: `/code_reviewer` (failure-origin review)
+- Next recipient: `/code_reviewer` (it asked for the validation; no test-code review is needed from this round), then
+  delivery at step 3 of REQ-012.

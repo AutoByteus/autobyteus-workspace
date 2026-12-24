@@ -390,3 +390,65 @@ Picked from the two diffs before reading the implementation handoff.
   not model; the report's scorecard names what the stand-in should do, for the fix.
 - E46 stayed dropped.
 
+
+## Round 4 (API-REV-004): after SR-015, IR-007 and CRR-011 (the fix for F-01 to F-03)
+
+- Trigger: source review pass CRR-011 from `/code_reviewer`.
+- Code under test: extensions `fc0bbf5` (changed since `b56bb72`), file server `3842a84` (unchanged); AutoByteus is the
+  released `1.5.21-beta.5` (the ticket branch changed only documents since round 3).
+- Guidelines read: AutoByteus `TESTING.md`, extensions `TESTING.md` (with its Fresh-start build section).
+- Changed behaviour (diff `b56bb72..fc0bbf5`): a connection is over once its folder is unmounted, a refused removal of
+  the empty folder no longer fails it; a refused mount is `notAllowedHere` and tried again every 5 s; "Disconnect" beside
+  "Connecting…"; `unmount` compares the mount's source; `drop` takes a connection up again when both unmounts fail.
+  These run on every Disconnect and Dismiss, on both systems, not only on a refused Mac.
+
+### Independent Group Pick (round 4)
+
+Picked from the diffs, the changed requirements and the design before opening the implementation handoff.
+
+| Group | Why |
+| --- | --- |
+| extensions `tests/shared-file-system.test.mjs`, `pack-and-catalog`, with the release job's commands on a fresh clone | the extension's server, page and package changed |
+| file server `go test ./...` | none needed: unchanged since IMP-48 |
+| AutoByteus catalog groups | none: no AutoByteus code changed |
+
+### Planned Cases (round 4)
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| R16 | AC-001, 013, 014 | No user sequence | extension | Reused (IMP-54) | judge its log | changed suite |
+| R17 | AC-001 | No user sequence | file server | Reused (IMP-48) | `3842a84` unchanged | — |
+| R18 | UC-002 | No user sequence | build and packaging | Temporary Probe | fresh clone of `fc0bbf5`: `npm test`, `pack.mjs shared-file-system --expect-version 1.0.0` | a runner starts with nothing; the pack is what the VMs install |
+| E50 | UC-002; AC-006 | UC-002, as written | signed app, protection on; Linux storage and connected computers | Journey | install the new build from a test list, pair, share, connect | setup for every case below |
+| E35 | UC-005; AC-013, 014 | Passed | signed app | Journey | "Don't Allow", Disconnect; time until unmounted; row, record, folder | F-01 again |
+| E35b | UC-005; AC-013, 014 | Passed | signed app | Journey | fresh refusal, Disconnect, Connect again at once | F-01 again, and the mount macOS then refuses |
+| E36 | UC-005; AC-013 (Turn off), 014 | Passed | signed app | Journey | refused, Turn off (timed), Turn on | F-02, F-03 again |
+| E36b | UC-005; AC-014 | Passed | signed app | Journey | refused, Turn off and at once Turn on, several times; count connections and door programs; read the log | reviewer's item 2; the source comparison |
+| E37 | UC-005; AC-013 (Remove) | Passed | signed app | Journey | refused, Remove (timed), install again, connect | not run on this build by anyone |
+| E38 | UC-005, 006; AC-013 (quit), 014 | Passed | signed app | Journey | refused, quit, start, Disconnect | failed in round 3 |
+| E39 | UC-006; AC-013, 014 | Passed | signed app | Journey | refused and mounted, force-quit, start; row and button; Disconnect | failed in round 3 |
+| E41 | UC-004, 005; AC-013 | Passed | signed app and storage computer | Journey | refused: Stop sharing on the storage computer (timed), then Dismiss | failed in round 3 |
+| E47 | UC-005; AC-014 | Passed | signed app, System Settings | Journey | a mount macOS refused; allow in System Settings; do not press anything | reviewer's item 3 |
+| E42 | UC-005; AC-013 | UC-005, as written | signed app with access | Journey | "Allow", files, Disconnect, Turn off and on (timed) | `unmount` and `drop` changed for every case |
+| E43 | UC-005; AC-013 | UC-005, as written | real Linux connected computer | Journey | connect, files, Disconnect (timed) | `drop` changed |
+| E48 | UC-006; AC-014 | Passed | signed app and Linux, storage computer off | Journey | the app starts while the storage computer is off; press the button beside "Connecting…" | new button, outside a refusal |
+| E44, E45 | UC-001; AC-001 | (as round 3) | — | Reused | network drives refused: file server and `check` unchanged | — |
+
+### Reality Checks (round 4)
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| E35 to E39, E41 | As in round 3 (reality checks there) | the owner | as there | as there | Passed | — |
+| E47 | "Don't Allow", end the connection, connect again within the minutes macOS still refuses (or restart), the row says "Not allowed by macOS", he allows it in System Settings | the owner, following the page | none | the answer and the switch are clicked in macOS's own windows | Passed | — |
+| E48 | The storage computer is switched off or asleep; he opens AutoByteus on the other one; the share says "Connecting…"; he presses "Disconnect" | the owner with two computers | none | the storage computer's VM is stopped or its network cut | Passed | — |
+| E49 | Both `umount` and `diskutil unmount force` fail on a Disconnect | nobody: no real sequence known that leaves a forced unmount failing | would need me to break the system's tool | the tool itself | Drop | the stand-in suite covers the code (IMP-54); not proven on a real system |
+
+### Changes To The Plan While Running (round 4)
+
+- **E47 ran three times.** macOS let the mount through by itself before the switch could be flipped in the first two; the
+  third had System Settings opened in advance, and there the mount was still refused when it was allowed.
+- **E48** also ran with a storage computer that accepts and never answers, because with the machine powered off the
+  forwarder closed at once and "Connecting…" lasted under a second. It did in both.
+- **E49** stayed dropped. **E44, E45** reused. Durable coverage: nothing added; the extension's macOS stand-in now does
+  what round 3 asked for (refuses `rmdir` and the next mount; streams end before `stop`).
+

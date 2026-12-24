@@ -1,0 +1,67 @@
+# check: E41
+# command: fresh Don't Allow; storage computer: Stop sharing (timed from the call to the unmount); row; Dismiss
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:38 CET
+
+22:39:04.536 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+## Stop sharing on the storage computer
+file:///Users/normy/.cache/e834-api/tools/e41.mjs:5
+if (!/ mounted /.test(last())) throw new Error('not mounted before: ' + last())
+                                     ^
+
+Error: not mounted before: 1798151938692 dont-allow-click
+    at file:///Users/normy/.cache/e834-api/tools/e41.mjs:5:38
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.1
+22:39:08.543 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+## Dismiss
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="dismiss"]').first() to be visible
+
+    at /Users/normy/.cache/e834-api/tools/press.mjs:9:14 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.1
+drwxr-xr-x  2 admin  staff    64 Dec 24 19:53 .skills
+drwx------  4 admin  staff  4096 Dec 24 22:25 projects
+## extension log
+## macOS log
+(first try stopped before doing anything: the script read a marker line; corrected)
+## Stop sharing on the storage computer
+22:39:45 gone +5344 ms after the Stop call 1798151985002 not-mounted folder mode 555 doors=0
+22:39:48.744 Shared from other computers
+projectsNo longer shared
+office · agents working in it get errors
+Dismiss
+Shared from this computer
+## Dismiss
+22:39:49.376 pressed 1798151989380 answered +61 ms
+22:39:49.377 ["Shared from other computers","No other computer shares a folder yet.","To use a folder from another computer, share it there: Settings → Extensions → Shared File System on that computer. If that computer isn’t paired with this one yet, pair them under Nodes first.","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files.","Folder","Browse…"]
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+dr-xr-xr-x  2 admin  staff   64 Dec 24 22:38 projects
+## extension log
+2026-12-24T22:39:49.404Z The empty folder stays: rmdir EPERM
+## macOS log
+2026-12-24 22:39:40.707 E  kernel[0:1969e] [com.apple.sandbox.reporting:violation] System Policy: umount(34172) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:39:44.821 Df diskarbitrationd[118:18556] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 22:39:49.386 E  kernel[0:1801a] [com.apple.sandbox.reporting:violation] System Policy: AutoByteus(31994) deny(1) file-write-unlink /Volumes/autobyteus-files/projects

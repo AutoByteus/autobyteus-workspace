@@ -129,3 +129,34 @@
 | 2026-12-24 20:28:00 | E36b | Completed | **Fail** | fresh refusal: Turn off 5.27 s until the mount was gone (storage up); Turn on: 15 mount denials in 12 s, "Not reachable" (evidence/api-e2e/R3-E36b-*) |
 | 2026-12-24 20:35:00 | E36,E36b,E40 | Correction |  | the denied mounts after Turn on ended by themselves, 40 s and 37 s after the unmount (mounted 20:00:25, before the allow, and 20:25:26), then "Not allowed by macOS"; only the run after a failed Disconnect was still denied at 185 s (evidence/api-e2e/R3-mac-denied-episodes.log) |
 | 2026-12-24 20:45:00 | Round 3 | Completed | **Fail** | report and API-REV-003 written; F-01 to F-03; macOS VM e834-n kept stopped, Linux VMs deleted |
+| 2026-12-24 22:15:05 | Round 4 | Started |  | plan written; extensions fc0bbf5, file server 3842a84, released 1.5.21-beta.5 |
+| 2026-12-24 22:21:24 | R18 | Completed | Pass | fresh clone fc0bbf5 packs to sha256 13e43a0d…, the same as IMP-54 (R16 reused); file server 3842a84 built (R17 reused) |
+| 2026-12-24 22:21:24 | E50 | Started |  | new build installed on storage and Mac, shared, paired |
+| 2026-12-24 22:23:16 | E35 | Completed | Pass | row and record gone, Connect offered; unmounted 10.7 s after the press (Photos widget did not answer the disk service; limit about 15 s), rmdir refused and logged, folder empty and locked (R4-E35-*) |
+| 2026-12-24 22:23:16 | E35b | Started |  | fresh refusal, Disconnect, Connect again at once |
+| 2026-12-24 22:25:34 | E35b | Completed | Pass | Disconnect 223 ms (unmounted +147 ms); Connect again at once: 'Not allowed by macOS' with Disconnect in 117 ms, tried every 5 s, one log line, no door left; Disconnect while refused 61 ms and no more tries |
+| 2026-12-24 22:25:34 | E47 | Completed | Pass | refused Connect, allowed in System Settings ('Later'), nothing pressed in the app: row 'Connected'. The mount itself had gone through 5 s after the Connect, before the allow (R4-E47-*) |
+| 2026-12-24 22:25:43 | E42 | Started |  | access allowed: files, Disconnect, Connect, Turn off and on |
+| 2026-12-24 22:26:20 | E42 | Completed | Pass | files both ways; Disconnect unmounted +87 ms, folder removed; Turn off unmounted +118 ms; Turn on mounted +240 ms, 'Connected' (R4-E42-*) |
+| 2026-12-24 22:26:20 | E36 | Started |  | fresh refusal, Turn off timed, Turn on |
+| 2026-12-24 22:29:43 | E36 | Completed | Pass | Turn off: unmounted 5.31 s after the press, folder locked; Turn on: 'Not allowed by macOS' with Disconnect, not 'Not reachable'; mount refused every 5 s for over 100 s, one log line (R4-E36-*) |
+| 2026-12-24 22:29:43 | E47 | Started |  | second run: allow while the mount is still refused |
+| 2026-12-24 22:30:18 | E47 | Completed | Pass | second run: the refusal lifted by itself after 120 s, 20 s before the switch; row then 'Connected' with nothing pressed. A third run follows with Settings opened in advance |
+| 2026-12-24 22:32:05 | E47 | Completed | Pass | third run: Connect, mount refused (kernel file-mount), Network Volumes on at once; next 5 s retry mounted, row 'Connected', nothing pressed in the app (R4-E47c-*) |
+| 2026-12-24 22:32:11 | E36b | Started |  | fresh refusal, Turn off and at once Turn on, three rounds |
+| 2026-12-24 22:34:07 | E36b | Completed | Pass | round 1: old unmount (disk service) finished 0.66 s after 'on' was pressed, new mount refused, no error, no door left; rounds 2 and 3 (macOS let umount through): one mount, one door; one row each time; no 'unmounting failed' (R4-E36b-*) |
+| 2026-12-24 22:34:07 | E37 | Started |  | fresh refusal, Remove timed, install again, Connect |
+| 2026-12-24 22:36:55 | E37 | Completed | Pass | Remove unmounted after 5.10 s (disk service waited 5 s for the door), extension gone, no door left, empty locked folder stayed; install again removed it; Connect: 'Not allowed by macOS' with Disconnect (R4-E37-*) |
+| 2026-12-24 22:36:55 | E39 | Started |  | fresh refusal, kill -9 of the app, its node and the door program, start |
+| 2026-12-24 22:38:19 | E39 | Completed | Pass | start: 'Connecting…' with Disconnect, then 'Not allowed by macOS' with Disconnect (never 'Not reachable'); old mount cleared (9 s); new mount refused, through after 17 s; Disconnect 117 ms, folder removed (R4-E39-*) |
+| 2026-12-24 22:38:32 | E41 | Started |  | refused: Stop sharing on the storage computer (timed), Dismiss |
+| 2026-12-24 22:40:00 | E41 | Completed | Pass | Stop sharing: unmounted 5.34 s after the call (limit 10 s); row 'No longer shared' with Dismiss; Dismiss 61 ms, row gone, empty folder stays (rmdir EPERM logged) (R4-E41-*) |
+| 2026-12-24 22:40:03 | E38 | Started |  | fresh refusal, quit from the menu (timed), start, Disconnect |
+| 2026-12-24 22:41:19 | E38 | Completed | Pass | quit: unmounted 0.78 s after the menu click, folder locked; start: mounted, 'Not allowed by macOS' with Disconnect; Disconnect worked (R4-E38-*) |
+| 2026-12-24 22:41:28 | E43 | Started |  | second Linux computer: pair, install, connect, hashes, Disconnect timed |
+| 2026-12-24 22:41:46 | E48 | Started |  | allowed Mac and Linux connected; storage machine switched off; Disconnect while it cannot be reached |
+| 2026-12-24 22:49:04 | E48 | Completed | Pass | storage off: 'Not reachable' with Disconnect in 6 s; after app start 'Connecting…' with Disconnect (under 1 s), then 'Not reachable'; Disconnect removed row and folder in 59 to 224 ms (silent) and 73 ms (off); Linux disconnect while off: no mount, no folder (R4-E48-*) |
+| 2026-12-24 22:49:14 | E43 | Completed | Pass | released Linux node: one setup step, connected, same hash as storage; Disconnect answered 59 ms, mount gone 20 ms, folder removed (R4-E43-linux-disconnect.log) |
+| 2026-12-24 22:49:14 | E44,E45 | Completed | Pass (reused) | network drives refused: file server 3842a84 and the check path unchanged since round 3 (git diff b56bb72..fc0bbf5 touches unmount, drop, mount, keep and one page button only) |
+| 2026-12-24 22:51:37 | E48 | Correction |  | folder gone after Disconnect: 68 to 73 ms in all three runs (the 224 ms in the row above was a Connect) |
+| 2026-12-24 22:51:58 | Round 4 | Completed | Pass | report and API-REV-004 written; F-01 to F-03 resolved; confidence 95.6% |

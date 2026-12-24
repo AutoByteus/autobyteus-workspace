@@ -7,6 +7,7 @@
 | API-REV-001 | Code reviewer / `code-review-report.md` / round 1 | SR-008, ARCH-REV-006, IR-004, CRR-004 | N/A | Pass / 94.7% |
 | API-REV-002 | Code reviewer / `code-review-report.md` / round 4 | SR-009 to SR-011, IR-005, CRR-006 | Pass / 94.7% | Pass / 94.6% |
 | API-REV-003 | Code reviewer / `code-review-report.md` / IR-006 review | SR-013, SR-014, IR-006, CRR-009 | Pass / 94.6% | **Fail** / 72.6% |
+| API-REV-004 | Code reviewer / `code-review-report.md` / round 7 (IR-007) | SR-015, IR-007, CRR-010, CRR-011 | Fail / 72.6% | Pass / 95.6% |
 
 ## Revision Entries
 
@@ -101,3 +102,34 @@ None (API-REV-001 was a pass). AR-014: closed by SR-010, shown by E27 and E32.
 - Correction of my own earlier progress note in this round: the refused mounts after Turn on lift by themselves (40 s and
   37 s in the two Turn off → on runs); they are not permanent there.
 
+### API-REV-004 — SR-015: a refused Mac's connection ends with the unmount
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md` (source review pass, CRR-011), on
+  IR-007.
+- Triggering finding or case IDs: F-01 to F-03 of API-REV-003 (CR-012 to CR-014).
+- Related revision IDs: SR-015, ARCH-REV-010, IR-007, CRR-010, CRR-011, DEC-834-27.
+- Why recorded: new result on the fix; the fixed build had never run with macOS's protection on.
+- Coverage decisions or durable test paths changed: none added, changed or removed.
+- Cases: R16, R17 reused (IMP-54, IMP-48); R18, E35 to E39, E41, E42, E43, E47, E48, E50 run; E44, E45 reused from
+  round 3; E49 dropped at its reality check. Round-1 and round-2 cases the change does not reach stand.
+- Commands, environment, fixture, or broader-validation delta: as API-REV-003, with extensions `fc0bbf5`; a second kind
+  of unreachable storage computer (accepts, never answers) for E48.
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| F-01: Disconnect and Dismiss fail while macOS refuses the folder | Design Impact | Resolved | E35, E35b, E38, E39, E41 |
+| F-02: after Turn off → on, or a kill, "Not reachable" | Design Impact | Resolved: "Not allowed by macOS", with its button | E36, E36b, E39 |
+| F-03: Turn off and Remove 5.1 to 5.3 s | Design Impact | Resolved by the changed limit ("about 5 s", DEC-834-27): 5.31, 5.28, 5.10 s | E36, E36b, E37 |
+
+- Canonical artifacts and sections updated: coverage investigation ("Round 4"), execution coverage report, test progress
+  log, `evidence/api-e2e/R4-*`, `round4-scripts/`.
+- Prior result and confidence: **Fail**, 72.6%.
+- Current result and confidence: Pass, 95.6%.
+- New or remaining failure IDs: none.
+- Recommended owner: none; delivery goes on at step 3 of REQ-012.
+- Remaining risks, blocked evidence, or untested scope: both ways to unmount failing (stand-in only); macOS holding a
+  mount over 30 s (not seen); pressing Disconnect during "Connecting…" (lasted under 1 s here); a newer mount beside a
+  slow old unmount did not arise on the real system (stand-in and IMP-53); Update while refused; macOS's question for a
+  real external disk (DEC-834-25); a real NAS; Intel Macs and x86-64 Linux in this round.
