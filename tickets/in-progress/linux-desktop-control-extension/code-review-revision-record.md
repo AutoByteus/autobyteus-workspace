@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 | N/A | `Pass` (9.9) | CR-001, CR-002 (both Low) |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 | `Pass` (9.9) | `Fail`, `Local Fix`, implementation | CR-003 (High, new); CR-001, CR-002 open |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3 / IR-002 | `Fail` | `Pass` (10) | CR-001, CR-002, CR-003 resolved |
 
 ## Revision Entries
 
@@ -61,3 +62,32 @@ None.
 - Material score or classification changes: category 1 from 9.5 to 7
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: a real undock is still only simulated with a virtual screen
+
+### CRR-003 — Nothing is sent once the shared screen has changed or gone
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-001, CR-002, CR-003
+- Relevant solution revision IDs: `SR-003`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-002)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: all three findings are fixed and checked in the code
+- Supported product scenario / material-premise basis changes: UC-003 `Confirmed` again
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open (High) | Resolved | IR-002, extensions `5d7fb8b` | `desktop_session.py:295` and `:354`; IMP-09, IMP-10 |
+| CR-001 | Open (Low) | Resolved | IR-002, extensions `5d7fb8b` | `desktop_session.py:244`; IMP-10 |
+| CR-002 | Open (Low) | Resolved | IR-002, core `62359603f4`, extensions `5d7fb8b` | Both texts read |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10, category 8 from 9.5 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: `code-review-report.md`, "Residual Risks"

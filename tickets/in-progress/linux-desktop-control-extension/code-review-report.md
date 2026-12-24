@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 2). The structural sections below are carried from CRR-001, the implementation review
+- Review Entry Point: `Implementation Review`, round 3 (after the failure-origin round CRR-002)
 - Requirements Doc Reviewed As Context: `requirements-doc.md`
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -14,68 +14,49 @@
 - Relevant Architecture Review Revision IDs: `ARCH-REV-002`
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-002` (on `IR-001`)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
-- Review Scope: `N/A` (failure-origin round)
-- Trigger: API/E2E round 1, `Fail`, from `/api_e2e_engineer`
-- Prior Review Round Reviewed: 1 (CRR-001, `Pass`)
-- Latest Authoritative Round: 2
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): the fix stays in the files of CR-001 to CR-003 plus tests and docs. No shared interface, message, stored field or import changed. The three findings were rechecked in the code; the unaffected checks are carried from CRR-001
+- Trigger: source review request from `/implementation_engineer`, IR-002
+- Prior Review Round Reviewed: 2 (CRR-002, `Fail`)
+- Latest Authoritative Round: 3
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
 - API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
 - Relevant API/E2E Revision IDs: `API-REV-001`
 - Delivery fields: `N/A`
-- Failing Case IDs: API-P01, API-P02 (REQ-003; no acceptance criterion names this case)
-- Exact Failing Commands / Execution Mode: from `evidence/`, with a clean environment, in the Docker test desktop: `node API-P02-two-screens-probe.mjs <extensions> click held watch`; `node API-P01-display-change-probe.mjs <extensions> scale`
-- Failure Evidence Paths: `evidence/API-P02-unshared-screen-click.log`, `API-P02-rerun.log`, `API-P01-scale-change-repeat.log`, `API-P01-display-change.log`
-- Reality check of each failing case: "Failure-Origin Review", below
-
-## Failure-Origin Review (Round 2)
-
-### Reality check, answered before reading the code
-
-- **API-P02: go on.** A laptop user shares his external screen, gives the agent a task and leaves for a meeting with the laptop while it still works. That is one coincidence: he undocks during the task. The undock does not need a rare moment. An agent spends most of a task thinking between a look and its next action: the real Codex run (API-E06) pressed twice, 8.8 s apart, with one look between. The probe waits about 6 s and holds nothing inside the product.
-- **API-P01: go on, less common.** The user finds the text too small to follow the agent and changes the scale. That is one coincidence, and REQ-003 says "at any display scale". It has the same cause as API-P02.
-
-### Cause: implementation defect, one for both cases
-
-- `open()` reads the stream and the sizes once (`desktop_session.py:202`), and `act()` (`:332`) uses them for as long as the session is held. Only `frame()` finds out that the stream is gone.
-- When the shared screen goes away or changes, GNOME ends its stream but keeps the control session open. The portal then accepts a move on the old stream without an error and moves nothing. Buttons, wheel and keys name no screen at all, so they act wherever the pointer or the keyboard focus is.
-- **Proven:** in a temporary copy, `act()` first asked for a picture of the shared screen. Every failing case then ended as `failed`, and nothing reached the window. The next call said `screenGone` (undocked) or worked (scale, rotation). `evidence/code-review/CRR-002-cause-check.log`
-
-### Wider than reported
-
-I tried the other actions after the shared screen was gone (`evidence/code-review/CRR-002-other-actions.log`):
-
-| Action | Answer | What reached the screen that was never shared |
-| --- | --- | --- |
-| Keys `a`, Enter | `done` | The key presses, in the focused window |
-| Click, scroll, drag | `done` | A press or wheel turns at the pointer's place |
-| Type | `not_pasted` in this window, which had no text field in focus | Ctrl+V. By the same path, a focused text field would take the text (read, not run) |
-
-### Why it is a Local Fix and not a Design Impact
-
-The design already has what the fix needs. Only the session program maps positions, and "`failed` … Start or session" is a row in its table of ends: the permission stays, the agent gets the message, and the next call starts anew. No new end, message or stored field is needed.
-
-### Review gap
-
-Yes, mine. Investigation note E-21 says an open session outlives its screen, and the source shows that keys and buttons name no screen. In CRR-001 I traced `screenGone` only at a session's start, and I listed the unplugged screen as a risk instead of tracing an action through it. That the portal accepts the dead stream without an error could only be seen by running it.
+- Failing cases, their evidence and reality check: "What Round 2 Found, And What Round 3 Checked"
 
 ## Routing Classification Review
 
 - Task size: `Large`
 - Architectural risk: `High`
-- Selected route: `API/E2E Failure-Origin Review`
+- Selected route: `Implementation Review`
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: none. Three repositories, a new trust boundary (the user's desktop) and a frozen contract that grew.
+
+## What Round 2 Found, And What Round 3 Checked
+
+- **Round 2 (CRR-002, API-P01 and API-P02):** the session program looked the shared screen up once, at the session's start. After an undock, clicks, wheel turns and keys reached the screen the user never shared. After a change of scale or orientation, a click could land in another place. Both cases are real use with one coincidence: the user undocks, or changes the screen, while the agent works. An agent thinks for seconds between a look and its next action (8.8 s between two presses in API-E06). Evidence: `evidence/code-review/CRR-002-*.log`.
+- **Round 3, the fix:** `act()` first calls `require_same_screen()` (`desktop_session.py:295`), which reads one picture through the portal's stream. If the stream has ended or the size differs, it sends nothing and ends the session as `failed`, with a message that says to look again. It stands before the choice of the action, so every kind of action is covered. `fail()` still lets a lock or a stop that is already on its way win.
+- **What I checked for side effects:**
+  - Plugging or unplugging a screen that is not shared still leaves actions working (IMP-09).
+  - A still screen still gives a picture, and all earlier live cases pass (IMP-10).
+  - An action takes 60 to 85 ms longer (IMP-11). The longest wait for a picture is 5 s, inside the 15 s limit for an answer.
+
+### Two questions from the implementer
+
+1. **FU-007, with two screens connected keys and text go to the window that has the keyboard focus: a follow-up, agreed.** REQ-003 limits what the agent sees and where its points come from; it does not say that keys stay on the shared screen. The program sends keys without a screen, and the agent's clicks do stay on the shared one. This is not CR-003, where the shared screen was gone and the agent acted blind. FU-007 already asks for the decision: say it on the card, or ask for a click on the shared screen first.
+2. **The first look after a change fails with "stream error: target not found": accepted.** A look sends no click or key, the design's `failed` row allows exactly this, and the next look works. Plainer words would be nice at the next change.
 
 ## Review Scope
 
 - Changed implementation and behavior reviewed: the whole change in three repositories:
-  - core `833b79e6de` against `3060fe3960`
-  - extensions `b1a03e4` against `16d283b`
+  - core `62359603f4` against `3060fe3960` (this round: its difference to `833b79e6de`)
+  - extensions `5d7fb8b` against `16d283b` (this round: its difference to `b1a03e4`)
   - agents `f0de009` against `3342df0`
 - Files / areas reviewed: every changed source, test and doc file. Also the unchanged code they run through: Extension Manager, server part host, and the computer tools they are modelled on.
 - Explicit exclusions: anything on the user's desktop. No program of this change was run on this host outside Docker.
@@ -85,7 +66,7 @@ Yes, mine. Investigation note E-21 says an open session outlives its screen, and
 - Approved requirements basis understood: UC-001 to UC-007, REQ-001 to REQ-012, DEC-001 to DEC-009
 - Design spec's use cases and production paths verified against the implementation: yes, each traced in the code
 - Design review report and round confirmed: `design-review-report.md`, round 2 (Pass)
-- Behavior-basis status: `Contradicted` for UC-003 (REQ-003), `Confirmed` for the others
+- Behavior-basis status: `Confirmed`
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none
 
@@ -95,7 +76,7 @@ Yes, mine. Investigation note E-21 says an open session outlives its screen, and
 | --- | --- | --- | --- |
 | UC-001 | `Confirmed` | `S/extensions/domain/extension-availability.ts` (role, container) → `X/index.mjs` `#checkReadiness` → `X/desktop_bus.py` `check`. Without Python the server part names the packages itself. The command is shown, never run | |
 | UC-002 | `Confirmed` | Card → `allow` → session job → `#allowAnswered`: Cancel, no answer and each switch left off have their own answer. An incomplete grant is forgotten again; a complete one is written to `permission.json` (0600) | |
-| UC-003 | `Contradicted` (round 2, CR-003) | Tool → `S/desktop-control/desktop-control.ts` `ask` (refuses an application's run) → `Control.#perform` (one at a time, one run) → `#open` (looks up the permission first, no window) → program. The warm-up comes before `ready`, so the first action counts | API-P01, API-P02: an action can reach a screen that is not shared, or another place |
+| UC-003 | `Confirmed` | Tool → `S/desktop-control/desktop-control.ts` `ask` (refuses an application's run) → `Control.#perform` (one at a time, one run) → `#open` (looks up the permission first, no window) → program. The program first makes sure that the shared screen is unchanged. The warm-up comes before `ready`, so the first action counts | |
 | UC-004 | `Confirmed` | Top bar: `Session.Closed` → `on_closed` → `#conclude`. Card: `stopControl`. Both store `stopped` before the agent is answered; only `resume` or a new Allow clears it | |
 | UC-005 | `Confirmed` in code | `on_closed` asks the screen saver whether the screen is locked → `locked`; the permission stays. A real lock is AC-007, with the user | |
 | UC-006 | `Confirmed` | `forget` → `#discard` → store entry, then the record. Remove reaches it through `stop(ctx, { removing })`, also for an extension that is Off | |
@@ -115,9 +96,11 @@ Yes, mine. Investigation note E-21 says an open session outlives its screen, and
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CG-1 | One file descriptor leaks at each look | SC-1 | Every desktop task looks many times; no coincidence | `frame()` duplicates the PipeWire descriptor and never closes the copy. It is freed when the session ends | Live probe: 17 open after 1 look, 117 after 101 | `Promote` | This ticket | Low: the limit here is 524288, so no real task reaches it. CR-001 |
-| CG-2 | A character that is not on the keyboard is reported done, and nothing is typed | SC-2 | An agent that wants one `ü` or `€` on a US keyboard may use the key tool, as its text allows | keysym sent → GNOME has no key for it → no event | Live probe: `ü`, `€`, `你` give `done` and no key event; `A`, `1`, `/` arrive | `Promote` | This ticket | Low: the event was sent (REQ-004) and `type_on_desktop` types any text exactly (REQ-003). Only the tool text misleads. CR-002 |
-| CG-8 | An action uses a screen that is gone or has changed | SC-5 | See the failure-origin review: one coincidence, ordinary timing | Input reaches a screen the user never shared, answered `done` | API-P01, API-P02, CRR-002 logs | `Promote` | This ticket | High: CR-003 |
+| CG-1 | One file descriptor leaks at each look | SC-1 | Every desktop task looks many times; no coincidence | `frame()` duplicates the PipeWire descriptor and never closes the copy. It is freed when the session ends | Live probe: 17 open after 1 look, 117 after 101 | `Promote` | This ticket | Low: the limit here is 524288, so no real task reaches it. CR-001, resolved in round 3 |
+| CG-2 | A character that is not on the keyboard is reported done, and nothing is typed | SC-2 | An agent that wants one `ü` or `€` on a US keyboard may use the key tool, as its text allows | keysym sent → GNOME has no key for it → no event | Live probe: `ü`, `€`, `你` give `done` and no key event; `A`, `1`, `/` arrive | `Promote` | This ticket | Low: the event was sent (REQ-004) and `type_on_desktop` types any text exactly (REQ-003). Only the tool text misleads. CR-002, resolved in round 3 |
+| CG-8 | An action uses a screen that is gone or has changed | SC-5 | See the failure-origin review: one coincidence, ordinary timing | Input reaches a screen the user never shared, answered `done` | API-P01, API-P02, CRR-002 logs | `Promote` | This ticket | High: CR-003, resolved in round 3 |
+| CG-9 | Two screens connected: keys go to the focused window on the unshared one | UC-003 | A user with two screens types on one while the agent works on the other; no coincidence | GNOME sends keys to the focus | IMP-09: the warm-up's Shift | `Promote` | Follow-up | FU-007 |
+| CG-10 | The screen changes between the check and the end of the same action | SC-5 | Needs the undock within about half a second | | Code | `Reject` | | Coincidence in a short moment |
 | CG-3 | The screen saver does not answer, so `on_closed` waits | UC-005 | Needs GNOME's screen saver to hang at the moment of a stop | Card waits longer | Code | `Reject` | | Unsupported coincidence |
 | CG-4 | The portal is not up yet at login, so the card names a missing package | UC-001 | The app does not start at login by itself | | No autostart in the app's Electron code | `Reject` | | Not reachable |
 | CG-5 | The user presses Stop on the card in the moment control has just ended by itself | UC-004 | Needs a press within about 2 s of the idle end | Card already shows not in use | Code | `Reject` | | Coincidence, no harm |
@@ -128,7 +111,7 @@ Yes, mine. Investigation note E-21 says an open session outlives its screen, and
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | `Fail` (round 2) | UC-003 fails when the shared screen changes while a session is held. The other use cases stand as traced in CRR-001 | CR-003, CR-001 |
+| Runtime correctness | 1 | `Pass` | All seven use cases traced, refusals included; UC-003 again in round 3 with a screen that goes or changes. IMP-06, IMP-09, IMP-10 | None |
 | Matches approved supplemental artifacts | 1 | `Pass` | Every sentence of the page is in the approved card; the 17 rendered states match (IMP-05) | None |
 | Data contract followed | 2 | `Pass` | Job, message, action, `permission.json` and answer shapes are as in the design; core reads answers strictly (`desktop-control-contract.ts`) | None |
 | Persisted-data transition decision followed | 2 | `Pass` | `Not Affected`: new data only, in the extension's folder | None |
@@ -149,7 +132,7 @@ Yes, mine. Investigation note E-21 says an open session outlives its screen, and
 | Separation of concerns | 7 | `Pass — deviation recorded, reason holds` | Three Python files instead of one (handoff, "Legacy / Compatibility Removal Check"): bus, clipboard, session | None |
 | File placement | 7 | `Pass` | Matches the design's mapping; new core folder beside `computers` | None |
 | Flat-vs-over-split layout | 7 | `Pass` | Three Python files, each read on its own | None |
-| Naming | 8 | `Pass`, with one Low | Glossary entries added; names match the design. The key tool's text promises too much | CR-002 |
+| Naming | 8 | `Pass` | Glossary entries added; names match the design; both key texts now say what works | None |
 | Patch-on-patch control | 9 | `Pass` | The Cancel fix changes where `Closed` is handled; it adds no flag around it | None |
 | Test scenarios and assertions | 11 | `Pass` | The cases name their UC or AC; the live window reports the events it really got | None |
 | Test fixtures/helpers | 11 | `Pass` | One `test-desktop.mjs`; I could reuse it for my own probe | None |
@@ -166,7 +149,7 @@ New small files (each under 220 lines: core tools, contract, service, compositio
 | Source File | Non-Empty Lines Before | After | `>500` Check | `>220` Delta Check | SoC / Ownership Check | Placement Check | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `desktop-control/server/index.mjs` | 0 | 556 (494 without comment lines) | `Pass — deviation recorded, reason holds` | New owner | Sections by owner: texts, keys, permission, pictures, program, control | Right | None | None |
-| `desktop-control/server/desktop_session.py` | 0 | 337 | `Pass` | New owner | One session | Right | None | None |
+| `desktop-control/server/desktop_session.py` | 0 | 356 | `Pass` | New owner | One session | Right | None | None |
 | `desktop-control/ui/index.html` | 0 | 241 | `Pass` | New page | One card, two languages | Right | None | None |
 | `S/extensions/services/extension-manager.ts` | 500 | 499 | `Pass` | Small | Unchanged owner | Right | None | None |
 | `S/compositions/build-studio-server.ts` | 473 | 476 | `Pass` | Small | Composition only | Right | None | None |
@@ -209,48 +192,31 @@ New or reclassified premises: `None`.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-003 (High), CR-001 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
 | 5 | `Dependency Graph And Direction` | 10 | |
 | 6 | `API / Interface / Query / Command Clarity` | 10 | |
 | 7 | `Separation Of Concerns And File Placement` | 10 | |
-| 8 | `Naming Quality And Local Readability` | 9.5 | CR-002 |
+| 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
 | 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall: 9.7, for the summary only. Category 1 is updated in round 2; the others are carried from CRR-001.
+Overall: 10. Categories 1 and 8 are scored again in round 3; the others are carried from CRR-001.
 
 ## Findings
 
-### CR-003 — Input reaches a screen the user never shared
+None open.
 
-- Severity and category: `High`, category 1 (new in round 2; API-P01, API-P02)
-- Protects: UC-003, REQ-003 ("points it read from the picture", "the one screen the user chose"). Candidate CG-8
-- Problem: `desktop-control/server/desktop_session.py:332` sends every action to the stream found at the session's start (`:202`), without knowing whether that screen is still there and unchanged. After an undock, clicks, wheel turns and keys go to the unshared screen and are answered `done`. After a change of scale or orientation, a click can land in another place.
-- Required action: before any action sends input, the session program makes sure the shared screen is still there with the size its positions are mapped with. If not, it sends nothing and ends as `failed`, with a plain message that tells the agent to look again. This covers click, drag, scroll, type and keys. How it finds out is the implementer's choice, through the portal and its stream only.
-- Proof expected: both API/E2E probes and `CRR-002-other-actions-probe.mjs` turn green, and a live case for the vanished screen is added to `tests/desktop-control-live/`.
-- Classification and owner: `Local Fix`, implementation
+| Finding | Severity | Resolved by | Checked in the code |
+| --- | --- | --- | --- |
+| CR-003, input reaches a screen the user never shared | High | extensions `5d7fb8b` | `desktop_session.py:295`, called at `:354` before any input. The new live cases fail on the old program and pass on this one |
+| CR-001, each look leaves a descriptor open | Low | extensions `5d7fb8b` | `frame()` closes its copy on every way out (`:244`). The new live case fails on the old program and passes on this one |
+| CR-002, the key tool promises characters it cannot press | Low | core `62359603f4`, extensions `5d7fb8b` | Both texts name the user's keyboard and point to `type_on_desktop` |
 
-### CR-001 — Each look at the screen leaves one file descriptor open
-
-- Severity and category: `Low`, category 1
-- Protects: UC-003; whoever opens a resource closes it. Candidate CG-1
-- Problem: `desktop-control/server/desktop_session.py:226` passes `os.dup(self.pipewire)` to `pipewiresrc`, which works on its own copy, and nobody closes this one. The live probe counted 17 open descriptors after 1 look and 117 after 101. They are freed when the session ends. The limit is 524288 here, so no real task reaches it.
-- Required action: close the duplicate once the pipeline is at `NULL`, on every way out of `frame()`. Check the count again after several looks.
-- Classification and owner: `Local Fix`, implementation. Fix it together with CR-003, which works in the same place and may read the screen more often
-
-### CR-002 — The key tool promises characters it cannot press
-
-- Severity and category: `Low`, category 8
-- Protects: UC-003, REQ-003. Candidate CG-2
-- Problem: core `autobyteus-server-ts/src/agent-tools/desktop-control/desktop-control-tool-contract.ts:49` offers "single characters", and so does the refusal text at `desktop-control/server/index.mjs:41`. On a US keyboard `ü`, `€` and `你` are answered `done` and nothing arrives. An agent sees that only when it looks again.
-- Required action: say in both texts that a single character must be one on the user's keyboard, and that `type_on_desktop` types any text.
-- Classification and owner: `Local Fix`, implementation. The code returns anyway, so please fix both texts now
-
-## Judgements The Implementer Asked For
+## Judgements From Round 1
 
 1. **`index.mjs`, 556 lines in one module: accepted.** A node reloads only `index.mjs` on an Update, so a second module would stay at the old version. The extensions `DESIGN.md` says so, and Computer Engine's module (783 lines) follows the same rule. The owners are clear sections.
 2. **Three Python files instead of one: accepted.** They split by owner, and one file would have been 539 lines.
@@ -264,19 +230,19 @@ Overall: 9.7, for the summary only. Category 1 is updated in round 2; the others
 | Module graph, base and head | core `833b79e6de` | Pass | `evidence/code-review/CRR-001-module-graph.mjs`, `.log` |
 | Page texts against the approved card | extensions `b1a03e4` | Pass | Compared by script, no file |
 
-Reused, not rerun: IMP-01 to IMP-08. IMP-01 has 22 failures. The handoff traces them to the base commit or this machine, and I found none that touches this change.
+Reused, not rerun: IMP-01, IMP-02, IMP-05 to IMP-07, and this round's IMP-09 to IMP-13. IMP-01 has 22 failures. The handoff traces them to the base commit or this machine, and I found none that touches this change.
 
 ## Follow-ups
 
-- Follow-ups this review added: None
+- Follow-ups this review added: None. FU-007 (from the implementer) confirmed as a follow-up
 
 ## Classification
 
-`Local Fix`, owned by implementation
+`N/A` (Pass)
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. The fix returns through source review and API/E2E
+- `/api_e2e_engineer`; then a short notice to `/implementation_engineer`
 
 ## Residual Risks
 
@@ -286,11 +252,11 @@ Reused, not rerun: IMP-01 to IMP-08. IMP-01 has 22 failures. The handoff traces 
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (both cases are real use)
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: category 1: 7 (CR-003 High, CR-001 Low); category 8: 9.5 (CR-002 Low)
-- Failure Origin (when applicable): implementation defect, with a review gap in CRR-001
-- Recommended Recipient (when applicable): `/implementation_engineer`
-- Notes: API-P01 and API-P02 have one cause and one finding, CR-003
+- Score: overall 10/10; no category below 10
+- Failure Origin (when applicable): `N/A` this round
+- Recommended Recipient (when applicable): `/api_e2e_engineer`
+- Notes: CR-001, CR-002 and CR-003 are resolved
