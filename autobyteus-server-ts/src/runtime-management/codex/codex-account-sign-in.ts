@@ -1,6 +1,5 @@
 import { identityOf } from "../runtime-accounts/runtime-account-identity.js";
 import type { CodexAppServerClient } from "./client/codex-app-server-client.js";
-import type { Billing } from "../../token-usage/domain/runtime-model.js";
 import type { SignInReading } from "../agent-runtimes/agent-runtime-sign-in-reader.js";
 
 type AccountRead = { account?: unknown; requiresOpenaiAuth?: unknown };
@@ -9,12 +8,10 @@ type CodexClient = Pick<CodexAppServerClient, "request">;
 const readAccount = (client: CodexClient): Promise<AccountRead> =>
   client.request<AccountRead>("account/read", { refreshToken: false });
 
-const BILLING_OF_ACCOUNT_TYPE: Readonly<Record<string, Billing>> = { chatgpt: "subscription", apiKey: "per_token" };
-
-/** How calls on the signed-in account are paid; `unknown` for no account and for a type Codex adds later. */
-export const readCodexAccountBilling = async (client: CodexClient): Promise<Billing> => {
-  const { account } = await readAccount(client);
-  return BILLING_OF_ACCOUNT_TYPE[String((account as { type?: unknown } | null | undefined)?.type)] ?? "unknown";
+/** Codex's own word for the kind of account that is signed in (`chatgpt`, `apiKey`); null when there is none. */
+export const readCodexAccountType = async (client: CodexClient): Promise<string | null> => {
+  const type = ((await readAccount(client)).account as { type?: unknown } | null | undefined)?.type;
+  return typeof type === "string" ? type : null;
 };
 
 /**

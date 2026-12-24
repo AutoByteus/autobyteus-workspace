@@ -1,9 +1,13 @@
-import { readCodexAccountBilling } from "../../../../runtime-management/codex/codex-account-sign-in.js";
+import { readCodexAccountType } from "../../../../runtime-management/codex/codex-account-sign-in.js";
 import type { CodexAppServerClient } from "../../../../runtime-management/codex/client/codex-app-server-client.js";
 import type { Billing } from "../../../../token-usage/domain/runtime-model.js";
 import { createServerLogger } from "../../../../logging/server-app-logger.js";
 
 const logger = createServerLogger("agent-execution.backends.codex.billing");
+
+/** `unknown` for no account and for a type Codex adds later. */
+const billingOf = (accountType: string | null): Billing =>
+  accountType === "chatgpt" ? "subscription" : accountType === "apiKey" ? "per_token" : "unknown";
 
 /**
  * How this thread's model calls are paid, asked once: a thread keeps its app-server and so its account. The run's
@@ -22,7 +26,7 @@ export class CodexThreadBilling {
 
   private async ask(): Promise<Billing> {
     try {
-      this.known = await readCodexAccountBilling(this.client);
+      this.known = billingOf(await readCodexAccountType(this.client));
     } catch (error) {
       logger.warn(`Run '${this.runId}': Codex did not say how its calls are paid: ${error instanceof Error ? error.message : String(error)}`);
       this.known = "unknown";
