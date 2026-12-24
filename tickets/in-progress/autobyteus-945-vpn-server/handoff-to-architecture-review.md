@@ -1,24 +1,18 @@
-# Handoff: architecture review, round 7 — autobyteus-945, SR-014
+# Handoff: architecture review, round 8 — autobyteus-945, SR-015
 
-**Outcome:** Architecture Design Complete. `task_size=Large`, `architectural_risk=High`. Answers the failure-origin review CRR-006 on API/E2E round 1. The changes: the commit "firewall sentence, last answered address" on the branch.
+**Outcome:** Architecture Design Complete. `task_size=Large`, `architectural_risk=High`. Answers ARCH-REV-007: AR-019 accepted. The changes: the commit "try the old address at the present port" on the branch.
 
 **Worktree:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-945-vpn-server`, branch `codex/autobyteus-945-vpn-server`. Finalization target: `personal`. Ticket folder: `tickets/in-progress/autobyteus-945-vpn-server/`. Extensions: `/Users/normy/autobyteus_org/autobyteus-extensions-worktrees/autobyteus-945-vpn-server`. Program: `/Users/normy/autobyteus_org/autobyteus-network-worktrees/autobyteus-945-vpn-server`.
 
-| Case | Decision | Where |
+| Point | Answer | Where |
 | --- | --- | --- |
-| CR-945-09: macOS asks at the first connection whether the program may accept it; nothing says so | The port note on a Mac says it, the help says where to allow it. No signing in this version (needs a secret in another repository; FU-014) | DEC-013, REQ-018, AC-015; D-14; C8 `onMac`, "On a Mac" |
-| RG-1: a wrong server name cuts connected computers off for good | A joined computer keeps `lastAnswered` and tries it last | DEC-014, REQ-015, AC-016; D-15; C1 |
-| FU-011, only for the `vpn` command: phones and members see a container ID as the server's name | `--hostname` with the server computer's name, on containers with a VPN port | DEC-015, REQ-013, AC-017; D-16 |
+| AR-019, order to try | `address`, `localAddress`, the last answered address, all at the present port; then `lastAnswered` with its own port | `data-contract.md`, C1, a member's file |
+| AR-019, when written | at every answer over a public address, before a new one is taken; not over the local address | the same |
+| AR-019, walk and test | wrong name and new port in one Save; the test drops packets as a home router does | Design Walk; AC-016 |
+| Suggestion: fallback name | the launcher's node name, also for `localhost` | D-16; Launcher |
+| Suggestion: macOS after an update | tried once before the release; in the owner's guide | Risks |
 
-CR-945-07 and CR-945-08 are plain bugs, already with the implementation engineer.
-
-**Approval:** by the Solution Designer within the user's direction; the user is told.
-
-**Look hardest at:**
-1. `lastAnswered` in every order: a new port, a new name that works, a wrong one, a restart in between; and that it does not slow the return after a server restart (REQ-007, 30 s).
-2. `--hostname`: does anything in the container read the host name and mind a stable one?
-
-**Proven and not:** the two problems are measured (`evidence/API-24-macos-firewall.txt`, `API-32-unresolvable-name.txt`). The answers are not built. "Deny", a signed program and the question after an update were not tried.
+**Proven and not:** the added try is measured by your probe (`evidence/ARCH-REV-007-probes.txt`). Nothing of SR-014 and SR-015 is built yet.
 
 **After a Pass:** the implementation engineer builds this with the two bugs, then one code review round, then API/E2E again.
 

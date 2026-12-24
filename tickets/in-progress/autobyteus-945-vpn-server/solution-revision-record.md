@@ -16,6 +16,7 @@
 | SR-012 | Requirements and architecture | API/E2E's question on Windows | Approved; design passed (ARCH-REV-004) | Approved within the direction; ready for review | UC-002, REQ-017, AC-001, AC-014, DEC-012 | The Windows app joins a VPN, but does not offer to run one |
 | SR-013 | Architecture | ARCH-REV-005, Fail (Design Impact) | Ready, not passed | Ready for review | AR-017, AR-018 | Phone Setup in `nat` selects the VPN itself; wording |
 | SR-014 | Requirements and architecture | CRR-006: CR-945-09, RG-1; FU-011 | Approved; design passed (ARCH-REV-006) | Approved within the direction; ready for review | REQ-013, REQ-015, REQ-018, AC-015 to AC-017, DEC-013 to DEC-015 | Firewall sentence, `lastAnswered`, the server computer's name |
+| SR-015 | Architecture | ARCH-REV-007, Fail (Design Impact) | Ready, not passed | Ready for review | AR-019; AC-016 | The old address is also tried at the present port |
 
 ## SR-001 — a VPN server as its own network provider
 - Changed from the Task's text: the Task asked for a WireGuard server set up by hand for the user. In conversation he asked for the extension to run the server itself.
@@ -128,3 +129,8 @@ Classification unchanged (Large, High).
 - **FU-011, in part** (DEC-015, D-16): found while reading the evidence. On the main path for a cloud server the phone would say "1e09d39d66fa is on your VPN. Connect only if this is your computer". That breaks REQ-013's check by name, so the `vpn` command gives the container the server computer's name.
 - CR-945-07 and CR-945-08 are local fixes, passed on to the implementation engineer.
 - Approval: Solution Designer, within the user's direction; the user is told.
+
+## SR-015 — answers to ARCH-REV-007
+Classification unchanged (Large, High).
+- **AR-019:** the order to try and the moment of writing `lastAnswered` are exact now (C1); the case is in the Design Walk and in AC-016, with a network that behaves like a home router.
+- Both suggestions taken: the launcher's node name is the fallback for the host name; whether macOS asks again after an update is tried once before the release, and the owner's guide mentions it.

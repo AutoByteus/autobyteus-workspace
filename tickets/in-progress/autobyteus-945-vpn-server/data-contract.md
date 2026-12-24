@@ -1,4 +1,4 @@
-# Data contract — AutoByteus VPN (autobyteus-945, SR-014)
+# Data contract — AutoByteus VPN (autobyteus-945, SR-015)
 
 Part of the design (`design-spec.md`). C1 to C4 were run on one Mac: 18 of 18 checks pass (`evidence/03`, and with the shared module `evidence/05`). C5 to C8 were read against the code and the approved screens, not run. Checked against `personal` at merge `76b3e1dce8` and the autobyteus-834 branch at `f4e92880db`.
 
@@ -31,7 +31,10 @@ Device: `id` (never changes), `kind` (`computer`, `phone`, `file`), `name`, `pub
 - A phone's or file's private key is never stored: it exists only in the code or file.
 - Open join codes live in memory only; a restart of the program ends them.
 
-A member's file: `role: "member"`, `id`, `name`, `privateKey`, `ip`, `server {name, publicKey, address, port, localAddress, lastAnswered}`. `lastAnswered`: null, or `{address, port}`, the public address and port at which the server answered last. A new address told by the server replaces `address` and `port` only. The computer tries `address`, then `localAddress`, then `lastAnswered` when it differs. So a name it can't resolve, or a record that is not there yet, does not cut it off, and it hears the correction over the old address.
+A member's file: `role: "member"`, `id`, `name`, `privateKey`, `ip`, `server {name, publicKey, address, port, localAddress, lastAnswered}`. `lastAnswered`: null, or `{address, port}`, the public address and port at which the server answered last.
+- **Written** at every answer over a public address, before a new address in that answer is taken. An answer over the local address leaves it as it is. A new address told by the server replaces `address` and `port` only.
+- **Order to try**, each entry once: (1) `address`, (2) `localAddress`, (3) the address of `lastAnswered`, these three at the present `port`; (4) `lastAnswered` with its own port, when that differs.
+- So a name the computer can't resolve, or a record that is not there yet, does not cut it off, also when the port changed in the same Save. It hears the correction over the old address.
 
 No file = not set up.
 
@@ -239,7 +242,7 @@ The phone's `knows` differs from the current port, so its row says "Old address"
 | UC-006 file | `makeFile`, `saveFile` | Yes |
 | UC-007 remove | `remove` → `deviceRemoved` → `privateNetworkDevice` | Yes |
 | UC-008 restart, new address, laptop elsewhere, in both orders of report and lookup | `lastEndpoint`, C4 `ping`, `changedFrom`, `home`; reports | Yes (restart run; elsewhere: CR-945-02) |
-| UC-011 a name that a computer can't resolve, then corrected | `lastAnswered` | Yes (DEC-014) |
+| UC-011 a name that a computer can't resolve, alone or with a new port, then corrected | `lastAnswered`, order to try | Yes (DEC-014, AR-019) |
 | UC-009 stop, switch, remove; switch back while set up | the conditions table; `server.devices`; `last-known.json` | Yes: one rule (AR-005); the cause of a switch that went back (AR-012) |
 | UC-010 other providers | nothing they lack is required | Yes |
 | UC-011 new address, name or port | `setAddress`, `moving`, `old`, C4 `ack` | Yes (port run) |

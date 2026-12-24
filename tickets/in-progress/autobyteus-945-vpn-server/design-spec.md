@@ -1,7 +1,7 @@
 # Design Spec — autobyteus-945: AutoByteus VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-014` (answers CRR-006: macOS firewall, a wrong server name, the server's name). Before it, SR-012 and SR-013 (Windows, DEC-012; passed by ARCH-REV-006). Before it, SR-010 (the shown name) and SR-009 (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; passed by ARCH-REV-004). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
+- Solution revision: `SR-015` (answers CRR-006: macOS firewall, a wrong server name, the server's name; and ARCH-REV-007). Before it, SR-012 and SR-013 (Windows, DEC-012; passed by ARCH-REV-006). Before it, SR-010 (the shown name) and SR-009 (answers CRR-001: when a public address counts, and a code pasted on the wrong computer; passed by ARCH-REV-004). Requirements: `requirements-doc.md`, Approved by the Solution Designer within the user's direction, 2026-12-24 (SR-004); REQ-016 added by the user.
 - Behavior-defining supplements: the Product Team's approved screens, `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md` (binding for words, layout and order). Contract: `data-contract.md`.
 - User approval of the design: not required (the architecture review's Pass is enough, `DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
@@ -69,7 +69,7 @@ A third network provider extension whose program is both VPN server and VPN clie
 | D-13 | In the Windows app Start is not offered, in either network mode; Join is (DEC-012). The node reports the fact, the program decides, the page says it. The limit covers the app's own node only. A node in Docker on a Windows computer can't see where it runs, so it still offers Start. Made by the app, it is behind the same WSL network and no device reaches it. With Docker Desktop, or with the launcher's PowerShell `vpn`, it depends on Docker and the Windows firewall; not tried. The guide says to use a Mac, a Linux computer or a cloud server | One owner for "can this computer be the server"; the refusal holds for every way to start |
 | D-14 | The port note on a Mac says what macOS may ask (`onMac`, texts in C8). The program is not signed in this version (DEC-013) | The question comes when the first device connects, often while the owner is at that other device. The note is what he reads just before |
 | D-15 | A member keeps `lastAnswered` beside the address it was told (C1) | One field and one rule cover a wrong name, a missing record and a slow one |
-| D-16 | The launcher starts the container of a node with `VPN_PORT` with `--hostname` set to the server computer's own name (`hostname -s`; PowerShell: `$env:COMPUTERNAME`) | The node already reads its name there (`readComputerName`), so every reader gets it: members, phones, the Nodes page. Other nodes' containers stay as they are |
+| D-16 | The launcher starts the container of a node with `VPN_PORT` with `--hostname` set to the server computer's own name (`hostname -s`; PowerShell: `$env:COMPUTERNAME`), or to the launcher's node name when that can't be read or is `localhost` | The node already reads its name there (`readComputerName`), so every reader gets it: members, phones, the Nodes page. Other nodes' containers stay as they are |
 
 ## Use Cases And Production Paths
 | UC | Status | Target path | Spines |
@@ -389,7 +389,7 @@ Without such a provider the panel is as today.
 | `launcher-revision.json`, `autobyteus-docker.sh`, `.ps1` | Modify: next revision |
 | `scripts/tests/test_public_docker_launcher_vpn.py` | Add |
 
-`vpn` uses the named node, or the only one, or makes one when there is none; with several and no name it lists them and stops. Without `--port` it publishes the saved `VPN_PORT`, or 51820. When the node answers another port (the owner changed it on the page), it saves and publishes that one and asks again. The container gets the server computer's name (D-16). It is not part of the configuration hash: a renamed computer does not make the container anew, and turning the VPN on makes it anew anyway because of the port. If the name can't be read, the option is left out. It prints, each on its own line: the join code, the access code, "Allow UDP port 51820 in your provider's firewall."
+`vpn` uses the named node, or the only one, or makes one when there is none; with several and no name it lists them and stops. Without `--port` it publishes the saved `VPN_PORT`, or 51820. When the node answers another port (the owner changed it on the page), it saves and publishes that one and asks again. The container gets the server computer's name (D-16). It is not part of the configuration hash: a renamed computer does not make the container anew, and turning the VPN on makes it anew anyway because of the port. If that name can't be read or is `localhost`, the launcher's node name is used. It prints, each on its own line: the join code, the access code, "Allow UDP port 51820 in your provider's firewall."
 
 **The VPN's UDP port on the server.** The launcher owns this check, because only Docker's side sees the port. In `start_node`, so that every command that makes or starts this container has it:
 1. `--port` must be 1024 to 65535; checked before anything else.
@@ -459,7 +459,7 @@ The shown name is "AutoByteus VPN" (DEC-005).
 ## Risks
 | Risk | Handling |
 | --- | --- |
-| macOS asks "accept incoming connections?" when its firewall is on | happens at the first join, unsigned program (evidence/API-24). The port note and the help say it (D-14). Not tried: "Deny"; an update of the program, which macOS may ask about again; a joined Mac that the server calls first after a restart. That Mac reaches the server itself within seconds, whatever is answered |
+| macOS asks "accept incoming connections?" when its firewall is on | happens at the first join, unsigned program (evidence/API-24). The port note and the help say it (D-14). After an update of the unsigned program macOS may ask again, and the note is gone by then: the owner's guide says it, and API/E2E tries it once on a Mac before the release; if it asks again and devices stay away until "Allow", that comes back to the Solution Designer. Not tried: "Deny"; a joined Mac that the server calls first after a restart. That Mac reaches the server itself within seconds, whatever is answered |
 | A provider keeps a name's old address for longer than 5 minutes | measured with the user's domain at validation; the page says what to do |
 | An app may not see the VPN's address among the phone's interfaces | first check of step 2. If it can't, Phone Setup's code is the second step (REQ-013) and the rule comes back to the Solution Designer |
 | A phone may not recover from a new address by itself | the page already says: switch off and on |
@@ -487,6 +487,7 @@ The shown name is "AutoByteus VPN" (DEC-005).
 | UC-004: New code pasted on another computer; two such codes swapped | Fixed | refused by name (CR-945-03) |
 | UC-002, UC-004 on a Mac with its firewall on | Fixed | the note names the question before the first device connects (D-14) |
 | UC-011: wrong name saved, computer connected, off, or restarted; then corrected | Fixed | `lastAnswered` (D-15) |
+| UC-011: wrong name and new port in one Save, computer behind a home router; then corrected | Fixed | the old address is tried at the new port too (AR-019; the reviewer's probe: back in 4.1 s, without it not within 60 s) |
 | UC-011: port changed | Pass | the old port stays the last one tried until the new one answers, then it is replaced |
 | UC-001, UC-005 after the `vpn` command: the phone shows whose computer answers | Fixed | the server computer's name (D-16) |
 | UC-009: switch from Tailscale to a VPN not set up | Fixed | done at once; visible stays on (AR-003) |

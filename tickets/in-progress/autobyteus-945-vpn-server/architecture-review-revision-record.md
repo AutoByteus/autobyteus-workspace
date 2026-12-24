@@ -10,6 +10,7 @@
 | ARCH-REV-004 | Round 4, design changes after code review CRR-001 | SR-009 (and SR-007) | Pass | Pass | 9.95; 9.5 (category 2) | AR-015 resolved; AR-016 new (Low) |
 | ARCH-REV-005 | Round 5, Windows | SR-012 (and SR-010, SR-011) | Pass | Fail (Design Impact) | 9.8; 8 (category 11) | AR-016 resolved; AR-017 new (Medium); AR-018 new (Low) |
 | ARCH-REV-006 | Round 6, answers to round 5 | SR-013 | Fail | Pass | 10; 10 | AR-017, AR-018 resolved |
+| ARCH-REV-007 | Round 7, answers to CRR-006 | SR-014 | Pass | Fail (Design Impact) | 9.8; 8 (category 11) | AR-019 new (Medium) |
 
 ## Revision Entries
 
@@ -155,3 +156,23 @@ None
 - Score change and the resolved or new findings behind it: overall 9.8 to 10. Categories 9 and 11 rise to 10
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: nothing of it is built or run; no real Windows computer until the beta.
+
+### ARCH-REV-007 — The last answered address needs the present port too
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 7, `SR-014`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `code-review-report.md` (CRR-006); CR-945-09, RG-1; FU-011 in part
+- Relevant solution revision IDs: `SR-014`
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Fail`, `Design Impact`
+- What changed in the review result or what baseline was established: the firewall sentences (D-14) and the server's name (D-16) hold. `lastAnswered` (D-15) heals a wrong name alone. Together with a new port it does not, measured in a throwaway copy of the program (`evidence/ARCH-REV-007-probes.txt`).
+
+#### Prior Finding Resolution
+
+None was open.
+
+- New or remaining finding IDs: AR-019 (Medium)
+- Material classification changes: none (`Large`, `High`)
+- Score change and the resolved or new findings behind it: overall 10 to 9.8; category 11 falls to 8 (AR-019)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: whether macOS asks again after an update of the program; `--hostname` was not run.

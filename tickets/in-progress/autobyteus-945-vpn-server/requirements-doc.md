@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Approved`
-- Current solution revision ID: SR-014 (REQ-013 and REQ-015 made exact, AC-015 to AC-017; before it SR-012, Windows, REQ-017; SR-010, the shown name, and SR-007, the releases)
+- Current solution revision ID: SR-015 (design only; the requirements are SR-014: REQ-013 and REQ-015 made exact, AC-015 to AC-017; before it SR-012, Windows, REQ-017; SR-010, the shown name, and SR-007, the releases)
 - Package identifier: `autobyteus-945-vpn-server`
 - Request / ticket: Project Task autobyteus-945
 - Requested by: `/project_task_manager`, from the user's request; direction refined by the user on 2026-12-24
@@ -80,7 +80,7 @@ All are `New` (no current supported behavior) and `Supported Normal Scenario` un
 | AC-012 | 001, 011 | On a server without a window, the command gives a join code and an access code that work from another computer | Throwaway server |
 | AC-014 | 017 | On the Windows app's node: no Start, the sentence instead; a start asked for anyway is refused; Join works; Phone Setup offers the code for a phone that is on the VPN | A node told it runs in the Windows app, in both network modes; joining from behind a NAT. A real Windows PC when one is on |
 | AC-015 | 018 | On a Mac's page the firewall sentence stands in the port note from Start until a device has connected | Page test; a Mac with its firewall on |
-| AC-016 | 015 | The server is given a name that a connected computer can't resolve: it stays or comes back over the old address, also after a restart, and takes the corrected address by itself | Automated, and the case of API-32 |
+| AC-016 | 015 | The server is given a name that a connected computer can't resolve: it stays or comes back over the old address, also after a restart, and takes the corrected address by itself. The same when the port was changed in the same Save | Automated, with a network that drops packets from an address and port the computer has not sent to, as a home router does (on plain loopback the test proves nothing); and the case of API-32 |
 | AC-017 | 013 | After the `vpn` command the server's name on members and phones is the server computer's name, not a container ID, also after the container was made anew | Throwaway server |
 | AC-013 | 016 | On a computer with the released AutoByteus, the extension is offered under Extensions, installs and starts; on a clean server the printed command works as printed | The published releases, not local builds |
 | AC-009 | all | "Your VPN" and Tailscale behave as before | Existing tests |
