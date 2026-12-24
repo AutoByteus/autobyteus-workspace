@@ -14,6 +14,7 @@ import {
   type AcpWorkingDirectoryResolver,
 } from "../acp/backend/acp-agent-run-backend-factory.js";
 import { WorkspaceSkillMaterializer } from "../shared/workspace-skill-materializer.js";
+import { processFileShares } from "../../../file-shares/file-shares.js";
 import { deepSeekHarnessSessionProfile } from "./deepseek-harness-session-profile.js";
 
 let cachedSkillMaterializer: WorkspaceSkillMaterializer | null = null;
@@ -23,7 +24,10 @@ const getDeepSeekHarnessWorkspaceSkillMaterializer = (): WorkspaceSkillMateriali
   cachedSkillMaterializer ??= new WorkspaceSkillMaterializer({
     runtimeLabel: agentRuntimeName(RuntimeKind.DEEPSEEK_HARNESS),
     workspaceSkillsRootSegments: [...DSH_WORKSPACE_SKILLS_SEGMENTS],
-  }, { resolveManagedSkill: (sourceId, name) => SkillService.getInstance().resolveManagedSkillForMaterialization(sourceId, name) });
+  }, {
+    resolveManagedSkill: (sourceId, name) => SkillService.getInstance().resolveManagedSkillForMaterialization(sourceId, name),
+    fileShares: () => processFileShares(),
+  });
   return cachedSkillMaterializer;
 };
 

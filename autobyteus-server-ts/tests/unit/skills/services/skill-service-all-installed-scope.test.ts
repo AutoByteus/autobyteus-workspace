@@ -8,6 +8,7 @@ import { createAgyRunCapsule } from "../../../../src/agent-execution/backends/an
 import { stubAgentToolMcpDescriptor } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { WorkspaceSkillMaterializer } from "../../../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
 import { SkillService } from "../../../../src/skills/services/skill-service.js";
+import { processFileShares } from "../../../../src/file-shares/file-shares.js";
 
 const writeSkill = (skillDir: string, name: string, description = `${name} skill`) => {
   fs.mkdirSync(skillDir, { recursive: true });
@@ -170,7 +171,7 @@ describe("SkillService ALL_INSTALLED skill scope", () => {
       const materializer = new WorkspaceSkillMaterializer({
         runtimeLabel: "Test",
         workspaceSkillsRootSegments: [".test", "skills"],
-      });
+      }, { fileShares: processFileShares });
 
       const { materializedSkills: descriptors } = await materializer.materializeConfiguredWorkspaceSkills({
         runId: "run-all-installed",

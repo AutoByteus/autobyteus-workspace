@@ -1,0 +1,17 @@
+Darwin 25.6.0
+development
+git version 2.54.0 (Apple Git-157)
+== edits, control
+  written over, longer, looked before: lost of 5, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  written over, longer, not looked before: lost of 5, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  written over, same length, looked before: lost of 5, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  written over, same length, not looked before: lost of 5, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  replaced by rename, looked before: lost of 5, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  replaced by rename, not looked before: lost of 5, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+== edits on the mount
+  written over, longer, looked before: lost of 20, by seconds after the other’s save: 0 s: 1, 0.5 s: 0, 1 s: 1, 2 s: 0, 2.8 s: 0, 4 s: 0
+  written over, longer, not looked before: lost of 20, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  written over, same length, looked before: lost of 20, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  written over, same length, not looked before: lost of 20, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  replaced by rename, looked before: lost of 20, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0
+  replaced by rename, not looked before: lost of 20, by seconds after the other’s save: 0 s: 0, 0.5 s: 0, 1 s: 0, 2 s: 0, 2.8 s: 0, 4 s: 0

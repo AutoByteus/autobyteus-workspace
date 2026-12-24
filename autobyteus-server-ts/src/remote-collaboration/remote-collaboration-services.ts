@@ -2,6 +2,9 @@ import { NodeCatalogPort } from "../agent-collaboration/collaborators/node-catal
 import { RemoteCollaborationSettingsError } from "./domain/remote-collaboration-settings-error.js";
 import { NodeIdentityNotMigratedError } from "../remote-access/services/node-identity-service.js";
 import { PeerClient } from "./channel/peer-client.js";
+import { PeerExtensionClient } from "./channel/peer-extension-client.js";
+import { StreamCarrier } from "./channel/stream-carrier/stream-carrier.js";
+import { ExtensionChannelReceiver, type ExtensionsFromOwnNodes } from "./inbound/extension-channel-receiver.js";
 import { PrivateNetworkReachability } from "./channel/private-network-reachability.js";
 import { PeerRelayClient } from "./channel/peer-relay-client.js";
 import type { ReceivedFilesHandler } from "./channel/peer-gateway.js";
@@ -17,7 +20,8 @@ import {
   type RunningAgentsHandler,
 } from "./channel/peer-gateway.js";
 import { NodeKeyPeerVerifier } from "./channel/node-key-peer-verifier.js";
-import { PeerConnector, type NetworkProviderLookup, type NetworkRelay } from "./channel/peer-connector.js";
+import { PeerConnector, type NetworkProviderLookup } from "./channel/peer-connector.js";
+import type { NetworkRelay } from "./channel/relay-tunnel.js";
 import { PeerPairingClient } from "./channel/peer-pairing-client.js";
 import { PeerRequestSigner } from "./channel/peer-request-signer.js";
 import { PeerNodeDiscovery } from "./discovery/peer-node-discovery.js";
@@ -50,7 +54,13 @@ export type RemoteCollaborationServices = Readonly<{
   peerRelays: PeerRelayClient;
   /** autobyteus-661 REQ-017: the private-network peers that last looked blocked (the Private network card's notice). */
   reachability: PrivateNetworkReachability;
-  /** Closes the connections to peers this node holds open (through the network relay); the server closes. */
+  /** autobyteus-834: an extension's calls to itself on the owner's other nodes (`ctx.ownNodes`). */
+  peerExtensions: PeerExtensionClient;
+  /** autobyteus-834: such calls from the owner's other nodes. */
+  extensionChannel: ExtensionChannelReceiver;
+  /** autobyteus-834: ends every stream of an extension, on both nodes (it is turned off, updated or removed). */
+  endExtensionStreams(extensionId: string): void;
+  /** The server closes: the connections to peers this node holds open are closed. Resolves once the carrier is gone. */
   closeConnections(): Promise<void>;
 }>;
 
@@ -82,7 +92,9 @@ export const composeRemoteCollaboration = (input: Readonly<{
   networkProvider?: NetworkProviderLookup;
   /** autobyteus-661 DS-3: this node's private network as pairing reads it (read at use). */
   privateNetwork?: PairingPrivateNetwork;
-  handlers(services: Omit<RemoteCollaborationServices, "gateway" | "discovery" | "pairing" | "peerRequestVerifier" | "peerRelays" | "reachability" | "closeConnections">): Readonly<{
+  /** autobyteus-834: this node's extensions, read at use (they are composed after remote collaboration). */
+  extensions(): ExtensionsFromOwnNodes;
+  handlers(services: Pick<RemoteCollaborationServices, "peers" | "catalogPort" | "client">): Readonly<{
     delegatedRuns: DelegatedRunHandler; messages: RemoteMessageHandler; availableAgents: AvailableAgentsHandler;
     availableAgentRuntimes: AvailableAgentRuntimesHandler;
     runningAgents: RunningAgentsHandler; runViews: RemoteRunViewHandler; delegatedRunStates: DelegatedRunStatesHandler;
@@ -135,8 +147,18 @@ export const composeRemoteCollaboration = (input: Readonly<{
   });
   const peerRequestVerifier = new NodeKeyPeerVerifier({ ownNodeId: input.ownNodeId, peerKey: (nodeId) => peers.peerKey(nodeId) });
   const peerRelays = new PeerRelayClient({ peers, signer, connector, ownNodeId: input.ownNodeId });
-  return Object.freeze({ ...services, gateway, discovery, pairing, peerRequestVerifier, peerRelays, reachability,
-    closeConnections: () => connector.close() });
+  // autobyteus-834: one carrier for every extension stream of this node; an unpaired node's streams end at once.
+  const carrier = new StreamCarrier();
+  peers.onClientRevoked((revocation) => { if (revocation.kind === "peer" && revocation.id) carrier.endStreams({ peerNodeId: revocation.id }); });
+  const peerExtensions = new PeerExtensionClient({ peers, signer, connector, carrier, ownNodeId: input.ownNodeId });
+  const extensionChannel = new ExtensionChannelReceiver({ gateway, carrier, nodeKey, extensions: () => input.extensions() });
+  return Object.freeze({ ...services, gateway, discovery, pairing, peerRequestVerifier, peerRelays, reachability, peerExtensions, extensionChannel,
+    endExtensionStreams: (extensionId: string) => carrier.endStreams({ extensionId }),
+    closeConnections: async () => {
+      // Not awaited: it waits for requests in progress.
+      void connector.close();
+      await carrier.close();
+    } });
 };
 
 let processServices: RemoteCollaborationServices | null = null;

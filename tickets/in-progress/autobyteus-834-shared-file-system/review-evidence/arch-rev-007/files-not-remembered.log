@@ -1,0 +1,44 @@
+26.6.2
+
+== files not remembered: acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3
+  written over; read, 0.2 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 0.2 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 1 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 0.2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 4 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 1 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 4 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  git: 0 of 20 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+  seen after, longest of 8: replaced 0.03 s, written over 0.03 s, new 0.03 s
+   16.44 s  500 small files written
+   63.32 s  git init, add, commit of them
+   10.76 s  git status, five times
+   16.09 s  a project of 2000 files in 200 folders unpacked
+    0.03 s  ls -lR of it, five times
+    0.02 s  grep -r in it, five times
+
+== the design, for the cost: actimeo=3
+  git: 20 of 20 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+      fatal: cannot lock ref 'HEAD': i
+  seen after, longest of 8: replaced 2.54 s, written over 2.83 s, new 0.01 s
+   10.93 s  500 small files written
+   42.50 s  git init, add, commit of them
+    2.49 s  git status, five times
+   16.84 s  a project of 2000 files in 200 folders unpacked
+    0.04 s  ls -lR of it, five times
+    0.03 s  grep -r in it, five times
+
+== files not remembered, for the cost again: acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3
+  git: 0 of 20 commits refused; refused again at once: 0; files of the other taken out by a commit: 0; fsck exit 0
+  seen after, longest of 8: replaced 0.03 s, written over 0.03 s, new 0.03 s
+   16.33 s  500 small files written
+   63.99 s  git init, add, commit of them
+   10.76 s  git status, five times
+   15.76 s  a project of 2000 files in 200 folders unpacked
+    0.03 s  ls -lR of it, five times
+    0.01 s  grep -r in it, five times

@@ -64,6 +64,7 @@
     "type-graphql": "^2.0.0-rc.4",
     "undici": "^7.30.1",
     "uuid": "^13.0.0",
+    "ws": "^8.22.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -78,8 +79,7 @@
     "@vue/compiler-sfc": "^3.5.28",
     "typescript": "^5.9.3",
     "vite-tsconfig-paths": "^4.3.2",
-    "vitest": "^4.1.12",
-    "ws": "^8.22.0"
+    "vitest": "^4.1.12"
   },
   "license": "AGPL-3.0-only"
 }

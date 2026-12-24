@@ -102,6 +102,7 @@ export const PHONE_QUERIES: ReadonlySet<string> = new Set([
   "collaborationParticipantMessages",
   "collaboratorMentionCandidates",
   "fileContent",
+  "fileShares",
   "folderChildren",
   "getAgentOrgExecutionCheckpoint",
   "getAgentOrgMemberFileChanges",

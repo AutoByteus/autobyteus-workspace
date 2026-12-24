@@ -1,0 +1,48 @@
+# Case: E00
+# Command: ~/j/install.sh inside each VM (copied below), then ~/j/start.sh
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs e834-a, e834-b, e834-c (Ubuntu 24.04, arm64, Node 22.23.1); built server copied into a clone, production dependencies only
+# Date (UTC): 2026-12-23 (about 16:20); the script and log were copied from e834-a on 2026-12-24
+
+--- install.sh
+# Inside my VM: the server's production dependencies, from the lockfile.
+set -e
+export PATH=$HOME/n/bin:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+cd ~/j/ab
+corepack pnpm@10.28.2 install --frozen-lockfile --prod --fetch-timeout 60000 --fetch-retries 6 --reporter=append-only --filter "autobyteus-server-ts..." > ~/j/install.log 2>&1
+cd autobyteus-server-ts
+node node_modules/prisma/build/index.js generate --schema ./prisma/schema.prisma >> ~/j/install.log 2>&1
+echo installed; du -sh ~/j/ab | cut -f1; df -h / | tail -1
+--- install.log (last 30 lines)
+Scope: 7 of 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+.                                        | +370 ++++++++++++++++++++++++++++++++
+Progress: resolved 370, reused 370, downloaded 0, added 370, done
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.5s using pnpm v10.28.2
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 306ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+--- node
+v22.23.1
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+
+--- start of the three nodes, console of 2026-12-23 (from this session transcript)
+up after 23s at 192.168.64.22
+up after 24s at 192.168.64.23
+up after 23s at 192.168.64.24

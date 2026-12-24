@@ -1,0 +1,24 @@
+ARCH-REV-006, 2026-12-23. The rule "look again" of SR-008, tested by the reviewer in throwaway clones of linux-c, linux-d and
+mac-c (deleted; the originals are unchanged and stopped). Nothing was mounted on the founder's computer.
+Program: autobyteus-file-server 7c37859 with probes/look-again/prototype.patch. Storage and mount in one VM.
+Command: X834=<mode> agent-shapes.sh <folder with the program and carrier-stand-in.mjs>
+Each of 13 actions (shell, node, python, cp, tee, dd, rename, exclusive, read-only) runs inside a subfolder with a relative
+name, on a local folder and on the mount, and must end the same: right after the name was looked for, 5 s after, and never
+looked for. Then a process that stays in the folder, saving and appending. 41 cases.
+
+  answer                          Linux 7.0.0-44     Linux 6.8.0-155       macOS 26.6.2
+  none (as built today)           0 failed           9 failed (mixed)      5 failed: 4 mixed, 1 the test's own (a)
+  once "stale handle"             0 failed           0 failed              not run (evidence 14: errors)
+  once "exists"                   11 failed          20 failed             0 failed, but (a)
+                                  (append and open   (File exists)
+                                  without truncating
+                                  get an error)
+So one answer for both systems is not possible: the field `system` is needed.
+(a) "read-only, saved over": for 3 s macOS still believes that the name is absent, so the test's own chmod fails and the file
+    was never protected. The save itself is right.
+
+The mark (NOTE line): this computer looks, the other makes the file, this one saves (mark set). Within 10 s the other deletes
+the file and makes it again, this one had looked in between and saves again:
+  mark by opening and name (SR-008)       7.0: right    6.8: MIXED    macOS: MIXED
+  mark also names the file's number       7.0: right    6.8: right    macOS: right
+  (mark-names-the-file.patch; with it agent-shapes.sh as above and saves.sh, 640 opens at once included: 0 failed on all three)

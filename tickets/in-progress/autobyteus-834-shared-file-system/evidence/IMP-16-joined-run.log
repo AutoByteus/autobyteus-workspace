@@ -1,0 +1,143 @@
+# IMP-16: the built server, the packed extension and the built file server program together on two Linux VMs
+Step: join/drive.mjs setup ready pair connect files away back crash ends; join/timing.mjs; join/cycle.mjs, join/inside*.mjs
+Commits: AutoByteus 56c2cb48ea, then 445878c180 (ws) from the connect step on; extensions be5bbe4; file server fa59c1b
+Environment: two Ubuntu 24.04 arm64 VMs on this Mac (linux-c stores, linux-d connects), Node 22.23.1, pnpm install --prod from the lockfile;
+  the VMs are isolated from each other, so each reaches the other through a TCP forwarder on the bridge address; AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS for that subnet
+Date: 2026-12-23
+
+## Before the ws fix: the carrier of a production install
+  server log: STREAM_CARRIER: Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ws' imported from .../carrier-process.js
+  server log: STREAM_CARRIER_ENDED: it exited (1); EXTENSION_CHANNEL_FAILED: shared-file-system: it exited (1)
+  laptop row after Connect: "state":"available" "failure":{"code":"failed"}
+
+## setup
+12:02:29 == setup linux-c,linux-d
+12:02:32 office up after 4s at 192.168.64.10
+12:02:32 office install {"id":"shared-file-system","state":"installing","failureMessage":null}
+12:02:52 laptop up after 20s at 192.168.64.13
+12:02:52 laptop install {"id":"shared-file-system","state":"installing","failureMessage":null}
+
+## ready
+12:02:54 == ready linux-c,linux-d
+12:02:54 office {"id":"shared-file-system","state":"installed","enabled":true,"ready":true,"message":"Not sharing or connected yet.","messageTranslations":{"zh-CN":"还没有共享或连接。"},"turnOffWarning":null,"failureMessage":null,"notAvailableReason":null}
+12:02:54 laptop {"id":"shared-file-system","state":"installed","enabled":true,"ready":true,"message":"Not sharing or connected yet.","messageTranslations":{"zh-CN":"还没有共享或连接。"},"turnOffWarning":null,"failureMessage":null,"notAvailableReason":null}
+
+## pair
+12:04:12 == pair linux-c,linux-d
+12:04:15 paired paired {"nodeId":"srv_SdTgYj_zBATPQWt_AKLzB5wafkuGRXgb","name":"Office","address":"http://192.168.64.1:18800","paired":true,"relation":"own"}
+
+## share
+12:03:00 == share linux-c,linux-d
+12:03:00 office share of / with a bad name: {"refused":{"name":{"code":"invalid"},"folder":{"code":"systemDisk"}}}
+12:03:00 office share answered: {}
+12:03:00 office step shown: sudo sh -c 'd=/usr/local/lib/autobyteus-files; install -d -m 755 $d && install -m 600 "$1" $d/setup && echo "$2  $d/setup" | sha256sum -c --quiet - && sh $d/setup "$3"' _ /home/admin/j/data/extensions/shared-file-system/data/setup.sh <sha256> admin
+12:03:01 office share: {"name":"projects","folder":"/home/admin/j/real-projects","path":"/Volumes/autobyteus-files/projects","state":"ok","disk":"cloudimg-rootfs","mount":"/","freeBytes":9207922688,"sizeBytes":18253459456,"computers":[]}
+12:03:01 office card: {"id":"shared-file-system","state":"installed","enabled":true,"ready":true,"message":"Sharing projects with your other computers.","messageTranslations":{"zh-CN":"正在与你的其他电脑共享 projects。"},"turnOffWarning":{"text":"{node} stops sharing projects. Agents working in that folder get errors until you turn it on again. The files stay where they are.","translations":{"zh-CN":"{node} 会停止共享 projects。在你重新打开之前，在其中工作的智能体会收到错误。文件保持原样。"}},"failureMessage":null,"notAvailableReason":null}
+
+## connect
+12:08:25 == connect linux-c,linux-d
+12:08:25 laptop sees: {"nodeId":"srv_SdTgYj_zBATPQWt_AKLzB5wafkuGRXgb","computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected","used":true,"disk":"cloudimg-rootfs","freeBytes":9207828480,"sizeBytes":18253459456,"failure":null}
+12:08:25 laptop connect answered: {}
+12:08:25 laptop no step needed
+12:08:26 laptop row: {"nodeId":"srv_SdTgYj_zBATPQWt_AKLzB5wafkuGRXgb","computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected","used":true,"disk":"cloudimg-rootfs","freeBytes":9207828480,"sizeBytes":18253459456,"failure":null}
+12:08:26 laptop mount: /Volumes/autobyteus-files/projects rw,nosuid,nodev,relatime shared:270 - nfs 127.0.0.1:/<one-time token> rw,vers=3,rsize=262144,wsize=262144,namlen=255,acregmax=3,acdirmin=3,acdirmax=3,soft,nolock,noresvport,fatal_neterrors=none,proto=tcp,port=45179,timeo=600,retrans=0,sec=sys,mountaddr=127.0.0.1,mountvers=3,mountport=45179,mountproto=tcp,lookupcache=pos,local_lock=all,addr=127.0.0.1
+12:08:26 laptop card: {"id":"shared-file-system","state":"installed","enabled":true,"ready":true,"message":"Connected to projects on Office.","messageTranslations":{"zh-CN":"已连接 Office 上的 projects。"},"turnOffWarning":{"text":"{node} disconnects from projects. Agents working in that folder get errors until you turn it on again. The files stay where they are.","translations":{"zh-CN":"{node} 会断开 projects。在你重新打开之前，在其中工作的智能体会收到错误。文件保持原样。"}},"failureMessage":null,"notAvailableReason":null}
+12:08:26 fileShares laptop: [{"computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]
+12:08:26 fileShares office: [{"computer":null,"name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ok"}]
+
+## files
+12:08:26 == files linux-c,linux-d
+12:08:26 from-office-before
+commits=1
+12:08:26 office reads: from-laptop
+1
+0
+12:08:26 office writes: /home/admin/j/real-projects
+12:08:26 laptop reads: from-office
+12:08:31 big file: copy 1.79s
+1
+12:08:31 office has the same: 26007bec476e53be laptop 26007bec476e53be
+
+## away
+12:08:36 == away linux-c,linux-d
+12:08:36 start while there: {"success":true,"message":"Agent run created successfully.","runId":"joined_run_fixture_6b92ef7f1c0a49acaeb5ade4b0e1dd9f"}
+12:08:36 laptop sees: {"computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"unreachable"} after 51ms
+12:08:36 laptop card: {"id":"shared-file-system","state":"installed","enabled":true,"ready":false,"message":"projects on Office can’t be reached.","messageTranslations":{"zh-CN":"无法访问 Office 上的 projects。"},"turnOffWarning":{"text":"{node} disconnects from projects. Agents working in that folder get errors until you turn it on again. The files stay where they are.","translations":{"zh-CN":"{node} 会断开 projects。在你重新打开之前，在其中工作的智能体会收到错误。文件保持原样。"}},"failureMessage":null,"notAvailableReason":null}
+12:08:37 laptop row: {"nodeId":"srv_SdTgYj_zBATPQWt_AKLzB5wafkuGRXgb","computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"unreachable","used":true,"disk":"cloudimg-rootfs","freeBytes":9207623680,"sizeBytes":18253459456,"failure":null}
+12:08:37 start while away: {"success":false,"message":"RunFolderUnavailableError: “projects” on Office can’t be reached. Check that it is on and connected, then try again.","runId":null} answered after 280ms
+12:08:41 file call while away: cat: /Volumes/autobyteus-files/projects/before.txt: Input/output error
+exit=1
+3.593891407s
+
+## back
+12:08:46 == back linux-c,linux-d
+12:08:49 office up after 4s at 192.168.64.10
+12:08:49 laptop sees: {"computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"} after 36ms of the node being up
+12:08:49 file after the return: from-office-before
+appended
+12:08:50 start after the return: {"success":true,"message":"Agent run created successfully.","runId":"joined_run_fixture_ace16dbbca2f49cdade121e1d2831c56"}
+
+## crash
+12:08:50 == crash linux-c,linux-d
+12:08:53 after the kill, mounts: 1 processes: 0
+12:08:57 laptop up after 5s at 192.168.64.13
+12:08:57 laptop sees: {"computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"} after 42ms
+12:08:57 file: again
+
+## ends
+12:09:00 == ends linux-c,linux-d
+12:09:01 laptop off: {"enabled":false,"message":"While it is off, nothing is shared or connected."}
+12:09:03 after Off: 0
+.skills
+projects
+write exit=1 fileShares: []
+12:09:03 on again: {"computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}
+12:09:03 file: again
+12:09:03 office stop sharing: {}
+12:09:03 laptop row: {"nodeId":"srv_SdTgYj_zBATPQWt_AKLzB5wafkuGRXgb","computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"unreachable","used":true,"disk":null,"freeBytes":null,"sizeBytes":null,"failure":null}
+12:09:05 laptop after stop: 1
+.skills
+projects fileShares: [{"computer":"Office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ended"}] []
+12:09:05 files kept on office: before.txt
+laptop.txt
+office.txt
+repo
+
+## Time from Stop sharing until the other computer's folder is gone
+12:11:43.574 Stop sharing mounts before: 1
+12:11:52.870 Stop sharing mount gone 1.1 s after the call began row: ended
+12:11:58.374 Stop sharing again mounts before: 1
+12:12:07.584 Stop sharing again mount gone 1.1 s after the call began row: ended
+12:12:13.146 Turn off on the storage computer mounts before: 1
+12:12:22.383 Turn off on the storage computer mount still there after 9 s row: off
+
+12:12:43 cycle 1: lines 1, mount gone 1.1 s after
+12:12:49 cycle 2: lines 2, mount gone 1.1 s after
+12:12:55 cycle 3: lines 3, mount gone 1.1 s after
+12:13:00 cycle 4: lines 4, mount gone 1.1 s after
+12:13:06 cycle 5: lines 5, mount gone 1.2 s after
+12:13:12 cycle 6: lines 6, mount gone 1.1 s after
+12:13:17 cycle 7: lines 7, mount gone 1.1 s after
+12:13:23 cycle 8: lines 8, mount gone 1.1 s after
+12:13:29 cycle 9: lines 9, mount gone 1.1 s after
+  (the VM harness then crashed: see the note below)
+
+## Thirty more cycles, each VM running its own script (no polling through tart exec)
+0 0
+0 0
+office:
+cycle 30 stop_at=1798029773696
+done 30 cycles
+up 5 minutes
+kernel-faults=0
+laptop:
+cycle 30 gone_at=1798029774852
+done 30 cycles
+up 32 minutes
+kernel-faults=0
+cycles with the folder gone: 30; fastest 1.1 s, slowest 1.4 s after Stop sharing (VM clocks differ by about -0.0 s, one exec apart)
+
+## The virtual machine crashes seen while the driver polled through `tart exec` (several per second)
+Three times, once on the connecting VM mid-mount-cycle and once on the storage VM, which mounts nothing: "Internal Virtualization error";
+the macOS crash report is SIGTRAP inside com.apple.Virtualization.VirtualMachine, in its XPC event handler. No guest kernel message.
+With the same cycles driven from inside the VMs: 30 of 30, no crash.

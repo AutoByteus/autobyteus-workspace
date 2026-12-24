@@ -1,0 +1,38 @@
+# IMP-14: web typecheck, tests and guards
+Commit: dfbd5f6a19
+Environment: macOS 26.5.2 arm64, node v22.23.1
+Date: 2026-12-23
+
+$ node ./scripts/typecheck.mjs
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 47.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+$ NUXT_TEST=true vitest run components/settings components/chat services/extensions stores/__tests__/extensions demo --maxWorkers=2
+ ✓ components/chat/__tests__/file-shares/ChatWorkspaceMenu.sharedFolders.spec.ts (6 tests) 99ms
+ ✓ components/settings/sharedFolders/__tests__/SharedRoot.spec.ts (3 tests) 36ms
+ ✓ components/settings/sharedFolders/__tests__/EngineRestartDialog.spec.ts (2 tests) 12ms
+ ✓ components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts (2 tests) 21ms
+ Test Files  89 passed (89)
+      Tests  742 passed (742)
+
+$ pnpm guard:localization-boundary
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit=0
+
+$ pnpm audit:localization-literals
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-834-shared-file-system/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit=0
+
+$ pnpm guard:web-boundary
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit=0

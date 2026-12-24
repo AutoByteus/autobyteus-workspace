@@ -19,6 +19,7 @@ import type { AgentDefinitionService } from "../../../../src/agent-definition/se
 import type { SkillService } from "../../../../src/skills/services/skill-service.js";
 import type { AgentToolMcpRunSessionActivator } from "../../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { testPreparationGuard } from "../../../fixtures/run-workspace-skills-fixtures.js";
+import { processFileShares } from "../../../../src/file-shares/file-shares.js";
 
 const codexBinaryReady = spawnSync("codex", ["--version"], {
   stdio: "ignore",
@@ -323,7 +324,7 @@ describeCodexBootstrapperIntegration(
           ),
         );
 
-        const materializer = new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE);
+        const materializer = new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
         const bootstrapper = createBootstrapper({
           workspaceRoot,
           configuredSkills: [configuredSkill],
@@ -394,7 +395,7 @@ describeCodexBootstrapperIntegration(
         expect(listed[0]).toMatchObject({ scope: "repo", enabled: true });
         expect(await fs.realpath(listed[0]!.path!)).toBe(path.join(packageSkillRoot, "SKILL.md"));
 
-        const materializer = new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE);
+        const materializer = new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
         const bootstrapper = createBootstrapper({ workspaceRoot, configuredSkills: [configuredSkill], clientManager, materializer });
 
         const created = await bootstrapper.bootstrapForCreate(createRunContext(), testPreparationGuard(bootstrapper));
@@ -455,7 +456,7 @@ describeCodexBootstrapperIntegration(
 
         const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
         const materializer = new WorkspaceSkillMaterializer(
-          CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE,
+          CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares },
         );
         const bootstrapper = createBootstrapper({
           workspaceRoot,
@@ -511,7 +512,7 @@ describeCodexBootstrapperIntegration(
               requestTimeoutMs: 30_000,
             }),
         });
-        const materializer = new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE);
+        const materializer = new WorkspaceSkillMaterializer(CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
         const bootstrapper = createBootstrapper({
           workspaceRoot,
           configuredSkills: [configuredSkill],

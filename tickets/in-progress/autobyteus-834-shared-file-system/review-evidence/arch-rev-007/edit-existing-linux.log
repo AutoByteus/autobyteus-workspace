@@ -1,0 +1,29 @@
+Linux 7.0.0-44-generic
+development
+git version 2.43.0
+== edits, control
+  written over; read, 0.2 s, the other saves, 0 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 0.2 s, the other saves, 1 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 1 s, the other saves, 1 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 0.2 s, the other saves, 2 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 2 s, the other saves, 2 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 4 s, the other saves, 0 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 0 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 1 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 1 s, the other saves, 1 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 2 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 2 s, the other saves, 2 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 4 s, the other saves, 0 s, edit: of 5: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+== edits on the mount
+  written over; read, 0.2 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 0.2 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 1 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 0.2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  written over; read, 4 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 1 s, the other saves, 1 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 0.2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 2 s, the other saves, 2 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
+  replaced by rename; read, 4 s, the other saves, 0 s, edit: of 15: old text read 0, the other’s change lost 0, own change lost 0, save refused 0 (again at once: 0)
