@@ -22,7 +22,13 @@ import {
 } from "./application-websocket-url.js";
 import { ApplicationBackendWebSocketConnectionError } from "./application-backend-websocket-connection.js";
 import { listApplicationComputers, type ComputersFetch } from "./application-computers-client.js";
-import { applicationPageBaseUrl, applicationPageComputerDesktopUrl, applicationPageComputersUrl } from "./application-page-base-urls.js";
+import { listApplicationRequiredExtensions, type RequiredExtensionsFetch } from "./application-required-extensions-client.js";
+import {
+  applicationPageBaseUrl,
+  applicationPageComputerDesktopUrl,
+  applicationPageComputersUrl,
+  applicationPageRequiredExtensionsUrl,
+} from "./application-page-base-urls.js";
 import { createApplicationAgentConversationClient, type ConversationFetch } from "./application-agent-conversation-client.js";
 
 type FetchHeaders = Record<string, string>;
@@ -423,5 +429,7 @@ export const createApplicationBackendMountTransport = (
     listComputers: () => listApplicationComputers(fetchImpl as ComputersFetch, applicationPageComputersUrl(options.backendBaseUrl)),
     computerDesktopUrl: (computerId, mode) =>
       applicationPageComputerDesktopUrl(options.agentCommunicationWebSocketBaseUrl, computerId, mode),
+    listRequiredExtensions: () => listApplicationRequiredExtensions(
+      fetchImpl as RequiredExtensionsFetch, applicationPageRequiredExtensionsUrl(options.backendBaseUrl)),
   };
 };

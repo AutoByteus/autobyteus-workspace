@@ -10,21 +10,31 @@ import type { CreatedSetupCode } from "./setup-code-service.js";
  * container. Protocol: one line in, one JSON line out, then the socket closes.
  *
  *   → `access-code\n`
- *   ← `{"nodeId":"srv_…","address":"host:port"|null,"setupCode":"…","expiresAt":"…"}\n` (the parts of an access code,
- *     autobyteus-661 pairing-contract §6: a fresh setup code, valid 30 minutes, single use; the client adds the address
- *     when the node has none, e.g. the Docker launcher, which knows where it published the node)
+ *   ← `{"nodeId":"srv_…","address":"host:port"|null,"otherAddresses":["host:port"],"setupCode":"…","expiresAt":"…"}\n`
+ *     (the parts of an access code, autobyteus-661 pairing-contract §6: a fresh setup code, valid 30 minutes, single
+ *     use; the client adds the address when the node has none, e.g. the Docker launcher, which knows where it published
+ *     the node; a node in a container has no other addresses)
+ *   → `vpn-start {"port":51820|null,"address":"203.0.113.7"|null}\n` (autobyteus-945, the cloud command)
+ *   ← one look at starting this node's own VPN, answered at once; the launcher asks again every second:
+ *     `{"state":"installing"|"starting"}`, `{"state":"running","joinCode":…,"expiresAt":…,"port":…,"address":…}` or
+ *     `{"error":…,"message":…}`
  *   ← `{"error":"UNKNOWN_REQUEST"}\n` for anything else (an older launcher's `setup-code` included: update it)
  *
- * The code is written only to the client that asked; never to a file or a log.
+ * The codes are written only to the client that asked; never to a file or a log.
  */
 const ACCESS_CODE_REQUEST = "access-code";
+const VPN_START_REQUEST = "vpn-start ";
 
 /** The parts of an access code the socket answers with. */
-type AccessCodeParts = Readonly<{ nodeId: string; address: string | null } & CreatedSetupCode>;
+type AccessCodeParts = Readonly<{ nodeId: string; address: string | null; otherAddresses: readonly string[] } & CreatedSetupCode>;
 
 /** The longest Unix socket path the platforms accept (macOS: 104 bytes including the terminator; Linux: 108). */
 const MAX_UNIX_SOCKET_PATH_BYTES = 103;
-const MAX_REQUEST_BYTES = 64;
+/** A `vpn-start` carries an address, which may be a domain name. */
+const MAX_REQUEST_BYTES = 512;
+
+/** The one step the socket asks of the VPN start (the node's private network implements it). */
+type VpnStart = Readonly<{ advance(request: Readonly<{ port: unknown; address: unknown }>): Promise<object> }>;
 
 type LocalControlSocketPath =
   | Readonly<{ ok: true; path: string }>
@@ -54,6 +64,7 @@ export class LocalControlSocket {
   constructor(
     private readonly dataDir: string,
     private readonly accessCodes: Readonly<{ parts(): Promise<AccessCodeParts> }>,
+    private readonly vpnStart: VpnStart,
   ) {}
 
   /** Opens the socket. A path the platform cannot use is reported and the node starts without the socket. */
@@ -106,9 +117,25 @@ export class LocalControlSocket {
 
   private async reply(request: string): Promise<unknown> {
     if (request === ACCESS_CODE_REQUEST) return this.accessCodes.parts();
+    if (request.startsWith(VPN_START_REQUEST)) {
+      const asked = vpnRequestOf(request.slice(VPN_START_REQUEST.length));
+      return asked ? this.vpnStart.advance(asked) : { error: "FAILED", message: "The request could not be read." };
+    }
     return { error: "UNKNOWN_REQUEST" };
   }
 }
+
+/** The JSON object after `vpn-start`; `null` when it is not one. Its values are the VPN start's to check. */
+const vpnRequestOf = (json: string): Readonly<{ port: unknown; address: unknown }> | null => {
+  try {
+    const value: unknown = JSON.parse(json);
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+    const { port, address } = value as { port?: unknown; address?: unknown };
+    return { port: port ?? null, address: address ?? null };
+  } catch {
+    return null;
+  }
+};
 
 /** The client side: asks the node with this data folder for the parts of an access code. Used by the node-access CLI. */
 export const requestAccessCodeParts = async (dataDir: string): Promise<AccessCodeParts> => {
@@ -124,8 +151,9 @@ export const requestAccessCodeParts = async (dataDir: string): Promise<AccessCod
     socket.on("end", () => {
       try {
         const reply = JSON.parse(received) as Partial<AccessCodeParts> & { error?: string };
-        if (typeof reply.nodeId === "string" && typeof reply.setupCode === "string" && typeof reply.expiresAt === "string") {
-          resolve({ nodeId: reply.nodeId, address: typeof reply.address === "string" ? reply.address : null, setupCode: reply.setupCode, expiresAt: reply.expiresAt });
+        if (typeof reply.nodeId === "string" && typeof reply.setupCode === "string" && typeof reply.expiresAt === "string" && Array.isArray(reply.otherAddresses)) {
+          resolve({ nodeId: reply.nodeId, address: typeof reply.address === "string" ? reply.address : null, otherAddresses: reply.otherAddresses,
+            setupCode: reply.setupCode, expiresAt: reply.expiresAt });
         } else {
           reject(new Error(reply.error === "UNKNOWN_REQUEST"
             ? "This node did not answer access-code: update it, then try again."

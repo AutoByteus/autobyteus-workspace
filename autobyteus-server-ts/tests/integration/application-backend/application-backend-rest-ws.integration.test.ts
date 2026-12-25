@@ -366,6 +366,7 @@ export default {
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle,
         computers: {} as never,
+        requiredExtensions: {} as never,
         agentConversations: {} as never,
       });
     }, { prefix: "/rest" });

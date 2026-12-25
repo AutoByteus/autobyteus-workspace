@@ -7,11 +7,26 @@ const STATES: readonly PrivateNetworkState[] = ["notJoined", "waitingApproval", 
 
 /** One machine of the private network: its name, private address, stable machine ID and the account that added it. */
 export type PrivateNetworkMachine = Readonly<{ name: string; ip: string; id: string; account: string | null; sharedBy: string | null; online: boolean }>;
+/**
+ * A network whose server is an AutoByteus computer (contract 6): its name, whether it is this computer, its port, and
+ * on that computer the names of the devices that have connected to it.
+ */
+export type PrivateNetworkServer = Readonly<{ name: string; here: boolean; port: number; devices: readonly string[] }>;
+/** Why the state is `unreachable` (contract 6): the server's port is taken, or a joined computer's server is silent. */
+export type PrivateNetworkProblem = "portInUse" | "noAnswer";
 export type PrivateNetworkStatus = Readonly<{
   state: PrivateNetworkState;
   machine: Readonly<{ name: string; ip: string; id: string; account: string | null }> | null;
   message: string;
+  /** Contract 6: the network's own range; `null` when the provider names none. */
+  range: string | null;
+  server: PrivateNetworkServer | null;
+  problem: PrivateNetworkProblem | null;
 }>;
+/** A new code for a phone (contract 6 role action `addPhone`), or why none can be made on this computer. */
+export type PhoneCode = Readonly<{ device: string; qrText: string }> | Readonly<{ refused: "notServer" | "noAddress" }>;
+/** A phone of the network's server (role action `phones`): `onNetwork` once it connected with its latest code. */
+export type PrivateNetworkPhone = Readonly<{ device: string; name: string; onNetwork: boolean }>;
 /** The network program's local relay: an HTTP CONNECT proxy on 127.0.0.1 with a credential new at every start. */
 export type PrivateNetworkRelay = Readonly<{ port: number; credential: string }>;
 
@@ -32,6 +47,8 @@ export type PrivateNetworkOverview = Readonly<{
   message: string;
   machine: PrivateNetworkStatus["machine"];
   machines: readonly PrivateNetworkMachine[];
+  range: string | null;
+  server: PrivateNetworkServer | null;
 }>;
 
 /** A network provider's kind (autobyteus-736 C-1): `routed` uses the computer's own VPN; `overlay` runs its own network (Tailscale). */
@@ -88,6 +105,24 @@ const vpnOf = (value: unknown): VpnSummary | null | undefined => {
 
 const summaryOf = (vpn: HostVpn): VpnSummary => Object.freeze({ address: vpn.address, range: vpn.range, interface: vpn.interface });
 
+const isPort = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 65535;
+
+const serverOf = (value: unknown): PrivateNetworkServer | null | undefined => {
+  if (value === undefined || value === null) return null;
+  if (!isRecord(value) || !text(value.name) || typeof value.here !== "boolean" || !isPort(value.port)) return undefined;
+  const devices = value.devices ?? [];
+  if (!Array.isArray(devices) || !devices.every((name) => text(name))) return undefined;
+  return Object.freeze({ name: value.name, here: value.here, port: value.port, devices: Object.freeze([...devices] as string[]) });
+};
+
+const problemOf = (value: unknown): PrivateNetworkProblem | null | undefined =>
+  value === undefined || value === null ? null : value === "portInUse" || value === "noAnswer" ? value : undefined;
+
+const phoneOf = (value: unknown): PrivateNetworkPhone | null => (
+  isRecord(value) && text(value.device, 128) && text(value.name) && typeof value.onNetwork === "boolean"
+    ? Object.freeze({ device: value.device, name: value.name, onNetwork: value.onNetwork }) : null
+);
+
 const machineOf = (value: unknown): PrivateNetworkMachine | null => {
   if (!isRecord(value) || !text(value.name) || !text(value.ip, 64) || !text(value.id) || typeof value.online !== "boolean") return null;
   return Object.freeze({ name: value.name, ip: value.ip, id: value.id, account: optionalText(value.account), sharedBy: optionalText(value.sharedBy), online: value.online });
@@ -114,7 +149,33 @@ export class PrivateNetworkRole {
     if (!isRecord(answer) || !STATES.includes(answer.state as PrivateNetworkState) || typeof answer.message !== "string") throw this.bad("status");
     const machine = isRecord(answer.machine) && text(answer.machine.name) && text(answer.machine.ip, 64) && text(answer.machine.id)
       ? Object.freeze({ name: answer.machine.name, ip: answer.machine.ip, id: answer.machine.id, account: optionalText(answer.machine.account) }) : null;
-    return Object.freeze({ state: answer.state as PrivateNetworkState, machine, message: answer.message });
+    const server = serverOf(answer.server);
+    const problem = problemOf(answer.problem);
+    const range = answer.range ?? null;
+    if (server === undefined || problem === undefined || !(range === null || text(range, 64))) throw this.bad("status");
+    return Object.freeze({ state: answer.state as PrivateNetworkState, machine, message: answer.message, range, server, problem });
+  }
+
+  /** A code for a new phone, or a new one for the phone `device` (contract 6; an owner-run network). */
+  async addPhone(device: string | null): Promise<PhoneCode> {
+    const answer = await this.call("addPhone", device === null ? {} : { device });
+    if (isRecord(answer) && (answer.refused === "notServer" || answer.refused === "noAddress")) return Object.freeze({ refused: answer.refused });
+    if (!isRecord(answer) || !text(answer.device, 128) || !text(answer.qrText, 4096)) throw this.bad("addPhone");
+    return Object.freeze({ device: answer.device, qrText: answer.qrText });
+  }
+
+  /** The phones of the network's server; none on any other computer. */
+  async phones(): Promise<readonly PrivateNetworkPhone[]> {
+    const answer = await this.call("phones");
+    if (!Array.isArray(answer)) throw this.bad("phones");
+    const phones = answer.map(phoneOf);
+    if (phones.some((phone) => phone === null)) throw this.bad("phones");
+    return Object.freeze(phones as PrivateNetworkPhone[]);
+  }
+
+  /** Gives a phone the name it says it has. */
+  async namePhone(device: string, name: string): Promise<void> {
+    await this.call("namePhone", { device, name });
   }
 
   async machines(): Promise<readonly PrivateNetworkMachine[]> {
@@ -145,12 +206,13 @@ export class PrivateNetworkRole {
     } catch (error) {
       const notSetUp = error instanceof PrivateNetworkUnavailableError && error.code === "PRIVATE_NETWORK_NOT_SET_UP";
       return Object.freeze({ state: notSetUp ? "notSetUp" : "unreachable", message: error instanceof Error ? error.message : String(error),
-        machine: null, machines: Object.freeze([]) });
+        machine: null, machines: Object.freeze([]), range: null, server: null });
     }
     // A routed provider (autobyteus-736) keeps no machine list: its VPN part is `vpnOverview`.
     const listsMachines = status.state === "joined" && status.machine !== null;
     const machines = listsMachines ? await this.machines().catch(() => Object.freeze([]) as readonly PrivateNetworkMachine[]) : Object.freeze([]);
-    return Object.freeze({ state: status.state, message: status.message, machine: status.machine, machines });
+    return Object.freeze({ state: status.state, message: status.message, machine: status.machine, machines,
+      range: status.range, server: status.server });
   }
 
   /** Where other machines reach this node: its private address while joined; `null` otherwise or without a private network. */
@@ -251,13 +313,20 @@ export class PrivateNetworkRole {
     return this.dependencies.extensions.enabledProvider("private-network");
   }
 
+  /** The provider that is on, when it is one whose network the owner makes (`ownerRun`); `null` otherwise. */
+  async ownerRunProvider(): Promise<string | null> {
+    const id = await this.providerId();
+    return id && (await this.dependencies.extensions.installedDescription(id))?.ownerRun ? id : null;
+  }
+
   /** The name a network provider is shown by: its installed package's, else its catalog entry's, else its id. */
   async providerName(id: string): Promise<string> {
     const { extensions } = await this.dependencies.extensions.list({ refreshCatalog: false });
     return extensions.find((item) => item.id === id)?.name ?? id;
   }
 
-  private async call(action: "status" | "machines" | "relay" | "useNetwork" | "stopUsing", json: unknown = null): Promise<unknown> {
+  private async call(action: "status" | "machines" | "relay" | "useNetwork" | "stopUsing" | "addPhone" | "phones" | "namePhone",
+    json: unknown = null): Promise<unknown> {
     const id = await this.providerId();
     if (!id) throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node.");
     return this.dependencies.extensions.callAction(id, action, { json, bytes: null });

@@ -1,0 +1,79 @@
+autobyteus-834 — delivery round 2 — REQ-012 steps 3 and 4 (2026-12-24 22:55 to 2026-12-25 00:08 UTC)
+
+== Step 3: file server program v0.3.0
+
+Merge           AutoByteus/autobyteus-nfs main add541d (parents 80d22c0 3842a84; tree = ticket branch)
+Main CI         run 51682277887: attempt 1 Test (macos-15) cancelled, "The job was not acquired by Runner of type
+                hosted even after multiple attempts" (platform); `gh run rerun --failed`; attempt 2 success
+Rename          gh repo rename autobyteus-file-server -R AutoByteus/autobyteus-nfs
+                old name redirects; v0.2.1 SHA256SUMS-nfs, autobyteus-nfs-install.sh and the linux-arm64 archive
+                answer 200 through both names
+Release run     51685364405 (release.yml on add541d, version=0.3.0, publish=true)
+                attempt 1: Test (macos-15) not acquired by a runner (platform) -> rerun failed jobs
+                attempt 2: Build darwin-arm64 not acquired by a runner (platform) -> rerun failed jobs
+                attempt 3: success
+Release         v0.3.0 (tag -> add541d), 2026-12-24T23:54:18Z, 4 archives + SHA256SUMS
+Checked         anonymous downloads; `shasum -a 256 -c SHA256SUMS` OK for all four; each archive holds
+                autobyteus-file-server LICENSE README.md THIRD_PARTY_NOTICES
+                darwin-arm64 and darwin-x64: codesign --verify --strict --check-notarization -R="notarized" OK
+                linux-x64 and linux-arm64: static ELF
+
+PROGRAM_SHA256 (from that SHA256SUMS; extensions commit b7f97b9)
+  darwin-arm64 4aa1d01276bd5294bfa727aaf5e6e2db29f45217a6880d086046c31406f04ea3
+  darwin-x64   4b1ded2a59630190b58f242f2c83fb57c287aa213002b774e4b15a70100b79b6
+  linux-x64    ce4cc283897d1c33877d7a71c8b71aaf69a5bf638486d9fde7677740dfa3f83e
+  linux-arm64  a42f13bc1ab9e86e1486f5dfed0f3d5b210a5b62b8a4fbd23b579d0db2cec837
+npm test        175 pass, 0 fail (Node 22)
+
+== Test nodes (mine; delivery's own VMs)
+
+mac     macOS 26.6.2 VM, System Integrity Protection enabled, Gatekeeper assessments enabled;
+        published signed AutoByteus 1.5.21-beta.5 (spctl: accepted, Notarized Developer ID)
+linux   Ubuntu arm64 VM; released server package autobyteus-server-1.5.21-beta.5-linux-arm64, Node 22.24.0
+Paired as two computers of one owner; they reach each other through a relay on the host bridge address.
+
+== Rehearsal before listing (package packed from the ticket tree; list signed with a throwaway key; program
+   downloaded from the published v0.3.0, no program-URL override)
+
+Both nodes install; program files byte-identical to the release's (linux 6a9fa4d0..., darwin 1e213676...); the Mac
+copy passes the notarization check.
+Linux shares, Mac connects (administrator window once, then macOS's network-volume question, Allow): read and write
+both ways; 3 MB file identical.
+Mac shares, Linux connects: read and write both ways; 3 MB file identical.
+Remove on both: unmounted, program gone and not running, shared files unchanged; an empty locked folder of a removed
+connection stays under /Volumes/autobyteus-files (AC-013: "gone or empty and locked").
+Also seen: macOS's "find devices on local networks" question, from the app reaching a node on the LAN.
+
+Last stable server (v1.5.20 linux-arm64) reading the same candidate list:
+  shared-file-system  state notAvailableHere, notAvailableReason newerAutoByteus
+  installExtension -> "Shared File System 1.0.0 needs a newer AutoByteus." (EXTENSION_NOT_AVAILABLE)
+  voice-input, tailscale, own-vpn: notInstalled as before; computer-engine: platform, as before
+
+== Step 4: package, catalog entry, catalog
+
+Extension main  19b833c (parents b3ec7c6 b7f97b9; gitleaks clean)
+Tag             shared-file-system-v1.0.0 (annotated) on 19b833c; run 51690647472 success
+Package         https://github.com/AutoByteus/autobyteus-extensions/releases/download/shared-file-system-v1.0.0/shared-file-system-1.0.0.tar.gz
+                sha256 4a7cd05c0006115fadf8db1061205e9c8a1fa3b7b5f518456fa3a37496f8d79d; .sha256 agrees;
+                5 files, each equal to the tagged one; the tar inside equals the rehearsed pack's (gzip differs
+                between macOS and Linux only)
+Catalog         before: public list == main; entry added (23 lines, nothing else); check-catalog ok
+                main e971730 (parents 19b833c 71889e6); release-catalog run 51690885726 success
+Public list     after ~75 s of CDN cache: byte-equal to main; Ed25519 signature OK with the repository key and with the
+                app's built-in key (SHA256:75d4d2f80ed35374e7956d736aed66111e3eac76b911eb2367428a27dc64ad4c);
+                the listed package downloads with the listed digest
+
+== AC-024: from the public list (both nodes restarted with no catalog or program override)
+
+mac     lists Shared File System 1.0.0, Install, On            (DEL-R2-01)
+linux   installed 1.0.0
+log     "install: shared-file-system 1.0.0 from https://github.com/.../shared-file-system-v1.0.0/..."
+        "package verified: its SHA-256 matches the signed list of extensions"
+programs  linux 6a9fa4d084c28fee, mac 1e2136768259d511 (the release's)
+Linux shares "projects", Mac connects: "Connected"; read and write both ways; blob 1c164aede1e66611 on both
+                                                                (DEL-R2-03)
+Mac shares "photos", Linux connects: "connected"; read and write both ways; blob fbf2121615bc2fc9 on both
+                                                                (DEL-R2-04)
+The macOS question on a first connect: DEL-R2-02 (rehearsal).
+
+Not run: Intel Mac, x86 Linux, a real NAS, the founder's computers.

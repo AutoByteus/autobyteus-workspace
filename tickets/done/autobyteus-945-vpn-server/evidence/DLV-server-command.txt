@@ -1,0 +1,37 @@
+# Published server command on a clean Ubuntu 24.04 arm64 machine with Docker, 2026-12-25.
+# curl -fsSL https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker/autobyteus-docker.sh | bash -s -- vpn --tag beta
+# Codes and public addresses are redacted. No catalog override in the container.
+
+[AutoByteus Docker] Checking image autobyteus/autobyteus-server:beta
+beta: Pulling from autobyteus/autobyteus-server
+Digest: sha256:<64 chars>
+Status: Downloaded newer image for autobyteus/autobyteus-server:beta
+docker.io/autobyteus/autobyteus-server:beta
+[AutoByteus Docker] Started autobyteus-server-0.
+[AutoByteus Docker] Waiting for the VPN of autobyteus-server-0 to start (up to 180 seconds)...
+[AutoByteus Docker] Still waiting for the VPN of autobyteus-server-0 (10 s)...
+[AutoByteus Docker] Still waiting for the VPN of autobyteus-server-0 (21 s)...
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-0: abvpn_<159 chars>
+Valid once, until 2026-12-25T02:12:18Z.
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-0: abps_<206 chars>
+Valid once, until 2026-12-25T02:12:18.737Z. It connects to 10.94.0.1:8000.
+Allow UDP port 51820 in your provider's firewall.
+
+# Rerun with --address and --port (a relay between the two test machines):
+[AutoByteus Docker] Checking image autobyteus/autobyteus-server:beta
+beta: Pulling from autobyteus/autobyteus-server
+Digest: sha256:<64 chars>
+Status: Image is up to date for autobyteus/autobyteus-server:beta
+docker.io/autobyteus/autobyteus-server:beta
+[AutoByteus Docker] Recreating the container of autobyteus-server-0: the launcher configuration changed. Its named volumes are kept.
+[AutoByteus Docker] Started autobyteus-server-0.
+[AutoByteus Docker] Waiting for the VPN of autobyteus-server-0 to start (up to 180 seconds)...
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-0: abvpn_<159 chars>
+Valid once, until 2026-12-25T02:12:35Z.
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-0: abps_<206 chars>
+Valid once, until 2026-12-25T02:12:35.636Z. It connects to 10.94.0.1:8000.
+Allow UDP port 51899 in your provider's firewall.

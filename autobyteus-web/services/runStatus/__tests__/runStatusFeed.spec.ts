@@ -49,7 +49,7 @@ describe('RunStatusFeed', () => {
     expect(sockets[0]!.sent.at(-1)).toEqual({ type: 'UNSUBSCRIBE', payload: { runs: [agent('a')] } })
   })
 
-  it('subscribes every held run again after a reconnect, and gives each a rows notice (a change while lost reached no one)', () => {
+  it('subscribes every held run again after a reconnect, and gives each a rows and a usage notice (a change while lost reached no one)', () => {
     vi.useFakeTimers()
     try {
       sockets.length = 0
@@ -63,7 +63,8 @@ describe('RunStatusFeed', () => {
       sockets[1]!.onopen!()
       expect(sockets[1]!.sent).toEqual([{ type: 'SUBSCRIBE', payload: { runs: [agent('a'), { kind: 'agent_team', runId: 't' }] } }])
       expect(deliver.mock.calls.map(([message]) => message)).toEqual([
-        { type: 'RUN_TREE_CHANGED', payload: agent('a') }, { type: 'RUN_TREE_CHANGED', payload: { kind: 'agent_team', runId: 't' } }])
+        { type: 'RUN_TREE_CHANGED', payload: agent('a') }, { type: 'RUN_USAGE_CHANGED', payload: agent('a') },
+        { type: 'RUN_TREE_CHANGED', payload: { kind: 'agent_team', runId: 't' } }, { type: 'RUN_USAGE_CHANGED', payload: { kind: 'agent_team', runId: 't' } }])
       feed.suspend()
     } finally { vi.useRealTimers() }
   })
@@ -123,6 +124,20 @@ describe('RunStatusFeed lifecycle', () => {
     expect(deliver.mock.calls.map(([message]) => message.type)).toEqual(['RUN_STATUS_CHANGED', 'RUN_TREE_CHANGED'])
   })
 
+  it('autobyteus-687: in the background a usage notice waits too, once per run and beside a rows notice; a released run gets none', async () => {
+    const { feed, deliver } = started()
+    const release = feed.hold([agent('b')])
+    hidePage()
+    for (const type of ['RUN_USAGE_CHANGED', 'RUN_USAGE_CHANGED', 'RUN_TREE_CHANGED']) sockets[0]!.onmessage!({ data: JSON.stringify({ type, payload: agent('a') }) })
+    sockets[0]!.onmessage!({ data: JSON.stringify({ type: 'RUN_USAGE_CHANGED', payload: agent('b') }) })
+    release()
+    await Promise.resolve()
+    expect(deliver).not.toHaveBeenCalled()
+    showPage()
+    expect(deliver.mock.calls.map(([message]) => message)).toEqual([
+      { type: 'RUN_USAGE_CHANGED', payload: agent('a') }, { type: 'RUN_TREE_CHANGED', payload: agent('a') }])
+  })
+
   it('the session\'s end suspends it until the window is bound again', () => {
     const { feed } = started()
     feed.suspend()
@@ -177,6 +192,10 @@ describe('useRunStatusStore', () => {
     expect(store.statusOf('copy')).toBe('offline')
     store.apply({ type: 'RUN_TREE_CHANGED', payload: agent('copy') })
     expect(store.treeRevisionOf(agent('copy'))).toBe(1)
+    // The usage under it is another fact: its notice does not make the run's rows read again (autobyteus-687).
+    expect(store.usageRevisionOf(agent('copy'))).toBe(0)
+    store.apply({ type: 'RUN_USAGE_CHANGED', payload: agent('copy') })
+    expect([store.usageRevisionOf(agent('copy')), store.treeRevisionOf(agent('copy'))]).toEqual([1, 1])
   })
 
   it('SR-086 G-A1: a fresh snapshot (after a reconnect) replaces each answered run\'s statuses', () => {

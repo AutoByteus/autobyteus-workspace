@@ -74,7 +74,7 @@ describe('ExtensionsManager', () => {
         state: installed ? 'installed' : 'notAvailableHere', notAvailableReason: installed ? null : 'platform',
         catalogVersion: '1.0.0', networkKind: null, translations: null, installedVersion: installed ? '1.0.0' : null,
         progress: null, enabled: installed ? on : null, ready: installed ? on : null,
-        message: null, starting: false, update: null, updateFailure: null, failureMessage: null,
+        message: null, messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null, starting: false, update: null, updateFailure: null, failureMessage: null,
       }] }
       query.extension = 'computer-engine'
       const originalScroll = Element.prototype.scrollIntoView
@@ -211,6 +211,90 @@ describe('ExtensionsManager', () => {
     const plain = render()
     await flushPromises()
     expect(plain.find('[data-testid="extensions-network-providers"]').exists()).toBe(false)
+  })
+
+  describe('autobyteus-72 DS-003: a link with extension= brings that extension into view', () => {
+    const scrolled: string[] = []
+    let original: typeof Element.prototype.scrollIntoView
+    let mounted: ReturnType<typeof mount> | null = null
+    beforeEach(() => {
+      scrolled.length = 0
+      original = Element.prototype.scrollIntoView
+      Element.prototype.scrollIntoView = function (this: Element) {
+        scrolled.push(this.id || this.getAttribute('data-card') || this.tagName)
+      }
+    })
+    afterEach(() => {
+      mounted?.unmount()
+      mounted = null
+      Element.prototype.scrollIntoView = original
+    })
+
+    // Cards with the heading the page finds them by, and the engine's Shared folders inside its card.
+    const show = async (extensions: unknown[]) => {
+      const store = useExtensionsStore()
+      store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions } as any
+      mounted = mount(ExtensionsManager, { attachTo: document.body, global: { stubs: {
+        ExtensionCard: { props: ['item'], template: '<section :data-card="item.id"><h3 :id="`extension-title-${item.id}`">{{ item.id }}</h3><slot name="before-page" /></section>' },
+        ComputerEnginePanels: { template: '<div id="shared-folders" />' }, VoiceMicrophonePanel: true,
+        PrivateNetworkBlockedNotice: true, ExtensionDialogs: { template: '<div />' }, NuxtLink: { template: '<a><slot /></a>' },
+      } } })
+      await flushPromises()
+      return store
+    }
+    const item = (id: string, state: string, extra: Record<string, unknown> = {}) => ({ id, state, enabled: state === 'installed', provides: null, ...extra })
+
+    it('scrolls to a not installed extension’s card, not at the polls between, and opens and shows it once installed', async () => {
+      query.extension = 'voice-input'
+      const store = await show([item('voice-input', 'notInstalled')])
+      expect(scrolled).toEqual(['voice-input'])
+      expect(store.openPages['voice-input']).toBeFalsy()
+
+      for (const state of ['notInstalled', 'installing', 'installing']) {
+        store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [item('voice-input', state)] } as any
+        await flushPromises()
+      }
+      expect(scrolled).toEqual(['voice-input'])
+
+      store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [item('voice-input', 'installed')] } as any
+      await flushPromises()
+      expect(store.openPages['voice-input']).toBe(true)
+      expect(scrolled).toEqual(['voice-input', 'voice-input'])
+
+      store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [item('voice-input', 'installed')] } as any
+      await flushPromises()
+      expect(scrolled).toHaveLength(2)
+    })
+
+    it('scrolls to the card once the wanted extension is known', async () => {
+      query.extension = 'voice-input'
+      const store = await show([])
+      expect(scrolled).toEqual([])
+      store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [item('voice-input', 'notInstalled')] } as any
+      await flushPromises()
+      expect(scrolled).toEqual(['voice-input'])
+    })
+
+    it('shows another extension’s own card while the engine’s Shared folders are on the page', async () => {
+      query.extension = 'private-network-tailscale'
+      const store = await show([
+        item('computer-engine', 'installed', { provides: 'computer-engine' }),
+        item('private-network-tailscale', 'installed', { provides: 'private-network' }),
+      ])
+      expect(store.openPages['private-network-tailscale']).toBe(true)
+      expect(scrolled).toEqual(['private-network-tailscale'])
+    })
+
+    it('shows the engine’s Shared folders when they are on the page, and else its card', async () => {
+      query.extension = 'computer-engine'
+      await show([item('computer-engine', 'installed', { provides: 'computer-engine' })])
+      expect(scrolled).toEqual(['shared-folders'])
+      mounted!.unmount()
+
+      scrolled.length = 0
+      await show([item('computer-engine', 'notInstalled', { provides: 'computer-engine' })])
+      expect(scrolled).toEqual(['computer-engine'])
+    })
   })
 
   describe('autobyteus-808 C-J: the failed Update of the Computer Engine', () => {

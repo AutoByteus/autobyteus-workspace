@@ -1,0 +1,64 @@
+# check: E42
+# command: access allowed: read and write through the mount, Disconnect, Connect, Turn off, Turn on; all from the page and the card
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:25 CET
+
+## files through the mount (hashes first 16)
+from-office-before
+92151a58db0271e5
+from-mac-r4
+from-office-before
+from-mac-r4
+92151a58db0271e5
+## press Disconnect
+22:25:45.964 pressed 1798151145900 answered +114 ms
+22:25:45.965 ["Shared from other computers","projects","office · 9 GB free","Connect","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files.","Folder"]
+1798151145987 not-mounted no-folder doors=0 
+## press Connect
+22:25:47.850 pressed 1798151147785 answered +114 ms
+22:25:47.851 ["Shared from other computers","projectsConnected","/Volumes/autobyteus-files/projects","office · 9 GB free","Copy path","Disconnect","Shared from this computer","Name"]
+1798151147856 not-mounted folder mode 555 doors=1 9536
+1798151147942 mounted #4 folder doors=1 9536
+## Turn off: the card's switch
+22:25:54.339 pressed 1798151151776
+22:25:54.350 Optional capabilities
+Extensions add capabilities to a node. AutoByteus offers only extensions it has signed, and each one says what it needs before you install it.
+Extensions of
+Embedded Node
+· this computer
+Shared File System
+1.0.0
+On
+Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer.
+Connected to projects on office.
+Hide settings
+View log
+Remove
+Turn off Shared File System?
+Embedded Node disconnects from projects. Agents working in that folder get errors until you turn it on again. The files stay where they are.
+Cancel
+Turn of
+## press the dialog's Turn off
+22:26:01.456 pressed 1798151157417
+22:26:01.456 Shared File System
+1.0.0
+1798151157535 not-mounted folder mode 555 doors=0 
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+dr-xr-xr-x  2 admin  staff   64 Dec 24 22:25 projects
+## Turn on
+Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer.
+Connected to projects on office.
+Hide settings
+View log
+Remov
+1798151162164 not-mounted folder mode 555 doors=1 9957
+1798151162240 mounted #5 folder doors=1 9957
+22:26:09.076 Shared from other computers
+projectsConnected
+/Volumes/autobyteus-files/projects
+office · 9 GB free
+Copy path
+Disconnect
+Shared from this computer
+from-mac-r4

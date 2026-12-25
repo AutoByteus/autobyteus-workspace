@@ -20,7 +20,7 @@
       >
         <h3 id="application-remove-title" class="text-lg font-semibold text-gray-900">{{ t('applicationsPage.remove.title', { name: target.name }) }}</h3>
         <p id="application-remove-text" class="mt-2 text-sm leading-6 text-gray-600">
-          <template v-if="target.kind === 'folderMany'">{{ t('applicationsPage.remove.manyText', { names: joinApplicationNames(target.applications, String(resolvedLocale ?? 'en')) }) }}</template>
+          <template v-if="target.kind === 'folderMany'">{{ t('applicationsPage.remove.manyText', { names: joinNames(target.applications, String(resolvedLocale ?? 'en')) }) }}</template>
           <template v-else>
             {{ t('applicationsPage.remove.text', { name: target.name }) }}
             <template v-if="target.kind === 'folder'"> {{ t('applicationsPage.remove.folderText') }}</template>
@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { joinApplicationNames } from '~/utils/application/applicationNameList'
+import { joinNames } from '~/utils/joinNames'
 import type { RemoveTarget } from '~/stores/applicationsPageStore'
 
 const props = defineProps<{ target: RemoveTarget | null }>()

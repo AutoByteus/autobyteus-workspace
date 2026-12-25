@@ -1,0 +1,31 @@
+# IMP-41: whole-tree checks on the merge of origin/personal 13324d3376
+# Commands: pnpm -C autobyteus-server-ts build; typecheck; pnpm check:test-catalog; pnpm check:module-cycles --ticket;
+#   web: typecheck, guard:web-boundary, guard:localization-boundary, audit:localization-literals, icons:check, codegen:check
+# Commit: AutoByteus 36575baa5d (module cycles on the commit, the rest on that tree just before the commit)
+# Environment: macOS 26 arm64
+# Date: 2026-12-24
+
+== server build: exit 0
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+== server typecheck (first run failed: phone-owner-boundary.e2e.test.ts built the file composition without fileShares; fixed)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.2s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 35.1s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+== check:test-catalog
+check:test-catalog: 3728 test files in 66 groups, 720 folder lines; OK
+
+== check:module-cycles --ticket
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+
+== web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+== web guards, icons, generated GraphQL: exit 0 each
+autobyteus-web/generated/graphql.ts is current.

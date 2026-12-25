@@ -21,7 +21,7 @@ import { EXTENSIONS_POLL_INTERVAL_MS, useExtensionsStore } from '../../extension
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], provides: null, networkKind: null,
   state: 'notInstalled', catalogVersion: '1.0.0', notAvailableReason: null, progress: null, installedVersion: null,
-  enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null, updateFailure: null, ...overrides,
+  enabled: null, ready: null, message: null, messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null, starting: false, update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
 const list = (items: ExtensionItem[], catalog: ExtensionList['catalog'] = 'verified') => ({ data: { extensions: { catalog, platform: 'darwin-arm64', extensions: items } } })
 const installed = (overrides: Partial<ExtensionItem> = {}) => item({ state: 'installed', installedVersion: '1.0.0', enabled: true, ready: true, message: 'Ready.', update: 'none', ...overrides })
@@ -95,6 +95,20 @@ describe('extensionsStore (Settings → Extensions of this window\'s node)', () 
     queryMock.mockResolvedValueOnce(list([installed()]))
     await vi.advanceTimersByTimeAsync(EXTENSIONS_POLL_INTERVAL_MS)
     expect(store.justInstalled['voice-input']).toBeUndefined()
+  })
+
+  it('autobyteus-945: a network its owner still has to set up opens its settings once installed here', async () => {
+    const vpn = (over: Partial<ExtensionItem>) => installed({ id: 'private-network-autobyteus', provides: 'private-network', ownerRun: true, ready: false, needsSetup: true, ...over })
+    queryMock.mockResolvedValueOnce(list([item({ id: 'private-network-autobyteus' })]))
+    const store = useExtensionsStore()
+    await store.open()
+    mutateMock.mockResolvedValueOnce({ data: { installExtension: item({ id: 'private-network-autobyteus', state: 'installing' }) } })
+    queryMock.mockResolvedValueOnce(list([vpn({ starting: true })]))
+    await store.install('private-network-autobyteus')
+    expect(store.openPages['private-network-autobyteus']).toBeUndefined()
+    queryMock.mockResolvedValueOnce(list([vpn({})]))
+    await vi.advanceTimersByTimeAsync(EXTENSIONS_POLL_INTERVAL_MS)
+    expect(store.openPages['private-network-autobyteus']).toBe(true)
   })
 
   it('tells this computer\'s voice store again when a followed install ends installed and ready (AR-001)', async () => {

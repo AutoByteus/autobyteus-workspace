@@ -28,6 +28,7 @@ import remoteCollaborationSettingsMessages from './remoteCollaborationSettings';
 import nodesPageMessages from './nodesPage';
 import privateNetworkNodesMessages from './privateNetworkNodes';
 import ownVpnMessages from './ownVpn';
+import autobyteusVpnMessages from './autobyteusVpn';
 import remoteRunsMessages from './remoteRuns';
 import mobileNodeDesktopMessages from './mobileNodeDesktop';
 import mobileSettingsMessages from './mobileSettings';
@@ -57,6 +58,7 @@ import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import personalSettingsMessages from './personalSettings';
 import turnFailureMessages from './turnFailure';
 import delegationCardMessages from './delegationCard';
+import tokenAreaMessages from './tokenArea';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const zhCnMessages: TranslationCatalog = {
@@ -89,6 +91,7 @@ const zhCnMessages: TranslationCatalog = {
   ...nodesPageMessages,
   ...privateNetworkNodesMessages,
   ...ownVpnMessages,
+  ...autobyteusVpnMessages,
   ...remoteRunsMessages,
   ...mobileNodeDesktopMessages,
   ...mobileSettingsMessages,
@@ -119,6 +122,7 @@ const zhCnMessages: TranslationCatalog = {
   ...personalSettingsMessages,
   ...turnFailureMessages,
   ...delegationCardMessages,
+  ...tokenAreaMessages,
 };
 
 export default zhCnMessages;

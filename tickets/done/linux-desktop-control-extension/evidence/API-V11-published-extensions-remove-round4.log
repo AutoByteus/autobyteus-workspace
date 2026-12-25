@@ -1,0 +1,18 @@
+# API-V11 — the other published extensions on the merged build: install, Off, restart, Remove (round 4)
+Written 2026-12-25 01:01 CET. Throwaway GNOME VM, merged build 1.5.21-beta.99. Packages verified against the published catalog.json SHA-256.
+
+| Extension | Install | Off | after app restart, Remove |
+| --- | --- | --- | --- |
+| Voice Input 2.0.2 | On, 'Choose a transcription provider' | Off | Not installed; folder gone |
+| Computer Engine 1.0.0 | first try asks for QEMU (as its card says); after apt install: Lima, Ubuntu 26.04, Docker downloaded, VM created, 'installed and turned on' | Off | Not installed; 1.1 GB folder gone; 0 qemu processes |
+| Tailscale 1.1.0 | On, not signed in | Off | Not installed; folder gone |
+| Your VPN 1.0.0 | installed Off (Tailscale was the active provider) | Off | Not installed; folder gone |
+
+State before Remove: all four in state.json with enabled=false. After: state.json {} and no extension folder.
+Note: listing the page loads each installed part (also an Off one), so each Remove stopped a loaded part, as through the app it does on the base code too (see API-V09).
+Not run: a signed-in Tailscale, a real VPN, a voice provider with a downloaded model, or a started computer.
+
+## Guest state at the end
+extensions/: state.json 
+state.json: {}
+qemu processes: 0

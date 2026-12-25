@@ -1,51 +1,78 @@
 import gql from 'graphql-tag';
-import { TOKEN_USAGE_COST_SUMMARY_AGGREGATE_FIELDS } from './token_usage_cost_summary_fragment';
 
+/** Usage in a period of UTC days, in total, per runtime and model, and over time (data contract C-6). */
 export const GET_TOKEN_USAGE_ANALYTICS = gql`
-  ${TOKEN_USAGE_COST_SUMMARY_AGGREGATE_FIELDS}
+  fragment TokenUsageAnalyticsRowFields on TokenUsageAnalyticsRowGraphql {
+    providerDisplayName
+    modelKey
+    runtimeModelKey
+    runtimeKind
+    modelDisplayName
+    billing
+    key { id label state }
+    modelCallCount
+    grossInputTokens
+    standardInputTokens
+    cacheReadInputTokens
+    cacheCreationInputTokens
+    cacheCreation5mInputTokens
+    cacheCreation1hInputTokens
+    outputTokens
+    reasoningOutputTokens
+    cacheReadInputTokenRate
+    cacheState
+    estimatedApiStandardInputCost
+    estimatedApiCacheReadInputCost
+    estimatedApiCacheCreationInputCost
+    estimatedApiCacheCreation5mInputCost
+    estimatedApiCacheCreation1hInputCost
+    estimatedApiOutputCost
+    estimatedApiReasoningOutputCost
+    estimatedApiTotalCost
+    priceStatus
+    unpricedTokens
+    missingPriceReasons
+    unitPrices {
+      standardInput { status pricePerMillion }
+      cacheReadInput { status pricePerMillion }
+      cacheCreationInput { status pricePerMillion }
+      cacheCreation5mInput { status pricePerMillion }
+      cacheCreation1hInput { status pricePerMillion }
+      output { status pricePerMillion }
+      reasoningOutput { status pricePerMillion }
+    }
+  }
   query GetTokenUsageAnalytics($input: TokenUsageAnalyticsInputGraphql!) {
     tokenUsageAnalytics(input: $input) {
-      appliedRange { preset startTime endTimeExclusive granularity }
-      comparisonRange { startTime endTimeExclusive }
+      appliedRange { startTime endTimeExclusive }
       coverage { status coverageStart }
-      comparisonCoverage { status coverageStart }
       appliedFilters { runtimeKind providerKey modelKey }
-      selectedAggregate { ...TokenUsageCostSummaryAggregateFields }
-      selectedCostQuality { kind currency missingPriceDimensions }
-      comparisonAggregate { ...TokenUsageCostSummaryAggregateFields }
-      comparisonCostQuality { kind currency missingPriceDimensions }
-      activeDayCount
+      countsFrom
+      figures {
+        grossInputTokens
+        outputTokens
+        cacheReadInputTokenRate
+        cacheState
+        billedCost
+        unbilledApiPriceCost
+        otherCost
+        unpricedTokens
+        runtimeModels { ...TokenUsageAnalyticsRowFields }
+      }
       trendBuckets {
         bucketStart
         bucketEndExclusive
-        aggregate { ...TokenUsageCostSummaryAggregateFields }
-        costQuality { kind currency missingPriceDimensions }
-      }
-      comparisonBuckets {
-        bucketStart
-        bucketEndExclusive
-        aggregate { ...TokenUsageCostSummaryAggregateFields }
-        costQuality { kind currency missingPriceDimensions }
-      }
-      breakdownRows {
-        rowKey
-        identityKey
-        providerKey
-        modelKey
-        runtimeKind
-        modelProvider
-        providerName
-        providerDisplayName
-        modelIdentifier
-        modelValue
-        modelDisplayName
-        aggregate { ...TokenUsageCostSummaryAggregateFields }
-        costQuality { kind currency missingPriceDimensions }
+        grossInputTokens
+        outputTokens
+        billedCost
+        unbilledApiPriceCost
+        otherCost
+        unpricedTokens
       }
       filterOptions {
         runtimeKinds
-        providers { key modelProvider providerName displayName }
-        models { key modelIdentifier modelValue displayName }
+        providers { key displayName }
+        models { key displayName }
       }
     }
   }

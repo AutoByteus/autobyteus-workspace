@@ -1,0 +1,16 @@
+API-26 - removing a phone on the VPN page
+Result: PASS. Server node: the lab VPN server in a Linux container (image of 286e4de772; remove is unchanged
+since), page in my isolated desktop app's window for that node.
+
+  21:05:44  phone on the VPN: GET http://10.94.0.1:8000/rest/health -> 200
+  21:06:05  row "sdk_gphone64_arm64 Connected" > Remove; question: "Remove sdk_gphone64_arm64? It is cut off at
+            once and can no longer open this node. To come back, it must be added again." > Remove
+            the row is gone                                                   (API-26-phone-removed.png)
+  21:06:08  the same health request: no answer
+  21:06:46  phone: "Handshake did not complete after 5 seconds" repeating
+  21:06:59  Phone Setup of the server: "No phones are connected yet." / History (1):
+            "sdk_gphone64_arm64 - Revoked Dec 24 - Connected through your VPN"  (API-26-phone-revoked.png)
+  21:07:11  10.94.0.1 and 10.94.0.6 both unanswered from the phone
+
+Seen, not judged here: the phone's app kept showing "Connected" in its header for at least a minute after it
+could no longer reach the node.

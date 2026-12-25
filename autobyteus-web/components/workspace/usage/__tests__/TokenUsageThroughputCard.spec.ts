@@ -35,15 +35,6 @@ describe('TokenUsageThroughputCard', () => {
     expect(wrapper.get('details').text()).toContain('Not kept after reload');
   });
 
-  it('shows "—" only without a reading', () => {
-    const wrapper = mount(TokenUsageThroughputCard, { props: { tps: null } });
-    expect(wrapper.get('[data-test="throughput-empty"]').text()).toBe('—');
-    expect(wrapper.find('[data-test="throughput-value"]').exists()).toBe(false);
-    expect(wrapper.find('[data-test="throughput-model"]').exists()).toBe(false);
-    expect(wrapper.find('[data-test="throughput-method-help"]').exists()).toBe(false);
-    for (const word of removedWords) expect(wrapper.text()).not.toContain(word);
-  });
-
   it('keeps an end-to-end qualifier without a model, and localizes zh-CN', async () => {
     const wrapper = mount(TokenUsageThroughputCard, { props: { tps: { ...endToEnd, model: null } } });
     expect(wrapper.get('[data-test="throughput-model"]').text()).toBe('incl. time to first token');

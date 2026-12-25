@@ -1,0 +1,51 @@
+// Temporary: at real device scale factors, the numbers and a picture where the fixed box has a scrollbar, and the other
+// height sums of the desktop check applied over grow() (nothing in the repository changes).
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { panelScript, W } from './panel.mjs';
+const { chromium } = createRequire(path.join(W, 'autobyteus-web/package.json'))('playwright-core');
+const S = '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-59-api-e2e';
+const script = await panelScript(W);
+const tried = {};
+for (const factor of [1, 1.1, 1.25, 1.5, 1.75, 2, 2.625, 2.75, 3, 3.5]) {
+  const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome', ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: [`--force-device-scale-factor=${factor}`, '--window-size=1280,850'] });
+  for (const narrow of [false, true]) {
+    const context = await browser.newContext({ viewport: null });
+    const page = await context.newPage();
+    if (narrow) { const cdp = await context.newCDPSession(page); const { windowId } = await cdp.send('Browser.getWindowForTarget'); await cdp.send('Browser.setWindowBounds', { windowId, bounds: { width: 500, height: 850 } }); }
+    await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><style>*{box-sizing:border-box} body{margin:0;font-family:system-ui}</style><body></body>');
+    await page.addScriptTag({ content: script });
+    const input = page.locator('[data-testid="agent-chat-input"]');
+    await input.waitFor();
+    for (let lines = 0; lines <= 6; lines += 1) {
+      await input.fill(Array.from({ length: lines }, (_, i) => `line ${i + 1}`).join('\n'));
+      const result = await input.evaluate((box) => {
+        const s = getComputedStyle(box);
+        const bt = parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
+        const bl = parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+        const now = () => ({ h: +box.getBoundingClientRect().height.toFixed(3), client: box.clientHeight, scroll: box.scrollHeight, bar: +(box.offsetWidth - box.clientWidth - bl).toFixed(2) });
+        const was = box.style.height;
+        const auto = () => { box.style.height = 'auto'; return { scroll: box.scrollHeight, offset: box.offsetHeight, client: box.clientHeight }; };
+        const set = (px) => { box.style.height = `${Math.min(px, 168)}px`; return now(); };
+        const out = { current: now() };
+        let a = auto(); out.current.parts = { ...a, border: +bt.toFixed(3) };
+        out.ceilComputedBorder = set(Math.ceil(a.scroll + bt));
+        a = auto(); out.currentPlus1 = set(a.scroll + a.offset - a.client + 1);
+        a = auto(); set(a.scroll + a.offset - a.client); box.style.overflowY = 'hidden'; out.hiddenBelowLimit = now(); box.style.overflowY = '';
+        box.style.height = was;
+        return out;
+      });
+      const where = `${factor}/${narrow ? 'narrow' : 'wide'}/${lines}L`;
+      for (const [how, m] of Object.entries(result)) if (m.bar >= 2) (tried[how] ??= []).push(where);
+      if (result.current.bar >= 2 && ((factor === 1.5 && lines === 3) || (factor === 2 && lines === (narrow ? 2 : 3)) || (factor === 1.75 && lines === 0) || (factor === 3 && lines === 0))) {
+        console.log(where, JSON.stringify(result.current));
+        const box = await input.boundingBox();
+        await page.screenshot({ path: `${S}/shots/forced-${factor}-${narrow ? 'narrow' : 'wide'}-${lines}L.png`, clip: { x: box.x - 4, y: box.y - 4, width: box.width + 60, height: box.height + 8 } });
+      }
+    }
+    await context.close();
+  }
+  await browser.close();
+}
+for (const how of ['current', 'ceilComputedBorder', 'currentPlus1', 'hiddenBelowLimit']) console.log(`${how.padEnd(20)} scrollbar in ${(tried[how] ?? []).length} of 140 (factor x width x 0..6 lines): ${(tried[how] ?? []).join(' ')}`);

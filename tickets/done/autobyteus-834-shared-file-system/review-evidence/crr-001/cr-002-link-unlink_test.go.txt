@@ -1,0 +1,36 @@
+package share
+
+import (
+	"testing"
+
+	"github.com/AutoByteus/autobyteus-file-server/internal/nfstest"
+)
+
+// What git does for every loose object: write tmp_obj, link it to its name, unlink tmp_obj.
+func TestCRRLinkThenUnlinkStillReachesTheDisk(t *testing.T) {
+	share, err := New(nfstest.NewDisk("volume", "apfs").System(), Options{Folder: t.TempDir(), Volume: "volume", Secret: []byte("0123456789abcdef")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(share.Close)
+	share.Look()
+	root, _ := share.Root()
+	tmp := create(t, share, root, "tmp_obj_x")
+	if err := share.WriteAt(tmp, []byte("object"), 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := share.Commit(tmp); err != nil {
+		t.Fatal(err)
+	}
+	final, err := share.MakeHardLink(tmp, root, "final")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := share.Remove(root, "tmp_obj_x", false); err != nil {
+		t.Fatal(err)
+	}
+	waiting := share.dirty.takeAll()
+	if !waiting[final.ID] {
+		t.Fatalf("the file still exists as 'final' but nothing waits to be flushed: %v", waiting)
+	}
+}

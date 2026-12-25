@@ -4,6 +4,8 @@ import { expect, it, vi } from "vitest";
 import { AcpAgentProcess } from "../../../src/runtime-management/acp/acp-agent-process.js";
 import type { startGrokLocalModel } from "../../support/grok-local-model.js";
 import { agentStreamFramesOf, contentTextOf, waitConnected, type AgentStreamFrame } from "./agent-stream-frames.js";
+import type { TokenUsageUpdatedPayload } from "../../../src/agent-execution/domain/agent-run-token-usage.js";
+import { watchRecordedUsage } from "./recorded-usage.js";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 
 type Model = Awaited<ReturnType<typeof startGrokLocalModel>>;
@@ -12,7 +14,7 @@ type Fixture = {
   start: () => Promise<string>;
   model: () => Model;
   host: () => string;
-  tokens: (run: string, calls: number, counted: number, unified: boolean) => Promise<void>;
+  tokens: (run: string, calls: number, unified: boolean, namedCalls?: number) => Promise<void>;
   stop: (run: string) => Promise<void>;
 };
 
@@ -66,13 +68,14 @@ function stream(socket: WebSocket, run: string) {
 type Client = ReturnType<typeof stream>;
 // Expected model calls for each prompt within each Studio turn. A cancelled request with no response contributes none.
 type Calls = number[][];
-function usage(t: Client, unified: boolean, calls: Calls) {
+function usage(t: Client, recorded: TokenUsageUpdatedPayload[], unified: boolean, calls: Calls) {
   expectClosed(t.frames);
   expect(t.ofType("TURN_STARTED")).toHaveLength(calls.length);
   for (const [index, prompts] of calls.entries()) {
-    const reports = t.turn(index).filter(f => f.type === "TOKEN_USAGE_UPDATED");
+    const turnId = t.ofType("TURN_STARTED")[index]!.payload.turn_id;
+    const reports = recorded.filter(r => r.turn_id === turnId);
     const expected = prompts.flatMap(n => unified ? [120 * n] : Array(n).fill(120));
-    expect(reports.map(r => r.payload.reported_total_tokens), "usage of turn " + index).toEqual(expected);
+    expect(reports.map(r => r.reported_total_tokens), "usage of turn " + index).toEqual(expected);
   }
   expect(t.ofType("ERROR")).toEqual([]);
   expect(t.ofType("TURN_FAILED")).toEqual([]);
@@ -81,7 +84,8 @@ function usage(t: Client, unified: boolean, calls: Calls) {
 
 export function providerTurns(fixture: Fixture) {
   const { unified } = fixture;
-  const scenario = async (act: (t: Client, m: Model) => Promise<Calls>) => {
+  const scenario = async (act: (t: Client, m: Model, tookMessage: () => void) => Promise<Calls>) => {
+    const recordedUsage = watchRecordedUsage();
     const spawn = vi.spyOn(AcpAgentProcess, "spawn");
     const { run, owned } = await fixture.start().then(run => ({ run, owned: spawn.mock.results.at(-1)!.value as AcpAgentProcess }))
       .finally(() => spawn.mockRestore());
@@ -90,16 +94,19 @@ export function providerTurns(fixture: Fixture) {
     try {
       await waitConnected(t.frames);
       const model = fixture.model();
-      const calls = await act(t, model);
+      // Grok 2 counts the tokens of every call of a prompt that took a message while it ran, but names one call fewer.
+      let shortNamed = 0;
+      const calls = await act(t, model, () => { if (unified) shortNamed += 1; });
       model.steps.push("RESUMED");
       t.say("Later message");
       calls.push([1]);
       await t.finish(calls.length);
       expect(contentTextOf(t.turn(calls.length - 1))).toContain("RESUMED");
       const total = calls.flat().reduce((a, b) => a + b, 0);
-      await fixture.tokens(run, total, unified ? 0 : total, unified);
-      usage(t, unified, calls);
+      await fixture.tokens(run, total, unified, total - shortNamed);
+      usage(t, recordedUsage.of(run), unified, calls);
     } finally {
+      recordedUsage.stop();
       // A broken end signal can wedge termination too. Never leak a CLI on a failed assertion.
       let forced = false;
       const emergency = setTimeout(() => { forced = true; void owned.stop(); }, 6000);
@@ -157,7 +164,7 @@ export function providerTurns(fixture: Fixture) {
     const taken = gap && unified;
     it((stop ? "stops" : "answers") + " a message " + (taken ? "taken into the running turn as its command ends"
       : gap ? "waiting at command hand-over" : "joining a command wake"), () =>
-      scenario(async (t, m) => {
+      scenario(async (t, m, tookMessage) => {
         let resume!: (answer: string) => void;
         const hold = new Promise<string>(resolve => { resume = resolve; });
         const started = gap ? async () => { await pause(3800); return "STARTED"; } : "STARTED";
@@ -177,6 +184,7 @@ export function providerTurns(fixture: Fixture) {
             await t.until("the running turn takes it", () => m.requests.length === 3
               && t.turn(0).filter(f => f.type === "USER_MESSAGE").length === 2);
             expect(JSON.stringify(m.requests[2])).toContain("FOLLOW-1");
+            tookMessage();
             if (!stop) { m.steps.push("AFTER"); resume("ANSWER"); }
             await t.finish(stop ? 1 : 2, stop);
             expect(t.turn(0).filter(f => f.type === "SYSTEM_TASK_NOTIFICATION")).toEqual([]);
@@ -193,6 +201,7 @@ export function providerTurns(fixture: Fixture) {
           await t.finish(2, stop);
           t.note(1, completed);
           if (!stop) {
+            if (!gap) tookMessage();
             expect(JSON.stringify(m.requests[3])).toContain("FOLLOW-1");
             expect(contentTextOf(t.turn(1))).toMatch(/NOTED.*ANSWER/s);
           }
@@ -205,7 +214,7 @@ export function providerTurns(fixture: Fixture) {
   if (!unified) return;
   for (const stop of [false, true]) {
     it(stop ? "stops a goal with two joined messages" : "answers two joined messages before continuing a goal", () =>
-      scenario(async (t, m) => {
+      scenario(async (t, m, tookMessage) => {
         let resume!: (answer: string) => void;
         const hold = new Promise<string>(resolve => { resume = resolve; });
         const complete = { name: "UpdateGoal", args: { status: "complete" } };
@@ -226,6 +235,7 @@ export function providerTurns(fixture: Fixture) {
             return [[2], [1], [], [2]];
           }
           // Both messages reach the model in one request, in order, each once; then the goal continues.
+          tookMessage();
           const taken = JSON.stringify(m.requests[4]);
           expect(["FOLLOW-1", "FOLLOW-2"].map(marker => taken.split(marker).length - 1)).toEqual([1, 1]);
           expect(taken.indexOf("FOLLOW-1")).toBeLessThan(taken.indexOf("FOLLOW-2"));

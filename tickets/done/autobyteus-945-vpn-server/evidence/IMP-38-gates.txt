@@ -1,0 +1,72 @@
+Check IMP-38: server and web typecheck, build, guards, affected server tests, module cycles, catalog, secret scans
+Commits: workspace 9040f2c0ea (server checks on 2673c21adc, web on 3d4595432b; later commits do not reach them);
+         program 316b242; extensions 209cd1f
+Environment: macOS (Darwin 25.6.0), Node 22.23.1, loopback only
+Date: 2026-12-24
+
+== server: npx vitest run over tests/unit/{extensions,private-network}, tests/integration/private-network and the
+   extension route tests. The one file that did not load then needed a built workspace package; it is run below.
+ FAIL  tests/unit/api/rest/extensions/extensions-routes.test.ts [ tests/unit/api/rest/extensions/extensions-routes.test.ts ]
+Error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+ Test Files  1 failed | 22 passed | 1 skipped (24)
+      Tests  219 passed | 1 skipped (220)
+
+== server, after pnpm build: the route tests and e2e/private-network, e2e/extensions
+ Test Files  5 passed (5)
+      Tests  32 passed | 2 skipped (34)
+pnpm build: exit 0
+
+== pnpm typecheck (server)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 35.4s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+== pnpm typecheck (web)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+== web guards
+[guard:web-boundary] Passed.
+web-boundary 0
+[guard:localization-boundary] Passed.
+localization-boundary 0
+[audit:localization-literals] Passed with zero unresolved findings.
+literals 0
+
+== node scripts/module-cycles/check.mjs --ticket
+base:      480382a1bbaef4c862a52eacb0fafba457d6d279
+candidate: 9040f2c0eacf09da20ee2eb03a6dd491fd39b4c9 (HEAD)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+    new edge inside the group: utils/phoneAccess -> utils  T/V/D 0/1/0  autobyteus-web/utils/phoneAccess/ownNetworkAddress.ts:2 -> autobyteus-web/utils/apolloClient.ts (V)
+    new edge inside the group: utils/phoneAccess -> utils  T/V/D 0/1/0  autobyteus-web/utils/phoneAccess/ownNetworkAddress.ts:2 -> autobyteus-web/utils/apolloClient.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+The two review entries are the ones of IMP-21, accepted there; this round adds none.
+
+== pnpm check:test-catalog
+check:test-catalog: 3741 test files in 66 groups, 720 folder lines; OK
+
+== secrets: bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 71 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+== gitleaks git --log-opts=origin/main..HEAD (program, extensions): no leaks found
+
+== program CI on the pushed commit 316b242: gh run view 51676854106 (GitHub runners), attempt 1
+Test (ubuntu-24.04): success
+Test (windows-2022): success
+Build every platform: success
+Test (macos-15): cancelled, no steps run: "The job was not acquired by Runner of type hosted even after multiple attempts"
+The macOS job was requested again. The suite ran on macOS here (IMP-35).
+
+== attempt 2 of the same run, gh run view 51676854106
+Test (macos-15): success
+Test (ubuntu-24.04): success
+Test (windows-2022): success
+Build every platform: success

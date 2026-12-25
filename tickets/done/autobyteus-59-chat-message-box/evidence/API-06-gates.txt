@@ -1,0 +1,35 @@
+Case API-06: cheap gates and secret gate on the committed state
+Command: pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:module-cycles --ticket; bash scripts/check_secrets.sh
+Commit: dfb7a788d4; Linux x64, Node v22.23.2; 2026-12-24 09:39
+
+HEAD dfb7a788d4
+== check:test-catalog
+check:test-catalog: 3719 test files in 65 groups, 717 folder lines; OK
+exit=0
+== check_licensing
+Licensing is consistent.
+Tracked files scanned: 10250
+exit=0
+== artifact hygiene
+Tracked files scanned: 129729
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+== module cycles --ticket
+  autobyteus-server-ts/src: files 2474; depth 1 85/689/62; depth 2 314/2033/108; depth 3 409/2600/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 480; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1703; depth 1 21/72/11; depth 2 169/993/70; depth 3 216/1262/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit=0
+== secrets
+secret gate: scanning 10 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit=0

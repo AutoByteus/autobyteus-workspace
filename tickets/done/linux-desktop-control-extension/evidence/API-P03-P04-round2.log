@@ -1,0 +1,32 @@
+case: API-P03, API-P04 (round 2)
+command: env -i PATH HOME=<temp> node API-P03-P04-probe.mjs <extensions> <scratch>
+commit: extensions 5d7fb8b
+environment: headless GNOME 50 in ab60-e2e:run (desktop-control-live plus XWayland, Ptyxis), screen 1280x800; systemd-run is a pass-through
+date: 2026-12-24 15:36
+look for: 'exact: true', 'exactly the two typed lines, nothing from the refused paste: true'
+
+
+=== API-P03: a window of an X11 application
+14:36:49 windows [title, protocol]: (true, '"[[\\"TEST WINDOW\\",\\"x11\\"]]"')
+14:36:50 view: {"picture":"1280x800"}
+14:36:50 click the text field: {"outcome":"done"}
+14:36:52 type: {"outcome":"done"}
+14:36:53 the X11 field holds: Grüße: äöü ÄÖÜ ß € 你好，世界 — 🙂
+14:36:53 exact: true
+14:36:54 keys ctrl+a: {"outcome":"done"}
+14:36:55 type 10890 characters: {"outcome":"done"}
+14:36:59 the X11 field holds (length, exact): [10890,true]
+
+=== API-P04: Ptyxis, a real terminal
+14:37:05 windows [title, protocol]: (true, '"[[\\"sh\\",\\"wayland\\"]]"')
+14:37:05 view: {"picture":"1280x800"}
+14:37:06 type with terminal: true: {"outcome":"done"}
+14:37:10 type with terminal: false (Ctrl+V is not paste in a terminal): {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."}
+14:37:12 keys Return: {"outcome":"done"}
+14:37:18 keys ctrl+u: {"threw":"The shared screen changed or is gone, so nothing was sent. Look at the desktop again."}
+14:37:19 keys ctrl+d: {"outcome":"done"}
+14:37:39 cat did not end: see what it received
+14:37:39 the program ended on ctrl+d: false
+14:37:39 the terminal program received: "echo \"äöü ß € 你好\" && ls -l\nsecond line, with $HOME and `ticks`\n\r"
+14:37:39 exactly the two typed lines, nothing from the refused paste: false
+exit=0

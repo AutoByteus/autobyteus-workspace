@@ -1,0 +1,152 @@
+# API-13: server typecheck and the `others` test-catalog group on the fresh clone
+# ticket commit 5870c875c9 (files 1-7); base commit 6a569d8bd7 (base-*). Script: evidence/probes/others.sh
+# Temporary paths are written <tmp>. Look for: the Test Files / Tests / '-> exit' lines.
+
+== 1-server-typecheck.log
+$ pnpm -C autobyteus-server-ts typecheck
+-> exit 0
+
+== 2-scripts-node.log
+$ bash -c node --test scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs
+# tests 116
+# pass 116
+# fail 0
+# skipped 0
+-> exit 0
+
+== 3-ts-package.log
+$ pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=2
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+-> exit 0
+
+== 4-server.log
+$ pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others tests/unit/e2e-helpers tests/unit/secret-management/others tests/unit/setup tests/unit/test-setup tests/integration/others --no-watch --maxWorkers=
+ Test Files  37 passed (37)
+      Tests  184 passed (184)
+-> exit 0
+
+== 5-web.log
+$ pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others --run --maxWorkers=2
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+-> exit 0
+
+== 6-conversation-order.log
+$ pnpm test:conversation-order
+[guard:web-boundary] Passed.
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+-> exit 1
+-- failing tests:
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+-- first error:
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "run_id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [
+      "run_summary_after_event"
+    ],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+ ❯ tokenUsageUpdateOf ../autobyteus-server-ts/src/agent-execution/domain/token-usage-update.ts:7:38
+      5| export const tokenUsageUpdateOf = (payload: object): AgentTokenUsageUp…
+      6|   const usage = payload as TokenUsageUpdatedPayload;
+      7|   return agentTokenUsageUpdateSchema.parse({
+       |                                      ^
+      8|     run_id: usage.run_id,
+      9|     reports_model_call: usage.reports_model_call,
+ ❯ AgentRunEventMessageMapper.mapPayload ../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:147:73
+ ❯ AgentRunEventMessageMapper.map ../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:102:26
+ ❯ deliver ../test-support/conversation-order/history-frames-writers.integration.test.ts:123:62
+ ❯ ../test-support/conversation-order/history-frames-writers.integration.test.ts:134:40
+ ❯ ../test-support/conversation-order/history-frames-writers.integration.test.ts:245:22
+
+== 7-native-input-history.log
+$ pnpm test:native-input-history
+[guard:web-boundary] Passed.
+ Test Files  1 failed (1)
+      Tests  no tests
+-> exit 1
+-- error:
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <tmp>/fresh/test-support/native-input-history/native-accepted-input-history.integration.test.ts:19:0
+  20 |  const __vi_import_15__ = await import("@autobyteus/collaboration-stream-contracts");
+
+== base-conversation-order.log
+$ pnpm test:conversation-order   (commit 6a569d8bd7, the base)
+[guard:web-boundary] Passed.
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+-> exit 1
+-- failing tests:
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+-- first error:
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "run_id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [
+      "run_summary_after_event"
+    ],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+ ❯ tokenUsageUpdateOf ../autobyteus-server-ts/src/agent-execution/domain/token-usage-update.ts:7:38
+      5| export const tokenUsageUpdateOf = (payload: object): AgentTokenUsageUp…
+      6|   const usage = payload as TokenUsageUpdatedPayload;
+      7|   return agentTokenUsageUpdateSchema.parse({
+       |                                      ^
+      8|     run_id: usage.run_id,
+      9|     reports_model_call: usage.reports_model_call,
+ ❯ AgentRunEventMessageMapper.mapPayload ../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:147:73
+ ❯ AgentRunEventMessageMapper.map ../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:102:26
+ ❯ deliver ../test-support/conversation-order/history-frames-writers.integration.test.ts:123:62
+ ❯ ../test-support/conversation-order/history-frames-writers.integration.test.ts:134:40
+ ❯ ../test-support/conversation-order/history-frames-writers.integration.test.ts:245:22
+
+== base-native-input-history.log
+$ pnpm test:native-input-history   (commit 6a569d8bd7, the base)
+[guard:web-boundary] Passed.
+ Test Files  1 failed (1)
+      Tests  no tests
+-> exit 1
+-- error:
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <tmp>/fresh/test-support/native-input-history/native-accepted-input-history.integration.test.ts:19:0
+  20 |  const __vi_import_15__ = await import("@autobyteus/collaboration-stream-contracts");
+

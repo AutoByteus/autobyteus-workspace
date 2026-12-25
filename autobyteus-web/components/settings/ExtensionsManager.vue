@@ -130,9 +130,9 @@ const windowsEngineCardFallback = computed<ExtensionItem | null>(() => {
   const text = { name: t('extensions.computerEngine.name'), description: t('extensions.computerEngine.summary') };
   return {
     id: 'computer-engine', provides: 'computer-engine', ...text, translations: { [resolvedLocale.value]: text },
-    state: 'notAvailableHere', platforms: [], notAvailableReason: null, networkKind: null,
+    state: 'notAvailableHere', platforms: [], notAvailableReason: null, networkKind: null, ownerRun: false, needsSetup: false, removeWarning: null,
     catalogVersion: null, installedVersion: null, enabled: null, ready: null, starting: false,
-    progress: null, message: null, failureMessage: null, update: null, updateFailure: null,
+    progress: null, message: null, messageTranslations: null, turnOffWarning: null, failureMessage: null, update: null, updateFailure: null,
   };
 });
 const otherItems = computed(() => {
@@ -151,24 +151,40 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => store.close());
 
-/** Open an installed extension's settings. A Windows share link also works without the engine. */
+/**
+ * A link with `extension=`: its card comes into view as soon as it is known. An installed one opens its settings first,
+ * and one installed later opens and comes into view again (the first start on Windows). A poll in between moves nothing.
+ */
 const route = useRoute();
 const wanted = typeof route.query.extension === 'string' ? route.query.extension : null;
+let shown = false;
 let opened = false;
 const wantedState = computed(() => {
   if (!wanted) return null;
   const fallback = wanted === 'computer-engine' ? windowsEngineCardFallback.value : null;
   return (store.itemOf(wanted) ?? fallback)?.state;
 });
+const cardOf = (id: string): Element | null | undefined => document.getElementById(`extension-title-${id}`)?.closest('section');
 watch(wantedState, async (state) => {
   if (!wanted || opened || !state) return;
   if (state === 'installed') {
     store.openPages[wanted] = true;
     opened = true;
-  } else if (wanted !== 'computer-engine' || !windowNode.isWindowsOwnWindow) {
+  } else if (shown) {
     return;
   }
+  shown = true;
   await nextTick();
-  document.getElementById('shared-folders')?.scrollIntoView({ block: 'start' });
+  // A share link means the Computer Engine's Shared folders, when they are on the page.
+  const sharedFolders = wanted === 'computer-engine' ? document.getElementById('shared-folders') : null;
+  (sharedFolders ?? cardOf(wanted))?.scrollIntoView({ block: 'start' });
+}, { immediate: true });
+
+/** autobyteus-945: settings that opened for a network to set up (after Install, after a switch to it) come into view. */
+const openForSetup = computed(() => store.items.find((item) => item.ownerRun && item.needsSetup && store.openPages[item.id])?.id ?? null);
+watch(openForSetup, async (id) => {
+  if (!id) return;
+  await new Promise((resolve) => setTimeout(resolve, 400)); // the page tells its height first
+  cardOf(id)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }, { immediate: true });
 </script>

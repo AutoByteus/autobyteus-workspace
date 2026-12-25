@@ -8,6 +8,12 @@ export type RemoteAccessSettings = {
 export type ConnectionWay = 'company_address' | 'tailscale' | 'vpn' | 'local_network';
 
 /** One node's report of the network of the computer it runs on (`GET /rest/remote-access/network`). */
+/**
+ * An address seen from this node (`GET /rest/node-access/local-network`, autobyteus-944): on none of its local networks
+ * (also its own computer, or a private-network address), or on one, where it accepts connections from it or refuses them.
+ */
+export type LocalNetworkAnswer = 'none' | 'accepted' | 'notAccepted';
+
 export type NodeNetwork = {
   wslNetworking: 'nat' | 'mirrored' | null;
   computerName: string;

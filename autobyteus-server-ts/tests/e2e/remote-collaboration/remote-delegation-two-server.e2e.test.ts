@@ -5002,7 +5002,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       work_packet: ["content", "createdAt", "files", "fromNodeId", "kind", "messageType", "sender", "target", "targetRoot", "toNodeId"],
       toBeta: ["content", "createdAt", "files", "fromNodeId", "kind", "messageId", "messageType", "sender", "target", "targetRoot", "toNodeId"],
       toAlpha: ["content", "createdAt", "files", "fromNodeId", "kind", "messageId", "messageType", "sender", "target", "targetRoot", "toNodeId"],
-      [PATHS.receivedFilesStatus]: ["files", "fromNodeId", "toNodeId"],
+      [PATHS.receivedFilesStatus]: ["files", "fromNodeId", "sharedFiles", "toNodeId"],
     };
     const counts: Record<string, number> = {};
     // Credential shapes (provider keys, mobile and Memory Hub tokens) start a value or follow a non-identifier character,

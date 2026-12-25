@@ -1,0 +1,115 @@
+# IMP-07 (N-6): the one unexplained 38 s run of P-11
+Step: probes/build-step-2/n6-cut-during-copy.sh (900 MB onto the shared folder, the link cut 3 s when 300 MB have arrived), n6-stall-watch.sh beside it, then n6-both-ways.sh
+Commit: autobyteus file server 5ccb9c8, unchanged; AutoByteus superrepo 0b243f0d3e, no product code changed there
+Environment: Ubuntu 24.04 arm64 VMs linux-c and linux-d (4 CPU, 3.8 GB, kernel 7.0.0-44) on this Mac; node carriers stood in by probes/build-step-2/carrier-stand-in.mjs, between VMs through storage-side.mjs and vm-relay.mjs
+Program: go1.27.4 cross-compiled, sha256 19eaad507f523e439e4c7c0c74447b0cc58384082589998d4ae031b08d57229d
+Date: 2026-12-23
+Result: PASS on two computers (50 of 50 repeats 4.3-5.9 s, bytes right). The long run is explained: it needs the client and the storage program in ONE kernel, which no supported use has (requirements, Out of scope: two installations or two accounts on one computer; the own share is a link, never a mount).
+
+## Cause
+With both ends in one kernel, the client's unsent data (Writeback) and the storage program's writes count against the same
+dirty-data limit. A big copy fills the limit; the storage program's writes are then held in balance_dirty_pages; the unsent
+data can only leave when the storage program has written it. The kernel lets it crawl, so a run takes 38-60 s, and past the
+mount's own 60 s limit the copy gets an I/O error (seen once before this log: 61.8 s, dd exit 1, sync EIO).
+It happens without a cut too. P-11 ran client and storage in one VM, as evidence 11 says.
+
+## 1. One VM (both ends in one kernel): reproduced with the built program, STOP=1
+mounted: 1; program 0.3.0-dev+5ccb9c83a0; Linux 7.0.0-44-generic
+without a cut: 2.2 s
+repeat 1: 4.6 s, copy 0, sync 0, cut at 436 MB, 437 MB when back, bytes right
+repeat 2: 6.6 s, copy 0, sync 0, cut at 409 MB, 409 MB when back, bytes right
+repeat 3: 6.0 s, copy 0, sync 0, cut at 374 MB, 375 MB when back, bytes right
+repeat 4: 9.3 s, copy 0, sync 0, cut at 356 MB, 356 MB when back, bytes right
+repeat 5: 4.2 s, copy 0, sync 0, cut at 358 MB, 358 MB when back, bytes right
+repeat 6: 5.2 s, copy 0, sync 0, cut at 372 MB, 373 MB when back, bytes right
+repeat 7: 8.5 s, copy 0, sync 0, cut at 392 MB, 392 MB when back, bytes right
+repeat 8: 4.2 s, copy 0, sync 0, cut at 344 MB, 344 MB when back, bytes right
+repeat 9: 54.8 s, copy 0, sync 0, cut at 362 MB, 363 MB when back, bytes right
+repeat 10: 5.3 s, copy 0, sync 0, cut at 340 MB, 340 MB when back, bytes right
+
+## The watcher, while repeat 9 stood still
+stalled: the storage file has stayed at 498 MB for 8 s
+MemTotal:        3989276 kB
+MemAvailable:    3477828 kB
+Dirty:              2576 kB
+Writeback:        710912 kB
+nr_dirty 644
+nr_writeback 177728
+nr_dirty_threshold 175546
+nr_dirty_background_threshold 87666
+-- storage program:
+     36 futex_do_wait __futex_wait futex_wait do_futex __arm64_sys_futex invoke_syscall 
+     32 ext4_buffered_write_iter ext4_file_write_iter vfs_write __arm64_sys_pwrite64 invoke_syscall el0_svc_common.constprop.0 
+      2 balance_dirty_pages balance_dirty_pages_ratelimited_flags balance_dirty_pages_ratelimited generic_perform_write ext4_buffered_write_iter ext4_file_write_iter 
+      1 ep_poll do_epoll_wait do_compat_epoll_pwait.part.0 __arm64_sys_epoll_pwait invoke_syscall el0_svc_common.constprop.0 
+      1 anon_pipe_read fifo_pipe_read vfs_read ksys_read __arm64_sys_read invoke_syscall 
+-- door of computer a:
+     11 futex_do_wait __futex_wait futex_wait do_futex __arm64_sys_futex invoke_syscall 
+      1 ep_poll do_epoll_wait do_compat_epoll_pwait.part.0 __arm64_sys_epoll_pwait invoke_syscall el0_svc_common.constprop.0 
+      1 anon_pipe_read fifo_pipe_read vfs_read ksys_read __arm64_sys_read invoke_syscall 
+-- the copy (dd):
+      1 balance_dirty_pages balance_dirty_pages_ratelimited_flags balance_dirty_pages_ratelimited generic_perform_write nfs_file_write vfs_write 
+
+## 2. Two VMs (storage program on linux-d, client and mount on linux-c), REPEATS=50
+mounted: 1; program 0.3.0-dev+5ccb9c83a0; Linux 7.0.0-44-generic; storage 192.168.64.1
+without a cut: 1.3 s
+repeat 1: 5.3 s, copy 0, sync 0, cut at 335 MB, 388 MB when back, bytes right
+repeat 2: 5.4 s, copy 0, sync 0, cut at 408 MB, 410 MB when back, bytes right
+repeat 3: 5.4 s, copy 0, sync 0, cut at 366 MB, 366 MB when back, bytes right
+repeat 4: 5.3 s, copy 0, sync 0, cut at 352 MB, 354 MB when back, bytes right
+repeat 5: 4.3 s, copy 0, sync 0, cut at 346 MB, 350 MB when back, bytes right
+repeat 6: 5.4 s, copy 0, sync 0, cut at 332 MB, 334 MB when back, bytes right
+repeat 7: 5.6 s, copy 0, sync 0, cut at 322 MB, 324 MB when back, bytes right
+repeat 8: 4.3 s, copy 0, sync 0, cut at 385 MB, 388 MB when back, bytes right
+repeat 9: 4.4 s, copy 0, sync 0, cut at 314 MB, 317 MB when back, bytes right
+repeat 10: 5.4 s, copy 0, sync 0, cut at 333 MB, 334 MB when back, bytes right
+repeat 11: 5.4 s, copy 0, sync 0, cut at 317 MB, 320 MB when back, bytes right
+repeat 12: 4.7 s, copy 0, sync 0, cut at 371 MB, 373 MB when back, bytes right
+repeat 13: 5.4 s, copy 0, sync 0, cut at 402 MB, 404 MB when back, bytes right
+repeat 14: 4.3 s, copy 0, sync 0, cut at 334 MB, 338 MB when back, bytes right
+repeat 15: 5.9 s, copy 0, sync 0, cut at 306 MB, 308 MB when back, bytes right
+repeat 16: 5.4 s, copy 0, sync 0, cut at 304 MB, 305 MB when back, bytes right
+repeat 17: 5.4 s, copy 0, sync 0, cut at 418 MB, 422 MB when back, bytes right
+repeat 18: 5.4 s, copy 0, sync 0, cut at 311 MB, 315 MB when back, bytes right
+repeat 19: 5.8 s, copy 0, sync 0, cut at 343 MB, 345 MB when back, bytes right
+repeat 20: 4.8 s, copy 0, sync 0, cut at 312 MB, 318 MB when back, bytes right
+repeat 21: 5.5 s, copy 0, sync 0, cut at 342 MB, 345 MB when back, bytes right
+repeat 22: 5.4 s, copy 0, sync 0, cut at 353 MB, 355 MB when back, bytes right
+repeat 23: 4.9 s, copy 0, sync 0, cut at 313 MB, 314 MB when back, bytes right
+repeat 24: 5.8 s, copy 0, sync 0, cut at 340 MB, 344 MB when back, bytes right
+repeat 25: 5.5 s, copy 0, sync 0, cut at 378 MB, 380 MB when back, bytes right
+repeat 26: 4.5 s, copy 0, sync 0, cut at 460 MB, 463 MB when back, bytes right
+repeat 27: 5.4 s, copy 0, sync 0, cut at 362 MB, 363 MB when back, bytes right
+repeat 28: 4.3 s, copy 0, sync 0, cut at 322 MB, 324 MB when back, bytes right
+repeat 29: 5.6 s, copy 0, sync 0, cut at 328 MB, 330 MB when back, bytes right
+repeat 30: 5.4 s, copy 0, sync 0, cut at 336 MB, 340 MB when back, bytes right
+repeat 31: 4.5 s, copy 0, sync 0, cut at 358 MB, 361 MB when back, bytes right
+repeat 32: 5.5 s, copy 0, sync 0, cut at 365 MB, 367 MB when back, bytes right
+repeat 33: 4.5 s, copy 0, sync 0, cut at 376 MB, 378 MB when back, bytes right
+repeat 34: 4.6 s, copy 0, sync 0, cut at 366 MB, 368 MB when back, bytes right
+repeat 35: 5.5 s, copy 0, sync 0, cut at 310 MB, 312 MB when back, bytes right
+repeat 36: 5.5 s, copy 0, sync 0, cut at 312 MB, 314 MB when back, bytes right
+repeat 37: 5.4 s, copy 0, sync 0, cut at 415 MB, 416 MB when back, bytes right
+repeat 38: 5.4 s, copy 0, sync 0, cut at 371 MB, 373 MB when back, bytes right
+repeat 39: 5.5 s, copy 0, sync 0, cut at 376 MB, 379 MB when back, bytes right
+repeat 40: 4.7 s, copy 0, sync 0, cut at 318 MB, 321 MB when back, bytes right
+repeat 41: 4.4 s, copy 0, sync 0, cut at 345 MB, 346 MB when back, bytes right
+repeat 42: 4.4 s, copy 0, sync 0, cut at 350 MB, 351 MB when back, bytes right
+repeat 43: 5.5 s, copy 0, sync 0, cut at 358 MB, 359 MB when back, bytes right
+repeat 44: 5.4 s, copy 0, sync 0, cut at 314 MB, 316 MB when back, bytes right
+repeat 45: 4.4 s, copy 0, sync 0, cut at 367 MB, 369 MB when back, bytes right
+repeat 46: 5.5 s, copy 0, sync 0, cut at 333 MB, 334 MB when back, bytes right
+repeat 47: 4.4 s, copy 0, sync 0, cut at 339 MB, 344 MB when back, bytes right
+repeat 48: 5.4 s, copy 0, sync 0, cut at 304 MB, 306 MB when back, bytes right
+repeat 49: 5.5 s, copy 0, sync 0, cut at 312 MB, 316 MB when back, bytes right
+repeat 50: 4.5 s, copy 0, sync 0, cut at 369 MB, 370 MB when back, bytes right
+script exit 0; kernel not-responding lines: 0
+
+## 3. Two computers that share to each other and copy 900 MB to each other at the same moment (n6-both-ways.sh)
+Over the VM network as it is:
+  round 1: 3.2 s and 2.8 s; round 2: 2.8 and 2.6; round 3: 2.1 and 2.2; round 4: 2.1 and 2.0; round 5: 2.1 and 2.0
+With each VM's sending capped at 400 Mbit/s (tc tbf), the speed of a slow network:
+  round 1: 19.9 s and 20.0 s; round 2: 19.8 and 19.8; round 3: 19.8 and 19.8 (900 MB at 400 Mbit/s is 18.9 s)
+Every copy and sync ended 0, both arrived files had the other side's checksum, no "server not responding" in either kernel.
+The watcher's one note in the capped run ("stayed at 900 MB") was the finished incoming file while this side's own copy was
+still in its final sync (nfs_wb_all); Writeback 137 MB against a limit of 672 MB: not the wait of section 1.

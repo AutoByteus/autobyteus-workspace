@@ -55,7 +55,7 @@ import {
 } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
-import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
+import { agentStreamFramesOf, memberStreamPath } from "../../helpers/agent-stream-frames.js";
 import { HISTORY_WINDOW_QUERY, historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/history-entries.js";
 import { summaryRequestMode, requestMessages } from "../../helpers/native-runtime-live-harness.js";
 import { COMPACTION_SUMMARY_HEADINGS } from "autobyteus-ts/memory/compaction/compaction-summary-parser.js";
@@ -123,6 +123,14 @@ const digest = (frames: Frame[]) => frames.filter((frame) => !["SEGMENT_CONTENT"
   }
   return pick;
 });
+/** The turn of each usage frame on an agent's own stream: the one that ran then (the usage frame does not name it). */
+const usageTurnsOf = (frames: Frame[]): string[] => {
+  let turn = "";
+  return frames.flatMap((frame) => {
+    if (frame.type === "TURN_STARTED") turn = String(frame.payload.turn_id);
+    return frame.type === "TOKEN_USAGE_UPDATED" ? [turn] : [];
+  });
+};
 
 /** Four text files of about 4,000 tokens each; each carries one code line. */
 const partFiles = (): Record<string, string> => Object.fromEntries(Array.from({ length: 4 }, (_, index) => {
@@ -143,10 +151,10 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
   const gql = <T = any>(query: string, variables: Record<string, unknown> = {}) => executeGraphql<T>(server!.serverUrl, query, variables);
   const setSetting = (key: string, value: string) => gql("mutation($k: String!, $v: String!) { updateServerSetting(key: $k, value: $v) }", { k: key, v: value });
   const calls = () => readCalls(recorderFile);
-  const openStream = async (route: string) => {
+  const openStream = async (streamPath: string) => {
     const frames: Frame[] = [];
     const url = new URL(server!.serverUrl);
-    const socket = new WebSocket(`ws://${url.host}/ws/${route}`);
+    const socket = new WebSocket(`ws://${url.host}${streamPath}`);
     socket.on("message", (raw) => {
       let parsed: Json;
       try { parsed = JSON.parse(String(raw)) as Json; } catch { return; }
@@ -155,7 +163,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     sockets.push(socket);
-    await until(() => frames.some((frame) => frame.type === "CONNECTED"), `${route} CONNECTED`, 60_000);
+    await until(() => frames.some((frame) => frame.type === "CONNECTED"), `${streamPath} CONNECTED`, 60_000);
     return { frames, socket };
   };
 
@@ -213,7 +221,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     // The Claude row's thinking switch on with high effort, as a user sets it in the run's model settings.
     const runId = await runIdOf({ agentDefinitionId: agentId, workspaceRootPath: workspace, llmModelIdentifier: modelIdentifier,
       llmConfig: { thinking_enabled: true, reasoning_effort: "high" }, autoExecuteTools: true, runtimeKind: NATIVE });
-    const stream = await openStream(`agent/${runId}`);
+    const stream = await openStream(`/ws/agent/${runId}`);
     const turn = async (content: string, label: string) => {
       const from = stream.frames.length;
       const callsFrom = calls().length;
@@ -298,7 +306,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     expect(promptOf(after!), "the compacted request is smaller than the crossing one").toBeLessThan(promptOf(crossing!));
   }, 3 * STEP_MS);
 
-  /** A Team whose coordinator is the scripted AGY CLI and whose worker is a native agent; its stream is open. */
+  /** A Team whose coordinator is the scripted AGY CLI and whose worker is a native agent; its stream and the worker's own are open. */
   const startTeam = async (label: string, workerInstructions: string) => {
     const workerDefinition = await createAgent(`${label}-worker`, workerInstructions, ["run_bash"]);
     const leadDefinition = await createAgent(`${label}-lead`, "Coordinate the team.", []);
@@ -320,7 +328,9 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     const teamRunId = created.teamRunId as string;
     const tree = JSON.parse(await fs.readFile(path.join(runtimeRoot, "memory", "agent_teams", teamRunId, "team_run_execution_tree.json"), "utf8")) as Json;
     const memberId = (address: string) => (tree.rootTeam.members as Json[]).find((member) => member.address === address)!.agentRunId as string;
-    return { teamRunId, lead: memberId("/lead"), worker: memberId("/worker"), team: await openStream(`agent-team/${teamRunId}`) };
+    const worker = memberId("/worker");
+    return { teamRunId, lead: memberId("/lead"), worker, team: await openStream(`/ws/agent-team/${teamRunId}`),
+      workerOwn: await openStream(memberStreamPath(worker, "agent_team", teamRunId)) };
   };
   /** Every stored raw trace of a run (each `raw_traces_active.jsonl` under its run folder). */
   const storedTraces = async (runId: string): Promise<Json[]> => {
@@ -349,7 +359,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
 
   it("LT90-E2E-002: Team member messages sent during the native member's tool call and during its model stream are taken into the running turn, once each, in order; one sent during the final answer starts the next turn", async () => {
     await highTrigger();
-    const { teamRunId, lead, worker, team } = await startTeam("lt90-002", [
+    const { teamRunId, lead, worker, team, workerOwn } = await startTeam("lt90-002", [
       "You are a diligent engineering agent in a team.",
       "Use the run_bash tool for commands, exactly one command per tool call.",
       "Teammates may send you short notes while you work. Do not stop or start over for them; finish the user's steps in order.",
@@ -392,7 +402,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     const countIn = (call: RecordedCall, text: string) => JSON.stringify(call.body).split(text).length - 1;
     /** The text of the user message that carries a note, as the model received it. */
     const noteMessage = (call: RecordedCall, note: string) => requestMessages(call.body).find((message) => message.role === "user" && message.text.includes(note));
-    const usageTurns = team.frames.filter((frame) => frame.type === "TOKEN_USAGE_UPDATED" && frame.payload.agent_run_id === worker).map((frame) => String(frame.payload.turn_id));
+    const usageTurns = usageTurnsOf(workerOwn.frames);
     const traces = await storedTraces(worker);
     receipts.LT90_E2E_002 = {
       lead, worker, gateAt, arrivals: arrivals().map((frame) => frame?.at ?? null), traces: traceDigest(traces),
@@ -445,7 +455,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
 
   it("LT90-E2E-004: the user's message and a Team member's note sent during one command are both in the turn's next model request, in order, once each", async () => {
     await highTrigger();
-    const { teamRunId, lead, worker, team } = await startTeam("lt90-004", [
+    const { teamRunId, lead, worker, team, workerOwn } = await startTeam("lt90-004", [
       "You are a diligent engineering agent in a team.",
       "Use the run_bash tool for commands, exactly one command per tool call.",
       "The user and teammates may send you short notes while you work. Do not stop or start over for them; finish the user's steps in order.",
@@ -478,7 +488,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     const workerIdle = () => team.frames.filter((frame) => frame.type === "AGENT_STATUS" && frame.payload.agent_run_id === worker).at(-1)?.payload.status === "idle";
     await until(() => workerCalls().length >= 3 && workerCalls().every((call) => call.endAt) && workerIdle(), "the worker's turn ended", 300_000);
     const requestCalls = workerCalls();
-    const usageTurns = team.frames.filter((frame) => frame.type === "TOKEN_USAGE_UPDATED" && frame.payload.agent_run_id === worker).map((frame) => String(frame.payload.turn_id));
+    const usageTurns = usageTurnsOf(workerOwn.frames);
     const history = historyEntriesOfFrames(((await gql(HISTORY_WINDOW_QUERY, { agentRunId: worker, root: { kind: "agent_team", runId: teamRunId } })).agentRunHistoryPage?.frames ?? []) as HistoryFrame[]);
     const traces = await storedTraces(worker);
     receipts.LT90_E2E_004 = {

@@ -1,0 +1,23 @@
+Can the VPN program share the Go module of AutoByteus/autobyteus-tailscale (c0ab487)? 2026-12-24, macOS arm64, scratch copy.
+Added golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee; gvisor stays at that module's v0.0.0-20261117040555-0303b2605d5e.
+The Tailscale program still builds with its release tags. hub-probe built there: 10.3 MB, not compressed. Its contract checks:
+
+INFO  join code: 328 characters as JSON, 157 packed
+PASS  an unused code reaches the join port
+PASS  an unused code can't reach the node
+PASS  a computer joins with the code                             0s
+PASS  the same computer may ask again when its answer got lost
+PASS  a used code is refused with the reason                      error: used
+PASS  an expired code is refused by the joining computer itself   error: expired
+PASS  public address unreachable: joins by the local address     4s
+PASS  the server names the caller by its device id
+PASS  one computer reaches the other
+PASS  a joined computer has the machine list                     Office PC=10.94.0.2, Laptop=10.94.0.3
+PASS  the phone's private key is not in the saved file; file is 0600
+PASS  the phone is known by its own key
+PASS  another device using the phone's address gets nothing
+PASS  port changed: the connected computer is back by itself     3.3s
+PASS  exactly the others are named                               Laptop, Pixel 9
+PASS  a new code keeps id and address, and clears the mark
+PASS  the joined computer restarts from its file                 4.4s
+PASS  a removed computer is cut off

@@ -1,0 +1,53 @@
+# check: E47
+# command: Connect again while macOS refuses the mount, then allow AutoByteus network volumes in System Settings and press nothing
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:24 CET
+
+## Connect again
+22:24:18.666 pressed 1798151058600 answered +114 ms
+22:24:18.667 ["Shared from other computers","projectsNot allowed by macOS","/Volumes/autobyteus-files/projects","Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.","Disconnect","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files."]
+## state just before allowing
+1798151030299 not-mounted folder mode 555 doors=0 
+1798151063746 mounted #3 folder doors=1 7120
+## mount watcher from the refused Connect on
+1798151017321 not-mounted no-folder doors=1 5761
+1798151017477 mounted #2 folder doors=1 5761
+1798151021930 dont-allow-click
+1798151029679 not-mounted folder mode 555 doors=1 5761
+1798151029764 not-mounted folder mode 555 doors=0 
+1798151030226 not-mounted folder mode 555 doors=1 6137
+1798151030299 not-mounted folder mode 555 doors=0 
+1798151063746 mounted #3 folder doors=1 7120
+1798151083986 allow-switch-click
+## after allowing (password, then macOS's 'Later'), nothing pressed in the app
+22:25:22.394 Shared from other computers
+projectsConnected
+/Volumes/autobyteus-files/projects
+office · 9 GB free
+Copy path
+Disconnect
+Shared from this computer
+1798151083986 allow-switch-click
+1798151101980 password-entered
+1798151110909 later-click
+## extension log since the Connect
+2026-12-24T22:19:22.972Z install: shared-file-system 1.0.0 from http://127.0.0.1:8911/shared-file-system-1.0.0.tar.gz
+2026-12-24T22:19:22.988Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-24T22:19:23.052Z install: shared-file-system 1.0.0 installed and turned on
+2026-12-24T22:19:23.054Z start: starting
+2026-12-24T22:19:23.088Z start: started
+2026-12-24T22:21:31.052Z start: starting
+2026-12-24T22:21:31.071Z start: started
+2026-12-24T22:22:32.501Z The empty folder stays: rmdir EPERM
+2026-12-24T22:23:23.473Z start: starting
+2026-12-24T22:23:23.497Z start: started
+2026-12-24T22:23:49.720Z The empty folder stays: rmdir EPERM
+2026-12-24T22:23:50.231Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+2026-12-24T22:24:11.820Z The empty folder stays: rmdir EPERM
+2026-12-24T22:24:18.633Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+## macOS log
+## macOS log from 22:24:10 (the 'since' variables above were empty, so the extension log shows the whole run)
+2026-12-24 22:24:10.372 E  kernel[0:639d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(6721) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 22:24:18.627 E  kernel[0:664d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(6968) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 22:24:58.783 E  kernel[0:7437] [com.apple.sandbox.reporting:violation] System Policy: autobyteus-file-server(8147) deny(1) file-read-data /Volumes/autobyteus-files/projects

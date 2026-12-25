@@ -1,0 +1,30 @@
+# CRR-004, 2026-12-24. Test desktop in Docker (GNOME 50, xdg-desktop-portal 1.21.1), a temporary copy of extensions 5d7fb8b.
+# DIAGNOSTIC ONLY, not a fix: Bus.__init__ (desktop_bus.py) calls, right after it connects and when PROBE_APP_ID is set,
+#   org.freedesktop.host.portal.Registry.Register(PROBE_APP_ID, {}) on org.freedesktop.portal.Desktop, /org/freedesktop/portal/desktop
+# and writes the outcome to /tmp/register.log. CRR-004-app-id-probe.mjs needs that change; run: node CRR-004-app-id-probe.mjs <changed copy>
+
+== same (empty) id
+   allowed as (no id) [] -> grant {'': ['yes']}
+   used as (no id) [] -> picture; card allowed null; log []; grant now {'': ['yes']}
+
+== Register without a .desktop file
+   allowed as com.example.Probe [REGISTER FAILED g-io-error-quark: GDBus.Error:org.freedesktop.portal.Error.Failed: Could not register app ID: App info not found for 'com.example.Probe' (36)] -> grant {'': ['yes']}
+   used as com.example.Probe [REGISTER FAILED g-io-error-quark: GDBus.Error:org.freedesktop.portal.Error.Failed: Could not register app ID: App info not found for 'com.example.Probe' (36)] -> picture; card allowed null; log []; grant now {'': ['yes']}
+
+== empty id, then a registered one
+   allowed as (no id) [] -> grant {'': ['yes']}
+   used as com.example.Probe [REGISTERED com.example.Probe] -> refused: not_allowed; card notAllowed {"kind":"permissionGone"}; log ["session: noAnswer"]; grant now none
+
+== registered, then registered again
+   allowed as com.example.Probe [REGISTERED com.example.Probe] -> grant {'com.example.Probe': ['yes']}
+   used as com.example.Probe [REGISTERED com.example.Probe] -> picture; card allowed null; log []; grant now {'com.example.Probe': ['yes']}
+
+== registered, then empty
+   allowed as com.example.Probe [REGISTERED com.example.Probe] -> grant {'com.example.Probe': ['yes']}
+   used as (no id) [] -> refused: not_allowed; card notAllowed {"kind":"permissionGone"}; log ["session: noAnswer"]; grant now none
+
+# A real update of the managed installation (2026-12-24, 1.5.21-beta.3, "restart to update"), only the processes' systemd scopes read:
+#   launcher (AppRun), running since 2026-12-17      app-gnome-autobyteus\x2dmanaged-<launcher pid>.scope
+#   the updated app's node server, started 14:19:54  app-gnome-autobyteus\x2dmanaged-<launcher pid>.scope   (the same scope)
+#   the updated app's main process                   app-autobyteus-managed-<its pid>.scope
+# So the launcher restarts the app inside its first scope, and the server keeps the app id across this update.

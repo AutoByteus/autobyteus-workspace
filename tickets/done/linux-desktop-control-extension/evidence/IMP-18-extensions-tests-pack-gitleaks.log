@@ -1,0 +1,18 @@
+Check: IMP-18
+Command: npm test (TMPDIR=/tmp/ab60t); node scripts/pack.mjs desktop-control --expect-version 1.0.0 (both on a clean checkout); gitleaks git --log-opts="origin/main..HEAD" .
+Commit: extensions 1b917e5
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME and TMPDIR)
+Date: 2026-12-24
+
+# tests 188
+# suites 0
+# pass 188
+# fail 0
+# cancelled 0
+# skipped 0
+
+dist/desktop-control-1.0.0.tar.gz 761bf1c7370274fb040453cc1b8007e4e8dcf0604904dcac2c80b64dbfc26aae
+
+7:31PM INF 4 commits scanned.
+7:31PM INF scanned ~162614 bytes (162.61 KB) in 246ms
+7:31PM INF no leaks found

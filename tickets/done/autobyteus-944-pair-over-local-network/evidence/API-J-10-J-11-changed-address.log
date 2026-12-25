@@ -1,0 +1,94 @@
+Cases: J-10 (UC-003; AC-007; QR-002), J-11 (AC-014, running change)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM, packaged Linux arm64 apps on computer-a and computer-b, tunnels carrying traffic  Date: 2026-12-24
+Steps: lab/j10.sh. First run: the lab's relay only tunnelled, so the last step (private row) failed; its refusal result stands. Second run, below the ===== line, is the whole case.
+
+
+--- setup: A lets go of B (unpair, remove its row); B holds no pair
+a unpair finished after 48 ms
+a after unpair: peers=[]
+a rows matching 10.77.0.12 after remove: 0; controlled: in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+b after unpair: peers=[]
+a local list: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-b at 10.77.0.12:29695 | Control | Pair | computer-d at 10.77.0.14:46575 | Control | Pair
+a private list: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-b | 100.64.0.2 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code. | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really 
+a peers=[] localNetwork={"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":true}
+
+--- B's owner creates an access code
+b access code addresses: {"address":"100.64.0.2:8000","otherAddresses":["10.77.0.12:29695"],"expiresAt":"2026-12-24T09:20:47.629Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode
+
+--- B's home-LAN address changes while AutoByteus runs
+b is on: 10.77.0.22/24
+a 8 s after the change: ["computer-b at 10.77.0.12:29695","computer-d at 10.77.0.14:46575"]
+a 24 s after the change: ["computer-b at 10.77.0.12:29695","computer-d at 10.77.0.14:46575"]
+a 40 s after the change: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.22:29695"]
+a local list full: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair | computer-b at 10.77.0.22:29695 | Control | Pair
+shot J-11-a-new-address.png
+
+--- A presses Control on the local row (new address) with the code made before the change
+a control error: This access code doesn’t include 10.77.0.22:29695. Create a new one on computer-b while it is on this local network.
+a controlled nodes: Controlled nodes | This AutoByteus has access to these nodes: open their window, change their settings, and pair them so agents work together. | Add a node that isn’t found | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+a local list: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair | computer-b at 10.77.0.22:29695 | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code. | Add | Cancel | This access code doesn’t include 10.77.0.22:29695. Create a new one on computer-b while it is on this loca
+a private list: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-b | 100.64.0.2 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code. | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really 
+a peers=[] localAllowed=true
+shot J-10-a-refused.png
+requests A sent to 10.77.0.22 on the home LAN:
+none
+POSTs/PUTs/DELETEs A sent over the tunnel:
+none
+
+--- the same code is still unused: Control on the private row accepts it
+a control error: Something answers there, but it isn't an AutoByteus node.
+a controlled nodes: docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+a peers=[]
+shot J-10-a-private-ok.png
+
+--- A lets go of B again
+a rows matching 100.64.0.2 after remove: 0; controlled: in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+
+===== rerun after the lab relay learned to forward plain HTTP (as autobyteus-network's relay does); B .22 -> .32 =====
+
+--- setup: A lets go of B (unpair, remove its row); B holds no pair
+a after unpair: peers=[]
+a rows matching 10.77.0.22 after remove: 0; controlled: in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+b after unpair: peers=[]
+a local list: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair | computer-b at 10.77.0.22:29695 | Control | Pair
+a private list: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-b | 100.64.0.2 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code. | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really 
+a peers=[] localNetwork={"networkId":"gw_4141416a71beaf3d","addresses":["10.77.0.11"],"allowed":true}
+
+--- B's owner creates an access code
+b access code addresses: {"address":"100.64.0.2:8000","otherAddresses":["10.77.0.22:29695"],"expiresAt":"2026-12-24T09:24:42.262Z"} fields: address,expiresAt,nodeId,otherAddresses,setupCode
+
+--- B's home-LAN address changes while AutoByteus runs
+b is on: 10.77.0.32/24
+a 9 s after the change: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.22:29695"]
+a 24 s after the change: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.22:29695"]
+a 40 s after the change: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.32:29695"]
+a local list full: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair | computer-b at 10.77.0.32:29695 | Control | Pair
+shot J-11-a-new-address.png
+
+--- A presses Control on the local row (new address) with the code made before the change
+a control error: This access code doesn’t include 10.77.0.32:29695. Create a new one on computer-b while it is on this local network.
+a controlled nodes: Controlled nodes | This AutoByteus has access to these nodes: open their window, change their settings, and pair them so agents work together. | Add a node that isn’t found | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+a local list: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair | computer-b at 10.77.0.32:29695 | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code. | Add | Cancel | This access code doesn’t include 10.77.0.32:29695. Create a new one on computer-b while it is on this loca
+a private list: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-b | 100.64.0.2 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code. | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really 
+a peers=[] localAllowed=true
+shot J-10-a-refused.png
+requests A sent to 10.77.0.32 on the home LAN:
+none
+POSTs/PUTs/DELETEs A sent over the tunnel:
+none
+
+--- the same code is still unused: Control on the private row accepts it
+a control error: (absent)
+a controlled nodes: ode’s computer. It fills in the address. Without a code, the node is listed and asks for one. | computer-b | 100.64.0.2:8000 | Server 1.5.21-beta.2 | Pair | Agents here can't work with computer-b yet.
+a peers=[]
+shot J-10-a-private-ok.png
+a row 100.64.0.2: computer-b | 100.64.0.2:8000 | Server 1.5.21-beta.2 | Pair | Agents here can't work with computer-b yet.
+A's requests through its private network (lab relay log):
+      2 FORWARD GET 100.64.0.2:8000/rest/node-update 200
+      3 FORWARD GET 100.64.0.2:8000/rest/remote-access/status 200
+      2 FORWARD POST 100.64.0.2:8000/graphql 200
+      1 FORWARD POST 100.64.0.2:8000/rest/node-access/setup-exchanges 201
+setup exchanges over the home LAN:
+none
+
+--- A lets go of B again
+a rows matching 100.64.0.2 after remove: 0; controlled: in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.

@@ -1,0 +1,37 @@
+# Case: E09
+# Command: node tools/e09.mjs setup pull other back
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:09:17 /dev/sda 3ede3f37-d257-487f-8ae8-de4f4e34486e
+22:09:28 study shares {"name":"usbwork","folder":"/mnt/e834usb/work","path":"/Volumes/autobyteus-files/usbwork","state":"ok","disk":"e834usb","mount":"/mnt/e834usb","freeBytes":215777280,"sizeBytes":234594304,"computers":[]}
+22:09:34 laptop state connected | laptop folder: mine.txt | in .005622346s | on the shared disk
+22:09:34 page errors: []
+22:09:47 pull: 3 | e09 | mine.txt
+22:09:59 laptop state diskAway | laptop folder: ls: cannot access '/Volumes/autobyteus-files/usbwork': Input/output error | in .003249738s | cat: /Volumes/autobyteus-files/usbwork/mine.txt: Input/output error
+22:10:04 laptop page: card[ Shared File System 1.0.0 Not ready Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own c ] page[ Shared from other computers | projectsConnected | /Volumes/autobyteus-files/projects | office · 9 GB free | Copy path | Disconnect | usbworkDisk not connected | /Volumes/autobyteus-files/usbwork | Agents working in it get errors until e834usb is connected to study again; it goes on by itself. | Disconnect | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Brow ]
+22:10:09 study page: card[ Shared File System 1.0.0 Not ready Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own c ] page[ Shared from other computers | projectsConnected | /Volumes/autobyteus-files/projects | office · 9 GB free | Copy path | Disconnect | Shared from this computer | Mount e834usb at /mnt/e834usb again. The shared folder is on it, so no computer can use it until then. Sharing goes on by itself. | Name | usbwork | Folder | /mnt/e834usb/work | Free space | Unknown until the disk is back | Path on your computers | /Volumes/a ]
+22:10:15 after unmounting the dead disk: nothing mounted | 0
+22:10:15 laptop state diskAway | laptop folder: ls: cannot access '/Volumes/autobyteus-files/usbwork': Input/output error | in .003196029s | cat: /Volumes/autobyteus-files/usbwork/mine.txt: Input/output error
+22:10:15 calls after the pull 219 errors 218 kinds ok,EIO | first error 0.25s after (EIO) | longest call 0.09 s
+22:10:15 page errors: []
+22:10:19 another disk at the same place: /dev/loop0 36be472a-40e1-44b9-b4b2-7bdd206dea05
+22:10:34 laptop state diskAway | laptop folder: ls: cannot access '/Volumes/autobyteus-files/usbwork': Input/output error | in .003746993s | cat: /Volumes/autobyteus-files/usbwork/mine.txt: Input/output error
+22:10:34 on the other disk after 15 s: ./work/other.txt
+22:10:38 laptop page: card[ Shared File System 1.0.0 Not ready Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own c ] page[ Shared from other computers | projectsConnected | /Volumes/autobyteus-files/projects | office · 9 GB free | Copy path | Disconnect | usbworkDisk not connected | /Volumes/autobyteus-files/usbwork | Agents working in it get errors until e834usb is connected to study again; it goes on by itself. | Disconnect | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Brow ]
+22:10:39 removed: other disk unmounted
+22:10:39 page errors: []
+22:10:42 first disk back: /dev/sda 3ede3f37-d257-487f-8ae8-de4f4e34486e
+22:10:47 laptop connected 7.8s after the disk was mounted again (no click)
+22:10:52 laptop state connected | laptop folder: e09 mine.txt | in .004287330s
+22:10:52 on the shared disk: files e09 mine.txt 64
+22:10:53 left on the system disk under the mount point: 0 | remounted
+22:10:57 study page: card[ Shared File System 1.0.0 On Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computer ] page[ Shared from other computers | projectsConnected | /Volumes/autobyteus-files/projects | office · 9 GB free | Copy path | Disconnect | Shared from this computer | Name | usbwork | Folder | /mnt/e834usb/work | Free space | 216 MB free of 235 MB on e834usb | Path on your computers | /Volumes/autobyteus-files/usbwork | Connected computers | laptop | Keep this computer on with AutoByteus running: while it is off, your othe ]
+22:11:00 page errors: []
+22:11:09 saves reported done on the pulled share: 65 | missing on the disk after it came back: 1
+22:11:18 missing: number 30 save began 0.26 s before the first failed save; it took 0.011 s
+22:11:18 around it: #28 1798063785.75 ok 0.008s on disk ; #29 1798063786.02 ok 0.014s on disk ; #30 1798063786.28 ok 0.011s NOT on disk ; #31 1798063786.54 EIO 0.004s NOT on disk ; #32 1798063786.80 EIO 0.001s NOT on disk
+22:11:18 size of the neighbours: 20 f29.txt | wc: f30.txt: No such file or directory | 20 total
+22:11:18 study kernel: 22:09:14 study kernel: scsi_debug:sdebug_driver_probe: scsi_debug: trim poll_queues to 0. poll_q/nr_hw = (0/1) | 22:09:14 study kernel: sd 0:0:0:0: [sda] 524288 512-byte logical blocks: (268 MB/256 MiB) | 22:09:14 study kernel: sd 0:0:0:0: [sda] Write Protect is off | 22:09:14 study kernel: sd 0:0:0:0: [sda] Mode Sense: 73 00 10 08 | 22:09:14 study kernel: sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, supports DPO and FUA | 22:09:14 study kernel: sd 0:0:0:0: [sda] permanent stream count = 5 | 22:09:14 study kernel: sd 0:0:0:0: [sda] Preferred minimum I/O size 512 bytes | 22:09:14 study kernel: sd 0:0:0:0: [sda] Optimal transfer size 524288 bytes | 22:09:14 study kernel: sd 0:0:0:0: [sda] Attached SCSI disk | 22:09:18 study kernel: EXT4-fs (sda): mounted filesystem 3ede3f37-d257-487f-8ae8-de4f4e34486e r/w with ordered data mode. Quota mode: none. | 22:09:46 study kernel: device offline error, dev sda, sector 307248 op 0x1:(WRITE) flags 0x0 phys_seg 1 prio class 2 | 22:09:46 study kernel: device offline error, dev sda, sector 311320 op 0x1:(WRITE) flags 0x0 phys_seg 1 prio class 2
+22:29 correction: mine.txt was written locally on the disk 29 s before the pull and came back empty (kernel: 'failed to convert unwritten extents ... potential data loss' at the pull); never written through the share.

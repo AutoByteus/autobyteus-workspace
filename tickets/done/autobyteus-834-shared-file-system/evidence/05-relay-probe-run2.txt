@@ -1,0 +1,59 @@
+######## probe (ubuntu-24.04) success
+== A through the relay, no delay
+   mounted
+   100 small files: 0.05s rc=0
+   git init+commit: 0.05s rc=1
+   git status:      0.01s rc=0
+   read 5 MB:       0.11s rc=0
+== B through the relay, 50 ms each way (~100 ms round trip)
+   mounted
+   100 small files: 30.51s rc=0
+   git init+commit: 33.56s rc=1
+   git status:      2.94s rc=0
+   read 5 MB:       0.61s rc=0
+== B2 the same 100 ms, with a longer attribute cache (actimeo=30)
+   mounted
+   100 small files: 30.54s rc=0
+   git init+commit: 33.47s rc=1
+   git status:      2.84s rc=0
+   read 5 MB:       0.61s rc=0
+== C the connection drops for 10 s (relay killed), then comes back
+   read while down: 3.07s rc=1
+   read after it is back (same mount, no remount): 0.41s rc=0
+   write after it is back: 0.21s rc=0 content_on_storage=after
+== D the file server restarts (the storage node restarts), the mount stays
+   read after server restart: 0.21s rc=0 err=
+   ls after server restart: A-big A-f$i 
+   git status in the old repo: A  f 
+== server log (errors):
+######## probe (macos-15) success
+== A through the relay, no delay
+   mounted
+   100 small files: 0.09s rc=0
+   git init+commit: 0.25s rc=0
+   git status:      0.02s rc=0
+   read 5 MB:       0.03s rc=0
+== B through the relay, 50 ms each way (~100 ms round trip)
+.github/probe-834/run.sh: line 11:  1767 Terminated: 15          node relay.mjs 20491 20490 "$1" >> "$RUNNER_TEMP/relay.log" 2>&1
+   mounted
+   100 small files: 36.20s rc=0
+   git init+commit: 72.67s rc=0
+   git status:      5.58s rc=0
+   read 5 MB:       1.32s rc=0
+== B2 the same 100 ms, with a longer attribute cache (actimeo=30)
+   mounted
+   100 small files: 34.71s rc=0
+   git init+commit: 69.82s rc=0
+   git status:      5.07s rc=0
+   read 5 MB:       1.30s rc=0
+== C the connection drops for 10 s (relay killed), then comes back
+.github/probe-834/run.sh: line 32:  1809 Terminated: 15          node relay.mjs 20491 20490 "$1" >> "$RUNNER_TEMP/relay.log" 2>&1
+   read while down: 1.09s rc=1
+   read after it is back (same mount, no remount): 0.01s rc=1
+   write after it is back: 0.01s rc=1 content_on_storage=cat: /Users/runner/work/_temp/share-src/after-reconnect.txt: No such file or directory
+== D the file server restarts (the storage node restarts), the mount stays
+.github/probe-834/run.sh: line 38:  1759 Terminated: 15          ./usernfs "$SRC" 20490 "$RUNNER_TEMP/handles.jsonl" >> "$RUNNER_TEMP/usernfs.log" 2>&1
+   read after server restart: 0.03s rc=1 err=cat: /Users/runner/autobyteus-shared-probe/existing.txt: Operation timed out
+   ls after server restart: ls: fts_read: Operation timed out 
+   git status in the old repo: warning: unable to access '.git/config': Operation timed out fatal: unable to access '.git/config': Operation timed out 
+== server log (errors):

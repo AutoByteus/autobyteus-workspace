@@ -1,0 +1,26 @@
+Check: IMP-14
+Command: node --test --test-concurrency=1 tests/desktop-control-live/live.test.mjs --test-name-pattern='the app id'
+Commit: extensions 5d7fb8b server code, with the new harness and cases (not yet committed)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME); the test desktop: Docker 29.8.1, GNOME Shell 50, headless
+Date: 2026-12-24
+
+Reading it: allowed by a program in the scope that gives the app id "autobyteus-managed", the program in another
+scope is refused with not_allowed: CR-004's fault. Cases 2-4 fail because no app file exists yet.
+
+    not ok 1 - allowed in one scope, used in another and in none
+        + 'not_allowed'
+        - 'done'
+      expected: 'done'
+      actual: 'not_allowed'
+    not ok 2 - the app file deleted between two uses is written again
+    not ok 3 - a name the desktop does not accept: the call fails and the permission stays
+    not ok 4 - Off keeps the app file, Remove deletes it
+      expected: true
+      actual: false
+not ok 1 - the app id: the desktop knows the program by one name
+  error: '4 subtests failed'
+# tests 4
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0

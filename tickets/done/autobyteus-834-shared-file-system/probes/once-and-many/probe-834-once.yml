@@ -1,0 +1,21 @@
+# Throwaway probe for autobyteus-834 (removed with its branch): one administrator step, several clients at once.
+name: probe-834-once
+on:
+  push:
+    branches: [probe/834-once]
+permissions: {}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.23", cache: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: .github/probe-834/run.sh

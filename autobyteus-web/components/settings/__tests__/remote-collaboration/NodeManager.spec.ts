@@ -61,6 +61,7 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
 
 vi.mock('vue-router', () => ({
   useRoute: () => routeMock,
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 // one-nodes-tab: Manage Nodes is "This node" and the one list; their behavior has its own tests.
@@ -117,7 +118,7 @@ describe('NodeManager', () => {
     await wrapper.vm.$nextTick();
 
     expect(wrapper.findAll('[role="tab"]').map((tab) => tab.attributes('data-testid'))).toEqual([
-      'node-manager-tab-manage', 'node-manager-tab-memorySync', 'node-manager-tab-phoneSetup', 'node-manager-tab-dockerGuide', 'node-manager-tab-nfsGuide']);
+      'node-manager-tab-manage', 'node-manager-tab-memorySync', 'node-manager-tab-phoneSetup', 'node-manager-tab-dockerGuide']);
     expect(wrapper.get('[data-testid="this-node-card"]').text()).toContain('Embedded Node');
     expect(wrapper.get('[data-testid="this-node-card"]').text()).toContain('http://127.0.0.1:29695');
     expect(wrapper.find('[data-testid="node-list-card"]').exists()).toBe(true);
@@ -232,20 +233,16 @@ describe('NodeManager', () => {
     expect(wrapper.find('[data-testid="node-list-card"]').exists()).toBe(false);
   });
 
-  it('opens NFS Guide from the route and retains accessible keyboard navigation', async () => {
+  it('opens Manage for a tab that no longer exists, and keeps accessible keyboard navigation', async () => {
     routeMock.query = { nodeTab: 'nfsGuide' };
     const wrapper = mount(NodeManager);
-    expect(wrapper.get('[data-testid="node-manager-tab-nfsGuide"]').attributes('aria-selected')).toBe('true');
-    expect(wrapper.find('[data-testid="node-manager-panel-nfsGuide"]').exists()).toBe(true);
-    expect(wrapper.get('[data-testid="copy-nfs-macos"]').attributes('disabled')).toBeUndefined();
-    expect(wrapper.get('[data-testid="copy-nfs-linux"]').attributes('disabled')).toBeUndefined();
-    expect(wrapper.get('[data-testid="nfs-guide-card"]').findAll('code')).toHaveLength(9);
-    expect(wrapper.get('[data-testid="nfs-guide-card"]').text()).toContain('v0.1.0');
-    expect(wrapper.get('[data-testid="nfs-command-create"] code').text()).toBe('~/.local/bin/autobyteus-nfs create');
-    await wrapper.get('[data-testid="node-manager-tab-nfsGuide"]').trigger('keydown', { key: 'ArrowLeft' });
+    expect(wrapper.get('[data-testid="node-manager-tab-manage"]').attributes('aria-selected')).toBe('true');
+    await wrapper.get('[data-testid="node-manager-tab-manage"]').trigger('keydown', { key: 'ArrowLeft' });
     expect(wrapper.get('[data-testid="node-manager-tab-dockerGuide"]').attributes('aria-selected')).toBe('true');
-    await wrapper.get('[data-testid="node-manager-tab-dockerGuide"]').trigger('keydown', { key: 'End' });
-    expect(wrapper.find('[data-testid="node-manager-panel-nfsGuide"]').exists()).toBe(true);
+    await wrapper.get('[data-testid="node-manager-tab-dockerGuide"]').trigger('keydown', { key: 'Home' });
+    expect(wrapper.get('[data-testid="node-manager-tab-manage"]').attributes('aria-selected')).toBe('true');
+    await wrapper.get('[data-testid="node-manager-tab-manage"]').trigger('keydown', { key: 'End' });
+    expect(wrapper.find('[data-testid="node-manager-panel-dockerGuide"]').exists()).toBe(true);
     wrapper.unmount();
   });
 

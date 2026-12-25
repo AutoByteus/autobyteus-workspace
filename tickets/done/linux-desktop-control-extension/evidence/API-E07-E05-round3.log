@@ -1,0 +1,85 @@
+===== e07 2026-12-24 20:31 load 4.37 2.38 1.86
+A step 1 {"path":"…/22b97791-e640-44c4-ad6a-b0e7a507798b.png","width":1280,"height":800}
+A step 2 {"done":true}
+presses added 1 | sessions 1
+PAGE: Computer Use Operator is using the screen It can look, click and type until you stop it or it finishes. Stop
+after Stop on the card: sessions 0 | PAGE: Stopped by you No agent can use the screen until you press Resume. Resume Forget permission
+B step 1 Error: Error executing tool 'click_on_desktop' (ID: call-e408e313-159): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to pr
+presses added while stopped 0 | sessions 0
+C step 1 {"path":"…/f40b0b76-0ead-468b-a35d-704613165c50.png","width":1280,"height":800}
+C step 2 {"done":true}
+after Resume: presses added 1 | portal windows (true, '0')
+2026-12-24T19:30:59.427Z resume
+2026-12-24T19:31:18.319Z stop: the user stopped control
+2026-12-24T19:31:22.594Z resume
+
+exit 0
+===== e05a 2026-12-24 20:31 load 4.00 2.40 1.87
+clipboard before: clipboard-text-the-user-had
+A step 1 {"path":"…/aa8b2bff-77f3-4782-93fc-590d4e11aa80.png","width":1280,"height":800}
+A step 2 {"done":true}
+A step 3 {"done":true}
+entry text: "typed-marker-7f3a9c2e"
+clipboard after: clipboard-text-the-user-had
+755 data
+700 data/pictures
+600 data/pictures/1eedea52-90fa-4e0e-bc25-4c9adfa4d7f5.png
+600 data/pictures/22b97791-e640-44c4-ad6a-b0e7a507798b.png
+600 data/pictures/aa8b2bff-77f3-4782-93fc-590d4e11aa80.png
+600 data/pictures/f40b0b76-0ead-468b-a35d-704613165c50.png
+600 data/permission.json
+644 extension.log
+
+lines holding the typed text — extension.log: 0 | node.log: 0
+lines holding the token — extension.log: 0 | node.log: 0
+lines holding picture bytes (base64 PNG header) — extension.log: 0 | node.log: 0
+files under node-data holding the typed text:
+memory/agent_teams/journey_team_57645_d24e7e7db7ae4277bbd7b40dd13aee26/computer_use_operator_d809ceef53a94f7098c5e3cf3a3fb7b6/working_context_snapshot.json
+memory/agent_teams/journey_team_57645_d24e7e7db7ae4277bbd7b40dd13aee26/computer_use_operator_d809ceef53a94f7098c5e3cf3a3fb7b6/raw_traces_active.jsonl
+
+files under node-data holding the token:
+extensions/desktop-control/data/permission.json
+
+2026-12-24T19:30:53.455Z start: started
+2026-12-24T19:30:59.427Z resume
+2026-12-24T19:31:18.319Z stop: the user stopped control
+2026-12-24T19:31:22.594Z resume
+
+exit 0
+===== e05b 2026-12-24 20:31 load 3.54 2.35 1.86
+store before Forget: (['<token id>'],) | permission.json: /home/tester/node-data/extensions/desktop-control/data/permission.json
+session ended 120 s after the last tool answer of E05A (idle limit 120 s)
+--- Forget pressed. CARD: Allowed. An agent is using the screen. Hide settings View log Remove
+store after Forget: (@as [],) | permission.json: none | sessions 0
+APPID after Forget: app file: 644 | [Desktop Entry] | Type=Application | Name=AutoByteus Desktop Control | NoDisplay=true | store grants (app ids): []
+A step 1 Error: Error executing tool 'view_desktop' (ID: call-144c5114-d66): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in S
+prompt window after the agent call: false
+--- a copy of the old token is put back, node restarted
+CARD with the old record: Allowed. Hide settings View log Remove
+B step 1 Error: Error executing tool 'view_desktop' (ID: call-089f6174-7be): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in S
+CARD after the call: Not allowed yet. Hide settings View log Remove
+PAGE: Your desktop no longer remembers your permission Press Allow control to give it again. Not allowed yet Press Allow control. Your desktop then opens its own window: If you see several screens, click th
+permission.json: none | sessions 0 | prompt window still up: false
+2026-12-24T19:33:42.498Z start: starting
+2026-12-24T19:33:42.607Z start: allowed
+2026-12-24T19:33:42.607Z start: started
+2026-12-24T19:33:50.508Z session: permissionGone
+
+exit 0
+===== e05c 2026-12-24 20:33 load 1.96 2.28 1.92
+A step 1 Error: Error executing tool 'view_desktop' (ID: call-c89d2ddf-f56): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in S
+held: sessions 0 | pictures 0
+--- switched Off: sessions 0 | pictures 0 | permission.json none
+CARD: Desktop Control 1.0.0 Off Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. |Hide settings View log Remove
+APPID after Off: app file: 644 | [Desktop Entry] | Type=Application | Name=AutoByteus Desktop Control | NoDisplay=true | store grants (app ids): []
+B step 1 Error: Error executing tool 'view_desktop' (ID: call-03b19e1e-354): Error: {"error":{"code":"DESKTOP_CONTROL_UNAVAILABLE","message":"Desktop Control is not on for this node. Ask the user to open Settings → Extensions, install or t
+file:///home/ryan-ai/hdd_drive/autobyteus_org/scratch-60-api-e2e/journey/env.mjs:29
+  throw new Error(`timed out waiting for ${what}${last ? `: ${last.message}` : ''}`)
+        ^
+
+Error: timed out waiting for on
+    at until (file:///home/ryan-ai/hdd_drive/autobyteus_org/scratch-60-api-e2e/journey/env.mjs:29:9)
+    at async file:///home/ryan-ai/hdd_drive/autobyteus_org/scratch-60-api-e2e/journey/e05c.mjs:25:1
+
+Node.js v22.23.2
+exit 0

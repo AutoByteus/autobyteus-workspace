@@ -1,6 +1,10 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ApplicationGraphqlRequest } from "@autobyteus/application-sdk-contracts";
-import type { ApplicationBackendRestContract, ApplicationPlatformLifecycleReadiness } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
+import type {
+  ApplicationBackendRestContract,
+  ApplicationPlatformLifecycleReadiness,
+  ApplicationPlatformRestContracts,
+} from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 import type { StandaloneApplicationSelection } from "../domain/standalone-application-selection.js";
 import { StandaloneApplicationBootstrapService } from "../services/standalone-application-bootstrap-service.js";
 import {
@@ -11,6 +15,7 @@ import {
 } from "../../api/rest/application-backend-route-handlers.js";
 import { sendApplicationRouteError } from "../../api/rest/application-route-error.js";
 import { sendApplicationComputerList } from "../../api/rest/application-page-computers.js";
+import { sendApplicationRequiredExtensions } from "../../api/rest/application-required-extensions.js";
 import {
   sendApplicationAgentConversation,
   type ApplicationAgentConversationRestContract,
@@ -42,6 +47,8 @@ export const registerStandaloneApplicationRest = async (
     gateway: ApplicationBackendRestContract;
     /** The standalone host's computers: none (`COMPUTERS_NEED_STUDIO`, autobyteus-752 DS-008). */
     computers: Pick<ApplicationComputerService, "list">;
+    /** Its required extensions: the standalone host has none (`notAvailable`, autobyteus-72). */
+    requiredExtensions: ApplicationPlatformRestContracts["requiredExtensions"];
     /** The page's agent conversation (autobyteus-789), as Studio's page routes answer it. */
     agentConversations: ApplicationAgentConversationRestContract;
   },
@@ -60,6 +67,10 @@ export const registerStandaloneApplicationRest = async (
   });
   app.get("/_autobyteus/computers", async (_request, reply) =>
     sendApplicationComputerList(reply, dependencies.computers, applicationId));
+  app.get("/_autobyteus/required-extensions", async (_request, reply) => {
+    await dependencies.lifecycle.awaitReady();
+    return sendApplicationRequiredExtensions(reply, dependencies.requiredExtensions, applicationId);
+  });
   type ConversationRoute = { Params: { bindingId: string }; Querystring: ApplicationAgentConversationQuery };
   const conversation = (action: ApplicationAgentConversationRouteAction) =>
     async (request: { params: ConversationRoute["Params"]; query: ConversationRoute["Querystring"]; body?: unknown }, reply: FastifyReply) => {

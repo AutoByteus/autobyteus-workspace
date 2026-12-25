@@ -1,0 +1,45 @@
+API-17: documentation of required extensions (AC-011)
+Command: awk over docs/custom-application-development.md, section '## Required extensions'
+Commit: 101533ba23 (document unchanged since fa83edf982). 2026-12-25.
+
+## Required extensions
+
+An application can say which AutoByteus extensions it needs (autobyteus-72), so the user hears it before a feature
+fails. Declare their ids in `application.json`, under the optional top-level key `requiredExtensions` (manifest version
+`5` is unchanged):
+
+```json
+"requiredExtensions": ["computer-engine"]
+```
+
+Each entry is an extension's `id` in AutoByteus's catalog (Settings → Extensions): a non-empty text, each once. Absent
+or `null` means none. Anything else is refused by `validate` and `pack`, and by AutoByteus at import, naming the field.
+
+**What the user sees.** While a required extension is not ready, AutoByteus shows a notice naming it first on your
+application's page before entry, in its Configure panel and on the phone's Configure screen, with a way to Settings →
+Extensions (on the phone, the words only). It informs and nothing else: entering, launching and updating your
+application never depend on it, and AutoByteus installs nothing by itself.
+
+**What your page can ask.** `await applicationClient.requiredExtensions.list()` returns
+`ApplicationRequiredExtension[]` in your declared order, `{ id, name, nameTranslations, state }`, and `[]` when you
+declare none:
+
+| `state` | Meaning |
+| --- | --- |
+| `ready` | Installed, turned on and ready |
+| `notInstalled` | Not installed on the node |
+| `off` | Installed and turned off |
+| `notReady` | Installing, updating, failed, or turned on and not ready (as the extension itself reports) |
+| `needsNewerAutoByteus` | A newer AutoByteus offers it |
+| `notAvailable` | Not offered to this node (its platform, a container, or an id the catalog does not list) |
+
+Read it when the part that needs the extension is used, not once when your page starts: an open page stays while the
+user installs it in Settings. On a standalone host every one is `notAvailable`, with the id as its `name`. The call
+rejects with an `Error` ("The required extensions could not be read.") when the list cannot be read, so decide what your
+page does without it. The sample [`applications/computer-desk`](../applications/computer-desk) declares
+`computer-engine` and reads the list when the user sends a question to its agent.
+
+**Versions.** An AutoByteus without this feature refuses a package that declares the key
+(`contains unsupported key 'requiredExtensions'`), and an older SDK has no `requiredExtensions.list()`. Declare it only
+when the AutoByteus you require has it.
+

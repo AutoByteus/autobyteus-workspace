@@ -5,7 +5,8 @@ name: Docker launcher access code (Windows)
 # against a fake Docker: new-container with no, one and two existing nodes (a returned collection arrives unrolled as
 # $null, an int or an array), access-code, an older node asked to update at once, --allow-local-network with the
 # address the real Get-NetIPConfiguration reports, and state ownership from a temporary state directory (autobyteus-623
-# AC-012). macOS and Linux run the bash twin in scripts/tests (TESTING.md).
+# AC-012); and the Tailscale address published only while the computer has it, and a Docker that refuses it
+# (autobyteus-953). macOS and Linux run the bash twin in scripts/tests (TESTING.md).
 
 on:
   push:
@@ -56,6 +57,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           if ($out -match 'skipped') { Write-Host 'The parse test was skipped: pwsh not found.'; exit 1 }
 
+      # The smoke's "Tailscale on" checks need an address this computer has: a test one on the loopback interface, gone
+      # with the runner.
+      - name: Give the runner the test Tailscale address
+        shell: pwsh
+        run: |
+          netsh interface ipv4 add address "Loopback Pseudo-Interface 1" 100.88.1.2 255.255.255.255
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          for ($i = 0; $i -lt 20; $i++) {
+            if ((Get-NetIPAddress -IPAddress 100.88.1.2 -ErrorAction SilentlyContinue).AddressState -eq 'Preferred') { exit 0 }
+            Start-Sleep -Milliseconds 500
+          }
+          Write-Host 'The test address did not become usable.'
+          exit 1
+
       - name: The launcher's access code against a fake Docker
         shell: pwsh
+        env:
+          SMOKE_TAILSCALE_ADDRESS: 100.88.1.2
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/windows/launcher-access-code-smoke.ps1

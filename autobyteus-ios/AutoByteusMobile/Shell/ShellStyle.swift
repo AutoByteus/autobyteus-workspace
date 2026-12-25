@@ -59,7 +59,8 @@ enum ShellUI {
         return view
     }
 
-    /// The blue full-width button (Scan, Connect): 56 pt (or `height`), rounded 16, with an optional symbol.
+    /// The blue full-width button (Scan, Connect): at least 56 pt (or `height`), taller when a long name wraps, rounded 16,
+    /// with an optional symbol.
     static func primaryButton(_ title: String, symbol: String? = nil, height: CGFloat = 56, action: @escaping () -> Void) -> UIButton {
         var configuration = UIButton.Configuration.filled()
         configuration.title = title
@@ -77,7 +78,9 @@ enum ShellUI {
             configuration.imagePadding = 10
         }
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
-        button.heightAnchor.constraint(equalToConstant: height).isActive = true
+        button.titleLabel?.textAlignment = .center
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: height).isActive = true
+        button.setContentHuggingPriority(.required, for: .vertical)
         return button
     }
 

@@ -1,0 +1,7 @@
+[options of the design]   written over, longer, looked before: of 30: old text read / the other’s change lost / own change lost / save refused, by seconds after the other’s save: 0.0 s: 2/2/0/0, 1.0 s: 0/0/0/0, 2.0 s: 0/0/0/0
+[options of the design]    refused: Stale NFS file handle
+[options of the design]   replaced by rename, looked before: of 30: old text read / the other’s change lost / own change lost / save refused, by seconds after the other’s save: 0.0 s: 0/0/0/0, 1.0 s: 1/0/0/1, 2.0 s: 0/0/0/0
+[acregmin=3,acregmax=3,acdirmin=0,acdirmax=0,acrootdirmin=0,acrootdirmax=0]   written over, longer, looked before: of 30: old text read / the other’s change lost / own change lost / save refused, by seconds after the other’s save: 0.0 s: 30/30/0/0, 1.0 s: 30/30/0/0, 2.0 s: 16/16/0/0
+[acregmin=3,acregmax=3,acdirmin=0,acdirmax=0,acrootdirmin=0,acrootdirmax=0]   replaced by rename, looked before: of 30: old text read / the other’s change lost / own change lost / save refused, by seconds after the other’s save: 0.0 s: 0/0/0/0, 1.0 s: 0/0/0/0, 2.0 s: 0/0/0/0
+[noac]   written over, longer, looked before: of 30: old text read / the other’s change lost / own change lost / save refused, by seconds after the other’s save: 0.0 s: 0/0/0/0, 1.0 s: 0/0/0/0, 2.0 s: 0/0/0/0
+[noac]   replaced by rename, looked before: of 30: old text read / the other’s change lost / own change lost / save refused, by seconds after the other’s save: 0.0 s: 0/0/0/0, 1.0 s: 0/0/0/0, 2.0 s: 0/0/0/0

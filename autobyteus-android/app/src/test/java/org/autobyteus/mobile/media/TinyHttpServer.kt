@@ -11,10 +11,10 @@ import kotlin.concurrent.thread
 
 /**
  * A real HTTP/1.1 server on a local socket for the JVM tests (android.jar has no `com.sun.net.httpserver`): it records
- * each request's target and headers and answers with [handle]'s status, headers and body.
+ * each request's method, target and headers and answers with [handle]'s status, headers and body.
  */
 class TinyHttpServer(private val handle: (Request) -> Response) : Closeable {
-    data class Request(val target: String, val headers: Map<String, String>) {
+    data class Request(val target: String, val headers: Map<String, String>, val method: String = "GET") {
         val path: String get() = target.substringBefore('?')
         fun header(name: String): String? = headers[name.lowercase()]
     }
@@ -44,7 +44,7 @@ class TinyHttpServer(private val handle: (Request) -> Response) : Closeable {
             if (line.isEmpty()) break
             headers[line.substringBefore(':').trim().lowercase()] = line.substringAfter(':').trim()
         }
-        val request = Request(requestLine.split(' ')[1], headers)
+        val request = Request(requestLine.split(' ')[1], headers, requestLine.split(' ')[0])
         requests += request
         val response = handle(request)
         val head = buildString {

@@ -69,10 +69,27 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (Tailscale's `tsnet`, repository `AutoByteus/autobyteus-tailscale`, formerly
   `autobyteus-network`) so the node joins the owner's tailnet as a machine of
   its own. Not the computer's own Tailscale app.
+- **AutoByteus VPN:** the network provider with id
+  `private-network-autobyteus` (autobyteus-945): the owner's own VPN, run by
+  AutoByteus with WireGuard inside the program `autobyteus-vpn` on the node. Its
+  **server** is the node the owner started it on, reached from outside at a
+  public address and UDP port; a **joined computer** is a node that joined it
+  with a join code; its **devices** are what the server lists: joined
+  computers, phones, and computers that use a WireGuard file. The VPN's network
+  is `10.94.0.0/24`, the server `10.94.0.1`, and a node is reached there on port
+  8000.
+- **Owner-run network** (`ownerRun`, extension contract version 6): a network
+  the owner makes, so only devices he added are on it. It can be installed and
+  on and still need setting up (`needsSetup`: not started or joined yet).
+- **Join code:** the one-time code (30 minutes) that adds a computer to an
+  AutoByteus VPN. It is not an **access code**: it gives no control of a node.
+- **Added phone:** a phone for which the VPN's server made a WireGuard code.
+  Once, within 30 minutes of the code, the node recognises it by its VPN key and
+  lets it pair without a second scan.
 - **Overlay provider / routed provider:** the two kinds of network provider
   (`networkKind`, extension contract version 2). An **overlay** provider
-  (Tailscale) joins a network of its own for the node through its program. A
-  **routed** provider uses the VPN this computer is already on: core admits,
+  (Tailscale, AutoByteus VPN) joins a network of its own for the node through its
+  program. A **routed** provider uses the VPN this computer is already on: core admits,
   discovers and addresses over it from its own VPN facts, and peers are reached
   by their plain address; the extension only keeps the owner's choice.
 - **Your VPN:** the routed network provider with id `private-network-own-vpn`
@@ -85,10 +102,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Provider switch:** turning one network provider off and another on as one
   step on the node (`ProviderSwitch`): the old network stays reachable until the
   new provider is ready, for at most 60 s; otherwise the old provider is turned
-  on again.
+  on again. A network its owner still has to set up is not waited for.
 - **Visible on my private network / Visible on my local network:** a node's two
   owner switches, off by default (`PRIVATE_NETWORK_VISIBLE`,
-  `LOCAL_NETWORK_VISIBLE`). While one is on, other nodes on that network find
+  `LOCAL_NETWORK_VISIBLE`). For an owner-run network the private one is a
+  setting of its own, on by default (`OWNER_RUN_NETWORK_VISIBLE`; the app calls
+  it **Visible on my VPN**). While one is on, other nodes on that network find
   this node under **Found on your private network / local network**; the local
   one announces the node by DNS-SD (`_autobyteus._tcp`).
 - **Network relay:** the network program's local HTTP CONNECT relay
@@ -132,8 +151,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   owner credential; created on the node's own computer (inside an access code)
   or by an owner desktop. It is never written to a file or a log.
 - **Access code:** `abps_…`, a setup code together with the node it is for
-  (its node ID) and the address another computer reaches it at, so one paste
-  adds and connects a node. Printed on the node's own computer (`access-code`
+  (its node ID) and where another computer reaches it (a default address, and
+  the node's accepted local-network addresses), so one paste adds and connects
+  a node. Printed on the node's own computer (`access-code`
   of `autobyteus-docker` or `dist/node-access-cli.js`) or by Create access code
   on an owner desktop. Valid once, for 30 minutes, like the setup code inside.
 - **Network admission:** whether a node accepts a connection by where it
@@ -182,7 +202,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   information and a Docker or WSL node's server packages are closed too.
 - **Way to connect:** how a phone reaches a node (`connectionWay`):
   `company_address` (an address set up for the node), `tailscale`, `vpn` (the
-  user's own VPN) or `local_network` (the same Wi-Fi or LAN). The desktop's
+  user's own VPN, whether an app he already has or AutoByteus VPN) or
+  `local_network` (the same Wi-Fi or LAN). The desktop's
   Phone Setup tabs, the pairing session and the paired phone's record use it.
   It replaces "address candidate" in Phone Access; Memory Sync and Remote
   Collaboration keep their own address candidates.
@@ -502,6 +523,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `storage.runtimePath`). Not where its agents work.
 - **Application catalog:** the installed applications a node discovered from its package roots (what the Applications
   page shows). Not the application listing.
+- **Required extension** (of an application, autobyteus-72): an extension id in `requiredExtensions` of
+  `application.json`. It only informs: the application's screens and page say when it is not ready, and no entry,
+  launch or update depends on it. Its states on a node: `ready`, `notInstalled`, `off`, `notReady`,
+  `needsNewerAutoByteus`, `notAvailable`.
 - **Application listing:** the list of applications AutoByteus offers for installation, `applications-listing.json`,
   signed with AutoByteus's applications listing key and published on the release `listing` of
   `AutoByteus/autobyteus-applications`; shown on the Applications page as the applications available to install.
@@ -589,6 +614,31 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   extension's page (`setLanguage`).
 - **Extension page:** an extension's `ui/index.html`, shown in its card in a sandboxed frame; it reaches only its
   own extension's actions, through the page bridge.
+- **Desktop Control:** the extension that lets agents see and operate the desktop of the user signed in on a node's
+  computer, the screen the user looks at; also the name of the node role it fills (`desktop-control`). Not the **node
+  desktop** (a Docker node's own virtual desktop) and not a computer's screen. See
+  `autobyteus-server-ts/docs/modules/desktop-control.md`.
+- **Desktop session:** one open session with the desktop's portal. The desktop shows its indicator while it is open; it
+  ends on the user's stop, a screen lock or 2 minutes without use.
+- **Desktop permission:** what the user granted in the desktop's own window. The desktop remembers it; the extension
+  keeps only the token that names it, until Forget permission or Remove.
+
+## File shares
+
+The Shared File System extension (autobyteus-834,
+`autobyteus-server-ts/docs/modules/file_shares.md`).
+
+- **File share:** one folder a node offers to the owner's other nodes (`FileShare`; a share's identity is the storage
+  computer's node ID and its name). The UI says "shared folder". Not the **Shared folders list** of computers
+  (`computers/computer-folders.ts`: the folders the user gave agents' computers).
+- **Storage computer:** the computer a file share's files are on.
+- **Shared location:** `/Volumes/autobyteus-files`, where every node that uses a share has it, at
+  `<shared location>/<name>`.
+- **Carrier:** the node's child process that moves the bytes of extension streams
+  (`remote-collaboration/channel/carrier-process/`).
+- **Door:** the private local port through which the operating system reaches a connected file share.
+- **Extension channel:** how an extension reaches itself on another of the owner's nodes (`ctx.ownNodes`: list, ask,
+  open a stream).
 
 ## Integrations
 
@@ -987,6 +1037,21 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`AgentToolSearch`). The external runtimes' own searches keep their names:
   `ToolSearch` (Claude Agent SDK), `tool_search` (Codex), `search_tool` (Grok
   Build).
+
+## Token Usage
+
+- **Runtime model** (autobyteus-687): one agent runtime and one model that served
+  model calls, with how they were paid and the key that paid. The Token tab and
+  Token Statistics show one row for each; a run's usage is the sum of its rows.
+- **Billing** (autobyteus-687): how the calls of a runtime model were paid:
+  `per_token` (each token costs money, with or without a key this node knows; on
+  screen "API cost"), `subscription` (a sign-in such as Claude Max or ChatGPT
+  Plus; its cost is the API-equivalent cost, not billed), `local` (a local model,
+  no bill), `unknown` (the runtime cannot tell). Costs of different billing are
+  never added to each other.
+- **Earlier usage** (autobyteus-687): a run's usage from before it was recorded
+  per runtime model. One row; it names a runtime and model only when the run used
+  exactly one.
 
 ## Team Runs
 

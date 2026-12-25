@@ -1,0 +1,47 @@
+# IMP-39: file server, Go checks and two mutations of the rule
+# Commands: gofmt -l .; go vet and go build for linux and darwin, amd64 and arm64; go test ./...; go test -race -count=3 ./internal/door ./internal/xdr;
+#   GOARCH=amd64 go test ./... (under Rosetta); then the rule without the AR-015 condition, and without counting a failed change back
+# Commit: file server b8a0b9b
+# Environment: macOS 26 arm64, go1.27.4
+# Date: 2026-12-24
+
+gofmt -l: []
+linux/amd64: vet and build ok
+linux/arm64: vet and build ok
+darwin/amd64: vet and build ok
+darwin/arm64: vet and build ok
+
+== go test ./...
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	1.164s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	3.938s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	0.593s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	2.465s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	1.663s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	1.356s
+
+== go test -race -count=3 ./internal/door ./internal/xdr
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	12.496s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	1.739s
+
+== GOARCH=amd64 go test ./...
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	2.284s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	5.181s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	1.108s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	3.186s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	2.084s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	2.362s
+
+== mutation: a question is kept also while a change has no answer (AR-015)
+--- FAIL: TestNothingIsKeptWhileAChangeHasNoAnswer (1.00s)
+--- FAIL: TestAnAnswerOvertakenByAChangeIsNotRepeated (1.00s)
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-file-server/internal/door	5.308s
+FAIL
+
+== mutation: a failed change is never counted back
+--- FAIL: TestAChangeThatFailsIsNoLongerWaitedFor (1.20s)
+FAIL
+FAIL	github.com/AutoByteus/autobyteus-file-server/internal/door	4.334s
+FAIL

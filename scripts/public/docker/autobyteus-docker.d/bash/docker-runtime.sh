@@ -186,6 +186,7 @@ choose_ports_for_node() {
   local node_name="$1" allow_friendly_preferences="$2"
   local preferred_backend=""
   collect_used_ports
+  reserve_port "${VPN_PORT:-}"
   if [[ "$allow_friendly_preferences" == "1" ]]; then
     preferred_backend="$(preferred_port_for_node "$node_name" 8001 || true)"
   fi
@@ -209,7 +210,15 @@ next_node_name() {
   done
 }
 
+# Docker refuses to publish on an address that this computer, or the machine Docker runs on, does not have, in these
+# words (macOS, Linux, Windows). No other port helps then.
+is_missing_address_failure() {
+  grep -Eiq "can't assign requested address|cannot assign requested address|requested address is not valid in its context" <<<"$1"
+}
+
+# A taken port: another port helps.
 is_bind_failure() {
+  ! is_missing_address_failure "$1" || return 1
   printf '%s' "$1" | grep -Eiq 'port is already allocated|bind: address already in use|Ports are not available|address already in use|Bind for'
 }
 
@@ -275,6 +284,8 @@ start_node() {
   load_state "$state_file"
   # new-container --allow-local-network: kept in the node's state for every later recreate.
   [[ "${REQUESTED_ALLOW_LOCAL_NETWORK:-0}" == "1" ]] && ALLOW_LOCAL_NETWORK=1
+  # vpn: the VPN's port, kept in the node's state for every later recreate.
+  [[ -z "${REQUESTED_VPN_PORT:-}" ]] || VPN_PORT="$REQUESTED_VPN_PORT"
   container_name="${CONTAINER_NAME:-$node_name}"
   created_at="${CREATED_AT:-$(now_utc)}"
   if container_exists "$container_name" && ! managed_container "$container_name"; then
@@ -287,6 +298,7 @@ start_node() {
   docker pull "$image_ref"
   desired_image_id="$(image_id_for "$image_ref")"
   [[ -n "$desired_image_id" ]] || fail "Could not inspect image ${image_ref} after pull."
+  assert_vpn_port_free "$container_name" "$image_ref"
 
   if container_exists "$container_name" \
     && [[ -n "${BACKEND_PORT:-}" ]]; then
@@ -312,6 +324,7 @@ start_node() {
         start_output="${start_output}"$'\n'"${start_check_output}"
       fi
 
+      fail_if_vpn_port_refused "$start_output"
       if is_bind_failure "$start_output"; then
         log "Saved ports are unavailable; recreating ${node_name} with fresh ports."
         docker rm -f "$container_name" >/dev/null 2>&1 || true
@@ -350,13 +363,16 @@ start_node() {
     fi
 
     docker rm -f "$container_name" >/dev/null 2>&1 || true
+    fail_if_vpn_port_refused "$output"
     if is_bind_failure "$output" && [[ "$attempt" -lt "$MAX_RUN_ATTEMPTS" ]]; then
       log "Port bind failed; retrying with fresh ports (attempt $((attempt + 1))/${MAX_RUN_ATTEMPTS})."
       BACKEND_PORT=""
       allow_friendly_preferences=0
       continue
     fi
-    fail "docker run failed: ${output}"
+    local cause=""
+    ! is_missing_address_failure "$output" || cause=$'\nThis computer does not have the address the node should be published on, so another port cannot help. This is usually Tailscale being switched on or off right now; if it comes back, switch Tailscale off first.'
+    fail "docker run failed: ${output}${cause}"$'\n'"${node_name} has no container now. Its named volumes are kept: run the same command again to start it."
   done
 }
 

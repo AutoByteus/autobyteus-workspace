@@ -1,0 +1,75 @@
+python3 scripts/release_smoke.py on 5aba31aaea, 2026-12-24, exit 1. Full summary, then each different failure of grok-versions.log.
+
+running live (claude, codex, grok): tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts
+running antigravity (antigravity): tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts
+running autobyteus (autobyteus): tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+running grok-versions (Grok 1.x, Grok 2.x): tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+
+Release smoke check
+runtime     scenario                                                      result  reason
+claude      new run + restore, linked workspace                           PASS
+claude      brand-new team member                                         PASS
+claude      different same-named skill                                    PASS
+codex       new run + restore, linked workspace                           PASS
+codex       brand-new team member                                         PASS
+codex       different same-named skill                                    PASS
+grok        new run + restore, linked workspace (2.0.25)                  PASS
+grok        brand-new team member (2.0.25)                                PASS
+grok        different same-named skill (2.0.25)                           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)                   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)                    FAIL    failed: AssertionError: expected { grossInputTokens: 200, …(6) } to match object { grossInputTokens: 200, …(6) }
+antigravity brand-new run, linked workspace                               PASS
+antigravity brand-new team member, linked workspace                       PASS
+autobyteus  brand-new run, linked workspace                               PASS
+autobyteus  brand-new team member, linked workspace                       PASS
+other       release proof control: exact                                  FAIL    failed: AssertionError: expected { markerPresent: true, …(11) } to deeply equal { markerPresent: true, …(11) }
+other       release proof control: before tool                            FAIL    failed: AssertionError: expected { markerPresent: true, …(11) } to deeply equal { markerPresent: true, …(11) }
+other       release proof control: after marker                           FAIL    failed: AssertionError: expected { markerPresent: true, …(11) } to deeply equal { markerPresent: true, …(11) }
+other       release proof control: missing marker                         FAIL    failed: AssertionError: expected { markerPresent: false, …(11) } to deeply equal { markerPresent: false, …(11) }
+other       release proof control: empty                                  FAIL    failed: AssertionError: expected { markerPresent: false, …(11) } to deeply equal { markerPresent: false, …(11) }
+other       release proof control: empty twice                            FAIL    failed: AssertionError: expected { markerPresent: false, …(11) } to deeply equal { markerPresent: false, …(11) }
+other       release proof control: denied                                 FAIL    failed: AssertionError: expected { markerPresent: false, …(11) } to deeply equal { markerPresent: false, …(11) }
+other       release proof control: no tool                                FAIL    failed: AssertionError: expected { markerPresent: true, …(11) } to deeply equal { markerPresent: true, …(11) }
+other       release proof control: wrong ledger                           FAIL    failed: AssertionError: expected { markerPresent: true, …(11) } to deeply equal { markerPresent: true, …(11) }
+other       restores history, instructions and model settings, then acce  FAIL    failed: AssertionError: expected { grossInputTokens: 200, …(6) } to match object { grossInputTokens: 200, …(6) }
+other       interrupts a running shell and counts its model usage once    FAIL    failed: AssertionError: expected { grossInputTokens: 100, …(6) } to match object { grossInputTokens: 100, …(6) }
+other       shows a turn started by Grok when a background command ends   FAIL    failed: AssertionError: expected { grossInputTokens: 300, …(6) } to match object { grossInputTokens: 300, …(6) }
+other       answers a message joining a command wake                      FAIL    failed: AssertionError: expected { grossInputTokens: 500, …(6) } to match object { grossInputTokens: 500, …(6) }
+other       stops a message joining a command wake                        FAIL    failed: AssertionError: expected { grossInputTokens: 300, …(6) } to match object { grossInputTokens: 300, …(6) }
+other       answers a message waiting at command hand-over                FAIL    failed: AssertionError: expected { grossInputTokens: 500, …(6) } to match object { grossInputTokens: 500, …(6) }
+other       stops a message waiting at command hand-over                  FAIL    failed: AssertionError: expected { grossInputTokens: 300, …(6) } to match object { grossInputTokens: 300, …(6) }
+other       answers two joined messages before continuing a goal          FAIL    failed: AssertionError: expected { grossInputTokens: 900, …(6) } to match object { grossInputTokens: 900, …(6) }
+other       stops a goal with two joined messages                         FAIL    failed: AssertionError: expected { grossInputTokens: 600, …(6) } to match object { grossInputTokens: 600, …(6) }
+other       shows watched output and command completion as separate note  FAIL    failed: AssertionError: expected { grossInputTokens: 500, …(6) } to match object { grossInputTokens: 500, …(6) }
+other       restores a 1.x conversation on 2.x without duplicating instr  FAIL    failed: AssertionError: expected { grossInputTokens: 200, …(6) } to match object { grossInputTokens: 200, …(6) }
+other       grok-build-real-versions.e2e.test.ts                          FAIL    vitest exited 1
+
+commit    5aba31aaea48ebbfbbc46e760854724d952b0a1c
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 98s, antigravity 18s, autobyteus 9s, grok-versions 362s
+result    FAIL
+logs      /private/tmp/dlv687/smoke/release-smoke-1t9nih3x
+
+== Differences in the failing Grok 2.x tests (- expected, + received) ==
+Grok 2.x > starts with AutoByteus tools and answers after a tool call | - "modelCallCount": 0, + "modelCallCount": 2,
+Grok 2.x > release proof control: exact | - "noCallCount": true, + "noCallCount": false, - "passed": true, + "passed": false,
+Grok 2.x > release proof control: before tool | - "noCallCount": true, + "noCallCount": false, - "passed": true, + "passed": false,
+Grok 2.x > release proof control: after marker | - "noCallCount": true, + "noCallCount": false, - "passed": true, + "passed": false,
+Grok 2.x > release proof control: missing marker | (same error as the next one)
+Grok 2.x > release proof control: empty | - "noCallCount": true, + "noCallCount": false,
+Grok 2.x > release proof control: empty twice | - "noCallCount": true, + "noCallCount": false,
+Grok 2.x > release proof control: denied | - "noCallCount": true, + "noCallCount": false,
+Grok 2.x > release proof control: no tool | (same error as the next one)
+Grok 2.x > release proof control: wrong ledger | - "noCallCount": true, + "noCallCount": false,
+Grok 2.x > restores history, instructions and model settings, then accepts model changes | - "modelCallCount": 0, + "modelCallCount": 2,
+Grok 2.x > interrupts a running shell and counts its model usage once | - "modelCallCount": 0, + "modelCallCount": 1,
+Grok 2.x > shows a turn started by Grok when a background command ends | (same error as the next one)
+Grok 2.x > stops a message joining a command wake | (same error as the next one)
+Grok 2.x > stops a message waiting at command hand-over | - "modelCallCount": 0, + "modelCallCount": 3,
+Grok 2.x > answers a message joining a command wake | (same error as the next one)
+Grok 2.x > answers a message waiting at command hand-over | (same error as the next one)
+Grok 2.x > shows watched output and command completion as separate notes | - "modelCallCount": 0, + "modelCallCount": 5,
+Grok 2.x > answers two joined messages before continuing a goal | - "modelCallCount": 0, + "modelCallCount": 9,
+Grok 2.x > stops a goal with two joined messages | - "modelCallCount": 0, + "modelCallCount": 6,
+restores a 1.x conversation on 2.x without duplicating instructions or retaining prompt size | - "modelCallCount": 1, + "modelCallCount": 2,
+Test Files 1 failed (1), Tests 21 failed | 32 passed (53)

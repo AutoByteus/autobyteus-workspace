@@ -1,0 +1,17 @@
+# R2 E28: git commit on the Mac right after another computer's commit; 2026-12-24T13:53:19Z; script tools/e28.py (copy: E28-git-after-another-script.py)
+# first = the computer that commits first (la, lb: Linux 6.8 laptop; oa: the storage computer in its real folder); second = the Mac, which ran git status just before. 20 pairs each.
+## run la, Mac waits 0 s after the other commit
+first: 0 of 20 commits failed 
+second: 0 of 20 commits failed 
+commits on the storage disk: 41 of 41
+lines in shared.txt: 21 of 21
+## run lb, Mac waits 1 s after the other commit
+first: 0 of 20 commits failed 
+second: 0 of 20 commits failed 
+commits on the storage disk: 41 of 41
+lines in shared.txt: 21 of 21
+## run oa, Mac waits 0 s after the other commit
+first: 0 of 20 commits failed 
+second: 0 of 20 commits failed 
+commits on the storage disk: 41 of 41
+lines in shared.txt: 21 of 21

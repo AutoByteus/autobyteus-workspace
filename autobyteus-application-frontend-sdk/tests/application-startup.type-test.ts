@@ -14,7 +14,7 @@ type Assert<Condition extends true> = Condition;
 type ApplicationCapabilityGroup = Exclude<keyof ApplicationClient, 'getApplicationInfo'>;
 type ExactApplicationCapabilityGroups = Assert<Equal<
   ApplicationCapabilityGroup,
-  'backend' | 'notifications' | 'agentCommunication' | 'computers'
+  'backend' | 'notifications' | 'agentCommunication' | 'computers' | 'requiredExtensions'
 >>;
 type BackendNotificationAliasAbsent = Assert<Equal<
   Extract<keyof ApplicationClient['backend'], 'subscribeNotifications'>,

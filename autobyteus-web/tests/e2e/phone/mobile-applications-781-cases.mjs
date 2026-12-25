@@ -151,7 +151,8 @@ export const importPhoneProbeApplications = async ({ gql, packagesRoot, linkUrl,
     await fs.writeFile(pageFile, spec.page ?? pageSource(linkUrl));
     const pkg = buildConfigurationProbePackage({ destination: path.join(packagesRoot, spec.localId), applicationId: spec.localId, fields: spec.fields, ...(spec.model ? { model: spec.model } : {}) });
     const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
-    await fs.writeFile(pkg.manifestPath, `${JSON.stringify({ ...manifest, name: spec.name, description: `${spec.name}: a test application of the phone probe (autobyteus-781).` }, null, 2)}\n`);
+    await fs.writeFile(pkg.manifestPath, `${JSON.stringify({ ...manifest, name: spec.name, description: `${spec.name}: a test application of the phone probe (autobyteus-781).`,
+      ...(spec.requiredExtensions ? { requiredExtensions: spec.requiredExtensions } : {}) }, null, 2)}\n`);
     await fs.writeFile(path.join(pkg.applicationRoot, 'backend', 'dist', 'entry.mjs'), BACKEND);
     await esbuild.build({ entryPoints: [pageFile], bundle: true, format: 'esm', outfile: path.join(pkg.applicationRoot, 'ui', 'app.js'),
       nodePaths: [path.join(root, 'autobyteus-application-devkit/node_modules'), path.join(root, 'node_modules')],

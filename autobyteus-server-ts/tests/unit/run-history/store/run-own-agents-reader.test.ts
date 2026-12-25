@@ -20,6 +20,23 @@ afterEach(async () => {
 });
 
 describe("RunOwnAgentsReader", () => {
+  it("foldersOf (autobyteus-834): an agent's folder, a team's members', an org's units'; none for a run that cannot be read", async () => {
+    const memory = await fs.mkdtemp(path.join(os.tmpdir(), "run-own-folders-"));
+    roots.push(memory);
+    await writeStoredOrgContainer(memory, { orgRunId: "org-f", units: [
+      { kind: "agent", address: "/ceo", runId: "ceo-f", workspaceRootPath: "/work/ceo" },
+      { kind: "agent_team", address: "/dev", runId: "team-g", coordinatorAddress: "/lead", members: [
+        { address: "/lead", agentRunId: "lead-g", workspaceRootPath: "/work/lead" },
+        { address: "/writer", agentRunId: "writer-g", workspaceRootPath: "/work/writer" }] }] });
+    const reader = new RunOwnAgentsReader(memory);
+    expect(await reader.foldersOf({ rootSubjectKind: "agent", rootRunId: "ceo-f" })).toEqual(["/work/ceo"]);
+    expect(await reader.foldersOf({ rootSubjectKind: "agent_team", rootRunId: "team-g" })).toEqual(["/work/lead", "/work/writer"]);
+    expect(await reader.foldersOf({ rootSubjectKind: "agent_org", rootRunId: "org-f" })).toEqual(["/work/ceo", "/work/lead", "/work/writer"]);
+    for (const rootSubjectKind of ["agent", "agent_team", "agent_org"] as const) {
+      expect(await reader.foldersOf({ rootSubjectKind, rootRunId: "gone" })).toEqual([]);
+    }
+  });
+
   it("partsOf: a team run's members and coordinator address; a missing run is null", async () => {
     const memory = await fs.mkdtemp(path.join(os.tmpdir(), "run-own-agents-"));
     roots.push(memory);

@@ -6,7 +6,6 @@ import { OrgUnitMemberViews } from "../run-history/services/org-unit-member-view
 import { AgentOrgContainerStore } from "../run-history/store/agent-org-container-store.js";
 import { AgentMemoryLayout } from "../agent-memory/store/agent-memory-layout.js";
 import { AgentRunViewProjectionService } from "../run-history/services/agent-run-view-projection-service.js";
-import { TokenUsageRunStore } from "../token-usage/providers/token-usage-run-store.js";
 import { getRunFileChangeProjectionService } from "../run-history/services/run-file-change-projection-service.js";
 import type { EpisodicCatalog } from "../agent-episodic-catalog/services/episodic-catalog.js";
 import type { OutgoingFiles } from "../agent-collaboration/execution/remote/outgoing-files.js";
@@ -31,6 +30,7 @@ import path from "node:path";
 import { RunStatusService } from "../agent-collaboration/execution/run-status-service.js";
 import { AgentRunActivity } from "../agent-collaboration/execution/agent-run-activity.js";
 import { ChildRowsFeed } from "../agent-collaboration/delegation/child-rows-feed.js";
+import { RunUsageFeed } from "../agent-collaboration/delegation/run-usage-feed.js";
 import { DelegationIndex } from "../agent-collaboration/delegation/delegation-index.js";
 import { displayNameOf } from "../agent-collaboration/delegation/collaboration-tree.js";
 import { CrossRunMessageDelivery } from "../agent-collaboration/communication/cross-run-message-delivery.js";
@@ -199,7 +199,7 @@ export const composeCollaboration = async (input: Readonly<{
   taskSide: TaskSide;
   runs: Pick<ProcessRunSupervisor, "agentRunService" | "teamRunService" | "agentOrgRunService" | "standaloneRootManager" | "teamRunHistoryService" | "delegatedWorkGuard">;
   rootResolver: CollaborationRootResolver;
-  activeRoots: Pick<ActiveCollaborationRootDirectory, "resolve" | "onRegistrationChanged">;
+  activeRoots: Pick<ActiveCollaborationRootDirectory, "resolve" | "onRegistrationChanged" | "rootOwning">;
   /** This node's channel to its peers (`null` where it has none). */
   remoteChannel: () => RemoteRunChannel | null;
   /**
@@ -368,8 +368,10 @@ export const composeCollaboration = async (input: Readonly<{
           liveStatus: (id) => runs.agentRunService.getAgentRun(id)?.getStatusSnapshot() ?? null }, agentRunId, listener)
         : null });
     // A unit run's rows are its Org container's too (org-teams-follow-definition, design DS-004).
-    const feed = new ChildRowsFeed({ streams: taskSide.viewStreams, tree, rowsChanged: (run) => runStatus.treeChanged(run),
-      containerOf: (run) => taskSide.containers.containerOfSync(run) });
+    const containerOf = (run: RootExecutionIdentity) => taskSide.containers.containerOfSync(run);
+    const feed = new ChildRowsFeed({ streams: taskSide.viewStreams, tree, rowsChanged: (run) => runStatus.treeChanged(run), containerOf });
+    new RunUsageFeed({ activity: taskSide.agentActivity, activeRoots: input.activeRoots, tree, containerOf,
+      usageChanged: (run) => runStatus.usageChanged(run) });
     releases.push(feed.follow(tree));
     // SR-010: a member leaving shows only while its team run is live (registered).
     const runTree = new RunTreeView({ tree, ownTreeOf: (run) => ownFiles.ownTreeOf(run), projection,
@@ -414,7 +416,7 @@ export const composeCollaboration = async (input: Readonly<{
     const orgUnitMembers = new OrgUnitMemberViews({ directory: taskSide.containers, teamMembers: () => teamMembers,
       isContainer: async (orgRunId) => Boolean(await new AgentOrgContainerStore().readIfContainer(new AgentMemoryLayout(memoryDir).getOrgDirPath(orgRunId), orgRunId)),
       agentViews: new AgentRunViewProjectionService(memoryDir), metadata: new AgentRunMetadataStore(memoryDir),
-      tokenUsage: new TokenUsageRunStore(), fileChanges: () => getRunFileChangeProjectionService() });
+      fileChanges: () => getRunFileChangeProjectionService() });
     releases.push(setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir, peerRunOf, units: orgUnitMembers })));
     const agentRunHistory = new AgentRunHistoryService(memoryDir, { tree, workGuard: runs.delegatedWorkGuard, episodicCatalog: input.episodicCatalog,
       applicationRunVisibility: input.applicationHost.runVisibility });
@@ -425,7 +427,7 @@ export const composeCollaboration = async (input: Readonly<{
       applicationRunVisibility: input.applicationHost.runVisibility })));
     const views = createRunViewSources({ memoryDir, streams: taskSide.viewStreams, rows: { peerRunOf, runTree }, registrations: input.activeRoots,
       closedTasks: taskSide.closedTasks, restorability });
-    const delegatedRunAgents = new DelegatedRunAgentsReader(tree, taskSide.containers);
+    const delegatedRunAgents = new DelegatedRunAgentsReader(tree, taskSide.containers, (orgRunId) => runs.agentOrgRunService.unitRunsOf(orgRunId));
     // The messages of a run's view, read one way for its page and its message references (autobyteus-615).
     const runViewMessages = new RunViewMessagesReader({ records: runRecordsOfRootOwners, delegatedRunAgents });
     // autobyteus-565: one participant's messages a page at a time, by the views' one rule, every other agent named.

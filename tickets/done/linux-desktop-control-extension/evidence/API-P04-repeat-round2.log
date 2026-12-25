@@ -1,0 +1,81 @@
+# case: API-P04 (round 2, three unchanged reruns after the one refused keys call in API-P03-P04-round2.log)
+# command: cd evidence && env -i PATH=$PATH HOME=<temp> node API-P03-P04-probe.mjs <extensions> <scratch>
+# commit: extensions 5d7fb8b
+# environment: headless GNOME 50 in ab60-e2e:run
+# date: 2026-12-24
+# what to look for: 'exact: true' and 'exactly the two typed lines'
+
+##### p04-repeat-1.log
+
+=== API-P03: a window of an X11 application
+14:52:16 windows [title, protocol]: (true, '"[[\\"TEST WINDOW\\",\\"x11\\"]]"')
+14:52:17 view: {"picture":"1280x800"}
+14:52:18 click the text field: {"outcome":"done"}
+14:52:19 type: {"outcome":"done"}
+14:52:20 the X11 field holds: Grüße: äöü ÄÖÜ ß € 你好，世界 — 🙂
+14:52:20 exact: true
+14:52:21 keys ctrl+a: {"outcome":"done"}
+14:52:22 type 10890 characters: {"outcome":"done"}
+14:52:26 the X11 field holds (length, exact): [10890,true]
+
+=== API-P04: Ptyxis, a real terminal
+14:52:32 windows [title, protocol]: (true, '"[[\\"sh\\",\\"wayland\\"]]"')
+14:52:32 view: {"picture":"1280x800"}
+14:52:33 type with terminal: true: {"outcome":"done"}
+14:52:37 type with terminal: false (Ctrl+V is not paste in a terminal): {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."}
+14:52:39 keys Return: {"outcome":"done"}
+14:52:39 keys ctrl+u: {"outcome":"done"}
+14:52:40 keys ctrl+d: {"outcome":"done"}
+14:52:40 the program ended on ctrl+d: true
+14:52:40 the terminal program received: "echo \"äöü ß € 你好\" && ls -l\nsecond line, with $HOME and `ticks`\n"
+14:52:40 exactly the two typed lines, nothing from the refused paste: true
+
+##### p04-repeat-2.log
+
+=== API-P03: a window of an X11 application
+14:53:07 windows [title, protocol]: (true, '"[[\\"TEST WINDOW\\",\\"x11\\"]]"')
+14:53:08 view: {"picture":"1280x800"}
+14:53:09 click the text field: {"outcome":"done"}
+14:53:10 type: {"outcome":"done"}
+14:53:11 the X11 field holds: Grüße: äöü ÄÖÜ ß € 你好，世界 — 🙂
+14:53:12 exact: true
+14:53:12 keys ctrl+a: {"outcome":"done"}
+14:53:13 type 10890 characters: {"outcome":"done"}
+14:53:17 the X11 field holds (length, exact): [10890,true]
+
+=== API-P04: Ptyxis, a real terminal
+14:53:23 windows [title, protocol]: (true, '"[[\\"sh\\",\\"wayland\\"]]"')
+14:53:23 view: {"picture":"1280x800"}
+14:53:24 type with terminal: true: {"outcome":"done"}
+14:53:28 type with terminal: false (Ctrl+V is not paste in a terminal): {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."}
+14:53:30 keys Return: {"outcome":"done"}
+14:53:31 keys ctrl+u: {"outcome":"done"}
+14:53:31 keys ctrl+d: {"outcome":"done"}
+14:53:31 the program ended on ctrl+d: true
+14:53:31 the terminal program received: "echo \"äöü ß € 你好\" && ls -l\nsecond line, with $HOME and `ticks`\n"
+14:53:31 exactly the two typed lines, nothing from the refused paste: true
+
+##### p04-repeat-3.log
+
+=== API-P03: a window of an X11 application
+14:53:58 windows [title, protocol]: (true, '"[[\\"TEST WINDOW\\",\\"x11\\"]]"')
+14:53:59 view: {"picture":"1280x800"}
+14:53:59 click the text field: {"outcome":"done"}
+14:54:00 type: {"outcome":"done"}
+14:54:02 the X11 field holds: Grüße: äöü ÄÖÜ ß € 你好，世界 — 🙂
+14:54:02 exact: true
+14:54:02 keys ctrl+a: {"outcome":"done"}
+14:54:03 type 10890 characters: {"outcome":"done"}
+14:54:08 the X11 field holds (length, exact): [10890,true]
+
+=== API-P04: Ptyxis, a real terminal
+14:54:14 windows [title, protocol]: (true, '"[[\\"sh\\",\\"wayland\\"]]"')
+14:54:14 view: {"picture":"1280x800"}
+14:54:15 type with terminal: true: {"outcome":"done"}
+14:54:19 type with terminal: false (Ctrl+V is not paste in a terminal): {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."}
+14:54:21 keys Return: {"outcome":"done"}
+14:54:21 keys ctrl+u: {"outcome":"done"}
+14:54:22 keys ctrl+d: {"outcome":"done"}
+14:54:22 the program ended on ctrl+d: true
+14:54:22 the terminal program received: "echo \"äöü ß € 你好\" && ls -l\nsecond line, with $HOME and `ticks`\n"
+14:54:22 exactly the two typed lines, nothing from the refused paste: true

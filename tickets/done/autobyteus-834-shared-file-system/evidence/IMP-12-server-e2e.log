@@ -1,0 +1,19 @@
+# IMP-12: server end-to-end suites around the change
+Environment: macOS 26.5.2 arm64, node v22.23.1, env -i, built server
+Date: 2026-12-23
+
+## Two-server delegation and messaging, at c28b366c40: vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+     ✓ RC-41 autobyteus-32 QR-001/AC-005: a slow router answer within the bound starts the copy (past the former 20 s request bound); a router that does not answer is refused MODEL_ROUTER_FAILED within the 50 s start bound, nothing started  80059ms
+ Test Files  1 passed (1)
+      Tests  68 passed | 2 skipped (70)
+   Duration  908.26s (transform 435ms, setup 186ms, import 441ms, tests 907.15s, environment 0ms)
+
+## Channel and private-network e2e, step 3: (see IMP-08) and the e2e groups run
+ Test Files  6 passed | 6 skipped (12)
+      Tests  32 passed | 80 skipped (112)
+   Duration  109.16s (transform 9.82s, setup 683ms, import 12.97s, tests 93.88s, environment 1ms)
+
+## At 3d8105fa91 plus the step 7 changes (committed as 56c2cb48ea): web-generated-graphql-current, node-access-model (NAS-94..96), extension-channel unit, node-route-permissions
+ Test Files  4 passed (4)
+      Tests  66 passed (66)
+   Duration  28.41s (transform 12.34s, setup 953ms, import 18.39s, tests 7.07s, environment 0ms)

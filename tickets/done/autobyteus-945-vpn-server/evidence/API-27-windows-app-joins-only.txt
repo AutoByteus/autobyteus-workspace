@@ -1,0 +1,20 @@
+API-27 - AC-014: AutoByteus for Windows offers no Start, refuses one, and joins
+Result: PASS (nat and mirrored). Commit under test: 1db6cbf876, program 69d9606, extensions 9e0ff5c.
+Environment: a new isolated desktop app of the new build whose node is told it runs in the Windows app
+(AUTOBYTEUS_WSL_NETWORKING in its .env); VPN server in a Linux container; macOS is not Windows: the program's
+own network path on Windows/WSL2 is not proven here (accepted unproven until beta, DEC-012).
+
+nat
+  VPN page: "Start the VPN on another computer / AutoByteus on Windows can join a VPN, but can't run one yet. Start
+    it on a Mac, a Linux computer or a cloud server, then join it here." No Start button.  (API-27-nat-no-start.png)
+  start asked through the page's bridge, with and without port/address -> {"refused":"CANNOT_START"};
+    page -> {"state":"new","canStart":false}                (extension.log 19:39:06Z "start: refused (CANNOT_START)")
+  join with a fresh code, the node behind source NAT: done in 548 ms, "On the VPN of 39c1f5148aa5.", server row
+    "connected"                                             (API-27-nat-joined.png)
+mirrored (same data, .env changed, app restarted)
+  Leave this VPN, then the VPN page: the same sentence, no Start; buttons "On a cloud server?" and "Join"
+                                                            (API-27-mirrored-no-start.png)
+  21:03:35 start, start with port/address -> {"refused":"CANNOT_START"} twice; page -> canStart false
+
+A Docker node ignores AUTOBYTEUS_WSL_NETWORKING (design D-13: it cannot see where it runs), so AC-014 was run on
+the desktop app's own node.

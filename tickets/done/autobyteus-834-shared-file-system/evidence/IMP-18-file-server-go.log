@@ -1,0 +1,28 @@
+# IMP-18: the file server's Go tests (no mounting)
+Command: go test -count=1 ./...
+Commit: fa59c1b (autobyteus-nfs, branch codex/autobyteus-834-shared-file-system)
+Environment: macOS 26.5.2 arm64, go1.27.4
+Date: 2026-12-23
+
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	2.124s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	4.005s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	1.999s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	3.140s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	3.602s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	3.236s
+exit=0
+
+$ go vet ./...
+exit=0
+$ gofmt -l cmd internal
+exit=0
+$ go test -race -count=1 ./...
+ok  	github.com/AutoByteus/autobyteus-file-server/cmd/autobyteus-file-server	2.817s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/door	4.811s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/folder	2.653s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/nfs	3.608s
+?   	github.com/AutoByteus/autobyteus-file-server/internal/nfstest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/share	3.587s
+ok  	github.com/AutoByteus/autobyteus-file-server/internal/xdr	3.894s
+exit=0

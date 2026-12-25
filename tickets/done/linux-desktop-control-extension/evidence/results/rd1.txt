@@ -1,0 +1,5 @@
+{"t": 0.16, "status": "asking", "remembered": false}
+{"t": 10.64, "status": "started", "waited": 10.48, "devices": 3, "screens": [[1280, 800]], "remember": true}
+{"t": 10.64, "status": "test window open: waiting for your click on it (60 s)"}
+{"t": 17.0, "clicks": 1, "text": "Hello from an agent", "screenshot_bytes": 21836}
+{"t": 17.01, "status": "finished"}

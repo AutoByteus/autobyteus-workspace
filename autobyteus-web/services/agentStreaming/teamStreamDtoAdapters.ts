@@ -16,16 +16,7 @@ export const toAgentPresentationProjectionMessage = (
   if (!runId) throw new Error('Agent presentation projection requires the exact AgentRun ID.');
   switch (message.type) {
     case 'AGENT_STATUS': return { type: message.type, payload: { ...message.payload } };
-    case 'TOKEN_USAGE_UPDATED': return {
-      type: message.type,
-      payload: {
-        ...message.payload,
-        run_id: runId,
-        run_summary_after_event: message.payload.run_summary_after_event
-          ? { ...message.payload.run_summary_after_event, root_team_run_id: null }
-          : null,
-      },
-    };
+    case 'TOKEN_USAGE_UPDATED': return { type: message.type, payload: { ...message.payload, run_id: runId } };
   }
 };
 

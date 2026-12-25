@@ -6,6 +6,10 @@ import {
 import type { TokenUsageIdentitySummary } from "../../domain/token-usage-run-record.js";
 import type { TokenUsageUnitPriceSummary } from "../../domain/token-usage-unit-price-summary.js";
 
+/** A stored field's Prisma name: `cache_read_input_tokens` is `cacheReadInputTokens`. */
+export const toPrismaField = (field: string): string =>
+  field.replace(/_([a-z0-9])/g, (_match, character: string) => character.toUpperCase());
+
 const MAX_QUALITY_FLAGS = 32;
 const MAX_QUALITY_FLAG_LENGTH = 96;
 

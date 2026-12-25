@@ -15,6 +15,9 @@ test("run-status: the server's snapshot, change and tree notice", () => {
   const changed = { type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "a", agentRunId: "a", status: "running", backgroundTasksRunning: 0, lastTurnFailed: false } };
   assert.deepEqual(parseRunStatusServerMessage(changed), changed);
   assert.deepEqual(parseRunStatusServerMessage({ type: "RUN_TREE_CHANGED", payload: { kind: "agent_org", runId: "o" } }).type, "RUN_TREE_CHANGED");
+  const usageChanged = { type: "RUN_USAGE_CHANGED", payload: { kind: "agent_team", runId: "t" } };
+  assert.deepEqual(parseRunStatusServerMessage(usageChanged), usageChanged);
+  assert.throws(() => parseRunStatusServerMessage({ ...usageChanged, payload: { ...usageChanged.payload, total_tokens: 1 } }));
   assert.throws(() => parseRunStatusServerMessage({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "a", agentRunId: "a", status: "busy", backgroundTasksRunning: 0, lastTurnFailed: false } }));
   // autobyteus-448: an agent's status and a run's state carry its running background task count (an integer, never absent).
   assert.throws(() => parseRunStatusServerMessage({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "a", agentRunId: "a", status: "idle" } }));

@@ -13,6 +13,7 @@ import type { ApplicationAgentActivityService } from "../../application-orchestr
 import type { RunningApplicationsFeed } from "../../application-orchestration/services/running-applications-feed.js";
 import type { ApplicationLinkTrustService } from "../../application-orchestration/services/application-link-trust-service.js";
 import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
+import type { ApplicationRequiredExtensionService } from "../required-extensions/application-required-extension-service.js";
 
 /** The refusal of a stopped application (autobyteus-732): the API maps it to 409 APPLICATION_STOPPED. */
 export { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
@@ -67,6 +68,8 @@ export type ApplicationPlatformRestContracts = Readonly<{
   linkSettings: ApplicationLinkSettingsRestContract;
   /** The page's computer list (autobyteus-752); the standalone host's answers `COMPUTERS_NEED_STUDIO`. */
   computers: Pick<ApplicationComputerService, "list">;
+  /** What the application's `requiredExtensions` are on this host (autobyteus-72): for Studio's screens and the page. */
+  requiredExtensions: Pick<ApplicationRequiredExtensionService, "list">;
   /** The page's agent conversation (autobyteus-789): its history read, reopen and interrupt; switch and continue (autobyteus-844). */
   agentConversations: Pick<ApplicationAgentConversationService,
     "read" | "readWithSwitching" | "reopen" | "interrupt" | "switchOptions" | "switchModel" | "continueTurn">;

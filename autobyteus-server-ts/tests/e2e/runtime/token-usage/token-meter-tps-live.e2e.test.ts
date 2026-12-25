@@ -2,7 +2,8 @@
  * TPS-LIVE / output-tps-precision AC-001–004, AC-010 (REQ-009). Real runtimes and real providers
  * (paid or local inference) through the real Studio server: public GraphQL, the agent WebSocket,
  * each runtime integration's own per-call timing and the run-side acceptance check. Asserts what
- * every model call's TOKEN_USAGE_UPDATED carries as `output_throughput`:
+ * every model call's TOKEN_USAGE_UPDATED carries as `output_throughput`, against the report that the
+ * server in this process recorded for it (none with AUTOBYTEUS_TEST_SERVER_URL):
  * - the method each runtime must choose (DEC-002): autobyteus with streamed reasoning and claude
  *   generation; codex and grok end to end; antigravity end to end when thinking > 0;
  * - the numerator is the call's own reported output;
@@ -54,11 +55,14 @@ import { getCodexAppServerClientManager } from "../../../../src/runtime-manageme
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
+import type { TokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
 import { requireOfferedAgyModel } from "../../helpers/agy-live-model.js";
 
 type RuntimeKind = "autobyteus" | "claude_agent_sdk" | "codex_app_server" | "antigravity_cli" | "grok_build";
-type Frame = { t: number; type: string; payload: Record<string, unknown> };
-type Throughput = { method: "generation" | "end_to_end"; output_tokens: number; duration_ms: number };
+/** `report`: what the server in this process recorded for a usage frame. The frame itself has only the run's summary. */
+type Frame = { t: number; type: string; payload: Record<string, unknown>; report?: TokenUsageUpdatedPayload };
+type Throughput = { method: "generation" | "end_to_end"; output_tokens: number; duration_ms: number; model: string | null };
 
 const ALL_RUNTIMES: RuntimeKind[] = ["autobyteus", "claude_agent_sdk", "codex_app_server", "antigravity_cli", "grok_build"];
 const selected = (process.env.TPS_LIVE_RUNTIMES?.split(",").map((value) => value.trim()).filter(Boolean)
@@ -81,6 +85,7 @@ suite("per-call TPS on real runtimes (live)", () => {
   const runIds: string[] = [];
   const cleanup: Array<() => Promise<unknown>> = [];
   const sockets: WebSocket[] = [];
+  const recordedUsage = watchRecordedUsage();
 
   const graphql = async <T>(query: string, variables: Record<string, unknown> = {}): Promise<T> => {
     const response = await fetch(new URL("/graphql", url), { method: "POST",
@@ -105,6 +110,7 @@ suite("per-call TPS on real runtimes (live)", () => {
   }, 120_000);
 
   afterAll(async () => {
+    recordedUsage.stop();
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
     for (const step of cleanup.reverse()) await step().catch(() => undefined);
     if (runIds.length && !externalServerUrl) await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: runIds } } });
@@ -161,7 +167,11 @@ suite("per-call TPS on real runtimes (live)", () => {
       try {
         const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
         // Content arrives as SEGMENT_CONTENT_BATCH (autobyteus-461 SR-087): read as its items, as the client does (725 B1).
-        for (const frame of agentStreamFramesOf(parsed)) frames.push({ t: Date.now(), ...frame });
+        for (const frame of agentStreamFramesOf(parsed)) {
+          const isUsage = ({ type }: { type: string }) => type === "TOKEN_USAGE_UPDATED";
+          frames.push({ t: Date.now(), ...frame,
+            ...(isUsage(frame) ? { report: recordedUsage.of(runId)[frames.filter(isUsage).length] } : {}) });
+        }
       } catch { /* not a JSON frame */ }
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
@@ -203,10 +213,10 @@ suite("per-call TPS on real runtimes (live)", () => {
     .filter((frame) => frame.type !== "SEGMENT_CONTENT")
     .map((frame) => ({ atMsSinceSend: frame.t - sentAtMs, type: frame.type,
       ...(frame.type === "TOKEN_USAGE_UPDATED" ? {
-        call_sequence: frame.payload.call_sequence, reports_model_call: frame.payload.reports_model_call,
-        model_identifier: frame.payload.model_identifier, reported_output_tokens: frame.payload.reported_output_tokens,
-        reasoning_output_tokens: frame.payload.reasoning_output_tokens, output_throughput: frame.payload.output_throughput,
-        raw_usage_json: frame.payload.raw_usage_json,
+        call_sequence: frame.report?.call_sequence, reports_model_call: frame.payload.reports_model_call,
+        model_identifier: frame.report?.model_identifier, reported_output_tokens: frame.report?.reported_output_tokens,
+        reasoning_output_tokens: frame.report?.reasoning_output_tokens, output_throughput: frame.payload.output_throughput,
+        raw_usage_json: frame.report?.raw_usage_json,
       } : {}),
       ...(frame.type.startsWith("TOOL_") ? { tool_name: frame.payload.tool_name, invocation_id: frame.payload.invocation_id } : {}),
     }));
@@ -222,10 +232,10 @@ suite("per-call TPS on real runtimes (live)", () => {
       expect(value === null || typeof value === "object", JSON.stringify(frame.payload)).toBe(true);
       if (!value) return [];
       const elapsedMs = frame.t - sentAtMs;
-      expect(Object.keys(value).sort()).toEqual(["duration_ms", "method", "output_tokens"]);
+      expect(Object.keys(value).sort()).toEqual(["duration_ms", "method", "model", "output_tokens"]);
       const expected = options.expectMethod(frame);
       if (expected) expect(value.method).toBe(expected);
-      const own = options.ownOutput ? options.ownOutput(frame) : frame.payload.reported_output_tokens as number;
+      const own = options.ownOutput ? options.ownOutput(frame) : frame.report?.reported_output_tokens ?? null;
       if (own !== null) expect(value.output_tokens).toBe(own);
       expect(value.output_tokens).toBeGreaterThanOrEqual(20);
       expect(value.duration_ms).toBeGreaterThanOrEqual(250);
@@ -234,7 +244,7 @@ suite("per-call TPS on real runtimes (live)", () => {
       expect(tps).toBeGreaterThan(0.5);
       expect(tps).toBeLessThan(5000);
       return [{ ...value, tokensPerSecond: Number(tps.toFixed(1)), receivedAtMsSinceSend: elapsedMs,
-        call_sequence: frame.payload.call_sequence, model: frame.payload.model_identifier }];
+        call_sequence: frame.report?.call_sequence }];
     });
     return readings;
   };
@@ -281,7 +291,7 @@ suite("per-call TPS on real runtimes (live)", () => {
 
   /** Codex usage reports the cumulative total; the call's own output is `last.outputTokens`. */
   const codexOwnOutput = (frame: Frame): number | null => {
-    const raw = frame.payload.raw_usage_json as { last?: { outputTokens?: unknown } } | null | undefined;
+    const raw = frame.report?.raw_usage_json as { last?: { outputTokens?: unknown } } | null | undefined;
     return typeof raw?.last?.outputTokens === "number" ? raw.last.outputTokens : null;
   };
 
@@ -382,7 +392,7 @@ suite("per-call TPS on real runtimes (live)", () => {
 
   /** AGY: generation only with zero thinking; any thinking means AGY's own (end-to-end) duration. */
   const agyMethod = (frame: Frame): Throughput["method"] | null =>
-    (frame.payload.reasoning_output_tokens as number | null) ? "end_to_end" : null;
+    frame.report?.reasoning_output_tokens ? "end_to_end" : null;
 
   runtimeIt("antigravity_cli")("API-L05 AGY long answer: a reading per DONE step; generation when thinking is 0", async () => {
     const model = await requireOfferedAgyModel(graphql);
@@ -397,7 +407,7 @@ suite("per-call TPS on real runtimes (live)", () => {
       expectMethod: agyMethod, durationAllowanceMs: 1000,
       prompt: "A farmer has 17 sheep; all but 9 run away, then he buys twice as many as remain. How many now? "
         + "Explain your reasoning in one plain-text paragraph of about 120 words. Do not use any tools." });
-    expect(modelCalls(turn).some((frame) => Number(frame.payload.reasoning_output_tokens) > 0),
+    expect(modelCalls(turn).some((frame) => Number(frame.report?.reasoning_output_tokens) > 0),
       "the thinking model reported thinking tokens").toBe(true);
   }, TURN_TIMEOUT_MS + 60_000);
 

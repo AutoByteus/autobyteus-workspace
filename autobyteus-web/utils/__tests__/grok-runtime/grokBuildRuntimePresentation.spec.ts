@@ -3,14 +3,12 @@ import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { existingRunModelHelpKey } from '../../existingRunModelHelp'
 import { autoExecuteForNewRuntimeSelection, withNewRuntimeOverridePolicy } from '../../agentRunRuntimeDraftPolicy'
 import { getSystemInstructionSourceKey } from '~/services/activity/runActivityPresentation'
-import { createTokenUsageStatisticsFormatter } from '~/components/settings/token-usage/tokenUsageStatisticsUi'
 import en from '~/localization/messages/en/workspace'
 import zhCN from '~/localization/messages/zh-CN/workspace'
 
 describe('Grok Build runtime presentation', () => {
-  it('labels the runtime and its token usage as Grok Build', () => {
+  it('labels the runtime as Grok Build', () => {
     expect(agentRuntimeName('grok_build')).toBe('Grok Build')
-    expect(createTokenUsageStatisticsFormatter((key) => key).formatRuntimeKind('grok_build')).toBe('Grok Build')
   })
 
   it('uses external-runtime model help and a Grok system-instruction source in both locales', () => {

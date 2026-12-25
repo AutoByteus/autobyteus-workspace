@@ -1,0 +1,18 @@
+# E39 (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+# app killed (-9) with the refused folder mounted, then started. VM clock
+2026-12-24T20:07:04.716Z start: starting
+2026-12-24T20:07:13.995Z start: started
+2026-12-24T20:07:14.114Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+2026-12-24T20:07:15.155Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+2026-12-24T20:07:16.200Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+2026-12-24T20:07:17.242Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+1798142761189 not-mounted folder
+1798142802162 mounted folder
+1798142832542 not-mounted folder
+Timestamp               Ty Process[PID:TID]
+2026-12-24 20:07:04.788 E  kernel[0:f0f0] [com.apple.sandbox.reporting:violation] System Policy: umount(21359) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 20:07:12.463 E  kernel[0:f0f7] [com.apple.sandbox.reporting:violation] System Policy: diskutil(21362) deny(60) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:07:12.465 Df diskarbitrationd[118:e9ea] [com.apple.DiskArbitration.diskarbitrationd:default]   diskutil [21362]:68587 queued solicitation, id = 0000000000000001:0000000000000001, kind = disk unmount, disk = /Volumes/autobyteus
+2026-12-24 20:07:12.472 Df diskarbitrationd[118:e9ea] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, ongoing.
+2026-12-24 20:07:13.869 Df diskarbitrationd[118:e9ea] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 20:07:14.097 E  kernel[0:f36d] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21645) deny(1) file-mount /Volumes/autobyteus-files/projects

@@ -1,0 +1,114 @@
+API-14 and API-13 - a node made before `vpn` existed, then `vpn` while another program holds the VPN's UDP port
+Result: PASS (both). Own Linux VM with real Docker; image = lab build of this ticket; launcher of this commit
+(scripts/public/docker unchanged since cc20fff3ef). Codes redacted.
+
+# 2026-12-24T20:10:23Z node made by the launcher of 480382a1bb (no vpn command)
+$ autobyteus-docker.sh new-container --image localhost:5000/autobyteus-server:945-api2
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api2
+945-api2: Pulling from autobyteus-server
+Digest: sha256:c94662710e8e789ca542b7584d46e9c2abea849dcf988a27b3c7689ea8f60f6a
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api2
+localhost:5000/autobyteus-server:945-api2
+[AutoByteus Docker] Started autobyteus-server-3.
+AutoByteus Docker node: autobyteus-server-3
+Container: autobyteus-server-3
+Image: localhost:5000/autobyteus-server:945-api2
+Backend: http://localhost:8004
+GraphQL: http://localhost:8004/graphql
+Workspace: /home/autobyteus/workspace -> /home/normy.guest/.autobyteus/docker-server/shared-workspace/nodes/autobyteus-server-3
+Shared folder: /home/autobyteus/shared -> /home/normy.guest/.autobyteus/docker-server/shared-workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-3-data (Docker named volume)
+[AutoByteus Docker] Waiting for autobyteus-server-3 to start (up to 90 seconds)...
+
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-3: abps_<redacted>
+Valid once, until 2026-12-24T20:40:30.028Z. It connects to 127.0.0.1:8004.
+Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.
+container id: 0347e8cd8d21  started: 2026-12-24T20:10:24.455370892Z  running: true
+ports: 8000/tcp -> 127.0.0.1:8004 
+volumes: autobyteus-server-3-server-packages:/home/autobyteus/server-packages autobyteus-server-3-data:/home/autobyteus/data autobyteus-server-3-root-home:/root autobyteus-server-3-chromium-profile:/home/vncuser/.config/chromium 
+marker: kept-since-before-vpn
+
+## the owner claims the node with its access code; GraphQL answers {"__typename":"Query"}
+
+# 2026-12-24T20:10:35Z UDP 51820 held by another program (listeners: 1)
+$ autobyteus-docker.sh vpn --name autobyteus-server-3
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api2
+945-api2: Pulling from autobyteus-server
+Digest: sha256:c94662710e8e789ca542b7584d46e9c2abea849dcf988a27b3c7689ea8f60f6a
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api2
+localhost:5000/autobyteus-server:945-api2
+error: UDP port 51820 is already used on this computer. Quit the program that uses it and run this again, or choose another port with vpn --port <port>.
+[exit 1]
+## the node after the refusal
+container id: 0347e8cd8d21  started: 2026-12-24T20:10:24.455370892Z  running: true
+ports: 8000/tcp -> 127.0.0.1:8004 
+volumes: autobyteus-server-3-data:/home/autobyteus/data autobyteus-server-3-root-home:/root autobyteus-server-3-chromium-profile:/home/vncuser/.config/chromium autobyteus-server-3-server-packages:/home/autobyteus/server-packages 
+marker: kept-since-before-vpn
+$ autobyteus-docker.sh vpn --name autobyteus-server-3 --port 51821
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api2
+945-api2: Pulling from autobyteus-server
+Digest: sha256:c94662710e8e789ca542b7584d46e9c2abea849dcf988a27b3c7689ea8f60f6a
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api2
+localhost:5000/autobyteus-server:945-api2
+[AutoByteus Docker] Recreating the container of autobyteus-server-3: the launcher configuration changed. Its named volumes are kept.
+[AutoByteus Docker] Started autobyteus-server-3.
+[AutoByteus Docker] Waiting for the VPN of autobyteus-server-3 to start (up to 180 seconds)...
+
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-3: abvpn_<redacted>
+Valid once, until 2026-12-24T20:40:43Z.
+
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-3: abps_<redacted>
+Valid once, until 2026-12-24T20:40:43.198Z. It connects to 10.94.0.1:8000.
+
+Allow UDP port 51821 in your provider's firewall.
+[exit 0]
+## the node after --port 51821
+container id: e5dc702cdceb  started: 2026-12-24T20:10:36.573953492Z  running: true
+ports: 8000/tcp -> 127.0.0.1:8004 51821/udp -> 0.0.0.0:51821 51821/udp -> [::]:51821 
+volumes: autobyteus-server-3-data:/home/autobyteus/data autobyteus-server-3-root-home:/root autobyteus-server-3-chromium-profile:/home/vncuser/.config/chromium autobyteus-server-3-server-packages:/home/autobyteus/server-packages 
+marker: kept-since-before-vpn
+$ autobyteus-docker.sh vpn --name autobyteus-server-3
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api2
+945-api2: Pulling from autobyteus-server
+Digest: sha256:c94662710e8e789ca542b7584d46e9c2abea849dcf988a27b3c7689ea8f60f6a
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api2
+localhost:5000/autobyteus-server:945-api2
+[AutoByteus Docker] autobyteus-server-3 is already running with the current image and launcher config.
+
+In AutoByteus on your computer, paste this join code under "Join a VPN you already started".
+Join code for autobyteus-server-3: abvpn_<redacted>
+Valid once, until 2026-12-24T20:40:43Z.
+
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-3: abps_<redacted>
+Valid once, until 2026-12-24T20:40:43.742Z. It connects to 10.94.0.1:8000.
+
+Allow UDP port 51821 in your provider's firewall.
+[exit 0]
+## after a second vpn, no --port
+container id: e5dc702cdceb  started: 2026-12-24T20:10:36.573953492Z  running: true
+ports: 8000/tcp -> 127.0.0.1:8004 51821/udp -> 0.0.0.0:51821 51821/udp -> [::]:51821 
+volumes: autobyteus-server-3-root-home:/root autobyteus-server-3-chromium-profile:/home/vncuser/.config/chromium autobyteus-server-3-server-packages:/home/autobyteus/server-packages autobyteus-server-3-data:/home/autobyteus/data 
+marker: kept-since-before-vpn
+$ autobyteus-docker.sh vpn --name autobyteus-server-3 --port 51820
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api2
+945-api2: Pulling from autobyteus-server
+Digest: sha256:c94662710e8e789ca542b7584d46e9c2abea849dcf988a27b3c7689ea8f60f6a
+Status: Image is up to date for localhost:5000/autobyteus-server:945-api2
+localhost:5000/autobyteus-server:945-api2
+error: UDP port 51820 is already used on this computer. Quit the program that uses it and run this again, or choose another port with vpn --port <port>.
+[exit 1]
+## after --port to the held port
+container id: e5dc702cdceb  started: 2026-12-24T20:10:36.573953492Z  running: true
+ports: 8000/tcp -> 127.0.0.1:8004 51821/udp -> 0.0.0.0:51821 51821/udp -> [::]:51821 
+volumes: autobyteus-server-3-server-packages:/home/autobyteus/server-packages autobyteus-server-3-data:/home/autobyteus/data autobyteus-server-3-root-home:/root autobyteus-server-3-chromium-profile:/home/vncuser/.config/chromium 
+marker: kept-since-before-vpn
+
+## afterwards, with the owner token taken BEFORE vpn: GraphQL answers {"__typename":"Query"}; VPN page: state server,
+## port 51821, address 203.0.113.10 (the lab's stand-in public address)
+
+## earlier in this run: `vpn` again on a running node says it is already running and prints new codes; with two
+## nodes and no --name it refuses and names them.

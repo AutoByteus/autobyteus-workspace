@@ -17,6 +17,12 @@ const sumNullable = (values: Array<number | null>): number | null => {
   return present.length > 0 ? present.reduce((sum, value) => sum + value, 0) : null;
 };
 
+/** A price step applies to one call's prompt; a total that stands for several calls is spread over them. */
+const inputTokensPerCall = (payload: TokenUsageUpdatedPayload): number | null =>
+  payload.accounting_input_tokens !== null && payload.model_calls_in_total
+    ? payload.accounting_input_tokens / payload.model_calls_in_total
+    : payload.accounting_input_tokens;
+
 const selectTier = (
   policy: ResolvedTokenPricingPolicy,
   grossInputTokens: number | null,
@@ -68,7 +74,7 @@ export class TokenCostCalculator {
   }
 
   applyPolicy(payload: TokenUsageUpdatedPayload, policy: ResolvedTokenPricingPolicy): TokenUsageUpdatedPayload {
-    const { selectedPolicy, tierInputMissing } = selectTier(policy, payload.accounting_input_tokens);
+    const { selectedPolicy, tierInputMissing } = selectTier(policy, inputTokensPerCall(payload));
     const basePriceFields = {
       currency: selectedPolicy.currency,
       input_price_per_million: selectedPolicy.input_price_per_million,

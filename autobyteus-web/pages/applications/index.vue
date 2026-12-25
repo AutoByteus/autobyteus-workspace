@@ -174,6 +174,7 @@ import { useApplicationStore, type ApplicationCatalogEntry, type UnavailableAppl
 import { useApplicationsPageStore, type RemovableApplication } from '~/stores/applicationsPageStore'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { autobyteusUpdateLink } from '~/utils/autobyteusUpdateLink'
 
 const { t: $t } = useLocalization()
 const applicationStore = useApplicationStore()
@@ -240,7 +241,7 @@ const reinstall = async (application: UnavailableApplication): Promise<void> => 
   }
 }
 
-const updateAutoByteus = () => navigateTo(windowNode.isEmbeddedWindow ? '/settings?section=updates' : '/nodes')
+const updateAutoByteus = () => navigateTo(autobyteusUpdateLink(windowNode.isEmbeddedWindow))
 
 const refresh = async (): Promise<void> => {
   refreshing.value = true

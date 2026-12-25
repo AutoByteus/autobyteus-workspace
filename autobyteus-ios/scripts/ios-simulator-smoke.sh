@@ -26,7 +26,7 @@ fi
 
 export IOS_BUNDLE_ID IOS_SHARE_EXTENSION_BUNDLE_ID MARKETING_VERSION CURRENT_PROJECT_VERSION
 "$ROOT_DIR/scripts/generate-project.sh"
-python3 "$ROOT_DIR/scripts/fake-mobile-server.py" --port "$PORT" >"$EVIDENCE_DIR/fake-mobile-server.log" 2>&1 &
+python3 "$ROOT_DIR/scripts/fake-mobile-server.py" --port "$PORT" --added-phone-name "Home Mac" >"$EVIDENCE_DIR/fake-mobile-server.log" 2>&1 &
 SERVER_PID=$!
 trap 'kill "$SERVER_PID" >/dev/null 2>&1 || true' EXIT
 sleep 1

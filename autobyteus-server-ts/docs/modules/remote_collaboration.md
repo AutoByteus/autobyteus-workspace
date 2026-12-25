@@ -76,8 +76,10 @@ later slices.
   answers B's own ordered `addresses`), then has A pair with it (`pairWithNode(address, addresses?, grant, nodeId?,
   name?)`): A asks the window's address of B, then B's addresses, and keeps the first that answers with B's node ID
   (CR-002); A sends `POST /rest/remote/pair {nodeId, name, publicKey,
-  addresses, grant}` (`addresses`: where B may reach A, in A's order: its configured and current addresses, the Docker
-  host alias when it listens on loopback, its interface addresses; at most 8). B checks the grant (unused, unexpired,
+  addresses, grant}` (`addresses`: where B may reach A, in A's order: the addresses on the network of the address A
+  asked first (autobyteus-944: B keeps the first that answers, so a pair asked over one network stays on it), then its
+  configured and current addresses, the Docker host alias when it listens on loopback, its interface addresses; at most
+  8). B checks the grant (unused, unexpired,
   `forMachine` = the caller's machine when set), asks each address's identity route at once (5 s each) and keeps the
   first, in order, that answers with A's node ID as the record's `address` (none: 409 `PAIR_ADDRESS_UNREACHABLE`, the
   grant stays unused; the message and `addresses` say why each one did not answer, which only a grant holder learns,
@@ -252,6 +254,18 @@ autobyteus-492 (CM-13): the run ID is the address across nodes too.
 - Both routes are peer routes behind the node access gate (signed, NA-9) and `PeerGateway`'s admission, like
   every `/rest/remote/*` route. A peer of an older release answers 404, read as unreachable.
 
+### Calls between the same extension on own nodes
+
+autobyteus-834: the `shared-file-system` extension role talks to itself on the owner's other nodes
+([extensions.md](./extensions.md#the-role-shared-file-system)). `POST /rest/remote/extension-messages` carries one
+question and answer (at most 64 KB each way; the client waits 5 s); `GET /rest/remote/extension-streams` is a WebSocket
+for a two-way stream. Both are peer routes behind the node access gate and `PeerGateway`'s admission, and both sides
+require the peer to be `own` and not an agents' computer (`isOwnUserNode`; `NOT_AN_OWN_NODE`). `ExtensionChannelReceiver`
+(`inbound/`) answers: the gateway, the own-node check, the extension on. A stream's raw connection goes to the node's
+carrier process (`channel/carrier-process/`, a program of its own started by `channel/stream-carrier/`), which does the
+upgrade and TLS 1.3 with both certificates checked, so the bytes never pass through either node's main thread. A
+connection that arrives by the node's own TLS port cannot be handed over and is refused; peers never come that way.
+
 The refusal codes are one list next to the port (`agent-collaboration/execution/remote/remote-refusal-codes.ts`);
 the agent-facing texts are in `domain/remote-refusals.ts`.
 
@@ -265,7 +279,8 @@ not as unreachable or "not an AutoByteus node".
 ## Reference files between nodes
 
 autobyteus-587 (CM-14, contract RFC-001): files attached to a cross-node `delegate_task` or `send_message_to` are copied
-to the receiving node, which owns its copy.
+to the receiving node, which owns its copy. A file in a [file share](./file_shares.md) is the exception (autobyteus-834,
+below): between the owner's own nodes it goes by reference.
 
 - **Wire.** `POST /rest/remote/received-files/status` `{files: [{sha256, size}]}` answers `{maxFileBytes, files:
   [{sha256, receivedBytes, complete}]}`. `PUT /rest/remote/received-files/<sha256>?fromNodeId=&toNodeId=&offset=&size=`
@@ -296,6 +311,15 @@ to the receiving node, which owns its copy.
   whose only name is its own and that nothing touched for 24 hours, and every `.partial` untouched for 24 hours. It runs
   after each committed delete (`DelegatedWorkGuard`) and at startup. `status`, completion and placement touch an entry.
   Memory Sync never exports a `received_files` folder.
+- **A file in a shared folder (autobyteus-834).** The sender asks a node only when `isOwnUserNode` allows it, the file's
+  resolved path is in a share this computer can use now: `status` then also carries `sharedFiles: [{sharedFolder:
+  {nodeId, name}, path, size}]` (`nodeId` is the storage computer's, `path` is relative with `/`) and the answer carries
+  `sharedFiles: [boolean]` in the same order. A file answered `true` is named `{sharedFolder, path, name}` in `files`
+  instead of `{sha256, size, name}`; it counts in no size limit and nothing is uploaded. Every other node gets copies and
+  is not asked. The receiver checks the same: a question or message with a shared file from any other node is refused
+  `NOT_AN_OWN_NODE` and nothing is delivered. `FileShares.localPath` alone decides that a named file is inside the share
+  (no empty or absolute path, `..`, backslash or NUL; all links resolved; a regular file inside the share's own folder):
+  refused in a question as `false`, in a message as `REFERENCE_FILE_CHECK_FAILED`.
 - **Tool-call time.** The call waits until the files arrived and the message or work packet was delivered. Codex
   (`tool_timeout_sec: 3600`) and Claude (`timeout: 3_600_000`) get an hour for the Agent Tools server; AutoByteus has no
   limit. Antigravity, Grok and ACP-based runtimes offer no per-server setting here; a transfer longer than their default

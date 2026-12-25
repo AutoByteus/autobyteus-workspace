@@ -1,0 +1,65 @@
+===== e02a 2026-12-24 20:29 load 2.05 1.19 1.45
+dockerenv: absent
+CARD before install: Desktop Control 1.0.0 Not installed Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Install
+CARD after install: Desktop Control 1.0.0 Not ready Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Not allowed yet. Show settings View log Remove
+PAGE: Not allowed yet Press Allow control. Your desktop then opens its own window: If you see several screens, click the one to share. Turn on “Allow Remote Interaction”. It is off at first. Leave “Allow Clipboard Access” on. Agents type by pasting. Leave “Remember This Selection” ticked, so you are asked only once. Press “Share”. Allow control What this means An agent sees everything on the screen you share. Pictures go to the company that runs its AI model and stay in that conversation. The orange sign in the top bar shows that an agent is using the screen. Press it to stop. Control ends aft
+APPID after install: app file: absent | store grants (app ids): []
+record: /home/tester/node-data/extensions:
+total 8
+drwxr-xr-x 4 tester tester 4096 Dec 24 19:29 desktop-control
+-rw-r--r-- 1 tester tester   37 Dec 24 19:29 state.json
+
+/home/tester/node-data/extensions/desktop-control:
+total 12
+drwxr-xr-x 2 tester tester 4096 Dec 24 19:29 data
+-rw-r--r-- 1 tester tester  508 Dec 24 19:29 extension.log
+drwxr-xr-x 4 tester tester 4096 Dec 24 19:29 package
+/home/tester/node-data/extensions
+/home/tester/node-data/extensions/desktop-control
+/home/tester/node-data/extensions/desktop-control/package
+/home/tester/node-data/extensions/desktop-control/package/extension.json
+/home/tester/node-data/extensions/desktop-control/package/server
+/home/tester/node-data/extensions/desktop-control/package/ui
+/home/tester/node-data/extensions/desktop-control/data
+/home/tester/node-data/extensions/desktop-control/extension.log
+/home/tester/node-data/extensions/state.json
+
+desktop: /home/ryan-ai/hdd_drive/autobyteus_org/scratch-60-api-e2e/journey/out/API-E02-desktop-before-allow.png
+page errors: []
+exit 0
+===== e02b 2026-12-24 20:29 load 2.98 1.46 1.53
+PAGE: Waiting for your answer In your desktop’s window: If you see several screens, click the one to share. Turn on “Allow Remote Interaction”. It is off at first. Leave “Allow Clipboard Access” on. Agents type by pasting. Leave “Remember This Selection” ticked, so you are asked only once. Press “Share”.
+CARD: Desktop Control 1.0.0 Not ready Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Not allowed yet. Hide settings View log Remove
+prompt is up; sessions 1
+exit 0
+===== e02c 2026-12-24 20:29 load 3.54 1.60 1.58
+PAGE: Allowed No agent is using the screen now. Forget permission What this means An agent sees everything on the screen you share. Pictures go to the company that runs its AI model and stay in that conversation. The orange sign in the top bar shows that an agent is using the screen. Press it to stop. Control ends after 2 minutes without use, and when the screen locks. Only agents with the desktop tools can use it. The Computer Use Operator has them. It does not protect you from a harmful program on this computer.
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Allowed. Hide settings View log Remove
+open sessions after allow: 0
+APPID after allow: app file: 644 | [Desktop Entry] | Type=Application | Name=AutoByteus Desktop Control | NoDisplay=true | store grants (app ids): [["com.autobyteus.DesktopControl"]]
+755 tester 4096 /home/tester/node-data/extensions/desktop-control/data
+600 tester 72 /home/tester/node-data/extensions/desktop-control/data/permission.json
+{'restoreToken': 'str', 'stopped': False}
+
+log: 2026-12-24T19:29:37.112Z install: desktop-control 1.0.0 from http://127.0.0.1:8781/desktop-control-1.0.0.tar.gz
+2026-12-24T19:29:37.137Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-24T19:29:37.141Z install: nothing to download; Desktop Control uses what this computer has
+2026-12-24T19:29:37.142Z install: desktop-control 1.0.0 installed and turned on
+2026-12-24T19:29:37.145Z start: starting
+2026-12-24T19:29:37.323Z start: notAllowed
+2026-12-24T19:29:37.323Z start: started
+2026-12-24T19:29:54.983Z allow: allowed
+
+store: (['<token>'],)
+
+exit 0
+===== e02d 2026-12-24 20:30 load 3.73 1.74 1.62
+portal windows after restart: (true, '0') sessions: 0
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Allowed. Hide settings View log Remove
+PAGE: Allowed No agent is using the screen now. Forget permission 
+APPID after restart: app file: 644 | [Desktop Entry] | Type=Application | Name=AutoByteus Desktop Control | NoDisplay=true | store grants (app ids): [["com.autobyteus.DesktopControl"]]
+2026-12-24T19:30:05.326Z start: starting
+2026-12-24T19:30:05.424Z start: allowed
+2026-12-24T19:30:05.424Z start: started
+
+exit 0

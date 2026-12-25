@@ -1,0 +1,17 @@
+# API-18 a phone's "New code" after the port change (old code and new one tried)
+# date: 2026-12-24 20:41-20:45 (CET)   code commit: 1db6cbf876 (the Mac app is the new build, updated in place);
+#       server node 286e4de772 (no server or program code involved in this differs)
+# env: server window of the vpn-server node in the updated Mac app; my emulator with WireGuard and AutoByteus
+
+20:41  Server's VPN page: phone row "Old address - New code".
+       Clicked "New code": Phone Setup opens (route ...way=vpn&renew=<device>), AutoByteus VPN tab, steps
+       "In WireGuard on sdk_gphone64_arm64, delete the old entry. Then tap + and scan this code." /
+       "Turn on the switch in WireGuard." / "Waiting for the phone...".
+       Decoded code (not committed): same VPN address 10.94.0.5/32, new private key, Endpoint port 51830.
+20:43  The OLD key tried on the new port from the lab's outside network:
+         old phone file  handshake=no  rx=0 tx=296   health=000
+         control (another device's file, same path)  handshake=yes rx=796  health=200
+20:44  Phone: old WireGuard entry deleted, new code imported as a file (no camera in the emulator), switched on.
+       tun0 10.94.0.5/32. Page: "sdk_gphone64_arm64 is back on your VPN." with "Open AutoByteus VPN".
+20:45  AutoByteus app force-stopped and opened: "Connected" to its saved node, no pairing asked.
+       Server: phone "connected", same device id as before. Phone list after reload: "Last seen now".

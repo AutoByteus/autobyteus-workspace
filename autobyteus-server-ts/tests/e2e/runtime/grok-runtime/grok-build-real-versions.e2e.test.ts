@@ -180,14 +180,18 @@ async function change(runId: string, llmModelIdentifier: string, effort?: string
   expect(data.updateStoppedAgentRunSelection.success, data.updateStoppedAgentRunSelection.message).toBe(true);
 }
 
-async function tokens(runId: string, calls: number, counted: number, unified: boolean) {
+/**
+ * Both lines count every call: 1.x reports each, 2.x names their number in the turn's total. `namedCalls` is lower than
+ * `calls` where Grok 2 names one too few (a prompt that took a message while it ran, `providerTurns`).
+ */
+async function tokens(runId: string, calls: number, unified: boolean, namedCalls = calls) {
   await vi.waitFor(async () => {
     const result = await graphql<{ getAgentRunTokenUsageSummary: object }>(
-      "query($id:String!) { getAgentRunTokenUsageSummary(runId:$id){ totalTokens grossInputTokens cacheReadInputTokens outputTokens usageReportCount latestModelIdentifier latestRuntimeKind latestPromptTokens } }",
+      "query($id:String!) { getAgentRunTokenUsageSummary(runId:$id){ grossInputTokens cacheReadInputTokens outputTokens modelCallCount latestModelIdentifier latestRuntimeKind latestPromptTokens } }",
       { id: runId });
     expect(result.getAgentRunTokenUsageSummary).toMatchObject({
-      totalTokens: calls * 120, grossInputTokens: calls * 100, cacheReadInputTokens: calls * 40, outputTokens: calls * 20,
-      usageReportCount: counted, latestRuntimeKind: "grok_build", latestModelIdentifier: expect.stringMatching(/^grok/),
+      grossInputTokens: calls * 100, cacheReadInputTokens: calls * 40, outputTokens: calls * 20,
+      modelCallCount: namedCalls, latestRuntimeKind: "grok_build", latestModelIdentifier: expect.stringMatching(/^grok/),
       latestPromptTokens: unified ? null : 100,
     });
   }, { timeout: 5000 });
@@ -279,7 +283,7 @@ for (const { line, installer } of versions) {
         expect(JSON.stringify(first)).not.toContain(peer);
         expect(JSON.stringify(second)).toContain(peer);
         expect(contentTextOf(frames)).toContain("LOCAL-ANSWER");
-        await tokens(runId, 2, unified ? 0 : 2, unified);
+        await tokens(runId, 2, unified);
         console.info("GROK_AGENT " + line + " instructions once; list_available_agents returned fixture; answer received");
       } finally {
         await graphql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId });
@@ -287,7 +291,7 @@ for (const { line, installer } of versions) {
     }, 120_000);
 
     if (unified) it.each([
-      "exact", "before tool", "after marker", "missing marker", "empty", "empty twice", "denied", "no tool", "wrong ledger",
+      "exact", "before tool", "after marker", "missing marker", "empty", "empty twice", "denied", "no tool", "wrong ledger", "wrong call count",
     ])("release proof control: %s", async scenario => {
       const { marker, instructions, toolNames } = releaseAgent();
       const workspaceRootPath = await fs.mkdtemp(path.join(root, "proof-"));
@@ -308,13 +312,13 @@ for (const { line, installer } of versions) {
           else model.steps.push(scenario === "missing marker" ? "Finished."
             : scenario === "after marker" ? marker + " Done." : marker);
         }
-        // Only the negative ledger control changes the reader, after the real HTTP result.
+        // Only the two negative ledger controls change the reader, after the real HTTP result.
         const badLedger = async (query: string, variables: object) => {
-          const result = await graphql<{ getAgentRunTokenUsageSummary: { totalTokens: number; usageReportCount: number } }>(query, variables);
-          result.getAgentRunTokenUsageSummary.totalTokens++;
+          const result = await graphql<{ getAgentRunTokenUsageSummary: { grossInputTokens: number; outputTokens: number; modelCallCount: number } }>(query, variables);
+          result.getAgentRunTokenUsageSummary[scenario === "wrong ledger" ? "outputTokens" : "modelCallCount"]++;
           return result;
         };
-        const proof = await releaseTurn(server.mainUrl.host, run, marker, scenario === "wrong ledger" ? badLedger : graphql, 40000);
+        const proof = await releaseTurn(server.mainUrl.host, run, marker, scenario.startsWith("wrong") ? badLedger : graphql, 40000);
         console.info("GROK_CONTROL", scenario, JSON.stringify(proof));
         if (failed || scenario === "empty") expect(model.requests).toHaveLength(3);
         expect(JSON.stringify(model.requests[0]).split(marker)).toHaveLength(2);
@@ -323,7 +327,7 @@ for (const { line, installer } of versions) {
           textBefore: scenario === "before tool", textAfter: scenario === "after marker",
           otherText: ["before tool", "after marker", "missing marker", "empty"].includes(scenario),
           toolNames: tool ? ["list_available_agents"] : [], denied: denied ? ["write_file"] : [],
-          toolPassed: tool, totalEqual: scenario !== "wrong ledger", noCallCount: true,
+          toolPassed: tool, totalEqual: scenario !== "wrong ledger", callsEqual: scenario !== "wrong call count",
           terminal: failed ? "TURN_FAILED" : "TURN_COMPLETED", stopReason: denied ? "cancelled" : failed ? "error" : "end_turn",
           passed: ["exact", "before tool", "after marker"].includes(scenario),
         });
@@ -343,7 +347,7 @@ for (const { line, installer } of versions) {
         expect(JSON.stringify(request).split(marker)).toHaveLength(2);
         await stop(run);
         await checkRequest(run, marker, "grok-4.5", "medium");
-        await tokens(run, 2, unified ? 0 : 2, unified);
+        await tokens(run, 2, unified);
         for (const [modelId, saved, expected] of [
           ["grok-4.7", undefined, "high"], ["grok-4.5", "low", "low"], ["grok-4.7", undefined, "high"],
           ["grok-plain", undefined, undefined],
@@ -445,7 +449,7 @@ for (const { line, installer } of versions) {
         const frames = await turn(run, "Sleep", { interruptOn: "TOOL_EXECUTION_STARTED" });
         expect(frames.some(f => f.type === "TOOL_EXECUTION_STARTED" && f.payload.tool_name === "run_bash")).toBe(true);
         expect(frames.some(f => f.type === "TOOL_EXECUTION_SUCCEEDED")).toBe(false);
-        await tokens(run, 1, unified ? 0 : 1, unified);
+        await tokens(run, 1, unified);
       } finally { await stop(run); }
     }, 70_000);
 
@@ -463,7 +467,7 @@ for (const { line, installer } of versions) {
         const starts = frames.filter(f => f.type === "TURN_STARTED").map(f => f.payload.turn_id);
         expect(new Set(starts).size).toBe(2);
         expect(frames.filter(f => f.type === "TURN_COMPLETED").map(f => f.payload.turn_id)).toEqual(starts);
-        await tokens(run, 3, unified ? 0 : 3, unified);
+        await tokens(run, 3, unified);
         completed = true;
       } finally {
         // A missing second turn end can also wedge stop. Never leave a real CLI running after the assertion fails.
@@ -634,6 +638,6 @@ it.runIf(enabled)("restores a 1.x conversation on 2.x without duplicating instru
   useLine("2.x", "1.x");
   try {
     await checkRequest(run, marker, "grok-4.5", "medium");
-    await tokens(run, 2, 1, true);
+    await tokens(run, 2, true);
   } finally { await stop(run); }
 }, 90_000);

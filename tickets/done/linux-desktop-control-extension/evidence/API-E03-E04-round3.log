@@ -1,0 +1,57 @@
+===== e03 2026-12-24 20:30 load 3.77 1.88 1.67
+team {
+  teamRunId: 'journey_team_21728_b9f2ea3d61504b678157760ba7ddadbf',
+  operatorRunId: 'computer_use_operator_4d4bc0e3d22b4e77982a1095309c8109',
+  operatorDefinitionId: 'computer-use-operator',
+  operatorTools: [
+    'view_desktop',
+    'click_on_desktop',
+    'drag_on_desktop',
+    'scroll_on_desktop',
+    'type_on_desktop',
+    'press_keys_on_desktop'
+  ],
+  model: 'scripted-desktop-model:lmstudio@127.0.0.1:8782'
+}
+step 1 {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/0427bbfd-6a5e-4221-863c-96fea9a62bca.png","width":1280,"height":800}
+step 2 {"uri":"/home/tester/node-data/extensions/desktop-control/data/pictures/0427bbfd-6a5e-4221-863c-96fea9a62bca.png","fileType":"image","fileName":"0427bbfd-6a5e-4221-863c-96fea9a62bca.png","metadata":{}
+step 3 {"done":true}
+step 4 {"done":true}
+step 5 {"done":true}
+step 6 {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/40aecd24-eadb-4277-a23c-6dc793ef3a18.png","width":1280,"height":800}
+step 7 {"uri":"/home/tester/node-data/extensions/desktop-control/data/pictures/40aecd24-eadb-4277-a23c-6dc793ef3a18.png","fileType":"image","fileName":"40aecd24-eadb-4277-a23c-6dc793ef3a18.png","metadata":{}
+presses [{"t":1798140623.74,"event":"press","button":1,"count":1,"x":640,"y":164},{"t":1798140625.63,"event":"press","button":1,"count":1,"x":640,"y":79}]
+last text {"t":1798140624.61,"event":"text","value":"Grüße: äöü ß € 你好"}
+image given to the model: 98371
+sessions 1
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Allowed. An agent is using the screen. Hide settings View log Remove
+PAGE: Computer Use Operator is using the screen It can look, click and type until you stop it or it finishes. Stop
+pictures: 600 95940 /home/tester/node-data/extensions/desktop-control/data/pictures/0427bbfd-6a5e-4221-863c-96fea9a62bca.png
+600 98371 /home/tester/node-data/extensions/desktop-control/data/pictures/40aecd24-eadb-4277-a23c-6dc793ef3a18.png
+
+exit 0
+===== e04 2026-12-24 20:30 load 4.34 2.10 1.75
+A step 1 {"path":"…/e90e20aa-dcbd-4f0b-8635-c5414acf7886.png","width":1280,"height":800}
+A step 2 {"done":true}
+presses added 1 | sessions 1
+after the top-bar stop sign: sessions 0 | record stopped: True
+B step 1 Error: Error executing tool 'click_on_desktop' (ID: call-ae384979-234): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to press Resume in Settin
+B step 2 Error: Error executing tool 'view_desktop' (ID: call-3b010dd0-887): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to press Resume in Settings →
+presses added while stopped 0 | sessions 0
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Stopped by you. Hide settings View log Remove
+PAGE: Stopped by you No agent can use the screen until you press Resume. Resume Forget permission
+--- node restarted; record stopped: True
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Stopped by you. Hide settings View log Remove
+PAGE: Stopped by you No agent can use the screen until you press Resume. Resume Forget permission
+C step 1 Error: Error executing tool 'view_desktop' (ID: call-153386d8-ba9): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to press Resume in Settings →
+C step 2 Error: Error executing tool 'click_on_desktop' (ID: call-dae04ae9-749): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to press Resume in Settin
+presses added 0 | sessions 0 | portal windows (true, '0')
+--- Resume pressed. PAGE: Allowed No agent is using the screen now. Forget permission  | record stopped: False | portal windows (true, '0')
+D step 1 {"path":"…/1eedea52-90fa-4e0e-bc25-4c9adfa4d7f5.png","width":1280,"height":800}
+D step 2 {"done":true}
+presses added after Resume 1 | portal windows (true, '0')
+2026-12-24T19:30:38.160Z session: stopped
+2026-12-24T19:30:53.454Z start: stopped
+2026-12-24T19:30:59.427Z resume
+
+exit 0

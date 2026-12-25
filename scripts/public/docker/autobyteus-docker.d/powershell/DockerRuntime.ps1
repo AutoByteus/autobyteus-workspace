@@ -141,8 +141,10 @@ function Pick-Port($UsedPorts, [Nullable[int]]$Preferred) {
   }
 }
 
-function Select-Ports([bool]$PreferDefaults) {
+function Select-Ports([bool]$PreferDefaults, [int]$VpnPort = 0) {
   $used = Get-UsedPorts
+  # A VPN port not yet written to the state file is taken too.
+  if ($VpnPort) { [void]$used.Add($VpnPort) }
   if ($PreferDefaults) {
     return [ordered]@{
       backend = Pick-Port $used 8001
@@ -207,7 +209,15 @@ function New-NodeState([string]$NodeName, [string]$ContainerName, [string]$Image
   $state
 }
 
+# Docker refuses to publish on an address that this computer, or the machine Docker runs on, does not have, in these
+# words (macOS, Linux, Windows). No other port helps then. Docker's message may have been wrapped on the way here.
+function Test-MissingAddressFailure([string]$Output) {
+  ($Output -replace '\r?\n', '') -match "can't assign requested address|cannot assign requested address|requested address is not valid in its context"
+}
+
+# A taken port: another port helps.
 function Test-BindFailure([string]$Output) {
+  if (Test-MissingAddressFailure $Output) { return $false }
   $Output -match 'port is already allocated|bind: address already in use|Ports are not available|address already in use|Bind for'
 }
 
@@ -249,6 +259,8 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
   $createdAt = if ($existingState) { $existingState.createdAt } else { Get-NowUtc }
   # new-container --allow-local-network: kept in the node's state for every later recreate.
   $allowLocalNetwork = ($existingState -and [bool]$existingState.allowLocalNetwork) -or [bool]$Script:RequestedAllowLocalNetwork
+  # vpn: the VPN's port, kept in the node's state for every later recreate.
+  $vpnPort = if ($Script:RequestedVpnPort) { [int]$Script:RequestedVpnPort } elseif ($existingState -and $existingState.vpnPort) { [int]$existingState.vpnPort } else { 0 }
 
   if ((Test-ContainerExists $containerName) -and -not (Test-ManagedContainer $containerName)) {
     Fail-Launcher "Container $containerName already exists and is not managed by this launcher. Use --name with another friendly name."
@@ -261,11 +273,13 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
   if ($LASTEXITCODE -ne 0) { Fail-Launcher "docker pull failed for $ImageRef" }
   $desiredImageId = Get-ImageId $ImageRef
   if (-not $desiredImageId) { Fail-Launcher "Could not inspect image $ImageRef after pull." }
+  Assert-VpnPortFree $containerName $ImageRef $vpnPort
 
   $state = $existingState
   if ($state) {
     $state.imageRef = $ImageRef
     Set-StateProperty $state 'allowLocalNetwork' $allowLocalNetwork
+    Set-StateProperty $state 'vpnPort' $vpnPort
     Set-StateProperty $state 'configHash' (Get-StateConfigHash $state)
   }
 
@@ -293,6 +307,7 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
         $startOutput = "$startOutput`n$startFailure"
       }
 
+      Assert-VpnPortNotRefused ([string]$startOutput) $vpnPort
       if (Test-BindFailure ([string]$startOutput)) {
         Write-LauncherInfo "Saved ports are unavailable; recreating $NodeName with fresh ports."
         & docker rm -f $containerName *> $null
@@ -311,10 +326,11 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
 
   for ($attempt = 1; $attempt -le $Script:MaxRunAttempts; $attempt += 1) {
     if ($attempt -gt 1 -or -not $state) {
-      $ports = Select-Ports $PreferDefaults
+      $ports = Select-Ports $PreferDefaults $vpnPort
       $PreferDefaults = $false
       $state = New-NodeState $NodeName $containerName $ImageRef $ports $createdAt
       Set-StateProperty $state 'allowLocalNetwork' $allowLocalNetwork
+      Set-StateProperty $state 'vpnPort' $vpnPort
     } else {
       $state.imageRef = $ImageRef
     }
@@ -348,12 +364,14 @@ function Start-Node([string]$NodeName, [string]$ImageRef, [bool]$PreferDefaults,
     }
 
     if (Test-ContainerExists $containerName) { & docker rm -f $containerName *> $null }
+    Assert-VpnPortNotRefused ([string]$output) $vpnPort
     if ((Test-BindFailure $output) -and $attempt -lt $Script:MaxRunAttempts) {
       Write-LauncherInfo "Port bind failed; retrying with fresh ports (attempt $($attempt + 1)/$Script:MaxRunAttempts)."
       $state = $null
       continue
     }
-    Fail-Launcher "docker run failed: $output"
+    $cause = if (Test-MissingAddressFailure $output) { "`nThis computer does not have the address the node should be published on, so another port cannot help. This is usually Tailscale being switched on or off right now; if it comes back, switch Tailscale off first." } else { '' }
+    Fail-Launcher "docker run failed: $("$output".TrimEnd())$cause`n$NodeName has no container now. Its named volumes are kept: run the same command again to start it."
   }
 }
 

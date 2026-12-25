@@ -49,6 +49,9 @@ import {
  *   second stand-in on, A's own key from machine-a is refused; through its own provider again it is taken.
  * - PN-10 (scripted AGY; autobyteus-737 AC-017): with A's second stand-in on, `delegate_task` to B answers "Network
  *   Stand-in is not on" and nothing goes through the relay; with its provider on again, B is reached.
+ * - PN-11 (autobyteus-944 AC-004): both nodes on the private network, A pairs with B at B's local network address: B
+ *   accepts, the records keep the local addresses and no machine, and no relay is asked. The nodes listen on
+ *   `0.0.0.0` for this; skipped, with the reason, on a computer without a local network.
  *
  * Prerequisites: `pnpm -C autobyteus-server-ts build`. macOS or Linux (Unix caller socket; the Windows pipe has its own
  * runner job). Run:
@@ -99,7 +102,8 @@ describe.skipIf(process.platform === "win32")("The private network between two r
   beforeAll(async () => {
     // The nodes and their stand-in programs: `../helpers/private-network-test-network.ts` (shared with the web's one-click
     // pairing test).
-    network = await startPrivateTestNetwork({ nodeEnv: agy ? { ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills" } : {} });
+    // On every interface: PN-11 addresses a node at this computer's own local network address.
+    network = await startPrivateTestNetwork({ host: "0.0.0.0", nodeEnv: agy ? { ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills" } : {} });
     ({ a, b, relayA, relayB, relayX } = network);
   }, 300_000);
 
@@ -394,4 +398,29 @@ describe.skipIf(process.platform === "win32")("The private network between two r
     expect(reached, reached.slice(0, 800)).not.toContain("is not on");
     await a.gql("mutation{ removeExtension(id: \"pn-standin-two\"){ id } }");
   }, 300_000);
+
+  it("PN-11 autobyteus-944 AC-004: with both on the private network, pairing at the local network address uses it: B accepts, both records keep the local address and no machine, signed requests work both ways, and no relay is asked", async (context) => {
+    const local = ((await (await fetch(`${b.baseUrl}/rest/remote-access/network`)).json()) as Json).network.localNetwork?.addresses?.[0] as string | undefined;
+    if (!local) context.skip("this computer has no local network address");
+    const [atA, atB] = [`http://${local}:${a.port}`, `http://${local}:${b.port}`];
+    await a.gql("mutation($n:String!){ unpairPeerNode(nodeId:$n) }", { n: b.nodeId });
+    await until("both records of the earlier pairing removed", async () => (await peerOf(a, b)) === null && (await peerOf(b, a)) === null);
+    expect((await found(a)).state, "A is still on the private network").toBe("joined");
+    relayA.closeTunnels(); relayB.closeTunnels();
+    const asked = { a: relayA.asked.length, b: relayB.asked.length };
+    const request = (await a.gql("mutation($address:String!){ pairWithNode(address:$address){ state requestId } }", { address: atB })).pairWithNode;
+    expect(request.state).toBe("waiting");
+    const waiting = (await b.gql("query{ pendingPairRequests{ id nodeId address machine account } }")).pendingPairRequests as Json[];
+    expect(waiting).toEqual([expect.objectContaining({ nodeId: a.nodeId, address: atA, machine: null, account: null })]);
+    await b.gql(`mutation($id:String!){ acceptPairRequest(id:$id){ ${PEER} } }`, { id: waiting[0]!.id });
+    await until("a stores b", async () => (await peerOf(a, b))?.paired === true, 60_000);
+    expect(await peerOf(a, b)).toMatchObject({ address: atB, machine: null, account: null, paired: true });
+    expect(await peerOf(b, a)).toMatchObject({ address: atA, machine: null, account: null, paired: true });
+    const signed = await signedBothWays(a, b);
+    expect(signed.aToB.peerNodeAvailability).toEqual({ available: true, refusalCode: null, unreachableReason: null });
+    expect(signed.bToA.peerNodeAvailability).toEqual({ available: true, refusalCode: null, unreachableReason: null });
+    expect(signed.aToB.peerNodeOffer.refusalCode).toBeNull();
+    expect(signed.bToA.peerNodeOffer.refusalCode).toBeNull();
+    expect({ a: relayA.asked.slice(asked.a), b: relayB.asked.slice(asked.b) }).toEqual({ a: [], b: [] });
+  }, 240_000);
 });

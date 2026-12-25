@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 const { apolloClientMock, apiMock } = vi.hoisted(() => ({
@@ -8,7 +8,7 @@ const { apolloClientMock, apiMock } = vi.hoisted(() => ({
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: vi.fn(() => apolloClientMock) }))
 vi.mock('~/services/api', () => ({ default: apiMock }))
 
-import { addressFormOf, boundNodePort, isPrivateNetworkAddress, usePrivateNetworkNodesStore } from '../../privateNetworkNodesStore'
+import { addressFormOf, boundNodePort, foundPairKey, isPrivateNetworkAddress, LOCAL_LOOKS, usePrivateNetworkNodesStore } from '../../privateNetworkNodesStore'
 import { useWindowNodeContextStore } from '../../windowNodeContextStore'
 
 /** autobyteus-661 T-6: Manage Nodes' private and local network (Product spec UXJ-103…UXJ-107). */
@@ -17,6 +17,13 @@ const SRV_B = 'srv_peerBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
 const OVERVIEW = { state: 'joined', message: 'Connected.', machine: { name: 'home-mac', ip: '100.88.10.10', id: 'm-home', account: 'alex@example.com' },
   machines: [{ name: 'linux-box', ip: '100.88.30.30', id: 'm-linux', account: 'alex@example.com', sharedBy: null, online: true }] }
 const settingsError = (code: string) => ({ data: null, errors: [{ message: code, extensions: { code } }] })
+const DANA = { nodeId: 'srv_local', name: 'dana-mac', address: 'http://192.168.1.30:29695' }
+const BOB_HERE = { nodeId: SRV_B, name: 'bob-laptop', address: 'http://192.168.1.20:29695' }
+const LOCAL_NETWORK = { networkId: 'gw_1', addresses: ['192.168.2.10'], allowed: false }
+/** What `GET /rest/node-access/local-network` answers for an address (this node's admission). */
+let localAnswers: Record<string, string> = {}
+const operationOf = (query: { definitions: unknown[] }): string => (query.definitions[0] as { name: { value: string } }).name.value
+const asked = (name: string): number => apolloClientMock.query.mock.calls.filter(([call]) => operationOf(call.query) === name).length
 
 const answerQueries = (overrides: Record<string, unknown> = {}) => {
   apolloClientMock.query.mockImplementation(async ({ query }: { query: { definitions: { name: { value: string } }[] } }) => {
@@ -24,25 +31,29 @@ const answerQueries = (overrides: Record<string, unknown> = {}) => {
     const data: Record<string, unknown> = {
       GetPrivateNetworkOverview: { privateNetwork: OVERVIEW },
       GetNodeVisibility: { nodeVisibility: { privateNetwork: true, localNetwork: false } },
-      GetFoundNodes: { foundNodes: { privateNetwork: { state: 'joined', message: '', nodes: [
-        { nodeId: SRV_B, name: 'bob-laptop', address: 'http://100.88.40.40:8000', mine: false, machine: { id: 'm-bob', name: 'bob-laptop', account: 'bob@example.com', sharedBy: null } }] },
-        localNetwork: [{ nodeId: SRV_B, name: 'bob-laptop', address: 'http://192.168.1.20:29695' }, { nodeId: 'srv_local', name: 'dana-mac', address: 'http://192.168.1.30:29695' }] } },
+      GetFoundOnPrivateNetwork: { foundOnPrivateNetwork: { state: 'joined', message: '', nodes: [
+        { nodeId: SRV_B, name: 'bob-laptop', address: 'http://100.88.40.40:8000', mine: false, machine: { id: 'm-bob', name: 'bob-laptop', account: 'bob@example.com', sharedBy: null } }] } },
+      GetFoundOnLocalNetwork: { foundOnLocalNetwork: [BOB_HERE, DANA] },
       GetPairRequests: { pendingPairRequests: [], outstandingPairRequests: [] },
       GetRemoteCollaborationSettings: { peerNodes: [] },
       ...overrides,
     }
     return { data: data[name] }
   })
-  apiMock.get.mockResolvedValue({ data: { network: { localNetwork: { networkId: 'gw_1', addresses: ['192.168.2.10'], allowed: false } } } })
+  apiMock.get.mockImplementation(async (url: string, config?: { params?: { address?: string } }) => (url === '/node-access/local-network'
+    ? { data: { localNetwork: localAnswers[config!.params!.address!] ?? 'none' } }
+    : { data: { network: { localNetwork: LOCAL_NETWORK } } }))
 }
 
 describe('privateNetworkNodesStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
+    localAnswers = {}
   })
+  afterEach(() => vi.useRealTimers())
 
-  it('reads the network, the switches, both Found lists and the local network; a node found on both shows once', async () => {
+  it('autobyteus-944 REQ-001 reads the network, the switches, both Found lists and the local network; a node found on both is in both', async () => {
     answerQueries()
     const store = usePrivateNetworkNodesStore()
     await store.load({ isEmbeddedWindow: true })
@@ -51,11 +62,88 @@ describe('privateNetworkNodesStore', () => {
     expect(store.accountLabel('alex@example.com')).toBe('you')
     expect(store.accountLabel('bob@example.com')).toBe('bob@example.com')
     expect(store.visibility).toEqual({ privateNetwork: true, localNetwork: false })
-    expect(store.localShown.map((node) => node.name)).toEqual(['dana-mac'])
+    expect(store.foundOnPrivate.map((node) => node.name)).toEqual(['bob-laptop'])
+    // The private list is read with the page; the local one is the local card's look.
+    expect(asked('GetFoundOnLocalNetwork')).toBe(0)
+    await store.lookOnLocalNetwork()
+    expect(store.foundOnLocal).toEqual([BOB_HERE, DANA])
     expect(store.localAllowed).toBe(false)
-    expect(store.needsLocalAllow('192.168.1.30:29695')).toBe(true)
-    expect(store.needsLocalAllow('100.88.30.30:8000')).toBe(false)
-    expect(store.needsLocalAllow('localhost:29695')).toBe(false)
+  })
+
+  it('autobyteus-944 AC-011 asks to allow only for an address on this node\'s local network that it refuses now', async () => {
+    answerQueries()
+    localAnswers = { '192.168.1.30:29695': 'notAccepted', 'office-pc:29695': 'notAccepted', '192.168.1.31:29695': 'accepted' }
+    const store = usePrivateNetworkNodesStore()
+    await store.load({ isEmbeddedWindow: true })
+    await expect(store.needsLocalAllow('192.168.1.30:29695')).resolves.toBe(true)
+    await expect(store.needsLocalAllow('office-pc:29695')).resolves.toBe(true)
+    // Accepted by the owner or by configuration, on another network, or this computer's own: no prompt.
+    await expect(store.needsLocalAllow('192.168.1.31:29695')).resolves.toBe(false)
+    await expect(store.needsLocalAllow('10.9.9.9:29695')).resolves.toBe(false)
+    expect(apiMock.get).toHaveBeenCalledWith('/node-access/local-network', { params: { address: '192.168.1.30:29695' } })
+    apiMock.get.mockClear()
+    // A private-network or loopback address is not asked about.
+    await expect(store.needsLocalAllow('100.88.30.30:8000')).resolves.toBe(false)
+    await expect(store.needsLocalAllow('localhost:29695')).resolves.toBe(false)
+    expect(apiMock.get).not.toHaveBeenCalled()
+    // WSL NAT: no local network of its own; the prompt says what to set up.
+    store.wslNat = true
+    store.localNetwork = null
+    await expect(store.needsLocalAllow('192.168.1.30:29695')).resolves.toBe(true)
+  })
+
+  it('autobyteus-944 AC-013 asks the local network 5 times and shows each answer; a node that answers later appears, and leaving the page stops it', async () => {
+    vi.useFakeTimers()
+    const answers = [[], [], [DANA], [DANA], [DANA, BOB_HERE]]
+    let look = 0
+    apolloClientMock.query.mockImplementation(async ({ query }: { query: { definitions: unknown[] } }) => {
+      expect(operationOf(query)).toBe('GetFoundOnLocalNetwork')
+      const nodes = answers[look++ % answers.length]
+      await new Promise((resolve) => setTimeout(resolve, 1_000))
+      return { data: { foundOnLocalNetwork: nodes } }
+    })
+    const store = usePrivateNetworkNodesStore()
+    const looking = store.lookOnLocalNetwork()
+    expect(store.localLooking).toBe(true)
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(store.foundOnLocal).toEqual([])
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(store.foundOnLocal).toEqual([DANA])
+    await vi.advanceTimersByTimeAsync(2_000)
+    await looking
+    expect(store.foundOnLocal).toEqual([DANA, BOB_HERE])
+    expect([look, store.localLooking]).toEqual([LOCAL_LOOKS, false])
+
+    // A newer look ends the older one; leaving the page ends it too, and a late answer changes nothing.
+    look = 0
+    void store.lookOnLocalNetwork()
+    void store.lookOnLocalNetwork()
+    store.stopLookingOnLocalNetwork()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect([look, store.localLooking, store.foundOnLocal]).toEqual([2, false, [DANA, BOB_HERE]])
+  })
+
+  it('autobyteus-944 AC-012 one request per node: Pair on its other row withdraws the first, which then shows nothing', async () => {
+    answerQueries()
+    const store = usePrivateNetworkNodesStore()
+    const waiting = (requestId: string) => ({ data: { pairWithNode: { state: 'waiting', requestId, peer: null } } })
+    apolloClientMock.mutate.mockResolvedValueOnce(waiting('req-lan')).mockResolvedValueOnce(waiting('req-other'))
+    await store.requestPair({ key: foundPairKey('local', SRV_B), address: BOB_HERE.address, nodeId: SRV_B })
+    await store.requestPair({ key: foundPairKey('local', DANA.nodeId), address: DANA.address, nodeId: DANA.nodeId })
+    apolloClientMock.mutate.mockResolvedValueOnce({ data: { cancelPairRequest: true } }).mockResolvedValueOnce(waiting('req-private'))
+    await store.requestPair({ key: foundPairKey('private', SRV_B), address: 'http://100.88.40.40:8000', nodeId: SRV_B, machine: 'm-bob' })
+    expect(apolloClientMock.mutate.mock.calls.map(([call]) => call.variables.requestId ?? call.variables.address))
+      .toEqual([BOB_HERE.address, DANA.address, 'req-lan', 'http://100.88.40.40:8000'])
+    expect(store.phases).toEqual({ [foundPairKey('local', DANA.nodeId)]: 'waiting', [foundPairKey('private', SRV_B)]: 'waiting' })
+    store.stopFollowing()
+  })
+
+  it('autobyteus-944 a look at the waiting requests reads both Found lists once', async () => {
+    answerQueries()
+    const store = usePrivateNetworkNodesStore()
+    await store.followWaiting()
+    await vi.waitFor(() => expect(store.foundOnLocal).toEqual([BOB_HERE, DANA]))
+    expect([asked('GetFoundOnPrivateNetwork'), asked('GetFoundOnLocalNetwork')]).toEqual([1, 1])
   })
 
   it('REQ-010 join first: a private-network address needs this computer\'s node on the network', async () => {
@@ -64,8 +152,12 @@ describe('privateNetworkNodesStore', () => {
     await store.load({ isEmbeddedWindow: true })
     expect(store.needsJoinFor('http://100.88.30.30:8000')).toBe(true)
     expect(store.needsJoinFor('http://192.168.1.30:29695')).toBe(false)
-    expect(isPrivateNetworkAddress('fd7a:115c:a1e0::5')).toBe(true)
-    expect(isPrivateNetworkAddress('100.128.0.1')).toBe(false)
+    expect(isPrivateNetworkAddress('fd7a:115c:a1e0::5', null)).toBe(true)
+    expect(isPrivateNetworkAddress('100.128.0.1', null)).toBe(false)
+    // autobyteus-945: a network that names its range is judged by it; Tailscale's addresses are not on it.
+    expect(isPrivateNetworkAddress('http://10.94.0.7:8000', '10.94.0.0/24')).toBe(true)
+    expect(isPrivateNetworkAddress('http://10.95.0.7:8000', '10.94.0.0/24')).toBe(false)
+    expect(isPrivateNetworkAddress('http://100.88.30.30:8000', '10.94.0.0/24')).toBe(false)
     expect(addressFormOf('http://192.168.1.20')).toBe('192.168.1.20:29695')
     expect(addressFormOf('not an address!')).toBeNull()
   })

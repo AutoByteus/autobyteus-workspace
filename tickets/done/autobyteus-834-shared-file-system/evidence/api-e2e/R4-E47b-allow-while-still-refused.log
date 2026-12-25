@@ -1,0 +1,49 @@
+# check: E47
+# command: continues E36: the mount still refused; turn Network Volumes on in System Settings, 'Later'; press nothing in the app
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:29 CET
+
+## still refused just before:
+2026-12-24 22:29:16.655 E  kernel[0:c5fd] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(15615) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 22:29:21.679 E  kernel[0:c79f] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(15757) deny(1) file-mount /Volumes/autobyteus-files/projects
+## after allowing
+22:30:06.418 Shared from other computers
+projectsConnected
+/Volumes/autobyteus-files/projects
+office · 9 GB free
+Copy path
+Disconnect
+Shared from this computer
+1798151083986 allow-switch-click
+1798151101980 password-entered
+1798151110909 later-click
+1798151145987 not-mounted no-folder doors=0 
+1798151147856 not-mounted folder mode 555 doors=1 9536
+1798151147942 mounted #4 folder doors=1 9536
+1798151157535 not-mounted folder mode 555 doors=0 
+1798151162164 not-mounted folder mode 555 doors=1 9957
+1798151162240 mounted #5 folder doors=1 9957
+1798151183514 mounted #5 folder doors=0 
+1798151183645 not-mounted folder mode 555 doors=0 
+1798151187271 not-mounted folder mode 555 doors=1 10742
+1798151187419 mounted #6 folder doors=1 10742
+1798151231844 dont-allow-click
+1798151246836 not-mounted folder mode 555 doors=1 10742
+1798151246914 not-mounted folder mode 555 doors=0 
+1798151251085 not-mounted folder mode 555 doors=1 12573
+1798151251158 not-mounted folder mode 555 doors=0 
+1798151266173 not-mounted folder mode 555 doors=1 12995
+1798151266247 not-mounted folder mode 555 doors=0 
+1798151306387 not-mounted folder mode 555 doors=1 14113
+1798151306461 not-mounted folder mode 555 doors=0 
+1798151346606 not-mounted folder mode 555 doors=1 15310
+1798151346684 not-mounted folder mode 555 doors=0 
+1798151356655 not-mounted folder mode 555 doors=1 15613
+1798151356728 not-mounted folder mode 555 doors=0 
+1798151366726 not-mounted folder mode 555 doors=1 15902
+1798151366803 mounted #7 folder doors=1 15902
+1798151386885 allow-switch-click
+1798151394948 later-click
+from-office-before
+## macOS log around it

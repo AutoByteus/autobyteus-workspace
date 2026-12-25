@@ -1,0 +1,26 @@
+# API-21, API-22; commit cbac7983b4 (code 5932b76a2f), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24; built server, nuxt dev, Google Chrome (de-DE), own TCP proxy between page and server
+OPENED {"rows":[["lead","1,234,567","23,456","$1.01 Billing unknown"],["mate","No usage yet"]],"total":["Team total","1,234,567","23,456","$1.01 Billing unknown"]}
+PASS the table equals the server's sums when it opens
+MATE WORKED {"rows":[["lead","1,234,567","23,456","$1.01 Billing unknown"],["mate","1,234,567","23,456","$1.01 Billing unknown"]],"total":["Team total","2,469,134","46,912","$2.03 Billing unknown"]}
+PASS a member not in focus changes its row and the total without a reload
+DELEGATED {"rows":[["lead","3,703,701","70,368","$3.04 Billing unknown"],["mate","1,234,567","23,456","$1.01 Billing unknown"]],"total":["Team total","4,938,268","93,824","$4.06 Billing unknown"]}
+PASS the delegated run counts in its member and in the total, live
+PASS the panel says "Includes 1 delegated run"
+lead summary {"delegatedRuns":{"delegatedRunCount":1}}
+helper run outside_helper_5736c5f2e0cb432196efb41fdd32c587
+COPY WORKED {"rows":[["lead","4,938,268","93,824","$4.06 Billing unknown"],["mate","1,234,567","23,456","$1.01 Billing unknown"]],"total":["Team total","6,172,835","117,280","$5.07 Billing unknown"]}
+PASS a later call of the delegated run alone shows in its member, live
+--- connection cut
+PASS while the connection is lost the page keeps what it showed
+--- connection back
+AFTER RECONNECT (0.2 s) {"rows":[["lead","6,172,835","117,280","$5.07 Billing unknown"],["mate","2,469,134","46,912","$2.03 Billing unknown"]],"total":["Team total","8,641,969","164,192","$7.10 Billing unknown"]}
+PASS after the connection is back the page shows the usage made meanwhile, without a reload
+PASS no reads while nobody works
+PASS usage is live again after the reconnect
+PASS the browser itself writes numbers the German way
+TOKEN TAB en Latest prompt 1,234,567 · context limit unavailable Estimated cost Includes 1 delegated run $5.07 Billing unknown · Input 6.17M · Output 117K · Cache hit 0.0% gemini-3.8-flash-low · Antigravity CLI · Billing unknown · 5 calls Part Tokens Per 1M Est. cost Uncached input 6,172,835 $0.75 $4.63 Output 117,280 $3.75 $0.44 Team Member Input Output Est. cost lead 6.17M 117K $5.07 Billing unknown mate 3.7M 70.4K $3.04 Billing unknown Team total 9.88M 188K $8.11 Billing unknown
+PASS Token tab in English: English numbers only
+STATISTICS en Back to Workspace Profile Key Vault Agent Runtimes Model Routing Token Statistics Display Language Local Tools MCP Servers Agent Packages Server Settings Extensions Updates Analytics Run details UTC RANGE This month Filters Token usage analytics loaded. Usage before Dec 24, 2026, 13:57 UTC was not tracked API cost $0.00 Estimated Billing unknown $8.11 API-equivalent cost Tokens 10.1M Cache hit 0.0% Usage over time Tokens API cost 10.1M 5.03M 0 Dec 1 Dec 7 Dec 13 Dec 18 Dec 24 Exact figures Detailed usage Group by Runtime + model Runtime Provider Key Model Runtime and model Input Cache hit Output Est. cost gemini-3.8-flash-low · Antigravity CLI · Billing unknown Input: 9.88M Cache hit: 0.0% Output: 188K Est. cost: $8.11
+PASS Token Statistics in English: English numbers only
+STATISTICS zh-CN 返回工作区 个人资料 密钥库 智能体运行时 模型路由 Token 统计 显示 语言 本地工具 MCP 服务器 智能体包 服务器设置 扩展 更新 分析 运行详情 UTC 范围 本月 筛选 Token 用量分析已加载。 2026年12月24日 13:57 UTC 之前的用量未跟踪 API 费用 $0.00 估算值 计费方式未知 $8.11 等值 API 费用 Token 1010万 缓存命中 0.0% 用量趋势 Token API 费用 1010万 503万 0 12月1日 12月7日 12月13日 12月18日 12月24日 精确数字 详细用量 分组方式 运行时 + 模型 运行时 提供商 密钥 模型 运行时和模型 输入 缓存命中 输出 预估费用 gemini-3.8-flash-low · Antigravity CLI · 计费方式未知 输入: 988万 缓存命中: 0.0% 输出: 18.8万 预估费用: $8.11
+PASS Token Statistics in Chinese: Chinese numbers and words only

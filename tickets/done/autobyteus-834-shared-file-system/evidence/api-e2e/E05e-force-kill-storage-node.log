@@ -1,0 +1,39 @@
+# Case: E05e
+# Command: node tools/e05.mjs (force-kill the storage node)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:32:01 before: {"ordinary":"active/idle","claude":"active/idle","codex":"active/idle"} mounts 1 claude:1066(parent 1, 402s) node-server:2223(parent 1, 123s) file-server:2290(parent 2223, 121s) carrier:2298(parent 2223, 121s) claude:2320(parent 2223, 121s) claude:2505(parent 2223, 61s) codex:2506(parent 2223, 61s) claude:2682(parent 2223, 60s) claude:2721(parent 2223, 60s) claude:2741(parent 2223, 60s)
+21:32:01 --- C: the storage computer’s AutoByteus is force-killed while agents on the laptop are in the share
+21:32:01 office before: node-server:949(parent 1, 1920s) file-server:1020(parent 949, 1917s) carrier:1030(parent 949, 1917s)
+21:32:01 killed main process on office 949
+21:32:01 laptop sees unreachable after 0.1s
+21:32:01 office left running: nothing
+21:32:06 laptop folder: 0 | exit 2 | stat: cannot statx '/Volumes/autobyteus-files/projects': Input/output error (5.0s)
+21:32:08 office up after 3s at 192.168.64.22
+21:32:09 laptop connected again 1.1s after the office node was up; office: node-server:1324(parent 1, 3s) file-server:1392(parent 1324, 1s) carrier:1402(parent 1324, 0s)
+21:32:09 laptop folder: 18 | exit 0 | drwx------ admin (0.0s) mounts 1 agents: {"ordinary":"active/idle","claude":"active/idle","codex":"active/idle"}
+21:32:13 claude after the storage node restart, turn took 2.53 s; status Idle
+21:32:13 claude page: les/projects
+started
+You
+Reply with the output of: pwd; cat e05-slow.txt
+DA
+Daily Assistant
+Bash
+· pwd; cat e05-slow.txt
+/Volumes/autobyteus-files/projects
+started
+You
+Run: echo after-office-restart >> e05-slow.txt; cat e05-slow.txt . Reply with the output only.
+DA
+Daily Assistant
+Bash
+· echo after-office-restart >> e05-slow.txt; cat e05-slow.txt
+started
+after-office-restart
+Context Files (0)
+(drag, paste, or upload)
+21:32:13 on the office: started | after-office-restart
+21:32:13 page errors: []

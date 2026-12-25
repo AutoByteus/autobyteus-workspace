@@ -1,0 +1,5 @@
+Signed-in Grok check on 5f1a68f4238d33b0164b2816ef1df40da8323250
+GROK_RELEASE_TURN 2.0.25 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+GROK_EXIT 0

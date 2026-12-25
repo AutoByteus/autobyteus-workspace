@@ -1,89 +1,27 @@
-import type { TokenUsageAnalyticsResult } from '~/types/tokenUsageAnalytics';
-import type { TokenUsageCostSummaryAggregate } from '~/types/tokenUsageCostSummary';
+import { toRuntimeModelUsage } from '~/services/agentStreaming/tokenUsageRunSummaryMapper';
+import { usageRowAnswer } from '~/test-support/usageFigures';
+import type { TokenUsageAnalyticsBucket, TokenUsageAnalyticsResult, TokenUsageAnalyticsRow } from '~/types/tokenUsageAnalytics';
 
-export const aggregate = (overrides: Partial<TokenUsageCostSummaryAggregate> = {}): TokenUsageCostSummaryAggregate => ({
-  grossInputTokens: 0,
-  standardInputTokens: 0,
-  cacheMissInputTokens: 0,
-  cacheReadInputTokens: 0,
-  cacheCreationInputTokens: 0,
-  cacheCreation5mInputTokens: 0,
-  cacheCreation1hInputTokens: 0,
-  outputTokens: 0,
-  reasoningOutputTokens: 0,
-  billableOutputTokens: 0,
-  totalTokens: 0,
-  cacheReadInputTokenRate: null,
-  standardInputTokenRate: null,
-  cacheCreationInputTokenRate: null,
-  cacheState: 'unknown',
-  estimatedApiInputCost: null,
-  estimatedApiStandardInputCost: null,
-  estimatedApiCacheReadInputCost: null,
-  estimatedApiCacheCreationInputCost: null,
-  estimatedApiCacheCreation5mInputCost: null,
-  estimatedApiCacheCreation1hInputCost: null,
-  estimatedApiOutputCost: null,
-  estimatedApiReasoningOutputCost: null,
-  estimatedApiTotalCost: null,
-  currency: null,
-  apiCostStatus: 'price_missing',
-  missingPriceDimensions: [],
-  pricingPolicyKey: null,
-  selectedPricingTierId: null,
-  usageReportCount: 0,
-  updatedAt: null,
-  observedRuntimeKinds: [],
-  observedModelIdentifiers: [],
-  observedModelProviders: [],
-  ...overrides,
+/** A row of the period, from its answer. */
+export const analyticsRow = (answer: ReturnType<typeof usageRowAnswer> = usageRowAnswer(), provider = 'Anthropic', modelKey = answer.modelDisplayName ?? ''): TokenUsageAnalyticsRow =>
+  ({ ...toRuntimeModelUsage(answer), provider, modelKey });
+
+export const bucket = (start: string, end: string, overrides: Partial<TokenUsageAnalyticsBucket> = {}): TokenUsageAnalyticsBucket => ({
+  bucketStart: `${start}T00:00:00.000Z`, bucketEndExclusive: `${end}T00:00:00.000Z`,
+  tokens: 10, billedCost: 0.1, unbilledApiPriceCost: null, otherCost: null, unpricedTokens: 0, ...overrides,
 });
 
-const quality = (kind = 'COMPLETE', currency: string | null = 'USD') => ({
-  kind,
-  currency,
-  missingPriceDimensions: [] as string[],
-});
-
-export const bucket = (start: string, end: string, tokens = 10) => ({
-  bucketStart: `${start}T00:00:00.000Z`,
-  bucketEndExclusive: `${end}T00:00:00.000Z`,
-  aggregate: aggregate({
-    grossInputTokens: tokens,
-    standardInputTokens: tokens,
-    totalTokens: tokens,
-    estimatedApiInputCost: tokens / 100,
-    estimatedApiStandardInputCost: tokens / 100,
-    estimatedApiTotalCost: tokens / 100,
-    currency: 'USD',
-    apiCostStatus: 'estimated',
-    usageReportCount: 1,
-  }),
-  costQuality: quality(),
-});
-
-export const analyticsResult = (overrides: Partial<TokenUsageAnalyticsResult> = {}): TokenUsageAnalyticsResult => ({
-  appliedRange: {
-    preset: 'CUSTOM',
-    startTime: '2026-01-31T00:00:00.000Z',
-    endTimeExclusive: '2026-09-01T00:00:00.000Z',
-    granularity: 'MONTH',
-  },
-  comparisonRange: {
-    startTime: '2025-07-02T00:00:00.000Z',
-    endTimeExclusive: '2026-01-31T00:00:00.000Z',
-  },
+type Figures = TokenUsageAnalyticsResult['figures'];
+export const analyticsResult = ({ figures, ...overrides }: Partial<Omit<TokenUsageAnalyticsResult, 'figures'>> & { figures?: Partial<Figures> } = {}): TokenUsageAnalyticsResult => ({
+  appliedRange: { startTime: '2026-08-01T00:00:00.000Z', endTimeExclusive: '2026-08-23T00:00:00.000Z' },
   coverage: { status: 'FULL', coverageStart: '2025-01-01T00:00:00.000Z' },
-  comparisonCoverage: { status: 'FULL', coverageStart: '2025-01-01T00:00:00.000Z' },
   appliedFilters: { runtimeKind: null, providerKey: null, modelKey: null },
-  selectedAggregate: aggregate({ totalTokens: 80, estimatedApiTotalCost: 0.8, currency: 'USD', apiCostStatus: 'estimated' }),
-  selectedCostQuality: quality(),
-  comparisonAggregate: aggregate({ totalTokens: 70, estimatedApiTotalCost: 0.7, currency: 'USD', apiCostStatus: 'estimated' }),
-  comparisonCostQuality: quality(),
-  activeDayCount: 8,
+  countsFrom: null,
+  figures: {
+    inputTokens: 400_000, outputTokens: 7_000, cacheReadRate: 0.625, cacheState: 'positive', billedCost: 0.51, unbilledApiPriceCost: null,
+    otherCost: null, unpricedTokens: 0, runtimeModels: [analyticsRow()], ...figures,
+  },
   trendBuckets: [],
-  comparisonBuckets: [],
-  breakdownRows: [],
   filterOptions: { runtimeKinds: [], providers: [], models: [] },
   ...overrides,
-} as unknown as TokenUsageAnalyticsResult);
+});

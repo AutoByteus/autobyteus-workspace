@@ -14,6 +14,10 @@ export const applicationPageBaseUrl = (backendBaseUrl: string): string => pageBa
 /** The page's computer list: `<HTTP page base>/computers`, from the backend base URL. */
 export const applicationPageComputersUrl = (backendBaseUrl: string): string => `${pageBaseOf(backendBaseUrl)}/computers`;
 
+/** The page's required extensions: `<HTTP page base>/required-extensions`, from the backend base URL (autobyteus-72). */
+export const applicationPageRequiredExtensionsUrl = (backendBaseUrl: string): string =>
+  `${pageBaseOf(backendBaseUrl)}/required-extensions`;
+
 /**
  * One computer's desktop stream: `<WS page base>/computers/<computerId>/desktop?mode=…`, from the agent-communication
  * WebSocket base URL (Studio's REST and WebSocket page bases differ). `null` when the host gives no such base.

@@ -1,5 +1,5 @@
 import type { PeerAgentRunLink, PeerTeamRunLink } from "./peer-run-link.js";
-import type { TransferredFile } from "./transferred-files.js";
+import type { SentFile } from "./transferred-files.js";
 import type { PeerDelegatedFrom } from "../../../run-history/store/agent-run-metadata-types.js";
 import { getAgentTeamAddressBasename } from "../../domain/agent-team-address.js";
 import type { CollaborationCommunicationMessage } from "../communication/collaboration-communication-message.js";
@@ -28,7 +28,7 @@ type RemoteEndpointCore = Readonly<{
    * The request that carries a prepared message from a paired agent to the endpoint, with its reference files as the
    * receiving node holds them (autobyteus-587; the message itself keeps the sender's paths).
    */
-  transmission(message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly TransferredFile[]): RemoteMessageTransmission;
+  transmission(message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly SentFile[]): RemoteMessageTransmission;
 }>;
 
 /**
@@ -82,7 +82,7 @@ const pairRule = (paired: readonly string[]) => {
 };
 
 const messageRequest = (nodeId: string, targetRoot: RemoteTargetRoot, message: CollaborationCommunicationMessage,
-  senderAddress: string | null, files: readonly TransferredFile[]): RemoteMessageTransmission => Object.freeze({
+  senderAddress: string | null, files: readonly SentFile[]): RemoteMessageTransmission => Object.freeze({
   nodeId,
   kind: "message",
   messageId: message.messageId,
@@ -105,7 +105,7 @@ export const delegatedRunEndpoint = (link: PeerAgentRunLink): DelegatedRunEndpoi
     reference: Object.freeze({ nodeId: link.nodeId, agentRunId: link.agentRunId }),
     ...pairRule([link.delegatorAgentRunId]),
     displayName: getAgentTeamAddressBasename(link.address) ?? link.agentRunId,
-    transmission: (message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly TransferredFile[]) =>
+    transmission: (message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly SentFile[]) =>
       messageRequest(link.nodeId, targetRoot, message, senderAddress, files),
   });
 };
@@ -120,7 +120,7 @@ export const delegatedTeamEndpoints = (link: PeerTeamRunLink): readonly Delegate
     reference: Object.freeze({ nodeId: link.nodeId, agentRunId: member.agentRunId }),
     ...rule,
     displayName: getAgentTeamAddressBasename(member.address) ?? member.agentRunId,
-    transmission: (message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly TransferredFile[]) =>
+    transmission: (message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly SentFile[]) =>
       messageRequest(link.nodeId, targetRoot, message, senderAddress, files),
   })));
 };
@@ -134,7 +134,7 @@ export const delegatorEndpoint = (pairedAgentRunIds: readonly string[], delegate
     ...rule,
     displayName: delegatedFrom.delegatorAgentRunId,
     // The delegating node receives it in the delegating run it named at start.
-    transmission: (message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly TransferredFile[]) =>
+    transmission: (message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly SentFile[]) =>
       messageRequest(delegatedFrom.nodeId, delegatedFrom.delegatingRun, message, senderAddress, files),
     admitsWorkPacket: (fromNodeId: string, senderAgentRunId: string, targetAgentRunId: string) =>
       fromNodeId === delegatedFrom.nodeId && senderAgentRunId === delegatedFrom.delegatorAgentRunId && rule.allowsTarget(targetAgentRunId),
@@ -151,7 +151,7 @@ export const unlinkedRunEndpoint = (input: Readonly<{ nodeId: string; agentRunId
     reference: Object.freeze({ nodeId: input.nodeId, agentRunId: input.agentRunId }),
     ...pairRule([input.pairedAgentRunId]),
     displayName: input.agentRunId,
-    transmission: (message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly TransferredFile[]): RemoteMessageTransmission => Object.freeze({
+    transmission: (message: CollaborationCommunicationMessage, senderAddress: string | null, files: readonly SentFile[]): RemoteMessageTransmission => Object.freeze({
       nodeId: input.nodeId,
       kind: "run_message",
       messageId: message.messageId,

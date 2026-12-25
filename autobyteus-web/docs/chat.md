@@ -211,6 +211,12 @@ reaches the running turn; Enter only sends (autobyteus-925; see
   stay. The server refuses while a run is running there ("Stop active runs before
   removing this workspace."). Removing the chosen folder moves the chip to Temp
   workspace.
+- On a node with [Shared File System](./settings.md) on, the menu also has a **Shared File System** group
+  (`ChatSharedFolderOptions.vue`, `stores/fileSharesStore.ts`, GraphQL `fileShares`, read each time the menu opens): each
+  shared folder's name, then where it is (`This computer` for the node's own share, else the computer's name) or why it
+  cannot be used now. Choosing one takes its path as the workspace. A share that is already a workspace or the chosen
+  folder is not listed again. A start in a share that cannot be used is refused with a sentence that the chat shows
+  ([file_shares.md](../../autobyteus-server-ts/docs/modules/file_shares.md#a-run-in-a-share)).
 
 ### Thinking menu
 

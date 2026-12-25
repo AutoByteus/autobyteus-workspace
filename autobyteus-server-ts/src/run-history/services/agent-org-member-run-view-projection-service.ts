@@ -8,8 +8,6 @@ import {
   type LocatedAgentOrgAgentExecution,
 } from "../../agent-org-execution/services/agent-org-execution-tree-location-service.js";
 import { AgentOrgRunManager } from "../../agent-org-execution/services/agent-org-run-manager.js";
-import { TokenUsageRunStore } from "../../token-usage/providers/token-usage-run-store.js";
-import type { TokenUsageRunSummaryPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
 import { locatedExecutionSource } from "../../agent-collaboration/execution/services/collaboration-execution-location-service.js";
 import { CollaborationMemberNotFoundError } from "../../agent-collaboration/execution/domain/collaboration-member-not-found-error.js";
 import {
@@ -30,7 +28,6 @@ export class AgentOrgMemberRunViewProjectionService {
   private readonly peerRunOf: PeerRunOf;
   private readonly agentViews: AgentRunViewProjectionService;
   private readonly locations: AgentOrgExecutionTreeLocationService;
-  private readonly tokenUsage: TokenUsageRunStore;
   private readonly injectedFileChanges: RunFileChangeProjectionService | null;
   private readonly units: OrgUnitMemberViews | null;
 
@@ -40,7 +37,6 @@ export class AgentOrgMemberRunViewProjectionService {
     memoryDir?: string;
     agentRunViewProjectionService?: AgentRunViewProjectionService;
     locations?: AgentOrgExecutionTreeLocationService;
-    tokenUsage?: TokenUsageRunStore;
     runFileChangeProjectionService?: RunFileChangeProjectionService;
     /** An Org container's members, read from their unit runs (org-teams-follow-definition). */
     units?: OrgUnitMemberViews;
@@ -53,22 +49,7 @@ export class AgentOrgMemberRunViewProjectionService {
       memoryDir,
       manager: AgentOrgRunManager.getInstance(),
     });
-    this.tokenUsage = options.tokenUsage ?? new TokenUsageRunStore();
     this.injectedFileChanges = options.runFileChangeProjectionService ?? null;
-  }
-
-  async getTokenUsageSummary(
-    orgRunId: string,
-    memberAddress: string,
-    agentRunId: string,
-  ): Promise<TokenUsageRunSummaryPayload> {
-    if (await this.unitOf(orgRunId, memberAddress, agentRunId)) return this.units!.tokenUsage(agentRunId.trim());
-    const location = await this.requireLocation(orgRunId, memberAddress, agentRunId);
-    const summary = await this.tokenUsage.getAgentRunSummary(location.agentRunId);
-    if (summary.run_id !== location.agentRunId || summary.root_team_run_id !== null) {
-      throw new Error(`AgentOrg token usage for '${location.agentRunId}' has incompatible root identity.`);
-    }
-    return summary;
   }
 
   /** The member's artifacts: live while the org runs, else its stored file changes. */

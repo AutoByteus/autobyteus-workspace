@@ -1,17 +1,10 @@
-import type { TokenUsageCostSummaryAggregate } from "../projections/token-usage-cost-summary-aggregate.js";
-import type {
-  TokenUsageAccountingSummarySource,
-  TokenUsageCostTotals,
-  TokenUsagePricingSummary,
-  TokenUsageTokenTotals,
-} from "./token-usage-accounting-summary.js";
-import type { CacheState } from "./token-usage-component-basis.js";
+import type { RuntimeModelUsage } from "./runtime-model.js";
+import type { NamedRuntimeModelFigures, NamedUsageFigures, UsageMoneyFigures, UsageTokenFigures } from "./usage-figures.js";
 
 export const TOKEN_USAGE_ANALYTICS_COVERAGE_ID = 1;
 export type TokenUsageAnalyticsRangePreset = "THIS_MONTH" | "LAST_MONTH" | "LAST_3_MONTHS" | "LAST_12_MONTHS" | "CUSTOM";
 export type TokenUsageAnalyticsGranularity = "DAY" | "WEEK" | "MONTH";
 export type TokenUsageAnalyticsCoverageStatus = "FULL" | "PARTIAL" | "UNAVAILABLE";
-export type TokenUsageAnalyticsCostQualityKind = "NO_USAGE" | "COMPLETE" | "PARTIAL" | "MISSING" | "LOCAL" | "MIXED_CURRENCY";
 
 export interface TokenUsageAnalyticsInput {
   rangePreset: TokenUsageAnalyticsRangePreset;
@@ -30,53 +23,28 @@ export interface TokenUsageAnalyticsRange {
 export interface TokenUsageAnalyticsRangePlan {
   preset: TokenUsageAnalyticsRangePreset;
   selected: TokenUsageAnalyticsRange;
-  comparison: TokenUsageAnalyticsRange | null;
   granularity: TokenUsageAnalyticsGranularity;
 }
 
-export interface TokenUsageAnalyticsDailyFacet extends TokenUsageAccountingSummarySource {
+/** One UTC day's usage of one runtime model at one price. */
+export interface TokenUsageAnalyticsDailyFacet extends RuntimeModelUsage {
   bucketStart: Date;
   facetKey: string;
-  identityKey: string;
   providerKey: string;
   modelKey: string;
-  runtimeKind: string;
-  modelProvider: string | null;
-  providerName: string | null;
-  modelIdentifier: string | null;
-  modelValue: string | null;
 }
 
-export interface TokenUsageAnalyticsFacetIncrement {
-  bucketStart: Date;
-  facetKey: string;
-  identityKey: string;
-  providerKey: string;
-  modelKey: string;
-  runtimeKind: string;
-  modelProvider: string | null;
-  providerName: string | null;
-  modelIdentifier: string | null;
-  modelValue: string | null;
-  cacheState: CacheState;
-  pricingSummary: TokenUsagePricingSummary;
-  tokenTotals: TokenUsageTokenTotals;
-  costTotals: TokenUsageCostTotals;
-  usageReportCount: bigint;
+/** What one call adds to its daily facet. A facet stores no count of tokens without a price: it follows from its price. */
+export interface TokenUsageAnalyticsFacetIncrement extends Omit<TokenUsageAnalyticsDailyFacet, "unpricedTokens"> {
   latestObservedAt: Date;
 }
 
 export interface TokenUsageAnalyticsSnapshot {
   coverageStart: Date;
+  /** Since when this node records how usage is paid; null when it did from its first call. */
+  billingRecordedFrom: Date | null;
   selectedFacets: TokenUsageAnalyticsDailyFacet[];
-  comparisonFacets: TokenUsageAnalyticsDailyFacet[];
   filterFacets: TokenUsageAnalyticsDailyFacet[];
-}
-
-export interface TokenUsageAnalyticsCostQuality {
-  kind: TokenUsageAnalyticsCostQualityKind;
-  currency: string | null;
-  missingPriceDimensions: string[];
 }
 
 export interface TokenUsageAnalyticsCoverage {
@@ -87,45 +55,27 @@ export interface TokenUsageAnalyticsCoverage {
 export interface TokenUsageAnalyticsBucket {
   bucketStart: Date;
   bucketEndExclusive: Date;
-  aggregate: TokenUsageCostSummaryAggregate;
-  costQuality: TokenUsageAnalyticsCostQuality;
+  figures: UsageTokenFigures & UsageMoneyFigures;
 }
 
-export interface TokenUsageAnalyticsBreakdownRow {
-  rowKey: string;
-  identityKey: string;
-  providerKey: string;
-  modelKey: string;
-  runtimeKind: string;
-  modelProvider: string | null;
-  providerName: string | null;
-  providerDisplayName: string;
-  modelIdentifier: string | null;
-  modelValue: string | null;
-  modelDisplayName: string;
-  aggregate: TokenUsageCostSummaryAggregate;
-  costQuality: TokenUsageAnalyticsCostQuality;
+export interface TokenUsageAnalyticsRow extends NamedRuntimeModelFigures {
+  provider_display_name: string;
+  model_key: string;
 }
 
 export interface TokenUsageAnalyticsFilterOptions {
   runtimeKinds: string[];
-  providers: Array<{ key: string; modelProvider: string | null; providerName: string | null; displayName: string }>;
-  models: Array<{ key: string; modelIdentifier: string | null; modelValue: string | null; displayName: string }>;
+  providers: Array<{ key: string; displayName: string }>;
+  models: Array<{ key: string; displayName: string }>;
 }
 
 export interface TokenUsageAnalyticsResult {
-  appliedRange: TokenUsageAnalyticsRangePlan["selected"] & { preset: TokenUsageAnalyticsRangePreset; granularity: TokenUsageAnalyticsGranularity };
-  comparisonRange: TokenUsageAnalyticsRange | null;
-  coverage: TokenUsageAnalyticsCoverage;
-  comparisonCoverage: TokenUsageAnalyticsCoverage | null;
+  appliedRange: TokenUsageAnalyticsRange & { preset: TokenUsageAnalyticsRangePreset; granularity: TokenUsageAnalyticsGranularity };
   appliedFilters: { runtimeKind: string | null; providerKey: string | null; modelKey: string | null };
-  selectedAggregate: TokenUsageCostSummaryAggregate;
-  selectedCostQuality: TokenUsageAnalyticsCostQuality;
-  comparisonAggregate: TokenUsageCostSummaryAggregate | null;
-  comparisonCostQuality: TokenUsageAnalyticsCostQuality | null;
-  activeDayCount: number;
+  coverage: TokenUsageAnalyticsCoverage;
+  /** `billing_recorded_from`, when the period starts before it: no earlier usage has a known billing (C-6). */
+  countsFrom: Date | null;
+  figures: Omit<NamedUsageFigures, "runtime_models"> & { runtime_models: TokenUsageAnalyticsRow[] };
   trendBuckets: TokenUsageAnalyticsBucket[];
-  comparisonBuckets: TokenUsageAnalyticsBucket[];
-  breakdownRows: TokenUsageAnalyticsBreakdownRow[];
   filterOptions: TokenUsageAnalyticsFilterOptions;
 }

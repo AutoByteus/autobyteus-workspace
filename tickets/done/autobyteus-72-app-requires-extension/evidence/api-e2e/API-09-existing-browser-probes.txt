@@ -1,0 +1,63 @@
+API-09: the existing application browser probes (UC-007: what they cover still works with the change)
+Command: pnpm -C autobyteus-web test:e2e:<name> -- --output-dir=<fresh>  (under env -i, throwaway HOME)
+Source fa83edf982 (branch HEAD d93e3a7f34), Node 22.23.2, linux-x64, Chrome 151.0.7922.173. 2026-12-25.
+
+Batch 1: bare clean environment
+  application-configuration exit 1 seconds 208
+  application-setup-without-default-runtime exit 0 seconds 112
+  application-full-mode exit 1 seconds 23
+  application-header-and-links exit 1 seconds 24
+  application-voice-input exit 1 seconds 24
+  application-page-isolation exit 1 seconds 196
+  application-listing exit 0 seconds 88
+  full-mode, header-and-links, voice-input: "browserType.launch: Executable doesn't exist at <temp HOME>/.cache/ms-playwright/…" (no browser under the temporary HOME)
+  application-configuration, page-isolation: "Timed out waiting for Enter enabled"; node log: "Antigravity CLI is not installed or not on this node's PATH."
+
+With the host inputs (PLAYWRIGHT_CHROME_EXECUTABLE_PATH; ANTIGRAVITY_CLI_COMMAND=<repo>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs AGY_FAKE_CASE=linked_skills for the first two):
+application-configuration
+  given: fake AGY
+  result: Pass  7 cases recorded (API-30a … API-30f), 7 marked Pass
+application-page-isolation
+  given: fake AGY
+  result: Pass  7 cases recorded (descriptor … d)
+application-full-mode (as shipped)
+  given: Chrome
+  result: Fail  1 cases recorded (FM-01 … FM-01)
+  error: Error: the app's team by name with its tag: PT Team: Probe Team Model Gemini test Antigravity CLI Thinking Not available for this model Folder Default folder Custom folder <temp path> Members P probe Gemini test · Antigravity CLI
+application-header-and-links (as shipped; released SDK = application-sdk-v0.6.1)
+  given: Chrome
+  result: Fail  12 cases recorded (HL-01 … HL-13)
+  error: Error: the released SDK sends no event L
+application-voice-input (as shipped; released SDK = application-sdk-v0.6.1)
+  given: Chrome
+  result: Fail  15 cases recorded (VI-01 … VI-13), 14 marked Pass
+  error: Error: {"title":"an application built with the released SDK: no microphone, nothing about dictation","releasedSdkRef":"application-sdk-v0.6.1","microphones":1,"messages":2,"hostLogLines":2,"typed":"typed as before"}
+
+Without the out-of-date expectation:
+application-full-mode, temporary copy whose only difference is that line 272 no longer requires /comes with the app/
+  given: Chrome
+  result: Pass  11 cases recorded (FM-01 … FM-11)
+application-voice-input --released-sdk-ref=application-sdk-v0.5.0 (last release without dictation)
+  given: Chrome
+  result: Pass  16 cases recorded (VI-01 … VI-14), 16 marked Pass
+application-header-and-links --released-sdk-ref=application-sdk-v0.1.1 (last release without the link event)
+  given: Chrome
+  result: Fail  15 cases recorded (HL-01 … HL-12)
+  error: Error: the sandbox blocked the released-SDK link once: 2
+
+The header-and-links remainder: the count of the browser's own sandbox message
+CONTROL on the base commit 1ef51a4a18 (separate clone, installed and built from scratch), same arguments
+  given: Chrome
+  result: Fail  15 cases recorded (HL-01 … HL-12)
+  error: Error: the sandbox blocked the released-SDK link once: 2
+  base: 2 "Blocked opening …/released-newtab" messages, as with the change. Assertions after the count: linkUrlLogged = 0 and no other browser error, on both.
+  temporary copy with message origin (change built): both messages come from the released app's frame; first +67 ms after the one click, second +1815 ms.
+  a plain sandboxed frame with no AutoByteus code, same Chrome: 1 message for one click.
+
+Runs that passed as shipped in batch 1: application-setup-without-default-runtime, application-listing.
+application-setup-without-default-runtime
+  given: Chrome found by the probe
+  result: Pass  5 cases recorded (S01 … S05), 5 marked Pass
+application-listing
+  given: Chrome found by the probe
+  result: Pass  14 cases recorded (P01 … P14), 14 marked Pass

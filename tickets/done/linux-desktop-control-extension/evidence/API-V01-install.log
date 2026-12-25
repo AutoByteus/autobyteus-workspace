@@ -1,0 +1,22 @@
+case: API-V01
+command: scratch-60-api-e2e/vm: guest-setup.sh, install-managed.sh, vm.py
+commit: core 62359603f4 (AppImage 1.5.21-beta.2), extensions 5d7fb8b, agents f0de009
+environment: QEMU/KVM Ubuntu 26.04.1, GNOME Shell 50.1, installed app (managed install layout), started from the app grid
+what to look for: card from the signed catalog installs and says 'Not allowed yet' with no missing package on stock ubuntu-desktop-minimal; pictures and token files are private; no typed text or token in any log
+date: 2026-12-24 18:07 (times inside are the VM's clock, UTC)
+
+Ubuntu 26.04.1 LTS
+gnome-shell 50.1-0ubuntu1.5
+xdg-desktop-portal 1.21.1+ds-1ubuntu3.2
+xdg-desktop-portal-gnome 50.0-0ubuntu1
+1
+== modes (after the whole run)
+700 ~/.autobyteus/server-data/extensions/desktop-control/data/pictures
+600 ~/.autobyteus/server-data/extensions/desktop-control/data/permission.json
+picture files by mode:
+      5 600
+lines with typed text in extension.log: 0
+lines with the token in extension.log: 0
+server log files with typed text: 0
+server log files with the token: 0
+user journal lines with the token: 0

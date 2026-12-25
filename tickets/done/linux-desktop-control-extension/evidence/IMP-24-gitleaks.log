@@ -1,0 +1,14 @@
+Check: IMP-24
+Command: gitleaks git --log-opts="<base>..HEAD" . in each repository
+Commit: core 6efea588d4, extensions 72e6baf
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME
+Date: 2026-12-24
+
+== core, origin/personal..HEAD (6efea588d4, origin/personal 674938a23c)
+11:45PM INF 40 commits scanned.
+11:45PM INF scanned ~1404384 bytes (1.40 MB) in 302ms
+11:45PM INF no leaks found
+== extensions, origin/main..HEAD (72e6baf, origin/main b3ec7c6)
+11:45PM INF 5 commits scanned.
+11:45PM INF scanned ~164577 bytes (164.58 KB) in 198ms
+11:45PM INF no leaks found

@@ -1,0 +1,29 @@
+# API-21 change the VPN port on the page: one computer connected, one off
+# date: 2026-12-24 20:20-20:29 (CET)   code commit: 286e4de772; extension b878fef; program 0c66797
+# (the Windows commits 1db6cbf876 / 69d9606 / 9e0ff5c change no port, member or device code)
+# env: server = Docker node in a throwaway VM; connected computer = the isolated Mac app's node;
+#      off computer = second Docker node (docker stop before the change); phone = emulator; file device.
+# page: server node window > Settings > Extensions > AutoByteus VPN > Address "Change"
+
+20:20:33  UDP port 51820 -> 51830, Save. Extension log: setAddress: done (19:20:33.197Z).
+3 s later the page shows (screenshot API-21-port-changed.png):
+  "Open UDP port 51830" / "In Docker: publish it from the container, as 51830:51830/udp." /
+  "At home: in your router, forward it to the computer that runs Docker." /
+  "The first device that connects shows that it works."
+  Devices: off computer "Old address - New code"; file device "Old address - New file";
+  connected Mac "Connected"; phone "Old address - New code".
+  "<off computer>, laptop2, and <phone> don't know the change yet. Give each a new code above."
+
+20:21     `vpn` run again (publishes the new port): first run exit 1, see API-29; second run exit 0.
+          docker port: 8000/tcp -> 127.0.0.1:8001, 51830/udp -> 0.0.0.0:51830 and [::]:51830.
+          The container was recreated (and later stopped/started several times).
+19:27:15Z server: connected Mac "connected" with 51820 no longer published -> it moved to 51830 by itself.
+
+20:27:31  off computer started again; after 60 s: its page {"state":"member","port":51820,"answers":false};
+          server row still "old". It did not come back by itself (expected).
+20:28     server page > its row > "New code": "Paste this code on <name>, under Join. Works once, for 30 minutes."
+19:28:46Z join on that computer with the code -> {"state":"member","port":51830,"ip":"10.94.0.2","answers":true}
+          server: the same row (same device id, same name, same VPN address) "connected".
+
+Observed besides: the server's name is its container ID, so recreating the container renamed it on members
+(1e09d39d66fa before, 39c1f5148aa5 after).

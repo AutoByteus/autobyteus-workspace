@@ -1,0 +1,46 @@
+Check: IMP-28
+Command: pnpm -C autobyteus-server-ts exec vitest run <files> --no-watch, per section; CEL-01: docker run --network none, fresh autobyteus/autobyteus-server:beta, worktree at /w, /.dockerenv removed, caller's uid, RUN_COMPUTER_ENGINE_LIVE_E2E=1
+Commit: core 118d3ddc72 (merge of origin/personal 19397e0ec8 into 90311056af)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME, TMPDIR=/tmp/ab60t
+Date: 2026-12-25
+
+Reading it: all pass. CEL-01 ran three times in fresh containers of the same image: the first start of the test server
+failed (TEST_SERVER_START_FAILED; the helper keeps no output, so the cause is not known), the next two passed, both with
+a temporary line in the helper that prints the server's output on a failed start (removed again). An attempt in the
+ab60-gnome-lab image stopped at "openssl ENOENT": that image has no openssl, the server image has.
+
+##### server unit, composition and architecture files
+files: tests/unit/extensions tests/integration/desktop-control/desktop-control-composition.integration.test.ts tests/unit/private-network/headless-vpn-start.test.ts tests/unit/private-network/private-network-resolver.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts
+ Test Files  10 passed (10)
+      Tests  109 passed (109)
+
+##### AC-005: Desktop Control tools on a built server
+     ✓ DTC-03: an agent whose definition does not list the tools cannot find or call them  1061ms
+     ✓ DTC-04: over Agent Tools MCP the tools are listed and work for an agent that has them, and not for one that has not  2199ms
+     ✓ DTC-05: a team member's calls carry the name of its own definition  1203ms
+     ✓ DTC-06: turned off it is not on again, and removing it while off tells the part that it is being removed  946ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+##### signed catalog on a built server
+     ✓ EXT-01c Install downloads, checks and installs the package, and the extension runs  372ms
+     ✓ EXT-01d Update to a newer catalog version swaps the package and the extension keeps running  397ms
+     ✓ EXT-01e the installed extension is still installed, enabled and ready after a node restart  2906ms
+     ✓ EXT-01f a wrong checksum and a package with a .. entry install nothing and say why  386ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+
+##### CEL-01, computers (-t CEL-01), attempt 1
+Error: TEST_SERVER_START_FAILED
+ Test Files  1 failed (1)
+      Tests  14 skipped (14)
+
+##### CEL-01, attempt 2
+     ✓ CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the host's Docker is never called  2965ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 13 skipped (14)
+
+##### CEL-01, attempt 3
+     ✓ CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the host's Docker is never called  2989ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 13 skipped (14)

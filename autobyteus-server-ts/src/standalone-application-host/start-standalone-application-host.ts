@@ -4,6 +4,8 @@ import { nodeCertificateDirectory } from "../node-https/node-certificate.js";
 import { NativeCommandShutdown } from "../compositions/native-command-shutdown.js";
 import { composeStandaloneCredentialProxy, type StandaloneCredentialProxy } from "../compositions/standalone-credential-proxy.js";
 import { composeRemoteFiles } from "../compositions/remote-files-composition.js";
+import { composeFileShares } from "../compositions/file-shares-composition.js";
+import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import { REMOTE_COLLABORATION_OFF_DISCOVERY } from "../agent-tools/agent-discovery/agent-discovery-refusal.js";
 import "reflect-metadata";
 import type { FastifyInstance } from "fastify";
@@ -216,9 +218,13 @@ export const startStandaloneApplicationHost = async (
       console.warn(`DEFINITION_ADMISSION_UNAVAILABLE:${diagnostic.subjectKind}:${diagnostic.definitionId ?? "unknown"}:${diagnostic.code}:${diagnostic.definitionPath}`);
     }
     const workspaceManager = getWorkspaceManager();
+    // autobyteus-834: this host has no extensions, so it has no file shares.
+    const fileShares = composeFileShares({ extensions: null, ownNodeId: () => getNodeIdentityService().getNodeId(),
+      workspaces: workspaceManager, dataDir: processResources.appConfig.getAppDataDir() });
     // autobyteus-587: this host has no peers, so its roots' file transfer refuses any file (its channel answers null).
     const files = composeRemoteFiles({ appDataDir: processResources.appConfig.getAppDataDir(),
-      memoryDir: processResources.appConfig.getMemoryDir(), channel: () => null, workspaces: workspaceManager });
+      memoryDir: processResources.appConfig.getMemoryDir(), channel: () => null, fileShares: () => fileShares,
+      workspaces: workspaceManager });
     const contextFilePathEnvironment = createContextFilePathEnvironment({
       appDataDir: processResources.appConfig.getAppDataDir(),
       baseUrl: processResources.appConfig.getBaseUrl(),
@@ -327,6 +333,7 @@ export const startStandaloneApplicationHost = async (
       selectedApplicationIds: new Set([selection.applicationId]),
       // Computers need AutoByteus Studio (autobyteus-752, DS-008).
       computers: { kind: "standalone" },
+      extensions: { kind: "standalone" },
       // The host's stderr is the `dev`/`start` terminal: a handler's stack shows there (autobyteus-810, DS-005).
       workerStderrEcho: process.stderr,
       conversationSwitching: standaloneConversationSwitchSources({

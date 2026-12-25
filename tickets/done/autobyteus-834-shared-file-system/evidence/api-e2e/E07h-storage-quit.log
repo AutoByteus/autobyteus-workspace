@@ -1,0 +1,23 @@
+# Case: E07h
+# Command: tools/e07h-storage-quit.sh and e07h-time.sh, run over SSH inside e834-a (normal stop = SIGTERM of the node main process)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VM e834-a (office, the storage computer, Ubuntu 24.04, kernel 7.0); built server; no other computer running
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+04:27:05 before the node starts (after the VM was shut down): | path: lrwxrwxrwx 1 root root 27 Dec 24 00:30 /Volumes/autobyteus-files/projects -> /home/admin/j/real-projects | files-mounts: 0 | programs: 0
+up after 5s at 192.168.64.22
+04:27:19 running: | path: lrwxrwxrwx 1 root root 27 Dec 24 04:27 /Volumes/autobyteus-files/projects -> /home/admin/j/real-projects | files-mounts: 0 | programs: 2
+04:27:19 fileShares: {"data":{"fileShares":[{"computer":null,"name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ok"},{"computer":"mac","name":"usbmac","path":"/Volumes/autobyteus-files/usbmac","state":"ended"},{"computer":"mac","name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"unreachable"}]}}
+04:27:20 normal stop (SIGTERM) of the main process
+04:27:25 main process gone: yes
+04:27:31 stopped: | path: ls: cannot access '/Volumes/autobyteus-files/projects': No such file or directory | files-mounts: 0 | programs: 0
+04:27:31 files in the real folder unchanged: yes
+up after 3s at 192.168.64.22
+04:27:44 started again: | path: lrwxrwxrwx 1 root root 27 Dec 24 04:27 /Volumes/autobyteus-files/projects -> /home/admin/j/real-projects | files-mounts: 0 | programs: 2
+04:27:44 fileShares: {"data":{"fileShares":[{"computer":null,"name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ok"},{"computer":"mac","name":"usbmac","path":"/Volumes/autobyteus-files/usbmac","state":"ended"},{"computer":"mac","name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"unreachable"}]}}
+04:27:50 stopped at the end: | path: ls: cannot access '/Volumes/autobyteus-files/projects': No such file or directory | files-mounts: 0 | programs: 0
+
+--- timing, three normal stops
+04:28:18 round 1: link gone 0 s after the stop signal; process exited after 5.4 s; programs left 0
+04:28:40 round 2: link gone 0 s after the stop signal; process exited after 5.4 s; programs left 0
+04:29:00 round 3: link gone .1 s after the stop signal; process exited after 5.4 s; programs left 0

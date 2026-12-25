@@ -1,0 +1,29 @@
+# case: API-E04
+# command: scratch journey/e04.mjs (scripted agent; click on GNOME's stop sign; node restart; Resume on the card)
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4
+# environment: built node in the GNOME test desktop
+# date: 2026-12-24 14:04
+# what to look for: after the stop sign 'sessions 0', 'record stopped: True', B and C answered refused reason stopped with 0 presses, also after the restart; after Resume no portal window and D clicks once
+A step 1 {"path":"…/b1001560-00f9-4176-88da-9311e037ae70.png","width":1280,"height":800}
+A step 2 {"done":true}
+presses added 1 | sessions 1
+after the top-bar stop sign: sessions 0 | record stopped: True
+B step 1 Error: Error executing tool 'click_on_desktop' (ID: call-1d21ea2a-e6b): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to press Resume in Settin
+B step 2 Error: Error executing tool 'view_desktop' (ID: call-4be5edc9-44e): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to press Resume in Settings →
+presses added while stopped 0 | sessions 0
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Stopped by you. Hide settings View log Remove
+PAGE: Stopped by you No agent can use the screen until you press Resume. Resume Forget permission
+--- node restarted; record stopped: True
+CARD: Desktop Control 1.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Stopped by you. Hide settings View log Remove
+PAGE: Stopped by you No agent can use the screen until you press Resume. Resume Forget permission
+C step 1 Error: Error executing tool 'view_desktop' (ID: call-815d62cc-dbf): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to press Resume in Settings →
+C step 2 Error: Error executing tool 'click_on_desktop' (ID: call-d6d67ed6-bd2): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"stopped","message":"The user stopped Desktop Control. Ask them to press Resume in Settin
+presses added 0 | sessions 0 | portal windows (true, '0')
+--- Resume pressed. PAGE: Allowed No agent is using the screen now. Forget permission  | record stopped: False | portal windows (true, '0')
+D step 1 {"path":"…/b840827b-3fa3-46f7-b2a0-da941690ca40.png","width":1280,"height":800}
+D step 2 {"done":true}
+presses added after Resume 1 | portal windows (true, '0')
+2026-12-24T13:04:12.071Z session: stopped
+2026-12-24T13:04:21.870Z start: stopped
+2026-12-24T13:04:27.642Z resume
+

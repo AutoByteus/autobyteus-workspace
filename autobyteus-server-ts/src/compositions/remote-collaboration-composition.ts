@@ -1,6 +1,7 @@
 import { getCollaboratorAdmission } from "../agent-collaboration/collaborators/collaborator-definition-catalog.js";
 import { PeerRunMembersReceiver, type PeerRunMembersTaskSide } from "../remote-collaboration/inbound/peer-run-members-receiver.js";
 import type { ReceivedFiles } from "../remote-collaboration/inbound/received-files.js";
+import type { ExtensionsFromOwnNodes } from "../remote-collaboration/inbound/extension-channel-receiver.js";
 import { LiveAgentOrgContainer } from "../agent-org-execution/container/live-agent-org-container.js";
 import type { AgentRunService } from "../agent-execution/services/agent-run-service.js";
 import type { AgentOrgRunService } from "../agent-org-execution/services/agent-org-run-service.js";
@@ -78,7 +79,9 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
   closedDelegations: ClosedDelegations;
   /** FU-003: this node's Task entries, which keep the members of a Team run a peer started for this node's delegation. */
   taskResources: PeerRunMembersTaskSide;
-}>): Readonly<{ services: RemoteCollaborationServices; release: () => void }> => {
+  /** autobyteus-834: this node's extensions, which calls from own nodes reach; read at use. */
+  extensions(): ExtensionsFromOwnNodes;
+}>): Readonly<{ services: RemoteCollaborationServices; release: () => Promise<void> }> => {
   const resolve = (rootSubjectKind: RootSubjectKind, rootRunId: string) =>
     input.rootResolver.resolveOrRestore(createRootExecutionIdentity({ rootSubjectKind, rootRunId }));
   const roots: RemoteRootDirectory = {
@@ -101,6 +104,7 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
     ownNodeId: () => getNodeIdentityService().getNodeId(),
     tempWorkspaceDir: input.tempWorkspaceDir,
     receivedFiles: input.receivedFiles,
+    extensions: input.extensions,
     // autobyteus-661: read at use; the private network is composed after remote collaboration.
     networkRelay: processNetworkRelay,
     networkProvider: processNetworkProvider,
@@ -139,6 +143,6 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
   bindProcessRemoteCollaboration(services);
   // The process binding serves only the GraphQL resolvers (framework edge, FU-500-02); the roots, the discovery tools
   // and the routes get the services from the composition (autobyteus-500 FU-011).
-  const release = () => { releaseProcessRemoteCollaboration(services); void services.closeConnections(); };
+  const release = async () => { releaseProcessRemoteCollaboration(services); await services.closeConnections(); };
   return Object.freeze({ services, release });
 };

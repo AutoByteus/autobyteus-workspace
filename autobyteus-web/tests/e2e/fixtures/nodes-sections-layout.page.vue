@@ -44,7 +44,7 @@ const seeded = ref(false)
 const noop = async (): Promise<void> => {}
 const stub = (store: Record<string, unknown>, names: string[]) => { for (const name of names) store[name] = noop }
 
-stub(network as never, ['load', 'loadFound', 'loadRequests', 'followWaiting', 'stopFollowing'])
+stub(network as never, ['load', 'loadFound', 'loadRequests', 'followWaiting', 'stopFollowing', 'lookOnLocalNetwork', 'stopLookingOnLocalNetwork'])
 stub(extensions as never, ['refresh'])
 stub(nodeList as never, ['open', 'askAll'])
 stub(access as never, ['refreshControllers', 'refreshCodeAddress'])
@@ -141,8 +141,10 @@ const seed = (mode: keyof typeof MODES) => {
   network.foundOnLocal = [
     { nodeId: 'srv_lan1', name: 'conference-room-mini-pc-second-floor', address: 'http://192.168.2.31:29695' },
     { nodeId: 'srv_lan2', name: 'erin', address: 'http://192.168.2.40:29695' },
+    // autobyteus-944: a node found on both networks is in both Found lists, each row with that network's address.
+    { nodeId: 'srv_linux', name: 'linux-box-in-the-basement-workshop', address: 'http://192.168.2.45:8000' },
   ]
-  network.phases = { ...network.phases, srv_lan2: 'waiting' }
+  network.phases = { ...network.phases, 'local:srv_lan2': 'waiting' }
   if (!asked) {
     asked = true
     void network.pairByAddress('192.168.2.90:29695')
@@ -159,8 +161,8 @@ onMounted(() => {
     // The switch dialog (UIS-005): to Your VPN with two VPNs to choose from, or back to Tailscale with peers paired over Your VPN.
     openSwitch: (to: 'private-network-own-vpn' | 'private-network-tailscale') => {
       preview = to === 'private-network-own-vpn'
-        ? { from: 'private-network-tailscale', toRouted: true, vpn: { connected: true, address: null, range: null, several: 2, offers: [WG, OFFICE] }, pairedOver: [{ nodeId: 'srv_bob', name: 'bobs-laptop' }] }
-        : { from: 'private-network-own-vpn', toRouted: false, vpn: { connected: true, address: WG.address, range: WG.range, several: 1, offers: [] }, pairedOver: [{ nodeId: 'srv_vpn2', name: 'nas' }] }
+        ? { from: 'private-network-tailscale', toRouted: true, vpn: { connected: true, address: null, range: null, several: 2, offers: [WG, OFFICE] }, pairedOver: [{ nodeId: 'srv_bob', name: 'bobs-laptop' }], needsSetup: false, endsFor: [] }
+        : { from: 'private-network-own-vpn', toRouted: false, vpn: { connected: true, address: WG.address, range: WG.range, several: 1, offers: [] }, pairedOver: [{ nodeId: 'srv_vpn2', name: 'nas' }], needsSetup: false, endsFor: [] }
       vpn.switchFor = to
     },
   }

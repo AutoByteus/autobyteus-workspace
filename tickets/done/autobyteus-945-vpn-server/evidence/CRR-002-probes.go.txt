@@ -1,0 +1,79 @@
+// Code review probes for CRR-002 (autobyteus-945). Copy to internal/vpnprogram/zz_review2_test.go in a scratch copy of
+// autobyteus-tailscale db78824, then: go test -count=1 -race -run TestReview2 ./internal/vpnprogram/ -v
+// Loopback only.
+package vpnprogram
+
+import (
+	"fmt"
+	"net/netip"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest"
+)
+
+// Q1: a joined computer from outside is connected while the port changes: not proven at once, proven once it has a
+// handshake on the new port; it stays connected.
+func TestReview2PortChangeWhileConnected(t *testing.T) {
+	outside := outsideAt("203.0.113.7")
+	home, _ := startServerAt(t, outside, func(c *Config) {
+		c.NewBind = tunneltest.NewBindShowing(netip.MustParseAddr("198.51.100.4"))
+	})
+	laptop := startComputer(t, "Laptop", outside)
+	joins(t, home, laptop)
+	untilPage(t, home, 5*time.Second, func(p fields) bool { return p.PortProven })
+	page := home.do("setAddress", map[string]any{"address": "127.0.0.1", "port": freePort(t)})
+	t.Logf("right after: proven=%v laptop=%s", page.PortProven, page.row("Laptop"))
+	if page.PortProven {
+		t.Error("proven at once")
+	}
+	began := time.Now()
+	for time.Since(began) < 200*time.Second {
+		page = home.do("page", nil)
+		if page.PortProven {
+			break
+		}
+		time.Sleep(time.Second)
+	}
+	t.Logf("proven=%v after %s, laptop=%s", page.PortProven, time.Since(began).Round(time.Second), page.row("Laptop"))
+	if !page.PortProven || page.row("Laptop") != "connected" {
+		t.Error("Q1")
+	}
+}
+
+// Q2: reports, saves, page reads and codes at the same time, with an address that changes. For the race detector and
+// for deadlocks.
+func TestReview2ReportsAndSavesTogether(t *testing.T) {
+	outside := outsideAt(homeAddress)
+	home := startedAtHome(t, outside)
+	port := home.do("page", nil).Port
+	var wg sync.WaitGroup
+	until := time.Now().Add(8 * time.Second)
+	run := func(f func(i int)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; time.Now().Before(until); i++ {
+				f(i)
+			}
+		}()
+	}
+	run(func(i int) { outside.set(fmt.Sprintf("203.0.113.%d", 10+i%5)); time.Sleep(7 * time.Millisecond) })
+	run(func(i int) {
+		if i%7 == 0 {
+			reportCafe(home)
+		} else {
+			reportHome(home)
+		}
+		time.Sleep(3 * time.Millisecond)
+	})
+	run(func(i int) { home.do("setAddress", map[string]any{"address": homeAddress, "port": port}); time.Sleep(20 * time.Millisecond) })
+	run(func(i int) { home.do("page", nil); home.do("addComputer", nil) })
+	wg.Wait()
+	outside.set(homeAddress)
+	reportHome(home)
+	home.do("setAddress", map[string]any{"address": homeAddress, "port": port})
+	looked(t, home, outside, reportHome)
+	kept(t, home, "")
+}

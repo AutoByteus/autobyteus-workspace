@@ -127,7 +127,7 @@ QR/mobileUrl:       https://gateway.example.com/autobyteus/mobile?pairing=...
 The same steps work in every node's window: the desktop's own node, a Docker node, or a node on another machine.
 
 1. Open the node's window (for a Docker node or a node on another machine: add it in **Nodes -> Manage Nodes**, then click **Open**) and go to **Nodes -> Phone Setup**.
-2. The panel shows the four ways to connect as tabs (**Same Wi-Fi or LAN**, **Tailscale**, **Your VPN**, **Company address**). Each tab says whether it is ready on this computer, how it works, and When / Setup / Safety in plain words. The best ready way is selected and marked **Recommended**.
+2. The panel shows the four ways to connect as tabs (**Same Wi-Fi or LAN**, **Tailscale**, **Your VPN**, **Company address**; while the node's network is AutoByteus VPN, the third tab carries that name, see [On AutoByteus VPN](#on-autobyteus-vpn)). Each tab says whether it is ready on this computer, how it works, and When / Setup / Safety in plain words. The best ready way is selected and marked **Recommended**.
 3. Press the tab's **Show QR code**. When Phone access is off the button reads **Turn on and show QR code**; the press turns it on. On **Same Wi-Fi or LAN** the first press on a network is **Allow and show QR code**, the "Allow phones on this network?" decision. On a node that has just refused this network, the same button allows it, then re-checks for a few seconds while the node admits this computer; the code shows once the address answers with the node's ID. If it never does, the node says so, and the allow is taken back so the next press asks again.
 4. The QR appears with one line on how the phone will connect ("Works anywhere through Tailscale", "Works through your VPN", "Works on this network", "Works through the address set up for this node (…)"), its remaining time ("Valid for 5:00") and **Close**. The QR holds only that tab's best ready address.
 5. Scan it with the AutoByteus Android app: the phone connects with no other input. A phone without the app scans it with its camera: the browser opens the node's page, which pairs with one **Connect to <node>** tap and offers **Get the Android app**.
@@ -145,9 +145,35 @@ Per kind of node:
 - **A Docker node on this computer** (the node runs in a container and the desktop reaches it on loopback, or at one of this computer's own addresses: its Tailscale, local network or VPN address, as for a node added from its access code; `recognizeNodeKind` in `utils/phoneAccess/phoneConnectionWays.ts`, autobyteus-22). This computer's Tailscale and network facts come from the desktop's own node, never from the container, so a Tailscale way is ready when this computer's Tailscale reaches the node. The addresses are this computer's addresses with the port the node is published on, each checked to reach the Docker node. A node published only on `127.0.0.1` gets "<node> isn't reachable from other devices. Publish its port on this computer's network, then try again." Its Advanced command proposes its own HTTPS port: an existing Serve mapping to this node wins; otherwise its preferred port (8443 + the order Docker nodes registered at a loopback address on this computer were added, so it does not take the desktop's 443) when that is free, else the lowest free port from 8443 up (`chooseTailscaleServePort` in `utils/phoneAccess/tailscaleServeCommand.ts`). When Tailscale Serve's own status cannot be read, or every port up to 8542 is already used, the panel keeps the preferred port (or 8443 with none) but adds "Check that this port is free first: run `tailscale serve status`." under the command, since it could not confirm the port is actually free. The "Allow phones on this network?" answer is kept by the desktop's own node, for every node on this computer.
 - **A node on another machine:** the addresses are that node's own and the address the desktop reaches it at, each checked. When none can be checked, every tab is not ready and **Company address** offers "Enter the address your IT gave you"; a typed address that does not reach the node gets "This address doesn't reach <node>." and no code. That node keeps its own "Allow phones on this network?" answers.
 
-- **Windows, where the desktop's own node runs in WSL** (autobyteus-792): under WSL's default NAT networking only this PC reaches it, so the panel shows **Let other devices reach Your AutoByteus** instead of codes: two `.wslconfig` lines for mirrored networking, one Hyper-V firewall command, and **Restart WSL and AutoByteus**, which stops every WSL Linux on the PC once. The app copies them and changes nothing itself. In mirrored mode Windows cannot reach its own node on its Wi-Fi or Tailscale IP, even when other devices can. The desktop skips these two IP checks only for its own node. **Same Wi-Fi or LAN** follows the "Allow phones on this network?" answer. **Tailscale** uses the address the node recognises, with the node's port. The desktop still checks the HTTPS name through Tailscale Serve and prefers it when it answers with the same node ID. Without a Tailscale address the way stays unavailable. For a Docker node on the same PC, the desktop reads this PC's addresses itself to recognise it.
+- **Windows, where the desktop's own node runs in WSL** (autobyteus-792): under WSL's default NAT networking only this PC reaches it, so the panel shows **Let other devices reach Your AutoByteus** instead of codes (a VPN the owner runs keeps its code above that card, [On AutoByteus VPN](#on-autobyteus-vpn)): two `.wslconfig` lines for mirrored networking, one Hyper-V firewall command, and **Restart WSL and AutoByteus**, which stops every WSL Linux on the PC once. The app copies them and changes nothing itself. In mirrored mode Windows cannot reach its own node on its Wi-Fi or Tailscale IP, even when other devices can. The desktop skips these two IP checks only for its own node. **Same Wi-Fi or LAN** follows the "Allow phones on this network?" answer. **Tailscale** uses the address the node recognises, with the node's port. The desktop still checks the HTTPS name through Tailscale Serve and prefers it when it answers with the same node ID. Without a Tailscale address the way stays unavailable. For a Docker node on the same PC, the desktop reads this PC's addresses itself to recognise it.
 
 The pairing exchange and paired-device records belong to the node whose window made the code. Docker bridge and LAN addresses are never treated as loopback owner trust.
+
+### On AutoByteus VPN
+
+A VPN the owner runs (the extension's `ownerRun`; autobyteus-945) is added to a phone here, with one scan
+(`components/settings/phone/VpnPhoneSetup.vue`). The third tab carries the provider's name and is **Recommended**.
+
+- **On the computer that runs the VPN:** **Show QR code** makes a code for the free WireGuard app (the node's
+  `POST /rest/private-network/phones`; the code holds a key, so it is shown once and never stored). The page follows
+  the phone: on the VPN, then connected. When AutoByteus on the phone is opened it offers the computer by name and
+  pairs with one tap (the node's `added-phone` routes, once, within 30 minutes of the code). **AutoByteus asks for a
+  code?** shows Phone Setup's own code instead.
+- **A new code for a phone the node knows** (the VPN's address or port changed) has two steps and ends with the phone
+  back on the VPN.
+- **On a computer that joined**, phones are added where the VPN runs; a phone already on the VPN gets Phone Setup's
+  usual code.
+- **Add a phone** and **New code** on the VPN's own page open Phone Setup on this tab with the code at once (for New
+  code, that phone's). One press makes one code: the panel reads the request once and takes it out of the address, so
+  coming back to the page or reloading it makes no other.
+- The `vpn` way's address is the node's VPN address with port 8000 (`utils/phoneAccess/ownNetworkAddress.ts`). It is
+  ready without a probe: the VPN runs inside the node, so this computer is not on it.
+- While no phone can be added (the VPN's program does not run, or this node is not on the VPN yet), the tab says why and
+  asks again every 2 s.
+- **In the Windows app** the computer only joins a VPN, so it gets the usual code. With WSL's mirrored networking the tabs
+  are as elsewhere. With NAT networking there are no tabs: the block stands above the WSL card under the VPN's name, and
+  the panel selects the `vpn` way after every load, so that the code is made for the VPN address. A phone on the VPN
+  reaches the node through the VPN's server, not through Windows' network.
 
 ## Trusted Remote Node Access vs Phone Credentials
 

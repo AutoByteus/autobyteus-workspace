@@ -1,0 +1,81 @@
+Check: IMP-27
+Command: the cheap gates of TESTING.md on the merged tree, one section each
+Commit: core 118d3ddc72 (merge of origin/personal 19397e0ec8 into 90311056af)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME
+Date: 2026-12-25
+
+##### install, builds, typechecks (exit codes)
+exit=0 install (05:12:44)
+exit=0 prebuild (05:12:55)
+exit=0 server-build (05:13:39)
+exit=0 server-typecheck (05:15:07)
+exit=0 nuxt-prepare (05:15:09)
+exit=0 web-typecheck (05:17:25)
+done
+
+##### server typecheck
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 58.7s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+
+##### web typecheck
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+##### scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10353
+
+##### scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 131280
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+##### pnpm check:test-catalog
+check:test-catalog: 3759 test files in 67 groups, 723 folder lines; OK
+
+##### pnpm -C autobyteus-web codegen:check
+autobyteus-web/generated/graphql.ts is current.
+
+##### pnpm check:contract-dist: not run, the merge changes no contract package (git diff 250b265b04..19397e0ec8 -- "*-contracts/*" is empty)
+
+##### pnpm check:module-cycles (after fetching origin/personal; HEAD c8b79d1f09)
+
+> autobyteus-workspace@ check:module-cycles <worktrees>/autobyteus-60-linux-computer-use
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 19397e0ec87c5c38970d2148c4850ab424176945
+base:      19397e0ec87c5c38970d2148c4850ab424176945
+candidate: c8b79d1f09adc01e39b475973593035bf73b1c25 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5013 source files in 17 scopes (base), 5022 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 35; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2510 -> 2519; depth 1 86/697/61 -> 87/700/61; depth 2 315/2056/107 -> 317/2061/107; depth 3 413/2641/127 -> 415/2646/127
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 481; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1713; depth 1 21/73/11; depth 2 171/1004/70; depth 3 218/1273/79
+  total pairs: depth 1 75; depth 2 219; depth 3 253
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
