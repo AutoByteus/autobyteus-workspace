@@ -218,7 +218,7 @@ Components:
 | N `PrivateNetworkCard.vue`, `PairByAddressPanel.vue`, `LocalAllowPrompt.vue` | Texts |
 | W `localization/messages/{en,zh-CN}/privateNetworkNodes.ts`, `nodesPage.ts` | U's texts; the unused ones go |
 
-Documents: `GLOSSARY.md` (Peer: `own` also when this app controls it; new: Controlled node); S `docs/modules/remote_collaboration.md` (relation, API list); W `docs/settings.md` (the two lists, Control, Unpair, Remove); `docs/design-cases.md` Case 70 (written).
+Documents: `GLOSSARY.md` (Peer: `own` also when this app controls it; new: Controlled node); S `docs/modules/remote_collaboration.md` (relation, API list); W `docs/settings.md` (the two lists, Control, Unpair, Remove); `docs/design-cases.md` Case 71 (written; numbered 70 before the merge with autobyteus-69).
 
 ## Removal And Compatibility
 

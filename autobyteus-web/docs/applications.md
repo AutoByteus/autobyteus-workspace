@@ -358,7 +358,9 @@ in the run list shows the app's tile and name, and offers no new run.
 
 Since autobyteus-80 an application's runs live on the node's one run machinery, so the view and the run-list row show
 the run's real status and follow it live (working, idle, offline after it ended), for an agent run, a team run and its
-members, as for any run; the view stays read-only as above. Its row still offers no delete, and the node refuses one
+members, as for any run; the view stays read-only as above. This holds also while the run list does not hold the run
+("Show application runs" off): the list's refresh leaves an open run it does not hold alone, and the run's own stream
+tells its state (autobyteus-69, `docs/agent_execution_architecture.md`). Its row still offers no delete, and the node refuses one
 (`deleteStoredRun` answers `RUN_OWNED_BY_APPLICATION` with "This run belongs to <app>. Delete it in <app>, or remove
 the application to delete its runs."). The application
 deletes its own runs (`context.agentExecution.delete`, `docs/custom-application-development.md`); its Agent activity

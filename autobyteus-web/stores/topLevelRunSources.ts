@@ -2,7 +2,7 @@ import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useDelegatedRunsStore } from '~/stores/delegatedRunsStore';
 import { useRunHistoryRetiredRunsStore, withoutRetiredRuns, type RunHistoryTopLevelSources } from '~/stores/runHistoryRetiredRuns';
-import { flattenWorkspaceTeamRuns } from '~/stores/runHistoryStoreSupport';
+import { flattenWorkspaceAgentRuns, flattenWorkspaceTeamRuns } from '~/stores/runHistoryStoreSupport';
 import type { RunHistoryWorkspaceGroup } from '~/stores/runHistoryTypes';
 
 /**
@@ -14,7 +14,7 @@ import type { RunHistoryWorkspaceGroup } from '~/stores/runHistoryTypes';
  */
 export const topLevelRunSources = (workspaceGroups: RunHistoryWorkspaceGroup[]): RunHistoryTopLevelSources => {
   const delegated = useDelegatedRunsStore();
-  const listedAgentRuns = new Set(workspaceGroups.flatMap((workspace) => workspace.agentDefinitions.flatMap((agent) => agent.runs.map((run) => run.runId))));
+  const listedAgentRuns = new Set(flattenWorkspaceAgentRuns(workspaceGroups).map((run) => run.runId));
   const listedTeamRuns = new Set(flattenWorkspaceTeamRuns(workspaceGroups).map((team) => team.teamRunId));
   return withoutRetiredRuns({
     workspaceGroups,
