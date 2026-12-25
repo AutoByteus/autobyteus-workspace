@@ -13,6 +13,7 @@
 | CRR-007 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-004 | Pass | Fail | TR-001, TR-002, TR-003, CR-004 |
 | CRR-008 | `code-review-report.md` | Implementation review, round 7 / IR-006 | Fail | Fail | CR-005, TR-001, CR-004 |
 | CRR-009 | `code-review-report.md` | Implementation review, round 8 / IR-007 | Fail | Pass | CR-005 |
+| CRR-010 | `api-e2e-test-review-report.md` | Test-code review, round 2 / API-REV-005 | Fail | Pass | TR-001, TR-002, TR-003 |
 
 ## Revision Entries
 
@@ -255,3 +256,32 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: category 1 from 7 to 10. `Large` / `High` unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the notice journey was not run on real `agy`; two sentences of `design-spec.md` are outdated since TR-001
+
+### CRR-010 — The test-code review passes; the ticket is ready for delivery
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: test-code review, round 2
+- Review scope: the three durable test files changed in `2a2dad910c`; other results of round 1 carried
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; TR-001, TR-002, TR-003
+- Relevant solution revision IDs: SR-012, SR-013
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-006, IR-007
+- Relevant API/E2E revision IDs: API-REV-005
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: test-code review `Fail` (CRR-007); source review `Pass` (CRR-009)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: both weak assertions now prove the approved outcome, and each is shown to fail without it.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open (Medium) | Resolved | IR-006, API-REV-005 | `R5-E4-STOP.log` with its control, `R5-J4-TERM.md` and its picture |
+| TR-002 | Open (Low) | Resolved | API-REV-005 | Diff; `R5-SDD.log`, `R5-SDD-CTL.log` |
+| TR-003 | Open (Low) | Resolved | API-REV-005 | Diff |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; no score in this entry point. `Large` / `High` unchanged
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: WSL, Linux and Windows not run; an Org member's Stop not run in the app; two merge conflicts with `origin/personal`; two sentences of `design-spec.md` (353, 733) outdated since TR-001
