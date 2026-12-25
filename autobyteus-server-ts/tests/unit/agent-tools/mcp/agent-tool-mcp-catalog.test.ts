@@ -18,6 +18,9 @@ import { SearchMemoryTool } from "../../../../src/agent-tools/memory/memory-nati
 import { ToolCategory } from "autobyteus-ts/tools/tool-category.js";
 import type { AgentToolMcpToolAdapter } from "../../../../src/agent-tools/mcp/agent-tool-mcp-adapter.js";
 import type { AgentToolMcpToolRouteTable } from "../../../../src/agent-tools/mcp/agent-tool-mcp-tool-route.js";
+import { createDeclaredAgentToolSnapshot, readDeclaredAgentTools } from "../../../../src/declared-agent-tools/declared-agent-tool.js";
+import { NO_EXTENSION_AGENT_KITS } from "../../../../src/extensions/agent-kits/extension-agent-kits.js";
+import { setProcessExtensionAgentKits } from "../../../../src/extensions/agent-kits/extension-agent-kits-process-binding.js";
 
 const sender = buildAgentRunMessageSenderContext({
   senderRunId: "run-1",
@@ -215,6 +218,29 @@ const registerNodeMemoryTool = (registry: FakeToolRegistry): void => registry.re
   SearchMemoryTool.getName(), SearchMemoryTool.getDescription(), ToolOrigin.LOCAL, ToolCategory.GENERAL,
   () => SearchMemoryTool.getArgumentSchema(), () => null, { toolClass: SearchMemoryTool },
 ));
+
+describe("AgentToolMcpCatalog and a ticked extension's tools", () => {
+  it("lists them for a user's run and never for an application's run (REQ-007, AC-008)", () => {
+    const tool = createDeclaredAgentToolSnapshot(readDeclaredAgentTools([{
+      name: "probe_say", description: "Says the words.", inputSchema: { type: "object", properties: {} },
+    }])[0]!);
+    setProcessExtensionAgentKits({ ...NO_EXTENSION_AGENT_KITS, toolsFor: () => [{ extensionId: "probe", tool }] });
+    try {
+      // A shared agent with a tick, which an application's binding runs as well as the user.
+      const runtimeExposure = buildRuntimeAgentToolExposure(["submit_result"], null, ["probe"]);
+      const application = { ...buildApplicationAvailabilityContext("submit_result"), runtimeExposure };
+      const listed = (context: Parameters<AgentToolMcpCatalog["resolveConfiguredSupportedToolNames"]>[0]) =>
+        createCatalog(false).resolveConfiguredSupportedToolNames(context);
+
+      expect(listed({ runtimeExposure, sender, executionContext: {}, applicationAgentTools: null })).toEqual(["probe_say"]);
+      expect(listed(application)).toEqual(["submit_result"]);
+      // Also when the application offers this run no tools of its own.
+      expect(listed({ ...application, applicationAgentTools: null })).toEqual([]);
+    } finally {
+      setProcessExtensionAgentKits(null);
+    }
+  });
+});
 
 describe("AgentToolMcpCatalog configured MCP bridge", () => {
   it("lists every registered static adapter name independent of availability and configured policy", () => {

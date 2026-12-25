@@ -880,6 +880,7 @@ groups listed, because tests there build, assert or read the changed thing:
 - Folders:
   - `autobyteus-server-ts/tests/e2e/extensions/`
   - `autobyteus-server-ts/tests/e2e/integrations/`
+  - `autobyteus-server-ts/tests/integration/extensions/`
   - `autobyteus-server-ts/tests/real-release/`
   - `autobyteus-server-ts/tests/unit/api/rest/extensions/`
   - `autobyteus-server-ts/tests/unit/extensions/`

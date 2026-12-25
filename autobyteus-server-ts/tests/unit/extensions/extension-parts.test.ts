@@ -253,6 +253,18 @@ describe("ServerPartHost (contract §4)", () => {
     await expect(host.load("c", path.join(root, "c"), path.join(root, "c-data"))).rejects.toThrow(/could not be loaded: syntax-ish/);
   });
 
+  it("does not load a part that lacks the handler of a declared tool, and names the tool", async () => {
+    const host = new ServerPartHost({ platform: "p", log: () => undefined });
+    const declared = ["say", "shout"].map((name) => ({ name, description: `Does ${name}.`, inputSchema: { type: "object", properties: {} } }));
+    const description = readExtensionDescription({ ...describeTestExtension(), contractVersion: 8, agentTools: declared });
+    const load = async (id: string, handlers: string) => {
+      await writePart(path.join(root, id), `export default { install() {}, status() {}, stop() {}, actions: {}, agentTools: { ${handlers} } };`);
+      return host.load(id, path.join(root, id), path.join(root, `${id}-data`), description);
+    };
+    await expect(load("one", "say() {}")).rejects.toThrow(/does not export what an extension needs: agentTools\.shout$/);
+    await expect(load("both", "say() {}, shout() {}")).resolves.toBeDefined();
+  });
+
   it("imports each load anew, so Remove + Install of the same version gets fresh module state", async () => {
     const host = new ServerPartHost({ platform: "p", log: () => undefined });
     await writePart(path.join(root, "d"), "let n = 0; export default { install() {}, async status() { return { ready: true, message: String(++n) }; }, stop() {}, actions: {} };");

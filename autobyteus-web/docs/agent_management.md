@@ -81,7 +81,7 @@ AutoByteus is the usual one) shows `NodeAgentsEmpty.vue`: "<node name> has no ag
 AutoByteus with its own agents, and New agent, which opens the create view (autobyteus-808 UIS-006). This computer's own
 window, and a search with no matches, keep the plain empty state.
 
-Search mode intentionally hides all browse grouping, including featured placement, and returns a flat filtered catalog. Search still matches discoverable definition name, description, tool/skill names, the tool names of ticked extensions, and provenance fields such as owning application and package id. `TEAM_LOCAL` definitions are excluded before search, even if their name, owning team, or application provenance matches the query.
+Search mode intentionally hides all browse grouping, including featured placement, and returns a flat filtered catalog. Search still matches discoverable definition name, description, tool/skill names, the names of ticked extensions and of their tools and skills, and provenance fields such as owning application and package id. `TEAM_LOCAL` definitions are excluded before search, even if their name, owning team, or application provenance matches the query.
 
 ## Default Launch Config
 
@@ -225,9 +225,10 @@ them to one agent at a time:
 - The editor's **Extensions** section (`AgentExtensionsField.vue`, above Skills) lists the installed extensions that
   bring something, each with its tools and skills (a ticked row is expanded). One that is turned off is greyed and says
   where to turn it on; it can be unticked, not newly ticked. A ticked id that is not installed is listed, says so, and
-  can be unticked.
+  can be unticked. The editor and the detail page say "not installed" only of a list that was read: before the node has
+  answered, and after a failed or refused read, such a row shows the id alone.
 - The detail page shows an Extensions card for an agent with ticks, the list card names them on an **Extensions** line,
-  and the list's search finds the agent by their tools' names.
+  and the list's search finds the agent by those extensions' names and by the names of their tools and skills.
 
 ## Personal Settings
 

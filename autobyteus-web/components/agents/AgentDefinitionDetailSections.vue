@@ -111,7 +111,7 @@ const extensions = computed(() => (props.agentDef.extensionIds ?? []).map((id) =
   return {
     id,
     name: extensionNameOf(item, id, String(resolvedLocale.value ?? 'en')),
-    status: extensionUnusableText($t, item),
+    status: extensionUnusableText($t, extensionsStore.list, id),
     kit: item && bringsAgentKit(item) ? item : null,
   };
 }));

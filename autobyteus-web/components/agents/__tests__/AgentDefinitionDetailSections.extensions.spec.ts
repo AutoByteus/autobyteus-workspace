@@ -45,6 +45,21 @@ describe('AgentDefinitionDetailSections extensions', () => {
     expect(readList).toHaveBeenCalledOnce()
   })
 
+  it('names a ticked one by its id, and says nothing about it, until a list was read', async () => {
+    const store = useExtensionsStore()
+    vi.spyOn(store, 'readList').mockResolvedValue()
+    // `list` stays null while the node has not answered, and for good when the read failed or was refused.
+    const wrapper = mountSections(['desktop-control', 'gone'])
+    const row = (id: string) => wrapper.get(`[data-testid="agent-detail-extension-${id}"]`).text()
+    expect([row('desktop-control'), row('gone')]).toEqual(['desktop-control', 'gone'])
+
+    store.list = { catalog: 'verified', platform: 'linux-x64', extensions: [installed('desktop-control')] } as never
+    await wrapper.vm.$nextTick()
+    expect(row('desktop-control')).toContain('Desktop Control')
+    expect(row('desktop-control')).not.toContain('Not installed')
+    expect(row('gone')).toContain('Not installed')
+  })
+
   it('shows no card and reads nothing without a tick', () => {
     const readList = vi.spyOn(useExtensionsStore(), 'readList').mockResolvedValue()
     expect(mountSections([]).find('[data-testid="agent-detail-extensions"]').exists()).toBe(false)

@@ -108,7 +108,7 @@ const rowOf = (item: ExtensionItem): Row => {
   return {
     id: item.id, name: shown.name, description: shown.description, lang: shown.lang,
     ticked: props.modelValue.includes(item.id),
-    status: extensionUnusableText(t, item),
+    status: extensionUnusableText(t, store.list, item.id),
     summary: extensionKitCounts(t, item).join(t('extensions.kit.separator')),
     agentTools: item.agentTools, agentSkills: item.agentSkills,
   }
@@ -117,10 +117,10 @@ const rowOf = (item: ExtensionItem): Row => {
 const rows = computed<Row[]>(() => {
   const listed = store.items.filter((item) => props.modelValue.includes(item.id)
     || (bringsAgentKit(item) && (item.state === 'installed' || item.state === 'updating')))
-  // A ticked extension the node's list does not name is shown by its id.
+  // A ticked extension the node's list does not name, also while there is no list, is shown by its id.
   const unknown = props.modelValue.filter((id) => !store.items.some((item) => item.id === id)).map((id): Row => ({
     id, name: id, description: '', lang: 'en', ticked: true,
-    status: extensionUnusableText(t, null), summary: '', agentTools: [], agentSkills: [],
+    status: extensionUnusableText(t, store.list, id), summary: '', agentTools: [], agentSkills: [],
   }))
   return [...listed.map(rowOf), ...unknown]
 })

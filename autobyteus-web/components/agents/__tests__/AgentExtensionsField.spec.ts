@@ -96,6 +96,22 @@ describe('AgentExtensionsField', () => {
     expect(check(wrapper, 'gone').attributes('disabled')).toBeUndefined()
   })
 
+  it('says "Not installed" only of a list that was read: before that, a ticked one is its id and can be unticked', async () => {
+    const store = useExtensionsStore()
+    vi.spyOn(store, 'readList').mockResolvedValue()
+    // `list` stays null while the node has not answered, and for good when the read failed or was refused.
+    const wrapper = mount(AgentExtensionsField, { props: { modelValue: ['desktop-control', 'gone'] } })
+
+    expect(rowIds(wrapper)).toEqual(['desktop-control', 'gone'])
+    expect([text(wrapper, 'desktop-control'), text(wrapper, 'gone')]).toEqual(['', ''])
+    expect(check(wrapper, 'desktop-control').attributes('disabled')).toBeUndefined()
+
+    store.list = { catalog: 'verified', platform: 'linux-x64', extensions: ITEMS }
+    await wrapper.vm.$nextTick()
+    expect(text(wrapper, 'desktop-control')).toBe('About desktop-control.')
+    expect(text(wrapper, 'gone')).toContain('Not installed')
+  })
+
   it('is absent when nothing can be ticked and nothing is ticked, and stays for a personal choice to reset', async () => {
     expect(render([], [ITEMS[2]!]).find('[data-test="agent-extensions"]').exists()).toBe(false)
 
