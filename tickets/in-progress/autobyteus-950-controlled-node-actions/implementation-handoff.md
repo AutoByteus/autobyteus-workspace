@@ -110,6 +110,9 @@ is pushed or released.
 - autobyteus-952 changes the notes in the same rows.
 - Control shows "Reaching the node at <host>…" for a moment before the pictured "Connecting to … as its owner…": the
   existing first step of `add`, which the design reuses.
+- Before any push: author addresses of commits on this branch carry this computer's local host name (no git identity
+  is configured here), as most recent commits on `origin/personal` do. That is FU-001 of the autobyteus-944 beta
+  release, waiting for the user's decision. Not rewritten: the reports cite these commits by hash.
 
 ## Task Design Health Assessment Implementation Check
 
