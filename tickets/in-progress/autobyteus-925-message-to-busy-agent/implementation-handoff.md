@@ -42,7 +42,7 @@ Branch `codex/autobyteus-925-message-to-busy-agent`, base `origin/personal` @ `3
 | `8fbe5f2553`, `c59a10fcf9` | CR-002 (IR-003) |
 | `e9437ab056`, `86e523ce7b` | Step 6 (IR-004): the message box |
 | `3c7e207605` | **Step 7 (IR-005):** Stop on Antigravity; unit cases, web probe updates, docs; the architecture review's ARCH-REV-009 documents |
-| the commit after it | IR-005: one e2e expectation (queued notice), two probes, evidence, this package |
+| `755e444c2a` (ticket commits follow it) | IR-005: one e2e expectation (queued notice), two probes, evidence, this package |
 
 `8b759795cb`, `53ca4096da` and `fb3e8c34fd` are API/E2E's tests. The other commits are ticket documents. The last product-code commit is `3c7e207605`.
 
