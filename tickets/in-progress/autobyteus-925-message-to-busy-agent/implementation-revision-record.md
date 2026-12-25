@@ -7,6 +7,7 @@
 | IR-001 | Architecture reviewer, `design-review-report.md`, round 3 (Pass) | `N/A` | `Design Impact` | `SR-004`, `ARCH-REV-003` | Steps 1 to 3 built; step 4 blocked; returned to the Solution Designer |
 | IR-002 | Architecture reviewer, `design-review-report.md`, round 5 (Pass on SR-006) | `IMP-DI1`, `AR-008` | `Initial implementation completed after Design Impact` | `SR-005`, `SR-006`, `ARCH-REV-005` | Implementation complete; to source review |
 | IR-003 | Code reviewer, `code-review-report.md`, round 2 (failure origin of API/E2E round 1) | `CR-002`, `CR-001` | `Local Fix` | `CRR-002`, `CRR-001`, `API-REV-001` | Fix complete; to source review |
+| IR-004 | Architecture reviewer, `design-review-report.md`, round 7 (Pass on SR-011): step 6, the message box | `N/A` (DEC-009, DEC-011, DEC-012) | `Design change implemented` | `SR-009`, `SR-010`, `SR-011`, `ARCH-REV-007`, `API-REV-002` | Step 6 complete; to source review |
 
 ## Revision Entries
 
@@ -73,3 +74,26 @@
 - Local validation and result: reproduced first (`IMP-18`: 2 of 30, BAM-03 fails); after the fix the probe with the command gives 30 of 30, the BAM file 11 of 11, and the checks the change reaches pass apart from FU-004 (`IMP-22` to `IMP-27`).
 - Next recipient or routing: Code Reviewer; API/E2E runs again after it.
 - Remaining limitations or risks: a stop that does not name the group (`pkill`, a variable) can still leave the end to a notice; see "Known Risks" in the handoff. WSL not tested.
+
+### IR-004 — The message box sends to a working agent
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, round 7 (Pass on SR-011, commit `5dd55bd5b6`).
+- Triggering finding IDs: `N/A`. API/E2E round 2 (`API-REV-002`) was blocked only on the message box (`DEC-009`).
+- Classification: implementation of a design change (plan step 6).
+- Prior authoritative result: CRR-003 Pass on IR-003; API-REV-002 passed everything but the message box.
+- Current authoritative result: step 6 complete. See `implementation-handoff.md`.
+- Related solution revision IDs: `SR-009`, `SR-010`, `SR-011`
+- Related architecture-review revision IDs: `ARCH-REV-007`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-003`, `API-REV-002`
+- Why this revision is recorded: the app offered only Stop while an agent worked, so the user could not send to it.
+- Approved behavior or requirement IDs affected: `UC-016`, `REQ-011`, `AC-015`.
+- Implementation delta (`autobyteus-web` only):
+  - While an agent works the button is Stop only with nothing to send; Enter only sends.
+  - "Sending" ends once the node has a message for a running agent.
+  - A failed or refused send shows the message and its error as rows of their own (`showFailedSend`); a running agent keeps its status, tray and task count.
+  - A Stop asks only whether the run is running.
+  - Three web documents.
+- Changed files or areas: commit `e9437ab056` (seven source files, eight spec files, two browser probe cases, three documents); `86e523ce7b` (one more spec that stated the old rule, found by the whole suite).
+- Local validation and result: see "Checks Run" (`IMP-28` onward) and "Frontend Rendered-Result Check" in the handoff. The new tests failed on the unchanged source (17 of 199) and pass with it; the architecture reviewer's refusal probe reproduced before the change. Conversation order, both typechecks, the message box check on desktop and phone, and the Stop and send browser probes pass. The whole web suite had one other failure, a settings catalog key missing since before the base (`FU-015`).
+- Next recipient or routing: Code Reviewer.
+- Remaining limitations or risks: see "Known Risks" in the handoff.

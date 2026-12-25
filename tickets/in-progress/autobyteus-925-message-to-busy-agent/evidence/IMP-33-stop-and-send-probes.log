@@ -1,0 +1,37 @@
+Check: IMP-33
+Command: env -i PATH HOME TMPDIR caffeinate -i pnpm -C autobyteus-web test:e2e:stop-generation (and test:e2e:send-delivery) --output-dir <fresh> --browser-executable <Playwright chrome-headless-shell 1234>
+Commit: 86e523ce7b; server dist from unchanged sources
+Environment: macOS 26.7.5, node v22.23.1, load { 39.09 36.53 35.94 }
+Date: 2026-12-25
+
+## stop-generation
+[stop-generation] SGD-01 Pass
+[stop-generation] SGD-03 Pass
+[stop-generation] SGD-05 Pass
+[stop-generation] SGD-07 Pass
+[stop-generation] SGD-02 Pass
+[stop-generation] SGD-04 Pass
+[stop-generation] SGD-06 Pass
+[stop-generation] SGD-08 Pass
+[stop-generation] SGD-09 Pass
+[stop-generation] result Pass; evidence /tmp/ab925s6-sgd
+
+## send-delivery
+[send-delivery] SDD-01 Pass
+[send-delivery] SDD-03 Pass
+[send-delivery] SDD-04 Pass
+[send-delivery] SDD-05 Pass
+[send-delivery] SDD-06 Pass
+[send-delivery] SDD-13 Pass
+[send-delivery] SDD-07 Pass
+[send-delivery] SDD-10 Pass
+[send-delivery] SDD-11 Pass
+[send-delivery] SDD-02 Pass
+[send-delivery] SDD-08 Pass
+[send-delivery] SDD-12 Pass
+[send-delivery] SDD-09 Pass
+[send-delivery] SDD-14 Pass
+[send-delivery] SDD-15 Pass
+[send-delivery] SDD-16 Pass
+[send-delivery] SDD-17 Pass
+[send-delivery] result Pass; evidence /tmp/ab925s6-sdd
