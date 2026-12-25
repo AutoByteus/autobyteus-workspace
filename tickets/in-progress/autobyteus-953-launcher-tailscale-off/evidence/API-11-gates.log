@@ -1,8 +1,8 @@
 Check: API-11
 Command or step: licensing, artifact hygiene, test catalog, module cycles and secret gate (commands below)
-Commit: d8eed3b224
+Commit: 5044f35f83
 Environment: macOS 26.7.5, Node v22.23.1, Python 3.9.6
-Date: 2026-12-25 09:13
+Date: 2026-12-25 09:17
 
 $ python3 scripts/check_licensing.py
 Licensing is consistent.
@@ -10,7 +10,7 @@ Tracked files scanned: 10355
 exit 0
 $ python3 scripts/check_repository_artifact_hygiene.py
 Repository artifact hygiene check passed.
-Tracked files scanned: 131371
+Tracked files scanned: 131375
 Path-length threshold: 200
 Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
 exit 0
@@ -30,7 +30,7 @@ module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees onl
 scope:     ticket (evidence before integration only)
 target:    origin/personal = 6a569d8bd7c793a56d86c442eba3f66d935b7386
 base:      6a569d8bd7c793a56d86c442eba3f66d935b7386
-candidate: d8eed3b224f3934b373fb9a5dd09fcfb3d47d3eb (HEAD)
+candidate: 5044f35f8383c45e5392a7bdd8f65d1a6f386edd (HEAD)
 tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
 inputs:    5022 source files in 17 scopes (base), 5022 in 17 (candidate); the working tree and the index are not read
 
@@ -62,6 +62,6 @@ result: no new reciprocal folder pair (exit 0)
 review: no finding
 exit 0
 $ scripts/check_secrets.sh
-secret gate: scanning 12 commit(s) in origin/personal..HEAD
+secret gate: scanning 14 commit(s) in origin/personal..HEAD
 secret gate: PASS (no secrets found)
 exit 0
