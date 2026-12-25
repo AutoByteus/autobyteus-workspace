@@ -1,0 +1,65 @@
+{
+ "startedAt": "2026-12-25T21:17:22.849Z",
+ "cases": {
+  "C1": {
+   "launchesSince": [],
+   "allLaunches": [
+    "gemini-3.8-flash-low"
+   ],
+   "header": "Gemini test Antigravity CLI"
+  },
+  "C2": {
+   "beforeSave": "PS Agent: Probe Solo Model Retiring test model Antigravity CLI Reset Thinking Not available for this model Folder Default folder Custom folder <test-data>/server-data/applications/configuration-probe/workspace Save Cancel Changes apply to Garden Notes's new work. Agents working now keep their current settings.",
+   "afterSave": "PS Agent: Probe Solo Model Retiring test model Antigravity CLI Reset Thinking Not available for this model Folder Default folder Custom folder <test-data>/server-data/applications/configuration-probe/workspace Saved. Reset to defaults",
+   "openedAgain": "PS Agent: Probe Solo Model Retiring test model Antigravity CLI Reset Thinking Not available for this model Folder Default folder Custom folder <test-data>/server-data/applications/configuration-probe/workspace Saved. Reset to defaults",
+   "node": [
+    {
+     "slot": "probeTeam",
+     "model": null
+    },
+    {
+     "slot": "probeAgent",
+     "model": null
+    }
+   ]
+  },
+  "C3": {
+   "launchesSince": [],
+   "allLaunches": [
+    "gemini-3.8-flash-low"
+   ],
+   "header": "Gemini test Antigravity CLI",
+   "headerAfterReload": "Gemini test Antigravity CLI"
+  },
+  "C4": {
+   "picker": {
+    "first": "Looking for models that can run now…",
+    "readyAfterMs": 402
+   },
+   "headerAfterSwitch": "Retiring test model Antigravity CLI",
+   "launchesSince": [
+    "second-test-model"
+   ],
+   "allLaunches": [
+    "gemini-3.8-flash-low",
+    "second-test-model"
+   ],
+   "header": "Retiring test model Antigravity CLI"
+  },
+  "C5": {
+   "newConversationModel": [
+    "second-test-model"
+   ]
+  },
+  "C6": {
+   "first": "Looking for models that can run now…",
+   "readyAfterMs": 12513
+  }
+ },
+ "browserErrors": [],
+ "error": null,
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}
