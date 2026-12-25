@@ -5,8 +5,8 @@ A separate, proportional review of the durable test code that API/E2E changed. T
 
 ## Review Meta
 
-- Review Round: 2
-- Trigger: `/api_e2e_engineer`, API/E2E round 4, Pass
+- Review Round: 3
+- Trigger: `/api_e2e_engineer`, API/E2E round 5, Pass
 - Task size: `Large`; architectural risk: `High`
 - Requirements Doc Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/requirements-doc.md`
 - Investigation Notes Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/investigation-notes.md`
@@ -14,19 +14,24 @@ A separate, proportional review of the durable test code that API/E2E changed. T
 - Design Spec Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/follow-ups.md`, `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/evidence/` (API-D01, API-D02, API-V08)
 - Architecture Review Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/architecture-review-revision-record.md` (ARCH-REV-004)
-- Implementation Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/implementation-revision-record.md` (IR-004)
-- Original Code Review Report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/code-review-report.md` (CRR-007, Pass)
+- Implementation Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/implementation-revision-record.md` (IR-005)
+- Original Code Review Report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/code-review-report.md` (CRR-009, Pass)
 - Code Review Revision Record: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-008`
+- Current Code Review Revision ID: `CRR-010`
 - Coverage Investigation: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/api-e2e-coverage-investigation.md`
 - Execution Coverage Report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/api-e2e-revision-record.md` (API-REV-004)
+- API/E2E Revision Record Reviewed As Context: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/tickets/in-progress/linux-desktop-control-extension/api-e2e-revision-record.md` (API-REV-005)
 - Delivery Revision Record Reviewed As Context (delivery re-entry only): N/A
 - API/E2E Result: Pass
 - Final Validation Confidence: 95%
 - Prior unresolved test-review findings rechecked: None were open
 - Project testing guideline(s) applied (from the coverage investigation); conflicts or discrepancies: core `TESTING.md` and `TEST-CATALOG.md`; none
 - Supported Product Scenario Basis Confirmed: `Yes`
+
+## Round 3: No Durable Test Changed
+
+- API/E2E round 5 (`0dd22d1ef8`) changed only files under `tickets/`; the extensions and agents repositories did not change. Result: `Not Applicable`.
+- The test changes since round 2 are implementation's, from the move to contract version 7. They were reviewed in CRR-009 and pass on the merged commit (IMP-28, IMP-29).
 
 ## Round 2: No Durable Test Changed
 
@@ -44,7 +49,7 @@ Core repository, commits `d9785fa217`, `bc42063a00`, `480003c013`. API/E2E chang
 | `autobyteus-server-ts/tests/integration/desktop-control/desktop-control-composition.integration.test.ts` | Added | REQ-005; AC-005 | An application's run is refused on every tool before the extension is asked | 2 cases |
 | `TEST-CATALOG.md`, group `desktop-control` | Updated | — | Names the two new folders and what they prove | |
 
-- No durable test file changed: round 1 `No`; round 2 `Yes`
+- No durable test file changed: round 1 `No`; rounds 2 and 3 `Yes`
 - Also read: `TESTING.md`, new section on Linux desktop session behaviour (guidance, not a test). It agrees with how API-V02 and API-V05 were run, and keeps such checks off the user's desktop.
 
 ## Proportional Test-Code Checks (Round 1)
@@ -74,8 +79,8 @@ Remark, no action required: `folder =fs.realpathSync` in the e2e file's `beforeA
 
 ## Latest Authoritative Result
 
-- Result: `Not Applicable` (round 2). Round 1 was `Pass`
-- Changed durable test paths reviewed: none in round 2; the three listed above in round 1
+- Result: `Not Applicable` (round 3, as round 2). Round 1 was `Pass`
+- Changed durable test paths reviewed: none in rounds 2 and 3; the three listed above in round 1
 - Unresolved finding IDs: None
 - Recommended Recipient: `delivery_engineer`
-- Notes: AC-011 (REQ-013) is delivery's own check after the releases. AC-007, AC-010 and the last part of AC-002 still need the user present at his desktop
+- Notes: AC-011 (REQ-013) is delivery's own check after the releases. The user checks AC-007, AC-010 and the last part of AC-002 after the release (DEC-013). CR-005 (Low, two document lines) from CRR-009 is open for delivery

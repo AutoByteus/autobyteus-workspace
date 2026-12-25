@@ -13,6 +13,7 @@
 | CRR-007 | `code-review-report.md` | Implementation Review, round 6 / IR-004 | `Pass` | `Pass` (10) | None |
 | CRR-008 | `api-e2e-test-review-report.md` | Proportional Test-Code Review, round 2 / API-REV-004 | `Pass` (10) | `Not Applicable` | None |
 | CRR-009 | `code-review-report.md` | Implementation Review, round 7 / IR-005 | `Not Applicable` | `Pass` (9.9) | CR-005 (Low, new) |
+| CRR-010 | `api-e2e-test-review-report.md` | Proportional Test-Code Review, round 3 / API-REV-005 | `Pass` (9.9) | `Not Applicable` | CR-005 (Low) still open, for delivery |
 
 ## Revision Entries
 
@@ -251,3 +252,30 @@ No prior unresolved findings.
 - Material score or classification changes: category 10 from 10 to 9.5
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the number until the merge; CR-005 for delivery's documentation sync
+
+### CRR-010 — No durable test changed in API/E2E round 5
+
+- Canonical review report updated: `api-e2e-test-review-report.md`; `code-review-report.md` unchanged
+- Review entry point and round: Successful API/E2E Test-Code Review, round 3
+- Review scope: the difference of all three repositories since CRR-009
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-005`
+- Relevant API/E2E revision IDs: `API-REV-005`
+- Relevant delivery revision IDs: `DR-002`
+- Prior authoritative result: source review `Pass`, 9.9/10 (CRR-009); test-code review `Not Applicable` (CRR-008)
+- Current authoritative result: `Not Applicable`
+- What changed in the review result and why: round 5 changed only ticket documents and evidence
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open (Low) | Open (Low) | CRR-009 | Both lines unchanged; delivery corrects them before the merge |
+
+- New or remaining finding IDs: CR-005 (Low)
+- Material score or classification changes: None
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the contract number until the merge; AC-011 after the releases; the user's check after the release (DEC-013)
