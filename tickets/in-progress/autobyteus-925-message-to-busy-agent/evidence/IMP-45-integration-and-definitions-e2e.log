@@ -1,0 +1,17 @@
+# Check IMP-45: the integration files that mention Antigravity, and the gated definitions-refresh end-to-end file
+# Commands: in autobyteus-server-ts, env -i ... pnpm exec vitest run <files> --maxWorkers=2 (the end-to-end file with RUN_AGY_FAILURE_E2E=1 and the scripted agy)
+# Commit: 3c7e207605, with the notice e2e expectation changed in the working tree; environment: macOS arm64, Node v22.23.1; date: 2026-12-25
+===== integration (6 files)
+ Test Files  6 passed (6)
+      Tests  25 passed (25)
+   Duration  13.40s (transform 5.18s, setup 316ms, import 8.81s, tests 3.43s, environment 0ms)
+===== tests/e2e: agent-package-definitions-live-refresh
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Duration  23.05s (transform 6.83s, setup 145ms, import 8.84s, tests 13.69s, environment 0ms)
+exit 0
+===== integration: tool-list-update-service (mentions AGY in a comment)
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Duration  6.54s (transform 3.05s, setup 168ms, import 3.98s, tests 1.98s, environment 0ms)
+The two other integration files that name Antigravity (the Codex and the LM Studio backend factory suites) only list it as an unavailable factory and were not run.

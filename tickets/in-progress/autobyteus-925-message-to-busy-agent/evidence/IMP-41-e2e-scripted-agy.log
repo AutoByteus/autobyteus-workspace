@@ -1,0 +1,154 @@
+# Check IMP-41: every scripted-Antigravity transport file and the other callers of an Antigravity Stop, start, restore or switch
+# Scripted-Antigravity end-to-end files, one vitest run per file
+# Command per file: env -i PATH HOME=<temp> USER LANG TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs caffeinate -i pnpm exec vitest run <file> --maxWorkers=2
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; changed since it: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts 
+# Environment: macOS arm64, v22.23.1; built server; started 2026-12-25T09:53:52Z; load: 9.86 20.85 32.40
+===== tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts (load: 9.86 20.85 32.40)
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  19.79s (transform 7.37s, setup 171ms, import 10.16s, tests 8.99s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts (load: 8.13 19.74 31.73)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  34.61s (transform 7.32s, setup 156ms, import 9.50s, tests 24.56s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-background-task-transport.e2e.test.ts (load: 6.93 18.17 30.68)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  11.63s (transform 7.29s, setup 150ms, import 9.49s, tests 1.58s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-failure-transport.e2e.test.ts (load: 6.94 17.62 30.26)
+ Test Files  1 passed (1)
+      Tests  24 passed | 1 skipped (25)
+   Duration  22.47s (transform 7.30s, setup 160ms, import 9.48s, tests 12.44s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-compaction-gate-off-transport.e2e.test.ts (load: 6.61 16.85 29.69)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  11.24s (transform 7.20s, setup 160ms, import 9.44s, tests 1.23s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-compaction-rotation-transport.e2e.test.ts (load: 6.48 16.32 29.28)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  10.90s (transform 7.32s, setup 159ms, import 9.56s, tests 785ms, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-context-files-transport.e2e.test.ts (load: 6.55 16.01 29.02)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  12.87s (transform 7.63s, setup 205ms, import 9.82s, tests 2.43s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts (load: 6.11 15.45 28.59)
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Duration  18.61s (transform 7.47s, setup 149ms, import 9.75s, tests 8.31s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-mcp-tool-call-transport.e2e.test.ts (load: 6.50 14.93 28.09)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  12.61s (transform 8.44s, setup 161ms, import 10.97s, tests 1.07s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-native-tool-arguments-transport.e2e.test.ts (load: 8.97 15.05 27.90)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  16.19s (transform 7.45s, setup 162ms, import 9.74s, tests 5.87s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-skill-definition-changes-transport.e2e.test.ts (load: 9.27 14.81 27.60)
+ Test Files  1 passed (1)
+      Tests  2 passed | 1 skipped (3)
+   Duration  23.14s (transform 7.59s, setup 170ms, import 9.93s, tests 12.62s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/antigravity-runtime/agy-token-usage-transport.e2e.test.ts (load: 8.42 14.17 26.99)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  12.00s (transform 7.66s, setup 167ms, import 9.98s, tests 1.45s, environment 0ms)
+exit 0
+===== tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts (load: 8.32 13.87 26.66)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  16.33s (transform 8.21s, setup 185ms, import 10.59s, tests 5.13s, environment 0ms)
+exit 0
+===== tests/e2e/projects/streaming/own-stream-turns-read-once.e2e.test.ts (load: 8.62 13.55 26.25)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  23.00s (transform 7.54s, setup 169ms, import 9.80s, tests 12.63s, environment 0ms)
+exit 0
+===== tests/e2e/agent-team-runs/teams/team-run-follows-definition.e2e.test.ts (load: 7.80 13.05 25.77)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Duration  51.78s (transform 7.37s, setup 156ms, import 9.77s, tests 41.46s, environment 0ms)
+exit 0
+===== tests/e2e/agent/run-stream-early-command.e2e.test.ts (load: 7.75 12.11 24.62)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  23.74s (transform 7.47s, setup 167ms, import 9.92s, tests 13.24s, environment 0ms)
+exit 0
+===== tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (load: 7.93 11.79 24.14)
+ Test Files  1 passed (1)
+      Tests  68 passed | 2 skipped (70)
+   Duration  891.58s (transform 409ms, setup 170ms, import 424ms, tests 890.57s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts (load: 5.59 7.12 13.54)
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  20.40s (transform 203ms, setup 155ms, import 183ms, tests 19.65s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/agent-runs/stopped-run-edit-root-built-server.e2e.test.ts (load: 6.31 7.20 13.38)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  67.68s (transform 147ms, setup 173ms, import 81ms, tests 66.93s, environment 0ms)
+exit 0
+===== tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (load: 21.98 11.19 14.36)
+     × DCM-729: interrupt only with permission, report interrupted even on release refusal (false) 8622ms
+ FAIL  tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts > A delegated copy's model changed by the user: stop, choose, resume (real HTTP/WS/scoped MCP, task lifecycle, catalog; scripted AGY) > DCM-729: interrupt only with permission, report interrupted even on release refusal (false)
+AssertionError: expected [ 'initialize', 'initialize', …(4) ] to include 'session/cancel'
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Duration  129.74s (transform 8.02s, setup 169ms, import 10.57s, tests 118.55s, environment 0ms)
+exit 1
+===== tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (load: 23.22 17.51 16.56)
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Duration  92.07s (transform 7.75s, setup 168ms, import 10.25s, tests 81.22s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (load: 13.84 15.45 15.83)
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Duration  119.76s (transform 7.68s, setup 172ms, import 10.25s, tests 108.86s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts (load: 8.99 12.92 14.76)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  31.79s (transform 7.53s, setup 165ms, import 9.99s, tests 21.22s, environment 0ms)
+exit 0
+===== tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts (load: 7.93 12.31 14.48)
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  14.69s (transform 209ms, setup 164ms, import 195ms, tests 13.93s, environment 0ms)
+exit 0
+===== tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (load: 7.30 11.96 14.31)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  4.23s (transform 122ms, setup 161ms, import 9ms, tests 3.67s, environment 0ms)
+exit 0
+===== done 2026-12-25T10:22:38Z load: 7.24 11.79 14.23
+
+## delegated-copy-model-change alone, twice (the failure above is FU-923-01, an earlier ticket's follow-up)
+# Scripted-Antigravity end-to-end files, one vitest run per file
+# Command per file: env -i PATH HOME=<temp> USER LANG TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs caffeinate -i pnpm exec vitest run <file> --maxWorkers=2
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; changed since it: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts 
+# Environment: macOS arm64, v22.23.1; built server; started 2026-12-25T10:25:28Z; load: 6.41 9.74 12.95
+===== tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (load: 6.41 9.74 12.95)
+     × DCM-729: interrupt only with permission, report interrupted even on release refusal (false) 8591ms
+ FAIL  tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts > A delegated copy's model changed by the user: stop, choose, resume (real HTTP/WS/scoped MCP, task lifecycle, catalog; scripted AGY) > DCM-729: interrupt only with permission, report interrupted even on release refusal (false)
+AssertionError: expected [ 'initialize', 'initialize', …(4) ] to include 'session/cancel'
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Duration  127.18s (transform 7.01s, setup 149ms, import 9.07s, tests 117.56s, environment 0ms)
+exit 1
+===== tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (load: 6.89 8.84 12.16)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Duration  128.25s (transform 7.26s, setup 149ms, import 9.55s, tests 118.13s, environment 0ms)
+exit 0
+===== done 2026-12-25T10:29:46Z load: 7.10 8.25 11.45

@@ -8,6 +8,7 @@
 | IR-002 | Architecture reviewer, `design-review-report.md`, round 5 (Pass on SR-006) | `IMP-DI1`, `AR-008` | `Initial implementation completed after Design Impact` | `SR-005`, `SR-006`, `ARCH-REV-005` | Implementation complete; to source review |
 | IR-003 | Code reviewer, `code-review-report.md`, round 2 (failure origin of API/E2E round 1) | `CR-002`, `CR-001` | `Local Fix` | `CRR-002`, `CRR-001`, `API-REV-001` | Fix complete; to source review |
 | IR-004 | Architecture reviewer, `design-review-report.md`, round 7 (Pass on SR-011): step 6, the message box | `N/A` (DEC-009, DEC-011, DEC-012) | `Design change implemented` | `SR-009`, `SR-010`, `SR-011`, `ARCH-REV-007`, `API-REV-002` | Step 6 complete; to source review |
+| IR-005 | Architecture reviewer, `design-review-report.md` (ARCH-REV-009 Pass on SR-012, SR-013): step 7, Stop on Antigravity | `CR-003` | `Design change implemented` | `SR-012`, `SR-013`, `ARCH-REV-009`, `CRR-005`, `API-REV-003` | Step 7 complete; to source review |
 
 ## Revision Entries
 
@@ -97,3 +98,36 @@
 - Local validation and result: see "Checks Run" (`IMP-28` onward) and "Frontend Rendered-Result Check" in the handoff. The new tests failed on the unchanged source (17 of 199) and pass with it; the architecture reviewer's refusal probe reproduced before the change. Conversation order, both typechecks, the message box check on desktop and phone, and the Stop and send browser probes pass. The whole web suite had one other failure, a settings catalog key missing since before the base (`FU-015`).
 - Next recipient or routing: Code Reviewer.
 - Remaining limitations or risks: see "Known Risks" in the handoff.
+
+### IR-005 — On Antigravity a Stop ends the turn and the program, not the run
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md` (ARCH-REV-009 Pass on
+  SR-012 and SR-013, commit `b86232e357`).
+- Triggering finding IDs: `CR-003` (`J3-STOPQ-AGY`, `J3-STOPQ-NODE`, `SDD-20`: a message that waits is lost at Stop).
+- Classification: implementation of a design change (plan step 7).
+- Prior authoritative result: CRR-005 Fail and API-REV-003 Fail on IR-004.
+- Current authoritative result: step 7 complete. See `implementation-handoff.md`.
+- Related solution revision IDs: `SR-012`, `SR-013`
+- Related architecture-review revision IDs: `ARCH-REV-009`
+- Related code-review / API/E2E / delivery revision IDs: `CRR-004`, `CRR-005`, `API-REV-003`
+- Why this revision is recorded: Stop ended the run object with its queue in it.
+- Approved behavior or requirement IDs affected: `REQ-008`, `REQ-010`, `UC-009`, `UC-010` on Antigravity, `AC-016`.
+- Implementation delta (`autobyteus-server-ts/src/agent-execution/backends/antigravity/`):
+  - `backend/agy-agent-run-backend.ts`: the states `running`, `stopped`, `opening`, `ended` replace two flags. A Stop
+    closes the turn before `TURN_INTERRUPTED` is delivered and leaves the run `stopped`; the next turn opens the
+    conversation again after the old program's proven end. A failed opening ends the run. `terminate` waits for a
+    pending start and is accepted only when no program is left. Messages of an earlier program are ignored.
+  - `backend/agy-agent-run-backend-factory.ts`: the program's start and its checks are one `openProgram`, used by the
+    launch and by the backend's opener; a reopening signs in on the run's account.
+  - `stream/agy-background-task-monitor.ts`: `stopAll` no longer makes the monitor inert.
+  - Docs: `antigravity_cli_runtime.md` (new section), `agent_execution.md`.
+- Changed files or areas: commit `3c7e207605` (three source files; a new unit file of real-`AgentRun` cases, a test
+  helper, updates to eight unit files and one e2e header; four web probe files; two docs; the architecture review's
+  ARCH-REV-009 documents), and the commit after it (one e2e expectation: a notice queued behind a stopped turn now
+  starts the next turn by itself; the real-`agy` and Team-member probes and this package).
+- Local validation and result: see "Checks Run" (`IMP-36` onward) in the handoff. The reproduction turned from `LOST`
+  to `kept`; seven deliberately broken variants of the backend are each caught by the new unit file; the journey
+  passed on real `agy` for a standalone agent and on scripted `agy` for a Team member and a teammate's message.
+- Next recipient or routing: Code Reviewer; API/E2E runs again after it.
+- Remaining limitations or risks: see "Known Risks" in the handoff.
+

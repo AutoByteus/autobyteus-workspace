@@ -1,0 +1,29 @@
+# Check IMP-37: the same reproduction after step 7
+# Stop while a message waits for an Antigravity turn (autobyteus-925 API/E2E)
+# Command: node probes/api-stop-queued-node.mjs <repo dir>
+# Commit of the node: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run
+# Environment: built node, scripted Antigravity CLI, temp data root and HOME; macOS arm64, v22.23.1
+# Date: 2026-12-25T11:05:46.707Z
+# Look for: the frames after "up INTERRUPT_GENERATION", and whether the waiting message is stored.
+
+1798196748822 ms down AGENT_STATUS    idle 
+     1 ms up SEND_MESSAGE "HOLD_TURN work"
+     4 ms down AGENT_STATUS    initializing 
+     6 ms down AGENT_COMMAND_ACK SEND_MESSAGE accepted   
+     7 ms down AGENT_STATUS    running 
+     7 ms down TURN_STARTED     
+   103 ms up SEND_MESSAGE "What is 17 + 25?"
+   106 ms down AGENT_COMMAND_ACK SEND_MESSAGE accepted   
+  1208 ms up INTERRUPT_GENERATION
+  1265 ms down TURN_INTERRUPTED     
+  1265 ms down AGENT_STATUS    idle 
+  1266 ms down AGENT_STATUS    initializing 
+  1293 ms down AGENT_COMMAND_ACK INTERRUPT_GENERATION accepted   
+  1330 ms down AGENT_STATUS    running 
+  1330 ms down TURN_STARTED     
+  1333 ms down TURN_COMPLETED     
+  1333 ms down AGENT_STATUS    idle 
+
+stored user messages: ["HOLD_TURN work","What is 17 + 25?"]
+errors after Stop: []
+RESULT waiting message kept

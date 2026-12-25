@@ -1,0 +1,75 @@
+# Check IMP-44: AC-016 journey on the real Antigravity CLI (probes/impl-agy-stop-live.mjs)
+# Command: env -i PATH HOME TMPDIR USER LANG caffeinate -i node probes/impl-agy-stop-live.mjs <repo dir>
+# autobyteus-925 AC-016 on the real Antigravity CLI
+# Commit of the node: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run
+# agy 1.6.4; model gemini-4-hydrogen-low; temp HOME with a copied sign-in token; node v22.23.1
+# Date: 2026-12-25T11:04:52.934Z; load: 7.6 12.4 11.6
+ 4 ms down AGENT_STATUS idle 
+     0 ms up SEND_MESSAGE "Remember the word PELICAN. Run the shell command `sleep 173` in the foreground, wait for it to end, then reply done."
+ 4 ms down AGENT_STATUS initializing 
+ 7 ms down AGENT_COMMAND_ACK accepted 
+ 8 ms down AGENT_STATUS running 
+ 9 ms down TURN_STARTED 
+ 2251 ms down TOOL_EXECUTION_STARTED run_command step 2 
+  2437 ms up SEND_MESSAGE "What is 17 + 25? Reply with the number only."
+ 2550 ms down AGENT_COMMAND_ACK accepted 
+  2638 ms up SEND_MESSAGE "Multiply that number by 2. Reply with the number only."
+ 2640 ms down AGENT_COMMAND_ACK accepted 
+PASS both messages wait while the agent works {"turns":1,"programs":1}
+  2838 ms up INTERRUPT_GENERATION
+ 2867 ms down TURN_INTERRUPTED 
+ 2867 ms down AGENT_STATUS idle 
+ 2867 ms down AGENT_STATUS initializing 
+ 3031 ms down AGENT_COMMAND_ACK accepted 
+ 4835 ms down AGENT_STATUS running 
+ 4835 ms down TURN_STARTED 
+ 6108 ms down TURN_COMPLETED 
+ 6108 ms down AGENT_STATUS idle 
+ 6108 ms down AGENT_STATUS initializing 
+ 6109 ms down AGENT_STATUS running 
+ 6109 ms down TURN_STARTED 
+ 7597 ms down TURN_COMPLETED 
+ 7597 ms down AGENT_STATUS idle 
+PASS the held turn ended as interrupted
+PASS the waiting messages became turns in order, answered {"second":"42","third":"84"}
+PASS the held command is gone
+PASS a new program, the old one gone, never two at once {"before":[71678],"after":[72673],"mostAtOnce":1}
+  9784 ms up SEND_MESSAGE "Call the list_available_agents tool once, then reply with the single word OK."
+ 9904 ms down AGENT_STATUS initializing 
+ 9904 ms down AGENT_COMMAND_ACK accepted 
+ 9905 ms down AGENT_STATUS running 
+ 9905 ms down TURN_STARTED 
+ 11485 ms down TOOL_EXECUTION_STARTED list_available_agents step 10 
+ 11485 ms down TOOL_EXECUTION_SUCCEEDED list_available_agents step 10 
+ 12208 ms down TURN_COMPLETED 
+ 12208 ms down AGENT_STATUS idle 
+PASS an agent tool works in the reopened program ["TOOL_EXECUTION_SUCCEEDED"]
+ 12431 ms up SEND_MESSAGE "Run the shell command `sleep 173` in the foreground, wait for it to end, then reply done."
+ 12433 ms down AGENT_STATUS initializing 
+ 12433 ms down AGENT_COMMAND_ACK accepted 
+ 12433 ms down AGENT_STATUS running 
+ 12433 ms down TURN_STARTED 
+ 13939 ms down TOOL_EXECUTION_STARTED run_command step 14 
+ 13987 ms up INTERRUPT_GENERATION
+ 14014 ms down TURN_INTERRUPTED 
+ 14014 ms down AGENT_STATUS idle 
+ 14115 ms down AGENT_COMMAND_ACK accepted 
+PASS a Stop with nothing waiting: idle, no program, nothing started {"status":"idle","programs":0,"turns":5}
+ 19328 ms up SEND_MESSAGE "Which word did I ask you to remember? Reply with the word only."
+ 19330 ms down AGENT_STATUS initializing 
+ 19330 ms down AGENT_COMMAND_ACK accepted 
+ 21295 ms down AGENT_STATUS running 
+ 21295 ms down TURN_STARTED 
+ 22554 ms down TURN_COMPLETED 
+ 22554 ms down AGENT_STATUS idle 
+PASS the next message is answered in the same conversation {"answer":"PELICAN"}
+PASS tool step numbers never repeat across programs [2,10,14]
+PASS no error frame []
+PASS every message stored once {"stored":6}
+programs seen: 3; load: 6.9 11.7 11.4
+RESULT PASS
+after shutdown: agy programs 0, held commands 0
+
+## Earlier attempts
+1154: stopped at run creation, AGY_MODEL_UNAVAILABLE for the scripted model name gemini-3.8-flash-low
+1156 and 1158: the model quota was reached after the first waiting message started; 1158 is IMP-44b
