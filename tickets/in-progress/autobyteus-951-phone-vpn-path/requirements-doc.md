@@ -2,7 +2,7 @@
 
 ## Document Status
 - Status: `Ready for Approval`. The direction is the user's (DEC-001). The screens and wording need his approval before anything is built.
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-002
 - Package identifier: `autobyteus-951-phone-vpn-path`
 - Requested by: `/project_task_manager`, from the user's request
 - Requirements owner: Solution Designer. Date: 2026-12-25
@@ -15,8 +15,8 @@
 ## Use Cases
 | ID | Actor and trigger | Steps and outcome | Status | Today (investigation notes) |
 | --- | --- | --- | --- | --- |
-| UC-001 | Owner adds a new phone, on the computer that runs the VPN | WireGuard's step with its code → the page sees the phone on the VPN and shows AutoByteus's step → the page says the phone is connected | Changed | Two codes side by side (F-1) |
-| UC-002 | Owner opens Phone Setup while a phone is on the VPN and AutoByteus on it is not connected (page closed in between, or an older phone app) | The page starts at AutoByteus's step for that phone | Changed | Only a small link (F-1) |
+| UC-001 | Owner adds a new phone, on the computer that runs the VPN | On the VPN extension's page: "Add a phone", WireGuard's code → the page sees the phone on the VPN and leads to Phone Setup → AutoByteus's code there → the page says the phone is connected | Changed | Two codes side by side (F-1) |
+| UC-002 | Owner opens Phone Setup while a phone is on the VPN and AutoByteus on it is not connected (page closed in between, or an older phone app) | Phone Setup shows AutoByteus's code as its main action, like the other tabs | Changed | Only a small link (F-1) |
 | UC-003 | User scans the WireGuard code in AutoByteus | Phone on the VPN: AutoByteus offers the computer, one tap connects. Not on the VPN: the app says that this code is for the WireGuard app, and helps to get there | Changed | "That isn’t an AutoByteus QR code." (F-2) |
 | UC-004 | Phone has an older saved connection to the same computer, for example over Tailscale | The way to the new connection is clear on the phone; "Can't reach" names no VPN that the phone does not use | Changed | Always offers Tailscale (F-4) |
 | UC-005 | Phone does not get onto the VPN: the port was never reached from outside | The page names the likely cause and leads to the fix, before the user tries again and again | Changed | The code is shown as if all were well (F-5) |
@@ -37,9 +37,9 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 ## Requirements
 | ID | Requirement | UC | Feasibility |
 | --- | --- | --- | --- |
-| REQ-001 | Phone Setup's VPN tab shows one step at a time and never more than one QR code or a choice between two. The step says which app scans the code | 001, 002, 008 | Known |
-| REQ-002 | When the phone is on the VPN, the page goes on by itself: the WireGuard code disappears and AutoByteus's step takes its place, with AutoByteus's own code. So a phone app that finds the computer by itself needs one tap, and an older one a scan; neither is a dead end | 001, 002, 006 | Known: the page already learns `onNetwork` and `paired` per phone |
-| REQ-003 | Opening the tab starts at the step the phone is really at. Adding another phone stays possible in one press | 002 | Known |
+| REQ-001 | Each code has one home (DEC-004). The WireGuard code is shown only on the VPN extension's page, where the phone is added to the VPN. Phone Setup shows only AutoByteus's code. No page offers both, and each says which app scans its code | 001, 002, 008 | Known |
+| REQ-002 | When the phone is on the VPN, the page goes on by itself: the WireGuard code disappears, the extension's page says that the phone is on the VPN, and its next step leads to AutoByteus's code in Phone Setup. So a phone app that finds the computer by itself needs one tap, and an older one a scan; neither is a dead end | 001, 002, 006 | Known: the page already learns `onNetwork` and `paired` per phone |
+| REQ-003 | Phone Setup's VPN tab fits what is true: no phone on the VPN yet, it leads to "Add a phone" on the extension's page; a phone on the VPN, AutoByteus's code is one press on the main button, not a small link. Adding another phone starts on the extension's page | 002 | Known |
 | REQ-004 | AutoByteus on the phone recognises a WireGuard code and answers as in UC-003, on Android and iPhone. It never shows or keeps the key in it | 003 | Known: text format (F-2); the search for the computer exists |
 | REQ-005 | "Can't reach" on the phone gives advice that fits the way that saved computer is reached; it names Tailscale only for a Tailscale address | 004 | Known from the saved address |
 | REQ-006 | While the port was never reached from outside, the page says so before or beside the phone's code, with the way to fix it (open the port, or change it). It promises no test | 005 | Known: the server records it (F-5). An outside test is not possible without another service |
@@ -51,7 +51,7 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 | ID | REQ | UC | Expected | How it is checked |
 | --- | --- | --- | --- | --- |
 | AC-001 | 001, 002, 008 | 001 | From "Add a phone" to the open app: one code at a time, each with its app's name; the page goes on by itself within 5 s after the phone is on the VPN | Web tests; Android emulator with the real WireGuard app |
-| AC-002 | 003 | 002 | Tab closed after the first scan and opened again: AutoByteus's step for that phone | Same |
+| AC-002 | 003 | 002 | App closed after the first scan; Phone Setup opened: AutoByteus's code with one press on the main button. With no phone on the VPN: it leads to "Add a phone" | Same |
 | AC-003 | 004 | 003 | The WireGuard code scanned in AutoByteus: on the VPN it leads to the one-tap offer; not on the VPN it says what to do. The log holds no key | Both apps' tests; emulator |
 | AC-004 | 002, 008 | 001 | The path also ends well with phone app 1.5.20 | Emulator with 1.5.20 |
 | AC-005 | 005 | 004 | Saved Tailscale entry and the phone on AutoByteus VPN: no advice to open Tailscale for a computer on the VPN; the way to the new connection is on the screen | Both apps' tests; emulator |
@@ -66,6 +66,7 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 | ID | Decision | Reasoning | Owner |
 | --- | --- | --- | --- |
 | DEC-001 | The WireGuard app stays; no WireGuard inside the phone app "for now" | Recommended by the Solution Designer and proven in a test app (F-7). The user first agreed, then: "No, I wouldn't risk it for now." Kept as FU-001 | User, 2026-12-25 |
+| DEC-004 | The WireGuard code moves from Phone Setup to the VPN extension's page; Phone Setup keeps only AutoByteus's code | The user: "why ... was displayed in that area in the phone setup area instead of under the extension ... the VPN itself is provided by ... our VPN server then naturally that code QR code should be displayed there". It also makes Phone Setup's tab work like Tailscale's: first on the network, then the app's code | User, 2026-12-25 |
 | DEC-002 | Two codes one after the other, not one code for both apps | One code for both would leave phone app 1.5.20 without a way on, and WireGuard must scan first anyway. The page that goes on by itself gives the same clarity | Solution Designer |
 | DEC-003 | A warning about the port, no block | The port may be open although nobody has come in yet | Solution Designer |
 
@@ -73,4 +74,4 @@ Rejected: an owner who reads two codes from two pages on purpose (contrived).
 Phones already added keep working without a new code. An unused phone entry may be dropped (REQ-007).
 
 ## Open Question For The Design
-How Phone Setup lets the owner choose when one phone waits for AutoByteus's step and he wants to add another (REQ-003).
+How the way from the extension's page to Phone Setup feels like one path and not like two places to search (REQ-002).
