@@ -246,7 +246,7 @@ Each row is the latest run of its check. Every log has its command, commit and e
 
 | Check ID | Command Or Steps | Commit Tested | Code It Exercises | Result | Evidence / Look For |
 | --- | --- | --- | --- | --- | --- |
-| IMP-28 | `NUXT_TEST=true pnpm exec vitest run --maxWorkers=2` in `autobyteus-web` | `e9437ab056` | every web spec | `Fail`: 2 cases. One stated the old rule (updated, `IMP-28b`); one fails for a catalog key the base already lacks (read with `git grep`, not run there; `FU-015`) | `evidence/IMP-28-web-suite.log`; "2 failed \| 7577 passed \| 1 skipped (7580)" |
+| IMP-28 | `NUXT_TEST=true pnpm exec vitest run --maxWorkers=2` in `autobyteus-web` | `e9437ab056` | every web spec | `Fail`: 2 cases. One stated the old rule (updated, `IMP-28b`); one fails for a catalog key the base already lacks (the case's inputs are identical at the base; not run on a base checkout; `FU-015`, urgent) | `evidence/IMP-28-web-suite.log`; "2 failed \| 7577 passed \| 1 skipped (7580)" |
 | IMP-28b | The updated spec | `e9437ab056` plus the edit, committed as `86e523ce7b` | that spec | `Pass` | `evidence/IMP-28b-web-fixed-spec.log`; "3 passed (3)" |
 | IMP-29 | `pnpm test:conversation-order` under `env -i` | `e9437ab056` plus that test edit | live and stored conversation order through the web projector | `Pass` | `evidence/IMP-29-conversation-order.log`; "85 passed (85)" |
 | IMP-30 | `pnpm -C autobyteus-web typecheck`; `pnpm -C autobyteus-server-ts typecheck` | `86e523ce7b` | web and server source and tests | `Pass` | `evidence/IMP-30-typechecks.log`; production errors 0; tests 85/35 and 773/265, both at baseline |
