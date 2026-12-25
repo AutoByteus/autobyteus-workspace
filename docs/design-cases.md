@@ -866,3 +866,12 @@ Principle 5 (a spine starts at the initiating surface); see also Case 64.
 - **What it missed:** the app had no way to send that message. While an agent works, its message box offered only Stop, and Enter stopped the agent. Five architecture reviews and the code review passed it; the first try in the real app found it. Behind the box, the state "sending" ended only with a change of status, which an agent that is already working does not send.
 - **The fix (SR-010):** the spine starts at the Enter key. The box sends when there is something to send, and "sending" ends when the server has accepted the message.
 - **Notice it by:** when an actor in a use case is the user, name the control he uses and open its code before the first node on the server. Then follow the control's own state back to "ready again" for the new situation, not only the message.
+
+### Case 68: A Runtime Left Alone, And A New Way To Its Old Loss (autobyteus-925, SR-012)
+
+Principle 19 (walk the use cases, also in combination).
+
+- **The design said (SR-001 to SR-011):** a message to a busy Antigravity agent waits "as today, never lost", and the runtime stays unchanged. "Stop with a waiting message" was walked for the three runtimes the ticket changes.
+- **What it missed:** on Antigravity, Stop ended the run object with the queue in it, and the waiting message was gone. It had always been so, but until then the message box could not send to a working agent. The ticket opened that door for every user, and a user who sees "Queued" presses Stop.
+- **The fix (SR-012):** Stop ends the turn and the program, not the run. The run opens the conversation again for its next message, as other runtimes do.
+- **Notice it by:** "as today" is a claim to check, not a reason to skip the walk. For each runtime that keeps the old path, walk what the user does next because of what he now sees. Ask of every queue whose object holds it, and which of the user's actions ends that object.

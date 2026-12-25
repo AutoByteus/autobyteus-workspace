@@ -239,3 +239,21 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001
 - Next action: architecture review, round 7, of the two findings
+
+### SR-012 — Stop on Antigravity keeps the waiting messages
+
+- Phase and classification: requirements clarified (`Requirement Gap`), design extended
+- Trigger: CRR-005, `code-review-report.md` round 5; origin API-REV-003 (J3-STOPQ-AGY, SDD-20)
+- Triggering finding IDs: CR-003 (High)
+- Reality check: passes. The user corrects a working agent, sees "Queued" and presses Stop so that it acts on the message. No coincidence
+- Prior authoritative status: requirements Approved (SR-011), design Ready (SR-011), API/E2E round 3 Fail on this point only
+- Current authoritative status: requirements Approved (SR-012); design Ready (SR-012)
+- What changed: REQ-008, REQ-010, UC-009 and UC-010 say what Stop does with a waiting message on every runtime where one waits; AC-016 new; DEC-013 (it starts the next turn), DEC-014 (a program that dies by itself: FU-017). Design: DS-012, three source files of the Antigravity backend, two docs. Design case 68
+- Intended behavior changed: `Yes`, within the direction: "never lost" and "at once" are Ryan's; the answer is the one the other runtimes give
+- Approval: Solution Designer within the direction, Ryan informed in the Solution Designer's conversation, 2026-12-25
+- Affected design/review basis: Stop on Antigravity only. The runtime part, the message box and their validation stay valid
+- Checks run: none executed; code, tests, docs and the recorded evidence read
+- Post-design task-size/risk classification: `Large`, `High` (unchanged; the part itself changes a runtime's lifecycle)
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001
+- Next action: architecture review, round 8, of SR-012

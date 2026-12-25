@@ -1,6 +1,21 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-## Current: round 7, the refused message (`SR-011`) -> `/architecture_reviewer`
+## Current: round 8, Stop on Antigravity (`SR-012`) -> `/architecture_reviewer`
+
+- **Result:** `Architecture Design Complete`, `SR-012`, `Large` / `High`, unchanged.
+- **Why:** API/E2E round 3 and the code review (CR-003): on Antigravity a waiting message is lost when the user presses Stop. Everything else of the ticket is built and proven (AC-001 to AC-015).
+- **Decision (DEC-013, mine, within the direction):** it starts the next turn, as on AutoByteus and DeepSeek Harness.
+- **The change:** Stop ends the turn and the program, not the run. `AgyAgentRunBackend` opens the same conversation in a new program for its next turn; the factory's launch gives it one opener for start, restore and reopening; the task monitor works on after a Stop. Three source files, two docs. The queue, `AgentRun`, the other runtimes and the web app do not change.
+- **To review:** REQ-008, REQ-010, AC-016, DEC-013 and DEC-014 in `requirements-doc.md`; in `design-spec.md` every place that names `SR-012` or DS-012, and Guidance 15 to 17.
+- **Look closely at:**
+  1. The order at Stop: the turn is closed before `TURN_INTERRUPTED` is delivered, because that delivery offers the next message.
+  2. The start waits for the end of the old program; terminate during the opening.
+  3. A Stop with nothing waiting now leaves the agent idle instead of offline, and a lost conversation or sign-in then shows at the next message as an error first, not as a hand-over (Design Walk).
+  4. DEC-014: a program that dies by itself stays as it is (FU-017).
+- **Checks run by me:** none executed.
+- **After your Pass:** implementation of step 7, code review, an API/E2E round for AC-016 and what it touches (`SDD-20`, `J3-STOPQ-AGY`, interrupt and resend, background tasks after a Stop, Team member), then delivery. No release without Ryan's word.
+
+## Before: round 7, the refused message (`SR-011`) -> `/architecture_reviewer`
 
 - **Result:** `Architecture Design Complete`, `SR-011`, `Large` / `High`, unchanged. Both findings are accepted.
 - **AR-009:** a send the node refuses is shown like every other failed send: the message leaves the tray and becomes a row, and its error follows as a finished agent message of its own. The turn's cards and block are not touched. One function, `showFailedSend` in `pendingTray.ts`, for `failLocalSubmission` and the projector, for every status.

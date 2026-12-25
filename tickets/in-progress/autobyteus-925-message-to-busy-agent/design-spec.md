@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-011`
-- Approved requirements baseline: `requirements-doc.md` at `SR-011` (wording of AC-015 only since `SR-010`): `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
+- Current solution revision ID: `SR-012`
+- Approved requirements baseline: `requirements-doc.md` at `SR-012` (since `SR-010`: wording of AC-015, and REQ-008, REQ-010 and AC-016 for Stop on Antigravity, approved by the Solution Designer within the direction, DEC-013, Ryan informed 2026-12-25): `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -22,7 +22,7 @@ In the app the user cannot send to a working agent at all: `W/services/runSubmis
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Large`
-- Size rationale: three runtimes in two packages, about 29 source files, 8 of them new, plus tests and docs; with `SR-010` and `SR-011` seven source files of the web app. That part alone would be small and of low risk.
+- Size rationale: three runtimes in two packages, about 29 source files, 8 of them new, plus tests and docs; with `SR-010` and `SR-011` seven source files of the web app, and with `SR-012` three of the Antigravity backend. That part alone would be small and of low risk.
 - Architectural risk: `High`
 - Risk rationale: concurrency and lifecycle change. Several messages wait in one turn, a command outlives its call, a turn stays open for a message Grok has not decided on, and external CLI contracts are used that are partly not public.
 - Escalation trigger: a further change in `agent-run-input-admission-state.ts` beyond the one state described here; a persisted shape; output loss at the hand-over; a Grok turn that does not end.
@@ -47,12 +47,14 @@ One rule: when a message has waited 3 seconds unread, the running shell commands
 
 In the app, the message box sends to a working agent as soon as there is something to send, and offers Stop when there is not. Enter only ever sends.
 
+On Antigravity, Stop ends the turn and its program, but no longer the run. The run keeps its queue, and its next turn opens the same conversation in a new program.
+
 ## Change Scope (Mandatory)
 
 - In scope: UC-001 to 005, 007 to 009, 012 to 014, 016 (changed). Areas: the run's input admission (one state), a shared watch, the Claude session, the shared ACP session with Grok's profile, the native turn and terminal layer, docs and glossary; for UC-016 the message box's rule, its Enter key and the local state of a send in `W/`.
 - Derived consumers: `BackgroundTaskStart` gains one optional field; readers are the background task notice (uses it) and the native task reporter (does not need it). `prompt_running` stays as it is. `prompt_completed` gains `mayBeResentMessage`; reader is `AcpTurnPrompts` through the ACP session, producer the Grok signals. `AgentRunBackend.dispatchUserInput` may answer `{ settled }`; its only caller is `AgentRun`, its only producer the AutoByteus backend.
-- Deliberately left alone: the queue's order, reservations and rules for a refused message; Codex; Antigravity; DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the rest of the web app (shows results and tasks as given; the waiting-message tray already shows a message until its turn takes it); the New chat box, whose target never runs; the words on the button ("Stop generation", "Send message"); the chat of applications, which already works this way; pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
-- Follow-ups: FU-001, FU-002, FU-003, FU-013.
+- Deliberately left alone: the queue's order, reservations and rules for a refused message; Codex; how a message reaches a working Antigravity agent (it waits; only what Stop does changes, SR-012), and what happens when a program dies by itself (FU-017); DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the rest of the web app (shows results and tasks as given; the waiting-message tray already shows a message until its turn takes it); the New chat box, whose target never runs; the words on the button ("Stop generation", "Send message"); the chat of applications, which already works this way; pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
+- Follow-ups: FU-001, FU-002, FU-003, FU-013, FU-014, FU-017.
 
 ## Terminology
 
@@ -73,6 +75,7 @@ In the app, the message box sends to a working agent as soon as there is somethi
 | UC-008 | Changed | - | every open shell call is moved | DS-002 |
 | UC-009 | Changed | Stop | the watch is cleared first, then today's Stop | DS-006 |
 | UC-010 | Passing through | no append | unchanged | - |
+| UC-009, 010 on Antigravity (SR-012) | Changed | Stop -> program and run end -> the waiting message is refused and lost | Stop -> program ends, run stays -> the queue offers the message -> the conversation opens in a new program -> next turn | DS-012 |
 | UC-011 | Passing through | held | the watch finds no shell command to move and tries on; the message is read when the tool ends | DS-001 to 003 |
 | UC-012 | Changed | Grok: waits for the turn's end | joins the turn; a miss runs as the turn's next prompt | DS-002, DS-007 |
 | UC-013 | Changed | FIFO; on AutoByteus the second message is offered only after the first was taken | the same order; on AutoByteus every message is offered at once, so one request boundary takes them all; each message is watched | DS-001 to 003, DS-009 |
@@ -178,6 +181,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 | DS-009 | Bounded Local | UC-009, 013 | DS-003 at "offer" | A message is offered to the turn | Taken, queued again, cancelled or failed | `AgentRunInputAdmissionState` | Several messages wait in one turn |
 | DS-010 | Primary End-to-End | UC-016 | - | The user presses Enter with text, the agent works | The message is in the run's queue (DS-001 to 003 go on) and the box is ready again | `AgentUserInputTextArea` with `resolveAgentPrimaryAction` | The user's way in |
 | DS-011 | Bounded Local | UC-016 | DS-010 at "local submission" | A send begins | "Sending" has ended | `localUserSubmission` | The next message, and Stop, must be possible at once |
+| DS-012 | Primary End-to-End | UC-009, 010 (Antigravity) | - | The user presses Stop while a message waits | The message is the next turn of the same run | `AgentRun` (queue), `AgyAgentRunBackend` (program) | Nothing may be lost between two programs |
 
 **Area:** the files in the Target File Mapping.
 
@@ -201,6 +205,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 - DS-007, parent `AcpAgentSession`, attached at DS-002 "message settled": `sent (turn stays open) -> taken: nothing more | runs_next: the turn waits for that prompt -> it runs in this turn -> its end ends the turn, with its failure if it has one`. The end signal of the prompt itself decides, because a resent message has no request of its own that could report it. Which prompt was the message is known at its end: until then a wake of Grok's own looks the same.
 - DS-009, parent `AgentRunInputAdmissionState`, attached at DS-003 "offer": `claimed -> waiting_in_turn (the claim is free, so the next message is claimed and offered) -> taken: forwarded into the turn | refused: queued again at its place, never into this turn | refused during a root shutdown: cancelled | the runtime failed: failed`.
 - DS-011, parent `localUserSubmission`, attached at DS-010 "local submission": `begin: sending -> accepted, the agent is Running: sending ends here | accepted, not Running: the status that follows ends it, as today | not delivered: draft back, notice | failed: error shown (showFailedSend); the status becomes Error only when the agent is not Running | refused by the node, standalone or peer: AGENT_COMMAND_ACK -> projector -> "sending" ends, status as the answer says -> showFailedSend`. The turn's cards and its block are never touched by a send that failed. A status that comes earlier ends "sending" too, as today.
+- DS-012: `Stop -> AgentRun.interrupt -> AgyAgentRunBackend.interrupt -> turn closed first, then TURN_INTERRUPTED delivered; the old program is stopping -> claimNextInput -> start_turn -> backend waits until the old program has ended -> opener starts a program on the same conversation -> TURN_STARTED -> the message is written to it`
 
 ## Spine Narratives (Mandatory)
 
@@ -213,6 +218,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 | DS-009 | The admission lets a message that waits in the turn step aside, so it no longer blocks the next one. Its result is applied later by the same rules as today | Message, turn | `AgentRunInputAdmissionState` | The input's row and notice |
 | DS-006 | Stop first clears the watch, so nothing is moved while the turn ends. A moved command is no longer part of the turn | Turn | session / turn | - |
 | DS-010 | The box asks one rule what its button does. With something to send the answer is now Send, whether the agent works or not. The send itself is the one every run kind already has | Draft, message | `AgentUserInputTextArea` | Local submission, tray |
+| DS-012 | A Stop takes the program away, not the run. The run offers its next message as on every runtime; the backend sees it has no program, waits for the old one to be gone, opens the conversation again and starts the turn | Turn, program | `AgentRun`, `AgyAgentRunBackend` | Account, relay, background tasks, tool session |
 
 ## Spine Actors / Main-Line Nodes
 
@@ -339,6 +345,26 @@ showFailedSend (W/services/agentStreaming/pendingTray.ts; new function, the code
 foldAgentFrame, AGENT_COMMAND_ACK (W/services/agentStreaming/agentStreamMessageProjector.ts; existing, modified)
 - Now: a refused send goes to `handleError`, the handler for an error of the run, which ends the turn's open tool cards
 - After: a refused send goes to `showFailedSend` with the answer's identity, code, text and time, whatever the status is; `COLLABORATOR_ADD_FAILED` stays silent as today
+
+AgyAgentRunBackend (B/antigravity/backend/; existing, modified, SR-012)
+- Decides: whether a turn can start, and that a program is opened first when a Stop has ended the last one
+- Holds: the run's program as one state instead of `active` and `processAlive`: `running(process)`, `stopped(its end: Promise)`, `opening(process once it exists)`, `ended`. Active is everything but `ended`. Also the account of the current program
+- Stop: closes the turn (turnId none, phase idle) before it delivers TURN_INTERRUPTED, as a normal end does; then `stopped`. A Stop whose program cannot be confirmed as gone fails as today, and the run is `ended`
+- Start of a turn when `stopped`: awaits the old program's end, opens, and only then publishes TURN_STARTED. If that fails, or the run was terminated meanwhile, the opened program is stopped and the run is `ended`; the message fails with an error, as a failed start on any runtime
+- Terminate: `ended` from every state, also a program that is just opening
+- Writes: nothing stored. Publishes to: the run's event listeners
+- Used by: DS-012 and every Antigravity turn
+- Does not own: the queue; how a program is launched
+
+Antigravity program opener (B/antigravity/backend/agy-agent-run-backend-factory.ts; existing `launch` split)
+- Decides: the program's arguments and environment, and that the program that answered is the right one (conversation, agent, model, project, permission mode)
+- Creates: `AgyStreamProcess`, handed to the caller before it starts, as `ownProcess` does today
+- A first start or a restore asks `accountForConversation`; an opening inside the living run stays on the run's own account (`launchFor(kind, accountId)`), or asks for the relay again when the run uses one
+- Used by: the factory's create and restore; the backend, through the function it is given
+- Does not own: when to open; the capsule and the tool session, which stay as they are
+
+AgyBackgroundTaskMonitor (B/antigravity/stream/; existing, modified, SR-012)
+- After: `stopAll` ends the running tasks and its timer; a task reported later, by the next program, is tracked again. The list keeps the ended ones
 ```
 
 ## Thin Entry Facades / Public Wrappers
@@ -393,6 +419,7 @@ foldAgentFrame, AGENT_COMMAND_ACK (W/services/agentStreaming/agentStreamMessageP
 | 4 (SR-010) | When "sending" ends | ACK in the projector (standalone), `AGENT_STATUS`, nothing (Team and Org member, already Running) | One owner for an accepted send | `acceptLocalSubmission`, which Team and Org sends already call. The projector's line stays: it answers for a standalone send, whose promise resolves on the same ACK | Team and Org gain the missing end |
 | 4 (SR-010) | Status after a failed send | `failLocalSubmission(failedStatus)`, the Team store's own call | One owner | `failLocalSubmission`; the Team store passes `failedStatus` | The Team store's `applyOfflineOrTerminalCleanup` call goes |
 | 4 (SR-011) | How a send that failed is shown | `failLocalSubmission` (own rows), projector with `handleError` (standalone and peer refusals) | One owner | `showFailedSend` in `pendingTray.ts`, which owns when an own send leaves the tray | The projector's `handleError` call for it goes. `handleError` stays for `ERROR` frames |
+| 4 (SR-012) | Open the conversation again after a Stop | The registry's retire and restore into a new `AgentRun`; Claude and ACP reopen inside the run | Inside the run | The backend, as Claude and ACP do. Retire and restore stay for a run that has really ended (failed Stop, crash) | A Stop no longer goes through them |
 | 4 (SR-010) | "Stop when nothing is typed" | web box, application chat (`agent-chat-view.ts`) | Separate owners | The SDK's chat is a package of its own, runs in applications and knows no upload, skill tag or "Stopping…". A change that touches one only: showing "Stopping…" | - |
 
 ## Ownership Boundaries
@@ -537,7 +564,10 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `T/tools/terminal/command-execution/{anchored-command-launcher,native-command-process-scope,command-wrapper,posix-command-anchor-script,wsl-command-anchor-script}.ts` | File | Keep | - | - | - | - |
 | `T/agent/turn-input-intake.ts` | File | Keep | - | `peek()` answers "messages wait" | - | - |
 | `S/agent-execution/input/agent-run-input-row-ledger.ts`, `S/agent-execution/domain/{agent-run-termination,agent-run-interrupt-state,agent-run-input-preface-dispatch}.ts` | File | Keep | - | Read for this change: rows and notices are keyed by sequence; termination waits for the entries, and a waiting message is one | - | - |
-| `B/codex/**`, `B/antigravity/**`, DeepSeek Harness profile | File | Keep | - | - | - | - |
+| `B/antigravity/backend/agy-agent-run-backend.ts` | File | Modify | Antigravity turns and program | The program's state; open again after a Stop (SR-012) | Launch details | The opener |
+| `B/antigravity/backend/agy-agent-run-backend-factory.ts` | File | Modify | Antigravity launch | One opener for start, restore and reopening (SR-012) | When to open | - |
+| `B/antigravity/stream/agy-background-task-monitor.ts` | File | Modify | Its tasks | Tracks again after `stopAll` (SR-012) | - | - |
+| `B/codex/**`, the rest of `B/antigravity/**`, `S/agent-execution/domain/agent-run.ts` for SR-012, DeepSeek Harness profile | File | Keep | - | - | - | - |
 | `B/autobyteus/autobyteus-background-task-reporter.ts` | File | Keep | - | Already uses `startedAt` | - | - |
 | Unit tests beside each changed file; `tests/helpers/fake-claude-streaming-sdk.ts`, `acp-fake-agent-harness.ts` | File | Modify / Add | Tests | See Guidance | - | - |
 | `autobyteus-server-ts/docs/modules/{agent_execution,grok_build_runtime,codex_integration,antigravity_cli_runtime,deepseek_harness_runtime,skill_update_notices}.md`, `autobyteus-ts/docs/terminal_tools.md`, `GLOSSARY.md` | File | Modify | Docs | One table in `agent_execution.md`: runtime, message during a shell command, during another long tool. The others link to it. `agent_execution.md` also: "The dispatch stays claimed while the offer waits, so a second message waits for the first" becomes the rule of DS-009. `skill_update_notices.md`, "Busy run": its list of runtimes becomes a link to the table | A second table | - |
@@ -577,6 +607,7 @@ None beyond the existing profile (strategy) of the ACP layer.
 | Capability check in `ClaudeSession.handleFrame`, `capabilitiesChecked` | Belongs to the owner of `capabilities` | `ClaudeSessionProcess` | Same warning text |
 | `applyOfflineOrTerminalCleanup(…, Error)` in the catch of the Team store's send | A second owner of the status after a failed send | `failLocalSubmission` with `failedStatus` | The member's row in the run list then shows the same status as the member, as for a standalone run |
 | `handleError({…, error_effect: null})` in the projector's `AGENT_COMMAND_ACK` case | It treats a refused message as an error of the running turn (AR-009) | `showFailedSend` | Its row markup in `failLocalSubmission` moves there as well |
+| `active` and `processAlive` in `AgyAgentRunBackend`; `stopped` in `AgyBackgroundTaskMonitor` | Two flags for one fact; an end that is no end any more | The program state; nothing | No alias stays |
 
 Not called by the product, and kept:
 
@@ -594,6 +625,10 @@ Not called by the product, and kept:
 | Send and Stop as two buttons | Stop always visible | Rejected (DEC-009) | One button, as in application chats |
 | End "sending" at every accepted send | One line shorter | Rejected | For an agent that is just starting, the box would offer Send again between the answer and the status; two Org tests hold today's behavior on purpose |
 | Show a refusal as `error_effect: 'diagnostic'` (ARCH-REV-006) | The card stays right, one word changes | Rejected | The refused message would stay in the tray as waiting, so the user expects the working agent to read it. The form also needs a turn ID that the answer has not, and a branch for an agent that is not running |
+| Mark the refusal `undeliveredRetryAsStart` | One word | Rejected | The run would offer the message again and again to a backend that never comes back |
+| Move the waiting messages to a new `AgentRun` | No change in the backend | Rejected | Order, observers and dedupe records would move too, in two owners (standalone; Team and Org) |
+| Keep the run only when a message waits | A plain Stop stays exactly as today | Rejected | Two meanings of Stop, and the backend would have to know the queue |
+| Put the text back into the box | Small, in the page | Rejected | A teammate's message has no box; other windows would not see it |
 | The backend collects messages and hands them over together | No change in the admission | Rejected | A second queue with its own order and refusals |
 
 ## Concrete Examples / Shape Guidance
@@ -613,6 +648,7 @@ Not called by the product, and kept:
 4. ACP: `AcpTurnPrompts`, `mayBeResentMessage`, delivery, session, backend; then Grok's profile.
 5. Docs and glossary.
 6. Web app (SR-010; steps 1 to 5 are done and reviewed): `localUserSubmission` and the Team store first, then the rule, Enter and the store's Stop, then its docs.
+7. Antigravity (SR-012; step 6 is done and reviewed): split the opener out of `launch` with no change of behavior, then the program state and the reopening, then the monitor and the docs.
 
 ## Key Tradeoffs
 
@@ -641,7 +677,7 @@ Not called by the product, and kept:
 | UC-007 | Fixed | The native "moved" flag had to be cleared when the messages are taken, or a later message would hold a command back too early |
 | UC-008 | Pass | - |
 | UC-009 | Fixed | Stop clears the watch first. On Grok the undecided message keeps the turn open until its resent prompt, which the existing code cancels, has ended. On AutoByteus the offers are refused in order: the first starts the next turn, the second is offered to that turn, each once (DEC-007) |
-| UC-010 | Pass | No `runningTurnMessages`: `acceptsJoin` only for a turn the agent started, as today |
+| UC-010, during the turn | Pass | No `runningTurnMessages`: `acceptsJoin` only for a turn the agent started, as today |
 | UC-011 | Pass | Tries find nothing to move |
 | UC-012, a miss | Fixed (IMP-DI1) | The turn expects the message, so the next prompt Grok starts runs in it; its end as `remote-turn-` uses up the message settled as `runs_next`, and the turn ends once. No notice: the text of such an announcement is the user's own message |
 | UC-012, a goal's wake runs before the message | Pass | The wake runs in this turn, shows its note and ends with its real name; the turn stays open for the message (`grok-names-goal-end.log`) |
@@ -679,6 +715,16 @@ Not called by the product, and kept:
 | UC-009 from the box, a draft in the store but not in the box's rule (skill tags of a standalone run) | Fixed | The store refused the Stop because of the draft; it now asks only for Running |
 | UC-016 during "Stopping…" | Pass | Checked first, before the draft |
 | UC-010 from the box | Pass | The tray shows the message as queued until the next turn takes it |
+| UC-009, 010, Antigravity: messages wait, Stop (CR-003) | Fixed (SR-012) | The run stays; the first message starts the next turn, the second waits for that turn. No other sender path changes, so a teammate's message is covered too |
+| Same, the old program needs seconds to end | Pass | The start waits for its end; never two programs on one conversation |
+| Same, the message is offered while TURN_INTERRUPTED is delivered | Fixed (SR-012) | The turn is closed before the event, else the run would still see it open and not start |
+| Stop with nothing waiting, next message later | Pass, new path | Shown as idle; the message opens the program. Before: offline, then a new run on the same conversation. Same conversation and one restart as now |
+| Same, but the conversation is gone or the sign-in ended by then | Pass, accepted | The message fails with the reason and the run ends; the next one takes the restore with its hand-over, as after a failed reopening on Claude. Before, the first one took it |
+| Stop, then the account is switched | Pass | The Switch ends every run of the runtime, this one too. A renewed sign-in of the same account: `launchFor` gives its present one |
+| Stop, then shutdown, Task closed or idle shutdown | Pass | Terminate from `stopped` ends at once; the closed queue cancels what waits; an opening program is stopped |
+| Stop cannot confirm the end of the program | Pass | As today: the Stop fails with its reason, the run is ended, and the registry's release runs before the next start |
+| Skills or tools of the definition change after a Stop | Pass, better | They apply to the living run at once; the next program reads them |
+| The program dies by itself | Out (DEC-014) | As today, FU-017 |
 | Run ends with a moved command | Pass | The handle is the agent's from the move on: `stopAllForRunEnd` stops it. Claude: ends with the CLI process |
 | Dependencies | Fixed (AR-005) | The terminal layer imported the turn's contract, a new folder cycle. It now has its own option `onMovable` |
 | Dead code in the changed files | Fixed (AR-006) | Members, not only exports, were searched in every changed file; see the Removal Plan |
@@ -702,3 +748,6 @@ Not called by the product, and kept:
 12. **Message box (SR-010).** In `resolveAgentPrimaryAction` the Running branch returns only for a pending Stop and for "nothing to send"; everything else falls through to the existing lines. Do not add a second list of conditions for Running.
 13. **Its tests.** The unit case "applies the same running interrupt policy to Enter" states the old behavior and is replaced: with text, Enter sends and does not interrupt; with an empty box it does nothing. Add: the rule's table for Running (draft, no draft, sending, uploading, Stop pending); two messages in a row to a running Team member and a running Org member with no status in between; a failed send to a running agent keeps Running, its tray and its task count (the button is Stop only with an empty box: the Team and Org stores put the text back, so there it is Send), and to an idle one still shows Error; a refused `AGENT_COMMAND_ACK` during an open command (start from `probes/review-refused-send.spec.ts`): the card runs on and ends with its success, the message has left the tray and stands above its error, and later text of the turn is still shown; Stop with a draft in the context. The Org and Team tests that expect "sending" to last until the status, for an agent that is not running, stay as they are. Search the browser probes under `W/tests/e2e/` for steps that type into the box of a running agent and then expect Stop; `tests/e2e/phone/mobile-dictation-cases.mjs` (about L64) is one.
 14. **Refused sends (SR-011).** `showFailedSend` finds the entry by message ID and dedupe key, as `takePendingEntry` does. The error keeps the time of the node's answer; a local failure has none, as today.
+15. **Antigravity (SR-012).** Keep the backend's file readable: the program state and its opening can be a small file of their own beside it if the backend would otherwise grow past what the guard allows. Messages of a program that is no longer the current one are ignored.
+16. **Its tests.** Unit, with the fake process: two messages through a real `AgentRun`, Stop, both become turns in order; the start waits for a slow end; Stop with nothing waiting reads `idle`, and the next message opens once; terminate in `stopped` and in `opening`; a failed opening ends the run with an error; the account of a reopening; a task of the second program is tracked. `agy-background-task-monitor.test.ts` "ignores later tracking" states the old behavior and changes. `agy-interrupt-resend-transport.e2e.test.ts` must pass with the same checks (one restart, same conversation, no overlap). `SDD-20` and `api-stop-queued-node.mjs` turn green. Search the tests for an Antigravity run that is expected to be `offline` after a Stop.
+17. **Its docs.** `antigravity_cli_runtime.md` (about L135 "a run interrupted mid-turn reports inactive", L380 "Stopped: the run ended", L401 Stop), `agent_execution.md` ("Previous Runtime Release Before Restore" names the Antigravity Stop as its example; the table of what a waiting message does at Stop).

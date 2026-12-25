@@ -186,6 +186,18 @@
 - `origin/personal` @ fetched 2026-12-25 changed only `activeContextStore.ts` of these files, in another part.
 - Seen, not part of this: neither message box ignores the Enter that confirms an input method's choice (`isComposing`), FU-013.
 
+### Stop with a waiting message on Antigravity (SR-012, CR-003; read in the code)
+
+- `AgyAgentRunBackend.interrupt` (L138) stops the program and sets `active` and `processAlive` to false; nothing sets them back. The queue belongs to the `AgentRun`, whose backend that is. After the turn's end `claimNextInput` offers the next message, `dispatchUserInput` (L111) refuses it, and `applyDispatchResult` ends it as failed.
+- The next message after a Stop works today only through a new `AgentRun`: the registry retires the old one (`agent_execution.md`, "Previous Runtime Release Before Restore"), and the factory opens the same conversation again (`--conversation <id>`). So opening the conversation again right after the old program has ended is proven, with the scripted and the real CLI (`agy-interrupt-resend-transport`, `agy-runtime-stop-recovery-live`).
+- Other runtimes reopen their program inside a living run: Claude (`ClaudeSession.takeAccount`: "a later one stays on the run's own account") and ACP (`acp-session-launcher.ts` L125: "A reopen inside the live run stays on the run's own account"). `RuntimeAccounts.launchFor(kind, accountId)` exists for that.
+- Order at Stop: the backend delivers `TURN_INTERRUPTED` and only then clears `turnId` (L143 to 146). The delivery itself makes the run offer the next message. For a normal end `handleMessage` clears it first (L231 to 235).
+- The offer comes while the old program may still be stopping (up to 5 s; `AgyStreamProcess.stopExact`).
+- `AgyBackgroundTaskMonitor.stopAll` makes the monitor inert for good; after a reopened program it would report no task any more.
+- `AgyStreamEventConverter` can stay: `startTurn` clears the turn's state, and its `checkpoints` belong to the conversation, whose step numbers go on.
+- A waiting message moved to a new `AgentRun` instead would need its observer, its place and its dedupe record moved too, by two owners (the standalone lifecycle and the configured agent handle).
+- The same loss exists when the program dies by itself: `handleClose` ends the run. ACP the same. FU-017.
+
 ## Requirement Implications
 
 Claude, Grok 2 and AutoByteus need the same rule (wait 3 s, move, repeat until read) with a different mechanism each. The text for the agent matters as much as the move.
