@@ -16,6 +16,7 @@
 | CRR-010 | `api-e2e-test-review-report.md` | Test-code review, round 2 / API-REV-005 | Fail | Pass | TR-001, TR-002, TR-003 |
 | CRR-011 | `code-review-report.md` | Implementation review, round 9 / IR-008 (base merge) | Pass | Fail | CR-006 |
 | CRR-012 | `code-review-report.md` | Implementation review, round 10 / IR-009, IR-010 | Fail | Pass | CR-006 |
+| CRR-013 | `api-e2e-test-review-report.md` | Test-code review, round 3 / API-REV-006 | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -341,3 +342,30 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: category 1 from 7 to 10. `Large` / `High` unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: nobody ran the app or a real model on the merged tree; the first case of `agy-stop-waiting-messages.e2e.test.ts` is not steady; one sentence of `token_usage.md` for delivery's docs sync
+
+### CRR-013 — The unsteady Stop test is fixed at its cause; the ticket is ready for delivery
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: proportional test-code review, round 3
+- Review scope: the one durable test file changed in `972f002010`
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; `E6-STOPWAIT`, `R6-SECRETS`
+- Relevant solution revision IDs: SR-015, SR-016
+- Relevant architecture-review revision IDs: ARCH-REV-010, ARCH-REV-011
+- Relevant implementation revision IDs: IR-008 to IR-010
+- Relevant API/E2E revision IDs: API-REV-006
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass` (CRR-010 for test code, CRR-012 for source)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: `sendWaiting` waits for each acknowledgment, as the product's senders do; the order assertion is unchanged. The secret scan's one finding is a false positive, and delivery adds the allowlist entry at its gate.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None open | - | - | - | - |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none. `Large` / `High` unchanged
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: `origin/personal` moved 42 commits past the merged base, not validated here; one sentence of `token_usage.md` for the docs sync
