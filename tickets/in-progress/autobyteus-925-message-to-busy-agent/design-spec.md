@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-013`
-- Approved requirements baseline: `requirements-doc.md` at `SR-013` (since `SR-010`: wording of AC-015, and REQ-008, REQ-010 and AC-016 for Stop on Antigravity, approved by the Solution Designer within the direction, DEC-013, Ryan informed 2026-12-25): `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
+- Current solution revision ID: `SR-014`
+- Approved requirements baseline: `requirements-doc.md` at `SR-014` (since `SR-010`: wording of AC-015, and REQ-008, REQ-010 and AC-016 for Stop on Antigravity, approved by the Solution Designer within the direction, DEC-013, Ryan informed 2026-12-25): `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -350,7 +350,7 @@ AgyAgentRunBackend (B/antigravity/backend/; existing, modified, SR-012)
 - Decides: whether a turn can start, and that a program is opened first when a Stop has ended the last one
 - Holds two facts, each once (SR-013, AR-011). What the run can do: `running`, `stopped`, `opening`, `ended`, instead of `active` and `processAlive`; active is everything but `ended`. And the program it started last, kept in every state until its end is proven; only then may the next one be opened, so there is never more than one. Also that program's account, and the start that has not answered yet
 - Stop: asks the program to end, sets `stopped` and closes the turn (turnId none, phase idle), and only then delivers TURN_INTERRUPTED, because the delivery brings the next message. A Stop whose program is not proven gone fails as today; the run is `ended` and keeps that program
-- Start of a turn when `stopped`: waits for the program's proven end, opens, and only then publishes TURN_STARTED. If the opening fails, or `ended` came meanwhile, a program that exists is stopped and the run is `ended`; the message fails with an error. The error names the reason when the opener knows it (not signed in, start refused, conversation gone); any other failure keeps today's fixed text, because it can hold the program's stderr
+- Start of a turn when `stopped`: waits for the program's proven end, opens, and only then publishes TURN_STARTED. If the opening fails, or `ended` came meanwhile, a program that exists is stopped and the run is `ended`. When the user ended the agent (`ended` came meanwhile), the message ends without an error, because nothing failed (TR-001, SR-014). When the opening failed, the message fails with an error. The error names the reason when the opener knows it (not signed in, start refused, conversation gone); any other failure keeps today's fixed text, because it can hold the program's stderr
 - A Stop between TURN_STARTED and the writing of the text is no failed start: the run stays `stopped`, that message ends with its turn as today, and those behind it follow
 - Terminate: its acceptance is the proof that no program is left; the registry and the member's stop rely on it. In this order: `ended` first, so no start opens a program or publishes a turn any more; then it ends what there is; then it answers
   - `running`: stops the program
@@ -730,7 +730,7 @@ Not called by the product, and kept:
 | Same, but the conversation is gone or the sign-in ended by then | Pass, accepted | The message fails with the reason, shown to the user, and the run ends; messages waiting behind it fail too; the next one takes the restore with its hand-over, as after a failed reopening on Claude. Before, the first one took it |
 | Stop, then the account is switched | Pass | The Switch ends every run of the runtime, this one too. A renewed sign-in of the same account: `launchFor` gives its present one |
 | Stop with nothing waiting, then shutdown, Task closed or idle shutdown | Pass | `ended`; terminate waits for the program's end if it is still stopping, then accepts |
-| Stop with a waiting message, and at once the exact release (Team settings saved for a working member, `team-launch-save.ts`; MP-004) | Fixed (SR-013) | `AgentRun` refused: "termination cannot settle while submitted input remains unresolved". Terminate now waits for the start's answer; the message fails with an error, no program is left, and the settings are saved |
+| Stop with a waiting message, and at once the exact release (Team settings saved for a working member, `team-launch-save.ts`; MP-004) | Fixed (SR-013) | `AgentRun` refused: "termination cannot settle while submitted input remains unresolved". Terminate now waits for the start's answer; the message is cancelled without an error (TR-001, SR-014), no program is left, and the settings are saved |
 | The user ends the agent, or the node quits, while it reopens | Pass | `AgentRun`'s fence cancels what waits and first waits for the start (up to its 60 s limit); a turn that then appears is interrupted at once. Claude and ACP do the same. "Nothing starts afterwards" (AC-016) means after the end is reported |
 | Release while the Stop still runs | Fixed (SR-013) | Accepted only when the program is gone, as today |
 | Stop between TURN_STARTED and the writing of the text | Fixed (SR-013) | The present `catch` would end the run and lose the messages behind; it stays `stopped` |

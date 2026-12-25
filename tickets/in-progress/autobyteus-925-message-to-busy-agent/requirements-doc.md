@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-013`
+- Current solution revision ID: `SR-014`
 - Package identifier: `autobyteus-925-message-to-busy-agent`
 - Request / ticket: Task autobyteus-925, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: agent `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
@@ -65,13 +65,15 @@
 
 The `Changed` use cases above.
 
+A beta release of the app after the merge into `personal` (DEC-015).
+
 ### Out Of Scope
 
 - Releasing long calls that are not shell commands (UC-011). They are named to Ryan and recorded as a follow-up.
 - Antigravity and DeepSeek Harness (UC-010): the interfaces we use refuse or queue a second message.
 - A Background Tasks panel for Grok.
 - Any change to an agent's system prompt or to agent definitions.
-- Releasing a version of the app.
+- A stable release. Only the beta of DEC-015 is asked for.
 
 ### Non-Goals
 
@@ -186,6 +188,7 @@ None.
 | DEC-012 | What does Enter do in an empty box while the agent works? | After a send the box is empty and the button is Stop again. A second press of Enter would stop the agent the user has just written to | Enter presses whatever the button shows (as today); Enter only sends | Enter only sends. Ryan wants a message not to interrupt, and the chat of our applications already works this way. The button still stops with one press, also by keyboard when it has the focus | Solution Designer | Decided |
 | DEC-013 | What becomes of a message that waits on Antigravity when the user presses Stop? | Stop ends the Antigravity program, and the message was lost with it (CR-003). The user pressed Stop to have the agent act on it | It starts the next turn; it stays in the conversation as not delivered; it comes back into the box | It starts the next turn, as on AutoByteus and DeepSeek Harness. That is what the user pressed Stop for, "never lost" is approved (REQ-010), and it also covers a teammate's message, which has no box to go back to. One visible effect: after a Stop an Antigravity agent is shown as idle, like the others, and no longer as offline | Solution Designer | Decided |
 | DEC-014 | Does "never lost" also cover a runtime program that dies by itself while a message waits? | On Antigravity, Grok and DeepSeek Harness the run then ends and its waiting messages end with an error | Cover it here; follow-up | Follow-up FU-017: nobody's action causes it, it is as before this ticket on every runtime it concerns, and what the agent should do after a crash is a question of its own | Solution Designer | Decided |
+| DEC-015 | Is a version of the app released with this ticket? | The Task says: no release without Ryan's word | - | Yes, a beta. Ryan, 2026-12-25, in the Solution Designer's conversation: "For this ticket we need a new release, beta release. Can you write this in the requirement and then send a message to the delivery engineer." It is cut after the merge into `personal`, by `RELEASE.md`, with the next free beta number, and so contains everything `personal` holds then. No stable release | Ryan | Decided |
 
 ## Traceability
 

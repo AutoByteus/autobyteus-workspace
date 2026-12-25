@@ -274,3 +274,19 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001
 - Next action: architecture review, round 9, of the three findings
+
+### SR-014 — A beta release belongs to the ticket
+
+- Phase and classification: requirements, delivery scope; evidence-only correction of two design sentences
+- Trigger: Ryan, 2026-12-25, in the Solution Designer's conversation; `release-deployment-report.md` (DR-001), Notes For Later Rounds
+- Triggering finding IDs: TR-001 (already fixed in IR-006)
+- Prior authoritative status: requirements Approved, design Ready (SR-013); delivery Blocked at the base merge (DR-001)
+- Current authoritative status: requirements Approved, design Ready (SR-014); delivery still waits for the merge
+- What changed: DEC-015, a beta release after the merge. The design says what the code does since IR-006: ending the agent while it reopens cancels the message without an error
+- Intended behavior of the software changed: `No`
+- Approval: Ryan (DEC-015)
+- Affected design/review basis: none
+- Checks run: none
+- Post-design task-size/risk classification: `Large`, `High` (unchanged)
+- Applied handoff-rule outcome: no rule; sent to `/delivery_engineer` because Ryan asked for it
+- Next action: the merge (`/implementation_engineer`, DR-001), the usual route, then finalization and the beta

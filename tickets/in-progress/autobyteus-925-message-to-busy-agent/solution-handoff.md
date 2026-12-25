@@ -1,6 +1,15 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-## Current: round 9, the proven end of a program (`SR-013`) -> `/architecture_reviewer`
+## Current: a beta release is part of this ticket (`SR-014`) -> `/delivery_engineer`
+
+- **Ryan's word**, 2026-12-25, in the Solution Designer's conversation: "For this ticket we need a new release, beta release. Can you write this in the requirement and then send a message to the delivery engineer."
+- **What:** one beta release after this ticket is merged into `personal`, by `RELEASE.md`, with the next free beta number. It contains everything `personal` holds then. No stable release.
+- **When:** not before the merge conflict of DR-001 is resolved, the rerun plan has passed and the ticket is finalized. The request changes no gate and no order.
+- **Replaces:** every "No release without Ryan's word" in this ticket's documents, and "Decision: No release" in `release-deployment-report.md`. This is his word, for the beta only.
+- **Receipt:** `Delivery Completed` then names the version, its tag, the published artifacts and the checks of the release guide.
+- **Software:** no change. Two sentences of `design-spec.md` now say what the code does since IR-006, as delivery noted.
+
+## Before: round 9, the proven end of a program (`SR-013`) -> `/architecture_reviewer`
 
 - **Result:** `Architecture Design Complete`, `SR-013`, `Large` / `High`, unchanged. AR-011, AR-012 and AR-013 are accepted as you wrote them.
 - **AR-011:** the Ownership Map row of `AgyAgentRunBackend` separates what the run can do from the program it started, which is kept until its end is proven. Terminate has your order for each state. One detail added: it waits for the answer of the start itself, so `AgentRun` settles the message before it closes.
