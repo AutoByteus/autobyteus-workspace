@@ -17,6 +17,10 @@
 | F-8 | Phones allow one system VPN at a time: with the WireGuard app on, the user's other VPN app is off. A tunnel inside the app is no system VPN | Android and iOS rule; the pair "other VPN on, our tunnel inside the app" is not tested |
 | F-10 | After "New code" the page ends with "{phone} is back on your VPN", whether or not AutoByteus on that phone was ever connected, although the page knows `paired` | `VpnPhoneSetup.vue`, `vpnPhonesStore.ts` |
 | F-9 | autobyteus-952 changes the node rows on Manage Nodes and the hint under "Add a node", not Phone Setup, the extension's page or the phone apps | its `ui-ux-spec.md`, round 3 |
+| F-11 | Design round 1 walked as a new user (all seven starts, the wrong scan, iPhone in Chinese, leaving the VPN after step 1, Add a phone twice): every start reaches its end. Two wording changes asked: the phone names the computer's "Next" button; Step 2 says what to do without the app | the design reference, commit `9b0b4a93`, `ui-ux-spec.md`; the walk used a stand-in phone, not the real apps |
+| F-12 | A link that opens an extension's settings can lose them: `open()` resets the whole store, `openPages` too, when the window's binding revision is new. Read in the code, not reproduced | `extensionsStore.ts` `open()`, `ExtensionsManager.vue`; found by the designer |
+| F-13 | The one-tap offer needs Phone access on, which is off on a new node | `private-network-phones.ts` `isJustAdded` |
+| F-14 | WireGuard asks for a name after the scan on both systems: "Please name the scanned tunnel" (iPhone), "Import Tunnel from QR Code" with "Tunnel Name" (Android) | the string files of WireGuard's own app repositories, read 2026-12-25 |
 
 ## Unknown
 Nothing that blocks this scope. F-7's open points belong to FU-001: the user chose to keep the WireGuard app (DEC-001). A test of sleep and network change was started and stopped at his word; it gave no result.
