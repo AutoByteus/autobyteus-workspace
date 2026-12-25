@@ -244,9 +244,10 @@ Environment for all: macOS (Darwin 25.6.0 arm64), Node 22, pnpm 10.28.2, `env -i
 - Base merged this round: merged before the first SR-004 source change (`447dbf5e41`); every check above ran after it.
 - After IR-002: one message string per language and one assertion changed. IMP-74 reruns what reads them. The other rows
   stand on `ab07820624`; no probe, picture or build step reads that sentence.
-- After IR-003: one write moved behind a list-store action, four comments (one in the server) and two passages of
-  `docs/settings.md`. IMP-75 to IMP-77 rerun what reads them. The probes, pictures, server checks and fresh-start build
-  stand: what the page does and shows is the same, and the server change is a comment.
+- After IR-003: one write moved behind a list-store action, five comments (one in the server; the one in
+  `VaultName.vue` came after the runs) and two passages of `docs/settings.md`. IMP-75 to IMP-77 rerun what reads them.
+  The probes, pictures, server checks and fresh-start build stand: what the page does and shows is the same, and the
+  server change is a comment.
 - Not run, and why: `nodes-docker-address-probe.mjs` (Docker daemon not running, see above; it is updated); live-gated
   server suites (4 files skipped in IMP-63); Electron tests (no Electron change); anything in a packaged app, on a second
   machine or on the user's nodes.
