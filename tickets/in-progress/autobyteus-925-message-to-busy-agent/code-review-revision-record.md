@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation review, round 1 / IR-002 | N/A | Pass | CR-001 |
 | CRR-002 | `code-review-report.md` | API/E2E failure origin, round 2 / API-REV-001 | Pass | Fail | CR-002, CR-001 |
 | CRR-003 | `code-review-report.md` | Implementation review, round 3 / IR-003 | Fail | Pass | CR-002, CR-001 |
+| CRR-004 | `code-review-report.md` | Implementation review, round 4 / IR-004 | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -89,3 +90,28 @@ None
 - Material score or classification changes: category 1 from 7 to 10, category 11 from 9.5 to 10. `Large` / `High` unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: WSL not run (round 2's WSL remark is corrected in the report); DEC-009 open; new case numbers in `docs/design-cases.md` at the merge
+
+### CRR-004 — The message box passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: implementation review, round 4
+- Review scope: `Full Re-Audit` (a new behavior in files no finding had touched)
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; `N/A`
+- Relevant solution revision IDs: SR-009, SR-010, SR-011
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-003)
+- Current authoritative result: `Pass`, 10.0 / 10
+- What changed in the review result and why: UC-016 was added and reviewed (`a95655a730..42fcf0b2d6`). I traced it for standalone, Team, Org and peer runs. The runtime part's source is unchanged, so its result is carried.
+- Supported product scenario / material-premise basis changes: SC-4 (write to a working agent) and SC-5 (the node refuses it) added
+
+#### Prior Finding Resolution
+
+None open. CR-001 and CR-002 stay resolved.
+
+- New or remaining finding IDs: None. Candidates C-10 to C-13 rejected
+- Material score or classification changes: none; `Large` / `High` unchanged
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the box is not yet run on Claude, Codex and Grok 2 (AC-015); no real node refusal; WSL not run; the merge conflicts in `claude-session.ts` and `docs/design-cases.md`
