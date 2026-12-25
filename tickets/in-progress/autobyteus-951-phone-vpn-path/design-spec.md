@@ -1,8 +1,8 @@
 # Design Spec — autobyteus-951: connecting a phone over AutoByteus VPN
 
 ## Solution And Approval Basis
-- Solution revision: `SR-005`. Requirements: `requirements-doc.md`, Approved (SR-004; the user's approval in advance, DEC-005).
-- Behavior-defining supplement: the Product Designer's `ui-ux-spec.md`, merged as `cc9e01d7` of `autobyteus-web-design`: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-vpn-path-951/ui-ux-spec.md`. Pictures: `visual-references/` beside it. Binding for words, states, order and layout. One state was added for this design (D-7); it has no picture.
+- Solution revision: `SR-006` (SR-005 with the architecture review's round 1 answered). Requirements: `requirements-doc.md`, Approved (SR-004; the user's approval in advance, DEC-005).
+- Behavior-defining supplement: the Product Designer's `ui-ux-spec.md`, merged as `cc9e01d7` of `autobyteus-web-design`: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-vpn-path-951/ui-ux-spec.md`. Pictures: `visual-references/` beside it. Binding for words, states, order and layout. Added for this design, without a picture: one state (D-7), the iPhone share sheet's sentence (D-9), a sentence that no longer names Tailscale (D-10).
 - User approval of the design: not required. The architecture review's Pass is enough (`DESIGN.md`).
 - Design status: `Ready`. Evidence: `investigation-notes.md`, F-17 to F-25.
 - Authorities read, 2026-12-25: `references/design-principles.md`; root `DESIGN.md`; `docs/design-cases.md` (index, first cases); `autobyteus-server-ts/docs/modules/{extensions,private_network}.md`; autobyteus-945's `design-spec.md` and `data-contract.md`.
@@ -42,7 +42,7 @@ The WireGuard code moves to the extension's page, with everything that belongs t
 | F-20 | After "New code" the program calls the phone up to date at once, although it still has the old code. In the page, link and panel show only for "Old address", so they would vanish | D-4 |
 | F-21 | An update of an extension is offered, never made by itself; an extension that needs a newer contract stays at its old version on an older AutoByteus | D-6, D-7 |
 | F-22 | `extensionsStore.refresh()` does not bind the store to the window's node, so a later `open()` resets it, `openPages` included (F-12's cause) | D-8 |
-| F-23 | Pasted or shared text that is no pairing link lands in "Type an address": a WireGuard configuration would show its key there | D-9 |
+| F-23 | Pasted or shared text that is no pairing link lands in "Type an address": a WireGuard configuration would show its key there. On the iPhone the share sheet is a program of its own; it shows shared text and keeps it for the app before the app sees it | D-9 |
 | F-24 | A private address says little: `10.x` and `172.16–31.x` are used by home networks and by other VPNs | D-10 |
 | F-25 | autobyteus-952 has documents only so far; it plans no change in this ticket's files | overlap |
 
@@ -68,10 +68,10 @@ The WireGuard code moves to the extension's page, with everything that belongs t
 | D-4 | A phone whose latest code nobody used yet is `old`: it still has the old one. An unused phone is always `new` | F-20: row, link and Phone Setup then say what is true, also when the owner closes the panel without scanning |
 | D-5 | "Connected" in AutoByteus stays core's fact. The server part adds `paired` to each phone of `page` from `ctx.privateNetwork.connectedPhones()` | One owner. Rejected: a copy in the program |
 | D-6 | Contract version 8, extension 1.1.0. An older AutoByteus shows "Needs a newer AutoByteus" and keeps 1.0.0 | With 1.1.0 on it, the page would find no `phoneAdded`, and its Phone Setup would make a second WireGuard code |
-| D-7 | New AutoByteus with extension 1.0.0: Phone Setup's tab asks to update the extension. Text: "Update {name} first. After that, phones are added on its page." / "请先更新 {name}。之后在它的页面上添加手机。"; button "Open {name}", where Update stands. Only on the computer that runs the VPN | Without it the two pages would send the owner back and forth: 1.0.0's "Add a phone" opens Phone Setup. Rejected: keeping the old tab for 1.0.0, a second way that brings back the very problem. 1.0.0 was only ever published for the betas. The message `openPage` with `device` is still accepted; `device` is no longer used |
+| D-7 | New AutoByteus with extension 1.0.0: Phone Setup's tab asks to update the extension. Text: "Update {name} first. After that, phones are added on its page." / "请先更新 {name}。之后在它的页面上添加手机。"; button "Open {name}", where Update stands. Only on the computer that runs the VPN | Without it the two pages would send the owner back and forth: 1.0.0's "Add a phone" opens Phone Setup. Rejected: keeping the old tab for 1.0.0, a second way that brings back the very problem. 1.0.0 was only ever published for the betas; core and the app change together (`DESIGN.md` rule 9), so nothing keeps the old call alive. The message `openPage` with `device` is still accepted; `device` is no longer used |
 | D-8 | A link opens the extension's settings through the address, `add=phone` or `renew=<device>`, read once by the page's frame and sent to the page as `open` in its first message. The store binds to the window's node at every read | Reloading or going back makes no new code. F-22 |
-| D-9 | A WireGuard configuration is recognised before anything else, however it came in (scan, paste, share), and only as yes or no | F-23; REQ-004 |
-| D-10 | The kind of a saved connection comes from its address: `10.94.0.0/24` VPN; `100.64.0.0/10`, `*.ts.net`, `fd7a:115c:a1e0::/48` Tailscale; `192.168.0.0/16`, `*.local` Wi-Fi; anything else, other `10.x` and `172.16–31.x` too, "Other address" | F-24: "Connect to the same Wi-Fi" would be wrong advice for another VPN's address. Nothing new is stored on the phone |
+| D-9 | A WireGuard configuration is recognised before anything else, however it came in (scan, paste, share, `autobyteus://…?input=`), and only as yes or no. On the iPhone `SharedTextAction` gets the outcome `wireGuardCode`, without text. The share sheet then keeps nothing, shows none of the text and says: "This code is for the WireGuard app. Scan it there and turn on its switch." | F-23; REQ-004. The words are the approved ones of UIS-004. Rejected: "nothing" and its sentence "couldn’t read text", which would be untrue |
+| D-10 | The kind of a saved connection comes from its address: `10.94.0.0/24` VPN; `100.64.0.0/10`, `*.ts.net`, `fd7a:115c:a1e0::/48` Tailscale; `192.168.0.0/16`, `*.local` Wi-Fi; anything else, other `10.x` and `172.16–31.x` too, "Other address" | F-24: "Connect to the same Wi-Fi" would be wrong advice for another VPN's address. Nothing new is stored on the phone. The message of an open page that fails to load names no app either: "Check this phone’s network, and that the computer is on and awake." |
 
 ## Data Contract
 Shown to the user: part of the result message; no answer needed (DEC-005).
@@ -93,7 +93,7 @@ Shown to the user: part of the result message; no answer needed (DEC-005).
 | --- | --- | --- | --- |
 | 4 `ctx.privateNetwork` | `phoneAdded(device): Promise<void>`: a code was made for this phone; it counts as just added for 30 minutes, unless its AutoByteus is connected already | the extension | core |
 | 4 `ctx.privateNetwork` | `connectedPhones(): Promise<string[]>`: the device ids of the phones whose AutoByteus is connected to this node | core | the extension |
-| 4 role action `phones` | `state` as in K2; required from version 8. `onNetwork` belongs to versions 6 and 7 | the extension | core |
+| 4 role action `phones` | `state` as in K2; required from version 8. `onNetwork` belongs to versions 6 and 7: core checks the answer by the extension's version, and still accepts theirs to find a caller's device while pairing | the extension | core |
 | 4 role action `addPhone` | core no longer calls it, for any version | — | — |
 | 5 first message | `open`: `{panel: "addPhone"}` or `{panel: "newCode", device}`, or absent | the app | the page |
 | 5 `openPage` | `device` is ignored | — | — |
@@ -153,13 +153,18 @@ If telling core fails, the action fails and the page says "That did not work. Tr
 
 **DS-3 (primary) Phone Setup's tab.** Owner: `VpnPhoneSetup.vue`. `GET phones every 2 s while the tab is open → vpnPhoneStep(phones) → sentence and button → Show QR code: phoneAccessStore.showCode (as today) → scan → paired → "Connected"`. Its buttons "Add a phone" and "New code" go to `/settings?section=extensions&extension=<id>&add=phone` or `&renew=<device>` → DS-7.
 
-**DS-4 (primary) A WireGuard code in the phone app.** Owner: `NodeConnectionFlow`. `scan / paste / share → isWireGuardCode → Screens.showWireGuardCode → VpnGuide.next → not on the VPN: "This code is for the WireGuard app" | on it: looking (3 s at most) → offer | "One more code to scan"`. Back from another app: the same question again.
+**DS-4 (primary) A WireGuard code in the phone app.** Owner: `NodeConnectionFlow`. `scan / paste / share / link with input → NodeConnectionFlow.connect → isWireGuardCode → Screens.showWireGuardCode → VpnGuide.next → not on the VPN: "This code is for the WireGuard app" | on it: looking (3 s at most) → offer | "One more code to scan"`. Back from another app: the same question again.
+On the iPhone, shared text meets `SharedTextAction.classify` first, in two programs:
+- the share sheet: `ShareViewController → classify → wireGuardCode → the sentence of D-9`. The spine ends there. No `PendingSharedInput` is stored, the preview stays hidden.
+- the app, for a link with `input` (and text the sheet kept before): `AppShellCoordinator.handleShared → classify → wireGuardCode → NodeConnectionFlow.connect`, then as above.
+Android's share goes straight to `NodeConnectionFlow.connect`.
 
 **DS-5 (primary) Can't reach.** Owner: `NodeConnectionFlow` for the attempt, `VpnGuide` for what is shown. `attempt fails, nothing answered → on our VPN? → looking → offer | reason from (kind of address, on our VPN)`. A refusal that is an answer (Phone access off, an error status) is shown at once, as today. Back from another app: the last attempt is repeated once.
+**The end of a look (DS-4, DS-5).** A change of the screen ends a running look, unless the look itself causes the change. One place in each app: `leaveCurrentScreen` in Android's Activity, for every screen and not only the list; `setRoot` and opening the scanner in the iPhone's coordinator.
 
 **DS-6 (bounded local, program; at DS-1's program node and once a second) Unused phones.** `watch → note handshakes (clear codeUntil) → drop unused phones that ended or carry an old address`.
 
-**DS-7 (primary) Opening the panel from another page.** Owner: `ExtensionPageFrame.vue`. `address → ExtensionsManager opens the card's settings → frame loads → read add / renew once, take them out of the address → first message with open → page starts DS-1`. The page asks for `page` first; a device that is gone, or a computer that runs no VPN, opens nothing.
+**DS-7 (primary) Opening the panel from another page.** Owner: `ExtensionPageFrame.vue`. `address → ExtensionsManager opens the card's settings → frame loads → read add / renew once, take them out of the address → first message with open → page starts DS-1`. Only the frame of the extension named in `extension=` reads and removes them; other open pages leave them alone. The page asks for `page` first and opens the panel only where its own button would: not for a device that is gone, on a computer that runs no VPN, or while the port is in use or another network is in the way.
 
 ## Ownership Map
 ```text
@@ -195,6 +200,8 @@ extensionsStore (existing, modified): belongs to one node's list. After: binds a
 NodeConnectionFlow (both apps; existing, modified): the attempt; what kind of text came in
 VpnGuide (both apps; planned): from "on the VPN", the offer and the kind of address to the screen to show
 ConnectionWay (both apps; planned): the kind of an address
+AddedNodeOffer (both apps; existing, modified): the one look for the computer. After: also says "not on the VPN"
+SharedTextAction (iPhone; existing, modified): what shared text is, for the share sheet and the app. After: also a WireGuard code
 ```
 
 ## Off-Spine Concerns
@@ -211,7 +218,8 @@ ConnectionWay (both apps; planned): the kind of an address
 | Who is paired | `PairedDeviceService.privateNetworkDevicesOf` | Reuse |
 | Lifetime of a code | `codeLife`, join codes (`ts:server/codes.go:15`) | Reuse the constant |
 | Port instructions, Change the port, folds | the page's `portNote`, `portForm` | Reuse in the panel |
-| Look for the computer, 3 s limit | `AddedNodeOffer` on both apps | Reuse; `VpnGuide` uses it |
+| Look for the computer, 3 s limit | `AddedNodeOffer` on both apps | Extend: its state `NotOnVpn` / `notOnVPN`, apart from "on it, no offer". The node list shows both as today, nothing |
+| What shared text is, iPhone | `SharedTextAction` | Extend (D-9) |
 | Kind of an address on the phone | none (only "contains :", scheme) | New, `ConnectionWay` |
 | QR library in the program | none | New dependency, with its notice |
 
@@ -237,6 +245,10 @@ A second pass found nothing new.
 | `phoneAdded`, `connectedPhones` in core | any extension action | — | Forbidden: the server part waits for them inside its own action |
 | web app | a WireGuard code, `qr` | — | Forbidden |
 | `VpnGuide` | `AddedNodeOffer`, `ConnectionWay` | DS-4, 5 | Allowed |
+| `SharedTextAction` (iPhone) | `WireGuardCode` | DS-4 | Allowed, both in `AutoByteusMobileCore` |
+| `VpnGuide` | `AddedNodeSource`, `AddedNodeFinder` | — | Forbidden: `AddedNodeOffer` says whether the phone is on the VPN |
+| `vpnPhonesStore`, `vpnPhoneStep`, `VpnPhoneSetup.vue` | `types/vpnPhones.ts` | DS-3 | Allowed |
+| `utils/phoneAccess` | any store | — | Forbidden: stores import it already, so it would close a cycle |
 | `NodeConnectionFlow` | `VpnGuide` | — | Forbidden: it names the outcome to its `Screens`; Activity or coordinator asks the guide |
 
 Contract shared at runtime: the extension contract, owner `autobyteus-server-ts/docs/modules/extensions.md`. No new process-wide binding; the two functions join the context that exists.
@@ -281,10 +293,11 @@ Contract shared at runtime: the extension contract, owner `autobyteus-server-ts/
 | Path | Change | |
 | --- | --- | --- |
 | `components/settings/phone/VpnPhoneSetup.vue` | Modify | UIS-003; the WireGuard code and its steps leave |
+| `types/vpnPhones.ts` | Add | K5's `VpnPhone` and `VpnPhones`, as `types/remoteAccess.ts` for the route beside it |
 | `utils/phoneAccess/vpnPhoneStep.ts` | Add | |
 | `components/settings/phone/PhoneCodeBlock.vue` | Modify | the tab's own layout of the code (step, caption, lines, folds); the other tabs as they are |
 | `components/settings/phone/PhonesPanel.vue` | Modify | the Phone access switch's place; `way=vpn` only, no `renew` |
-| `stores/vpnPhonesStore.ts` | Modify | K5; `add` removed |
+| `stores/vpnPhonesStore.ts` | Modify | K5; `add` removed; its types move to `types/vpnPhones.ts` |
 | `components/settings/ExtensionsManager.vue`, `extensions/ExtensionPageFrame.vue`, `services/extensions/extensionPageBridge.ts`, `stores/extensionsStore.ts` | Modify | DS-7, D-8 |
 | `localization/messages/{en,zh-CN}/autobyteusVpn.ts` | Modify | the design's words; those of the old steps removed |
 | `docs/remote_access.md` | Modify | |
@@ -295,12 +308,15 @@ Contract shared at runtime: the extension contract, owner `autobyteus-server-ts/
 | `connection/{WireGuardCode,ConnectionWay}.kt` | `AutoByteusMobileCore/{WireGuardCode,ConnectionWay}.swift` | Add |
 | `shell/VpnGuide.kt` | `AutoByteusMobileCore/VpnGuide.swift` | Add |
 | `connection/ConnectionDiagnosticMapper.kt` | `AutoByteusMobileCore/CantReachReason.swift` | Modify: the design's reasons; `offersTailscale` becomes the app to open |
+| the same file, `pageLoadFailed` | `AutoByteusMobileCore/ConnectionDiagnostic.swift`, `webViewLoadFailed` | Modify: D-10's sentence |
+| `shell/AddedNodeOffer.kt` | `AutoByteusMobileCore/AddedNodeOffer.swift` | Modify: `NotOnVpn` / `notOnVPN` |
+| — (share goes to the flow) | `AutoByteusMobileCore/SharedText.swift`, `AutoByteusMobileShareExtension/ShareViewController.swift` | Modify: D-9. `SharedTextActionTests`: a configuration gives `wireGuardCode`, its message holds none of the text; the sheet stores only what `classify` allows to be kept |
 | `shell/NodeConnectionFlow.kt` | `AutoByteusMobileCore/NodeConnectionFlow.swift` | Modify: DS-4; the attempt goes with a failure |
 | `MainActivity.kt`, `ui/connect/CantReachScreen.kt`, `ui/start/{StartScreen,NodeRow}.kt`, `AndroidExternalActions`, `AndroidManifest.xml` (query for `com.wireguard.android`) | `AppShellCoordinator.swift`, `Connect/CantReachViewController.swift`, `Start/{StartViewController,NodeRowView}.swift`, `ExternalActions.swift` | Modify: UIS-004 to 007 |
 
 **Documents**: `docs/private_vpn.md` (Add a phone; when a phone doesn't connect), `GLOSSARY.md` (*Added phone*: its code is made on the extension's page).
 
-Keep: `AddedNodeFinder`, `AddedNodeOffer`, `PairingLinkParser` on both apps; `api/rest/remote-access.ts`; the pairing service.
+Keep: `AddedNodeFinder`, `PairingLinkParser` on both apps; `api/rest/remote-access.ts`; the pairing service.
 
 ## Removal Plan
 | Item | Replaced by |
@@ -339,6 +355,7 @@ AC-009, the first-time user's run, happens before step 1.
 | A renewed code still works after its 30 minutes | Harmless: the phone belongs to the owner, and the page shows it as back. The end only tells the page when to stop waiting |
 | The one-tap offer needs Phone access, which is off on a new node | Unchanged, on purpose: only the owner turns it on. Next leads to "Turn on and show QR code" |
 | The WireGuard app was not tried with the design | AC-001, AC-003, AC-008 use the real app on the Android emulator |
+| The address changes by itself while a renewed code is on the screen | The panel waits on with the old address, at most 30 minutes. The row says "Old address", and New code helps |
 | Two app windows add a phone at the same time | The later code wins; the first panel shows "The code expired." |
 | A page answer is about 5 KB every time a code is made, none while waiting | no concern |
 
@@ -350,7 +367,8 @@ AC-009, the first-time user's run, happens before step 1.
 | UC-001, address changes by itself while the code is shown | Fixed | an unused code with an old address is dropped, the panel says expired (D-3) |
 | UC-002, five rows, several phones, joined computer, not ready | Pass | |
 | UC-002, "New code" pressed in Phone Setup for a phone removed meanwhile | Fixed | the page opens nothing for a device that is gone (DS-7) |
-| UC-003, scan, paste, share; on the VPN or not; back from WireGuard | Fixed | paste and share would have shown the key (D-9) |
+| UC-003, scan, paste, share; on the VPN or not; back from WireGuard | Fixed twice | paste and share would have shown the key (D-9); the iPhone's share sheet would have shown and kept it (review, AR-001) |
+| UC-003, UC-004, on the VPN without an offer, against not on it; the user leaves while the app looks | Fixed | `AddedNodeOffer`'s new state; the end of a look (AR-003) |
 | UC-004, offer, no offer, Tailscale on again | Pass | |
 | UC-005, change the port in the panel | Pass | new code at once |
 | UC-006, closed without scanning; app never connected | Fixed | D-4 |

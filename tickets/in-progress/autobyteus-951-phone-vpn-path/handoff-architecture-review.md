@@ -1,11 +1,22 @@
 # Handoff: architecture review of autobyteus-951
 
-- **Result:** Architecture Design Complete. Solution revision SR-005. `task_size=Large`, `architectural_risk=High` (reasons in the design spec).
+- **Result:** Architecture Design Complete. Solution revision SR-006, for review round 2. `task_size=Large`, `architectural_risk=High` (reasons in the design spec).
 - **Task:** autobyteus-951, connecting a phone over AutoByteus VPN; delegated by `/project_task_manager`.
 - **Worktree:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-951-phone-vpn-path`, branch `codex/autobyteus-951-phone-vpn-path`, merged with `origin/personal` `8fe116875f`; finalization target `personal`. Not pushed.
 - **Other repositories:** program `AutoByteus/autobyteus-tailscale` (local clone `/Users/normy/autobyteus_org/autobyteus-network`, `316b242`); extension `AutoByteus/autobyteus-extensions` (`origin/main` `3fead52`; the local `main` is behind).
 
-## What to review
+## Round 2: what changed since SR-005
+| Finding | Answer in the design spec |
+| --- | --- |
+| AR-001 | D-9, DS-4 (both programs that classify shared text), file mapping with the test, Reuse Check, walk; F-23 corrected. The sheet says approved words; no key is kept or shown |
+| AR-002 | `types/vpnPhones.ts` in the file mapping; edges in Dependencies, `utils/phoneAccess` to stores forbidden |
+| AR-003 | `AddedNodeOffer` gets a state "not on the VPN" (now Modify); "The end of a look" after DS-5; `VpnGuide` past it is forbidden |
+| AR-004 | DS-7: only the frame named in `extension=` |
+| Residual risks | taken: page-load message (D-10), `phones` by version (K3), when `open` opens nothing (DS-7), D-7's reason; the renewed code with a changed address is listed as a risk |
+
+Nothing else changed.
+
+## What to review (round 1)
 The design spec against the approved requirements. Please look first at:
 1. The addition to the frozen extension contract, version 8 (K3), and D-6, D-7: new app with extension 1.0.0, and the reverse.
 2. D-1: the extension tells core about a new phone, and core opens the one-time offer for it. Is a phone's offer still only that phone's?
