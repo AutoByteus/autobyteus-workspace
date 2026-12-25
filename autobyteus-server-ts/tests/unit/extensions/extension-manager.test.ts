@@ -808,7 +808,8 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     manager = composeExtensions({
       dataDir: root, platform: TEST_PLATFORM, isDesktopNode: true,
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
-      privateNetwork: () => ({ callerSocketPath: "/data/private-network/caller.sock", nodePort: 29695, host: async () => null as never, deviceRemoved: async () => undefined }),
+      privateNetwork: () => ({ callerSocketPath: "/data/private-network/caller.sock", nodePort: 29695, host: async () => null as never, deviceRemoved: async () => undefined,
+        phoneAdded: async () => undefined, connectedPhones: async () => [] }),
     });
     await expect(manager.enabledProvider("private-network")).resolves.toBeNull();
     await installed("network-a");

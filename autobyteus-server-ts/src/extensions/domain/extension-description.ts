@@ -19,9 +19,12 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
  * and `removeWarning`, `ctx.privateNetwork.host`/`deviceRemoved`, the role's phone actions and the page messages
  * `openPage`/`saveFile`: an owner-run network cannot be made on an older AutoByteus.
  * Version 7 (autobyteus-60) is version 6 plus the role `desktop-control`, `stop`'s `removing` and more program files in
- * `server/`: on an AutoByteus at 6 the extension would be on and no agent would have its tools.
+ * `server/`: on an AutoByteus at 6 the extension would be on and no agent would have its tools. Version 8
+ * (autobyteus-951) is version 7 plus, for `private-network`, `ctx.privateNetwork.phoneAdded`/`connectedPhones`, the
+ * phones' `state` in the role action `phones` and the first page message's `open`: the page of an owner-run network adds
+ * its phones itself, which it cannot on an older AutoByteus.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */

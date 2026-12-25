@@ -7,29 +7,27 @@ import type { PrivateNetworkPhone, PrivateNetworkRole, PrivateNetworkServer } fr
 /** How long after its code a phone counts as just added (contract 6). */
 export const ADDED_PHONE_WINDOW_MS = 30 * 60 * 1000;
 
-/** A phone's new code, and until when the phone counts as just added (`null`: it is paired already). */
-export type AddedPhoneCode =
-  | Readonly<{ device: string; qrText: string; expiresAt: string | null }>
-  | Readonly<{ refused: "notServer" | "noAddress" }>;
-
 /** What Phone Setup shows: the network's server, and on that computer its phones. */
 export type PhoneSetupPhones = Readonly<{
   server: Readonly<Pick<PrivateNetworkServer, "name" | "here" | "port">> | null;
+  /** This computer runs the network and its extension is too old to say which state its phones are in: none are listed. */
+  outdated: boolean;
   phones: readonly Readonly<PrivateNetworkPhone & { paired: boolean }>[];
 }>;
 
 /**
- * The phones of an owner-run private network whose server is this computer (autobyteus-945). The owner makes a phone's
- * code here; for 30 minutes, and until it has paired, that phone may ask over the network who this is and get an
- * ordinary pairing link. Which phone a caller is comes from the caller line of its connection, never from the request.
- * The 30 minutes are kept in memory, like pairing codes. It holds no code of the network and no credential.
+ * The phones of an owner-run private network whose server is this computer (autobyteus-945). The network's extension
+ * makes a phone's code and says so (autobyteus-951); for 30 minutes, and until it has paired, that phone may ask over
+ * the network who this is and get an ordinary pairing link. Which phone a caller is comes from the caller line of its
+ * connection, never from the request. The 30 minutes are kept in memory, like pairing codes. It holds no code of the
+ * network and no credential.
  */
 export class PrivateNetworkPhones {
-  /** The one phone that waits: a new code replaces an unused one. */
+  /** The one phone that waits: the next added phone takes its place. */
   private waiting: Readonly<PrivateNetworkDeviceRef & { until: number }> | null = null;
 
   constructor(private readonly dependencies: Readonly<{
-    role: Pick<PrivateNetworkRole, "providerId" | "ownerRunProvider" | "status" | "ownAddress" | "addPhone" | "phones" | "namePhone">;
+    role: Pick<PrivateNetworkRole, "providerId" | "ownerRunProvider" | "status" | "ownAddress" | "phones" | "phoneDevices" | "statesPhones" | "namePhone">;
     pairing: Pick<RemoteAccessPairingService, "createPairingSession">;
     devices: Pick<PairedDeviceService, "privateNetworkDevicesOf" | "revokePrivateNetworkDevice">;
     phoneAccessEnabled(): Promise<boolean>;
@@ -37,31 +35,31 @@ export class PrivateNetworkPhones {
     now?(): number;
   }>) {}
 
-  /** The owner's "Show QR code": a code for a new phone, or a new one for the phone `device`. */
-  async add(device: string | null = null): Promise<AddedPhoneCode> {
-    const provider = await this.dependencies.role.ownerRunProvider();
-    if (!provider) return Object.freeze({ refused: "notServer" });
-    const code = await this.dependencies.role.addPhone(device);
-    if ("refused" in code) return code;
-    if ((await this.dependencies.devices.privateNetworkDevicesOf(provider)).has(code.device)) {
-      return Object.freeze({ ...code, expiresAt: null });
-    }
-    const until = this.now() + ADDED_PHONE_WINDOW_MS;
-    this.waiting = Object.freeze({ provider, device: code.device, until });
-    return Object.freeze({ ...code, expiresAt: new Date(until).toISOString() });
+  /** The network's extension made a code for the phone `device` (contract 8): it counts as just added, unless paired. */
+  async added(provider: string, device: string): Promise<void> {
+    if ((await this.dependencies.devices.privateNetworkDevicesOf(provider)).has(device)) return;
+    this.waiting = Object.freeze({ provider, device, until: this.now() + ADDED_PHONE_WINDOW_MS });
+  }
+
+  /** The devices of `provider`'s network whose phone is paired with this node (contract 8). */
+  async connectedPhones(provider: string): Promise<string[]> {
+    return [...await this.dependencies.devices.privateNetworkDevicesOf(provider)];
   }
 
   async list(): Promise<PhoneSetupPhones> {
     const provider = await this.dependencies.role.ownerRunProvider();
     const server = provider ? (await this.dependencies.role.status()).server : null;
-    if (!provider || !server) return Object.freeze({ server: null, phones: Object.freeze([]) });
+    const listed = (answer: Partial<PhoneSetupPhones>): PhoneSetupPhones =>
+      Object.freeze({ server: null, outdated: false, phones: Object.freeze([]), ...answer });
+    if (!provider || !server) return listed({});
     const summary = Object.freeze({ name: server.name, here: server.here, port: server.port });
-    if (!server.here) return Object.freeze({ server: summary, phones: Object.freeze([]) });
+    if (!server.here) return listed({ server: summary });
+    if (!await this.dependencies.role.statesPhones()) return listed({ server: summary, outdated: true });
     const [phones, paired] = await Promise.all([
       this.dependencies.role.phones(),
       this.dependencies.devices.privateNetworkDevicesOf(provider),
     ]);
-    return Object.freeze({
+    return listed({
       server: summary,
       phones: Object.freeze(phones.map((phone) => Object.freeze({ ...phone, paired: paired.has(phone.device) }))),
     });
@@ -95,7 +93,7 @@ export class PrivateNetworkPhones {
     if (!caller) return null;
     const provider = await this.dependencies.role.ownerRunProvider();
     if (!provider || provider !== caller.provider) return null;
-    const isPhone = (await this.dependencies.role.phones()).some((phone) => phone.device === caller.machine);
+    const isPhone = (await this.dependencies.role.phoneDevices()).includes(caller.machine);
     return isPhone ? Object.freeze({ provider, device: caller.machine }) : null;
   }
 
