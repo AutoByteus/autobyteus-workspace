@@ -8,6 +8,7 @@ import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-
 import { AgyAgentRunBackendFactory } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.js";
 import { AgyDiscoveryError, listAntigravityModels, readAntigravityCliVersion } from "../../../../../src/runtime-management/antigravity-cli-capability.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
+import type { AgentRunBackendInputDispatchResult } from "../../../../../src/agent-execution/input/agent-run-input-contract.js";
 import type { AgyStreamMessage } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-message.js";
 import { AgyStartupRefusedError } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-startup-refused-error.js";
 import { Skill } from "../../../../../src/skills/domain/models.js";
@@ -330,6 +331,47 @@ describe("AGY backend capability admission and preserved bindings", () => {
       await expect(prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "restore", context: initial.getContext() })))
         .rejects.toBeInstanceOf(ConversationOnAnotherAccountError);
       for (const program of [start, listAntigravityModels, readAntigravityCliVersion]) expect(program).not.toHaveBeenCalled();
+    });
+
+    const startTurn = (backend: Awaited<ReturnType<typeof prepareAndReleaseOnFailure>>, content: string) =>
+      backend.dispatchUserInput({ kind: "start_turn", message: { content } } as never) as Promise<AgentRunBackendInputDispatchResult>;
+
+    it("opens the conversation again after a Stop with the same capsule, model and conversation, on the run's account (autobyteus-925 AC-016)", async () => {
+      const node = onNode();
+      node.accounts.use(KIND, node.add(KIND));
+      stop.mockResolvedValue(undefined);
+      const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config, runId: "run" }));
+      const account = backend.processAccount();
+      const first = await startTurn(backend, "one");
+      node.accounts.use(KIND, "default"); // the node's account changes while the run lives
+      expect((await backend.interrupt(first.turnId)).accepted).toBe(true);
+
+      expect((await startTurn(backend, "two")).forwarded).toBe(true);
+
+      expect(start).toHaveBeenCalledTimes(2);
+      const [opened, reopened] = start.mock.calls.map(([input]) => input);
+      expect(opened.conversationId).toBeNull();
+      expect(reopened).toEqual({ ...opened, conversationId: "provider-conversation" });
+      expect(reopened.env.HOME).not.toBe(process.env.HOME);
+      expect(backend.processAccount()).toMatchObject({ accountId: account!.accountId });
+      await backend.terminate();
+    });
+
+    it("ends the run as a lost runtime session when the conversation is gone at the reopening (autobyteus-925 AC-016)", async () => {
+      onNode();
+      stop.mockResolvedValue(undefined);
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config, runId: "run" }));
+      const first = await startTurn(backend, "one");
+      await backend.interrupt(first.turnId);
+      conversationId = "another-conversation";
+      stderr.text = 'Warning: conversation "provider-conversation" not found';
+
+      const second = await startTurn(backend, "two");
+
+      expect(second).toMatchObject({ forwarded: false,
+        message: new SavedRuntimeSessionMissingError(KIND, "provider-conversation").message });
+      expect(backend.isActive()).toBe(false);
     });
 
     it("reads what AGY wrote for the run from its account's folder (the home of an added account)", async () => {

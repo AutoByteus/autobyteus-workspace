@@ -132,8 +132,9 @@ removes the link, not the skill. Like Codex and Claude runs, a running or
 resumed AGY run sees the skill folder's current content. A skill added to the
 agent's definition while the run is going is linked into the capsule and added
 to `manifest.json` (rewritten atomically), so a resume keeps it
-(`addAgyRunCapsuleSkills`); a run interrupted mid-turn reports inactive and gets
-no link until it is started again (the skill notice still gives the path).
+(`addAgyRunCapsuleSkills`), also while the run has no AGY program after a
+[Stop](#stop-ends-the-turn-and-the-program-not-the-run) (the skill notice gives
+the path either way).
 
 The run's request strength comes from the definition's skill scope
 (`workspaceCollisionPolicyForScope`). A skill that cannot be exposed (unsafe or
@@ -382,7 +383,8 @@ backend stops AGY (Stop, Terminate, process close, listener failure) every task
 still running becomes `stopped` with `end_reason: run_ended` (the panel reads
 "Stopped: the run ended", also after a user Stop of one turn, because every
 `stopAll()` caller stops the AGY process), and those snapshots are delivered
-before the stop resolves. An unreadable or changed message format therefore leaves a task
+before the stop resolves. After a Stop the run lives on, and the tasks its next
+program reports are tracked like any other. An unreadable or changed message format therefore leaves a task
 running until AGY stops and never produces a false completion. AGY runs no clock
 on a long command: a 35-minute background command, daemon or not, ran to
 completion (`long-command-time-limits-live.e2e.test.ts`). Non-daemon
@@ -468,6 +470,39 @@ safe public wording and a bounded private diagnostic. A failed or unknown
 terminal provider result emits a safe turn error, not a successful turn or a
 raw provider response. Successful turns retain ordinary assistant text and
 completion ordering; no image-specific finalization barrier is used.
+
+## Stop ends the turn and the program, not the run
+
+A run has at most one AGY program. `AgyAgentRunBackend` knows four states:
+`running` (it has a program), `stopped` (after a Stop: no program, the run
+lives), `opening` (the next program is starting) and `ended`.
+
+- **Stop** ends the open turn as interrupted and stops the program and its
+  background commands. The run stays active and reads `idle`. A message that
+  waits ("Queued") starts the next turn by itself, and those behind it follow in
+  order. This holds for every sender: the user, a teammate and the platform's own
+  notices (for example the skill notice).
+- **Opening again.** The next turn waits until the stopped program's end is
+  proven, then starts a program on the run's capsule and the same conversation
+  (`--conversation <id>`), on the run's own account even if the node's account in
+  use changed meanwhile. It is proven like a restore (conversation, agent, model,
+  project, permission mode). Two programs never run on one conversation.
+- **A failed opening** ends the run. Waiting messages end with an error: the
+  reason of a known refusal (not signed in, the conversation is gone, AGY refused
+  the start), else "Antigravity could not accept this message." The program's
+  stderr is never shown. The server logs `AGY_PROGRAM_REOPEN_FAILED`. The next
+  message restores the run like any ended run.
+- **Terminate** (also a Team stop, saving new Team settings and server shutdown)
+  ends the run. It is accepted only when no program is left, also while a Stop or
+  an opening is still running.
+- **A Stop that cannot prove the program's end** fails with its reason and ends
+  the run. The run keeps that program: the next release asks it again and is
+  refused while it lives
+  ([Previous Runtime Release Before Restore](./agent_execution.md#previous-runtime-release-before-restore)).
+  Waiting messages end with an error.
+
+What a program that is no longer the current one still reports, its end
+included, is ignored.
 
 ## Automatic compaction
 

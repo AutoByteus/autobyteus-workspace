@@ -20,6 +20,7 @@ import { ContextFileType } from "autobyteus-ts/agent/message/context-file-type.j
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { stubAgyAgentTools } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { stubAgyCapsuleSkills } from "../../../../fixtures/run-workspace-skills-fixtures.js";
+import { noAgyReopen } from "../../../../helpers/agy-program-opener-stub.js";
 
 const conversationId = "3d5ce362-1127-4d6b-8259-4a2c04d7d876";
 class FakeProcess {
@@ -58,7 +59,7 @@ const setup = (accountId = "default", identityId?: string) => {
   const process = new FakeProcess();
   const backend = new AgyAgentRunBackend({ runId: "run-one", config: {
     runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini-3.8-flash-low",
-  }, runtimeContext: { conversationId } } as never, process as never, { compactionDetection: false }, stubAgyAgentTools("run-one"),
+  }, runtimeContext: { conversationId } } as never, process as never, noAgyReopen, { compactionDetection: false }, stubAgyAgentTools("run-one"),
     stubAgyCapsuleSkills("run-one"), { accountId, identityId, signInRevision: 0 }, "/account/brain");
   const events: AgentRunEvent[] = [];
   backend.subscribeToSourceEventBatches(async (batch) => { events.push(...batch); });

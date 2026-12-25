@@ -14,6 +14,7 @@ The latest `design-review-report.md` remains authoritative.
 | ARCH-REV-006 | Round 6 / message box added | SR-007 to SR-010 | Pass | Fail | 9.8; Design Walk 8 | AR-009, AR-010 (Low) new |
 | ARCH-REV-007 | Round 7 / design revised | SR-011 | Fail | Pass | 10; none below 10 | AR-009, AR-010 resolved |
 | ARCH-REV-008 | Round 8 / Stop on Antigravity (CR-003) | SR-012 | Pass | Fail | 9.7; Boundary Encapsulation 8 | AR-011, AR-012 (Low), AR-013 (Low) new |
+| ARCH-REV-009 | Round 9 / design revised | SR-013 | Fail | Pass | 10; none below 10 | AR-011, AR-012, AR-013 resolved |
 
 ## Revision Entries
 
@@ -191,3 +192,27 @@ None.
 - Score change and the resolved or new findings behind it: 10 to 9.7; category 4 falls to 8 (AR-011), 6 and 11 to 9.5 (AR-013, AR-012)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: no real or scripted `agy` was run in this round; a failed Stop was modelled, not provoked
+
+### ARCH-REV-009 — After a Stop, `terminate` proves again that no program is left
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 9, SR-013
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`, AR-011, AR-012, AR-013
+- Relevant solution revision IDs: `SR-013`
+- Prior authoritative decision: `Fail` (ARCH-REV-008)
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: the backend keeps two separate facts, what the run can do and the program it started last until its end is proven. `terminate` has an order for each state and waits for the start's own answer. The rule holds in a model over the real `AgentRun`.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-011 | Open, Medium | Resolved | `design-spec.md`: Ownership Map (`AgyAgentRunBackend`), overlap table, walk, Guidance 16; AC-016 | `evidence/review-agy-terminate-sr013.log`: 208 releases at different moments, always accepted with no program left; a failed Stop is refused while the program lives |
+| AR-012 | Open, Low | Resolved | Ownership Map, walk, AC-016 | Text read; the Stop before the text was modelled too |
+| AR-013 | Open, Low | Resolved | Dependency Rules, two rows | Text read; they match the imports |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; `Large` / `High`
+- Score change and the resolved or new findings behind it: 9.7 to 10; categories 4, 6 and 11 rise to 10 (AR-011, AR-013, AR-012)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: neither the real nor the scripted `agy` was run by me; a failed Stop was modelled, not provoked

@@ -1,8 +1,8 @@
 // Stop generation on the phone, for every run kind (autobyteus-533 AC-003, AC-004, AC-006, AC-007, AC-009, AC-010,
 // QR-001, QR-003). Cases of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` on its
 // paired phone page (`--cases=MSP-80,MSP-81,MSP-82,MSP-83,MSP-84` runs only these). Every run here is the cases' own, on
-// alpha's scripted Antigravity runtime (`HOLD_TURN` keeps a turn running; a Stop takes the AGY run offline and the next
-// message restores it), except MSP-84's run on beta. The phone's sockets pass through the probe's wire
+// alpha's scripted Antigravity runtime (`HOLD_TURN` keeps a turn running; a Stop ends the turn and the AGY program,
+// not the run), except MSP-84's run on beta. The phone's sockets pass through the probe's wire
 // (`fixtures/stop-generation-wire.mjs`), which logs the Stops the phone sends and the node's answers, and can slow the
 // phone's downlink, drop its path or turn the node's answer into a refusal (no scripted runtime refuses a Stop).
 //

@@ -263,7 +263,7 @@ other restore error still fails closed.
 ### Previous Runtime Release Before Restore
 
 When a published run's backend reports inactive (for example after an
-Antigravity interrupt-stop or a Codex app-server exit), the activation registry
+Antigravity program exit or a Codex app-server exit), the activation registry
 parks that exact run as *retired*: it owes an exact release, and the registry
 refuses any claim for the same run ID until that release has proven the old
 runtime stopped. A replacement never starts beside the previous process.
@@ -274,7 +274,7 @@ waits up to 30 s. The manager is the only reader of the registry's retired
 entry; it applies `releaseExactRun` (force-terminate, which joins an in-flight
 interrupt or termination, then release attachments and clear the entry) and is a
 no-op when nothing is owed. Then the run restores in the same provider
-conversation and the message is posted, so a send right after Stop is accepted.
+conversation and the message is posted, so a send right after that is accepted.
 
 A failed, not-accepted or timed-out release raises
 `AGENT_RUN_PREVIOUS_RUNTIME_RELEASE_PENDING` with the plain chat text "The
@@ -661,7 +661,11 @@ The moved command is a background task: it is listed in Background Tasks
   its own.
 - **Stop.** A message handed to the turn but not read ends with the turn on
   Claude and Grok; on AutoByteus it starts the next turn. A command already in
-  the background keeps running, like every background task.
+  the background keeps running, like every background task. On Antigravity,
+  where every message waits, the first one starts the next turn and the others
+  follow: Stop ends the turn and the AGY program (with its background commands),
+  not the run
+  ([Antigravity CLI Runtime](./antigravity_cli_runtime.md#stop-ends-the-turn-and-the-program-not-the-run)).
 
 The `turnId` returned by `postUserMessage` for an append is only a claim-time hint;
 consumers observe input lifecycle facts instead. Provider I/O stays outside

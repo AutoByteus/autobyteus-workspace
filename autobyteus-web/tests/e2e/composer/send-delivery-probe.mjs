@@ -5,7 +5,7 @@
 //
 // Stack (probe-owned, removed in `finally`): a built node (`autobyteus-server-ts/dist/app.js`) on a temp data root and HOME,
 // with the scripted Antigravity CLI (`tests/fixtures/agy-failure-cli.mjs`: `HOLD_TURN` keeps a turn running until it is
-// stopped, any other text is answered at once; a Stop takes the AGY run offline and the next message restores it),
+// stopped, any other text is answered at once; a Stop ends the turn and the AGY program, not the run, autobyteus-925),
 // `nuxt dev` (the desktop renderer) and fresh headless Chrome. Every `/ws/` socket of the page passes through the probe's
 // wire (`fixtures/stop-generation-wire.mjs`): it logs each message and Stop with the node's answers and each snapshot's
 // `input_state`, and can drop the page's whole path, lose a message on the way, or drop the path right after a message
@@ -15,7 +15,7 @@
 //   SDD-01 (agent), SDD-02 (team)  AC-002, REQ-001  `--rounds` times: the page's path drops and comes back, and the user
 //          sends at once: the message leaves only after the node bound the new stream (after its `CONNECTED`; a Team
 //          after its tree snapshot), the turn starts, no `SESSION_NOT_READY`, no notice. Each round ends with a Stop, so
-//          the next message also goes to a run the Stop took offline.
+//          the next message also goes to a run whose AGY program the Stop ended.
 //   SDD-03 (agent)  AC-003  The message reached a live run's node and the path dropped before its answer: after the
 //          rebind (its snapshot carries the run's input state) the message shows once, no notice, the box is empty.
 //   SDD-04 (agent)  AC-003 (queued)  Another window starts a turn while this page, on a slower downlink, still shows the run
@@ -23,7 +23,7 @@
 //          rebind's snapshot carries the run's queued input, the message shows once, no notice.
 //   SDD-05 (agent)  AC-003, AC-004 (a)  The message is lost on the way to a live run (active, idle): text (a), the message
 //          gone from the conversation, its text back in the box, the run's status unchanged.
-//   SDD-06 (agent)  AC-003, AC-004 (b)  The message is lost on the way to a run a Stop took offline (the node cannot say
+//   SDD-06 (agent)  AC-003, AC-004 (b)  The message is lost on the way to a terminated run (the node cannot say
 //          its queued input): text (b), the text back in the box.
 //   SDD-07 (agent)  AC-004 (a)  The path is down when the user sends: after the 10 s wait, text (a), the message gone, the
 //          text back, the status the one before the loss, and Send enabled (autobyteus-541 AC-004).
@@ -51,7 +51,7 @@
 //          and the notice goes.
 //   SDD-10 (agent)  REQ-003, UC-001  A new run's first message with the path down: text (a), the text back; with the path
 //          back, sending again starts the turn on the same new run.
-//   SDD-11 (agent)  AC-003 (b), design residual  The message reached the node for a run a Stop took offline and the path
+//   SDD-11 (agent)  AC-003 (b), design residual  The message reached the node for a terminated run and the path
 //          dropped before the answer: the rebind's snapshot comes before the run is active (no input state), so text (b)
 //          and the text back; the node then runs the message and it shows once.
 //   SDD-18 (agent), SDD-19 (team)  autobyteus-925 AC-015, REQ-011: the run works (a held turn). Empty box: Stop, and Enter
@@ -296,7 +296,14 @@ try {
     await until('Stop gone', async () => ![STOP, STOPPING].includes(await label()), 30_000).catch(() => undefined);
     await sleep(800);
   };
-  /** A message answered at once: the AGY run a Stop took offline is live (active and idle) again. */
+  /** Ends the run, so that the next message restores it. A Stop ends only the AGY run's program (autobyteus-925). */
+  const takeOffline = async (target) => {
+    const ended = (await gql('mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}', { id: target.runId })).terminateAgentRun;
+    assert(ended.success, 'the run was terminated', ended);
+    await until('the run offline', async () => (await view()).status === 'Offline', 30_000);
+    await sleep(1500);
+  };
+  /** A message answered at once: the run is live (active and idle). */
   const wake = async (marker) => {
     await typeAndSend(`PLAIN wake ${marker}`);
     await until('the run idle and live', async () => (await view()).status === 'Idle', 30_000);
@@ -500,10 +507,7 @@ try {
       await runCase('SDD-06', async () => {
         await dismiss();
         await textarea().fill('');
-        const since0 = Date.now();
-        await typeAndSend(`HOLD_TURN stopped-${tag}`);
-        await held(since0);
-        await stopRun();
+        await takeOffline(target);
         const marker = `lost-stopped-${tag}`;
         const before = await view();
         const from = wire.log.length; const since = Date.now();
@@ -598,15 +602,12 @@ try {
       });
 
       await runCase('SDD-11', async () => {
-        // A message to a run a Stop took offline reaches the node, which starts restoring the run; the path drops before
+        // A message to a terminated run reaches the node, which starts restoring the run; the path drops before
         // the answer. The rebind's snapshot comes while the run is not active yet, so it carries no input state: the
         // page cannot tell, and says so (text (b)) with the text back; the node then runs the message, which shows once.
         await dismiss();
         await open(target);
-        const since0 = Date.now();
-        await typeAndSend(`HOLD_TURN offline-${tag}`);
-        await held(since0);
-        await stopRun();
+        await takeOffline(target);
         const marker = `delivered-offline-${tag}`;
         const from = wire.log.length; const since = Date.now();
         wire.dropAfterNextSend = true;
