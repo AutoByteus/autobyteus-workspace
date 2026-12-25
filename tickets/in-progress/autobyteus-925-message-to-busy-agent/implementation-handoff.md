@@ -65,7 +65,7 @@ No product behavior was decided by the resolution: billing is read once per proc
 For the review, the Grok expectation. It is a judgment of mine, and it can be overruled:
 
 - What happens: Grok 2.0.25's turn total counts the tokens of both requests of such a prompt, and names one model call (`IMP-70`). The server records `modelCalls` as Grok reports it (`grok-build-usage.ts`).
-- Why it shows only now: autobyteus-687 (incoming) counts calls from Grok's total, and this ticket is what puts a message into a running prompt. Its scenarios expected the number of requests: 4 of 60 failed on the merged tree.
+- Why it shows only now: autobyteus-687 (incoming) counts calls from Grok's total, and this ticket is what puts a message into a running prompt. The merged scenarios expected one call per request: 4 of 60 failed.
 - What I did: the expectation follows Grok's figure, and the statistics row is `FU-022`. The requirements do not cover call statistics, and correcting a provider's count would be new behavior. If the count must be right in this ticket, that is a design question for the Solution Designer.
 
 ## What IR-007 Changed
@@ -376,7 +376,7 @@ IR-008, on the merge commit `569d39421b`. All but `IMP-63` ran on the merged tre
 | IMP-70 | Grok's own usage reports for two scenarios | `569d39421b` | real Grok 2.0.25, scripted model | `modelCalls` one fewer for the prompt that took a message | `evidence/IMP-70-grok-model-calls.log` |
 | IMP-71 | Web specs of the ticket, the 48 specs that import a shared file, `typecheck`, `codegen:check` | `569d39421b` | the merged web app's touched parts | `Pass`: 214 and 570 tests; production type errors 0; generated GraphQL current | `evidence/IMP-71-web.log`; "48 passed (48)" |
 
-What stands from before the merge, because the base changes none of the code it runs: `IMP-44` and `IMP-53` (real `agy`; no Antigravity file), `IMP-26` (native `run_bash`; no `autobyteus-ts` agent or tool file), `IMP-08` (real Grok; no ACP session file, Grok's usage file only), `IMP-31` and `IMP-42` (browser; on the message box's path the base changes only token usage).
+What stands from before the merge, because the base leaves what each one checks unchanged: `IMP-44` and `IMP-53` (real `agy`; no Antigravity file), `IMP-26` (native `run_bash`; no `autobyteus-ts` agent or tool file), `IMP-08` (real Grok; no ACP session file, in Grok's folder only usage and skill linking), `IMP-31` and `IMP-42` (browser; on the message box's path the base changes only token usage).
 
 - Base merged this round: `Yes`, `origin/personal` `5e77d09f71`; rerun plan above ("IR-008"). Fetched again after the checks: unchanged.
 - Not run in IR-008: live-gated files that need a real model or account (busy-agent messages on LM Studio, Claude, Codex, and their Team-member cases; long-turn; Grok live; the Codex and LM Studio factory integration files; Antigravity live), the web browser probes, the whole server integration suite, the whole web suite, the other E2E files, the app window, the packaged app, a real phone, WSL.
