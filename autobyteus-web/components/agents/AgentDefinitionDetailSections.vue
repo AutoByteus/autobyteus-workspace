@@ -24,6 +24,17 @@
       variant="gray"
     />
 
+    <div v-if="extensions.length" :class="cardClass" data-testid="agent-detail-extensions">
+      <h2 :class="headingWithMarginClass">{{ $t('extensions.agent.title') }}</h2>
+      <ul class="space-y-2">
+        <li v-for="extension in extensions" :key="extension.id" class="rounded-md border border-gray-200 bg-gray-50 px-4 py-3" :data-testid="`agent-detail-extension-${extension.id}`">
+          <p class="text-sm font-semibold text-gray-800">{{ extension.name }}</p>
+          <p v-if="extension.status" class="text-sm text-gray-500">{{ extension.status }}</p>
+          <ExtensionKitChips v-if="extension.kit" class="mt-2" :kit="extension.kit" />
+        </li>
+      </ul>
+    </div>
+
     <div :class="cardClass">
       <h2 :class="headingWithMarginClass">{{ $t('agents.components.agents.AgentDetail.skillsHeading') }}</h2>
       <p v-if="agentDef.skillScope === 'ALL_INSTALLED'" class="text-sm text-gray-700">{{ $t('agents.components.agents.AgentDetail.allInstalledSkillsDescription') }}</p>
@@ -71,11 +82,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import type { AgentDefinition } from '~/stores/agentDefinitionStore';
 import ExpandableInstructionCard from '~/components/common/ExpandableInstructionCard.vue';
+import ExtensionKitChips from '~/components/agents/ExtensionKitChips.vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { useExtensionsStore } from '~/stores/extensionsStore';
+import { bringsAgentKit, extensionNameOf, extensionUnusableText } from '~/utils/extensionKit';
 
 const props = withDefaults(defineProps<{
   agentDef: AgentDefinition;
@@ -84,7 +98,23 @@ const props = withDefaults(defineProps<{
   variant: 'page',
 });
 
-const { t: $t } = useLocalization();
+const { t: $t, resolvedLocale } = useLocalization();
+const extensionsStore = useExtensionsStore();
+
+watch(() => Boolean(props.agentDef.extensionIds?.length), (ticked) => {
+  if (ticked) void extensionsStore.readList();
+}, { immediate: true });
+
+/** The ticked extensions, in the order ticked: what each gives, or why the agent cannot use it now. */
+const extensions = computed(() => (props.agentDef.extensionIds ?? []).map((id) => {
+  const item = extensionsStore.itemOf(id);
+  return {
+    id,
+    name: extensionNameOf(item, id, String(resolvedLocale.value ?? 'en')),
+    status: extensionUnusableText($t, item),
+    kit: item && bringsAgentKit(item) ? item : null,
+  };
+}));
 
 type AgentDefinitionArrayField =
   | 'toolNames'

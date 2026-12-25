@@ -14,6 +14,7 @@ import { SkillService } from "../../../skills/services/skill-service.js";
 import type { Skill as SkillModel } from "../../../skills/domain/models.js";
 import { withSkillNameConflictMapping } from "../errors/skill-name-conflict-graphql-error.js";
 import { getIntegrationCatalog } from "../../../credential-proxy/integration-catalog.js";
+import { getStudioAgentDefinitionService } from "../studio-application-api-services.js";
 import fs from "node:fs";
 
 @ObjectType()
@@ -133,6 +134,16 @@ export class SkillNameIssue {
   kind!: string;
 }
 
+/** A skill an agent gets from a ticked extension; it is in no installed-skill list. */
+@ObjectType()
+export class AgentExtensionSkill {
+  @Field(() => String)
+  name!: string;
+
+  @Field(() => String)
+  description!: string;
+}
+
 @ObjectType()
 export class SkillCatalogReloadResult {
   @Field(() => String, { nullable: true }) skillSourceRegistryError!: string | null;
@@ -191,6 +202,16 @@ export class SkillResolver {
   skills(): Skill[] {
     const service = SkillService.getInstance();
     return service.listSkills().map(skillMapper());
+  }
+
+  /** The skills an agent gets from its ticked extensions, as its runs get them (the chat's `/` menu). */
+  @Query(() => [AgentExtensionSkill])
+  async agentExtensionSkills(
+    @Arg("agentDefinitionId", () => String) agentDefinitionId: string,
+  ): Promise<AgentExtensionSkill[]> {
+    const definition = await getStudioAgentDefinitionService().getAgentDefinitionById(agentDefinitionId);
+    return SkillService.getInstance().resolveExtensionSkillsForAgent(definition)
+      .map(({ name, description }) => ({ name, description }));
   }
 
   @Query(() => Skill, { nullable: true })

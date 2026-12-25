@@ -4,7 +4,9 @@
  * fields AutoByteus reads, checks their types and ignores the rest, so a description that grew by an optional field
  * still reads (the contract grows only by optional fields).
  */
+import { readDeclaredAgentTools, type DeclaredAgentTool } from "../../declared-agent-tools/declared-agent-tool.js";
 import { RELEASE_VERSION } from "../../distribution/release-version.js";
+import { errorMessage } from "./extension-error.js";
 
 /**
  * The contract versions this AutoByteus supports; an extension that needs another one is "not available here"
@@ -20,8 +22,11 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
  * `openPage`/`saveFile`: an owner-run network cannot be made on an older AutoByteus.
  * Version 7 (autobyteus-60) is version 6 plus the role `desktop-control`, `stop`'s `removing` and more program files in
  * `server/`: on an AutoByteus at 6 the extension would be on and no agent would have its tools.
+ * Version 8 is version 7 without that role, plus `needsThisComputer`, `agentTools` with the server part's `agentTools`
+ * handlers of the same names, and `skills/<name>/SKILL.md` in the package: an agent with the extension ticked gets its
+ * tools and skills, which an AutoByteus at 7 would not give.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
@@ -32,14 +37,15 @@ export type ExtensionOfferedOn = "desktop-node" | "every-node";
  * provide a role on a node; an unknown value reads as none (the contract grows by optional fields). `computer-engine`
  * (autobyteus-770 C-2; contract version 4 and later, autobyteus-808 C-2): the engine agents' computers run in.
  * `shared-file-system` (autobyteus-834; contract version 5): one computer's folder, used at the same path on the others.
- * `desktop-control` (autobyteus-60; contract version 7): sees and operates this computer's desktop for agents' tools.
  */
-export type ExtensionRole = "private-network" | "computer-engine" | "shared-file-system" | "desktop-control";
-const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine", "shared-file-system", "desktop-control"];
+export type ExtensionRole = "private-network" | "computer-engine" | "shared-file-system";
+const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine", "shared-file-system"];
 /** The contract version each role needs; a description below it provides none. */
 const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> =
-  { "private-network": 1, "computer-engine": 4, "shared-file-system": 5, "desktop-control": 7 };
+  { "private-network": 1, "computer-engine": 4, "shared-file-system": 5 };
 const OWNER_RUN_CONTRACT_VERSION = 6;
+/** The first contract version with `needsThisComputer`, `agentTools` and `skills/`; below it they read as absent. */
+const AGENT_KIT_CONTRACT_VERSION = 8;
 
 /**
  * Optional, contract version 2 (autobyteus-736 C-1), only with `provides: "private-network"`: `routed` is a provider that
@@ -69,6 +75,13 @@ export type ExtensionDescription = Readonly<{
    * in the extension's own settings, so it is turned on before it is set up.
    */
   ownerRun: boolean;
+  /**
+   * Optional, contract version 8: it needs the computer itself (its desktop, its devices), so a node in a container
+   * cannot use it.
+   */
+  needsThisComputer: boolean;
+  /** Optional, contract version 8: the tools an agent with this extension ticked gets; empty when it declares none. */
+  agentTools: readonly DeclaredAgentTool[];
 }>;
 
 export type ExtensionCatalogEntry = ExtensionDescription & Readonly<{ packageUrl: string; sha256: string }>;
@@ -96,6 +109,28 @@ const readTranslations = (value: unknown): ExtensionTranslations | null => {
   }));
 };
 
+/**
+ * Whether this AutoByteus gives agents what this extension brings: contract 8 or later, of a version it supports. Of a
+ * version it does not support the tools are not even parsed: their form may have grown.
+ */
+export const bringsAgentKit = (description: Pick<ExtensionDescription, "contractVersion">): boolean =>
+  description.contractVersion >= AGENT_KIT_CONTRACT_VERSION && isSupportedContractVersion(description.contractVersion);
+
+/**
+ * The extension contract's own form of a tool (docs/modules/extensions.md, part 1). The three fields it knows are picked
+ * first, so a tool that grew by an optional field still reads; inside `inputSchema` nothing unknown is accepted.
+ */
+const readAgentTools = (value: unknown): readonly DeclaredAgentTool[] => {
+  try {
+    return readDeclaredAgentTools(Array.isArray(value)
+      ? value.map((tool) => isRecord(tool)
+        ? { name: tool.name, description: tool.description, inputSchema: tool.inputSchema } : tool)
+      : value);
+  } catch (error) {
+    throw new ExtensionDescriptionError(`its agentTools is invalid: ${errorMessage(error)}`);
+  }
+};
+
 export const readExtensionDescription = (value: unknown): ExtensionDescription => {
   if (!isRecord(value)) throw new ExtensionDescriptionError("the description is not a JSON object");
   const problem = (field: string) => new ExtensionDescriptionError(`its ${field} is missing or invalid`);
@@ -110,6 +145,7 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
   }
   const role = EXTENSION_ROLES.includes(value.provides as ExtensionRole) ? value.provides as ExtensionRole : null;
   const provides = role && (value.contractVersion as number) >= ROLE_CONTRACT_VERSION[role] ? role : null;
+  const contractVersion = value.contractVersion as number;
   return {
     id: value.id,
     name: value.name,
@@ -122,7 +158,9 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
     provides,
     networkKind: provides === "private-network" && value.networkKind === "routed" ? "routed" : null,
     needsHostNetwork: value.needsHostNetwork === true,
-    ownerRun: provides === "private-network" && (value.contractVersion as number) >= OWNER_RUN_CONTRACT_VERSION && value.ownerRun === true,
+    ownerRun: provides === "private-network" && contractVersion >= OWNER_RUN_CONTRACT_VERSION && value.ownerRun === true,
+    needsThisComputer: contractVersion >= AGENT_KIT_CONTRACT_VERSION && value.needsThisComputer === true,
+    agentTools: bringsAgentKit({ contractVersion }) ? readAgentTools(value.agentTools) : [],
   };
 };
 
@@ -143,7 +181,7 @@ export const describesSameExtension = (packaged: ExtensionDescription, entry: Ex
   const canonical = (description: ExtensionDescription) => JSON.stringify([
     description.id, description.name, description.description, description.version, description.contractVersion,
     description.offeredOn, description.platforms, description.provides, description.networkKind, description.needsHostNetwork,
-    description.ownerRun,
+    description.ownerRun, description.needsThisComputer, description.agentTools,
     Object.entries(description.translations ?? {}).sort(([a], [b]) => a.localeCompare(b))
       .map(([locale, text]) => [locale, text.name, text.description]),
   ]);

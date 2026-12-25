@@ -146,4 +146,15 @@ describe('AgentDefinitionForm personal settings', () => {
       expect(wrapper.get('[data-test="agent-avatar-preview"]').attributes('data-avatar-state')).toBe('fallback')
     })
   })
+
+  it('submits the ticked extensions, and a reset takes the base choice', async () => {
+    const wrapper = mountForm(packageAgent({ extensionIds: ['desktop-control'], personalSettings: ['EXTENSIONS'] }))
+    expect((await submitted(wrapper)).extensionIds).toEqual(['desktop-control'])
+
+    mockAgentStore.resetAgentPersonalSetting.mockResolvedValueOnce(packageAgent({ extensionIds: [], personalSettings: [] }))
+    await wrapper.get('[data-test="agent-extensions"] [data-testid="personal-setting-reset"]').trigger('click')
+    await flushPromises()
+    expect(mockAgentStore.resetAgentPersonalSetting).toHaveBeenCalledWith('solution-designer', 'EXTENSIONS')
+    expect((await submitted(wrapper)).extensionIds).toEqual([])
+  })
 })

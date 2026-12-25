@@ -103,6 +103,12 @@ describe("PackageEditCapture.captureAndBackUp", () => {
     expect(await stagingLeft()).toEqual([]);
   });
 
+  it("captures an extension ticked in the package's file, also when nothing else differs", async () => {
+    await writePackage(installDir, { tools: ["read_file", "write_file"], agentExtra: { extensionIds: ["desktop-control"] } });
+    await capture().captureAndBackUp({ source, installedRevision: "a".repeat(40), installDir });
+    expect(await personalJson()).toEqual({ "agent:solution-designer": { extensionsAdded: ["desktop-control"] } });
+  });
+
   it("captures nothing for a semanticMemoryEnabled key in the package file: it is not a setting (autobyteus-554)", async () => {
     await writePackage(installDir, { tools: ["read_file", "write_file"], agentExtra: { semanticMemoryEnabled: true } });
     await capture().captureAndBackUp({ source, installedRevision: "a".repeat(40), installDir });

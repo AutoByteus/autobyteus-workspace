@@ -27,6 +27,7 @@
 
       <div class="col-span-2 row-start-2 min-w-0 sm:col-span-1">
         <p class="mt-1.5 max-w-2xl text-sm leading-6 text-gray-600" :lang="shown.lang">{{ shown.description }}</p>
+        <ExtensionKitUse v-if="showsKit" :item="item" />
 
         <!-- what the extension says now -->
         <button
@@ -164,12 +165,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import ExtensionKitUse from '~/components/settings/extensions/ExtensionKitUse.vue';
 import ExtensionPageFrame from '~/components/settings/extensions/ExtensionPageFrame.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useOwnVpnStore } from '~/stores/ownVpnStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import { PRIVATE_NETWORK_ROLE, extensionMessageTextOf, extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { bringsAgentKit } from '~/utils/extensionKit';
 
 /**
  * The common card AutoByteus draws for every extension (DEC-014): name, version, state, the action of the state,
@@ -205,6 +208,8 @@ const SERVER_READY_STATUS = 'Ready.';
 const shown = computed(() => extensionTextOf(props.item, String(resolvedLocale.value ?? 'en')));
 const installed = computed(() => props.item.state === 'installed');
 const removing = computed(() => store.pending[props.item.id] === 'remove');
+/** An installed extension that gives agents tools or skills says what, and who uses it. */
+const showsKit = computed(() => (props.item.state === 'installed' || props.item.state === 'updating') && bringsAgentKit(props.item));
 const busy = computed(() => Boolean(store.pending[props.item.id]));
 const open = computed(() => Boolean(store.openPages[props.item.id]));
 const shownVersion = computed(() => props.item.installedVersion ?? props.item.catalogVersion);

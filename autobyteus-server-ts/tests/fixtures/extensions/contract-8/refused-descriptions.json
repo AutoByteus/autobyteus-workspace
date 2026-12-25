@@ -1,0 +1,30 @@
+[
+  { "why": "agentTools is not a list", "agentTools": { "name": "a" } },
+  { "why": "a tool without a description", "agentTools": [{ "name": "a", "inputSchema": { "type": "object" } }] },
+  { "why": "a tool without inputSchema", "agentTools": [{ "name": "a", "description": "d" }] },
+  { "why": "a name with a space", "agentTools": [{ "name": "a b", "description": "d", "inputSchema": { "type": "object" } }] },
+  { "why": "two tools of one name", "agentTools": [
+    { "name": "a", "description": "d", "inputSchema": { "type": "object" } },
+    { "name": "a", "description": "d", "inputSchema": { "type": "object" } }
+  ] },
+  { "why": "a description on the outermost inputSchema", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "description": "The arguments." } }] },
+  { "why": "an outermost inputSchema that is no object", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "string" } }] },
+  { "why": "a type outside the list", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "properties": { "x": { "type": "null" } } } }] },
+  { "why": "a keyword outside the list", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "properties": { "x": { "type": "string", "default": "y" } } } }] },
+  { "why": "additionalProperties", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "additionalProperties": false } }] },
+  { "why": "a limit on a text's length", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "properties": { "x": { "type": "string", "maxLength": 5 } } } }] },
+  { "why": "enum and pattern together", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "properties": { "x": { "type": "string", "enum": ["y"], "pattern": "y" } } } }] },
+  { "why": "an enum of numbers", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "properties": { "x": { "type": "integer", "enum": [1, 2] } } } }] },
+  { "why": "an array without items", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "properties": { "x": { "type": "array" } } } }] },
+  { "why": "required naming no property", "agentTools": [{ "name": "a", "description": "d",
+    "inputSchema": { "type": "object", "required": ["x"] } }] }
+]

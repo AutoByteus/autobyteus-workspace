@@ -19,7 +19,7 @@ vi.mock('~/services/extensions/extensionActionClient', () => ({ callExtensionAct
 import { EXTENSIONS_POLL_INTERVAL_MS, useExtensionsStore } from '../../extensionsStore'
 
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], provides: null, networkKind: null,
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], agentTools: [], agentSkills: [], provides: null, networkKind: null,
   state: 'notInstalled', catalogVersion: '1.0.0', notAvailableReason: null, progress: null, installedVersion: null,
   enabled: null, ready: null, message: null, messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null, starting: false, update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
@@ -60,6 +60,20 @@ describe('extensionsStore (Settings → Extensions of this window\'s node)', () 
     store.close()
     await vi.advanceTimersByTimeAsync(4000)
     expect(queryMock).toHaveBeenCalledTimes(4)
+  })
+
+  it('readList reads once for a page that only names extensions: no catalog fetch, no polling, another node starts empty', async () => {
+    const store = useExtensionsStore()
+    queryMock.mockResolvedValueOnce(list([installed()]))
+    await store.readList()
+    expect(queryMock).toHaveBeenLastCalledWith(expect.objectContaining({ variables: { refreshCatalog: false } }))
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(queryMock).toHaveBeenCalledTimes(1)
+
+    windowNode.bindingRevision = 2
+    queryMock.mockRejectedValueOnce(new Error('offline'))
+    await store.readList()
+    expect(store.items).toEqual([])
   })
 
   it('allows Install and Update only with a verified catalog (V13)', async () => {

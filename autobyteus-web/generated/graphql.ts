@@ -115,6 +115,7 @@ export type AgentDefinition = {
   category?: Maybe<Scalars['String']['output']>;
   defaultLaunchConfig?: Maybe<DefaultLaunchConfig>;
   description: Scalars['String']['output'];
+  extensionIds: Array<Scalars['String']['output']>;
   id: Scalars['String']['output'];
   inputProcessorNames: Array<Scalars['String']['output']>;
   instructions: Scalars['String']['output'];
@@ -176,6 +177,12 @@ export type AgentEpisodePlace = {
   __typename?: 'AgentEpisodePlace';
   kind: Scalars['String']['output'];
   name?: Maybe<Scalars['String']['output']>;
+};
+
+export type AgentExtensionSkill = {
+  __typename?: 'AgentExtensionSkill';
+  description: Scalars['String']['output'];
+  name: Scalars['String']['output'];
 };
 
 export enum AgentMemberRefScope {
@@ -1028,6 +1035,7 @@ export type CreateAgentDefinitionInput = {
   category?: InputMaybe<Scalars['String']['input']>;
   defaultLaunchConfig?: InputMaybe<DefaultLaunchConfigInput>;
   description: Scalars['String']['input'];
+  extensionIds?: InputMaybe<Array<Scalars['String']['input']>>;
   inputProcessorNames?: InputMaybe<Array<Scalars['String']['input']>>;
   instructions: Scalars['String']['input'];
   lifecycleProcessorNames?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -1332,6 +1340,8 @@ export enum EmbeddingPreparingPhase {
 
 export type ExtensionItemGql = {
   __typename?: 'ExtensionItemGql';
+  agentSkills: Array<Scalars['String']['output']>;
+  agentTools: Array<Scalars['String']['output']>;
   catalogVersion?: Maybe<Scalars['String']['output']>;
   description: Scalars['String']['output'];
   enabled?: Maybe<Scalars['Boolean']['output']>;
@@ -2997,6 +3007,7 @@ export type PersonProfile = {
 export enum PersonalSetting {
   Avatar = 'AVATAR',
   DefaultLaunchConfig = 'DEFAULT_LAUNCH_CONFIG',
+  Extensions = 'EXTENSIONS',
   Skills = 'SKILLS',
   Tools = 'TOOLS'
 }
@@ -3222,6 +3233,7 @@ export type Query = {
   agentBackgroundTaskView: AgentBackgroundTaskView;
   agentDefinition?: Maybe<AgentDefinition>;
   agentDefinitions: Array<AgentDefinition>;
+  agentExtensionSkills: Array<AgentExtensionSkill>;
   agentOrgDefinition?: Maybe<AgentOrgDefinition>;
   agentOrgDefinitions: Array<AgentOrgDefinition>;
   agentOrgEndpointCatalog: DefinitionEndpointCatalog;
@@ -3368,6 +3380,11 @@ export type QueryAgentBackgroundTaskViewArgs = {
 
 export type QueryAgentDefinitionArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type QueryAgentExtensionSkillsArgs = {
+  agentDefinitionId: Scalars['String']['input'];
 };
 
 
@@ -4608,6 +4625,7 @@ export type UpdateAgentDefinitionInput = {
   category?: InputMaybe<Scalars['String']['input']>;
   defaultLaunchConfig?: InputMaybe<DefaultLaunchConfigInput>;
   description?: InputMaybe<Scalars['String']['input']>;
+  extensionIds?: InputMaybe<Array<Scalars['String']['input']>>;
   id: Scalars['String']['input'];
   inputProcessorNames?: InputMaybe<Array<Scalars['String']['input']>>;
   instructions?: InputMaybe<Scalars['String']['input']>;
@@ -5059,21 +5077,21 @@ export type DisconnectGitHubMutationVariables = Exact<{ [key: string]: never; }>
 
 export type DisconnectGitHubMutation = { __typename?: 'Mutation', disconnectGitHub: { __typename?: 'GitHubConnection', connected: boolean, login?: string | null } };
 
-export type AgentDefinitionMutationFieldsFragment = { __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null };
+export type AgentDefinitionMutationFieldsFragment = { __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, extensionIds: Array<string>, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null };
 
 export type CreateAgentDefinitionMutationVariables = Exact<{
   input: CreateAgentDefinitionInput;
 }>;
 
 
-export type CreateAgentDefinitionMutation = { __typename?: 'Mutation', createAgentDefinition: { __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null } };
+export type CreateAgentDefinitionMutation = { __typename?: 'Mutation', createAgentDefinition: { __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, extensionIds: Array<string>, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null } };
 
 export type UpdateAgentDefinitionMutationVariables = Exact<{
   input: UpdateAgentDefinitionInput;
 }>;
 
 
-export type UpdateAgentDefinitionMutation = { __typename?: 'Mutation', updateAgentDefinition: { __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null } };
+export type UpdateAgentDefinitionMutation = { __typename?: 'Mutation', updateAgentDefinition: { __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, extensionIds: Array<string>, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null } };
 
 export type ResetAgentPersonalSettingMutationVariables = Exact<{
   definitionId: Scalars['String']['input'];
@@ -5081,7 +5099,7 @@ export type ResetAgentPersonalSettingMutationVariables = Exact<{
 }>;
 
 
-export type ResetAgentPersonalSettingMutation = { __typename?: 'Mutation', resetAgentPersonalSetting: { __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null } };
+export type ResetAgentPersonalSettingMutation = { __typename?: 'Mutation', resetAgentPersonalSetting: { __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, extensionIds: Array<string>, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null } };
 
 export type DeleteAgentDefinitionMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -5363,21 +5381,21 @@ export type InstallExtensionMutationVariables = Exact<{
 }>;
 
 
-export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type UpdateExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type RemoveExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type SetExtensionEnabledMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -5385,7 +5403,7 @@ export type SetExtensionEnabledMutationVariables = Exact<{
 }>;
 
 
-export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
+export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null } | null };
 
 export type WriteFileContentMutationVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -5933,7 +5951,7 @@ export type GetAgentCustomizationOptionsQuery = { __typename?: 'Query', availabl
 export type GetAgentDefinitionsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetAgentDefinitionsQuery = { __typename?: 'Query', agentDefinitions: Array<{ __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null }> };
+export type GetAgentDefinitionsQuery = { __typename?: 'Query', agentDefinitions: Array<{ __typename: 'AgentDefinition', id: string, name: string, role?: string | null, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, toolNames: Array<string>, inputProcessorNames: Array<string>, llmResponseProcessorNames: Array<string>, toolExecutionResultProcessorNames: Array<string>, toolInvocationPreprocessorNames: Array<string>, lifecycleProcessorNames: Array<string>, skillNames: Array<string>, skillScope: AgentSkillScope, extensionIds: Array<string>, ownershipScope: AgentDefinitionOwnershipScope, ownerTeamId?: string | null, ownerTeamName?: string | null, ownerApplicationId?: string | null, ownerApplicationName?: string | null, ownerPackageId?: string | null, ownerLocalApplicationId?: string | null, internal: boolean, semanticMemoryPath: string, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssue?: { __typename?: 'DefinitionLoadIssue', code: string, reason: string, definitionPath: string, packageRoot: string } | null }> };
 
 export type GetAgentOrgDefinitionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6075,14 +6093,14 @@ export type EmbeddingSettingsStatusQueryVariables = Exact<{ [key: string]: never
 
 export type EmbeddingSettingsStatusQuery = { __typename?: 'Query', embeddingModelsStatus: { __typename?: 'EmbeddingModelsStatus', activeModelId: string, defaultModelId: string, onDiskBytes: number, models: Array<{ __typename?: 'EmbeddingModelInfo', id: string, displayName: string, languages: Array<string>, downloadBytes: number, file: { __typename?: 'EmbeddingModelFile', state: EmbeddingModelFileStateKind, done?: number | null, total?: number | null, reason?: string | null }, activeDisplay?: { __typename?: 'EmbeddingActiveModelDisplay', state: EmbeddingActiveDisplayState, phase?: EmbeddingPreparingPhase | null, done?: number | null, total?: number | null, reason?: string | null } | null }> }, projectTaskIndexes: Array<{ __typename?: 'ProjectTaskIndex', projectId: string, name: string, state: ProjectTaskIndexState, done?: number | null, total?: number | null, changed?: number | null }> };
 
-export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null };
+export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null };
 
 export type GetExtensionsQueryVariables = Exact<{
   refreshCatalog?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
 
-export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null }> } };
+export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, agentTools: Array<string>, agentSkills: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, messageTranslations?: any | null, turnOffWarning?: any | null, ownerRun: boolean, needsSetup: boolean, removeWarning?: any | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null, updateFailure?: { __typename?: 'ExtensionUpdateFailureGql', version: string, message: string } | null }> } };
 
 export type GetExtensionLogQueryVariables = Exact<{
   id: Scalars['String']['input'];
@@ -6771,6 +6789,13 @@ export type GetSkillsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetSkillsQuery = { __typename?: 'Query', skills: Array<{ __typename?: 'Skill', name: string, description: string, content: string, rootPath: string, fileCount: number, isReadonly: boolean, isDisabled: boolean, integrationId?: string | null }> };
 
+export type GetAgentExtensionSkillsQueryVariables = Exact<{
+  agentDefinitionId: Scalars['String']['input'];
+}>;
+
+
+export type GetAgentExtensionSkillsQuery = { __typename?: 'Query', agentExtensionSkills: Array<{ __typename?: 'AgentExtensionSkill', name: string, description: string }> };
+
 export type GetSkillQueryVariables = Exact<{
   name: Scalars['String']['input'];
 }>;
@@ -6987,6 +7012,7 @@ export const AgentDefinitionMutationFieldsFragmentDoc = gql`
   lifecycleProcessorNames
   skillNames
   skillScope
+  extensionIds
   ownershipScope
   ownerTeamId
   ownerTeamName
@@ -7235,6 +7261,8 @@ export const ExtensionItemFieldsFragmentDoc = gql`
   description
   translations
   platforms
+  agentTools
+  agentSkills
   provides
   networkKind
   state
@@ -12008,6 +12036,7 @@ export const GetAgentDefinitionsDocument = gql`
     lifecycleProcessorNames
     skillNames
     skillScope
+    extensionIds
     ownershipScope
     ownerTeamId
     ownerTeamName
@@ -16809,6 +16838,37 @@ export function useGetSkillsLazyQuery(options: VueApolloComposable.UseQueryOptio
   return VueApolloComposable.useLazyQuery<GetSkillsQuery, GetSkillsQueryVariables>(GetSkillsDocument, {}, options);
 }
 export type GetSkillsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetSkillsQuery, GetSkillsQueryVariables>;
+export const GetAgentExtensionSkillsDocument = gql`
+    query GetAgentExtensionSkills($agentDefinitionId: String!) {
+  agentExtensionSkills(agentDefinitionId: $agentDefinitionId) {
+    name
+    description
+  }
+}
+    `;
+
+/**
+ * __useGetAgentExtensionSkillsQuery__
+ *
+ * To run a query within a Vue component, call `useGetAgentExtensionSkillsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetAgentExtensionSkillsQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param variables that will be passed into the query
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetAgentExtensionSkillsQuery({
+ *   agentDefinitionId: // value for 'agentDefinitionId'
+ * });
+ */
+export function useGetAgentExtensionSkillsQuery(variables: GetAgentExtensionSkillsQueryVariables | VueCompositionApi.Ref<GetAgentExtensionSkillsQueryVariables> | ReactiveFunction<GetAgentExtensionSkillsQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables>(GetAgentExtensionSkillsDocument, variables, options);
+}
+export function useGetAgentExtensionSkillsLazyQuery(variables?: GetAgentExtensionSkillsQueryVariables | VueCompositionApi.Ref<GetAgentExtensionSkillsQueryVariables> | ReactiveFunction<GetAgentExtensionSkillsQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables>(GetAgentExtensionSkillsDocument, variables, options);
+}
+export type GetAgentExtensionSkillsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetAgentExtensionSkillsQuery, GetAgentExtensionSkillsQueryVariables>;
 export const GetSkillDocument = gql`
     query GetSkill($name: String!) {
   skill(name: $name) {

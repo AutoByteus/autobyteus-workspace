@@ -90,6 +90,10 @@ export class AgentDefinition {
   @Field(() => AgentSkillScope)
   skillScope!: AgentSkillScope;
 
+  /** The extensions ticked for this agent, in the order ticked; it gets their tools and skills. */
+  @Field(() => [String])
+  extensionIds!: string[];
+
   @Field(() => AgentDefinitionOwnershipScope)
   ownershipScope!: AgentDefinitionOwnershipScope;
 
@@ -132,7 +136,7 @@ export class AgentDefinition {
   @Field(() => DefinitionLoadIssue, { nullable: true })
   loadIssue?: DefinitionLoadIssue | null;
 
-  /** The settings that hold the user's personal value on this node (tools, skills, avatar, runtime/model). */
+  /** The settings that hold the user's personal value on this node (tools, skills, extensions, avatar, runtime/model). */
   @Field(() => [PersonalSetting])
   personalSettings!: PersonalSetting[];
 
@@ -185,6 +189,9 @@ export class CreateAgentDefinitionInput {
   @Field(() => AgentSkillScope, { nullable: true })
   skillScope?: AgentSkillScope | null;
 
+  @Field(() => [String], { nullable: true })
+  extensionIds?: string[] | null;
+
   @Field(() => GraphqlDefaultLaunchConfigInput, { nullable: true })
   defaultLaunchConfig?: GraphqlDefaultLaunchConfigInput | null;
 }
@@ -235,6 +242,9 @@ export class UpdateAgentDefinitionInput {
 
   @Field(() => AgentSkillScope, { nullable: true })
   skillScope?: AgentSkillScope | null;
+
+  @Field(() => [String], { nullable: true })
+  extensionIds?: string[] | null;
 
   @Field(() => GraphqlDefaultLaunchConfigInput, { nullable: true })
   defaultLaunchConfig?: GraphqlDefaultLaunchConfigInput | null;
@@ -322,6 +332,7 @@ export class AgentDefinitionResolver {
         lifecycleProcessorNames: input.lifecycleProcessorNames ?? undefined,
         skillNames: input.skillNames ?? undefined,
         skillScope: input.skillScope ?? undefined,
+        extensionIds: input.extensionIds ?? undefined,
         defaultLaunchConfig: toDomainDefaultLaunchConfig(input.defaultLaunchConfig),
       });
       return await AgentDefinitionConverter.toGraphql(domainDefinition);

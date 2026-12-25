@@ -5,11 +5,12 @@ import ExtensionCard from '../ExtensionCard.vue'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useOwnVpnStore } from '~/stores/ownVpnStore'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
+import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import type { ExtensionItem } from '~/types/extensions'
 
 /** The common extension card in each state of the list payload (VIS-V1…V13; ui-ux-spec card component). */
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], provides: null, networkKind: null,
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], agentTools: [], agentSkills: [], provides: null, networkKind: null,
   translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。' } }, state: 'notInstalled', catalogVersion: '1.0.0',
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null, starting: false,
   messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null,
@@ -205,5 +206,29 @@ describe('ExtensionCard', () => {
     // Turning the provider that is on off is a plain Off.
     await render(tailscale).get('[data-testid="extension-switch-private-network-tailscale"]').trigger('click')
     expect(setEnabled).toHaveBeenCalledWith('private-network-tailscale', false)
+  })
+
+  it('says what an installed extension gives agents and which agents it is ticked for', () => {
+    const definitions = useAgentDefinitionStore()
+    const fetch = vi.spyOn(definitions, 'fetchAllAgentDefinitions').mockResolvedValue()
+    const kit = { id: 'desktop-control', agentTools: ['a', 'b', 'c', 'd', 'e', 'f'], agentSkills: ['desktop-control'] }
+    const unused = render(installed(kit))
+    expect(text(unused, 'extension-gives-desktop-control')).toBe('6 tools and 1 skill')
+    expect(text(unused, 'extension-used-by-desktop-control')).toBe('no agent yet')
+    expect(fetch).toHaveBeenCalledOnce()
+
+    definitions.agentDefinitions = [
+      { id: 'operator', name: 'Computer Use Operator', extensionIds: ['desktop-control'] },
+      { id: 'writer', name: 'Writer', extensionIds: [] },
+      { id: 'helper', name: 'Helper', extensionIds: ['desktop-control'] },
+    ] as never
+    expect(text(render(installed(kit)), 'extension-used-by-desktop-control')).toBe('Computer Use Operator, Helper')
+    expect(text(render(installed({ ...kit, agentTools: ['a'], agentSkills: [] })), 'extension-gives-desktop-control')).toBe('1 tool')
+  })
+
+  it('says nothing about agents for an extension without tools or skills, or one that is not installed', () => {
+    vi.spyOn(useAgentDefinitionStore(), 'fetchAllAgentDefinitions').mockResolvedValue()
+    expect(render(installed()).find('[data-testid="extension-kit-voice-input"]').exists()).toBe(false)
+    expect(render(item({ agentTools: ['a'] })).find('[data-testid="extension-kit-voice-input"]').exists()).toBe(false)
   })
 })

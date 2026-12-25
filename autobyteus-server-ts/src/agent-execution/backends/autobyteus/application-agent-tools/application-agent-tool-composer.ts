@@ -7,6 +7,7 @@ import { buildAgentRunMessageSenderContext } from "../../../../agent-communicati
 import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import type { ApplicationAgentToolCapability } from "../../../../application-agent-tools/services/application-agent-tool-capability.js";
 import { DeclaredAgentToolNativeSchemaProjector } from "../declared-agent-tool-native-schema.js";
+import { withExtensionAgentTools } from "../extension-agent-tool.js";
 import { ApplicationAgentTool } from "./application-agent-tool.js";
 import {
   resolveAutoByteusAgentTools,
@@ -25,7 +26,7 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
   logger?: { warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void };
 }>): AutoByteusAgentToolResolution => {
   if (!input.applicationExecutionContext || !input.capability) {
-    return resolveAutoByteusAgentTools({
+    const own = resolveAutoByteusAgentTools({
       agentDefinition: input.agentDefinition,
       runtimeToolExposure: input.runtimeToolExposure,
       senderRunId: input.senderRunId,
@@ -35,6 +36,10 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
       peerDiscovery: input.peerDiscovery,
       logger: input.logger,
     });
+    // An application's run never gets an extension's tools.
+    return input.applicationExecutionContext
+      ? own
+      : withExtensionAgentTools(own, input.runtimeToolExposure.extensionIds, input.senderRunId);
   }
   const sender = buildAgentRunMessageSenderContext({
     senderRunId: input.senderRunId,

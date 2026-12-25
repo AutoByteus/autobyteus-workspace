@@ -16,6 +16,7 @@ import type { AgentRunInputPreface } from "../../../src/agent-execution/domain/a
 import type { AgentRunBackendInputDispatch, AgentRunInputLifecycle } from "../../../src/agent-execution/input/agent-run-input-contract.js";
 import type { AgentRunToolListApplyResult } from "../../../src/agent-execution/backends/agent-run-backend.js";
 import { resolveRuntimeAgentToolExposure } from "../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
+import { NO_EXTENSION_AGENT_KITS, type ExtensionAgentKitSource } from "../../../src/extensions/agent-kits/extension-agent-kits.js";
 import {
   SKILL_UPDATE_NOTICE_SENDER_ID,
   TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
@@ -60,7 +61,10 @@ afterEach(async () => {
 
 type RuntimeMode = "immediate" | "on_next_turn";
 
-const createWorld = async (options: Readonly<{ configuredMcpTools?: ConfiguredMcpToolChangeSignal }> = {}) => {
+const createWorld = async (options: Readonly<{
+  configuredMcpTools?: ConfiguredMcpToolChangeSignal;
+  extensionAgentKits?: Pick<ExtensionAgentKitSource, "subscribe">;
+}> = {}) => {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "tool-list-int-")));
   tempDirs.push(root);
   const definitions = new Map<string, string[]>();
@@ -79,6 +83,7 @@ const createWorld = async (options: Readonly<{ configuredMcpTools?: ConfiguredMc
     },
     definitionChanges: signal,
     configuredMcpTools: options.configuredMcpTools ?? NO_CONFIGURED_MCP_TOOL_CHANGES,
+    extensionAgentKits: options.extensionAgentKits ?? NO_EXTENSION_AGENT_KITS,
     seenToolNamesRetryDelaysMs: [20],
   });
   closers.push(() => updates.close());
@@ -231,6 +236,30 @@ describe("ToolListUpdateService", () => {
 
     await agent.endTurn();
     expect((await agent.send("Thanks.")).message.content).toBe("Thanks.");
+  });
+
+  it("tells a run when a change of an extension's Agent Kit took one of its tools", async () => {
+    const listeners = new Set<Parameters<ExtensionAgentKitSource["subscribe"]>[0]>();
+    const world = await createWorld({
+      extensionAgentKits: { subscribe: (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; } },
+    });
+    let extensionOn = true;
+    world.definitions.set("def", ["alpha", "extension_tool"]);
+    const memoryDir = path.join(world.root, "memory", "run-kit");
+    const agent = createAgentRun({
+      runId: "run-kit", definitionId: "def", memoryDir, inputPreface: world.service,
+      runtime: createRuntime(["alpha", "extension_tool"], "immediate", (name) => extensionOn || name !== "extension_tool"),
+    });
+    world.service.runPublished(agent.run, "new");
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha", "extension_tool"]));
+
+    extensionOn = false;
+    for (const listener of listeners) listener({ extensionId: "probe", skillFolderPaths: [] });
+    await world.service.onAvailableToolsChanged();
+
+    expect((await agent.send("Go on.")).message.content).toContain("No longer available: extension_tool.");
+    await world.updates.close();
+    expect(listeners.size).toBe(0);
   });
 
   it("names added and removed tools in one short notice", async () => {
@@ -421,6 +450,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
       agentDefinitionService: { getAgentDefinitionById: async (id: string) => ({ id }) as never },
       definitionChanges: { subscribe: () => () => undefined },
       integrationRunAccess: null,
+      extensionAgentKits: NO_EXTENSION_AGENT_KITS,
       skillService: { resolveConfiguredSkillsForAgent: () => [{ name: "code-review", rootPath: skillDir, description: "" }] as never },
       createWatch: () => ({ on: () => undefined, close: async () => undefined }),
     });
@@ -490,6 +520,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
       agentDefinitionService: { getAgentDefinitionById: async (id: string) => ({ id, skillNames: skillNames.get(id) ?? [] }) as never },
       definitionChanges: world.signal,
       integrationRunAccess: null,
+      extensionAgentKits: NO_EXTENSION_AGENT_KITS,
       skillService: { resolveConfiguredSkillsForAgent: (definition) =>
         (definition?.skillNames ?? []).map((name) => ({ name, rootPath: skillDir, description: "Research." })) as never },
       createWatch: () => ({ on: () => undefined, close: async () => undefined }),

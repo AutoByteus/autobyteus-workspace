@@ -6,7 +6,7 @@ import {
 /**
  * The records of `<app-data>/agent-packages/personal-settings.json` (personal-settings-file-contract.md
  * §3): one record per definition, keyed `<kind>:<definitionId>`, holding the user's own tools, skills,
- * avatar and runtime/model as differences from the definition's base value.
+ * extensions, avatar and runtime/model as differences from the definition's base value.
  */
 
 /** A runtime/model choice that names both, as one unit (contract §3.2). */
@@ -21,6 +21,8 @@ export type PersonalSettingRecord = Readonly<{
   toolsRemoved?: readonly string[];
   skillsAdded?: readonly string[];
   skillsRemoved?: readonly string[];
+  extensionsAdded?: readonly string[];
+  extensionsRemoved?: readonly string[];
   avatarUrl?: string;
   defaultLaunchConfig?: PersonalLaunchConfig;
 }>;
@@ -28,14 +30,20 @@ export type PersonalSettingRecord = Readonly<{
 export type PersonalSettingField = keyof PersonalSettingRecord;
 
 /** The settings the user sees; one reset removes the record fields of one setting. */
-export const PERSONAL_SETTINGS = ["TOOLS", "SKILLS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"] as const;
+export const PERSONAL_SETTINGS = ["TOOLS", "SKILLS", "EXTENSIONS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"] as const;
 export type PersonalSetting = (typeof PERSONAL_SETTINGS)[number];
 
 /** Which base the personal settings of a definition sit on: a package's files, or a built-in agent's template. */
 export type PersonalSettingsBase = "PACKAGE" | "BUILT_IN";
 
-const LIST_FIELDS = ["toolsAdded", "toolsRemoved", "skillsAdded", "skillsRemoved"] as const;
-type ListField = (typeof LIST_FIELDS)[number];
+/** The additions and removals of each list setting; a name is never in both. */
+const LIST_PAIRS = [
+  ["toolsAdded", "toolsRemoved"],
+  ["skillsAdded", "skillsRemoved"],
+  ["extensionsAdded", "extensionsRemoved"],
+] as const;
+const LIST_FIELDS = LIST_PAIRS.flat();
+type ListField = (typeof LIST_PAIRS)[number][number];
 
 /** Field order in the file. */
 const FIELD_ORDER: readonly PersonalSettingField[] = [...LIST_FIELDS, "avatarUrl", "defaultLaunchConfig"];
@@ -49,11 +57,12 @@ export const FIELDS_OF_KIND: Readonly<Record<AgentPackageDefinitionKind, readonl
 export const FIELDS_OF_SETTING: Readonly<Record<PersonalSetting, readonly PersonalSettingField[]>> = {
   TOOLS: ["toolsAdded", "toolsRemoved"],
   SKILLS: ["skillsAdded", "skillsRemoved"],
+  EXTENSIONS: ["extensionsAdded", "extensionsRemoved"],
   AVATAR: ["avatarUrl"],
   DEFAULT_LAUNCH_CONFIG: ["defaultLaunchConfig"],
 };
 
-/** The settings a kind can hold: tools and skills are agents' only. */
+/** The settings a kind can hold: tools, skills and extensions are agents' only. */
 export const settingsOfKind = (kind: AgentPackageDefinitionKind): readonly PersonalSetting[] =>
   PERSONAL_SETTINGS.filter((setting) => FIELDS_OF_SETTING[setting].every((field) => FIELDS_OF_KIND[kind].includes(field)));
 
@@ -69,7 +78,7 @@ export const parsePersonalSettingKey = (key: string): Readonly<{ kind: AgentPack
   return { kind: kind as AgentPackageDefinitionKind, definitionId };
 };
 
-/** A tool or skill name as AutoByteus stores it: a non-empty string without surrounding whitespace. */
+/** A tool or skill name, or an extension's id, as AutoByteus stores it: non-empty, without surrounding whitespace. */
 export const isSettingName = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.trim() === value;
 
@@ -109,7 +118,7 @@ export const readPersonalSettingRecord = (kind: AgentPackageDefinitionKind, raw:
     if (known && isValidField(field as PersonalSettingField, value)) kept[field] = value;
     else skipped.push(field);
   }
-  for (const [added, removed] of [["toolsAdded", "toolsRemoved"], ["skillsAdded", "skillsRemoved"]] as const) {
+  for (const [added, removed] of LIST_PAIRS) {
     const addedNames = kept[added] as string[] | undefined;
     const removedNames = kept[removed] as string[] | undefined;
     if (addedNames && removedNames && addedNames.some((name) => removedNames.includes(name))) {

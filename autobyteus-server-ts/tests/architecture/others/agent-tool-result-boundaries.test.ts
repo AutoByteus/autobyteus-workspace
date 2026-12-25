@@ -33,6 +33,7 @@ const PASS_THROUGH_FOLDERS = ["agent-tools/mcp/configured-mcp/"];
 const STRUCTURED_CONTENT_ALLOWED: Record<string, string> = {
   "agent-tools/mcp/agent-tools-mcp-structured-json-result.ts": "the MCP structured helper itself, which applies the rule",
   "agent-tools/mcp/application-agent-tool-mcp-adapter.ts": "application-defined tool results, which pass through unchanged (out of scope)",
+  "agent-tools/mcp/extension-agent-tool-mcp-adapter.ts": "extension-defined tool results, which pass through unchanged (out of scope)",
 };
 const STRUCTURED_CONTENT_LITERAL = /\bstructuredContent\s*:|[{,]\s*structuredContent\s*[,}]/;
 const REMOVED_SERIALIZERS = /\b(?:toJsonString|toBrowserJsonString|toTaskDelegationJsonString|toMediaJsonString)\b|json-utils(?:\.js)?["']/;

@@ -39,6 +39,10 @@ export type ExtensionItem = Readonly<{
   networkKind: ExtensionNetworkKind | null;
   /** A network the owner makes in the extension's settings (contract 6). */
   ownerRun: boolean;
+  /** The names of the tools an agent with this extension ticked gets; the installed package's, else the catalog entry's. */
+  agentTools: readonly string[];
+  /** The names of the skills it gets; only an installed package tells them. */
+  agentSkills: readonly string[];
   state: ExtensionState;
   /** The catalog's version; `null` when no verified catalog lists the extension. */
   catalogVersion: string | null;
@@ -98,6 +102,8 @@ export const blankExtensionItem = (id: string, shown: ExtensionDescription | nul
   provides: shown?.provides ?? null,
   networkKind: shown?.networkKind ?? null,
   ownerRun: shown?.ownerRun ?? false,
+  agentTools: shown?.agentTools.map((tool) => tool.name) ?? [],
+  agentSkills: [],
   catalogVersion: versions.catalog,
   notAvailableReason: null,
   progress: null,

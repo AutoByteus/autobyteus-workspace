@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   automaticCollaborationToolNames,
   buildRuntimeAgentToolExposure,
+  isSameRuntimeAgentToolExposure,
   resolveRuntimeAgentToolExposure,
   toRuntimeAgentToolNameSet,
 } from "../../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
@@ -105,6 +106,7 @@ describe("runtime-agent-tool-exposure", () => {
   it("resolves a missing agent definition to an exposure with only the platform-given tools", () => {
     expect(resolveRuntimeAgentToolExposure(null)).toEqual({
       requestedToolNames: ["search_memory"],
+      extensionIds: [],
       enabledBrowserToolNames: [],
       enabledMediaToolNames: [],
       enabledTaskDelegationToolNames: [],
@@ -152,6 +154,21 @@ describe("runtime-agent-tool-exposure", () => {
     expect(exposure.getHandoffRulesEnabled).toBe(false);
     expect(exposure.sendMessageToEnabled).toBe(true);
     expect(automaticCollaborationToolNames(null)).toEqual([]);
+  });
+
+  describe("ticked extensions", () => {
+    it("carries the definition's ids once each, in the order ticked, and adds no tool name", () => {
+      const exposure = resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"], extensionIds: ["b", "a", "b"] }, null);
+      expect(exposure.extensionIds).toEqual(["b", "a"]);
+      expect(exposure.requestedToolNames).toEqual(["run_bash", "search_memory"]);
+    });
+
+    it("counts another set or another order as another exposure: the order decides who gets a shared name", () => {
+      const of = (extensionIds: string[]) => resolveRuntimeAgentToolExposure({ toolNames: [], extensionIds }, null);
+      expect(isSameRuntimeAgentToolExposure(of(["a", "b"]), of(["a", "b"]))).toBe(true);
+      expect(isSameRuntimeAgentToolExposure(of(["a", "b"]), of(["b", "a"]))).toBe(false);
+      expect(isSameRuntimeAgentToolExposure(of(["a"]), of([]))).toBe(false);
+    });
   });
 
   describe("platform-given search_memory (autobyteus-496 AC-001)", () => {

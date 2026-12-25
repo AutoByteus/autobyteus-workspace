@@ -57,6 +57,7 @@ export class AgentDefinitionConverter {
         skillScope: domainDefinition.skillScope === "ALL_INSTALLED"
           ? GraphqlAgentSkillScope.ALL_INSTALLED
           : GraphqlAgentSkillScope.CONFIGURED,
+        extensionIds: domainDefinition.extensionIds,
         ownershipScope: toGraphqlOwnershipScope(domainDefinition.ownershipScope),
         ownerTeamId: domainDefinition.ownerTeamId ?? null,
         ownerTeamName: domainDefinition.ownerTeamName ?? null,

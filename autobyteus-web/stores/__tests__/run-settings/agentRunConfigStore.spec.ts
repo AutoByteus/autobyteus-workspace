@@ -18,6 +18,7 @@ const mockAgentDef: AgentDefinition = {
   lifecycleProcessorNames: [],
   skillNames: [],
   skillScope: 'CONFIGURED',
+  extensionIds: [],
   defaultLaunchConfig: {
     runtimeKind: 'codex',
     llmModelIdentifier: 'gpt-5.4',

@@ -38,7 +38,7 @@ describe("extension description (contract §1, §3)", () => {
       ...describeTestExtension(), icon: "ignored.png", translations: { "zh-CN": { name: "你好", description: "说你好" }, bad: { name: 1 } },
     });
     expect(description).toEqual({ ...describeTestExtension(), translations: { "zh-CN": { name: "你好", description: "说你好" } }, provides: null,
-      networkKind: null, needsHostNetwork: false, ownerRun: false });
+      networkKind: null, needsHostNetwork: false, ownerRun: false, needsThisComputer: false, agentTools: [] });
     // autobyteus-661: the optional role; an unknown one reads as none.
     expect(readExtensionDescription({ ...describeTestExtension(), provides: "private-network" }).provides).toBe("private-network");
     expect(readExtensionDescription({ ...describeTestExtension(), provides: "vpn" }).provides).toBeNull();
@@ -156,7 +156,7 @@ describe("ExtensionPackageInstaller (contract §2, §3)", () => {
     const files = { "extension.json": JSON.stringify(description), "server/index.mjs": "export default {}", "ui/index.html": "<p>" };
 
     const withLink = await archiveOf(files, async (dir) => { await fs.symlink("/etc/passwd", path.join(dir, "ui", "secret")); return ["ui/secret"]; });
-    const entry = { ...(await publisher.publishPackage(description)), translations: null, provides: null, networkKind: null, needsHostNetwork: false, ownerRun: false };
+    const entry = { ...(await publisher.publishPackage(description)), translations: null, provides: null, networkKind: null, needsHostNetwork: false, ownerRun: false, needsThisComputer: false, agentTools: [] };
     web.files.set(entry.packageUrl, withLink);
     const sha256 = (await import("node:crypto")).createHash("sha256").update(withLink).digest("hex");
     await expect(installer.stage({ ...entry, sha256 }, path.join(root, "staged"))).rejects.toThrow(/entry it may not have: ui\/secret/);
@@ -286,7 +286,7 @@ describe("ServerPartHost (contract §4)", () => {
       host: async () => facts, deviceRemoved: async (provider, device) => { removed.push([provider, device]); } }) });
     await writePart(path.join(root, "h"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"
       + " async look(ctx) { await ctx.privateNetwork.deviceRemoved('dev_1'); return ctx.privateNetwork.host(); } } };");
-    const part = await host.load("h", path.join(root, "h"), path.join(root, "h-data"), { provides: "private-network", networkKind: null });
+    const part = await host.load("h", path.join(root, "h"), path.join(root, "h-data"), { provides: "private-network", networkKind: null, agentTools: [] });
     await expect(part.call("look", { json: null, bytes: null })).resolves.toEqual(facts);
     expect(removed).toEqual([["h", "dev_1"]]);
   });
@@ -314,10 +314,10 @@ describe("ServerPartHost (contract §4)", () => {
       + " return { vpns, privateNetwork: ctx.privateNetwork ? ctx.privateNetwork.nodePort : null }; } } };");
     const look = async (description: Parameters<ServerPartHost["load"]>[3]) =>
       (await host.load("g", path.join(root, "g"), path.join(root, "g-data"), description)).call("look", { json: null, bytes: null });
-    await expect(look({ provides: "private-network", networkKind: "routed" })).resolves.toEqual({ vpns, privateNetwork: 8000 });
+    await expect(look({ provides: "private-network", networkKind: "routed", agentTools: [] })).resolves.toEqual({ vpns, privateNetwork: 8000 });
     expect(changed).toBe(1);
-    await expect(look({ provides: "private-network", networkKind: null })).resolves.toEqual({ vpns: null, privateNetwork: 8000 });
-    await expect(look({ provides: null, networkKind: null })).resolves.toEqual({ vpns: null, privateNetwork: null });
+    await expect(look({ provides: "private-network", networkKind: null, agentTools: [] })).resolves.toEqual({ vpns: null, privateNetwork: 8000 });
+    await expect(look({ provides: null, networkKind: null, agentTools: [] })).resolves.toEqual({ vpns: null, privateNetwork: null });
     await expect(look(null)).resolves.toEqual({ vpns: null, privateNetwork: null });
     expect(changed).toBe(1);
   });
@@ -329,10 +329,10 @@ describe("ServerPartHost (contract §4)", () => {
     const short = path.join(root, "vm", "abc123");
     const look = async (description: Parameters<ServerPartHost["load"]>[3], shortDir: string | null = short) =>
       (await host.load("h", path.join(root, "h"), path.join(root, "h-data"), description, shortDir)).call("look", { json: null, bytes: null });
-    await expect(look({ provides: "computer-engine", networkKind: null })).resolves.toBe(short);
-    await expect(look({ provides: "private-network", networkKind: "routed" })).resolves.toBeNull();
+    await expect(look({ provides: "computer-engine", networkKind: null, agentTools: [] })).resolves.toBe(short);
+    await expect(look({ provides: "private-network", networkKind: "routed", agentTools: [] })).resolves.toBeNull();
     await expect(look(null)).resolves.toBeNull();
-    await expect(look({ provides: "computer-engine", networkKind: null }, null)).resolves.toBeNull();
+    await expect(look({ provides: "computer-engine", networkKind: null, agentTools: [] }, null)).resolves.toBeNull();
     await expect(fs.access(short)).rejects.toThrow();
   });
 
