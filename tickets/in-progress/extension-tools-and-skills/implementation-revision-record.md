@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 2 (`Pass`) | AR-005, AR-006 (Low) | `Initial Baseline` | SR-001 to SR-003, ARCH-REV-001, ARCH-REV-002 | Implemented, ready for code review |
+| IR-002 | Code Reviewer, `code-review-report.md`, round 1 (`Fail`) | CR-001, CR-002 | `Local Fix` | CRR-001 | Fixed, ready for code review |
 
 ## Revision Entries
 
@@ -33,3 +34,22 @@
 - Remaining limitations or risks: AC-002 with the real Claude and Codex and AC-012 are not tried; type and range
   refusals are worded by AutoByteus; `server/index.mjs` of Desktop Control is above 500 lines (FU-001); the base moved,
   with one document conflict.
+
+### IR-002 — "Not installed" only of a list that was read; three untested rules tested
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, round 1.
+- Triggering finding IDs: CR-001, CR-002.
+- Classification: `Local Fix`. Task size Large and architectural risk High are unchanged.
+- Prior authoritative result: `Fail` (CRR-001, categories 1 and 11 at 8).
+- Current authoritative result: both fixed and checked at implementation scope.
+- Related code-review revision IDs: CRR-001. Solution and architecture-review IDs as in IR-001; API/E2E, delivery: `N/A`.
+- Why the implementation changed: the agent editor and detail page took "no list yet" for "not in the list" (CR-001);
+  AC-008's two sides and the declared-tool handler check had code but no test, although the Test Impact Plan counted them
+  as covered (CR-002).
+- Approved behavior or requirement IDs affected: REQ-007, AC-001, AC-008, AC-011.
+- Implementation delta: `09f35c8ddf`: `extensionUnusableText(t, list, id)` and its two callers; two web cases; one new
+  integration test with its catalog folder line; three server cases; two sentences of `agent_management.md` (also the
+  reviewer's note on search). Test Impact Plan rows corrected. No server source change.
+- Focused validation: IMP-18 to IMP-21; IMP-01, IMP-07, IMP-10 and IMP-16 rerun.
+- Remaining limitations or risks: as IR-001. New, seen and not changed: keyboard focus on a row that moves when the list
+  arrives (handoff, What To Look At, item 11). The base is now 42 commits ahead, same single document conflict.

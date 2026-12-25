@@ -15,7 +15,8 @@ Paths are relative to this repository; `X/` is the branch of `autobyteus-extensi
   `T/evidence/architecture-review/`, `docs/design-cases.md` (Case 70)
 - Design review report: `T/design-review-report.md`
 - Architecture review revision record: `T/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: N/A
+- Triggering rework report, revision record, or evidence: `T/code-review-report.md`,
+  `T/code-review-revision-record.md` (CRR-001, round 1: `Fail`, Local Fix)
 
 **DEC-007 is closed** (SR-003, the user, 2026-12-25): this ticket releases both a beta of AutoByteus and the extension
 Desktop Control in the public catalog, with the updated Computer Use Operator, in the order of REQ-010. Merge and
@@ -27,19 +28,31 @@ An extension's package declares agent tools and holds skills (extension contract
 extensions, and only that agent gets their tools and skills, on every runtime, live. The six desktop tools and all
 desktop code left AutoByteus; Desktop Control 2.0.0 brings the tools and the skill; the operator ticks the extension.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework`
 - Implementation revision record: `T/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: SR-001, SR-002, SR-003
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review, API/E2E, delivery revision IDs: N/A
-- Triggering finding IDs: N/A (AR-005 and AR-006, both Low, are done; see Important Assumptions)
+- Related code-review revision IDs: CRR-001. API/E2E, delivery revision IDs: N/A
+- Triggering finding IDs: CR-001, CR-002 (AR-005 and AR-006, both Low, were done in IR-001)
+
+**IR-002, what changed since the reviewed tree** (`git diff 84cda10966 09f35c8ddf`; server `src`, `X` and `A`
+unchanged):
+
+- CR-001: `extensionUnusableText` takes the list, not the item, and says nothing while there is none
+  (`autobyteus-web/utils/extensionKit.ts`; both callers). One test per page with `store.list = null`.
+- CR-002: an application run with a ticked agent on the MCP catalog and on the native composer; the gateway's refusal
+  through `composeExtensionAgentKits` with the real run lookup store
+  (`tests/integration/extensions/extension-agent-kits-composition.integration.test.ts`, a new folder line in
+  `TEST-CATALOG.md`); a declared tool without a handler. Each fails with its guard removed (IMP-19).
+- `autobyteus-web/docs/agent_management.md`: the search also finds an agent by its extensions' and skills' names; when
+  "not installed" is said.
 
 Commits, none pushed:
 
 | Repository | Branch | From | Commits |
 | --- | --- | --- | --- |
-| `autobyteus-workspace` | `codex/extension-tools-and-skills` | `5e77d09f71` | `29bfc458ae` shared tool format, `56cd49cbc0` feature, `a36934389e` built-server journey, `bbe0e6bd2e` docs, `731a49dfc2` and `fc793d3edb` test fakes, then this handoff |
+| `autobyteus-workspace` | `codex/extension-tools-and-skills` | `5e77d09f71` | `29bfc458ae` shared tool format, `56cd49cbc0` feature, `a36934389e` built-server journey, `bbe0e6bd2e` docs, `731a49dfc2` and `fc793d3edb` test fakes, `09f35c8ddf` CRR-001 fix, and ticket documents between and after |
 | `autobyteus-extensions` | `codex/extension-tools-and-skills` | `3fead52` | `899aae1` |
 | `autobyteus-agents` | `codex/extension-tools-and-skills` | `48ab026` | `da1411d` |
 
@@ -108,6 +121,11 @@ Commits, none pushed:
 9. Web beyond the file mapping: `AgentAvatarField.vue` (taken out to keep the form under 500 lines),
    `ExtensionKitChips.vue`, `ExtensionKitUse.vue`, `useExtensionSkillOptions.ts`, `utils/extensionKit.ts`.
 10. Ticked rows of the Extensions section start open; the agent's detail page shows the card only when something is ticked.
+11. **Seen in IR-002's rendered check, not changed:** the editor's rows can change places when the list arrives (listed
+    ones first, then the unlisted), and a checkbox that moves loses keyboard focus. It needs all of: a ticked extension
+    the node does not list, ticked before one it does list, and the focus already on that checkbox before the first read
+    answered. In the usual order focus stays (IMP-20). The order is IR-001's, not the fix's; keeping focus would take
+    code of its own for that case only.
 
 ## Important Assumptions
 
@@ -127,8 +145,9 @@ Commits, none pushed:
 - A shared agent run by an application may list an extension's skill without its tools (design).
 - Release order matters (REQ-010): a node older than the new AutoByteus that updates the agents package gets an operator
   without desktop tools; Desktop Control 1.0.0 on the new AutoByteus gives nothing until it is updated (DEC-006).
-- The base moved: 41 commits since `5e77d09f71` (beta.10, autobyteus-950, autobyteus-69). A trial merge conflicts in
-  `docs/design-cases.md` only; `GLOSSARY.md`, `autobyteus-web/docs/settings.md`, the generated GraphQL and the demo
+- The base moved: 42 commits since `5e77d09f71` at `8fe116875f` (beta.10, autobyteus-950, autobyteus-69 among them).
+  A trial merge of `09f35c8ddf` conflicts in `docs/design-cases.md` only, contract 8 is still free there, and none of
+  IR-002's files changed there; `GLOSSARY.md`, `autobyteus-web/docs/settings.md`, the generated GraphQL and the demo
   operation list merge by themselves and need their checks afterwards.
 
 ## Task Design Health Assessment Implementation Check
@@ -172,7 +191,8 @@ Commits, none pushed:
 ## Test Impact Plan
 
 Written before the first code change from `TEST-CATALOG.md`; updated after the integration run, which showed one missed
-consumer (`node-access`).
+consumer (`node-access`), and after CRR-001 (CR-002: one rule I had wrongly counted as covered by `X/tests`, and handlers
+I had planned for but not tested).
 
 | Group | Reason | Cross-cutting kind (or `—`) |
 | --- | --- | --- |
@@ -217,9 +237,13 @@ Unaffected areas:
 
 | Test Path Or Case (server `tests/`, web) | Group | Decision | Behavior / AC IDs | Reason |
 | --- | --- | --- | --- | --- |
-| `{e2e,integration,unit}/desktop-control/`, `unit/agent-tools/desktop-control/` | `desktop-control`, `agent-tools` | Stale / Remove | AC-009 | Code removed; behavior is in `X/tests` |
+| `{e2e,integration,unit}/desktop-control/`, `unit/agent-tools/desktop-control/` | `desktop-control`, `agent-tools` | Stale / Remove | AC-009 | Desktop code removed; its desktop behavior is in `X/tests`. One rule stays in the node, an application run can neither list nor call these tools; `desktop-control-composition` proved the call side and the three rows below prove both now |
+| `integration/extensions/extension-agent-kits-composition.integration.test.ts` | `extensions` (new integration folder) | Add (IR-002) | AC-008, "nor can call" | The real composition and run lookup store; a user's run passes |
+| `unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts` | `mcp-and-tool-lists` | Add one case (IR-002) | AC-008, "neither lists" | MCP listing of an application run |
+| `unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts` | `app-runtime` | Add one case (IR-002) | AC-008, "neither lists" | Native composer for an application run |
 | `platform-tool-converters`, `application-framework-boundaries`, `agent-tool-result-boundaries`, `agent-tool-loader` | `work-journal`, `others`, `server-lifecycle` | Needs Update | AC-009, DEC-005 | Removed names; new adapter |
-| `extension-availability`, `extension-parts`, `voice-input-availability`, `computer-engine-role` | `extensions`, `computers` | Needs Update | AC-001 to AC-010 | Role removed, `needsThisComputer`, handlers |
+| `extension-availability`, `voice-input-availability`, `computer-engine-role` | `extensions`, `computers` | Needs Update | AC-009 | Role removed, `needsThisComputer`, `agentTools` in their fakes |
+| `extension-parts` | `extensions` | Needs Update; Add one case (IR-002) | AC-001 | `agentTools` in its descriptions; a declared tool without a handler keeps the part from loading, and is named |
 | `extension-manager.test.ts` | `extensions` | Still Valid | — | Unchanged behavior |
 | `unit/extensions/{extension-agent-kits,extension-tool-gateway,extension-contract-8}.test.ts` | `extensions` | Add | AC-004 to AC-008, AR-006 | Kits, gate, frozen form |
 | `e2e/extensions/extension-agent-kit-built-server.e2e.test.ts` | `extensions` | Add (replaces the desktop journey) | AC-002 to AC-006, AC-013 | Both tool routes, skills, live updates |
@@ -228,11 +252,11 @@ Unaffected areas:
 | `unit/personal-settings/*`, `package-edit-capture` | `settings`, `agent-packages` | Needs Update | AC-006 | Setting `EXTENSIONS` |
 | `skill-service-extension-skills` (new), `agent-definition-service-skills` | `skills`, `agent-definitions` | Add / Needs Update | AC-005, AC-007 | Extension skills; stored field |
 | `integration-catalog.integration.test.ts`, `github-credential-proxy-live.e2e.test.ts` | `node-access` | Needs Update; Add one case | UC-004 | Fakes name extensions; an extension's skill grants no integration |
-| Web `components/agents/__tests__/`, `ExtensionCard.spec.ts`, `ExtensionsManager.spec.ts`, `extensionsStore.spec.ts` | `agent-definitions`, `extensions` | Needs Update / Add | AC-011 | Section, avatar field, card lines |
+| Web `components/agents/__tests__/`, `ExtensionCard.spec.ts`, `ExtensionsManager.spec.ts`, `extensionsStore.spec.ts` | `agent-definitions`, `extensions` | Needs Update / Add | AC-011 | Section, avatar field, card lines; IR-002: a case each for the editor and the detail page while no list was read |
 | Web `composables/chat/__tests__/skills/useChatComposerOptions.extensionSkills.spec.ts` | `skills` | Add | AC-013 | `/` menu |
 | Web store and utility specs with agent fixtures | several | Needs Update | — | New field |
 
-- Selected to run: IMP-03 to IMP-06, IMP-08, IMP-12, IMP-14.
+- Selected to run: IMP-03 to IMP-06, IMP-08, IMP-12, IMP-14; for IR-002: IMP-18 to IMP-21.
 
 ## Checks Run
 
@@ -240,25 +264,34 @@ Evidence files are in `T/evidence/`. All `Pass` unless the row says otherwise.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | `pnpm -C autobyteus-server-ts typecheck` | `fc793d3edb` | Linux, Node 22 | server src and tests | — | Pass | `IMP-01-server-typecheck.log` | `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` |
+| IMP-01 | `pnpm -C autobyteus-server-ts typecheck` | tree of `09f35c8ddf` | Linux, Node 22 | server src and tests | — | Pass | `IMP-01-server-typecheck.log` | `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` |
 | IMP-02 | `pnpm -C autobyteus-server-ts build` | tree of `56cd49cbc0` | same | built server | — | Pass | `IMP-02-server-build.log` | `bootstrap smoke passed` |
 | IMP-03 | server `vitest run tests/unit` | tree of `56cd49cbc0` | same | server src | AC-004 to AC-009 | Pass, apart from the named failures | `IMP-03-server-unit.log` | `11960 passed`, 7 failed: 4 need node-pty (not compiled here), 2 pass once staged, 1 load timeout passes alone |
 | IMP-04 | server `vitest run tests/integration .integration.test.ts` | `bbe0e6bd2e` | same | server src | — | **Fail**, 1 file (test fakes), fixed and rerun in IMP-06 | `IMP-04-server-integration.log` | `106 passed`, `1 failed` |
 | IMP-05 | server e2e files of the picked groups (82) | `bbe0e6bd2e` | same, built server | server | AC-001 to AC-009, AC-013 | Pass | `IMP-05-server-e2e.log` | `37 passed \| 45 skipped`; `extension-agent-kit-built-server.e2e.test.ts (6 tests)` |
 | IMP-06 | `node-access` integration and e2e folders | `731a49dfc2` | same | credential proxy, secrets, node access | UC-004 | Pass | `IMP-06-node-access.log` | `18 passed \| 5 skipped`; `integration-catalog.integration.test.ts (14 tests)` |
-| IMP-07 | `pnpm -C autobyteus-web typecheck` | `731a49dfc2` | same | web | — | Pass | `IMP-07-web-typecheck.log` | `production errors: 0; test-file errors: 84 in 34 files (baseline …)` |
+| IMP-07 | `pnpm -C autobyteus-web typecheck` | tree of `09f35c8ddf` | same | web | — | Pass | `IMP-07-web-typecheck.log` | `production errors: 0; test-file errors: 84 in 34 files (baseline …)` |
 | IMP-08 | web `test:nuxt --run` | tree of `56cd49cbc0` | same | web | AC-011, AC-013 | Pass, apart from the named failures | `IMP-08-web-unit.log` | `7639 passed`, 6 failed: 5 fixture cases fixed and rerun (`14 passed`), 1 red on the base |
 | IMP-09 | web `test:electron --run` | tree of `56cd49cbc0` | same | Electron main | — | Pass | `IMP-09-web-electron.log` | `78 passed` |
-| IMP-10 | web guards, localization audit, icons, codegen check | tree of `56cd49cbc0` | same | web | AC-009 | Pass | `IMP-10-web-guards.log` | `graphql.ts is current` |
+| IMP-10 | web guards, localization audit, icons, codegen check | tree of `09f35c8ddf` | same | web | AC-009 | Pass | `IMP-10-web-guards.log` | `graphql.ts is current` |
 | IMP-11 | Rendered pages, see below | tree of `56cd49cbc0` | test node, Nuxt dev, headless Chrome | web pages | AC-011, AC-013 | Pass | `IMP-11-rendered-report.json`, `IMP-11-*.png` | `"pageErrors": []` |
 | IMP-12 | `X`: `npm test`, clean checkout | `899aae1` | Linux, Node 22 | extension, package scripts | REQ-008, AR-006 | Pass | `IMP-12-extensions-tests.log` | `# pass 249`, `# fail 0` |
 | IMP-13 | `X`: pack 2.0.0, check the catalog | `899aae1` | same | package | REQ-010 (package) | Pass | `IMP-13-extensions-pack.log` | `skills/desktop-control/SKILL.md`; `catalog ok` |
 | IMP-14 | `X`: `tests/desktop-control-live/live.test.mjs` | tree of `899aae1` | GNOME test desktop in Docker | handlers and session program on a real desktop | AC-010 | Pass | `IMP-14-extensions-live-desktop.log` | `# pass 22`, `# fail 0` |
 | IMP-15 | Built server, packed 2.0.0 through a test-signed catalog, the operator from `A/`; a temporary test, not committed | `56cd49cbc0`, `899aae1`, `da1411d` | built server | all three repositories together | UC-001, UC-007 | Pass | `IMP-15-built-server-try.log` | after install `"desktop-control"` under `"agentSkills"` (lines 94-96) |
-| IMP-16 | `check:test-catalog`, `check_licensing`, `check_repository_artifact_hygiene`, `check_secrets`, `check:contract-dist`, `check:module-cycles --ticket` | `3aec964db9` | same | repository | — | Pass | `IMP-16-core-gates.log` | `secret gate: PASS` |
+| IMP-16 | `check:test-catalog`, `check_licensing`, `check_repository_artifact_hygiene`, `check_secrets`, `check:contract-dist`, `check:module-cycles --ticket` | `09f35c8ddf` | same | repository | — | Pass | `IMP-16-core-gates.log` | `secret gate: PASS` |
 | IMP-17 | gitleaks over the two other branches | `899aae1`, `da1411d` | same | `X`, `A` | — | Pass | `IMP-17-external-gitleaks.log` | `no leaks found` twice |
+| IMP-18 | CR-001: the two new web cases on the old source, then the specs of the changed views, their users, the helper's area and the web `others` group | red on `84cda10966` plus the cases; green on the tree of `09f35c8ddf` | same | web | AC-011 | Pass (red first, as expected) | `IMP-18-cr001-red.log`, `IMP-18-web-affected.log` | `2 failed \| 8 passed`; then `27 passed (27)`, `207 passed (207)` |
+| IMP-19 | CR-002: the four server test files; then each guard removed in turn | tree of `09f35c8ddf`; mutations on `84cda10966` plus the cases | same | the two tool lists, the Studio composition, part loading | AC-001, AC-008 | Pass | `IMP-19-cr002-cases.log`, `IMP-19-cr002-mutations.log` | `59 passed`; four times `vitest exit 1` |
+| IMP-20 | Rendered editor and detail page with the list read held, failing (500) and refused; focus printed before and after | tree of `09f35c8ddf` (server built at `56cd49cbc0`, its `src` unchanged) | test node, Nuxt dev, headless Chrome | web pages | AC-011 | Pass; see item 11 | `IMP-20-rendered-report.json`, `IMP-20-*.png` | no `Not installed` before an answer or after a failed one; `"pageErrors": []` |
+| IMP-21 | server `others` group (catalog: every ticket) | tree of `09f35c8ddf` | same | architecture rules, boundary guards | — | Pass | `IMP-21-server-always-run.log` | `38 passed (38)`, `186 passed (186)` |
 
 - Base merged this round: `No` (see Known Risks for the moved base).
+- What stands for IR-002, not rerun: IMP-02 to IMP-06 and IMP-09 (server `src` and Electron unchanged; the changed
+  server test files are IMP-19), IMP-08 for the web specs outside IMP-18 (the change is one helper's signature, which
+  the typecheck covers, its two callers and their specs), IMP-11 apart from the unlisted-row status (IMP-20), IMP-12 to
+  IMP-15 and IMP-17 (`X` and `A` unchanged). I started both whole suites again and stopped them after a few minutes:
+  nothing about this change calls for them.
 - A red web case on the base (`server-setting-descriptions-catalog`) is already filed: FU-003 of
   `tickets/done/application-run-offline-in-workspace-69/follow-ups.md`.
 - `X`'s `shared-file-system` case "a disk macOS refuses is said at the form" fails about one run in three under parallel
@@ -283,6 +316,9 @@ Evidence files are in `T/evidence/`. All `Pass` unless the row says otherwise.
   where focus lands; save and reload; Back discarding an unsaved tick; detail, list card and search by tool name; `/`
   menu of the ticked agent and of another.
 - Issues found and corrected: none in the final run.
+- IR-002 (CR-001): editor and detail page with the list read held (`en`, `zh-CN`), failing and refused (`en`): the rows
+  show the id alone, the text appears only once a list was read, and an unlisted tick can be removed and saved after a
+  failed read. Keyboard focus: item 11. Round 1's check missed this because every read in it was answered.
 - Limits: the two red toasts in the screenshots are the update check of a browser preview without Electron. No narrow
   window and no screen reader were tried. The demo web build was not opened.
 

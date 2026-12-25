@@ -1,13 +1,54 @@
 Check: IMP-07
 Command: pnpm -C autobyteus-web typecheck
-Commit: 731a49dfc2 (web unchanged since bbe0e6bd2e)
+Commit: the tree committed as 09f35c8ddf
 Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
 Date: 2026-12-25
 
---- result lines
-[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 81.2s
-[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.1s
-[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
-[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 52.3s
+
+> autobyteus@1.5.21-beta.9 typecheck <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+
+> autobyteus@1.5.21-beta.9 prepare:shared-types <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 1.80s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+[log] isElectronBuild false
+[log] [Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+[warn] Duplicated imports "actions", the one from "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[warn] Duplicated imports "getters", the one from "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 132.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 5.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 47.2s
 [typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
 [typecheck] PASS
+exit 0
