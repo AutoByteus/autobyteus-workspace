@@ -1,5 +1,5 @@
 IMP-07  iPhone: unit tests of the core, and the existing screen tests
-Commit: 30295e2fcf. The runs are from 2026-12-25 23:53 and 23:56, before the commit; of the files in
+Commit: 43070e0317. The runs are from 2026-12-25 23:53 and 23:56, before the commit; of the files in
 it, only autobyteus-ios/README.md was changed after them (checked by file time).
 Environment: macOS 26.7.5, Xcode 26.1.1, simulator iPhone 17 (iOS 26.1) made for this ticket, run under
 env -i. Demo web content built first: autobyteus-ios/scripts/prepare-demo-web.sh --build (exit 0),

@@ -1,5 +1,5 @@
 IMP-02  Extension private-network-autobyteus 1.1.0 (contract 8)
-Repository: AutoByteus/autobyteus-extensions, branch codex/autobyteus-951-phone-vpn-path, commit 10787ec.
+Repository: AutoByteus/autobyteus-extensions, branch codex/autobyteus-951-phone-vpn-path, commit 59f9159.
 Date: 2026-12-25. Environment: macOS 26.7.5, Node v22.23.1.
 
 Command: npm test

@@ -1,6 +1,6 @@
 IMP-09  The built parts joined: program, extension, node, web app, Android app and the real WireGuard app
-Commit: workspace 0cc2833f5b (node dist from the server sources of 0b7171a45d, web dev server, debug APK from
-30295e2fcf); autobyteus-extensions 10787ec (packed, in a test catalog signed with a test key);
+Commit: workspace 1623e3391a (node dist from the server sources of e88aea7451, web dev server, debug APK from
+43070e0317); autobyteus-extensions 59f9159 (packed, in a test catalog signed with a test key);
 autobyteus-tailscale 00d00b5, built for darwin-arm64 with its two address services set to http://127.0.0.1:9.
 Date: 2026-12-26. Harness and how to run it: probes/joined-run/.
 Environment: macOS 26.7.5; one test-owned node with its own data folder on 127.0.0.1, run under env -i, with a

@@ -1,5 +1,5 @@
 IMP-08  iPhone: the new screens in the simulator, and what the share sheet keeps (AC-006, AC-007, AC-008)
-Commit: 30295e2fcf. Date: 2026-12-26.
+Commit: 43070e0317. Date: 2026-12-26.
 Environment: macOS 26.7.5, Xcode 26.1.1, simulator iPhone 17 (iOS 26.1) made for this ticket, camera
 allowed, run under env -i. The simulator shares the Mac's network; this Mac has no 10.94.x interface.
 
