@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 2 (`Pass`) | AR-005, AR-006 (Low) | `Initial Baseline` | SR-001 to SR-003, ARCH-REV-001, ARCH-REV-002 | Implemented, ready for code review |
 | IR-002 | Code Reviewer, `code-review-report.md`, round 1 (`Fail`) | CR-001, CR-002 | `Local Fix` | CRR-001 | Fixed, ready for code review |
+| IR-003 | Solution Designer, `requirements-doc.md`, DEC-009 | N/A | `Solution Revision` | SR-004, CRR-002 | Sentence added; to API/E2E |
 
 ## Revision Entries
 
@@ -53,3 +54,17 @@
 - Focused validation: IMP-18 to IMP-21; IMP-01, IMP-07, IMP-10 and IMP-16 rerun.
 - Remaining limitations or risks: as IR-001. New, seen and not changed: keyboard focus on a row that moves when the list
   arrives (handoff, What To Look At, item 11). The base is now 42 commits ahead, same single document conflict.
+
+### IR-003 — The operator says to update AutoByteus when the agent has no Extensions section
+
+- Triggering role, report path, and round: Solution Designer, `requirements-doc.md` DEC-009 (SR-004).
+- Triggering finding IDs: N/A (evidence: `evidence/UPG-04-older-node.json`).
+- Classification: `Solution Revision`. Task size Large and architectural risk High are unchanged.
+- Prior authoritative result: source review `Pass` (CRR-002). Current: the sentence is in; no new review asked.
+- Related code-review revision IDs: CRR-002. Architecture review as in IR-001; API/E2E, delivery: `N/A` here.
+- Why: on AutoByteus beta.10 the new operator package has no desktop tools and pointed to a section beta.10 lacks.
+- Approved behavior or requirement IDs affected: DEC-009 (with DEC-001 unchanged: the six old names stay out).
+- Implementation delta: `autobyteus-agents` `d9fab51`, one sentence in
+  `agents/computer-use-operator/skills/computer-use-operation/SKILL.md`, section "Linux with Wayland".
+- Focused validation: secret scan of the commit; text only.
+- Remaining limitations or risks: as before. The release notes' half of DEC-009 is delivery's.

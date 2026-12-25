@@ -30,11 +30,15 @@ desktop code left AutoByteus; Desktop Control 2.0.0 brings the tools and the ski
 
 - Implementation cycle: `Rework`
 - Implementation revision record: `T/implementation-revision-record.md`
-- Current implementation revision ID: `IR-002`
-- Related solution revision IDs: SR-001, SR-002, SR-003
+- Current implementation revision ID: `IR-003`
+- Related solution revision IDs: SR-001, SR-002, SR-003, SR-004
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
 - Related code-review revision IDs: CRR-001. API/E2E, delivery revision IDs: N/A
 - Triggering finding IDs: CR-001, CR-002 (AR-005 and AR-006, both Low, were done in IR-001)
+
+**IR-003** (SR-004, DEC-009): one sentence in the operator's Wayland section, `A` commit `d9fab51`: when the agent's page
+has no Extensions section, update AutoByteus first. Text only; no check rerun beyond a secret scan of that commit
+(`no leaks found`), and no new review (Solution Designer). IR-002 passed source review (CRR-002).
 
 **IR-002, what changed since the reviewed tree** (`git diff 84cda10966 09f35c8ddf`; server `src`, `X` and `A`
 unchanged):
@@ -54,7 +58,7 @@ Commits, none pushed:
 | --- | --- | --- | --- |
 | `autobyteus-workspace` | `codex/extension-tools-and-skills` | `5e77d09f71` | `29bfc458ae` shared tool format, `56cd49cbc0` feature, `a36934389e` built-server journey, `bbe0e6bd2e` docs, `731a49dfc2` and `fc793d3edb` test fakes, `09f35c8ddf` CRR-001 fix, and ticket documents between and after |
 | `autobyteus-extensions` | `codex/extension-tools-and-skills` | `3fead52` | `899aae1` |
-| `autobyteus-agents` | `codex/extension-tools-and-skills` | `48ab026` | `da1411d` |
+| `autobyteus-agents` | `codex/extension-tools-and-skills` | `48ab026` | `da1411d`, `d9fab51` (DEC-009) |
 
 `autobyteus-application-*-sdk/dist/` and `applications/brief-studio/dist/` in the worktree are untracked build products.
 
