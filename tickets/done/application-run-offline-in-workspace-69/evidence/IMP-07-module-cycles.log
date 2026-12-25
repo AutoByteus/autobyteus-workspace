@@ -1,0 +1,15 @@
+Check: IMP-07
+Command: pnpm check:module-cycles --ticket (the two untracked SDK dist/ folders excluded for that process only, via core.excludesFile)
+Commit: d6dccfaa32
+Environment: Linux 7.0.0-48 x86_64, Node v22.23.2, env -i with scratch HOME and TMPDIR, umask 022
+Date: 2026-12-25
+----
+candidate: d6dccfaa32a3c5f2f7b4c4dc165b14d1aa1e783e (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5022 source files in 17 scopes (base), 5022 in 17 (candidate); the working tree and the index are not read
+  total pairs: depth 1 75; depth 2 219; depth 3 253
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding

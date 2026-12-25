@@ -1,0 +1,41 @@
+Check: IMP-04
+Command: web and server typecheck, web guards, check:test-catalog, check_licensing.py, check_repository_artifact_hygiene.py
+Commit: c2a7a99784 content (run before the commit, on the identical tree)
+Environment: Linux 7.0.0-48 x86_64, Node v22.23.2, env -i with scratch HOME and TMPDIR, umask 022
+Date: 2026-12-25
+----
+web-typecheck exit=0 seconds=150
+server-typecheck exit=0 seconds=102
+web-boundary exit=0 seconds=0
+localization-boundary exit=0 seconds=1
+localization-literals exit=0 seconds=1
+test-catalog exit=0 seconds=1
+licensing exit=0 seconds=11
+artifact-hygiene exit=0 seconds=2
+DONE
+== web-typecheck
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 46.2s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+== server-typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.5s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 70.3s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+== web-boundary
+[guard:web-boundary] Passed.
+== localization-boundary
+[guard:localization-boundary] Passed.
+== localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+== test-catalog
+check:test-catalog: 3756 test files in 67 groups, 723 folder lines; OK
+== licensing
+Licensing is consistent.
+Tracked files scanned: 10353
+== artifact-hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 131337
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presen

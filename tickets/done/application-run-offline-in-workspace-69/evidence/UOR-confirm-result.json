@@ -1,0 +1,187 @@
+{
+  "startedAt": "2026-12-25T18:43:50.621Z",
+  "result": "Pass",
+  "platform": "linux-x64",
+  "node": "v22.23.2",
+  "cases": {
+    "UOR-001": {
+      "result": "Pass",
+      "seconds": 134,
+      "idle": {
+        "shown": {
+          "header": "Idle",
+          "row": "Idle"
+        },
+        "seconds": 22,
+        "listReads": 4
+      },
+      "running": {
+        "shown": {
+          "header": "Running",
+          "row": "Running"
+        },
+        "seconds": 22,
+        "listReads": 5
+      },
+      "reopened": {
+        "shown": {
+          "header": "Running",
+          "row": "Running"
+        },
+        "seconds": 22,
+        "listReads": 4
+      },
+      "stopped": {
+        "shown": {
+          "header": "Offline",
+          "row": "Offline"
+        },
+        "seconds": 22,
+        "listReads": 4
+      },
+      "endedReopened": {
+        "shown": {
+          "header": "Offline",
+          "row": "Offline"
+        },
+        "seconds": 22,
+        "listReads": 5
+      },
+      "stillReadable": true
+    },
+    "UOR-002": {
+      "result": "Pass",
+      "seconds": 79,
+      "running": {
+        "shown": {
+          "header": "Running",
+          "team": "running",
+          "member": "Running"
+        },
+        "seconds": 22,
+        "listReads": 4
+      },
+      "closedByCase": 1,
+      "withoutStream": {
+        "shown": {
+          "header": "Running",
+          "team": "running",
+          "member": "Running"
+        },
+        "seconds": 22,
+        "listReads": 4
+      },
+      "shownBeforeReconnect": {
+        "header": "Offline",
+        "team": "offline",
+        "member": "Offline"
+      },
+      "reconnected": {
+        "shown": {
+          "header": "Offline",
+          "team": "offline",
+          "member": "Offline"
+        },
+        "seconds": 22,
+        "listReads": 5
+      }
+    },
+    "UOR-003": {
+      "result": "Pass",
+      "seconds": 74,
+      "idle": {
+        "shown": "Idle",
+        "seconds": 22,
+        "listReads": 4
+      },
+      "running": {
+        "shown": "Running",
+        "seconds": 22,
+        "listReads": 5
+      },
+      "ended": {
+        "shown": "Offline",
+        "seconds": 22,
+        "listReads": 5
+      }
+    },
+    "UOR-004": {
+      "result": "Pass",
+      "seconds": 51,
+      "listed": {
+        "shown": "Idle",
+        "seconds": 22,
+        "listReads": 4
+      },
+      "ended": {
+        "shown": "Offline",
+        "seconds": 22,
+        "listReads": 4
+      }
+    },
+    "UOR-005": {
+      "result": "Pass",
+      "seconds": 49,
+      "running": {
+        "shown": {
+          "header": "Running",
+          "row": "Running"
+        },
+        "seconds": 22,
+        "listReads": 4
+      },
+      "stopped": {
+        "shown": {
+          "header": "Offline",
+          "row": "Offline"
+        },
+        "seconds": 22,
+        "listReads": 5
+      },
+      "node": "STOPPED"
+    },
+    "UOR-006": {
+      "result": "Pass",
+      "seconds": 49,
+      "running": {
+        "shown": {
+          "header": "Running",
+          "row": "Running"
+        },
+        "seconds": 22,
+        "listReads": 4
+      },
+      "stopped": {
+        "shown": {
+          "header": "Offline",
+          "row": "Offline"
+        },
+        "seconds": 22,
+        "listReads": 5
+      }
+    }
+  },
+  "browserErrors": [],
+  "refusedSocketErrors": [
+    "console: WebSocket connection to 'ws://127.0.0.1:44249/refused' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console: Team WebSocket error: Error: WebSocket error",
+    "console: WebSocket connection to 'ws://127.0.0.1:44249/refused' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console: Team WebSocket error: Error: WebSocket error",
+    "console: WebSocket connection to 'ws://127.0.0.1:44249/refused' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console: Team WebSocket error: Error: WebSocket error",
+    "console: WebSocket connection to 'ws://127.0.0.1:44249/refused' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console: Team WebSocket error: Error: WebSocket error"
+  ],
+  "cleanup": {
+    "frontend": "terminated:836619",
+    "backend": "terminated:836338",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "backendPort": 37793,
+    "frontendPort": 44217
+  },
+  "warmupBrowserErrors": [],
+  "finishedAt": "2026-12-25T18:51:56.446Z"
+}

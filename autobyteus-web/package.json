@@ -145,7 +145,8 @@
     "test:e2e:workspaces-sidebar-dock": "node tests/e2e/workspaces/workspaces-sidebar-dock-probe.mjs",
     "test:e2e:token-meter-tps": "node tests/e2e/token-usage/token-meter-tps-probe.mjs",
     "test:e2e:file-explorer-pending-save-draft": "node tests/e2e/file-explorer/file-explorer-pending-save-draft-probe.mjs",
-    "test:e2e:owner-scoped-file-reads": "node tests/e2e/user-files/owner-scoped-file-reads-probe.mjs"
+    "test:e2e:owner-scoped-file-reads": "node tests/e2e/user-files/owner-scoped-file-reads-probe.mjs",
+    "test:e2e:unlisted-open-run": "node tests/e2e/run-history/unlisted-open-run-probe.mjs"
   },
   "dependencies": {
     "@apollo/client": "^3.14.0",

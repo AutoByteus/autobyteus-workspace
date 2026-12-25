@@ -1,0 +1,465 @@
+{
+ "startedAt": "2026-12-25T18:21:44.493Z",
+ "downSeconds": 90,
+ "shownInList": true,
+ "samples": [
+  {
+   "t": 13,
+   "phase": "before",
+   "shown": "Running"
+  },
+  {
+   "t": 13,
+   "phase": "node killed"
+  },
+  {
+   "t": 18,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 23,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 28,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 33,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 38,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 43,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 48,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 53,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 58,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 63,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 68,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 73,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 78,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 83,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 88,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 93,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 98,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 103,
+   "phase": "down",
+   "shown": "Running"
+  },
+  {
+   "t": 107,
+   "phase": "node healthy again",
+   "shown": "Running"
+  },
+  {
+   "t": 108,
+   "phase": "after",
+   "shown": "Offline",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 109,
+   "phase": "after",
+   "shown": "Offline",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 110,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 111,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 112,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 113,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 114,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 115,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 116,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 117,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 118,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 119,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 120,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 121,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 122,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 123,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 124,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 125,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 126,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 127,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 128,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 129,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 130,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 131,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 132,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 133,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 134,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  },
+  {
+   "t": 135,
+   "phase": "after",
+   "shown": "Idle",
+   "node": {
+    "live": true,
+    "activity": "DONE"
+   },
+   "spinners": 1
+  }
+ ],
+ "sockets": [
+  {
+   "t": 13,
+   "event": "close"
+  },
+  {
+   "t": 14,
+   "event": "open"
+  },
+  {
+   "t": 14,
+   "event": "close"
+  },
+  {
+   "t": 16,
+   "event": "open"
+  },
+  {
+   "t": 16,
+   "event": "close"
+  },
+  {
+   "t": 20,
+   "event": "open"
+  },
+  {
+   "t": 20,
+   "event": "close"
+  },
+  {
+   "t": 28,
+   "event": "open"
+  },
+  {
+   "t": 28,
+   "event": "close"
+  },
+  {
+   "t": 44,
+   "event": "open"
+  },
+  {
+   "t": 44,
+   "event": "close"
+  },
+  {
+   "t": 74,
+   "event": "open"
+  },
+  {
+   "t": 74,
+   "event": "close"
+  },
+  {
+   "t": 104,
+   "event": "open"
+  },
+  {
+   "t": 104,
+   "event": "close"
+  },
+  {
+   "t": 110,
+   "event": "open"
+  }
+ ],
+ "browserErrors": 47,
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ },
+ "error": null,
+ "listedByTheNode": true,
+ "secondsFromHealthyToTheNodesState": 2.7
+}
