@@ -24,6 +24,8 @@
 - Base: `origin/personal` `6a569d8bd7`, not moved; nothing to rerun.
 - Verification: from evidence, no user check needed (release/deployment report).
 - Release: none. The merge into `personal` publishes the launcher.
+- Published: merge `9629361781`; Windows run `51754599354` passed; public files and the macOS/Linux install command checked (`evidence/DLV-02-published-launcher.log`).
+- Your node: `autobyteus-server-0` still had no container after the merge (read only); `autobyteus-server-1` and `-2` are stopped. None was touched.
 
 ## Not measured
 

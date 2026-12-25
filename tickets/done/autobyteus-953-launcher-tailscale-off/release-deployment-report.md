@@ -70,15 +70,34 @@ None. Launcher revision 3 is part of the change (`launcher-revision.json`).
 
 ## Repository Finalization
 
-@@FINALIZATION@@
+- Bootstrap context source: the Solution Designer's handoff (`solution-handoff.md`)
+- Ticket branch: `codex/autobyteus-953-launcher-tailscale-off`
+- Ticket branch commit: `Completed`, final tip `3890c7ee3e` (delivery docs; `ab70d7f883` README fix)
+- Ticket branch push: `Completed`
+- Finalization target: `origin`, `personal`
+- Target advanced after verification: `No` (`6a569d8bd7` until the merge push)
+- Delivery-owned edits protected / re-integration: `Not needed`
+- Target branch update and merge: `Completed`, `--no-ff` merge `9629361781` (parents `6a569d8bd7`, `3890c7ee3e`; tree equal to the ticket branch); Secret Gate and hygiene passed on it
+- Push target branch: `Completed`, `6a569d8bd7..9629361781`; this record commit follows it
+- User's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): `Updated to 9629361781` with `--ff-only`, then again to this record commit (see the terminal message); the ten files the user had modified are untouched
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
-@@PUBLICATION@@
+- Applicable: `Yes` for the public launcher only (no tag, no release, no deployment)
+- Method: `Project Release Guide`, Deployment: the merge into `personal`
+- Pipelines triggered: `docker-launcher-windows.yml` run `51754599354` on `9629361781`: `success`, 52 PASS, 0 FAIL, 0 SKIP. No failed job.
+- Published artifacts checked (`evidence/DLV-02-published-launcher.log`): all 17 files at the public download address equal the merge, revision 3; the public macOS/Linux install command, run into a scratch home, installs those files and calls no Docker. The Windows install command was not run from the public address.
+- Result: `Completed`
+- Release notes handoff: `Not required` (no release)
 
 ## Post-Finalization Cleanup
 
-@@CLEANUP@@
+- Dedicated ticket worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-953-launcher-tailscale-off`
+- Worktree removal and prune: `Completed` (only ignored `node_modules` and test temp files were left)
+- Local branches `codex/...` and `finalize/autobyteus-953-launcher-tailscale-off`: `Completed` (deleted)
+- Remote ticket branch: `Completed`, deleted at tip `3890c7ee3e` (contained in `personal`); `git ls-remote` lists none
+- The temporary record worktree and `/tmp/dlv953` are removed after this commit is pushed
 
 ## Release Notes Summary
 
@@ -95,4 +114,10 @@ Revert the merge on `personal` and raise the launcher revision again, so install
 
 ## Final Status
 
-@@STATUS@@
+- Verification complete: `Yes` (from the evidence)
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes`
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent after this commit; the message is its reference
