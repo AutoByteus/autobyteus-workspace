@@ -72,8 +72,10 @@ The first node uses `autobyteus-server-0` as its friendly name and prefers Backe
 Each node publishes one host port, its Backend port, on this computer
 (`127.0.0.1`) and, when Tailscale runs here, on this computer's Tailscale
 address: a container cannot tell this computer from the local network, so the
-published addresses decide who reaches it. `new-container --allow-local-network`
-publishes the node on every address of this computer, your local network too
+published addresses decide who reaches it. After you switch Tailscale on or off,
+`autobyteus-docker access-code --name <node>` publishes the node anew and keeps
+its port and data. `new-container --allow-local-network` publishes the node on
+every address of this computer, your local network too
 (kept in the node's launcher state). The desktop app's Computers tab
 shows the node's desktop through that same Backend address
 (`/ws/node-desktop`), so it works for a node on this computer, another machine
