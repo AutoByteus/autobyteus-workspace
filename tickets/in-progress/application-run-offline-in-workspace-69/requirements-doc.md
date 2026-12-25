@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Package identifier: `application-run-offline-in-workspace-69` (autobyteus-69)
 - Requested by: `/project_task_manager` (Task autobyteus-69; the user reported it 2026-12-24 and approved the start 2026-12-25)
 - Requirements owner: Solution Designer
@@ -18,6 +18,10 @@
 - Affected: every user of an application on AutoByteus, with the default settings; also the user's own older runs that keep working (R4 in the investigation notes).
 - Desired outcome (Task): "A run that an application started shows its true status, working or not, for as long as it is open in the workspace, for single agents and teams."
 - Definition of success: the shown status equals the run's real status past several list refreshes and after reopening, and new messages appear.
+
+## Delivery Required By The Task
+
+After testing passes: merged into `origin/personal` (the team's own merge: newest `origin/personal` first, overlap checked, the Project Task Manager told afterwards), **an AutoByteus beta released**, cleaned up, follow-ups recorded. A stable release is not part of this ticket; the user decides it. `RELEASE.md` applies.
 
 ## Use Cases
 

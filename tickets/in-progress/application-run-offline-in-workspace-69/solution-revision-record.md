@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-69, reproduction | N/A | N/A | Approved | UC-001 to 009, REQ-001 to 005 | Requirements baseline |
 | SR-002 | Design | SR-001 approved | N/A | N/A | Ready | same | Design complete, Small / Low |
+| SR-003 | Requirements | The user's question, 2026-12-25 | N/A | Approved | Approved | none | The Task's delivery conditions written into the requirements |
 
 ## Revision Entries
 
@@ -30,3 +31,11 @@
 - Also written: Case 70 in `docs/design-cases.md`
 - Route: direct implementation, `/implementation_engineer`; result file `solution-handoff.md`
 - Next action: implementation
+
+### SR-003 - Delivery conditions in the requirements
+
+- Phase and classification: Requirements, Refinement (no behavior)
+- Trigger: the user asked whether the requirements name the beta release; only `solution-handoff.md` did
+- Change: requirements doc, new section "Delivery Required By The Task", taken from the Task's Done When
+- Intended behavior changed: `No`; approval SR-001 and the design SR-002 stay valid; no test is affected
+- Next action: none; API/E2E continues
