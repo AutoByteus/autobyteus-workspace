@@ -1,0 +1,11 @@
+[22m[39mTRIAL RESULTS
+{
+ "live": "{\"name\":\"greet\",\"arguments\":{\"name\":\"Claude\"},\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Hello Claude from the extension\"}]}}",
+ "denied": "{\"name\":\"greet\",\"arguments\":{\"name\":\"Nobody\"},\"error\":{\"message\":\"Unknown MCP tool\",\"code\":-32602,\"cause\":null}}",
+ "greeted": "{\"content\":[{\"type\":\"text\",\"text\":\"Hello Native from the extension\"}]}",
+ "off": "{\"name\":\"greet\",\"arguments\":{\"name\":\"Late\"},\"error\":{\"message\":\"Unknown MCP tool\",\"code\":-32602,\"cause\":null}}",
+ "offNative": "Error: Tool 'greet' not found or configured for agent 'native_ticked_471c717342e4470f9f8b1626ecfea5c8'."
+}
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

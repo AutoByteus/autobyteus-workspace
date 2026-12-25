@@ -888,3 +888,13 @@ Principle 19 (the design walk).
 - **Why the tests missed it:** the stand-in for macOS in the test suite refused exactly the one call the design knew about.
 - **The fix adopted:** a connection is ended when its folder is unmounted; cleaning up is tried and may fail. Every state of a row has a button that ends it. The change was tried in the released, signed app, from the first press to the next start, before it was handed on.
 - **How to notice it:** when a system refuses one call, assume that it refuses the neighbours of that call too, and walk the whole user action in the real program. In a clean-up with several steps, mark the step after which the user is done; nothing after it may keep him waiting.
+
+### Case 70: One Extension's Tools In Every AutoByteus (autobyteus-60, extension-tools-and-skills)
+
+Principle 10 (one owner per fact); ownership boundaries.
+
+- **The design said:** AutoByteus offers the six desktop tools and asks the extension with the role `desktop-control` to do the work, because extensions could not offer tools. The tools' names, texts and limits, a role, a composition and journal lines went into AutoByteus.
+- **What it missed:** the tools work only with that one extension, on one kind of Linux desktop. Every change of the extension would have needed an AutoByteus release, and every AutoByteus showed tools most users can never use. Two reviews checked the design against the roles that existed and did not ask who should own the tools.
+- **How it was found:** the user saw the tools in his agent's list after the release and asked who had put them there.
+- **The fix adopted:** the missing ability was built instead: an extension brings its own tools and skills, and an agent is configured with the extension.
+- **How to notice it:** when the platform gets names, texts or limits that make sense only with one extension, application or service, the platform lacks a general ability. Build that, and leave the specifics with their owner.
