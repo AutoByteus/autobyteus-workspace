@@ -287,6 +287,10 @@ desktop app's code did not change (API-V02, V04 to V06, P01 to P10, and the cont
 | API-V12 | UC-006; REQ-008 (the node stops) | Passed | The installed app's quit while a session is held | Temporary Probe | the Operator acts; quit AutoByteus within the two minutes; no session program and no screen-sharing sign remain | New |
 | API-V13 | UC-001, UC-002; AC-001, AC-003 (the card), extensions 72e6baf | Passed | The card's status line on the merged installed app, language set to Chinese | Journey | set Settings → Language to Chinese; install Desktop Control; read the card before Allow, after Allow, while the Operator uses the screen, and Off | New (added during the run) |
 
+Found during the run: listing the Extensions page loads every installed part to ask its status, Off ones too
+(`extension-manager.ts`, unchanged from the base). So through the app, the Remove of V09 and V11 stops an already loaded
+part, as the base code would; the ticket's load-before-stop only matters when nothing listed since the node started.
+
 #### Round 4 Reality Checks
 
 | Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |

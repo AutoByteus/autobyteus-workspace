@@ -7,6 +7,7 @@
 | API-REV-001 | `/code_reviewer`, `code-review-report.md`, round 1 | SR-003, ARCH-REV-002, IR-001, CRR-001 | N/A | Fail / 81% |
 | API-REV-002 | `/code_reviewer`, `code-review-report.md`, round 2 | SR-004, IR-002, CRR-003 | Fail / 81% | Fail / 78% |
 | API-REV-003 | `/code_reviewer`, `code-review-report.md`, round 3 | SR-005, IR-003, CRR-005 | Fail / 78% | Pass / 95% |
+| API-REV-004 | `/code_reviewer`, `code-review-report.md`, round 4 | SR-006, ARCH-REV-004, IR-004, CRR-007, DR-001 | Pass / 95% | Pass / 95% |
 
 ## Revision Entries
 
@@ -101,3 +102,31 @@ None.
 - Remaining risks, blocked evidence, or untested scope: AC-007, AC-010 and the last part of AC-002 are the user's; AC-011
   is delivery's; FU-011 (intermittent missing picture, cause unknown); FU-012 (wording of a call cut off by a lock)
 
+### API-REV-004 — Contract version 6 on the merged base
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md`, round 4
+- Triggering finding or case IDs: none failing; delivery's DR-001 (autobyteus-834 released contract version 5)
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: SR-006,
+  ARCH-REV-004, IR-004, CRR-007, DR-001
+- Why this revision was recorded: completed round 4
+- Coverage decisions or durable test paths changed: none
+- Cases added, changed, removed, or rechecked: new R06, R07, V08 to V13; earlier cases reused (implementation's merge
+  rerun covered R02, R03, D01, D02; the rest run unchanged code)
+- Commands, environment, fixture, or broader-validation delta: the published 1.5.21-beta.5 app on the virtual desktop,
+  then the merged build over its data; a stand-in for the unreleased file server; a throwaway catalog of the four
+  published packages and the two new ones
+
+#### Prior Failure Resolution
+
+None open from round 3.
+
+- Canonical artifacts and sections updated: investigation (round 4 delta, group pick, planned cases, reality checks),
+  execution report (rewritten for round 4), progress log, this record, `follow-ups.md` (FU-009 extended)
+- Prior result and confidence: `Pass`, 95%
+- Current result and confidence: `Pass`, 95%
+- New or remaining failure IDs: none
+- Recommended owner: —
+- Remaining risks, blocked evidence, or untested scope: AC-007, AC-010 and the last part of AC-002 are the user's;
+  AC-011 is delivery's (its older-node sentence is now shown on beta.5); `origin/personal` `427c1c59b9` is not merged
+  here; autobyteus-945 also uses contract version 6; an Off Shared File System with a connection was read, not run;
+  FU-011, FU-012
