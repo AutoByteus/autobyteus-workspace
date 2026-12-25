@@ -25,11 +25,14 @@ On the computer a link opens that extension in Settings → Extensions. Nothing 
 
 ## Not Covered
 
-- A real phone or iPad; macOS, Windows and Linux arm64 packages; the publish steps of the workflows
-  (they ran at this release).
+- A real phone or iPad; the macOS, Windows and Linux arm64 packages were built and published by the
+  release but not run.
 - Follow-ups in `follow-ups.md`.
 
-## Release
+## Released
 
-An AutoByteus beta (no stable), then the application SDK packages on npm. Results are in
-`release-deployment-report.md`.
+- AutoByteus `v1.5.21-beta.9` (no stable): all four builds succeeded. Its notes also carry the Docker
+  launcher action of autobyteus-953.
+- Application SDK 0.7.0 on npm (`application-sdk-v0.7.0`), minimum AutoByteus 1.5.21-beta.9.
+
+Release details are in `release-deployment-report.md`.

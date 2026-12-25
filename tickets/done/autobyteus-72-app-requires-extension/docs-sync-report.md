@@ -18,7 +18,7 @@
 
 | Doc Path | Why It Was Reviewed | Result | Notes |
 | --- | --- | --- | --- |
-| `docs/custom-application-development.md` | Developer contract | `Updated` (on the branch) | "Required extensions"; the version row is added by the SDK release step |
+| `docs/custom-application-development.md` | Developer contract | `Updated` (on the branch) | "Required extensions"; the 0.7.0 version row and note added at the SDK release (936aa960a4) |
 | `GLOSSARY.md` | New term | `Updated` (on the branch) | "Required extension" |
 | `autobyteus-server-ts/docs/modules/applications.md`, `extensions.md` | Server behavior | `Updated` (on the branch) | |
 | `autobyteus-server-ts/docs/design/node_access_model.md` | New routes and phone permission | `Updated` (on the branch) | NAS-104, NAS-105; merged with the base's NA-4 change |
@@ -48,5 +48,5 @@ None.
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: finalization and release (`release-deployment-report.md`)
+- Next delivery action: none; finalized and released (`release-deployment-report.md`)
 - Notes: none
