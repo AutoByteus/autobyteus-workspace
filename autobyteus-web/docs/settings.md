@@ -530,7 +530,7 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   [extensions.md](../../autobyteus-server-ts/docs/modules/extensions.md#shared-file-system-shared-file-system) and
   [file_shares.md](../../autobyteus-server-ts/docs/modules/file_shares.md).
 - **Extensions → Desktop Control** (`ExtensionCard.vue`, autobyteus-60; not in a group): lets agents see and operate the
-  desktop of the user signed in on this computer (Linux x64, GNOME on Wayland; extension contract 6, so an older
+  desktop of the user signed in on this computer (Linux x64, GNOME on Wayland; extension contract 7, so an older
   AutoByteus shows "Needs a newer AutoByteus"). The card holds the extension's own page. **Allow control** opens the
   desktop's own window, where the user turns on "Allow Remote Interaction" (off at first) and keeps "Allow Clipboard
   Access" and "Remember This Selection"; anything left off is named on the card. While an agent uses the screen the card

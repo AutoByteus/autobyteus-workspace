@@ -1,8 +1,19 @@
 # Delivery / Release / Deployment Report: Desktop Control (autobyteus-60)
 
-Status at `DR-002`: **waiting for the user's desktop check.** Nothing was merged into a target, pushed, released or
-deployed. `DR-001` (contract version 5 already taken) is resolved by SR-006: Desktop Control is version 6.
+Status at `DR-003`: **validated on contract version 7; releasing (DEC-013).** The sections below marked `DR-002` are
+kept until the release results replace them.
 Task size `Large`, architectural risk `High`, reviewed route.
+
+## `DR-003`: basis for the release
+
+- Release decision: `Beta`, then the extension package, catalog entry and operator. Decided by the user, DEC-013
+  (2026-12-25): the release does not wait for his desktop check.
+- Integration: `origin/personal` `19397e0ec8` and extensions `origin/main` `3dc7559` are the bases validated; neither
+  moved. No rerun owed. Contract version 7 is free on `origin/personal`, release tags and recent branches.
+- Evidence judged `Sufficient`: API/E2E round 5 (API-R08, V14, V15) with rounds 1 to 4 reused; lines checked in the
+  logs; new pictures show the test desktop and rendered pages only.
+- AC-007, AC-010, last part of AC-002: `after release, by the user` (DEC-013). Not passed on his desktop.
+- Delivery edits: CR-005 (two document lines) and ticket records. Documents only.
 
 ## Release / Publication / Deployment Scope
 

@@ -3,11 +3,14 @@
 ## Scope
 
 - Ticket: autobyteus-60, `tickets/in-progress/linux-desktop-control-extension`
-- Trigger: `/code_reviewer`, ready for delivery again (CRR-008), delivery round `DR-002`
+- Trigger: `/code_reviewer`, ready to release on contract version 7 (CRR-010), delivery round `DR-003`; first synced
+  in `DR-002`
 - Bootstrap base reference: `origin/personal` `3060fe3960`
-- Integrated base reference used for docs sync: `origin/personal` `250b265b04` (core `4b5efb5136`); extensions
-  `origin/main` `e971730062` (`b5d0e8cbb4`)
-- Post-integration verification reference: `evidence/delivery/DR-002-rerun-after-refresh.log`
+- Integrated base reference used for docs sync: `origin/personal` `19397e0ec8` (core `118d3ddc72`); extensions
+  `origin/main` `3dc7559` (`426a2e4`)
+- Post-integration verification reference: `evidence/IMP-27-merge-gates-v7.log` to `IMP-33-*` (API-R08)
+- `DR-003` change: the two lines that still said contract version 6 for Desktop Control now say 7 (CR-005):
+  `autobyteus-web/docs/settings.md` and the extensions `README.md` table. Implementation renumbered the rest.
 
 ## Why Docs Were Updated
 
@@ -25,17 +28,17 @@
 | `RELEASE.md` | A new extension is released | `No change` | The order per extension is in the extensions `README.md`, which the guide points to |
 | `GLOSSARY.md` | New terms | `No change` | Three terms, correct on the merged state |
 | `TEST-CATALOG.md` | Group `desktop-control` | `No change` | `check:test-catalog` passes on the merged tree |
-| `autobyteus-server-ts/docs/modules/extensions.md` | Contract version 6 | `Updated` | |
+| `autobyteus-server-ts/docs/modules/extensions.md` | The new contract version | `Updated` | |
 | `autobyteus-server-ts/docs/modules/desktop-control.md` | New module doc | `Updated` | |
 | `autobyteus-server-ts/docs/modules/README.md` | Index row | `No change` | |
 | `autobyteus-web/docs/settings.md` | Describes each card on Settings → Extensions | `Updated` | |
-| extensions `README.md`, `DESIGN.md`, `TESTING.md` | Version 6, program files, release order, live tests | `No change` | Say 6 throughout; order: app, package, catalog entry |
+| extensions `README.md`, `DESIGN.md`, `TESTING.md` | The contract version, program files, release order, live tests | `Updated` (`DR-003`, one table row) | Say 7 for Desktop Control; order: app, package, catalog entry |
 
 ## Docs Updated
 
 | Doc Path | Type Of Update | What Changed | Why |
 | --- | --- | --- | --- |
-| `docs/modules/extensions.md` | Correction | Heading "versions 1 to 6"; a blank line between the version 4 and version 5 paragraphs | The heading said 1 to 5 above a version 6 paragraph; the two paragraphs ran together |
+| `docs/modules/extensions.md` | Correction | Heading range (now 1 to 7); a blank line between the version 4 and version 5 paragraphs | The heading was one behind; the two paragraphs ran together |
 | `docs/modules/desktop-control.md` | Completion | Names the integration and built-node tests | API/E2E added them after the doc was written |
 | `autobyteus-web/docs/settings.md` | Addition | "Extensions → Desktop Control" | The new card was missing from the guide |
 
@@ -52,5 +55,5 @@
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: the user's desktop check (AC-007, AC-010, last part of AC-002)
+- Next delivery action: finalization and release (DEC-013)
 - Notes: documentation only; no rerun needed for these edits
