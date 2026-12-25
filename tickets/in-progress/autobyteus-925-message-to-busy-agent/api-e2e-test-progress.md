@@ -105,3 +105,30 @@
 | 2026-12-25 08:19:52 | R3-GUARD | Completed | Pass | catalog, licensing, hygiene, module cycles (R3-GUARD.log); secrets after the commit |
 | 2026-12-25 08:19:52 | R3-SEND-DELIVERY-ALL | Started |  | the whole send-delivery probe with the three new cases |
 | 2026-12-25 08:27:16 | R3-SEND-DELIVERY-ALL | Completed | Fail | 19 Pass; SDD-20 Fail (the defect) |
+| 2026-12-25 11:26:23 | R4-E4-STOP | Started |  | new scripted suite, four cases |
+| 2026-12-25 11:29:58 | R4-E4-STOP | Completed | Pass | 4 of 4; 4 of 4 fail on the pre-fix sources (R4-E4-STOP.log) |
+| 2026-12-25 11:33:50 | R4-L4-RECOVERY | Started |  |  |
+| 2026-12-25 11:33:50 | R4-L4-BG | Started |  | runs after L4-RECOVERY in the same background command |
+| 2026-12-25 12:04:41 | R4-L4-RECOVERY | Completed | Fail | as committed: 6 of 7 wait for TURN_COMPLETED on the root stream, which no longer carries member turns |
+| 2026-12-25 12:04:41 | R4-L4-BG | Completed | Pass | 3 of 3 |
+| 2026-12-25 12:04:41 | R4-L4-RECOVERY-M | Started |  | temporary copy reading member streams |
+| 2026-12-25 12:13:29 | R4-L4-RECOVERY-M | Completed | Pass | temporary copy: all 7 cases pass after three corrections to the suite's reading and waiting |
+| 2026-12-25 12:19:32 | R4-J3-STOPQ-AGY | Started |  |  |
+| 2026-12-25 12:21:46 | R4-J3-STOPQ-AGY | Completed | Pass | 17 of 17 checks |
+| 2026-12-25 12:21:46 | R4-J4-TEAM-STOPQ | Started |  |  |
+| 2026-12-25 12:25:37 | R4-J4-TEAM-STOPQ | Completed | Pass | 9 of 9 checks; the note is shown once after reload |
+| 2026-12-25 12:25:37 | R4-J4-TERM | Started |  |  |
+| 2026-12-25 12:28:45 | R4-J4-TERM | Completed | Pass | boundary holds; live view shows an internal error on the waiting message (FU-019) |
+| 2026-12-25 12:28:45 | R4-J4-SETTINGS | Started |  |  |
+| 2026-12-25 12:32:38 | R4-J4-SETTINGS | Completed | Did not complete | driver mistakes (member stream not read; panel opened on the member); replaced by the MEMBER and TEAM variants |
+| 2026-12-25 12:32:38 | R4-J4-SETTINGS-MEMBER | Started |  |  |
+| 2026-12-25 12:35:30 | R4-J4-SETTINGS-MEMBER | Completed | Pass | boundary holds; the waiting message is discarded with no notice (see J4-STOPMEMBER) |
+| 2026-12-25 12:35:30 | R4-J4-SETTINGS-TEAM | Started |  |  |
+| 2026-12-25 12:38:01 | R4-J4-SETTINGS-TEAM | Completed | Pass | the waiting message is kept in the history; no program left, nothing starts, new model used |
+| 2026-12-25 12:38:01 | R4-J4-STOPMEMBER | Started |  |  |
+| 2026-12-25 12:41:11 | R4-J4-STOPMEMBER | Completed | Pass | checks pass; same silent discard of the waiting message without any chat Stop (server log AGY_PROGRAM_REOPEN_FAILED) |
+| 2026-12-25 12:42:31 | R4-J4-QUIT | Started |  |  |
+| 2026-12-25 12:44:20 | R4-J4-QUIT | Completed | Pass | quit 0.8 s after Stop: app gone in 1.6 s, no agy left or started for 30 s, command stopped |
+| 2026-12-25 12:48:24 | R4-L5-SIGNOUT | Completed | Pass | real agy signed out: plain sign-in message, run ends, recalls after sign-in (ran before its plan row; first attempt not counted) |
+| 2026-12-25 12:50:48 | R4-GUARD | Started |  |  |
+| 2026-12-25 12:51:09 | R4-GUARD | Completed | Pass | catalog, licensing, artifact hygiene, module-cycles; diff --check leaves only the .diff file's context lines |

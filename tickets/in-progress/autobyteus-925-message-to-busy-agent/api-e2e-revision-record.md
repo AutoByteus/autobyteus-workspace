@@ -9,6 +9,7 @@ The coverage investigation and execution coverage report are the current truth.
 | API-REV-001 | Code reviewer / `code-review-report.md` / round 1 | `SR-008`, `IR-002`, `CRR-001` | N/A | Fail / 76% |
 | API-REV-002 | Code reviewer / `code-review-report.md` / round 2; Solution Designer / `DEC-011` | `SR-009`, `IR-003`, `CRR-003` | Fail / 76% | Blocked (`DEC-009`) / 84% |
 | API-REV-003 | Code reviewer / `code-review-report.md` / round 3 (message box) | `SR-010`, `SR-011`, `IR-004`, `CRR-004` | Blocked (`DEC-009`) / 84% | Fail / 78% |
+| API-REV-004 | Code reviewer / `code-review-report.md` / round 6 (Stop on Antigravity) | `SR-012`, `SR-013`, `IR-005`, `CRR-006` | Fail / 78% | Pass / 94% |
 
 ## Revision Entries
 
@@ -110,3 +111,44 @@ frames with its own.
 - Remaining risks, blocked evidence, or untested scope: a send from the box to a run on another node (`FU-014`); Grok
   1.x from the box at Stop; Codex's command goes on after Stop (`FU-016`); WSL, Linux, Windows; `LT90` with its live
   model and the Claude streaming-lifecycle suite (vault key limit)
+
+### API-REV-004 — A Stop on Antigravity keeps the run and what waits for it
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` (Pass, `CRR-006`), round 4
+- Triggering finding or case IDs: `IR-005` / `AC-016` / `DEC-013`; `CR-003` resolved; `CR-004` (test texts)
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: `SR-012`,
+  `SR-013`, `IR-005`, `CRR-006`
+- Why this baseline or coverage/execution revision was recorded: fourth completed result
+- Coverage decisions or durable test paths changed: new suite `agy-stop-waiting-messages.e2e.test.ts` (four cases); two
+  additions to `tests/fixtures/agy-failure-cli.mjs`; the three `CR-004` texts; ticket probes `api-stop-journeys.mjs`,
+  `api-signout-probe.e2e.test.ts.txt`, `api-signout-agy-wrapper.sh`. `agy-runtime-stop-recovery-live.e2e.test.ts` is
+  `Needs Update`, not this ticket's (`FU-018`)
+- Cases added, changed, removed, or rechecked: added `E4-STOP-*`, `R4-*`, `L4-*`, `L5-SIGNOUT`, `J4-*`; rechecked
+  `J3-STOPQ-AGY` (rerun), `SDD-20` and `J3-STOPQ-NODE` (implementer's runs reused)
+- Commands, environment, fixture, or broader-validation delta: one isolated app with real `agy` (standalone, Team member,
+  Terminate, quit, Settings), the two gated Antigravity live suites, a signed-out real `agy` through an empty HOME
+
+#### Prior Failure Resolution
+
+| Failure | Resolution | Evidence |
+| --- | --- | --- |
+| `J3-STOPQ-AGY`: the waiting message lost at Stop on real Antigravity | Resolved by `IR-005` | `R4/R4-J3-STOPQ-AGY.md` |
+| `SDD-20`: two waiting messages lost at Stop (desktop renderer) | Resolved | `IMP-42` |
+| `J3-STOPQ-NODE`: the same on the built node | Resolved | `IMP-37` |
+
+#### Superseded Runs
+
+Not counted. `J4-SETTINGS` did not complete: my driver filtered out the member's stream and pressed "Stop lead" when the
+case meant the Team (`R4/superseded/`); it was split into `-MEMBER` and `-TEAM`. The first `L5-SIGNOUT` run passed
+without proving anything: its empty HOME held no conversation, so `agy` reported the saved session missing, and the
+assertion matched the word "signout" inside the run ID; the second run keeps the conversation and reads only the error
+message.
+
+- Canonical artifacts and sections updated: investigation (Round 4), report, progress log, `follow-ups.md` (`FU-018`,
+  `FU-019`, `FU-020`), this record
+- Prior result and confidence (`N/A` for `API-REV-001`): `Fail`, 78%
+- Current result and confidence: `Pass`, 94%
+- New or remaining failure IDs: none in scope; `L4-RECOVERY` fails for the base's reasons (`FU-018`)
+- Recommended owner: `code_reviewer` for the proportional test-code review
+- Remaining risks, blocked evidence, or untested scope: WSL, Linux, Windows; an Org member's Stop in the app; `FU-019`,
+  `FU-020`; `LT90` with its live model and the Claude streaming-lifecycle suite (vault key limit)

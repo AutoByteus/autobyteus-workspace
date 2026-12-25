@@ -438,3 +438,110 @@ The app is one isolated instance built from this worktree.
 | Stop loses a message that waits for an Antigravity turn's end: it leaves the conversation, does not return to the box and is stored nowhere. The node does the same on the base `3060fe3960`; before this ticket the box could not send to a working agent. `REQ-010` and `UC-010` say such a message is never lost; `REQ-008` and `UC-009` do not say what Stop does with it on these runtimes, and the design keeps Antigravity on the old shared path | `Design Impact`, with a `Requirement Gap` part (what Stop does with the waiting message) | `code_reviewer` (failure-origin review) | Pending |
 | On Codex, Stop ends the turn but the foreground command keeps running (`J3-CX-C`) | Follow-up, not this ticket: no Codex source changed | `FU-016` | - |
 
+
+## Round 4 (after `IR-005`)
+
+Written before anything ran in this round.
+
+**What changed since round 3's tested product code (`d1b4e0f508` -> `3c7e207605`):** three server files of the
+Antigravity backend (`backend/agy-agent-run-backend.ts`, `-factory.ts`, `stream/agy-background-task-monitor.ts`) and two
+server docs. No `autobyteus-web` or `autobyteus-ts` product file changed. `AC-016` and `DEC-013` are new; `REQ-008`,
+`REQ-010`, `UC-009`, `UC-010` changed.
+
+**Independent group pick** (written from the diff and `TEST-CATALOG.md`, before opening the handoff):
+`antigravity-runtime` (the three source files), `background-tasks` (the task monitor), `agent-runs` (what a Stop and a
+terminate do to a run), `server-lifecycle` (quit and shutdown take `terminate`'s answer as proof), `teams` and `orgs`
+(members are stopped, released and terminated through the same backend), `skills` and `mcp-and-tool-lists` (notices and
+tool lists that wait behind a stopped turn), `composer` and `phone` (changed browser cases), `runtime-management` (the
+account a reopening uses), `others`.
+
+**Read after the pick:** the handoff's Test Impact Plan (`IR-005`) picks `antigravity-runtime`, `agent-runs`,
+`background-tasks`, `teams`, `orgs`, `collaboration`, `remote-collaboration`, `composer`, `phone`, `streaming`,
+`run-history`, `app-runtime`, `conversation-view`, `runtime-management`, `others`. The union is its list plus
+`server-lifecycle`, `skills` and `mcp-and-tool-lists` from mine. No conflict: the groups only it names ran in `IMP-39`,
+`IMP-41` to `IMP-45` on this product code.
+
+**Reused** (product code `3c7e207605` is what I validate; `HEAD` `59bd4576c7` differs in ticket documents only)
+
+| Case ID | Result Reused | Why It Still Holds |
+| --- | --- | --- |
+| R4-R-01 | `IMP-37` (built-node probe: waiting message kept), `IMP-42` (`SDD-20` green, send-delivery 20 of 20, stop-generation 9 of 9, `MSP-80` to `88`) | My round 3 failing cases, run on this product code, same machine |
+| R4-R-02 | `IMP-38`, `IMP-39` (server unit), `IMP-41` (25 scripted-AGY and caller E2E files), `IMP-43`, `IMP-45`, `IMP-46`, `IMP-47` | Same |
+| R4-R-03 | Rounds 1 to 3: every result on Claude, Codex, Grok, AutoByteus, DeepSeek and of the message box | No product file of theirs changed |
+
+**What changed behavior needs proof here:** `AC-016` on the real Antigravity in the app (not run by anyone for a Team
+member), its two boundaries (ending the agent or saving new Team settings right after a Stop), the live Antigravity suites
+that press Stop or end runs, and a durable transport test (the Team member, teammate and terminate parts of `AC-016` are
+held by unit tests and a ticket probe only). Two facts found in the code: the app locks Team settings while the Team is
+live (`ExistingRunConfigEditor.vue`, `canEdit` needs `!teamLive`), so a user ends the Team there and then saves; only an
+agent's model-change tool releases a working member, which the unit tests hold (`agy-stop-keeps-the-run`).
+
+**Durable coverage decision.** `Add Durable Coverage`: a new scripted-CLI suite
+`tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts` (gate `RUN_AGY_FAILURE_E2E=1`), with two small
+additions to the scripted CLI (the slow exit for any case; a signed-out start). `Needs Update`: the three texts of `CR-004`.
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| E4-STOP-A | UC-009, 010 / AC-016, REQ-008, 010 | UC-009, as written | Real server and WebSocket, scripted AGY; standalone | Durable | held turn; two messages; Stop: answered in order, each stored once in its own turn, same conversation, next program only after the last one exited, never offline. Then Stop with nothing waiting: idle, the next message is answered | `AC-016` at the transport |
+| E4-STOP-T | UC-009, 010 / AC-016 | UC-009, as written | Same; Team member | Durable | held turn; the user's message and a teammate's `send_message_to`; Stop: both answered in order | The teammate part |
+| E4-STOP-TERM | UC-009 / AC-016 (boundary) | Passed | Same | Durable | a message waits; Stop; terminate at once: when accepted no program is alive, none starts after, the waiting message is not answered | "Shutting the agent down" |
+| E4-STOP-SIGNOUT | UC-009 / AC-016; design walk | Passed | Same; the scripted CLI refuses the start as signed-out `agy` 1.5.23 does | Durable | Stop; sign-in ends; the next message fails with the reason, the run ends; signed in again, the next message is answered | The accepted failure path must tell the user why |
+| J3-STOPQ-AGY (rerun; round 3 failed) | UC-009, 010, 016 / AC-016 | Passed (round 3) | App from this worktree, real Antigravity, standalone | Journey | a command runs; two messages from the box; Stop; both answered in order. Then Stop with nothing waiting: Idle, next message answered. `agy` processes counted 5 times a second | The required real run |
+| J4-TEAM-STOPQ | UC-009, 010, 016 / AC-016 | Passed | App, real Antigravity Team member | Journey | the lead runs a command; the user asks the teammate to send it a note, then writes to the lead; Stop | Not run by anyone on the real program |
+| J4-TERM | UC-009 / AC-016 (boundary) | Passed | App, real Antigravity, standalone | Journey | a message waits; Stop; about a second later Terminate from the run list | Real program, reopening open |
+| J4-QUIT | UC-009 / AC-016 (boundary) | Passed | App, real Antigravity | Journey | a message waits; Stop; quit the app at once (`SIGTERM` to its main process, as Quit does) | Same, at app shutdown |
+| J4-SETTINGS | UC-009 / AC-016 (boundary) | Passed | App, real Antigravity Team member | Journey | a message waits; Stop; while its turn works, end the Team from its Settings panel, change a setting, save | "Saving new Team settings for it" as a user can |
+| L4-RECOVERY | AC-016 and Antigravity recovery | No user sequence | Real `agy` | Existing Test | `agy-runtime-stop-recovery-live.e2e.test.ts`, whole file, `RUN_AGY_RECOVERY_E2E=1` | Stops and terminates on the changed code |
+| L4-BG | REQ-008 (background tasks) | No user sequence | Real `agy` | Existing Test | `agy-background-task-live.e2e.test.ts`, whole file, `RUN_AGY_BACKGROUND_E2E=1` | The changed task monitor |
+| R4-CR004 | - | No user sequence | Three test texts | Existing Test (needs update) | correct them; run the changed unit file; `node --check` the probe | `CR-004` |
+| R4-GUARD | - | No user sequence | Repository guards, secret scan | Existing Test | as round 3 | My files |
+
+**Reality checks**
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| J4-TEAM-STOPQ | The lead runs a long command; a teammate sends it a note; the user writes too and sees "Queued"; he presses Stop | A user working with a Team who wants the lead to act on both now | None: teammates message each other on their own; here the user asks for it | The command takes 90 s | Passed | |
+| J4-TERM, E4-STOP-TERM | The user presses Stop with a message waiting, sees the agent about to go on, and ends it from the run list | A user who wanted the agent to halt for good | None | A click about 1 s after Stop, while the program reopens (about 2 s); E4 slows the old program's exit by 1 s | Passed | |
+| J4-QUIT | The user presses Stop with a message waiting and quits the app | A user who is done for now | None | Quit at once after Stop | Passed | |
+| J4-SETTINGS | The user stops a member with a message waiting; its turn starts; he sees the wrong model, ends the Team from Settings and saves another | A user correcting a launch setting | None | Nothing held; the clicks take some seconds | Passed | |
+| E4-STOP-SIGNOUT | The user stops an agent; later his Antigravity sign-in has ended; he writes again | A user whose sign-in expired between two messages | One: the sign-in ends between Stop and the next message | The scripted CLI refuses the start with `agy`'s recorded signed-out wording | Passed | |
+
+**Not tested:** signing out of the real Antigravity (it is the user's own sign-in); WSL, Linux, Windows; a member of an
+Org in the app (same backend; `AC-016` names standalone and Team; the live Org Stop case is in `L4-RECOVERY`).
+
+**Added during the run** (after `L4-RECOVERY` ran as committed: 6 of 7 failed)
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| L4-RECOVERY-M | AC-016 and Antigravity recovery | No user sequence | Real `agy` | Temporary probe | A copy of the suite, deleted after the run: each member's turns read from the member's own stream; after a restore the restore's `Continue.` turn ends before the next question; the terminate/restore race timed and followed by one more restore. Assertions on crash, Stop, Terminate and recall unchanged | The only real-`agy` proof of Stop for Org and Team members in the suites |
+
+**Test validity found by the run.** `agy-runtime-stop-recovery-live.e2e.test.ts`: `Needs Update`, **not this ticket's**
+(`FU-018`, urgent). Its three stale assumptions come from the base: since autobyteus-688 only a member's own stream carries
+its turns; its restore helper sends `Continue.` and does not wait for that turn; and on a still-live Team the helper returns
+on connect (two `*SNAPSHOT` frames), so the race step restores nothing (58 ms, Terminate done at 100 ms). The ticket changes
+no streaming, root or helper code.
+
+**Order change in `J4-SETTINGS`:** the Stop is pressed in the chat first and Settings is opened while the waiting message's
+turn works (the same sequence as its row; only the panel is opened after the Stop).
+
+**Added after `J4-SETTINGS-MEMBER`** (the settings panel stops one member or the whole Team, so `J4-SETTINGS` is split into
+`J4-SETTINGS-MEMBER` and `J4-SETTINGS-TEAM`; the first `J4-SETTINGS` run did not complete on two mistakes of my driver)
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| J4-SETTINGS-MEMBER | UC-009 / AC-016 (boundary) | Passed (as `J4-SETTINGS`) | App, real Antigravity Team member | Journey | a message waits; Stop; at once "Stop lead" in Settings, change its model, save | The design's exact release right after a Stop (walk, MP-004) |
+| J4-SETTINGS-TEAM | UC-009 / AC-016 (boundary) | Passed (as `J4-SETTINGS`) | Same | Journey | a message waits; Stop; while its turn works, "Team settings", stop the Team, change the model, save | "New Team settings" |
+| J4-STOPMEMBER | UC-009 / AC-016 (boundary), REQ-010 | Passed | App, real Antigravity Team member | Journey (probe) | a message waits; **no chat Stop**; "Stop lead" in Settings, change the model, save; then read what became of the message | Tells whether `J4-SETTINGS-MEMBER`'s silent discard is tied to the reopening window or is what stopping a member does |
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| J4-STOPMEMBER | The member works, the user writes to it and sees "Queued", then opens Settings and stops that member to change its model | A user correcting a launch setting of a busy member | None | Nothing held; the command takes over 90 s | Passed | |
+
+**Added after the app journeys** (the reviewer's list has the sign-out on the real program as open; `E4-STOP-SIGNOUT` is
+scripted). The probe ran before this row was written. Same sequence and reality check as `E4-STOP-SIGNOUT`.
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| R4-L5-SIGNOUT | UC-009 / AC-016; design walk | Passed (as `E4-STOP-SIGNOUT`) | Real server and WebSocket, real `agy` | Temporary probe | Stop; the sign-in ends (the CLI gets an empty HOME with only this conversation's files, so the real sign-in is untouched); a message; then signed in again, a message | What the user reads when the real program refuses the reopening |
+| R4-NEIGHBOURS | AC-016 (nothing else at the transport changed) | No user sequence | Scripted AGY | Existing Test | the failure, interrupt-resend and skill-update-notice transport suites | They share the scripted CLI I changed |
+| R4-TYPECHECK | - | No user sequence | `autobyteus-server-ts` | Existing Test | `pnpm typecheck` | My test files |

@@ -1,0 +1,10 @@
+{
+  "case": "LIVE-TEAM-D4",
+  "model": "gemini-4-hydrogen-medium",
+  "teamRunId": "agy_recovery_pair_919f2ffd_1d50_4aa8_bd89_d9fe55_c0a218a18d474d46860f672ba21e6b32",
+  "alpha": "agy_recovery_alpha_919f2ffd_1d50_4aa8_bd89_d9fe5_bd7c966c8e6c4812acf22260c3064a1f",
+  "beta": "agy_recovery_beta_919f2ffd_1d50_4aa8_bd89_d9fe55_647aa14392a64a2896b0e1c4eb81a44b",
+  "port": 59647,
+  "result": "Fail",
+  "error": "AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality"
+}
