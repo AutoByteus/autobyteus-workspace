@@ -14,7 +14,8 @@ unless they start with `/`. Source paths are under the worktree; `S` is `autobyt
 - Supplemental task artifacts: approved UI design, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/controlled-paired-nodes-950/ui-ux-spec.md` with `visual-references/VIS-01` to `VIS-44`; `product-design-review.md`; `follow-ups.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: `N/A`
+- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md` (round 1),
+  `code-review-revision-record.md` (CRR-001)
 
 ## Current Implementation Summary
 
@@ -31,21 +32,22 @@ nodes. The Nodes page looks and reads as the approved UI design.
 - Unpair is one sequence (`nodeChangeDialogStore.unpair`): the question below the row, one state until both nodes are
   done, then the result without an answer from before the change.
 
-- Implementation cycle: `Rework` (IR-002: one text; see the revision record)
+- Implementation cycle: `Rework` (IR-003: the three findings of source review round 1; see the revision record)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002`
+- Current implementation revision ID: `IR-003`
 - Related solution revision IDs: SR-001 to SR-004 (SR-004 is the one built, with its correction DEC-007)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: `N/A`
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: DEC-007 (Solution Designer). AR-001 to AR-003 are settled as the report resolves them (see the
-  revision record).
+- Triggering finding IDs: CR-001, CR-002, CR-003 (Code Reviewer); before them DEC-007 (Solution Designer). AR-001 to
+  AR-003 are settled as the report resolves them, AR-003 item 4 only since IR-003 (see the revision record).
 
 Git: branch `codex/autobyteus-950-controlled-node-actions`, base `19397e0ec8`. `origin/personal` `5e77d09f71` is merged in
 (`447dbf5e41`, no file changed on both sides) and was still the tip when last fetched on 2026-12-25. Source commits:
-`b465174ae8` (record correction, written for SR-002, unchanged by SR-004), `ab07820624` (everything else) and
-`c862383ffd` (DEC-007). Later commits hold ticket files only. Nothing is pushed or released.
+`b465174ae8` (record correction, written for SR-002, unchanged by SR-004), `ab07820624` (everything else),
+`c862383ffd` (DEC-007), and `9349ea771f` with `be2cd9294d` (CRR-001). The other commits hold ticket files only. Nothing
+is pushed or released.
 
 ## Routing Classification (Mandatory)
 
@@ -204,7 +206,11 @@ Unaffected areas:
 - IR-002 (DEC-007, one text goes back to autobyteus-944's sentence): both sentences were searched with `git grep`
   outside `tickets/`. `NodeRow.spec.ts` (one assertion): Needs Update. `localization/messages/__tests__/*`: Still Valid,
   rerun. No other test, probe or document holds either sentence.
-- Selected to run: IMP-50 to IMP-73 below; after IR-002, IMP-74.
+- IR-003 (code review CRR-001, CR-001 to CR-003), written before its first source edit. CR-001 adds one
+  `nodeListStore` action and moves one write into it: `nodeChangeDialogStore.spec.ts` and `nodeListStore.spec.ts` Needs
+  Update. `NodeRow.spec.ts` also names `movedFromPaired`, but sets it on its own store double to draw the line: Still
+  Valid. CR-002 is comments and CR-003 is `docs/settings.md`; no spec or probe reads that file.
+- Selected to run: IMP-50 to IMP-73 below; after IR-002, IMP-74; after IR-003, IMP-75 onwards.
 
 ## Checks Run
 
@@ -228,10 +234,16 @@ Environment for all: macOS (Darwin 25.6.0 arm64), Node 22, pnpm 10.28.2, `env -i
 | IMP-71 | `node …/node-vocabulary-probe.mjs` | `ab07820624` | page over released data | — | Pass | `IMP-71-node-vocabulary-probe.log` | `result Pass`, NVP-01 to 05 |
 | IMP-72 | `TESTING.md` fresh-start build: clone, hygiene, licensing, frozen install, `build:electron:mac -- --arm64`, engine and terminal checks | `ab07820624` | clean build with the changed generated file | — | Pass | `IMP-72-fresh-start-build.log` | `step: frozen install passed`; `step: packaged terminal runtime verified`; `FRESH_START_OK` |
 | IMP-74 | the IMP-50 spec files; web `guard:localization-boundary`, `audit:localization-literals` | `c862383ffd` | the changed text and every spec of the picked web groups | UC-008, DEC-007 | Pass | `IMP-74-wording-fix.log` | `Tests  465 passed (465)`; `Passed with zero unresolved findings` |
+| IMP-75 | `pnpm -C autobyteus-web test:nuxt <the 23 spec files that read the changed modules> --maxWorkers=2` | `be2cd9294d` | W stores and the components on them | AC-010, AC-005, AC-013 | Pass | `IMP-75-77-crr001-fix.log` | `Tests  236 passed (236)` |
+| IMP-76 | `RUN_PRIVATE_NETWORK_E2E=1 … vitest run tests/integration/remote-collaboration --maxWorkers=1` | `9349ea771f` (since then one unit spec changed) | the real stores' Unpair and Pair against two built servers | AC-002, 003, 005, 006, 009, 010, 013 | Pass | `IMP-75-77-crr001-fix.log` | `Tests  8 passed (8)` |
+| IMP-77 | `pnpm -C autobyteus-web typecheck` | `be2cd9294d` | W | — | Pass | `IMP-75-77-crr001-fix.log` | `production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)` |
 
 - Base merged this round: merged before the first SR-004 source change (`447dbf5e41`); every check above ran after it.
 - After IR-002: one message string per language and one assertion changed. IMP-74 reruns what reads them. The other rows
   stand on `ab07820624`; no probe, picture or build step reads that sentence.
+- After IR-003: one write moved behind a list-store action, four comments (one in the server) and two passages of
+  `docs/settings.md`. IMP-75 to IMP-77 rerun what reads them. The probes, pictures, server checks and fresh-start build
+  stand: what the page does and shows is the same, and the server change is a comment.
 - Not run, and why: `nodes-docker-address-probe.mjs` (Docker daemon not running, see above; it is updated); live-gated
   server suites (4 files skipped in IMP-63); Electron tests (no Electron change); anything in a packaged app, on a second
   machine or on the user's nodes.
