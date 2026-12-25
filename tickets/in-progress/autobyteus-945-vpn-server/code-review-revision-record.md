@@ -11,6 +11,7 @@
 | CRR-005 | `code-review-report.md` | Implementation Review of the Windows addition, IR-006 | Pass | Pass | None |
 | CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail | CR-945-07, CR-945-08, CR-945-09, RG-1 |
 | CRR-007 | `code-review-report.md` | Implementation Review of the fixes and D-14 to D-16, IR-007 | Fail | Pass | CR-945-07, CR-945-08, CR-945-09, RG-1 resolved |
+| CRR-008 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-002 | Pass | Not Applicable | None |
 
 ## Revision Entries
 
@@ -203,3 +204,28 @@ None open.
 - Material score or classification changes: categories 1 and 11 are 10 again
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: `--hostname` on a real Docker, a real Mac firewall and a real router
+
+### CRR-008 — API/E2E passed and changed no durable test
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 8
+- Review scope: durable tests changed by API/E2E in its two rounds: none
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; no failing case
+- Relevant solution revision IDs: SR-014, SR-015, SR-016
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-007, source review)
+- Current authoritative result: Not Applicable; the source review's Pass stands
+- What changed in the review result and why: API/E2E round 2 passed with 94%. Git confirms that it changed no test
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+None open. CR-945-07, CR-945-08, CR-945-09 and RG-1 are now also confirmed on the real system (API-29, API-31, API-24, API-32).
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-013 waits for the releases; AC-007 and AC-010 on the user's phone; a real Windows PC
