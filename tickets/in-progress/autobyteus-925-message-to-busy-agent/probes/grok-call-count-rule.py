@@ -1,4 +1,4 @@
-# Ticket autobyteus-925 (SR-015): replays the counting rule of DS-013 over the logs of grok-call-count.mjs.
+# Ticket autobyteus-925 (SR-015, rule of SR-016): replays the counting rule of DS-013 over the logs of grok-call-count.mjs.
 # usage: python3 -I grok-call-count-rule.py <case>.log ...
 # Every scripted model call writes 20 output tokens, so a prompt's outputTokens / 20 is the true number of calls in its total.
 import re, sys
@@ -6,20 +6,20 @@ bad = 0
 print(f"{'case':28}{'prompt':8}{'end':11}{'true':>5}{'Grok':>6}{'rule':>6}")
 for path in sys.argv[1:]:
     case = path.rsplit('/', 1)[-1][:-4]; prompt = 0
-    answered = open_call = False; extra = 0
+    answered = tools = False; extra = 0
     for line in open(path):
         if ' agent_message_chunk ' in line: answered = True
         elif re.search(r' tool_call ', line):
-            answered = False; extra += open_call; open_call = False
+            answered = False; tools = True
         elif 'steer_settled' in line and '"delivered"' in line:
-            if answered: extra += open_call; open_call = True; answered = False
+            if answered: extra += 1; answered = False
         elif '"sessionUpdate":"turn_completed"' in line:
             prompt += 1; stop = re.search(r'"stop_reason":"(\w+)"', line)[1]
-            if open_call and stop not in ('cancelled', 'error'): extra += 1
+            if extra and not tools and stop in ('cancelled', 'error'): extra -= 1
             out = re.search(r'"outputTokens":(\d+)', line); calls = re.search(r'"modelCalls":(\d+)', line)
             if out and calls:
                 true, named = int(out[1]) // 20, int(calls[1]); ok = true == named + extra; bad += not ok
                 print(f"{case:28}{prompt:<8}{stop:11}{true:>5}{named:>6}{named + extra:>6}  {'' if ok else 'WRONG'}")
             else: print(f"{case:28}{prompt:<8}{stop:11}  no usage" if out is None else line)
-            answered = open_call = False; extra = 0
+            answered = tools = False; extra = 0
 print('wrong:', bad)

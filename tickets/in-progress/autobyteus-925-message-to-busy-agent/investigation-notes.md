@@ -209,6 +209,8 @@
 - The real-model recordings agree: 28,393 tokens named as 1 call (`grok-edge-late.log`), while every other recorded turn has 12,000 to 22,000 per named call.
 - Before this ticket the message was sent as a prompt of its own and counted right, so this is the ticket's own effect.
 
+- Correction (SR-016, found by the implementer, IR-009): for a stopped or failed prompt `modelCalls` is the number of tool rounds, at least 1. None of my stopped or failed cases had both a tool call and an added call that was cut off, so the rule looked right; with both it was one call short. Eight more orders: `evidence/IMP-76-grok-stopped-turn-counts.log`. Two more by me, Stop during a command that follows the message: true 2 named 1, true 3 named 2.
+
 ## Requirement Implications
 
 Claude, Grok 2 and AutoByteus need the same rule (wait 3 s, move, repeat until read) with a different mechanism each. The text for the agent matters as much as the move.

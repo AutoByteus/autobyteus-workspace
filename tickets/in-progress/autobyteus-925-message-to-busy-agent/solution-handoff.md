@@ -1,6 +1,16 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-## Current: round 10, the number of calls of a Grok 2 turn (`SR-015`) -> `/architecture_reviewer`
+## Current: round 11, one condition of the counting rule (`SR-016`) -> `/architecture_reviewer`
+
+- **Result:** `Architecture Design Complete`, `SR-016`, `Large` / `High`, unchanged. Only one condition of SR-015 changes.
+- **Why:** the implementer found the rule one call short when a prompt with a tool call is stopped or fails after it took a message (IR-009, `evidence/IMP-76-grok-stopped-turn-counts.log`). Grok then names its tool rounds, at least 1, and not the finished answer.
+- **The rule now:** after Stop or an error, one call is taken off only when the prompt has called no tool. `toolCalled` replaces `lastUnfinished`.
+- **Proven:** right in my 21 cases, two of them new (Stop during a command after the message), and in the implementer's 8.
+- **To review:** in `design-spec.md` the places that name `SR-016`, and Guidance 18 to 20. Everything else of round 10 stands.
+- **After a Pass:** `/implementation_engineer` changes the condition, the unit table and the sentence in `grok_build_runtime.md`. SR-015 is otherwise built (`f1716e09e3`); the one failing run of `grok-build-real-versions.e2e.test.ts` expects the right count.
+- Ryan's word of the same day still holds: small things without an easy fix are left.
+
+## Before: round 10, the number of calls of a Grok 2 turn (`SR-015`) -> `/architecture_reviewer`
 
 - **Result:** `Architecture Design Complete`, `SR-015`, `Large` / `High`, unchanged. The part itself is small.
 - **Why:** the base merge (IR-008) brought a price rule that divides a turn's tokens by its number of calls. When a Grok 2 turn takes a message after a finished answer (REQ-007), Grok names one call too few, and the shown cost can double (CR-006). The merge itself is right and stays.

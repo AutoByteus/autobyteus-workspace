@@ -309,3 +309,18 @@
 - Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
 - Remaining gaps: ASM-001, RSK-001
 - Next action: architecture review, round 10, of SR-015
+
+### SR-016 — The same count for a stopped or failed turn
+
+- Phase and classification: design correction (`Design Impact`), one condition
+- Trigger: IR-009, `implementation-handoff.md`; `evidence/IMP-76-grok-stopped-turn-counts.log`
+- Reality check: passes. Stop after writing to an agent that has run commands is normal use. The effect is small (one call too few, seldom a price step), but the fix is one condition in code that is being written, so it is made (Ryan, 2026-12-25: small problems with an easy fix get fixed)
+- Prior authoritative status: design Ready (SR-015, ARCH-REV-010 Pass); implementation waits for this decision
+- Current authoritative status: requirements Approved, design Ready (SR-016)
+- What changed: the implementer's proposal is accepted: nothing is taken off when the prompt has called a tool. `toolCalled` replaces `lastUnfinished` instead of being added to it, because without a tool call the last added call is always the one that was cut off. DS-013, Guidance 18 to 20
+- Intended behavior changed: `No` (REQ-012, AC-017)
+- Affected design/review basis: the count of a stopped or failed Grok 2 prompt that took a message
+- Checks run: two more cases on real Grok 2.0.25; the final rule replayed over my 21 cases, none wrong (`evidence/grok-call-count.log`). For the 8 cases of IMP-76 the implementer's run of the same condition is the proof. No product code run
+- Post-design task-size/risk classification: `Large`, `High` (unchanged; this correction is one condition)
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Next action: a short architecture review, round 11, of this condition

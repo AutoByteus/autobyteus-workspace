@@ -29,6 +29,8 @@ const CASES = {
   'stop-after-taken-and-tool': [say('FIRST ANSWER', { hold: 1500, at: [700] }), shell('echo b'), say('ANSWER TO MESSAGE', { hold: 4000 })],
   'stop-after-tool': [shell('echo a'), say('ANSWER', { hold: 4000 })],
   'error-after-taken': [say('FIRST ANSWER', { hold: 1500, at: [700] }), say('', { status: 400 }), say('', { status: 400 })],
+  'stop-in-command-after-taken': [say('FIRST ANSWER', { hold: 1500, at: [700] }), shell('sleep 9')],
+  'stop-in-second-command-after-taken': [shell('echo a'), say('FIRST ANSWER', { hold: 1200, at: [500] }), shell('sleep 9')],
   missed: [say('FIRST'), say('ANSWER TO MESSAGE')],
 };
 const STEPS = CASES[kase]; let asked = 0;
