@@ -1,137 +1,120 @@
 # Delivery / Release / Deployment Report: Desktop Control (autobyteus-60)
 
-Status at `DR-003`: **validated on contract version 7; releasing (DEC-013).** The sections below marked `DR-002` are
-kept until the release results replace them.
-Task size `Large`, architectural risk `High`, reviewed route.
+Status (`DR-004`): **released.** AutoByteus `v1.5.21-beta.8`, extension `desktop-control` 1.0.0 (contract version 7) in
+the signed catalog, and the Computer Use Operator update. Task size `Large`, architectural risk `High`, reviewed route.
+History (`DR-001` blocked on the contract number, `DR-002` and `DR-003`) is in `delivery-revision-record.md`.
 
-## `DR-003`: basis for the release
+## Release decision
 
-- Release decision: `Beta`, then the extension package, catalog entry and operator. Decided by the user, DEC-013
-  (2026-12-25): the release does not wait for his desktop check.
-- Integration: `origin/personal` `19397e0ec8` and extensions `origin/main` `3dc7559` are the bases validated; neither
-  moved. No rerun owed. Contract version 7 is free on `origin/personal`, release tags and recent branches.
-- Evidence judged `Sufficient`: API/E2E round 5 (API-R08, V14, V15) with rounds 1 to 4 reused; lines checked in the
-  logs; new pictures show the test desktop and rendered pages only.
-- AC-007, AC-010, last part of AC-002: `after release, by the user` (DEC-013). Not passed on his desktop.
-- Delivery edits: CR-005 (two document lines) and ticket records. Documents only.
+`Beta`, decided by the user (DEC-009, DEC-013, 2026-12-25): release now, without waiting for his desktop check.
 
-## Release / Publication / Deployment Scope
+## Release guide
 
-REQ-013, DEC-009: AutoByteus beta, then the public `desktop-control` package and its catalog entry, then the agents
-commit; AC-011 after that. None started.
+`RELEASE.md` on `origin/personal` (last changed by autobyteus-945) and the extensions repository's `RELEASE.md`.
+Deviations: none. The ticket-documents notice to the Project Task Manager went out before the merge, without waiting
+(the Solution Designer confirmed no clearance is needed).
 
-## Project Release Guide
+## Verification before the merge
 
-- Release guide path and revision: `RELEASE.md` on `origin/personal`, last changed `56c2cb48ea` (2026-12-23)
-- Deviations from the guide and why: `None`
-- Proposed guide fixes: `None`
+Evidence `Sufficient` (API/E2E rounds 1 to 5; `handoff-summary.md`). `origin/personal` `19397e0ec8` and extensions
+`origin/main` `3dc7559` were the validated bases, so no rerun was owed. Contract version 7 was free.
 
-## Handoff Summary
+## Repository finalization
 
-- Handoff summary artifact: `handoff-summary.md`
-- Handoff summary status: `Updated`
-- Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-002`
+| Repository | Merge into target | Pushed |
+| --- | --- | --- |
+| core, `origin/personal` | `0316e1c40b` (ticket tip `f1b965dcae`), then release commit `1ef51a4a18` | Yes |
+| extensions, `main` | `4a15cc4` (ticket), `3fead52` (catalog entry) | Yes |
+| agents, `main` | `48ab026` | Yes, after the app release |
 
-## Initial Delivery Integration Refresh
+Ticket folder moved to `tickets/done/` before the merge. No ticket branch was pushed.
 
-| Repository | Validated head | Base it had | Base now | Merge |
-| --- | --- | --- | --- | --- |
-| core | `9d998ef8f0` (product code `6efea588d4`) | `674938a23c` | `250b265b04` | `4b5efb5136` |
-| extensions | `72e6baf` | `b3ec7c6` | `e971730062` | `b5d0e8cbb4` |
-| agents | `f0de009` | `3342df0` | `3342df0` | not needed |
+## Checks before the tag (merged state `0316e1c40b`)
 
-- Base advanced since the validated state: `Yes`
-- New base commits integrated into the ticket branch: `Yes`
-- Local checkpoint commit result: `Not needed` (the candidate was fully committed)
-- Integration method: `Merge`; no conflict
-- Integration result: `Completed`
-- Rerun plan for the integrated base commits:
-  1. Cheap gates: install, prebuild, build, server and web typecheck, `codegen:check`, `check:contract-dist`,
-     licensing, hygiene, `check:test-catalog`, `check:module-cycles` against `origin/personal` `250b265b04`: pass.
-  2. Files resolved by hand: none.
-  3. This ticket's tests whose code the base changed: no ticket test imports a changed file;
-     `build-studio-server.ts` imports two changed collaboration files, so API-D01 and API-D02 reran: 8 of 8.
-  4. Incoming tests that import code this ticket changed: none.
-  - Extensions (the base changed Shared File System and the catalog): `npm test` 223 of 223; both packs.
-  - Stands: everything else, including the live suite and the installed-app journeys.
-  - Commands and result lines: `evidence/delivery/DR-002-rerun-after-refresh.log`
-- Post-integration verification result: `Passed`
-- Delivery edits started only after integrated state was current: `Yes`
-- Handoff state current with latest tracked remote base: `Yes`, at the time above; fetched again before the merge
-- Note: an application restart (update to 1.5.21-beta.6) cut off the first API-D01/D02 run. Nothing was left behind;
-  the two files were run again.
+| Check | Result |
+| --- | --- |
+| Licensing, artifact hygiene | Pass |
+| Secret Gate `v1.5.21-beta.7..HEAD`, 60 commits | Pass |
+| Desktop signing readiness | Pass |
+| Release smoke | First run failed, second passed all 15 rows (`evidence/delivery/DR-004-release-smoke-summary.log`) |
+| Signed-in Grok 2.0.25 turn | Pass; on-demand use unchanged |
+| Extensions catalog key and assets | Pass |
+| Applications listing | `verified`, 2 entries |
 
-## Verification
+First smoke run: the two Grok version rows failed with `SECRET_VAULT_UNAVAILABLE`. Cause: an earlier test run in the
+worktree had left the test database template group-writable, which the vault refuses. The ignored file was removed and
+the whole smoke rerun under `umask 022`. No product change.
 
-- Evidence judged: `Sufficient` for everything that can be proven without the user
+## AutoByteus release
 
-| Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
+`v1.5.21-beta.8`, pre-release, https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.21-beta.8
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 51731933304 | Success |
+| Server Docker Release | 51731933412 | Success (`amd64`, `arm64`) |
+| Android APK Release | 51731933392 | Success |
+| iOS App Store Connect Release | 51731933328 | Success |
+
+30 release files; the four `latest*.yml` are newer than the six server package files. Generated notes; no ticket in the
+release has a user action.
+
+## Extension, catalog and operator
+
+- Package: tag `desktop-control-v1.0.0` on `4a15cc4`, run 51737664795, published 06:14:35 UTC, not "Latest". SHA-256
+  `618194f2dd7b9eb18030b28f82af08d51262e7ce2f5b1a6a31025a9f51bd6b12`: equals its `.sha256` and the package built during
+  implementation; its 6 files equal the tagged source.
+- Catalog: run 51737998313, published 06:17:02 UTC. The public file equals `main`; the signature verifies with the
+  repository key and with beta.8's built-in key; 6 earlier entries unchanged, `desktop-control` added.
+- Operator: `autobyteus-agents` `main` `48ab026` lists the six desktop tools.
+
+### Pipeline failures and triage
+
+| Run | Failing test (Shared File System, not changed by this ticket) | Classification | Action and result |
 | --- | --- | --- | --- |
-| AC-001 | V10, V13, E01, E09, P08 | Install on the virtual desktop, container and missing-package texts | `Proven` |
-| AC-002 | `API-V02-starts-round3.log`, `API-V05-…`, V10 | One stored app id over six starts and an update; no prompt after restart | `Proven`, last part `User Check` |
-| AC-003 | `API-E03-E04-round3.log`, `API-V03-…` | Exact German and Chinese text; one press | `Proven` |
-| AC-004 | `API-E08-cancel-and-incomplete.log` | Card says what was left off; nothing stored | `Proven` |
-| AC-005 | API-D01, D02 (rerun here) | Refused for an agent without the tools and for applications | `Proven` |
-| AC-006 | `API-V04-…`, E04, E07 | Stop holds across a restart until Resume | `Proven` |
-| AC-007 | `API-V04-…` (virtual desktop) | Real lock, held and mid-turn | `User Check` |
-| AC-008 | V07, V10 | After Remove: no grant, record, app file or folder | `Proven` |
-| AC-009 | `API-E05c-clean-round3.log`, D01 | File modes, deletion, logs | `Proven` |
-| AC-010 | `API-V03-…`, `API-V10-…` | The Operator's click-and-type task on a virtual desktop | `User Check` |
-| AC-011 | `API-V08-…` | Beta.5 shows "Needs a newer AutoByteus", no Install | After the releases |
+| 51737664795 (package) | `turned off while an unmount that fails is still going on...`: a 5-second wait timed out | Unclear | One rerun: pass. Locally 8 of 8 |
+| 51737998313 (catalog) | `a disk macOS refuses is said at the form...`: `A folder is being shared.`; the test does not wait for the first attempt to end | Unclear (test timing) | One rerun: pass |
 
-- More evidence requested: `None`
-- User check needed: `Yes`. AC-007, AC-010 and the last part of AC-002 name the user's own desktop with him present, and
-  only he may answer its prompt.
-- User check reference: pending
+Both failed in the test step, so nothing was packed, signed or published by the failed attempts. Follow-up FU-014.
 
-## Release Decision
+## Acceptance criteria after release
 
-- Decision: `Beta` (AutoByteus), then the extension package and catalog entry; **held until the desktop check**
-- Decided by: the user, DEC-009 (the Solution Designer chose beta)
+- AC-011: **proven** on the released versions with the real signed catalog
+  (`evidence/delivery/DR-004-ac011-released-versions.log`): beta.7 says it needs a newer AutoByteus, refuses the install
+  and writes nothing; beta.8 verifies the catalog and installs the version 7 package. In a container it reports "Not
+  available on this desktop", as expected. Published server images, `/.dockerenv` removed so the node is offered the
+  extension, the server started directly with a throwaway owner credential.
+- AC-007, AC-010, last part of AC-002: **after release, by the user** (DEC-013). Not verified on his desktop. He updated
+  to beta.8 at about 06:23 UTC.
 
-## Docs Sync Result
+## Known gaps
 
-- Docs sync artifact: `docs-sync-report.md`
-- Docs sync result: `Updated`
-- Docs updated: `docs/modules/extensions.md`, `docs/modules/desktop-control.md`, `autobyteus-web/docs/settings.md`
+Physical screens and GPU are untested until the user tries it. FU-011 (a look without a picture, cause unknown). One
+`CEL-01` test server start failed without a known cause during validation, then passed twice. Remove of an Off Shared
+File System connected to another computer was run by validation with a stand-in only.
 
-## Ticket State Transition
+## Environment or persisted data
 
-- Ticket moved to `tickets/done/`: `No` (after verification)
+`Not Affected`; no delivery action.
 
-## Repository Finalization
+## Rollback
 
-- Finalization target: `origin/personal` (core); `main` (extensions, agents)
-- Ticket branches pushed: `No`. Targets updated: `No`. Status: not started
-- User's checkouts: not touched
-- Before the merge: tell the Project Task Manager; fetch and check contract number 6 again (autobyteus-945 uses it too)
+A fault is fixed forward: a new beta, or a new package version and catalog entry. Published tags are not moved. Users can
+press Remove on the card, which takes away the permission and the extension's files.
 
-## Release / Publication / Deployment
+## Cleanup
 
-- Applicable: `Yes`. Result: not started. No pipeline triggered
-- Release notes: `release-notes.md` written
-
-## Post-Finalization Cleanup
-
-Not started. To remove when the ticket is done: the three ticket worktrees, and the powered-off test machine at
-`/var/tmp/ab60-vm-round2` (kept by API/E2E).
-
-## Environment Or Persisted-Data Transition Notes
-
-- Approved persisted-data decision: `Not Affected`
-- Delivery action required: `None`
+Removed: the test virtual machine (10 GB), the tickets' scratch folders, the test desktop image, my two release test
+containers and their images, the extensions ticket clone and the agents ticket worktree. The user's `autobyteus-agents`
+and `autobyteus-extensions` checkouts are at `main`. After this record is pushed: the core ticket worktree, the local
+ticket branches, delivery's temporary folder, and a fast-forward of the user's main checkout.
 
 ## Safety
 
-Every check ran with a clean environment and a throwaway home. Nothing opened a prompt, took a picture or sent input on
-the user's desktop; no app file was written into his applications folder.
+Nothing from delivery opened a prompt, took a picture or sent input on the user's desktop. Release tests ran without
+desktop session variables.
 
-## Final Status
+## Final status
 
-- Verification complete: `No` (the user's desktop check)
-- Repository finalization complete: `No`
-- Release/deployment complete: `No`
-- Unresolved blocker: the user's desktop check
-- Successful terminal package eligible for return: `No`
-- Terminal package sent to the Solution Designer: `No`
+Verification, repository finalization, release and deployment: complete. The user's own check stays open by DEC-013 and
+does not block completion.

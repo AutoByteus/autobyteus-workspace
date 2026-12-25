@@ -1,0 +1,53 @@
+# API-09: what a real Linux Docker engine says when asked to publish on an address the computer lacks
+# plain docker in a throwaway Ubuntu 24.04 arm64 VM (its own engine; no launcher); real Tailscale 1.106.6 client joined to a control server in the same VM; 100.64.0.1 is that throwaway tailnet's address; 2026-12-25 08:37
+docker.io/library/busybox:stable
+$ sudo tailscale down
+  -> exit 0
+$ tailscale status
+Tailscale is stopped.
+  -> exit 1
+$ tailscale ip -4
+100.64.0.1
+  -> exit 0
+--- interfaces holding 100.64.0.1: 0
+$ sudo docker run -d --name ab953-probe-run -p 100.64.0.1:18000:80 busybox:stable sleep 30
+bd017c7f0f8bc0f3104b23b92a97a086a9c0d0330d005d5ebc6418b346ef4940
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint ab953-probe-run (988ba3345b6ca229a77db6872dd7c7cc9503228ea4b5e700be359c5a58132e5f): failed to bind host port 100.64.0.1:18000/tcp: cannot assign requested address
+
+Run 'docker run --help' for more information
+  -> exit 125
+$ sudo docker ps -a --format {{.Names}} {{.Status}}
+ab953-probe-run Created
+  -> exit 0
+$ sudo docker rm -f ab953-probe-run
+ab953-probe-run
+  -> exit 0
+$ sudo tailscale up
+  -> exit 0
+--- interfaces holding 100.64.0.1 after up: 1
+$ sudo docker run -d --name ab953-probe-held -p 100.64.0.1:18000:80 busybox:stable sleep 300
+b4267da6db5e9b46597a4c3595c750857dba7f24e8c18a856ddc838491e238d3
+  -> exit 0
+$ sudo docker stop -t 1 ab953-probe-held
+ab953-probe-held
+  -> exit 0
+$ sudo tailscale down
+  -> exit 0
+$ sudo docker start ab953-probe-held
+Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint ab953-probe-held (3f1b0e68a3c493b98c53f986b4d21aef3542f80dd7f755e14add86af2afab4ee): failed to bind host port 100.64.0.1:18000/tcp: cannot assign requested address
+failed to start containers: ab953-probe-held
+  -> exit 1
+$ sudo docker rm -f ab953-probe-held
+ab953-probe-held
+  -> exit 0
+$ sudo docker run -d --name ab953-probe-testnet -p 192.0.2.10:18000:80 busybox:stable sleep 30
+45d50bd06294f9938744487d8ec7f378ba95b1600d725ee2dbd78c693591252c
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint ab953-probe-testnet (1d441107d4e27446798c389688a9096e3220dc718c245bdf0d6788e5cdd026b3): failed to bind host port 192.0.2.10:18000/tcp: cannot assign requested address
+
+Run 'docker run --help' for more information
+  -> exit 125
+$ sudo docker rm -f ab953-probe-testnet
+ab953-probe-testnet
+  -> exit 0
+$ sudo tailscale up
+  -> exit 0

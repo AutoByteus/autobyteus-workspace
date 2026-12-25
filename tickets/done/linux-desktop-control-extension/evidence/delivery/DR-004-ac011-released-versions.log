@@ -1,0 +1,12 @@
+== 1.5.21-beta.7
+catalog: verified | platform: linux-x64
+card: {"id": "desktop-control", "state": "notAvailableHere", "installedVersion": null, "catalogVersion": "1.0.0", "notAvailableReason": "newerAutoByteus", "enabled": null, "ready": null, "message": null, "failureMessage": null}
+install: [["Desktop Control 1.0.0 needs a newer AutoByteus.", "EXTENSION_NOT_AVAILABLE"]]
+card after: {"id": "desktop-control", "state": "notAvailableHere", "installedVersion": null, "catalogVersion": "1.0.0", "notAvailableReason": "newerAutoByteus", "enabled": null, "ready": null, "message": null, "failureMessage": null}
+extension folder: none
+== 1.5.21-beta.8
+catalog: verified | platform: linux-x64
+card: {"id": "desktop-control", "state": "notInstalled", "installedVersion": null, "catalogVersion": "1.0.0", "notAvailableReason": null, "enabled": null, "ready": null, "message": null, "failureMessage": null}
+install: {"id": "desktop-control", "state": "installing", "installedVersion": null, "catalogVersion": "1.0.0", "notAvailableReason": null, "enabled": null, "ready": null, "message": null, "failureMessage": null}
+card after: {"id": "desktop-control", "state": "installed", "installedVersion": "1.0.0", "catalogVersion": "1.0.0", "notAvailableReason": null, "enabled": true, "ready": false, "message": "Not available on this desktop.", "failureMessage": null}
+extension folder: "version":"1.0.0","contractVersion":7,

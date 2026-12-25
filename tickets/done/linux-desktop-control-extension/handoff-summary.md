@@ -1,7 +1,8 @@
 # Handoff Summary: Desktop Control (autobyteus-60)
 
-State on 2026-12-25 (`DR-003`): **validated on contract version 7; releasing now (DEC-013).** Task size `Large`,
-architectural risk `High`, reviewed route. Release results are in `release-deployment-report.md`.
+State on 2026-12-25 (`DR-004`): **released** in `v1.5.21-beta.8`, with `desktop-control` 1.0.0 in the signed catalog
+and the operator update. Task size `Large`, architectural risk `High`, reviewed route. See
+`release-deployment-report.md`.
 
 ## What is delivered
 
@@ -39,6 +40,6 @@ fault found then is a new fix release.
 
 ## Known limits
 
-Physical screens and GPU are untested. The packaged app of this merged code is first built by the release. FU-011 (a
+Physical screens and GPU are untested. FU-011 (a
 look without a picture, cause unknown) has not been reproduced. One `CEL-01` test server start failed without a known
-cause, then passed twice. Follow-ups FU-001 to FU-013 are in `follow-ups.md`.
+cause, then passed twice. Follow-ups FU-001 to FU-014 are in `follow-ups.md`.

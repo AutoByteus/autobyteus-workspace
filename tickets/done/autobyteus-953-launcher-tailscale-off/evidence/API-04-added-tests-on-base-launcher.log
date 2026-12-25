@@ -1,0 +1,160 @@
+# API-04: the tests added or changed this round, against the launcher of the base commit
+# launcher 6a569d8bd7, test files of the worktree; scratch tree; fake Docker; 2026-12-25 08:36
+test_a_taken_port_is_retried_and_the_last_error_says_the_volumes_are_kept (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... FAIL
+test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) ... 
+======================================================================
+ERROR: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='vpn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 116, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    off = run_launcher(env, *command)
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/ab953.u4u5fh/redtree/scripts/public/docker/autobyteus-docker.sh', 'vpn', '--name', 'autobyteus-server-0', '--address', 'vpn.example.com']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='reset')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 116, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    off = run_launcher(env, *command)
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/ab953.u4u5fh/redtree/scripts/public/docker/autobyteus-docker.sh', 'reset']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='access-code')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 221, in test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again
+    run_launcher(env, *NEW_CONTAINER)
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/ab953.u4u5fh/redtree/scripts/public/docker/autobyteus-docker.sh', 'new-container', '--image', 'autobyteus/test', '--tag', 'v1']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='upgrade')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 221, in test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again
+    run_launcher(env, *NEW_CONTAINER)
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/ab953.u4u5fh/redtree/scripts/public/docker/autobyteus-docker.sh', 'new-container', '--image', 'autobyteus/test', '--tag', 'v1']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='workspace')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 221, in test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again
+    run_launcher(env, *NEW_CONTAINER)
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/ab953.u4u5fh/redtree/scripts/public/docker/autobyteus-docker.sh', 'new-container', '--image', 'autobyteus/test', '--tag', 'v1']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='vpn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 221, in test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again
+    run_launcher(env, *NEW_CONTAINER)
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/ab953.u4u5fh/redtree/scripts/public/docker/autobyteus-docker.sh', 'new-container', '--image', 'autobyteus/test', '--tag', 'v1']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='reset')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 221, in test_the_command_that_failed_on_a_missing_address_starts_the_node_when_run_again
+    run_launcher(env, *NEW_CONTAINER)
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/ab953.u4u5fh/redtree/scripts/public/docker/autobyteus-docker.sh', 'new-container', '--image', 'autobyteus/test', '--tag', 'v1']' returned non-zero exit status 1.
+
+======================================================================
+FAIL: test_a_taken_port_is_retried_and_the_last_error_says_the_volumes_are_kept (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 256, in test_a_taken_port_is_retried_and_the_last_error_says_the_volumes_are_kept
+    self.assertEqual(KEPT_VOLUMES, result.stderr.splitlines()[-1], result.stderr)
+AssertionError: 'autobyteus-server-0 has no container now.[64 chars] it.' != 'docker inspect failed for autobyteus-server-0: '
+- autobyteus-server-0 has no container now. Its named volumes are kept: run the same command again to start it.
++ docker inspect failed for autobyteus-server-0: 
+ : error: docker run failed: Error response from daemon: Ports are not available: bind: address already in use
+docker inspect failed for autobyteus-server-0: 
+
+
+======================================================================
+FAIL: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='access-code')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 118, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    self.assertEqual(len(created) + 1, len(records), off.stdout + off.stderr)
+AssertionError: 2 != 1 : 
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-0: abps_fake-autobyteus-server-0
+Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.88.1.2:8001.
+[AutoByteus Docker] Checking image autobyteus/test:v1
+pulled autobyteus/test:v1
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+
+
+======================================================================
+FAIL: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='upgrade')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 118, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    self.assertEqual(len(created) + 1, len(records), off.stdout + off.stderr)
+AssertionError: 2 != 1 : [AutoByteus Docker] Checking image autobyteus/test:v1
+pulled autobyteus/test:v1
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+AutoByteus Docker node: autobyteus-server-0
+Container: autobyteus-server-0
+Image: autobyteus/test:v1
+Backend: http://localhost:8001
+GraphQL: http://localhost:8001/graphql
+Workspace: /home/autobyteus/workspace -> <tmp>/autobyteus-launcher-test-sookku78/shared workspace/nodes/autobyteus-server-0
+Shared folder: /home/autobyteus/shared -> <tmp>/autobyteus-launcher-test-sookku78/shared workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-0-data (Docker named volume)
+
+
+======================================================================
+FAIL: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='workspace')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ab953.u4u5fh/redtree/scripts/tests/test_public_docker_launcher_published_address.py", line 118, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    self.assertEqual(len(created) + 1, len(records), off.stdout + off.stderr)
+AssertionError: 2 != 1 : [AutoByteus Docker] Applying shared workspace bind mounts to autobyteus-server-0. Named volumes will be kept.
+[AutoByteus Docker] Checking image autobyteus/test:v1
+pulled autobyteus/test:v1
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+AutoByteus Docker node: autobyteus-server-0
+Container: autobyteus-server-0
+Image: autobyteus/test:v1
+Backend: http://localhost:8001
+GraphQL: http://localhost:8001/graphql
+Workspace: /home/autobyteus/workspace -> <tmp>/autobyteus-launcher-test-uoabrqus/shared workspace/nodes/autobyteus-server-0
+Shared folder: /home/autobyteus/shared -> <tmp>/autobyteus-launcher-test-uoabrqus/shared workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-0-data (Docker named volume)
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 24.875s
+
+FAILED (failures=4, errors=7)
+exit 1
