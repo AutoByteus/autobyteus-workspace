@@ -12,6 +12,7 @@
   - API-06: the same three commands also run on the base launcher, so "unchanged" is a comparison.
   - API-14 / API-15: the first run hung. The macOS Tailscale app binary, started under `env -i` without `TERM` and `SHLVL`, did not return. The two stuck processes were stopped and the probe rerun with those variables set.
   - API-13: both red suites were also run on the base commit.
+  - API-16: added before the handoff. A macOS VM made it possible to run the Tailscale-on case on the user's platform, which the first draft had left to reading Apple's source.
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-953-launcher-tailscale-off/tickets/in-progress/autobyteus-953-launcher-tailscale-off/evidence`
 
 ## Routing Classification
@@ -34,6 +35,7 @@ Launcher code last changed in `410131b1cd`; the one test file this role changed 
 | ENV-4 | `5870c875c9`, fresh clone | macOS 26.7.5, arm64 | Node 22.23.1, pnpm 10.28.2 | `env -i`; unsigned desktop build |
 | ENV-5 | base `6a569d8bd7` in the same clone | the same | the same | the two suites that were red |
 | ENV-6 | launcher `410131b1cd`; base `6a569d8bd7` | the same Mac | temporary PowerShell 7.7.1 (checksum verified) | the Windows workflow's fake Docker; real Tailscale CLI (off) and real sockets |
+| ENV-7 | launcher `24b3a75321` (code as of `410131b1cd`); base `6a569d8bd7` | throwaway macOS 26.6.2 arm64 VM | bash 3.2.57, Tailscale 1.106.7 (Homebrew `tailscaled`, `utun`), headscale 0.29.9 | its own control server inside the VM; the launcher meets only the fake Docker |
 
 ## Cases
 
@@ -54,6 +56,7 @@ Launcher code last changed in `410131b1cd`; the one test file this role changed 
 | API-13 | - | server typecheck and the `others` group | `probes/others.sh`; the two red suites again on the base | ENV-4, ENV-5 | `Pass` | `API-13-others-group.log` | server typecheck `-> exit 0`; 116, 4, 184 and 18 tests pass; `8 failed \| 77 passed (85)` on both commits; the same load error on both | `conversation-order` and `native-input-history` are red on the base too: FU-004, FU-005. Not run: `tests/e2e/others/native-video-node.mjs`, a server for a phone app with no pass or fail |
 | API-14 | UC-002 / AC-009 | installed PowerShell launcher of the previous revision | `pwsh -File probes/mac_pwsh.ps1 ...` | ENV-6 | `Pass` | `API-14-15-powershell-on-this-mac.log` | `PASS  status: one notice with the install command`; `PASS  upgrade: one notice with the install command` | |
 | API-15 | UC-001 / AC-001, AC-008 | PowerShell address check on a computer with Tailscale off | the same probe | ENV-6 | `Pass` | `API-14-15-powershell-on-this-mac.log` | `real CLI: ip -4 exit 0; answered a 100.x address: True`; `PASS  Get-HostTailscaleAddress returns nothing`; `RESULT all checks passed` | |
+| API-16 | UC-001, 003 / AC-001, AC-002, AC-004 | macOS with a real Tailscale client, on and off | `probes/mac-guest-net.sh`, then `python3 guest_mac_journey.py` in the VM | ENV-7 | `Pass` | `API-16-macos-real-tailscale-journey.log` | `ifconfig lines with it: ['inet 100.64.0.1 --> 100.64.0.1 netmask 0xffffffff']` on, `[]` off; `computer_has_address is true on utun`; `RESULT all checks passed` | also the base launcher's failure with a real client: `docker run x5` |
 
 ## Acceptance-Criteria Proof
 
@@ -61,10 +64,10 @@ Launcher code last changed in `410131b1cd`; the one test file this role changed 
 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
 | --- | --- | --- | --- | --- |
-| AC-001 (Tailscale off: `127.0.0.1` only, one run) | `Yes` | API-02, API-07, API-08, API-15 | `Proven` | |
-| AC-002 (on, off, on: same port and volumes) | `Yes` | API-04, API-05, API-08 | `Proven` | |
+| AC-001 (Tailscale off: `127.0.0.1` only, one run) | `Yes` | API-02, API-07, API-08, API-15, API-16 | `Proven` | |
+| AC-002 (on, off, on: same port and volumes) | `Yes` | API-04, API-05, API-08, API-16 | `Proven` | |
 | AC-003 (node left without a container starts) | `Yes` | API-04, API-05, API-07 | `Proven` | |
-| AC-004 (on: both addresses; no prefix match) | `Yes` | API-02, API-03, API-06, API-08 | `Proven` | |
+| AC-004 (on: both addresses; no prefix match) | `Yes` | API-02, API-03, API-06, API-08, API-16 | `Proven` | |
 | AC-005 (`--allow-local-network`, off) | `Yes` | API-02 (`test_allow_local_network_with_tailscale_off_...`, also in API-04's run) | `Proven` | |
 | AC-006 (refused address: one run, clear error) | `No` (High) | API-02, API-04, API-08, API-09, API-03 (Windows wording) | `Proven` | |
 | AC-007 (taken port: retries, volumes kept) | `No` (High) | API-04 | `Proven` | |
@@ -76,15 +79,15 @@ Launcher code last changed in `410131b1cd`; the one test file this role changed 
 | Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
 | Requirement and acceptance-criteria proof | 90% | 97% | all cases; AC table above | PowerShell 5.1 (older, outside the ticket) | FU-003 |
-| Changed-boundary execution directness | 85% | 96% | API-05, 07, 08, 14, 15: the real launchers against real interfaces and a real Tailscale client | Docker is faked behind the launcher, by rule | - |
-| Cross-boundary integration realism and mock gap | 70% | 93% | API-08, API-09: real client, real `ip`, real engine words; API-07: real `ifconfig` | Windows with a real Tailscale off and Docker Desktop for Windows' text are unmeasured; macOS with Tailscale on was not run live | a Windows computer on a tailnet; the user's Mac with Tailscale on |
-| Environment, configuration, identity, and fixture fidelity | 80% | 94% | macOS bash 3.2, Linux bash 5, PowerShell on Windows and macOS; the installed launcher | Windows PowerShell 5.1 | FU-003 |
+| Changed-boundary execution directness | 85% | 97% | API-05, 07, 08, 14, 15, 16: the real launchers against real interfaces and a real Tailscale client | Docker is faked behind the launcher, by rule | - |
+| Cross-boundary integration realism and mock gap | 70% | 94% | API-08, API-16: real client, on and off, with real `ip` and real `ifconfig`; API-09: real engine words | Windows with a real Tailscale off and Docker Desktop for Windows' text are unmeasured | a Windows computer on a tailnet |
+| Environment, configuration, identity, and fixture fidelity | 80% | 95% | macOS bash 3.2, Linux bash 5, PowerShell on Windows and macOS; the installed launcher | Windows PowerShell 5.1 | FU-003 |
 | Failure, edge-case, lifecycle, and recovery evidence | 92% | 96% | API-04, 05, 06, 08: each recreating command, rerun after failure, retries, update over an old node | Docker starting a node by itself with Tailscale off (FU-001, outside the ticket) | - |
 | User-surface, browser, and desktop-shell confidence (the CLI's messages) | 85% | 95% | real output of the errors, the code line and the notice | bash prints one extra line before the new error (FU-002, older) | FU-002 |
 | Durable regression coverage quality and relevance | 95% | 95% | API-04: 10 tests, red on the base; the Windows smoke | real `ip` / `ifconfig` output is not in the repository's tests | - |
 
 - Overall post-repository confidence: 85%
-- Overall final confidence: 95%
+- Overall final confidence: 96%
 - Calculation method: simple average of the seven categories
 - Every critical acceptance criterion directly proven: `Yes`
 - Any final applicable category below `90%`: `No`
@@ -92,14 +95,14 @@ Launcher code last changed in `410131b1cd`; the one test file this role changed 
 - Confidence-limiting residual risks:
   - **Windows, real Tailscale off:** not measured. The check asks Windows to bind the address, the question Docker's publish asks; present and absent addresses are proven on the runner.
   - **Docker Desktop for Windows' refusal text:** not measured. An unknown wording gives the old retries and then the new "volumes are kept" line.
-  - **macOS with Tailscale on:** not run, because the user's Tailscale is not switched. Linux was run live. Docker can only have published on the Tailscale address while an interface had it, and Apple's `ifconfig` source prints such an address followed by a space (`inet A --> B netmask`), which the pattern and the test double match.
+  - **The user's own Mac with Tailscale on:** not run, because the user's Tailscale is never switched. Measured in a macOS VM with the Homebrew `tailscaled`; the user runs the Tailscale app, whose interface the same `ifconfig` lists.
   - **Older, outside the ticket:** FU-003 is the weightiest for users: the README's Windows install line runs PowerShell 5.1, where no node can be created.
 
 ## Broader Validation Decision (Mandatory)
 
 - Decision: `Required` (executed)
 - Execution mode: `CLI` / `Lifecycle`
-- Confidence gap or residual risk it addresses, and the expected gain: repository tests fake the Tailscale CLI, the interface list and Docker. Linux had nothing measured, and the reported node had never been taken through both launcher versions. API-05 to 10, 14 and 15 closed these.
+- Confidence gap or residual risk it addresses, and the expected gain: repository tests fake the Tailscale CLI, the interface list and Docker. Linux had nothing measured, and the reported node had never been taken through both launcher versions. API-05 to 10 and 14 to 16 closed these.
 - Browser validation needed, and why or why not: no; nothing with a browser or an application surface changed.
 
 ## Persisted-Data Transition Checks
@@ -136,7 +139,7 @@ Launcher code last changed in `410131b1cd`; the one test file this role changed 
 | --- | --- | --- | --- |
 | Docker daemon behind the launcher | `fake_docker_environment`; `windows/docker.ps1` | `TESTING.md` forbids running the launcher against a real daemon | Docker's refusal words measured apart from the launcher (macOS by the design, Linux API-09); Windows not |
 | Tailscale CLI and `ifconfig` in repository tests | fake scripts | tests run without a tailnet | the real ones measured on Linux and macOS |
-| Tailscale control server | headscale inside the VM | the user's account and keys are not used | the client, daemon and interface are real |
+| Tailscale control server | headscale inside each VM | the user's account and keys are not used | the client, daemon and interface are real |
 | Published download branch | a local folder or local HTTP server | nothing is published before the merge | the real download address was not exercised |
 
 ## Temporary Methods And Cleanup
@@ -144,6 +147,7 @@ Launcher code last changed in `410131b1cd`; the one test file this role changed 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
 | Linux VM with headscale and its keys | `Yes` | `limactl delete -f` | deleted |
+| macOS VM `ab953-mac` with headscale and its keys | `Yes` | `tart stop`, `tart delete`; the cached base image was there before and stays | deleted |
 | Scratch folder: fresh clone and build output, temporary PowerShell, Lima, base launcher copy | `Yes` | removed (18 GB) | gone |
 | Local HTTP servers; the stuck `pwsh` and `Tailscale ip -4` of the first PowerShell probe | `Yes` | stopped | no process left |
 | Temporary folders of the launcher tests and probes | `Yes` | removed by the test helper | gone |

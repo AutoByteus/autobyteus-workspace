@@ -173,6 +173,7 @@ Union, after reading the Test Impact Plan:
 | API-13 | - | `No user sequence` | typechecks and the `others` group | `Existing Test` | both typechecks; `pnpm test-catalog:files others` by layer | every ticket |
 | API-14 | UC-002 / AC-009 | `Passed` | installed PowerShell launcher of the previous revision: notice | `Temporary Probe` | base `.ps1` launcher `status` and `upgrade --all` with the new revision file published; `pwsh`, fake Docker | AC-009 says "an installed launcher"; only bash ran it |
 | API-15 | UC-001 / AC-001, AC-008 | `UC-001, as written` | PowerShell address check on a real computer with Tailscale off | `Temporary Probe` | `Get-HostTailscaleAddress` with this Mac's real CLI and real sockets; `Test-ComputerHasAddress` for present and absent | the Windows runner uses a stand-in CLI |
+| API-16 | UC-001, 003 / AC-001, AC-002, AC-004 | `UC-003, as written` | macOS: a real Tailscale client on a real `utun` interface, real `ifconfig`, the system's bash 3.2; Docker faked | `Journey` | throwaway macOS VM, its own control server: a node the base launcher made with Tailscale on is not recreated by the update; then off, then on; the base launcher off for the premise | the user's platform with Tailscale on had not been run live; added after the first result, before the handoff |
 
 - Test progress log needed: `Yes`
 
@@ -219,7 +220,7 @@ None.
 | Docker Desktop for Windows' own refusal text (R-1) | no such engine available | low: an unknown text gives the old retries and the new "volumes are kept" line | `No` | none |
 | A real daemon behind the launcher | `TESTING.md` forbids it | low: the run arguments are asserted | `No` | none |
 | Windows PowerShell 5.1 | the launcher cannot create a node there before or after (FU-003) | the Windows install line runs 5.1 | `No` | FU-003 |
-| macOS with the real Tailscale switched on | the user's Tailscale is never switched | negligible: an address Docker could publish on is on an interface; Apple's `ifconfig` source prints it in the matched shape; Linux run live | `No` | none |
+| The user's own Mac with its Tailscale switched on | the user's Tailscale is never switched | negligible: run in a macOS VM with a real client (API-16) | `No` | none |
 | `tests/e2e/others/native-video-node.mjs` (group `others`) | a server a phone app is run against; no pass or fail | none for this change | `No` | none |
 
 ## Ambiguities Or Reroute Triggers

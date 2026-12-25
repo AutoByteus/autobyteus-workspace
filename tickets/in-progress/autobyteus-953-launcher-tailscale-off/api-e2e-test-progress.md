@@ -28,3 +28,5 @@
 | 2026-12-25 08:07:40 | API-06 | Started |  | api06.py |
 | 2026-12-25 08:08:14 | API-06 | Completed | Pass | no docker run/rm/stop by the three commands on the base-made node; same as base; a first run failed two too-strict checks of mine (volume inspect, UPDATED_AT) |
 | 2026-12-25 08:13:19 | API-11 | Completed | Pass | licensing, hygiene, catalog, module cycles, secret gate on d8eed3b224; no Started row |
+| 2026-12-25 08:14:08 | API-16 | Started |  | macOS VM ab953-mac, real tailscaled |
+| 2026-12-25 08:17:15 | API-16 | Completed | Pass | macOS VM, real tailscaled: address found on utun when on, gone when off; base fails, new works; VM deleted |
