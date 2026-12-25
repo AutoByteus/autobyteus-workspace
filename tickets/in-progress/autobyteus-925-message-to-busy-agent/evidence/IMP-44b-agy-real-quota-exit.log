@@ -3,34 +3,34 @@
 # agy 1.6.4; model gemini-4-hydrogen-low; temp HOME with a copied sign-in token; node v22.23.1
 # Date: 2026-12-25T10:58:41.233Z; load: 6.9 7.1 9.1
 
- 5 ms down AGENT_STATUS idle 
+ 5 ms down AGENT_STATUS idle
      0 ms up SEND_MESSAGE "Remember the word PELICAN. Run the shell command `sleep 173` in the foreground, wait for it to end, then reply done."
- 4 ms down AGENT_STATUS initializing 
- 7 ms down AGENT_COMMAND_ACK accepted 
- 8 ms down AGENT_STATUS running 
- 9 ms down TURN_STARTED 
- 1798 ms down TOOL_EXECUTION_STARTED run_command step 2 
+ 4 ms down AGENT_STATUS initializing
+ 7 ms down AGENT_COMMAND_ACK accepted
+ 8 ms down AGENT_STATUS running
+ 9 ms down TURN_STARTED
+ 1798 ms down TOOL_EXECUTION_STARTED run_command step 2
   2173 ms up SEND_MESSAGE "What is 17 + 25? Reply with the number only."
- 2290 ms down AGENT_COMMAND_ACK accepted 
+ 2290 ms down AGENT_COMMAND_ACK accepted
   2373 ms up SEND_MESSAGE "Multiply that number by 2. Reply with the number only."
- 2375 ms down AGENT_COMMAND_ACK accepted 
+ 2375 ms down AGENT_COMMAND_ACK accepted
 PASS both messages wait while the agent works {"turns":1,"programs":1}
   2576 ms up INTERRUPT_GENERATION
- 2604 ms down TURN_INTERRUPTED 
- 2604 ms down AGENT_STATUS idle 
- 2605 ms down AGENT_STATUS initializing 
- 2876 ms down AGENT_COMMAND_ACK accepted 
- 5120 ms down AGENT_STATUS running 
- 5120 ms down TURN_STARTED 
+ 2604 ms down TURN_INTERRUPTED
+ 2604 ms down AGENT_STATUS idle
+ 2605 ms down AGENT_STATUS initializing
+ 2876 ms down AGENT_COMMAND_ACK accepted
+ 5120 ms down AGENT_STATUS running
+ 5120 ms down TURN_STARTED
  5579 ms down TURN_FAILED AGY_TURN_ERROR (Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 4m45s.)
  5579 ms down ERROR AGY_TURN_ERROR (Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 4m45s.)
- 5579 ms down AGENT_STATUS error 
- 5579 ms down AGENT_STATUS initializing 
- 5579 ms down AGENT_STATUS running 
- 5579 ms down TURN_STARTED 
+ 5579 ms down AGENT_STATUS error
+ 5579 ms down AGENT_STATUS initializing
+ 5579 ms down AGENT_STATUS running
+ 5579 ms down TURN_STARTED
  5890 ms down ERROR AGY_PROCESS_ERROR (Antigravity runtime stopped unexpectedly.)
- 5890 ms down AGENT_STATUS offline 
- 5890 ms down TURN_INTERRUPTED 
+ 5890 ms down AGENT_STATUS offline
+ 5890 ms down TURN_INTERRUPTED
 probe failed: timed out: both waiting messages answered
 n/T/agy-stop-live-yirzoh/workspace
 Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-stop-live-yirzoh/workspace.
@@ -55,5 +55,5 @@ after shutdown: agy programs 0, held commands 0
  5443 ms down TURN_FAILED AGY_TURN_ERROR (Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9m40s.)
  5443 ms down ERROR AGY_TURN_ERROR (Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9m40s.)
  5458 ms down ERROR AGY_PROCESS_ERROR (Antigravity runtime stopped unexpectedly.)
- 5458 ms down AGENT_STATUS offline 
+ 5458 ms down AGENT_STATUS offline
 probe failed: timed out: both waiting messages answered

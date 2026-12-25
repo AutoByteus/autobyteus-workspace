@@ -1,7 +1,7 @@
 # Check IMP-41: every scripted-Antigravity transport file and the other callers of an Antigravity Stop, start, restore or switch
 # Scripted-Antigravity end-to-end files, one vitest run per file
 # Command per file: env -i PATH HOME=<temp> USER LANG TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs caffeinate -i pnpm exec vitest run <file> --maxWorkers=2
-# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; changed since it: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts 
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; changed since it: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts
 # Environment: macOS arm64, v22.23.1; built server; started 2026-12-25T09:53:52Z; load: 9.86 20.85 32.40
 ===== tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts (load: 9.86 20.85 32.40)
  Test Files  1 passed (1)
@@ -136,7 +136,7 @@ exit 0
 ## delegated-copy-model-change alone, twice (the failure above is FU-923-01, an earlier ticket's follow-up)
 # Scripted-Antigravity end-to-end files, one vitest run per file
 # Command per file: env -i PATH HOME=<temp> USER LANG TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs caffeinate -i pnpm exec vitest run <file> --maxWorkers=2
-# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; changed since it: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts 
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; changed since it: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts
 # Environment: macOS arm64, v22.23.1; built server; started 2026-12-25T10:25:28Z; load: 6.41 9.74 12.95
 ===== tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (load: 6.41 9.74 12.95)
      × DCM-729: interrupt only with permission, report interrupted even on release refusal (false) 8591ms

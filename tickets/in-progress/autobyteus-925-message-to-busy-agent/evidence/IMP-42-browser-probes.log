@@ -2,7 +2,7 @@
 
 ## send delivery
 # Command: env -i PATH HOME TMPDIR caffeinate -i pnpm -C autobyteus-web test:e2e:send-delivery --output-dir <fresh> --browser-executable <Playwright chrome-headless-shell 1234>
-# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; uncommitted: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-handoff.md tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-revision-record.md tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-agy-stop-live.mjs 
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; uncommitted: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-handoff.md tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-revision-record.md tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-agy-stop-live.mjs
 # Environment: macOS arm64, v22.23.1; load: 16.20 11.40 12.27; 2026-12-25T10:31:47Z
 [send-delivery] SDD-01 Pass
 [send-delivery] SDD-03 Pass
@@ -28,7 +28,7 @@
 
 ## Stop generation
 # Command: env -i PATH HOME TMPDIR caffeinate -i pnpm -C autobyteus-web test:e2e:stop-generation --output-dir <fresh> --browser-executable <Playwright chrome-headless-shell 1234>
-# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; uncommitted: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-handoff.md tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-revision-record.md tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-agy-stop-live.mjs 
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; uncommitted: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-handoff.md tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-revision-record.md tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-agy-stop-live.mjs
 # Environment: macOS arm64, v22.23.1; load: 17.83 18.71 15.18; 2026-12-25T10:39:03Z
 [stop-generation] SGD-01 Pass
 [stop-generation] SGD-03 Pass
