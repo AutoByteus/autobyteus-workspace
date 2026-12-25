@@ -14,6 +14,7 @@
 | CRR-008 | `code-review-report.md` | Implementation review, round 7 / IR-006 | Fail | Fail | CR-005, TR-001, CR-004 |
 | CRR-009 | `code-review-report.md` | Implementation review, round 8 / IR-007 | Fail | Pass | CR-005 |
 | CRR-010 | `api-e2e-test-review-report.md` | Test-code review, round 2 / API-REV-005 | Fail | Pass | TR-001, TR-002, TR-003 |
+| CRR-011 | `code-review-report.md` | Implementation review, round 9 / IR-008 (base merge) | Pass | Fail | CR-006 |
 
 ## Revision Entries
 
@@ -285,3 +286,30 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: none; no score in this entry point. `Large` / `High` unchanged
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: WSL, Linux and Windows not run; an Org member's Stop not run in the app; two merge conflicts with `origin/personal`; two sentences of `design-spec.md` (353, 733) outdated since TR-001
+
+### CRR-011 — The base merge is right; together the two sides show a wrong Grok cost
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: implementation review, round 9
+- Review scope: `Targeted Delta Review` of the merge `569d39421b`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; DR-001
+- Relevant solution revision IDs: SR-014
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-008
+- Relevant API/E2E revision IDs: API-REV-005
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass` (CRR-009, CRR-010)
+- Current authoritative result: `Fail`, 9.7 / 10, `Design Impact`, Solution Designer
+- What changed in the review result and why: the merged base chooses Grok's price step by the call count Grok reports. For a turn that took a message while Grok wrote, that count is one short, so the cost can be shown twice as high. `FU-022` named only the statistics; I overruled it. `FU-021` stays a follow-up.
+- Supported product scenario / material-premise basis changes: SC-8 added
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None open | - | - | - | - |
+
+- New or remaining finding IDs: CR-006 (High, category 1). Candidates C-27 and C-28 rejected
+- Material score or classification changes: category 1 from 10 to 7. `Large` / `High` unchanged
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: the first case of `agy-stop-waiting-messages.e2e.test.ts` is not steady (API/E2E's next round); nobody ran the app or a real model on the merged tree
