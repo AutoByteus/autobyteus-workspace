@@ -18,7 +18,9 @@ export {
   type BackgroundTaskStart,
   type BackgroundTaskEnd,
   type BackgroundTaskOutcome,
-  type BackgroundCommandStarted
+  type BackgroundCommandStarted,
+  type RunningCommandMoved,
+  type CommandNotStarted
 } from './types.js';
 export {
   BackgroundProcessManager,
@@ -26,4 +28,10 @@ export {
   type BackgroundTaskChangeListener
 } from './background-process-manager.js';
 export { getBackgroundManager } from './background-process-context.js';
+export {
+  COMMAND_HELD_BACK_NOTE,
+  formatTaskDuration,
+  runningCommandMovedNote,
+  type MovedCommand
+} from './running-command-notes.js';
 export type { CommandSession, CommandSessionFactory, TerminalCommand, TerminalSession, TerminalSessionFactory } from './terminal-session.js';

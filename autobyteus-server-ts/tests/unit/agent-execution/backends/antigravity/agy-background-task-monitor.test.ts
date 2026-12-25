@@ -133,18 +133,24 @@ describe("AgyBackgroundTaskMonitor (DS-003)", () => {
     expect(emitted[1]).toEqual([{ ...running, status: "stopped", endReason: "run_ended" }]);
   });
 
-  it("emits nothing after stopAll and ignores later tracking (AC-013c)", async () => {
+  it("watches nothing after stopAll until a later program reports a task (AC-013c; autobyteus-925 AC-016)", async () => {
     const { monitor, emitted, scans, scanExitMessages } = setup();
     monitor.track([daemon]);
     monitor.stopAll();
     scans.push({ settledFiles: ["m.json"], exits: [{ stepIndex: 2, exitCode: 0, summary: null }], problem: null });
+    const stopped = { ...running, status: "stopped", endReason: "run_ended" };
 
     await vi.advanceTimersByTimeAsync(10_000);
-    monitor.track([{ ...daemon, stepIndex: 9 }]);
     monitor.stopAll();
-
-    expect(emitted).toEqual([[running], [{ ...running, status: "stopped", endReason: "run_ended" }]]);
+    expect(emitted).toEqual([[running], [stopped]]);
     expect(scanExitMessages).not.toHaveBeenCalled();
+
+    monitor.track([{ ...daemon, stepIndex: 9 }]);
+    const second = { ...running, taskId: `${conversation}/task-9` };
+    expect(emitted[2]).toEqual([second]);
+    expect(monitor.list()).toEqual([stopped, second]);
+    monitor.stopAll();
+    expect(monitor.list()).toEqual([stopped, { ...second, status: "stopped", endReason: "run_ended" }]);
   });
 
   it("treats a throwing scanner as unreadable rather than failing", async () => {

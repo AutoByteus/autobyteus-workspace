@@ -1,0 +1,8 @@
+{
+  "case": "LIVE-TEAM-INT",
+  "model": "gemini-4-hydrogen-medium",
+  "teamRunId": "agy_recovery_pair_919f2ffd_1d50_4aa8_bd89_d9fe55_75c633c737b84999a9d199c00db9e3bb",
+  "alpha": "agy_recovery_alpha_919f2ffd_1d50_4aa8_bd89_d9fe5_d83987646de746aba2e9d381845dcf9c",
+  "result": "Fail",
+  "error": "AssertionError: remember turn: expected false to be true // Object.is equality"
+}

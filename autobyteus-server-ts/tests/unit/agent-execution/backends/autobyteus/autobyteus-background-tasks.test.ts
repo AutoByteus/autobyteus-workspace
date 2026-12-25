@@ -61,7 +61,8 @@ suite("AutoByteusAgentRunBackend background tasks", () => {
     expect(current()).toEqual([]);
     expect(runningBackgroundTaskCount(backend.backgroundTaskInspection)).toBe(0);
 
-    const { started } = await manager.run("sleep 0.3; exit 3", cwd, { background: true });
+    const outcome = await manager.run("sleep 0.3; exit 3", cwd, { background: true });
+    const started = outcome.kind === "ended" ? outcome.started : [];
     expect(runningBackgroundTaskCount(backend.backgroundTaskInspection)).toBe(1);
     expect(backend.backgroundTaskNotices.kind).toBe("platform");
     if (backend.backgroundTaskNotices.kind !== "platform") return;

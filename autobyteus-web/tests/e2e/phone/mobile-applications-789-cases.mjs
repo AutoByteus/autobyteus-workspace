@@ -2,7 +2,7 @@
 // phone's one row, with its help text; a choice and a multi-choice open the phone's sheets; a text or number setting opens
 // a sheet with a real field; Save shows only after a change, and a refusal shows at the setting. Cases of
 // `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-applications-781-cases.mjs` on its stack (the node apps781
-// and the phone paired to it at 390×844), after MSP-781-6 (`--cases=MSP-789-1,MSP-789-2` runs only these).
+// and the phone paired to it at 390×844), after MSP-781-6 (`--cases=MSP-789-1,MSP-789-2,MSP-86-1` runs only these).
 //
 // Phone Radar: a test application with Lead Radar 1.2.0's own settings (its `application.json` configurationFields, copied
 // below: two long labels, help text, a three-way choice, the nine sites, a number from 1 to 20 and a required key).
@@ -18,7 +18,18 @@
 //                  the key is its state only ("Saved", a lock). No sideways scroll at 390 or 360 px.
 //   MSP-789-2 REQ-017  Another application (Phone Probe): the same rows (its text setting opens the same sheet; its key
 //                  the same locked state row), no Save before a change.
-export const MOBILE_APPLICATIONS_789_CASE_IDS = ['MSP-789-1', 'MSP-789-2'];
+//   MSP-86-1 autobyteus-86 (AC-004, AC-005) Configure says which conversations its agent settings reach: the sentence once,
+//                  above the first agent or team, untouched, after an agent's change (Save, no note about new work), after a
+//                  setting's change (the note by Save), after Save and at 360 px; below the notice of an application that
+//                  cannot run; and in Simplified Chinese.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+export const MOBILE_APPLICATIONS_789_CASE_IDS = ['MSP-789-1', 'MSP-789-2', 'MSP-86-1'];
+
+// REQ-001 and REQ-002 of autobyteus-86, as approved.
+const NEW_CONVERSATIONS_SENTENCE = 'New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.';
+const NEW_CONVERSATIONS_SENTENCE_ZH = '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。';
 
 /** Lead Radar 1.2.0's settings (lead-radar `application.json`, configurationFields). */
 export const LEAD_RADAR_FIELDS = [
@@ -34,10 +45,10 @@ export const LEAD_RADAR_FIELDS = [
 /**
  * @param ctx the 781 stack: `runCase`, `selected`, `page`, `node`, `importApplications(specs)` (→ `{ app }`), `probeId`
  *   (Phone Probe's application ID), `shot`, `text`, `waitFor`, `assert`, `sleep`, `toApplications`, `waitState`, `layout`,
- *   `setCase`.
+ *   `setCase`, `outputDir`.
  */
 export const runMobileApplications789Cases = async (ctx) => {
-  const { runCase, selected, page, node, importApplications, probeId, shot, text, waitFor, assert, sleep, toApplications, waitState, layout, setCase } = ctx;
+  const { runCase, selected, page, node, importApplications, probeId, shot, text, waitFor, assert, sleep, toApplications, waitState, layout, setCase, outputDir } = ctx;
   if (selected && !MOBILE_APPLICATIONS_789_CASE_IDS.some(id => selected.has(id))) return;
   const sel = id => `[data-testid="${id}"]`;
   const row = key => `mobile-application-setting-${key}`;
@@ -198,6 +209,132 @@ export const runMobileApplications789Cases = async (ctx) => {
     const key = all.find(entry => entry.id === row('apiKey'));
     assert(greeting?.toggle && !greeting.input && sheet.input === 1 && sheet.done === 1, 'REQ-017 another application\'s text setting: the same row and sheet', facts);
     assert(key?.lock && !key.toggle && saveBefore === 0, 'REQ-017 its key: the same locked state row; no Save before a change', facts);
+    return facts;
+  });
+
+  /** The sentence about new and existing conversations, and what is around it, as the phone draws Configure. */
+  const sentenceFacts = (on) => on.evaluate(() => {
+    const root = document.querySelector('[data-testid="mobile-application-configure"]');
+    const scroll = root?.querySelector('[data-testid="mobile-application-configure-scroll"]');
+    const notes = [...(root?.querySelectorAll('[data-testid="mobile-application-new-conversations-note"]') ?? [])];
+    const note = notes[0];
+    const slot = root?.querySelector('section[data-testid^="mobile-application-slot-"]');
+    const notice = root?.querySelector('[data-testid="mobile-application-readiness-notice"]');
+    const follows = (first, second) => Boolean(first && second && (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING));
+    return {
+      count: notes.length, text: note?.textContent?.replace(/\s+/g, ' ').trim() ?? null, visible: Boolean(note?.checkVisibility()),
+      top: note && scroll ? Math.round(note.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop) : null,
+      aboveFirstSlot: follows(note, slot), notice: Boolean(notice), belowNotice: follows(notice, note),
+      newWorkNotes: [...(root?.querySelectorAll('[data-testid="mobile-application-configure-running-note"]') ?? [])].map(el => el.textContent.trim()),
+      saveBar: Boolean(root?.querySelector('[data-testid="mobile-application-configure-save-bar"]')),
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+  const shownOnce = (facts, expected) => facts.count === 1 && facts.text === expected && facts.visible && facts.aboveFirstSlot && facts.sideways <= 0;
+
+  await runCase('MSP-86-1', async () => {
+    setCase('MSP-86-1');
+    const name = 'Phone Sentence';
+    const { app } = await importApplications([
+      { localId: 'phone-sentence', name, fields: [{ key: 'greeting', label: 'Greeting', kind: 'text', default: 'hello', maxLength: 40 }] },
+      // Its team's model is one the runtime does not list, so it cannot run and Configure shows the notice.
+      { localId: 'phone-sentence-blocked', name: 'Phone Sentence Blocked', fields: [], model: 'gemini-retired-86' },
+    ]);
+    const id = app['phone-sentence'];
+    const blockedId = app['phone-sentence-blocked'];
+    assert(Boolean(id) && Boolean(blockedId), 'the two test applications imported', { app });
+    // A list the phone already shows does not hold them yet (MSP-789-2 ends on it): leave it, so it is read again.
+    await toApplications();
+    await page.locator(`${sel('mobile-applications')} ${sel('mobile-screen-back')}`).click();
+    await page.locator(sel('mobile-applications')).waitFor({ state: 'detached', timeout: 10_000 });
+
+    await openConfigure(id, name);
+    const untouched = await sentenceFacts(page);
+    await shot('MSP-86-1-untouched');
+
+    // An agent setting changes while the application runs: the team's folder, opened by its path.
+    const folder = path.join(path.dirname(node.dataDir), 'sentence-folder');
+    await fs.mkdir(folder, { recursive: true });
+    await page.locator(sel('mobile-application-folder-probeTeam-toggle')).click();
+    await page.locator(sel('mobile-application-folder-path-probeTeam')).fill(folder);
+    await page.locator(sel('mobile-application-folder-open-probeTeam')).click();
+    await waitFor('the folder on its row', async () => (await text('mobile-application-folder-probeTeam-value')) === 'sentence-folder', 30_000);
+    if (await page.locator(sel('mobile-application-folder-probeTeam-sheet')).count()) await page.keyboard.press('Escape');
+    await page.locator(sel('mobile-application-folder-probeTeam-sheet')).waitFor({ state: 'detached', timeout: 10_000 });
+    await page.locator(sel('mobile-application-configure-save-bar')).waitFor({ timeout: 10_000 });
+    await sleep(400);
+    const agentChanged = await sentenceFacts(page);
+    await shot('MSP-86-1-agent-changed');
+
+    // A setting of the application's own changes too: the note is for that.
+    await page.locator(sel('mobile-application-setting-greeting-toggle')).click();
+    await page.locator(sel('mobile-application-setting-greeting-input')).fill('hi');
+    await page.locator(sel('mobile-application-setting-greeting-done')).click();
+    await page.locator(sel('mobile-application-setting-greeting-sheet')).waitFor({ state: 'detached', timeout: 10_000 });
+    await sleep(400);
+    const settingChanged = await sentenceFacts(page);
+    await shot('MSP-86-1-setting-changed');
+
+    await page.locator(sel('mobile-application-configure-save')).click();
+    await waitFor('the save to finish', async () => (await saveBar()) === 0 || (await page.locator(sel('mobile-application-configure')).count()) === 0, 30_000);
+    await openConfigure(id, name);
+    const afterSave = await sentenceFacts(page);
+    const savedFolder = await text('mobile-application-folder-probeTeam-value');
+    await shot('MSP-86-1-after-save');
+
+    await page.setViewportSize({ width: 360, height: 844 });
+    await sleep(500);
+    const at360 = await sentenceFacts(page);
+    await shot('MSP-86-1-360');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await sleep(300);
+
+    // An application that cannot run: the notice, then the sentence, then the agents.
+    await toApplications();
+    await page.locator(sel(`mobile-application-row-${blockedId}`)).click();
+    await page.locator(sel('mobile-application-state-configure')).click({ timeout: 60_000 });
+    await page.locator(sel('mobile-application-readiness-notice')).waitFor({ timeout: 60_000 });
+    await page.locator('section[data-testid^="mobile-application-slot-"]').first().waitFor({ timeout: 30_000 });
+    const blocked = await sentenceFacts(page);
+    await shot('MSP-86-1-cannot-run');
+    await toApplications();
+
+    // The same Configure on a phone set to Simplified Chinese: the same paired phone, its app's language chosen.
+    const chinese = await page.context().browser().newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
+      locale: 'zh-CN', timezoneId: 'UTC', storageState: await page.context().storageState() });
+    let zh;
+    try {
+      await chinese.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
+      const other = await chinese.newPage();
+      other.setDefaultTimeout(60_000);
+      await other.goto(`${new URL(page.url()).origin}/mobile/`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+      await other.locator(sel('mobile-run-list')).waitFor();
+      await other.locator(sel('mobile-menu-button')).click();
+      await other.locator(sel('mobile-menu-applications')).click();
+      await other.locator(sel(`mobile-application-row-${id}`)).click();
+      await other.locator(sel('mobile-application-menu-button')).click();
+      await other.locator(sel('mobile-application-configure-item')).click();
+      await other.locator('section[data-testid^="mobile-application-slot-"]').first().waitFor();
+      await sleep(500);
+      zh = await sentenceFacts(other);
+      await other.screenshot({ path: path.join(outputDir, 'MSP-86-1-chinese.png') });
+    } finally {
+      await chinese.close();
+    }
+
+    const facts = { untouched, agentChanged, settingChanged, afterSave, savedFolder, at360, blocked, zh };
+    assert(shownOnce(untouched, NEW_CONVERSATIONS_SENTENCE) && !untouched.saveBar && untouched.newWorkNotes.length === 0,
+      'AC-004 untouched: the sentence once above the first agent or team, no Save', facts);
+    assert(shownOnce(agentChanged, NEW_CONVERSATIONS_SENTENCE) && agentChanged.saveBar && agentChanged.newWorkNotes.length === 0,
+      'AC-004 an agent changed while running: Save, the sentence, and no note about new work', facts);
+    assert(shownOnce(settingChanged, NEW_CONVERSATIONS_SENTENCE) && settingChanged.saveBar
+      && JSON.stringify(settingChanged.newWorkNotes) === JSON.stringify([`Changes apply to ${name}'s new work. Agents working now keep their current settings.`]),
+      'AC-004 a setting changed too: the note by Save, for it, and the sentence', facts);
+    assert(shownOnce(afterSave, NEW_CONVERSATIONS_SENTENCE) && !afterSave.saveBar && savedFolder === 'sentence-folder', 'AC-004 after Save: the sentence stays, the change is saved', facts);
+    assert([agentChanged, settingChanged, afterSave].every(entry => entry.top === untouched.top), 'AC-004 the sentence does not move', facts);
+    assert(shownOnce(at360, NEW_CONVERSATIONS_SENTENCE), 'at 360 px: whole, and no sideways scroll', facts);
+    assert(shownOnce(blocked, NEW_CONVERSATIONS_SENTENCE) && blocked.notice && blocked.belowNotice, 'REQ-001 below the notice that the application cannot run', facts);
+    assert(shownOnce(zh, NEW_CONVERSATIONS_SENTENCE_ZH), 'AC-005 the Simplified Chinese sentence', facts);
     return facts;
   });
 };

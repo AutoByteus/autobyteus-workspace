@@ -1,0 +1,66 @@
+Check: IMP-06
+Command: the others group: vitest run <its 37 server files>; node --test <its 8 script files>; pnpm -C autobyteus-ts exec vitest run tests/unit/others; pnpm test:native-input-history; pnpm test:conversation-order
+Commit: c2a7a99784
+Environment: Linux 7.0.0-48 x86_64, Node v22.23.2, env -i with scratch HOME and TMPDIR, umask 022
+Date: 2026-12-25
+----
+== server files (37)
+ Test Files  37 passed (37)
+== script files (8)
+# tests 116
+# pass 116
+# fail 0
+== autobyteus-ts others
+ Test Files  2 passed (2)
+== native-input-history
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+== conversation-order
+     → Test timed out in 120000ms.
+     → Test timed out in 120000ms.
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run goes on while the page is disconnected
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected
+Error: Test timed out in 120000ms.
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it 
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the page reconnects at any step, also while t
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnecte
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compact
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the page reconnects at any step, also while the run 
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, repl
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replie
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture mult
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view
+ Test Files  2 failed | 1 passed (3)
+      Tests  15 failed | 70 passed (85)
+   Duration  1038.44s (transform 14.75s, setup 35.45s, collect 18.35s, tests 1037.25s, environment 715ms, prepare 724ms)
+== first history-frames-writers error
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorde
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorde
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "run_id"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [
+      "run_summary_after_event"
+    ],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+ ❯ tokenUsageUpdateOf ../autobyteus-server-ts/src/agent-execution/domain/token-usage-update.ts:7:38
+      5| export const tokenUsageUpdateOf = (payload: object): AgentTokenUsageUp…
+      6|   const usage = payload as TokenUsageUpdatedPayload;
+      7|   return agentTokenUsageUpdateSchema.parse({
+       |                                      ^

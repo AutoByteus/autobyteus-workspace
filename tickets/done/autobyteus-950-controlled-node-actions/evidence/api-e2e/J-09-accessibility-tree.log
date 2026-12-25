@@ -1,0 +1,66 @@
+# J-09 (QR-003), added check: the accessibility snapshot (Playwright ariaSnapshot) of each row of the running packaged app.
+# Command: node h/drive.mjs a h/ax.mjs "<state>" on instance studio-mac; HEAD 3cf9a4473e (last source commit 60bd785259); Darwin 25.6.0 arm64; 2026-12-25
+# Look for: img "Not reachable now"/"Reachable now" (the dot), "Version / Auto-update / Pairing" read as text, buttons named with the node.
+# No real screen reader was run.
+
+== workshop-pc off, lab-pc off
+-- node-list-card
+- listitem:
+  - img "Not reachable now"
+  - 'button "Click to rename: workshop-pc"': workshop-pc
+  - paragraph: 127.0.0.1:60749
+  - text: Version Unknown Auto-update Pairing
+  - paragraph:
+    - text: Paired
+    - button "Unpair workshop-pc": Unpair
+  - button "Connection details"
+  - button "Open workshop-pc in its own window": Open
+  - button "Remove workshop-pc from this AutoByteus": Remove
+  - paragraph:
+    - text: Not reachable. Nothing answers at that address and port.
+    - button "Check again"
+-- node-list-card
+- listitem:
+  - img "Not reachable now"
+  - 'button "Click to rename: lab-pc"': lab-pc
+  - paragraph: localhost:61281
+  - text: Version Unknown Auto-update Pairing
+  - paragraph:
+    - text: Paired
+    - button "Unpair lab-pc": Unpair
+  - button "Connection details"
+  - button "Open lab-pc in its own window": Open
+  - button "Remove lab-pc from this AutoByteus": Remove
+  - paragraph:
+    - text: Not reachable. Nothing answers at that address and port.
+    - button "Check again"
+== workshop-pc on, lab-pc off
+-- node-list-card
+- listitem:
+  - img "Reachable now"
+  - 'button "Click to rename: workshop-pc"': workshop-pc
+  - paragraph: 127.0.0.1:60749
+  - text: Version
+  - paragraph: 1.5.21-beta.9
+  - text: Auto-update Pairing
+  - paragraph:
+    - text: Paired
+    - button "Unpair workshop-pc": Unpair
+  - button "1 Agent"
+  - button "Open workshop-pc in its own window": Open
+  - button "Remove workshop-pc from this AutoByteus": Remove
+-- node-list-card
+- listitem:
+  - img "Not reachable now"
+  - 'button "Click to rename: lab-pc"': lab-pc
+  - paragraph: localhost:61281
+  - text: Version Unknown Auto-update Pairing
+  - paragraph:
+    - text: Paired
+    - button "Unpair lab-pc": Unpair
+  - button "Connection details"
+  - button "Open lab-pc in its own window": Open
+  - button "Remove lab-pc from this AutoByteus": Remove
+  - paragraph:
+    - text: Not reachable. Nothing answers at that address and port.
+    - button "Check again"

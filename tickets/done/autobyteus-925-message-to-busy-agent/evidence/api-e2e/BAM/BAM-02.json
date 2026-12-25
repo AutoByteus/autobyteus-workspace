@@ -1,0 +1,10 @@
+{
+  "latencyMs": 3079,
+  "message": {
+    "role": "user",
+    "content": "You received a message from the agent with sender run id \"busy_sender_aff268ff_e7e8bbd518b942f1a55d39fc35428958\".\nmessage:\nMSG-BAM02 What is 17 + 25? Answer now. Your command stays valid."
+  },
+  "senderToolResult": [
+    "{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Message delivered.\",\"target_agent_run_id\":\"busy_worker_369943d6_ab3348a825964dc09a61b1281ffc01d2\"}"
+  ]
+}

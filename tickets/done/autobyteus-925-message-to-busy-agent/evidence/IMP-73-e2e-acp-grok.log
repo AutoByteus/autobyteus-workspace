@@ -1,0 +1,30 @@
+# IMP-73: the E2E files that run through the ACP session and Grok's profile, with SR-015 built
+# Command: env -i PATH HOME=<temp> TMPDIR RUN_GROK_VERSIONS_E2E=1 RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 pnpm exec vitest run <file> --no-watch --maxWorkers=1, one run per file, under caffeinate -i
+# Commit: the tree committed with IR-009 (before the commit); macOS arm64, Node v22.23.1; real Grok 1.x and 2.0.25 installed by the test, scripted local models, no account; 2026-12-25; Check ID: IMP-73
+# Look for: 11, 3 and 6 passed; grok-build-real-versions 59 of 60, the one failure "modelCallCount" 2 where 3 model calls have their tokens reported (IMP-76)
+## grok-build-runtime-replay
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  105.89s (transform 16.23s, setup 210ms, import 18.88s, tests 86.32s, environment 0ms)
+## grok-build-compaction-replay
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  19.51s (transform 13.22s, setup 258ms, import 15.12s, tests 3.48s, environment 0ms)
+## deepseek-harness-scripted-provider
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  52.78s (transform 12.98s, setup 268ms, import 15.42s, tests 36.37s, environment 0ms)
+## grok-build-real-versions
+     × stops a message taken into the running turn as its command ends 10498ms
+ FAIL  tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts > Grok 2.x > stops a message taken into the running turn as its command ends
+AssertionError: expected { grossInputTokens: 300, …(6) } to match object { grossInputTokens: 300, …(6) }
+- Expected
++ Received
+    "cacheReadInputTokens": 120,
+    "grossInputTokens": 300,
+-   "modelCallCount": 3,
++   "modelCallCount": 2,
+    "outputTokens": 60,
+ Test Files  1 failed (1)
+      Tests  1 failed | 59 passed (60)
+   Duration  425.47s (transform 6.69s, setup 156ms, import 8.68s, tests 416.25s, environment 0ms)

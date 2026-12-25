@@ -1,0 +1,37 @@
+Check: IMP-13
+Command: pnpm -C autobyteus-ts exec vitest run tests/unit --maxWorkers=2
+Commit: d6b036befd (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-24
+----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-ts
+
+ ❯ tests/unit/llm/openai-compatible-endpoint-discovery.test.ts (6 tests | 1 failed) 24ms
+     × reports only the HTTP status for a failed discovery response 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/llm/openai-compatible-endpoint-discovery.test.ts > OpenAI-compatible endpoint discovery normalization > reports only the HTTP status for a failed discovery response
+AssertionError: expected [Function] to throw error including 'Model discovery failed with status 50…' but got 'https://gateway.example.test/v1 gave …'
+
+Expected: "Model discovery failed with status 503."
+Received: "https://gateway.example.test/v1 gave no model list."
+
+ ❯ tests/unit/llm/openai-compatible-endpoint-discovery.test.ts:131:7
+    129|       apiKey: 'synthetic-discovery-key',
+    130|       fetchImpl,
+    131|     })).rejects.toThrow('Model discovery failed with status 503.');
+       |       ^
+    132|   });
+    133|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 340 passed (341)
+      Tests  1 failed | 2555 passed (2556)
+   Start at  11:35:50
+   Duration  63.45s (transform 3.60s, setup 3.84s, import 25.19s, tests 61.78s, environment 22ms)
+
+---- exit 1 after 64 s

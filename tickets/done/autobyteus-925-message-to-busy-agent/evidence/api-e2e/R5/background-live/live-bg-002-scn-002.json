@@ -1,0 +1,255 @@
+{
+  "case": "LIVE-BG-002",
+  "runId": "agy_background_live_07faecc9_5945_4b46_bdbb_d704_98e03d514f074f608982dc7fe4a51a11",
+  "model": "gemini-4-hydrogen-medium",
+  "turn": [
+    {
+      "at_ms": 3,
+      "type": "AGENT_STREAM_SNAPSHOT",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5,
+      "type": "AGENT_COMMAND_ACK",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5,
+      "type": "TURN_STARTED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5,
+      "type": "USER_MESSAGE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 5,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3456,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 3472,
+      "type": "TOOL_EXECUTION_STARTED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-d0d4f5ac-b455-4467-96c6-dfe21af8bd84-2",
+      "command": "sleep 330 && echo FINISHED_MARKER",
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 333531,
+      "type": "TOOL_EXECUTION_SUCCEEDED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-d0d4f5ac-b455-4467-96c6-dfe21af8bd84-2",
+      "command": "sleep 330 && echo FINISHED_MARKER",
+      "result": {
+        "provider_state": "DONE",
+        "output": "Duration: 5m30s\nCommand exited with code 0.\n\nCommand output:\nFINISHED_MARKER\r\n"
+      },
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 333539,
+      "type": "SEGMENT_START",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 333539,
+      "type": "SEGMENT_CONTENT",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": "STARTED\n"
+    },
+    {
+      "at_ms": 333539,
+      "type": "SEGMENT_END",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 333539,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 335228,
+      "type": "SEGMENT_START",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 335553,
+      "type": "SEGMENT_CONTENT",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": "The background task (`sleep 330 && echo FINISHED_MARKER`) completed with exit code `0` after `5m30s` and output `FINISHED_MARKER`.\n\nLog: [task-2.log](file:///Users/normy/.gemini/antigravity-cli/brain/124fdf12-d30b-429a-9370-66073fc5c06b/.system_generated/tasks/task-2.log)"
+    },
+    {
+      "at_ms": 335553,
+      "type": "SEGMENT_END",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 335553,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 335570,
+      "type": "TURN_COMPLETED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 335570,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 335570,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    }
+  ],
+  "turnEnd": "TURN_COMPLETED",
+  "runRecord": {
+    "runtimeKind": "antigravity_cli",
+    "llmModelIdentifier": "gemini-4-hydrogen-medium",
+    "runtimeReference": {
+      "runtimeKind": "antigravity_cli",
+      "sessionId": null,
+      "threadId": null
+    },
+    "isActive": true,
+    "agyProcessesForRun": 1
+  },
+  "maxSilentGapMs": 330059,
+  "turnDurationMs": 335567,
+  "result": "Pass"
+}

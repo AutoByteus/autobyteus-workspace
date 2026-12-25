@@ -1,0 +1,97 @@
+Check: IMP-35: repository and web guards
+Command: check:test-catalog, check_licensing.py, check_repository_artifact_hygiene.py, check:module-cycles --ticket, the three web guards, git diff --check (each under its "##" line)
+Commit: 4c709c4855, 0 uncommitted files outside the ticket folder (build output dist/ not counted)
+Environment: macOS 26.7.5, node v22.23.1, load { 31.34 33.33 34.63 }
+Date: 2026-12-25
+
+
+## pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3727 test files in 65 groups, 717 folder lines; OK
+
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10268
+
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129963
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+## pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 1ef51a4a18eeeabe9683bb4ad16729a2ffa39c5c
+base:      3060fe3960571960ca11cdd7a35c0d3f3a362fa5
+candidate: 4c709c4855f2b7005fa62d80c7bea91ccd0e5483 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4967 source files in 17 scopes (base), 4975 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 35; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2474 -> 2479; depth 1 85/689/62; depth 2 314/2033/108; depth 3 409/2600/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 480 -> 483; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1703; depth 1 21/72/11; depth 2 169/993/70; depth 3 216/1262/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 433 members; prior groups [430]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts, autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts, autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts:30 -> autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts:5 -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts -> autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts:3 -> autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts -> autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:31 -> autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts:2 -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-tool-projection.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts:3 -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-tool-projection.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts:21 -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+
+## pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.21-beta.2 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+## pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.21-beta.2 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+
+## pnpm -C autobyteus-web icons:check
+
+> autobyteus@1.5.21-beta.2 icons:check /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node scripts/build-icon-bundle.mjs --check
+
+[icons] the bundle is current.
+
+## git diff --check 3060fe3960 HEAD -- autobyteus-web autobyteus-server-ts/src autobyteus-ts/src
+---- exit 0 after 11 s

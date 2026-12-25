@@ -375,7 +375,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           "Without using tools, reason carefully about whether 29 multiplied by 31 is greater than 850, then answer with only YES or NO.",
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       await waitForEvent(
         events,
@@ -483,7 +483,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           `Your next action must be a single terminal tool invocation that requests approval.\nRun this exact command exactly once:\ncat '${escapeForSingleQuotedShell(sourcePath)}' > '${escapeForSingleQuotedShell(destinationPath)}'\nDo not answer in natural language before requesting approval. Do not simulate execution. If approval is denied, briefly acknowledge the denial and stop.`,
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       const approvalRequested = await waitForEvent(
         events,
@@ -591,7 +591,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           `Your next action must be a single terminal tool invocation.\nRun this exact command once:\ncat '${escapeForSingleQuotedShell(missingPath)}'\nDo not ask for approval. Do not answer in natural language before executing the command. Do not simulate failure. If the command fails, briefly report the failure and stop.`,
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       const started = await waitForEvent(
         events,
@@ -682,7 +682,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           `Use the terminal tool to execute this command exactly once:\ncat '${escapeForSingleQuotedShell(sourcePath)}' > '${escapeForSingleQuotedShell(destinationPath)}'\nThis command should require approval first. Do not simulate execution.`,
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       const approvalRequested = await waitForEvent(
         events,
@@ -781,7 +781,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           `Use the terminal tool to execute this command exactly once:\ncat '${escapeForSingleQuotedShell(sourcePath)}' > '${escapeForSingleQuotedShell(destinationPath)}'\nDo not ask for approval.`,
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       await waitForEvent(
         events,
@@ -961,7 +961,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           `Think carefully before the first tool call. Then use the terminal tool exactly twice and do not combine the commands. Do not use edit_file. Do not ask for approval. Do not simulate execution. First, think carefully about step 1 and then run exactly this command once: printf '${firstToken}\\n' > '${escapeForSingleQuotedShell(firstPath)}'. After that command completes, think carefully again about step 2 as a separate decision and then run exactly this second command once: printf '${secondToken}\\n' > '${escapeForSingleQuotedShell(secondPath)}'. Do not decide both commands in a single planning step. Only after both commands finish, reply DONE.`,
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       await waitFor(
         () =>
@@ -1068,7 +1068,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           `Do not use run_bash or any shell command. Create a Python file named ${fileName} in the current workspace. The file must define fibonacci(n) and print fibonacci(10). Actually write the file, then respond DONE.`,
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       const editSegmentStart = await waitForEvent(
         events,
@@ -1188,7 +1188,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           }),
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       const browserSuccessEvent = await waitForEvent(
         events,
@@ -1466,7 +1466,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
           }),
         ),
       });
-      expect(sendResult.forwarded).toBe(true);
+      expect(sendResult).toMatchObject({ forwarded: true });
 
       await waitForEvent(
         events,

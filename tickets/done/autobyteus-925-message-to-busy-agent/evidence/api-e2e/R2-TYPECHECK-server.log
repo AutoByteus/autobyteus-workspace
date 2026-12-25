@@ -1,0 +1,7 @@
+# command: tsc -p <tsconfig.tests.json limited to this round's two test files and src/**/*.d.ts> (temporary config, removed)
+# commit: 5ae44b9ac7cc4c0d55418a4e4a778334da814a6f plus the two test files
+# env: macOS 25.6.0, node v22.23.1, load { 30.13 29.37 25.17 }
+# date: 2026-12-24T17:14:11Z   case: R2-TYPECHECK
+errors in the two changed test files: 0
+errors in production files (src): 0
+all error lines: 0

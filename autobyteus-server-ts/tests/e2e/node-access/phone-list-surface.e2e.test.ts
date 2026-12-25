@@ -73,7 +73,7 @@ const OWNER_SETTINGS_OPERATIONS = [
   "applicationPackages", "applicationPackageDetails", "importApplicationPackage", "reloadApplicationPackage", "removeApplicationPackage",
   "applicationListing", "installListedApplication", "updateListedApplication", "reinstallListedApplication",
   "nodeVisibility", "setNodeVisibility", "privateNetwork", "foundOnPrivateNetwork", "foundOnLocalNetwork", "useVpnNetwork", "stopUsingVpnNetwork",
-  "createPairingGrant", "pairWithNode", "acceptPairRequest", "rejectPairRequest", "cancelPairRequest", "unpairPeerNode",
+  "createPairingGrant", "pairWithNode", "acceptPairRequest", "rejectPairRequest", "cancelPairRequest", "unpairPeerNode", "markPeerNodeOwn",
   "pendingPairRequests", "outstandingPairRequests",
 ];
 

@@ -184,7 +184,9 @@ search_memory." once, when its seen record was written before that.
   busy run too; a notice already on its way is not sent twice.
 - A delivered notice publishes the run's `SYSTEM_TASK_NOTIFICATION`; the web
   shows it as a "Tools updated" notice row (its own light row, autobyteus-585) with "Now available: … No longer
-  available: …". A notice not delivered stays pending for the next input.
+  available: …". A notice not delivered stays pending for the next input, also
+  when a Stop or Terminate ended its turn before its text reached the program
+  (Antigravity).
 
 ## Persisted State
 

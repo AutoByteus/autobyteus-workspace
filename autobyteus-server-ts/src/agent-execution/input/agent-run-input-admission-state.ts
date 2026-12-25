@@ -1,4 +1,3 @@
-import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 import type { AgentPendingInputDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { AgentActiveTurn } from "../events/processors/lifecycle-status/agent-turn-lifecycle-state.js";
@@ -11,28 +10,7 @@ import type {
   AgentRunInputLifecycleObserver,
   AgentRunInputRejectionCode,
 } from "./agent-run-input-contract.js";
-
-type EntryState = "reserved" | "committed" | "queued" | "claimed" | "forwarded" | "held" | "terminal";
-type InputTerminal =
-  | { kind: "completed"; turnId: string | null }
-  | { kind: "interrupted"; turnId: string | null }
-  | { kind: "failed"; code: string; message: string; turnId: string | null };
-
-type InputEntry = {
-  readonly sequence: number;
-  readonly message: AgentInputUserMessage;
-  readonly observer: AgentRunInputLifecycleObserver | null;
-  /** When the node admitted the input, ISO 8601 (autobyteus-628 D-3): the time the app shows for its message. */
-  readonly acceptedAt: string;
-  state: EntryState;
-  dispatchKind: AgentRunBackendInputDispatch["kind"] | null;
-  associatedTurnId: string | null;
-  observedTurnId: string | null;
-  pendingTerminal: InputTerminal | null;
-  heldTurnId: string | null;
-  /** A turn this entry was proven undeliverable into; it is never appended into it again. */
-  notInto: string | null;
-};
+import { requiredString, toPendingInputDto, type InputEntry, type InputTerminal } from "./agent-run-input-entry.js";
 
 export type AgentRunInputAdmission =
   | Readonly<{ accepted: false; code: AgentRunInputRejectionCode; message: string }>
@@ -52,9 +30,6 @@ export type AgentRunInputSelection = Readonly<{
   hasPendingTurnStart: boolean;
   capabilities: AgentRunBackendInputCapabilities;
 }>;
-
-const requiredString = (value: unknown): string | null =>
-  typeof value === "string" && value.trim().length > 0 ? value : null;
 
 const safeNotify = (
   observer: AgentRunInputLifecycleObserver | null,
@@ -156,8 +131,9 @@ export class AgentRunInputAdmissionState {
 
   /**
    * Claims the next input in FIFO order. Entries already forwarded into the active
-   * IDENTIFIED turn are skipped (they finish at that turn's terminal); any other
-   * non-queued entry ahead stops the walk, which preserves order and reservations.
+   * IDENTIFIED turn are skipped (they finish at that turn's terminal), and so are
+   * entries waiting in it; any other non-queued entry ahead stops the walk, which
+   * preserves order and reservations.
    */
   claimNext(selection: AgentRunInputSelection): AgentRunInputDispatchClaim | null {
     if (this.activeClaim || selection.hasPendingTurnStart) return null;
@@ -165,9 +141,8 @@ export class AgentRunInputAdmissionState {
     let entry: InputEntry | null = null;
     for (const candidate of this.entries) {
       if (candidate.state === "terminal") continue;
-      if ((candidate.state === "forwarded" || candidate.state === "held") && activeTurnId !== null && candidate.associatedTurnId === activeTurnId) {
-        continue;
-      }
+      const inTurn = candidate.state === "forwarded" || candidate.state === "held" || candidate.state === "waiting_in_turn";
+      if (inTurn && activeTurnId !== null && candidate.associatedTurnId === activeTurnId) continue;
       if (candidate.state === "queued") entry = candidate;
       break;
     }
@@ -197,16 +172,25 @@ export class AgentRunInputAdmissionState {
     return { entrySequence: entry.sequence, dispatch };
   }
 
-  isClaimForEntry(claim: AgentRunInputDispatchClaim, entrySequence: number): boolean {
-    return claim.entrySequence === entrySequence &&
-      this.activeClaim?.sequence === entrySequence;
+  /** The running turn holds the claimed message: the claim is free for the next one, and the result comes later. */
+  keepWaitingInTurn(claim: AgentRunInputDispatchClaim): boolean {
+    const entry = this.getActiveClaim(claim);
+    if (!entry) return false;
+    entry.state = "waiting_in_turn";
+    this.activeClaim = null;
+    return true;
+  }
+
+  /** True while the result of this claim's dispatch is still to be applied. */
+  awaitsResult(claim: AgentRunInputDispatchClaim): boolean {
+    return this.awaitingEntry(claim) !== null;
   }
 
   applyDispatchResult(
     claim: AgentRunInputDispatchClaim,
     result: AgentRunBackendInputDispatchResult,
   ): AgentRunInputDispatchApplication {
-    const entry = this.getActiveClaim(claim);
+    const entry = this.awaitingEntry(claim);
     if (!entry) return { forwarded: false };
 
     // The backend proved nothing reached the provider: keep the entry at its FIFO position.
@@ -264,6 +248,7 @@ export class AgentRunInputAdmissionState {
       dispatchKind: claim.dispatch.kind,
       turnId: entry.associatedTurnId,
       acceptedAt: entry.acceptedAt,
+      ...(result.interruptedBeforeDelivery ? { interruptedBeforeDelivery: true as const } : {}),
     });
     if (entry.associatedTurnId) {
       safeNotify(entry.observer, {
@@ -278,7 +263,7 @@ export class AgentRunInputAdmissionState {
   }
 
   applyDispatchFailure(claim: AgentRunInputDispatchClaim, error: unknown): void {
-    const entry = this.getActiveClaim(claim);
+    const entry = this.awaitingEntry(claim);
     if (!entry) return;
     this.failEntry(entry, {
       code: entry.observedTurnId
@@ -330,24 +315,20 @@ export class AgentRunInputAdmissionState {
   }
 
   observeTurnTerminal(terminal: Exclude<InputTerminal, { kind: "failed" }>): void {
-    const claim = this.activeClaim;
-    if (claim && this.terminalMatchesEntry(claim, terminal.turnId)) {
-      claim.pendingTerminal = terminal;
-    }
     for (const entry of [...this.entries]) {
-      if ((entry.state === "forwarded" || entry.state === "held") && this.terminalMatchesEntry(entry, terminal.turnId)) {
-        this.finishEntry(entry, terminal);
-      }
+      if (!this.terminalMatchesEntry(entry, terminal.turnId)) continue;
+      // An input still to be answered keeps the terminal until its result is applied.
+      if (this.isUnanswered(entry)) entry.pendingTerminal = terminal;
+      else if (entry.state === "forwarded" || entry.state === "held") this.finishEntry(entry, terminal);
     }
   }
 
   observeTurnFailure(input: { turnId: string; code: string; message: string }): void {
     const terminal: InputTerminal = { kind: "failed", ...input };
-    if (this.activeClaim && this.terminalMatchesEntry(this.activeClaim, input.turnId)) {
-      this.activeClaim.pendingTerminal = terminal;
-    }
     for (const entry of [...this.entries]) {
-      if ((entry.state === "forwarded" || entry.state === "held") && entry.associatedTurnId === input.turnId) {
+      if (this.isUnanswered(entry)) {
+        if (this.terminalMatchesEntry(entry, input.turnId)) entry.pendingTerminal = terminal;
+      } else if ((entry.state === "forwarded" || entry.state === "held") && entry.associatedTurnId === input.turnId) {
         this.failEntry(entry, terminal);
       }
     }
@@ -379,19 +360,7 @@ export class AgentRunInputAdmissionState {
   }
 
   pendingSnapshot(): AgentPendingInputDto[] {
-    return this.entries.filter(entry => entry.state !== "reserved" && entry.state !== "terminal").map(entry => ({
-      sequence: entry.sequence, message_id: requiredString(entry.message.metadata.message_id),
-      dedupe_key: requiredString(entry.message.metadata.dedupe_key),
-      turn_id: entry.associatedTurnId ?? entry.observedTurnId,
-      state: entry.heldTurnId ? "held" : entry.state === "forwarded" ? "forwarded" : "queued",
-      content: entry.message.content, sender_type: entry.message.senderType as AgentPendingInputDto["sender_type"],
-      // autobyteus-677 S-7: another node's owner wrote it; the window never shows it as its own person's.
-      sender_peer_node: readPeerOwnerNode(entry.message.metadata),
-      file_attachments: (entry.message.recordingFileAttachments ?? entry.message.contextFiles ?? []).map(file => ({
-        uri: file.uri, file_type: file.fileType, file_name: file.fileName,
-      })),
-      accepted_at: entry.acceptedAt,
-    }));
+    return this.entries.filter(entry => entry.state !== "reserved" && entry.state !== "terminal").map(toPendingInputDto);
   }
 
   private applyHeldProjection(entry: InputEntry): void {
@@ -443,10 +412,6 @@ export class AgentRunInputAdmissionState {
     return new Promise((resolve) => this.quiescenceWaiters.add(resolve));
   }
 
-  get queuedEntryCount(): number {
-    return this.entries.filter((entry) => entry.state === "queued").length;
-  }
-
   get isQuiescentNow(): boolean { return this.isQuiescent(); }
 
   /** Back to `queued` at its FIFO place, undelivered. */
@@ -463,6 +428,17 @@ export class AgentRunInputAdmissionState {
 
   private getActiveClaim(claim: AgentRunInputDispatchClaim): InputEntry | null {
     return this.activeClaim?.sequence === claim.entrySequence ? this.activeClaim : null;
+  }
+
+  /** The entry a claim's result is for: the claim itself, or the entry now waiting in the turn. */
+  private awaitingEntry(claim: AgentRunInputDispatchClaim): InputEntry | null {
+    return this.getActiveClaim(claim) ?? this.entries.find(
+      (entry) => entry.sequence === claim.entrySequence && entry.state === "waiting_in_turn") ?? null;
+  }
+
+  /** Claimed or waiting in the turn: its dispatch has no result yet. */
+  private isUnanswered(entry: InputEntry): boolean {
+    return entry === this.activeClaim || entry.state === "waiting_in_turn";
   }
 
   private clearClaim(entry: InputEntry): void {

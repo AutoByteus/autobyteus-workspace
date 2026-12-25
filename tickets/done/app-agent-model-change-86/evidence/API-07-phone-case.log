@@ -1,0 +1,98 @@
+Check: API-07
+Command: pnpm -C autobyteus-web build:mobile-web; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<the 12 apps781 cases> --output-dir=<fresh>
+Commit: content of 8882f18e94 (product source of f92a00678c)
+Environment: Linux 7.0.0-48, Node v22.23.2, Google Chrome headless, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-26
+
+MSP-86-1 facts from mobile-shell-probe.json of that run:
+{
+ "result": "Pass",
+ "seconds": 52.3,
+ "untouched": {
+  "count": 1,
+  "text": "New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.",
+  "visible": true,
+  "top": 12,
+  "aboveFirstSlot": true,
+  "notice": false,
+  "belowNotice": false,
+  "newWorkNotes": [],
+  "saveBar": false,
+  "sideways": 0
+ },
+ "agentChanged": {
+  "count": 1,
+  "text": "New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.",
+  "visible": true,
+  "top": 12,
+  "aboveFirstSlot": true,
+  "notice": false,
+  "belowNotice": false,
+  "newWorkNotes": [],
+  "saveBar": true,
+  "sideways": 0
+ },
+ "settingChanged": {
+  "count": 1,
+  "text": "New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.",
+  "visible": true,
+  "top": 12,
+  "aboveFirstSlot": true,
+  "notice": false,
+  "belowNotice": false,
+  "newWorkNotes": [
+   "Changes apply to Phone Sentence's new work. Agents working now keep their current settings."
+  ],
+  "saveBar": true,
+  "sideways": 0
+ },
+ "afterSave": {
+  "count": 1,
+  "text": "New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.",
+  "visible": true,
+  "top": 12,
+  "aboveFirstSlot": true,
+  "notice": false,
+  "belowNotice": false,
+  "newWorkNotes": [],
+  "saveBar": false,
+  "sideways": 0
+ },
+ "savedFolder": "sentence-folder",
+ "at360": {
+  "count": 1,
+  "text": "New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.",
+  "visible": true,
+  "top": 12,
+  "aboveFirstSlot": true,
+  "notice": false,
+  "belowNotice": false,
+  "newWorkNotes": [],
+  "saveBar": false,
+  "sideways": 0
+ },
+ "blocked": {
+  "count": 1,
+  "text": "New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there.",
+  "visible": true,
+  "top": 354,
+  "aboveFirstSlot": true,
+  "notice": true,
+  "belowNotice": true,
+  "newWorkNotes": [],
+  "saveBar": false,
+  "sideways": 0
+ },
+ "zh": {
+  "count": 1,
+  "text": "新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。",
+  "visible": true,
+  "top": 12,
+  "aboveFirstSlot": true,
+  "notice": false,
+  "belowNotice": false,
+  "newWorkNotes": [],
+  "saveBar": false,
+  "sideways": 0
+ }
+}

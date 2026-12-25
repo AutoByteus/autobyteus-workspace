@@ -262,6 +262,8 @@
 //   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
 //                  check-box sheets, a field sheet, Save only after a change, a refusal at the setting) and another
 //                  application's: `mobile-applications-789-cases.mjs`, on the 781 stack after MSP-781-6.
+//   MSP-86-1 autobyteus-86 AC-004, AC-005  Phone Configure's sentence on which conversations its agent settings reach, in
+//                  every state, below the cannot-run notice and in Simplified Chinese: in the same module, after MSP-789-2.
 //   MSP-93 autobyteus-591 AC-006  A run alpha runs for beta leaves the phone's and the desktop's run lists within one list
 //                  re-read of beta closing its Task, stays away after a reopen alone, and returns when the assigner's message
 //                  continues it (SR-010): `mobile-closed-delegation-cases.mjs` (on alpha and beta, after 526's cases; about

@@ -41,8 +41,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Peer:** a node paired with this node: each holds the other's public
   **node key** (`PeerNode`, `peers.json`, "pair", `list_peer_nodes`). *Peer*
   names a relationship; a remote node that isn't paired is not a peer, and
-  being on the same network grants nothing. A peer is `own` (your node) or
-  `teammate` (someone else's: peer only, never control).
+  being on the same network grants nothing. A peer record says `own` (your node:
+  paired by the app that controls both, or a node your app controls, see
+  *Controlled node*) or `teammate` (peer only; the pair alone does not say whose
+  node it is). Only `own` admits extensions and shared files between the two
+  nodes, and a computer with AutoByteus is never admitted.
+- **Controlled node:** a node this AutoByteus app lists: added with its access
+  code or by address (it then still needs a code), or a computer made here. The
+  app can open, change, update and remove it. Control and pairing are separate
+  (a node can be either or both), and pairing never gives control. A paired node
+  the app does not control is under **Paired nodes**; that does not make it
+  someone else's.
 - **Node key:** each node's own Ed25519 key pair
   (`<data>/remote-collaboration/node-key.pem`, mode 0600, `NodeKey`). Its
   private half never leaves the node and signs every request to a peer; a peer
@@ -979,10 +988,17 @@ The Shared File System extension (autobyteus-834,
   autobyteus-473): a Claude `run_in_background` task, an Antigravity daemon step, or, on
   the AutoByteus runtime, a command started with `run_bash(run_in_background: true)`
   or an `&` job of a foreground `run_bash` call still running when the call's
-  foreground part ended. Processes that detach themselves (`nohup`, `setsid`,
-  `disown`) are not background tasks. Its id on AutoByteus is its pid.
+  foreground part ended. A command moved to the background for an unread message is
+  one too. Processes that detach themselves (`nohup`, `setsid`, `disown`) are not
+  background tasks. Its id on AutoByteus is its pid.
 - **Background process:** the AutoByteus terminal layer's word for the OS process
   group of a background task (`BackgroundProcessManager`); not used outside it.
+- **Unread message:** a message handed to a running turn that its agent has not
+  read yet. The runtimes that can move a command count three seconds from it
+  (server docs, Agent Execution, "When A Busy Agent Reads A Message").
+- **Move to the background:** the platform's hand-over of a running foreground
+  shell command to a background task, so that the agent can read an unread
+  message. The command is not stopped; the agent decides whether to keep it.
 - **Background task notice:** the platform notice telling an AutoByteus run, in
   one batch, that background tasks it started have ended
   (`system.background_task_notifier`). Each end is reported once: in the agent's

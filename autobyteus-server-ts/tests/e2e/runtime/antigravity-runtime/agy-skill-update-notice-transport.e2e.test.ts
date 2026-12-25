@@ -116,7 +116,7 @@ suite("AGY skill update notice through the app WebSocket", () => {
     return { runId, socket, messages, until, send, notices, count, replyText, conversation };
   };
 
-  it("a busy run gets the notice as its next turn; a stopped turn keeps it pending; an idle run gets it with its next message", async () => {
+  it("a busy run gets the notice as its next turn, also when the user stops the busy turn; an idle run gets it with its next message", async () => {
     await fs.writeFile(skillMdPath, skillMd("APPLE-1111"));
     const { socket, messages, until, send, notices, count, replyText, conversation } = await openRun();
 
@@ -135,22 +135,24 @@ suite("AGY skill update notice through the app WebSocket", () => {
     expect(replyText(beforeEnd)).toContain(`Your skill package \`notice-probe\` has been updated (\`${path.dirname(skillMdPath)}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
     await wait(1_000);
 
-    // Stopped mid-turn (AGY's interrupt stops its process): a notice queued behind that turn is not lost;
-    // it returns to pending and goes out with the next message (REQ-013).
+    // Stopped mid-turn (AGY's Stop ends the turn and its program, not the run): a notice queued behind that turn is the
+    // next turn by itself, as a waiting message is (REQ-013; autobyteus-925 AC-016).
     send("HOLD the long task");
     await until(() => messages.filter((m) => m.type === "TOOL_EXECUTION_STARTED").length >= 2);
     await fs.writeFile(skillMdPath, skillMd("KIWI-5555"));
     await wait(3_000);
+    expect(notices()).toHaveLength(1);
+    const beforeStop = messages.length;
     socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload: { command_id: `interrupt-${randomUUID()}` } }));
     await until(() => messages.some((m) => m.type === "TURN_INTERRUPTED"));
+    await until(() => notices().length === 2 && replyText(beforeStop).includes("Changed files"), 30_000);
+    expect(replyText(beforeStop).startsWith(`REPLY:${HEADER}`)).toBe(true);
     await wait(1_000);
-    expect(notices()).toHaveLength(1);
     const beforeResume = messages.length;
     send("resume");
-    await until(() => notices().length === 2, 30_000);
     await until(() => replyText(beforeResume).includes("resume"), 30_000);
-    expect(replyText(beforeResume).startsWith(`REPLY:${HEADER}`)).toBe(true);
-    expect(replyText(beforeResume)).toContain("\n\nresume");
+    expect(replyText(beforeResume)).toBe("REPLY:resume");
+    expect(notices()).toHaveLength(2);
     await wait(1_000);
 
     // Idle: the change is only marked; the next message carries it in one dispatch (one turn).

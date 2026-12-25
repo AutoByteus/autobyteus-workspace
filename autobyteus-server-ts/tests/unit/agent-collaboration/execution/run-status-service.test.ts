@@ -479,7 +479,7 @@ describe("RunStatusService: a live Team's or Org's own status (autobyteus-729)",
     connection.close();
   });
 
-  it.each(["agent_team", "agent_org"] as const)("%s: the only working agent's Stop (AGY: it goes offline) tells idle; its end tells offline; a restore tells idle", async (kind) => {
+  it.each(["agent_team", "agent_org"] as const)("%s: the only working agent going offline in a live run tells idle; the run's end tells offline; a restore tells idle", async (kind) => {
     const h = harness({ agents: { run: ["a", "b", "c"] }, live: { run: { a: "running" } } });
     const { sent, connection } = h.client();
     await connection.subscribe([{ kind, runId: "run" }]);

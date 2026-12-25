@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // A message the user sends is never lost silently, in the real desktop renderer against a real node (autobyteus-540
-// REQ-001…REQ-004, AC-002…AC-004, QR-001).
+// REQ-001…REQ-004, AC-002…AC-004, QR-001), and the message box sends to a working run without stopping it
+// (autobyteus-925 REQ-011, AC-015).
 //
 // Stack (probe-owned, removed in `finally`): a built node (`autobyteus-server-ts/dist/app.js`) on a temp data root and HOME,
 // with the scripted Antigravity CLI (`tests/fixtures/agy-failure-cli.mjs`: `HOLD_TURN` keeps a turn running until it is
-// stopped, any other text is answered at once; a Stop takes the AGY run offline and the next message restores it),
+// stopped, any other text is answered at once; a Stop ends the turn and the AGY program, not the run, autobyteus-925),
 // `nuxt dev` (the desktop renderer) and fresh headless Chrome. Every `/ws/` socket of the page passes through the probe's
 // wire (`fixtures/stop-generation-wire.mjs`): it logs each message and Stop with the node's answers and each snapshot's
 // `input_state`, and can drop the page's whole path, lose a message on the way, or drop the path right after a message
@@ -14,7 +15,7 @@
 //   SDD-01 (agent), SDD-02 (team)  AC-002, REQ-001  `--rounds` times: the page's path drops and comes back, and the user
 //          sends at once: the message leaves only after the node bound the new stream (after its `CONNECTED`; a Team
 //          after its tree snapshot), the turn starts, no `SESSION_NOT_READY`, no notice. Each round ends with a Stop, so
-//          the next message also goes to a run the Stop took offline.
+//          the next message also goes to a run whose AGY program the Stop ended.
 //   SDD-03 (agent)  AC-003  The message reached a live run's node and the path dropped before its answer: after the
 //          rebind (its snapshot carries the run's input state) the message shows once, no notice, the box is empty.
 //   SDD-04 (agent)  AC-003 (queued)  Another window starts a turn while this page, on a slower downlink, still shows the run
@@ -22,7 +23,7 @@
 //          rebind's snapshot carries the run's queued input, the message shows once, no notice.
 //   SDD-05 (agent)  AC-003, AC-004 (a)  The message is lost on the way to a live run (active, idle): text (a), the message
 //          gone from the conversation, its text back in the box, the run's status unchanged.
-//   SDD-06 (agent)  AC-003, AC-004 (b)  The message is lost on the way to a run a Stop took offline (the node cannot say
+//   SDD-06 (agent)  AC-003, AC-004 (b)  The message is lost on the way to a terminated run (the node cannot say
 //          its queued input): text (b), the text back in the box.
 //   SDD-07 (agent)  AC-004 (a)  The path is down when the user sends: after the 10 s wait, text (a), the message gone, the
 //          text back, the status the one before the loss, and Send enabled (autobyteus-541 AC-004).
@@ -50,9 +51,15 @@
 //          and the notice goes.
 //   SDD-10 (agent)  REQ-003, UC-001  A new run's first message with the path down: text (a), the text back; with the path
 //          back, sending again starts the turn on the same new run.
-//   SDD-11 (agent)  AC-003 (b), design residual  The message reached the node for a run a Stop took offline and the path
+//   SDD-11 (agent)  AC-003 (b), design residual  The message reached the node for a terminated run and the path
 //          dropped before the answer: the rebind's snapshot comes before the run is active (no input state), so text (b)
 //          and the text back; the node then runs the message and it shows once.
+//   SDD-18 (agent), SDD-19 (team)  autobyteus-925 AC-015, REQ-011: the run works (a held turn). Empty box: Stop, and Enter
+//          does nothing. Text typed: Send; Enter sends one message, the button a second; no Stop is sent, the box is empty
+//          after each, the run stays Running and each message shows once. The button with an empty box then sends one Stop.
+//   SDD-20 (agent)  autobyteus-925 AC-016, REQ-008, REQ-010: two messages wait for the held turn's end (this runtime
+//          reads them only then) and the user presses Stop: each is shown once and answered, in the order sent, and the
+//          run ends Idle without an error.
 // Every notice is checked for run ids and internal words (`SESSION_NOT_READY`, stream, session, socket).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build`; Chrome.
@@ -278,6 +285,10 @@ try {
       text: notice.querySelector('[data-test="message-not-delivered-text"]')?.textContent?.trim() ?? null } : null,
     draft: areas.at(-1)?.value ?? null, count };
   }, { scope: SCOPE, marker });
+  /** The conversation's turns as shown: who speaks, what the turn reads, and whether it still waits ("Queued"). */
+  const turns = () => page.evaluate((scope) => [...document.querySelectorAll(`${scope} .conv-turn`)].map((turn) => ({
+    user: turn.classList.contains('conv-turn-user'), text: turn.innerText.replace(/\s+/g, ' ').trim(), waiting: Boolean(turn.querySelector('[role="status"]')),
+  })), SCOPE);
   const typeAndSend = async (text) => {
     await until('Send enabled', async () => { await textarea().fill(text); await sleep(150); return (await label()) === SEND && primary().isEnabled(); }, 60_000);
     await primary().click();
@@ -290,7 +301,14 @@ try {
     await until('Stop gone', async () => ![STOP, STOPPING].includes(await label()), 30_000).catch(() => undefined);
     await sleep(800);
   };
-  /** A message answered at once: the AGY run a Stop took offline is live (active and idle) again. */
+  /** Ends the run, so that the next message restores it. A Stop ends only the AGY run's program (autobyteus-925). */
+  const takeOffline = async (target) => {
+    const ended = (await gql('mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}', { id: target.runId })).terminateAgentRun;
+    assert(ended.success, 'the run was terminated', ended);
+    await until('the run offline', async () => (await view()).status === 'Offline', 30_000);
+    await sleep(1500);
+  };
+  /** A message answered at once: the run is live (active and idle). */
   const wake = async (marker) => {
     await typeAndSend(`PLAIN wake ${marker}`);
     await until('the run idle and live', async () => (await view()).status === 'Idle', 30_000);
@@ -335,9 +353,74 @@ try {
     return details;
   };
 
+  /**
+   * A held turn is running; the user sends two messages from the box, Enter for the first and the button for the second
+   * (autobyteus-925 AC-015). Returns the frame counter since before them and their markers. `ask` stands before each
+   * marker, for a case whose replies must quote the message they answer.
+   */
+  const twoWhileWorking = async (target, id, ask = '') => {
+    await dismiss();
+    await textarea().fill('');
+    await wake(id);
+    const since = Date.now();
+    await typeAndSend(`HOLD_TURN work-${id}`);
+    await held(since);
+    await sleep(1000);
+    const from = wire.log.length;
+    const up = (type) => wire.since(from).filter((f) => f.dir === 'up' && f.type === type && f.url === target.path).length;
+    const state = async () => {
+      const v = await view();
+      return { label: await label(), status: v.status, draft: v.draft, notice: v.notice, sends: up('SEND_MESSAGE'), stops: up('INTERRUPT_GENERATION') };
+    };
+
+    await textarea().focus();
+    await page.keyboard.press('Enter');
+    await sleep(1500);
+    const emptyEnter = await state();
+    assert(emptyEnter.label === STOP && emptyEnter.status === 'Running' && emptyEnter.sends === 0 && emptyEnter.stops === 0,
+      'empty box: Stop; Enter sends nothing and stops nothing', emptyEnter);
+
+    const first = `first-${id}-${tag}`; const second = `second-${id}-${tag}`;
+    const typed = async (text) => {
+      await textarea().pressSequentially(text);
+      await until('the button is Send', async () => (await label()) === SEND && primary().isEnabled(), 10_000);
+    };
+    const sent = (count) => until(`message ${count} sent, the box empty`, async () => up('SEND_MESSAGE') === count && (await view()).draft === '' && (await label()) === STOP, 10_000);
+    await typed(`PLAIN ${ask}${first}`);
+    await page.keyboard.press('Enter');
+    await sent(1);
+    await typed(`PLAIN ${ask}${second}`);
+    await primary().click();
+    await sent(2);
+    await sleep(2000);
+    return { from, up, state, first, second, emptyEnter };
+  };
+  /** The user's Stop: the button with the empty box. */
+  const pressStop = async (up) => {
+    await primary().click();
+    await until('one Stop sent, the run no longer working', async () => up('INTERRUPT_GENERATION') === 1 && ![STOP, STOPPING].includes(await label()), 30_000);
+  };
+  const sendWhileWorking = async (target, id) => {
+    const { from, up, state, first, second, emptyEnter } = await twoWhileWorking(target, id);
+    const working = { ...(await state()), shown: [(await view(first)).count, (await view(second)).count] };
+    // A standalone agent's stream answers each message; a Team's answers only a refusal (an ERROR).
+    const answers = wire.since(from).filter((f) => f.dir === 'node' && f.type === 'AGENT_COMMAND_ACK' && f.url === target.path)
+      .map((f) => ({ state: f.state, code: f.code }));
+    const errors = wire.since(from).filter((f) => f.dir === 'down' && f.type === 'ERROR' && f.url === target.path).map((f) => f.code);
+    await shot(`${id}-two-messages-while-working`);
+    assert(working.label === STOP && working.status === 'Running' && working.stops === 0 && !working.notice,
+      'the run keeps working: Stop, Running, no Stop sent, no notice', { working, answers });
+    assert(working.shown[0] === 1 && working.shown[1] === 1, 'each message shows once', { working, answers });
+    assert(!errors.length && answers.every((a) => !a.code) && (target.kind === 'team' || answers.length === 2),
+      'the node took both messages', { working, answers, errors });
+    await pressStop(up);
+    await stopRun();
+    return { emptyEnter, working, answers };
+  };
+
   for (const kind of ['agent', 'team']) {
     const target = targets[kind];
-    const ids = kind === 'agent' ? ['SDD-01', 'SDD-03', 'SDD-04', 'SDD-05', 'SDD-06', 'SDD-13', 'SDD-07', 'SDD-10', 'SDD-11'] : ['SDD-02', 'SDD-08', 'SDD-12', 'SDD-09', 'SDD-14', 'SDD-15', 'SDD-16', 'SDD-17'];
+    const ids = kind === 'agent' ? ['SDD-01', 'SDD-03', 'SDD-04', 'SDD-05', 'SDD-06', 'SDD-13', 'SDD-07', 'SDD-10', 'SDD-11', 'SDD-18', 'SDD-20'] : ['SDD-02', 'SDD-08', 'SDD-12', 'SDD-09', 'SDD-14', 'SDD-15', 'SDD-16', 'SDD-17', 'SDD-19'];
     if (selected && !ids.some((id) => selected.has(id))) continue;
     await open(target);
     // The first message starts the run's runtime.
@@ -430,10 +513,7 @@ try {
       await runCase('SDD-06', async () => {
         await dismiss();
         await textarea().fill('');
-        const since0 = Date.now();
-        await typeAndSend(`HOLD_TURN stopped-${tag}`);
-        await held(since0);
-        await stopRun();
+        await takeOffline(target);
         const marker = `lost-stopped-${tag}`;
         const before = await view();
         const from = wire.log.length; const since = Date.now();
@@ -528,15 +608,12 @@ try {
       });
 
       await runCase('SDD-11', async () => {
-        // A message to a run a Stop took offline reaches the node, which starts restoring the run; the path drops before
+        // A message to a terminated run reaches the node, which starts restoring the run; the path drops before
         // the answer. The rebind's snapshot comes while the run is not active yet, so it carries no input state: the
         // page cannot tell, and says so (text (b)) with the text back; the node then runs the message, which shows once.
         await dismiss();
         await open(target);
-        const since0 = Date.now();
-        await typeAndSend(`HOLD_TURN offline-${tag}`);
-        await held(since0);
-        await stopRun();
+        await takeOffline(target);
         const marker = `delivered-offline-${tag}`;
         const from = wire.log.length; const since = Date.now();
         wire.dropAfterNextSend = true;
@@ -556,6 +633,34 @@ try {
           assert(!v.notice && !v.draft, 'the node said it has the message: no notice, the box empty', details);
         }
         assert(v.count === 1, 'the node had the message: it shows once (with (b), after its draft came back: design risk)', details);
+        return details;
+      });
+
+      await runCase('SDD-18', () => sendWhileWorking(target, 'SDD-18'));
+
+      await runCase('SDD-20', async () => {
+        // The scripted CLI answers `ECHO_INPUT` with what it got, so each reply names the message it answers.
+        const { from, up, state, first, second } = await twoWhileWorking(target, 'SDD-20', 'ECHO_INPUT ');
+        await pressStop(up);
+        const placeOf = (list, marker) => {
+          const sent = list.flatMap((turn, i) => (turn.user && turn.text.includes(marker) ? [i] : []));
+          const replies = list.flatMap((turn, i) => (!turn.user && turn.text.includes('ECHO:') && turn.text.includes(marker) ? [i] : []));
+          return { sent, replies, waiting: sent.some((i) => list[i].waiting) };
+        };
+        const answered = async () => { const list = await turns(); return [first, second].every((m) => placeOf(list, m).replies.length) && (await view()).status === 'Idle'; };
+        await until('both waiting messages answered, the run idle', answered, 30_000).catch(() => undefined);
+        await sleep(3000);
+        const list = await turns();
+        const [a, b] = [placeOf(list, first), placeOf(list, second)];
+        const after = { ...(await state()), shown: [a, b] };
+        const errors = wire.since(from).filter((f) => f.dir === 'down' && f.type === 'ERROR' && f.url === target.path).map((f) => `${f.code}: ${f.message}`);
+        await shot('SDD-20-after-stop');
+        const details = { after, errors, conversation: list.slice(-8).map((t) => `${t.user ? 'user' : 'agent'}${t.waiting ? ' (waiting)' : ''}: ${t.text.slice(0, 140)}`) };
+        await stopRun();
+        assert([a, b].every((m) => m.sent.length === 1 && !m.waiting && m.replies.length === 1), 'each waiting message is shown once, waits no more and is answered once', details);
+        assert(a.sent[0] < a.replies[0] && a.replies[0] < b.sent[0] && b.sent[0] < b.replies[0], 'they are answered in the order they were sent', details);
+        assert(after.status === 'Idle' && ![STOP, STOPPING].includes(after.label) && !after.draft && !after.notice && !errors.length
+          && !list.some((turn) => turn.text.includes('Error Occurred')), 'the run ends Idle, with no error and nothing back in the box', details);
         return details;
       });
     } else {
@@ -768,6 +873,13 @@ try {
         } finally {
           await page.unroute(graphql, handler);
         }
+      });
+
+      await runCase('SDD-19', async () => {
+        // The cases before may leave the other member focused; the probe's Team target is its coordinator.
+        const lead = page.locator(`[data-test="workspace-team-member-${target.teamRunId}-/lead"]`).first();
+        if ((await lead.getAttribute('aria-current').catch(() => null)) !== 'true') { await lead.click(); await sleep(1_500); }
+        return sendWhileWorking(target, 'SDD-19');
       });
     }
   }

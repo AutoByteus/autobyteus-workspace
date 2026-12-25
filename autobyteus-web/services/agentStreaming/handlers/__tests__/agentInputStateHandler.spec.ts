@@ -26,7 +26,9 @@ describe('live compaction input projection',()=>{
   expect(handleAgentInputState(snapshot(1,[]),c)).toBe(false);
   handleAgentInputState(snapshot(2,[entry('A','forwarded'),entry('B','queued')],{...block,state:'recovering'}),c);
   expect(c.state.pendingMessages[0].pendingInput.state).toBe('forwarded');
-  expect(resolveAgentPrimaryAction({hasContext:true,status:c.state.currentStatus,submissionPending:false,interruptPending:false,isUploading:false,hasDraft:true}).kind).toBe('interrupt');
+  // Recovering is working again: Stop with nothing to send, Send with a draft (autobyteus-925).
+  expect(resolveAgentPrimaryAction({hasContext:true,status:c.state.currentStatus,submissionPending:false,interruptPending:false,isUploading:false,hasDraft:false}).kind).toBe('interrupt');
+  expect(resolveAgentPrimaryAction({hasContext:true,status:c.state.currentStatus,submissionPending:false,interruptPending:false,isUploading:false,hasDraft:true}).kind).toBe('send');
   // The input state no longer holds them: they leave the tray (A's row would have come with its turn).
   handleAgentInputState(snapshot(3,[],null),c);expect(c.state.pendingMessages).toEqual([]);
  });

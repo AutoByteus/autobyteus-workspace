@@ -26,8 +26,10 @@ export const resolveAgentPrimaryAction = (
   if (!input.hasContext) {
     return { kind: 'disabled', enabled: false, reason: 'no_context' };
   }
+  // A working agent takes a message into its turn (autobyteus-925): with something to send, today's rules decide below.
   if (input.status === AgentStatus.Running) {
-    return input.interruptPending ? { kind: 'stopping', enabled: false } : { kind: 'interrupt', enabled: true };
+    if (input.interruptPending) return { kind: 'stopping', enabled: false };
+    if (!input.hasDraft) return { kind: 'interrupt', enabled: true };
   }
   if (input.status === AgentStatus.Initializing) {
     return { kind: 'disabled', enabled: false, reason: 'initializing' };

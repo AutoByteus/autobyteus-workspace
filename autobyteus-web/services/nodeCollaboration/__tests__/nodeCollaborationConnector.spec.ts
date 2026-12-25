@@ -31,6 +31,7 @@ const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDo
     peers: vi.fn(async () => { if (input.thereDown) throw refusal('PEER_UNREACHABLE', { reason: 'refused' }); return input.therePeers ?? [] }),
     createGrant: vi.fn(async ({ forNodeId, nameForAsker, forMachine }) => { log(`there.createGrant(${forNodeId},${nameForAsker}${forMachine ? `,forMachine=${forMachine}` : ''})`); return { grant: 'grant-1', expiresAt: '2026-11-08T10:10:00.000Z', addresses: ['http://192.168.2.31:8003'] } }),
     privateNetworkMachines: vi.fn(async () => input.thereMachines ?? null),
+    markPeerOwn: vi.fn(async (nodeId) => { log(`there.markPeerOwn(${nodeId})`); return peer(nodeId, 'n') }),
     unpairPeer: vi.fn(async (nodeId) => log(`there.unpairPeer(${nodeId})`)),
     changePeerAddress: vi.fn(),
     peerNodeAvailability: vi.fn(),
@@ -42,6 +43,7 @@ const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDo
       privateNetworkMachines: vi.fn(async () => input.hereMachines ?? null),
       localNetworkOf: vi.fn(async () => input.localNetwork ?? 'none'),
       renamePeer: vi.fn(async (nodeId, name) => log(`here.rename(${nodeId},${name})`)),
+      markPeerOwn: vi.fn(async (nodeId) => log(`here.markPeerOwn(${nodeId})`)),
       unpairPeer: vi.fn(async (nodeId) => log(`here.unpairPeer(${nodeId})`)),
       changePeerAddress: vi.fn(async (nodeId, url) => log(`here.changeAddress(${nodeId},${url})`)),
     },
@@ -328,5 +330,34 @@ describe('removal outcomes (autobyteus-685 E3-1)', () => {
   it('a browser keeps no credential: no revocation step', async () => {
     const plan = await paired().connector.plan('remove', target, here)
     expect(ids(plan)).toEqual(['removeHere', 'removeThere', 'removeFromList'])
+  })
+})
+
+describe('nodeCollaborationConnector markOwn (autobyteus-950)', () => {
+  const pair = { nodeId: B, hereId: A, windowAddress: 'http://localhost:8003' }
+  const teammate = (nodeId: string): PeerNode => ({ ...peer(nodeId, 'n'), relation: 'teammate' })
+
+  it('AC-003 writes own on each side that says teammate: this node about that one, that node about this one', async () => {
+    const f = world()
+    await f.connector.markOwn(pair, { here: teammate(B), there: teammate(A) })
+    expect([...f.calls].sort()).toEqual([`here.markPeerOwn(${B})`, `there.markPeerOwn(${A})`])
+    expect(f.deps.there).toHaveBeenCalledWith('http://localhost:8003')
+  })
+
+  it('writes only the side that says teammate: nothing for own, for a pair made before node keys, or without a record', async () => {
+    const one = world()
+    await one.connector.markOwn(pair, { here: peer(B, 'n'), there: teammate(A) })
+    expect(one.calls).toEqual([`there.markPeerOwn(${A})`])
+    const none = world()
+    await none.connector.markOwn(pair, { here: peer(B, 'n'), there: peer(A, 'n', 'http://x', false) })
+    await none.connector.markOwn(pair, { here: null, there: undefined })
+    expect(none.calls).toEqual([])
+  })
+
+  it('AC-004 a side that cannot be written now is left; the other is still corrected and nothing is thrown', async () => {
+    const f = world()
+    vi.mocked(f.deps.here.markPeerOwn).mockRejectedValue(refusal('PEER_NOT_FOUND'))
+    await expect(f.connector.markOwn(pair, { here: teammate(B), there: teammate(A) })).resolves.toBeUndefined()
+    expect(f.calls).toEqual([`there.markPeerOwn(${A})`])
   })
 })

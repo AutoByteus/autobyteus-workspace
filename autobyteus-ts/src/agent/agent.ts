@@ -99,6 +99,14 @@ export class Agent {
     return this.runtime.appendToActiveTurn(turnId, agentInputUserMessage);
   }
 
+  /**
+   * Moves the running shell command of turn `turnId` to the background, so the turn reaches its next request and takes
+   * the messages offered to it; the command goes on as a background task. Nothing to move, or another turn: no effect.
+   */
+  moveRunningCommandsToBackground(turnId: string): void {
+    this.runtime.moveRunningCommandsToBackground(turnId);
+  }
+
   async postInterAgentMessage(interAgentMessage: InterAgentMessage): Promise<void> {
     const event = new InterAgentMessageReceivedEvent(interAgentMessage);
     await this.submitEventToRuntime(event);

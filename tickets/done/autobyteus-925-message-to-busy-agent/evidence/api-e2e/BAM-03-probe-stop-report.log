@@ -1,0 +1,7 @@
+# command: env -i node BAM-03-probe-stop-report.mjs <autobyteus-ts> moved|background 60
+# commit: 3d220edb446b5bde436bf842a33ad10dbfe0cbb0 (autobyteus-ts dist built from it; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1, load average at start: 68.87 44.28 26.77
+# date: 2026-12-24T12:47:06Z
+# case: BAM-03
+{"variant":"moved","runs":60,"endMissingFromStopResult":46,"examples":[{"i":1,"laterNotice":[{"signal":"SIGTERM"}]},{"i":2,"laterNotice":[{"signal":"SIGTERM"}]},{"i":3,"laterNotice":[{"signal":"SIGTERM"}]},{"i":4,"laterNotice":[{"signal":"SIGTERM"}]}]}
+{"variant":"background","runs":60,"endMissingFromStopResult":0,"examples":[]}

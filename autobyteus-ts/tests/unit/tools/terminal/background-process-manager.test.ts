@@ -7,6 +7,7 @@ import { BackgroundProcessManager, backgroundTaskOutcome, type BackgroundTaskSta
 import { BackgroundProcessCleanupStep } from '../../../../src/agent/shutdown-steps/background-process-cleanup-step.js';
 import type { AgentContext } from '../../../../src/agent/context/agent-context.js';
 import { COMMAND_SCOPE_SHUTDOWN_BUDGET_MS, COMMAND_STOP_LIMIT_MS } from '../../../../src/tools/terminal/command-execution/command-deadline.js';
+import { endedRun } from '../../../helpers/ended-shell-call.js';
 
 const runPosix = process.platform === 'win32' ? describe.skip : describe;
 const cleanups: Array<() => Promise<unknown>> = [];
@@ -42,7 +43,7 @@ runPosix('BackgroundProcessManager', () => {
     const { cwd, manager } = await fixture();
     const changes: BackgroundTaskState[] = [];
     manager.onChange(change => changes.push(change));
-    const { started } = await manager.run('(sleep 0.2; exit 3) & sleep 30 & echo two', cwd, { background: false });
+    const { started } = await manager.run('(sleep 0.2; exit 3) & sleep 30 & echo two', cwd, { background: false }).then(endedRun);
     expect(started.map(t => [t.command, t.effectiveCwd])).toEqual([[expect.any(String), cwd], [expect.any(String), cwd]]);
     expect(manager.list().some((s) => !s.end)).toBe(true);
     await ended(manager, started[0].pid);
@@ -56,21 +57,21 @@ runPosix('BackgroundProcessManager', () => {
   it('reports each end once: a call takes only ends recorded after its mark, the rest go to the notice', async () => {
     const { cwd, manager } = await fixture();
     const before = manager.markCallStart();
-    const { started } = await manager.run('(exit 4) & sleep 0.05; (sleep 0.1; exit 5) & echo x', cwd, { background: false });
+    const { started } = await manager.run('(exit 4) & sleep 0.05; (sleep 0.1; exit 5) & echo x', cwd, { background: false }).then(endedRun);
     expect(started).toHaveLength(1); // the first job ended before the foreground end: not a task
     await ended(manager, started[0].pid);
-    expect(await manager.takeEndsSince(manager.markCallStart())).toEqual([]);
-    expect((await manager.takeEndsSince(before)).map(e => [e.pid, e.outcome])).toEqual([[started[0].pid, { exitCode: 5 }]]);
+    expect(await manager.takeEndsSince(manager.markCallStart(), 'true')).toEqual([]);
+    expect((await manager.takeEndsSince(before, 'true')).map(e => [e.pid, e.outcome])).toEqual([[started[0].pid, { exitCode: 5 }]]);
     expect(manager.takeUnreported()).toEqual([]);
-    const next = await manager.run('(sleep 0.1; exit 6) & echo y', cwd, { background: false });
+    const next = await manager.run('(sleep 0.1; exit 6) & echo y', cwd, { background: false }).then(endedRun);
     await ended(manager, next.started[0].pid);
     expect(manager.takeUnreported().map(e => e.outcome)).toEqual([{ exitCode: 6 }]);
-    expect(await manager.takeEndsSince(before)).toEqual([]);
+    expect(await manager.takeEndsSince(before, 'true')).toEqual([]);
   });
 
   it('never reports the ends of a platform stop (host shutdown)', async () => {
     const { cwd, manager } = await fixture();
-    const { started } = await manager.run('sleep 30', cwd, { background: true });
+    const { started } = await manager.run('sleep 30', cwd, { background: true }).then(endedRun);
     await manager.scope.close();
     expect((await ended(manager, started[0].pid)).outcome).toEqual({ signal: 'SIGTERM' });
     expect(manager.takeUnreported()).toEqual([]);
@@ -78,7 +79,7 @@ runPosix('BackgroundProcessManager', () => {
 
   it('after run end, a call that was still running registers no task and its group is stopped', async () => {
     const { cwd, manager } = await fixture();
-    const pending = manager.run('sleep 0.3; sleep 30 & echo late', cwd, { background: false });
+    const pending = manager.run('sleep 0.3; sleep 30 & echo late', cwd, { background: false }).then(endedRun);
     await new Promise(r => setTimeout(r, 100));
     await manager.stopAllForRunEnd();
     const { started } = await pending;

@@ -235,6 +235,12 @@ Save and Cancel appear only with unsaved changes; Reset to defaults only when sa
 card, or Settings) has unsaved changes, its Save/Cancel row stays at the bottom of the view (CSS sticky inside that part,
 on the page and in the Configure panel). Why the application cannot run shows in one plain notice (below).
 
+Above the first agent or team, below that notice, one sentence always says which conversations their settings reach
+(autobyteus-86): new conversations start with the model and folder set here, the ones already there keep theirs, and a
+chat that shows its model at the top lets the user change it there. It shows once, whether or not the application runs or
+anything is unsaved, and not when Configure lists no agent or team. The note "Changes apply to <app>'s new work…" is
+for the application's own Settings only: it shows by their Save while the application runs.
+
 The agent or team is the one the app's package names (`slot.defaultExecutionResourceRef`); there is no chooser, no
 "use another agent" and no preview. `ApplicationExecutionResourceSlotEditor.vue` shows its name with its initials, then:
 
@@ -358,7 +364,9 @@ in the run list shows the app's tile and name, and offers no new run.
 
 Since autobyteus-80 an application's runs live on the node's one run machinery, so the view and the run-list row show
 the run's real status and follow it live (working, idle, offline after it ended), for an agent run, a team run and its
-members, as for any run; the view stays read-only as above. Its row still offers no delete, and the node refuses one
+members, as for any run; the view stays read-only as above. This holds also while the run list does not hold the run
+("Show application runs" off): the list's refresh leaves an open run it does not hold alone, and the run's own stream
+tells its state (autobyteus-69, `docs/agent_execution_architecture.md`). Its row still offers no delete, and the node refuses one
 (`deleteStoredRun` answers `RUN_OWNED_BY_APPLICATION` with "This run belongs to <app>. Delete it in <app>, or remove
 the application to delete its runs."). The application
 deletes its own runs (`context.agentExecution.delete`, `docs/custom-application-development.md`); its Agent activity
@@ -544,7 +552,9 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
   a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
   a key. Configure has one Save over every agent or team and the settings (the phone's run Settings pattern), the Folder row as
   New run, and key rows that show only "Saved", "Not set" or "Can't be saved right now". A save that would set or clear a key
-  is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`).
+  is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`). Above the agents and teams it shows the desktop's sentence about
+  new and existing conversations; its Save bar adds the new-work note only when a Settings field changed while the
+  application runs (autobyteus-86).
 - **Node restart and stop from the computer.** The running list's frame carries `nodeInstanceId`; a new value means the node
   restarted, and the phone closes its kept page (the old pass is dead) and shows "<node> restarted" with the application
   stopped; a Stop on the computer shows "<app> was stopped" and the list shows it not running; opening again starts a fresh
@@ -555,7 +565,8 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 - **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
   loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
 - **Tests:** web specs next to the components; `tests/e2e/phone/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
-  `pnpm test:e2e:mobile-shell`) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop
+  `pnpm test:e2e:mobile-shell`), `mobile-applications-789-cases.mjs` (MSP-789-1..2, and MSP-86-1: Configure's sentence about
+  new and existing conversations) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop
   journeys are `tests/e2e/app-pages/application-voice-input-probe.mjs`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
   journey in the real app against a node started by a script. Its name ends in `RealNodeUITests`, so the release's simulator smoke
   (`autobyteus-ios/scripts/ios-simulator-smoke.sh`) leaves it out by that suffix; a new real-node iOS UI test class takes the same name ending.

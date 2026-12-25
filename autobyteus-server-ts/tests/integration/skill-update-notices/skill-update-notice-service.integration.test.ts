@@ -25,6 +25,7 @@ import {
   NO_EXTENSION_AGENT_KITS,
   type ExtensionAgentKitChange,
 } from "../../../src/extensions/agent-kits/extension-agent-kits.js";
+import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
 
 // DS-002 / DS-003 with real skill folders, the real snapshotter, tracker and seen-versions store,
 // and fake runs. Folder changes are fed to the service as the watcher reports them (settled);
@@ -587,6 +588,42 @@ describe("SkillUpdateNoticeService (integration)", () => {
     await run.postUserMessage(new AgentInputUserMessage("Thanks.", SenderType.USER, null, {}));
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(2));
     expect((dispatchUserInput.mock.calls[1]![0] as AgentRunBackendInputDispatch).message.content).toBe("Thanks.");
+  });
+
+  it("tells a waiting notice again when a Stop ends its turn before its text is written (autobyteus-925)", async () => {
+    const world = await createWorld();
+    const skillDir = await world.createSkill("code-review");
+    world.useSkills("def-a", { "code-review": skillDir });
+    const agent = createStoppableAgentRun({
+      runId: "run-stop", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-stop"), inputPreface: world.service,
+    });
+    world.service.runPublished(agent.run, "new");
+    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]));
+    await agent.say("Review PR 12.");
+    await vi.waitFor(() => expect(agent.written).toHaveLength(1));
+
+    // The notice waits behind the running turn. A Stop ends that turn, and another comes before the notice is written.
+    await write(path.join(skillDir, "SKILL.md"), "v2");
+    await world.service.onSkillFoldersChanged([skillDir]);
+    agent.stopBeforeNextWrite();
+    await agent.stopTurn();
+    await vi.waitFor(() => expect(agent.turns()).toBe(2));
+    await settle();
+    expect(agent.written).toEqual(["Review PR 12."]);
+
+    await agent.say("continue");
+    await vi.waitFor(() => expect(agent.written).toHaveLength(2));
+    expect(agent.written[1]).toContain("code-review");
+    expect(agent.written[1]!.endsWith("\n\ncontinue")).toBe(true);
+
+    // The run lives on, and no notice is left in flight: a later change is sent while it works.
+    await write(path.join(skillDir, "SKILL.md"), "v3");
+    await world.service.onSkillFoldersChanged([skillDir]);
+    await settle();
+    await agent.stopTurn();
+    await vi.waitFor(() => expect(agent.written).toHaveLength(3));
+    expect(agent.written[2]).toContain("[Platform notice — skill updated]");
+    expect(agent.written[2]).not.toContain("continue");
   });
 });
 

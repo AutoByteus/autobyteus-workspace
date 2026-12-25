@@ -1,12 +1,14 @@
 import type { ClaudeSdkSessionBinding } from "../../../../runtime-management/claude/client/claude-sdk-session-binding.js";
 import type { ClaudeSdkSessionOpening } from "../../../../runtime-management/claude/client/claude-sdk-session-opening.js";
-import type { ClaudeSdkInterruptOutcome, ClaudeSdkStreamingSession, ClaudeSdkUserMessage } from "../../../../runtime-management/claude/client/claude-sdk-streaming-session.js";
+import { CLAUDE_CANCEL_QUEUED_CAPABILITY, type ClaudeSdkInterruptOutcome, type ClaudeSdkStreamingSession, type ClaudeSdkUserMessage } from "../../../../runtime-management/claude/client/claude-sdk-streaming-session.js";
+import { logger } from "../claude-runtime-shared.js";
 import type { ClaudeProviderSessionLifecycle } from "./claude-provider-session-lifecycle.js";
 import { ClaudeProcessDiagnostics, enrichClaudeRuntimeErrorWithDiagnostics } from "./claude-process-diagnostics.js";
 
 export type ClaudeSessionProcessState = "NOT_OPEN" | "OPENING" | "OPEN" | "CLOSED" | "EXITED";
 export type ClaudeSessionProcessOpened = Readonly<{ session: ClaudeSdkStreamingSession; binding: ClaudeSdkSessionBinding }>;
 export type ClaudeSessionProcessInput = {
+  runId: string;
   lifecycle: ClaudeProviderSessionLifecycle;
   beginOpenSession(binding: ClaudeSdkSessionBinding, diagnostics: ClaudeProcessDiagnostics): ClaudeSdkSessionOpening;
   onOpened(opened: ClaudeSessionProcessOpened): void;
@@ -26,7 +28,6 @@ export class ClaudeSessionProcess {
   constructor(private readonly input: ClaudeSessionProcessInput) {}
   get state(): ClaudeSessionProcessState { return this.currentState; }
   get isOpen(): boolean { return this.currentState === "OPEN" && !this.closing && this.current?.session != null; }
-  get capabilities(): ReadonlySet<string> | null { return this.current?.session?.capabilities ?? null; }
 
   /**
    * Opens the process, then awaits the SDK's initialization with the CLI (autobyteus-599, DS-003): a restore learns here, before
@@ -55,6 +56,10 @@ export class ClaudeSessionProcess {
   interruptAndCancelQueued(): Promise<ClaudeSdkInterruptOutcome> {
     if (!this.isOpen) return Promise.reject(new Error("CLAUDE_SESSION_NOT_OPEN: Process is not open."));
     return this.current!.session!.interruptAndCancelQueued();
+  }
+  moveCommandToBackground(toolUseId: string): Promise<boolean> {
+    if (!this.isOpen) return Promise.reject(new Error("CLAUDE_SESSION_NOT_OPEN: Process is not open."));
+    return this.current!.session!.moveCommandToBackground(toolUseId);
   }
 
   async close(): Promise<void> {
@@ -96,9 +101,16 @@ export class ClaudeSessionProcess {
 
   private async runPump(generation: Generation, diagnostics: ClaudeProcessDiagnostics): Promise<void> {
     let failure: unknown = null;
+    let capabilitiesChecked = false;
     try {
       for await (const frame of generation.session!.messages) {
         if (this.closing || this.current !== generation) break;
+        // Known from the CLI's first `system/init` on.
+        const capabilities = capabilitiesChecked ? null : generation.session!.capabilities;
+        if (capabilities) {
+          capabilitiesChecked = true;
+          this.checkCapabilities(capabilities);
+        }
         await this.input.onFrame(frame);
       }
     } catch (error) { failure = error; }
@@ -110,6 +122,14 @@ export class ClaudeSessionProcess {
     const cause = failure ?? new Error("CLAUDE_PROCESS_EXITED: Claude Code ended unexpectedly.");
     const enriched = enrichClaudeRuntimeErrorWithDiagnostics(cause, diagnostics);
     this.input.onExit(enriched instanceof Error ? enriched : new Error(String(enriched)));
+  }
+
+  private checkCapabilities(capabilities: ReadonlySet<string>): void {
+    if (capabilities.has(CLAUDE_CANCEL_QUEUED_CAPABILITY)) return;
+    logger.warn(
+      `Claude CLI for run '${this.input.runId}' does not advertise '${CLAUDE_CANCEL_QUEUED_CAPABILITY}'; ` +
+        "Stop cannot cancel input the CLI has already queued.",
+    );
   }
 
   private releaseGeneration(generation: Generation, deadline: number): Promise<void> {

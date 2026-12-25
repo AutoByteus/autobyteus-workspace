@@ -33,6 +33,7 @@ import { McpConfigService as CoreMcpConfigService, McpToolRegistrar } from "auto
 import { McpTransportType } from "autobyteus-ts/tools/mcp/types.js";
 import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
 import type { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
+import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
 
 /** The MCP config file, in memory: only the McpConfigService cases below use it (AC-006). */
 const mcpConfigs = vi.hoisted(() => ({
@@ -330,6 +331,45 @@ describe("ToolListUpdateService", () => {
     expect(published).toEqual([]);
     // Still pending: the next input carries it.
     expect(await world.service.takePreface(run, { dispatchKind: "start_turn" })).not.toBeNull();
+  });
+
+  it("tells a waiting notice again when a Stop ends its turn before its text is written (autobyteus-925)", async () => {
+    const world = await createWorld();
+    world.definitions.set("def", ["alpha"]);
+    const runtime = createRuntime(["alpha"], "immediate");
+    const memoryDir = path.join(world.root, "memory", "run-stop");
+    const agent = createStoppableAgentRun({
+      runId: "run-stop", agentDefinitionId: "def", memoryDir, inputPreface: world.service,
+      backend: { applyDefinitionTools: runtime.applyDefinitionTools, getToolNames: runtime.getToolNames },
+    });
+    world.service.runPublished(agent.run, "new");
+    await settle();
+    await agent.say("Start working.");
+    await vi.waitFor(() => expect(agent.written).toHaveLength(1));
+
+    // The notice waits behind the running turn. A Stop ends that turn, and another comes before the notice is written.
+    await world.save("def", ["alpha", "beta"]);
+    await settle();
+    agent.stopBeforeNextWrite();
+    await agent.stopTurn();
+    await vi.waitFor(() => expect(agent.turns()).toBe(2));
+    await settle();
+    expect(agent.written).toEqual(["Start working."]);
+    expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]);
+
+    await agent.say("continue");
+    await vi.waitFor(() => expect(agent.written).toHaveLength(2));
+    expect(agent.written[1]).toContain("Now available: beta.");
+    expect(agent.written[1]!.endsWith("\n\ncontinue")).toBe(true);
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha", "beta"]));
+
+    // The run lives on, and no notice is left in flight: a later change is sent while it works.
+    await world.save("def", ["alpha", "beta", "gamma"]);
+    await settle();
+    await agent.stopTurn();
+    await vi.waitFor(() => expect(agent.written).toHaveLength(3));
+    expect(agent.written[2]).toContain("Now available: gamma.");
+    expect(agent.written[2]).not.toContain("continue");
   });
 
   it("waits for a turn start on a reopen runtime: an append carries nothing, the turn start carries the notice", async () => {

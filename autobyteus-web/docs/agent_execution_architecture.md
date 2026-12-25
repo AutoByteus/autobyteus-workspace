@@ -441,6 +441,16 @@ invocation ids. Authoritative lifecycle remains the backend's later
 `TOOL_APPROVED`, `TOOL_DENIED`, `TOOL_EXECUTION_*`, `ERROR`, and status events.
 A visible tool card is not by itself approval authority.
 
+**The composer's one button (autobyteus-925).** While the agent works, the run view's composer shows Stop when there is
+nothing to send, and Send as soon as there is something; Enter only sends and never stops
+(`resolveAgentPrimaryAction`, `AgentUserInputTextArea.vue`). A Stop asks only whether the run is `running`, whatever the
+box holds (`activeContextStore.interruptGeneration`). A message sent to a working agent goes into its running turn:
+"sending" (`submissionPending`) ends once the node has it, because the run may send no further status for hours (the
+standalone `AGENT_COMMAND_ACK`; `acceptLocalSubmission` for Team, Org and held sends). A send that fails, or that the
+node refuses, shows the message and its error as rows of their own (`showFailedSend` in
+`services/agentStreaming/pendingTray.ts`): the running turn's cards are left alone, and a working agent keeps its status,
+its waiting messages and its background task count.
+
 Interrupt dispatch and interrupt result are control traffic, not lifecycle or
 transcript events (autobyteus-533). The composer's Stop, on desktop and phone and
 for every run kind, goes `activeContextStore.interruptGeneration` → `runInterrupt`
@@ -529,7 +539,7 @@ and transport state:
   status and count to text, dot and icon: an `idle` agent with a count above 0 shows "Background task running" /
   "{count} background tasks running" with the active, non-pulsing dot; a Team row shows its agents' sum by
   busy > background > error > idle > offline (`teamActivityOf`). The Stop button and the input read the status
-  word only;
+  word, not the count (with something to send, the button is Send);
 - root team liveness uses `TEAM_RUN_LIFECYCLE { team_run_id, is_active }` and is
   stored as `AgentTeamContext.isActive`;
 - WebSocket connection state is stored separately as `AgentTeamContext.isSubscribed`;
@@ -592,6 +602,19 @@ run opens `Offline`. When another part of the page built the run's context while
 read it, the open reads once more with the context it now holds; if that changed again, it
 keeps and selects the current context and patches nothing. "changed before projection
 commit" is no longer thrown, and only a failed read is an error.
+
+The run list decides only about the runs and Teams it holds (autobyteus-69), and it
+holds only a part of them: an application's runs are not in it unless "Show application
+runs" is on, nor are a standalone run beyond the six newest of its agent and folder
+(Team runs have no such limit), archived runs, hidden internal agents' runs and
+delegated runs. A listed run or Team that is active is loaded and connected. A listed
+run that is not active has its stream closed and reads `Offline` (an `error` stays an
+`error`), and a listed Team that is not active reads `Offline` unless its stream is
+connected. An open run or Team that is missing from the read keeps its status and its
+stream, because a missing row says nothing about whether it works: its own stream tells
+its status, its messages and its end, and a lost connection comes back by that stream's
+reconnection. Such a stream stays connected after the run ended. A delegated run opened
+from its delegator's view keeps its own stream also when the list holds it.
 
 Standalone run-history termination eligibility is a separate lifecycle fact from
 the displayed five-state health value and from the Stop button. A current local run

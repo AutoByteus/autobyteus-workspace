@@ -170,6 +170,7 @@
     "ListMemoryExplorerSources": "memory",
     "ListMemoryGroupMembers": "memory",
     "ListMemoryHubUrlCandidates": "memory",
+    "MarkPeerNodeOwn": "peers",
     "MarkUpdateNotificationsRead": "settings",
     "MemoryIndexStatus": "memory",
     "MemorySearch": "memory",

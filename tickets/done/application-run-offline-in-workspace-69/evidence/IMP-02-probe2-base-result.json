@@ -1,0 +1,1089 @@
+{
+ "startedAt": "2026-12-25T08:07:25.372Z",
+ "seconds": 20,
+ "cases": {
+  "R7": {
+   "listed": false,
+   "samples": [
+    {
+     "s": 0,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 1,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 2,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 3,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 4,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 5,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 6,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 7,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 8,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 9,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 10,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 11,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 12,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 13,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 14,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 15,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 16,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 17,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 18,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 19,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 20,
+     "shown": "Offline",
+     "truth": "WORKING"
+    }
+   ],
+   "ended": {
+    "success": true,
+    "message": "Agent run terminated successfully."
+   },
+   "afterEnd": [
+    {
+     "s": 0,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 1,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 2,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 3,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 4,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 5,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 6,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 7,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 8,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    },
+    {
+     "s": 9,
+     "shown": "Offline",
+     "truth": "STOPPED"
+    }
+   ],
+   "sockets": [
+    {
+     "t": 1554,
+     "event": "open",
+     "where": "/ws/agent/probe_solo_368605c396d1407595ff745d44d44abc"
+    },
+    {
+     "t": 1554,
+     "event": "open",
+     "where": "/ws/agent-collaboration/probe_solo_368605c396d1407595ff745d44d44abc"
+    },
+    {
+     "t": 1603,
+     "event": "close",
+     "where": "/ws/agent-collaboration/probe_solo_368605c396d1407595ff745d44d44abc"
+    },
+    {
+     "t": 3296,
+     "event": "close",
+     "where": "/ws/agent/probe_solo_368605c396d1407595ff745d44d44abc"
+    },
+    {
+     "t": 92310,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 94239,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    }
+   ]
+  },
+  "R8": {
+   "listed": false,
+   "samePageSession": true,
+   "samples": [
+    {
+     "s": 0,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 1,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 2,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 3,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 4,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 5,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 6,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 7,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 8,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 9,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 10,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 11,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 12,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 13,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 14,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 15,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 16,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 17,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 18,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 19,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 20,
+     "shown": "Offline",
+     "truth": "WORKING"
+    }
+   ],
+   "reopened": [
+    {
+     "s": 0,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 1,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 2,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 3,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 4,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 5,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 6,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 7,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 8,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 9,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 10,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 11,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 12,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 13,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 14,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 15,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 16,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 17,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 18,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 19,
+     "shown": "Offline",
+     "truth": "WORKING"
+    }
+   ],
+   "sockets": [
+    {
+     "t": 1173,
+     "event": "open",
+     "where": "/ws/agent/probe_solo_1ee600593a824b02a8d37c651b532e47"
+    },
+    {
+     "t": 1193,
+     "event": "open",
+     "where": "/ws/agent-collaboration/probe_solo_1ee600593a824b02a8d37c651b532e47"
+    },
+    {
+     "t": 1199,
+     "event": "close",
+     "where": "/ws/agent-collaboration/probe_solo_1ee600593a824b02a8d37c651b532e47"
+    },
+    {
+     "t": 3502,
+     "event": "close",
+     "where": "/ws/agent/probe_solo_1ee600593a824b02a8d37c651b532e47"
+    },
+    {
+     "t": 74913,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 76897,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    }
+   ]
+  },
+  "R9": {
+   "listed": false,
+   "samples": [
+    {
+     "s": 0,
+     "shown": null,
+     "truth": "WORKING"
+    },
+    {
+     "s": 1,
+     "shown": null,
+     "truth": "WORKING"
+    },
+    {
+     "s": 2,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 3,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 4,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 5,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 6,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 7,
+     "shown": "Offline",
+     "truth": "WORKING"
+    }
+   ],
+   "stoppedAs": "stopped",
+   "whileDown": [
+    {
+     "s": 0,
+     "shown": "Offline"
+    },
+    {
+     "s": 1,
+     "shown": "Offline"
+    },
+    {
+     "s": 2,
+     "shown": "Offline"
+    },
+    {
+     "s": 3,
+     "shown": "Offline"
+    },
+    {
+     "s": 4,
+     "shown": "Offline"
+    },
+    {
+     "s": 5,
+     "shown": "Offline"
+    }
+   ],
+   "afterRestart": [
+    {
+     "s": 0,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 1,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 2,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 3,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 4,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 5,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 6,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 7,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 8,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 9,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 10,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 11,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 12,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 13,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 14,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 15,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 16,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 17,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 18,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 19,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 20,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 21,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 22,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 23,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 24,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 25,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 26,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 27,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 28,
+     "shown": "Offline",
+     "truth": "DONE"
+    },
+    {
+     "s": 29,
+     "shown": "Offline",
+     "truth": "DONE"
+    }
+   ],
+   "sockets": [
+    {
+     "t": 1234,
+     "event": "open",
+     "where": "/ws/agent/probe_solo_d48b418c4e0f4c2bb538420e59bd2a11"
+    },
+    {
+     "t": 1236,
+     "event": "open",
+     "where": "/ws/agent-collaboration/probe_solo_d48b418c4e0f4c2bb538420e59bd2a11"
+    },
+    {
+     "t": 1258,
+     "event": "close",
+     "where": "/ws/agent-collaboration/probe_solo_d48b418c4e0f4c2bb538420e59bd2a11"
+    },
+    {
+     "t": 4889,
+     "event": "close",
+     "where": "/ws/agent/probe_solo_d48b418c4e0f4c2bb538420e59bd2a11"
+    },
+    {
+     "t": 8142,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 9151,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 9164,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 11167,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 11172,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 15177,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 15178,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 23179,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 60651,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 62538,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    }
+   ]
+  },
+  "R10": {
+   "closed": 1,
+   "samples": [
+    {
+     "s": 0,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 1,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 2,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 3,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 4,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 5,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 6,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 7,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 8,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 9,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 10,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 11,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 12,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 13,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 14,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 15,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 16,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 17,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 18,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 19,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 20,
+     "shown": "Running",
+     "truth": "WORKING"
+    }
+   ],
+   "down": [
+    {
+     "s": 0,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 1,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 2,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 3,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 4,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 5,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 6,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 7,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 8,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 9,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 10,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 11,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 12,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 13,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 14,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 15,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 16,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 17,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 18,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 19,
+     "shown": "Offline",
+     "truth": "WORKING"
+    }
+   ],
+   "openWhileDown": 0,
+   "restored": [
+    {
+     "s": 0,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 1,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 2,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 3,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 4,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 5,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 6,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 7,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 8,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 9,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 10,
+     "shown": "Offline",
+     "truth": "WORKING"
+    },
+    {
+     "s": 11,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 12,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 13,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 14,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 15,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 16,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 17,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 18,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 19,
+     "shown": "Running",
+     "truth": "WORKING"
+    }
+   ],
+   "openAfter": 1,
+   "sockets": [
+    {
+     "t": 1212,
+     "event": "open",
+     "where": "/ws/agent/probe_agent_d160614db2264ee188bc2db724e450a9"
+    },
+    {
+     "t": 1214,
+     "event": "open",
+     "where": "/ws/agent-team/probe_team_0dcfd3d20d7240ca8de23afd9cda6ac2"
+    },
+    {
+     "t": 21340,
+     "event": "close",
+     "where": "/ws/agent-team/probe_team_0dcfd3d20d7240ca8de23afd9cda6ac2"
+    },
+    {
+     "t": 52365,
+     "event": "open",
+     "where": "/ws/agent-team/probe_team_0dcfd3d20d7240ca8de23afd9cda6ac2"
+    }
+   ]
+  }
+ },
+ "browserErrors": [],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ },
+ "error": null
+}

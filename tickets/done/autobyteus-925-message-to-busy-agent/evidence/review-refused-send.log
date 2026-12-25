@@ -1,0 +1,8 @@
+# base: 53ff3bcb0d, autobyteus-web unchanged; probes/review-refused-send.spec.ts
+REV refused, at once | status running | tray [hi] | ai(done): command error "Input was refused.", error "Input was refused."
+REV refused, command and turn ended | status running | tray [hi] | ai(done): command error "Input was refused.", error "Input was refused.", text "finished"
+REV diagnostic, at once | status running | tray [hi] | ai(open): command executing, error "Input was refused."
+REV diagnostic, command and turn ended | status running | tray [hi] | ai(done): command success, error "Input was refused.", text "finished"
+REV failed locally, at once | status running | tray [] | ai(open): command executing / user:hi / ai(done): error "attachment could not be stored"
+REV failed locally, command and turn ended | status running | tray [] | ai(open): command success / user:hi / ai(done): error "attachment could not be stored" / ai(done): text "finished"
+      Tests  3 passed (3)

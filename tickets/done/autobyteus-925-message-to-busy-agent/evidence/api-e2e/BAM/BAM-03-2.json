@@ -1,0 +1,28 @@
+{
+  "latencyMs": 3039,
+  "stopCommand": "kill -- -93186",
+  "outcome": {
+    "endInStopResult": false,
+    "turns": 2,
+    "notices": 1
+  },
+  "killResult": {
+    "exitCode": 0,
+    "effectiveCwd": "/private/tmp/api925/h.zl8O9B/native-busy-e2e-ws-J1Pwvf"
+  },
+  "rerun": {
+    "exitCode": 0,
+    "effectiveCwd": "/private/tmp/api925/h.zl8O9B/native-busy-e2e-ws-J1Pwvf",
+    "stdout": "BAM03A2-2e0422e5 line 1\nBAM03A2-2e0422e5 line 2\nBAM03A2-2e0422e5 line 3\nBAM03A2-2e0422e5 line 4\nBAM03A2-2e0422e5 line 5\nBAM03A2-2e0422e5 DONE\n"
+  },
+  "modelRequests": 5,
+  "noticeFrames": [
+    {
+      "sender_id": "system.background_task_notifier",
+      "content": "[Platform notice — background tasks finished]\n\n- pid 93186 `'/Users/normy/.hermes/node/bin/node' job.cjs BAM03R2-82e20bb6 100000 200`: killed by SIGTERM after 4s. Output: /private/tmp/api925/h.zl8O9B/autobyteus-background-tasks/busy_worker_369943d6_cca511a804cb493ea1dd5e37527a05fc/call-1798125969040-93186.log. Last lines:\n    BAM03R2-82e20bb6 line 1\n    BAM03R2-82e20bb6 line 2\n    BAM03R2-82e20bb6 line 3\n    BAM03R2-82e20bb6 line 4\n    BAM03R2-82e20bb6 line 5\n    BAM03R2-82e20bb6 line 6\n    BAM03R2-82e20bb6 line 7\n    BAM03R2-82e20bb6 line 8\n    BAM03R2-82e20bb6 line 9\n    BAM03R2-82e20bb6 line 10\n    BAM03R2-82e20bb6 line 11\n    BAM03R2-82e20bb6 line 12\n    BAM03R2-82e20bb6 line 13\n    BAM03R2-82e20bb6 line 14\n    BAM03R2-82e20bb6 line 15\n    BAM03R2-82e20bb6 line 16\n    BAM03R2-82e20bb6 line 17\n    BAM03R2-82e20bb6 line 18\n    BAM03R2-82e20bb6 line 19\n    BAM03R2-82e20bb6 line 20",
+      "message_id": "ad533e25-44f4-4256-b714-d83cb30d8c73",
+      "turn_id": "turn_0002",
+      "occurred_at": "2026-12-24T15:26:13.912Z"
+    }
+  ]
+}

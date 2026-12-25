@@ -1,0 +1,471 @@
+{
+ "result": "Pass",
+ "startedAt": "2026-12-25T18:31:14.327Z",
+ "finishedAt": "2026-12-25T18:35:13.355Z",
+ "cases": {
+  "MSP-02": {
+   "result": "Pass",
+   "seconds": 22.7,
+   "phonePlace": {
+    "lead": 1,
+    "leadDelegated": 2
+   },
+   "desktopPlace": {
+    "lead": null,
+    "leadDelegated": 16,
+    "reviewer": 16,
+    "reviewerDelegated": 16
+   },
+   "phoneTitles": {
+    "writer": "Write the release notes.",
+    "squad": "Review the docs site.",
+    "spare": "Spare work. Marker SPARE.",
+    "leadDelegated": "Draft the changelog. Marker LEAD-DELEGATED."
+   },
+   "memberTitles": {
+    "lead": null,
+    "mate": null,
+    "reviewer": null,
+    "editor": null
+   },
+   "desktopTitles": {
+    "writer": [
+     "RN",
+     "release notes writer",
+     "Write the release notes."
+    ],
+    "spare": [
+     "CH",
+     "changelog helper",
+     "Spare work. Marker SPARE."
+    ],
+    "leadDelegated": [
+     "CH",
+     "changelog helper",
+     "Draft the changelog. Marker LEAD-DELEGATED."
+    ]
+   },
+   "liveStatuses": [
+    "idle",
+    "offline"
+   ],
+   "terminated": {
+    "success": true,
+    "message": "Agent run terminated successfully."
+   },
+   "unselected": {
+    "seen": [
+     "idle",
+     "offline"
+    ],
+    "changeMs": 1,
+    "terminated": {
+     "success": true,
+     "message": "Agent run terminated successfully."
+    },
+    "afterRootOpened": "offline"
+   },
+   "reloaded": false,
+   "ptm": {
+    "key": "agent:project_task_manager_eb60ca0c23c84a0f9a8a942d3c00e5cc",
+    "depth": 0,
+    "expanded": "true",
+    "current": null,
+    "status": "idle",
+    "name": "Project Task Manager",
+    "title": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/release_notes_writer\",\"task_...",
+    "chip": null,
+    "unreachable": false,
+    "age": "now",
+    "buttons": [
+     "mobile-run-open",
+     "mobile-run-toggle"
+    ],
+    "label": "Project Task Manager, CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/release_notes_writer\",\"task_..., Idle"
+   },
+   "writer": {
+    "key": "agent:project_task_manager_eb60ca0c23c84a0f9a8a942d3c00e5cc/agent:release_notes_writer_fb7ff96220924b7ca179d15a4d8f9d87",
+    "depth": 1,
+    "expanded": null,
+    "current": null,
+    "status": "idle",
+    "name": "release notes writer",
+    "title": "Write the release notes.",
+    "chip": null,
+    "unreachable": false,
+    "age": null,
+    "buttons": [
+     "mobile-run-open"
+    ],
+    "label": "release notes writer, Write the release notes., Idle"
+   },
+   "squad": {
+    "key": "agent:project_task_manager_eb60ca0c23c84a0f9a8a942d3c00e5cc/team:docs_review_team_6ecb72275b8341ec9e0a1b2864cd3f83",
+    "depth": 1,
+    "expanded": "false",
+    "current": null,
+    "status": "idle",
+    "name": "docs review team",
+    "title": "Review the docs site.",
+    "chip": null,
+    "unreachable": false,
+    "age": null,
+    "buttons": [
+     "mobile-run-open",
+     "mobile-run-toggle"
+    ],
+    "label": "docs review team, Review the docs site., Idle"
+   },
+   "members": [
+    {
+     "key": "agent:project_task_manager_eb60ca0c23c84a0f9a8a942d3c00e5cc/team_member:docs_review_team_6ecb72275b8341ec9e0a1b2864cd3f83:release_notes_writer_22aef5b74ff24cc4a79630c070b9b458",
+     "depth": 2,
+     "expanded": "true",
+     "current": null,
+     "status": "idle",
+     "name": "reviewer",
+     "title": null,
+     "chip": null,
+     "unreachable": false,
+     "age": null,
+     "buttons": [
+      "mobile-run-open",
+      "mobile-run-toggle"
+     ],
+     "label": "reviewer, Idle"
+    },
+    {
+     "key": "agent:project_task_manager_eb60ca0c23c84a0f9a8a942d3c00e5cc/team_member:docs_review_team_6ecb72275b8341ec9e0a1b2864cd3f83:fact_checker_5979c8d743a7429596e89b624e383834",
+     "depth": 2,
+     "expanded": null,
+     "current": null,
+     "status": "offline",
+     "name": "editor",
+     "title": null,
+     "chip": null,
+     "unreachable": false,
+     "age": null,
+     "buttons": [
+      "mobile-run-open"
+     ],
+     "label": "editor, Stopped"
+    }
+   ],
+   "remoteAgent": {
+    "key": "agent:project_task_manager_eb60ca0c23c84a0f9a8a942d3c00e5cc/peer_agent:publisher_9a95743d7381478fab498d5eadb69dd0",
+    "depth": 1,
+    "expanded": null,
+    "current": null,
+    "status": "idle",
+    "name": "publisher",
+    "title": "Publish the draft. Marker REMOTE-AGENT.",
+    "chip": "beta-node",
+    "unreachable": false,
+    "age": null,
+    "buttons": [
+     "mobile-run-open"
+    ],
+    "label": "publisher, Publish the draft. Marker REMOTE-AGENT., Runs on beta-node, Idle"
+   },
+   "remoteTeam": {
+    "key": "agent:project_task_manager_eb60ca0c23c84a0f9a8a942d3c00e5cc/peer_team:studio_team_a7eb36c20bda4498810afbdd69a6664e",
+    "depth": 1,
+    "expanded": "false",
+    "current": null,
+    "status": "idle",
+    "name": "studio team",
+    "title": "Cut the launch trailer. Marker REMOTE-TEAM.",
+    "chip": "beta-node",
+    "unreachable": false,
+    "age": null,
+    "buttons": [
+     "mobile-run-open",
+     "mobile-run-toggle"
+    ],
+    "label": "studio team, Cut the launch trailer. Marker REMOTE-TEAM., Runs on beta-node, Idle"
+   },
+   "team": {
+    "teamRow": {
+     "key": "team:delivery_team_7275b214cfbf47de950f766cd06e7a1a",
+     "depth": 0,
+     "expanded": "false",
+     "current": null,
+     "status": "idle",
+     "name": "Delivery Team",
+     "title": "GENERATE_IMAGE:<tmp>/mobile-shell-probe-11y05a/alpha/workspace/notes.md Produce the f...",
+     "chip": null,
+     "unreachable": false,
+     "age": "now",
+     "buttons": [
+      "mobile-run-open",
+      "mobile-run-toggle"
+     ],
+     "label": "Delivery Team, GENERATE_IMAGE:<tmp>/mobile-shell-probe-11y05a/alpha/workspace/notes.md Produce the f..., Idle"
+    },
+    "lead": {
+     "key": "team:delivery_team_7275b214cfbf47de950f766cd06e7a1a/team_member:delivery_team_7275b214cfbf47de950f766cd06e7a1a:fact_checker_3416d6ddc308494b9b0440a7f67013d2",
+     "depth": 1,
+     "expanded": "true",
+     "current": null,
+     "status": "idle",
+     "name": "lead",
+     "title": null,
+     "chip": null,
+     "unreachable": false,
+     "age": null,
+     "buttons": [
+      "mobile-run-open",
+      "mobile-run-toggle"
+     ],
+     "label": "lead, Idle"
+    },
+    "mate": {
+     "key": "team:delivery_team_7275b214cfbf47de950f766cd06e7a1a/team_member:delivery_team_7275b214cfbf47de950f766cd06e7a1a:release_notes_writer_6fddcd3812d14b07b19bdd24b959699c",
+     "depth": 1,
+     "expanded": null,
+     "current": null,
+     "status": "idle",
+     "name": "mate",
+     "title": null,
+     "chip": null,
+     "unreachable": false,
+     "age": null,
+     "buttons": [
+      "mobile-run-open"
+     ],
+     "label": "mate, Idle"
+    },
+    "leadDelegatedNested": {
+     "key": "team:delivery_team_7275b214cfbf47de950f766cd06e7a1a/agent:changelog_helper_a06c32376cbc4c22b90c7e212e5c5abd",
+     "depth": 2,
+     "expanded": null,
+     "current": null,
+     "status": "idle",
+     "name": "changelog helper",
+     "title": "Draft the changelog. Marker LEAD-DELEGATED.",
+     "chip": null,
+     "unreachable": false,
+     "age": null,
+     "buttons": [
+      "mobile-run-open"
+     ],
+     "label": "changelog helper, Draft the changelog. Marker LEAD-DELEGATED., Idle"
+    }
+   },
+   "orgRow": {
+    "key": "org:delivery_org_8aabdf5a862744d086e628aadd7de1d5",
+    "depth": 0,
+    "expanded": "true",
+    "current": null,
+    "status": "running",
+    "name": "Delivery Org",
+    "title": "Plan the delivery. Marker ORG-PLANNER.",
+    "chip": null,
+    "unreachable": false,
+    "age": "now",
+    "buttons": [
+     "mobile-run-open",
+     "mobile-run-toggle"
+    ],
+    "label": "Delivery Org, Plan the delivery. Marker ORG-PLANNER., Running"
+   },
+   "orgMembers": [
+    "planner",
+    "squad"
+   ],
+   "teamRows": [
+    [
+     "Delivery Team",
+     0
+    ],
+    [
+     "lead",
+     1
+    ],
+    [
+     "changelog helper",
+     2
+    ],
+    [
+     "mate",
+     1
+    ]
+   ]
+  },
+  "MSP-12": {
+   "result": "Pass",
+   "seconds": 69.6,
+   "checksDuringPoll": 0,
+   "statusReadsIn": {
+    "list": 0,
+    "run": 0,
+    "view": 0,
+    "hidden": 0,
+    "shown again": 0
+   },
+   "onList": [
+    {
+     "dt": 1387,
+     "window": null,
+     "status": 200,
+     "bytes": 5602
+    },
+    {
+     "dt": 6386,
+     "window": null,
+     "status": 200,
+     "bytes": 5602
+    },
+    {
+     "dt": 11382,
+     "window": null,
+     "status": 200,
+     "bytes": 5602
+    }
+   ],
+   "onRun": [],
+   "onView": [],
+   "afterBack": [
+    {
+     "dt": 469,
+     "window": null,
+     "status": 200,
+     "bytes": 5602
+    },
+    {
+     "dt": 5471,
+     "window": null,
+     "status": 200,
+     "bytes": 5602
+    }
+   ],
+   "hidden": [],
+   "afterShown": [
+    {
+     "dt": 14,
+     "window": null,
+     "status": 200,
+     "bytes": 5602
+    },
+    {
+     "dt": 5013,
+     "window": null,
+     "status": 200,
+     "bytes": 5602
+    }
+   ],
+   "backAt": 1798223577363,
+   "shownAt": 1798223597216,
+   "bytesPerRead": {
+    "min": 5602,
+    "median": 5602,
+    "max": 5602
+   },
+   "firstRowsMs": 1139,
+   "reads": 14
+  },
+  "MSP-20": {
+   "result": "Pass",
+   "seconds": 106.7,
+   "hub": "status_hub_78bcdc57cddd4a70984f2dcde1b049c3",
+   "childA": "changelog_helper_c48b4e88fb634ced8b98c2b55498f75d",
+   "childB": "release_notes_writer_a822650b75fd41a6b5c56532d4767aa6",
+   "childC": "changelog_helper_41138b4632b54dbe9d1fb6dbdf4be9cf",
+   "hubTreeChanged": true,
+   "runStatusSockets": {
+    "desktop": 1,
+    "phone": 1
+   },
+   "statusPolls": {
+    "desktop": 0,
+    "phone": 0
+   },
+   "quiet": {
+    "desktopStatusReads": 0,
+    "desktopViewReads": 0,
+    "phoneStatusReads": 0,
+    "phoneViewReads": 0,
+    "desktopStatusBytes": [],
+    "phoneStatusBytes": [],
+    "hubInDesktopRead": true,
+    "hubInPhoneRead": true
+   },
+   "phoneHidden": {
+    "otherKey": "agent:project_task_manager_eb60ca0c23c84a0f9a8a942d3c00e5cc",
+    "onRunScreen": 0,
+    "inBackground": 0,
+    "firstReadAfterShownMs": null
+   },
+   "running": {
+    "label": "child A running",
+    "want": "running",
+    "nodeMs": 712,
+    "desktopAfterNodeMs": 1,
+    "phoneAfterNodeMs": 8,
+    "desktopViewReads": 0,
+    "phoneViewReads": 0,
+    "desktopStatusReads": 0,
+    "phoneStatusReads": 0
+   },
+   "idleAgain": {
+    "label": "child A idle again",
+    "want": "idle",
+    "nodeMs": 13889,
+    "desktopAfterNodeMs": 4,
+    "phoneAfterNodeMs": 9,
+    "desktopViewReads": 0,
+    "phoneViewReads": 0,
+    "desktopStatusReads": 0,
+    "phoneStatusReads": 0
+   },
+   "openRun": {
+    "url": "/chat?id=status_hub_78bcdc57cddd4a70984f2dcde1b049c3",
+    "statusReads": 0,
+    "hubInRead": 0
+   },
+   "third": {
+    "childC": "changelog_helper_41138b4632b54dbe9d1fb6dbdf4be9cf",
+    "desktopAfterNodeMs": 1613,
+    "phoneAfterNodeMs": 1619,
+    "desktopViewReads": 1,
+    "phoneViewReads": 1
+   },
+   "stop": {
+    "success": true,
+    "desktopOfflineMs": 1502,
+    "phoneOfflineMs": 1513,
+    "desktopViewReads": 0,
+    "phoneViewReads": 0,
+    "finalNode": [
+     "idle",
+     "idle",
+     "idle"
+    ],
+    "finalDesktop": [
+     "idle",
+     "idle",
+     "idle"
+    ],
+    "finalPhone": [
+     "idle",
+     "idle",
+     "idle"
+    ]
+   }
+  }
+ },
+ "summary": {
+  "cases": {
+   "MSP-02": "Pass",
+   "MSP-12": "Pass",
+   "MSP-20": "Pass"
+  },
+  "unknownBrowserErrors": 0
+ },
+ "browserErrors": [],
+ "cleanup": {
+  "frontendExited": true,
+  "serversLeft": 0,
+  "rootRemoved": true
+ }
+}

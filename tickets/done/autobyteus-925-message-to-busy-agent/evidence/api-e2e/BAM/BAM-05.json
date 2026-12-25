@@ -1,0 +1,11 @@
+{
+  "latencyMs": 3043,
+  "heldBack": {
+    "status": "not_started",
+    "note": "Not started: a new message has arrived for you, and your previous command is still running in the background. Read the message first, then start this command if you still need it."
+  },
+  "control": [
+    "{\"exitCode\":0,\"effectiveCwd\":\"/private/tmp/api925/h.zl8O9B/native-busy-e2e-ws-i6XB4f\",\"stdout\":\"BAM05C-6a68cfb1 line 1\\nBAM05C-6a68cfb1 line 2\\nBAM05C-6a68cfb1 line 3\\nBAM05C-6a68cfb1 DONE\\n\"}",
+    "{\"exitCode\":0,\"effectiveCwd\":\"/private/tmp/api925/h.zl8O9B/native-busy-e2e-ws-i6XB4f\",\"stdout\":\"BAM05D-2669394d line 1\\nBAM05D-2669394d line 2\\nBAM05D-2669394d line 3\\nBAM05D-2669394d DONE\\n\"}"
+  ]
+}

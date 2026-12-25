@@ -52,6 +52,11 @@ export interface ClaudeSdkStreamingSession {
   readonly initialized: Promise<unknown>;
   send(message: ClaudeSdkUserMessage): void;
   interruptAndCancelQueued(): Promise<ClaudeSdkInterruptOutcome>;
+  /**
+   * Moves the command of this tool call to the background: the call returns at once and the command keeps running. False
+   * when it runs no such command; rejects when the CLI does not allow background tasks.
+   */
+  moveCommandToBackground(toolUseId: string): Promise<boolean>;
   resolveSelectedModel(selectedValue: string): Promise<ClaudeSdkSelectedModelResolution>;
   /** One local summary read (no provider call), bounded by a 2 s timeout; null on failure. */
   readContextUsage(): Promise<ClaudeSdkContextUsage | null>;
@@ -166,6 +171,12 @@ class ClaudeSdkStreamingSessionHandle implements ClaudeSdkStreamingSession {
       stillQueued: asUuidList(response?.still_queued),
       cancelled: asUuidList(response?.cancelled),
     };
+  }
+
+  async moveCommandToBackground(toolUseId: string): Promise<boolean> {
+    this.assertAccepting();
+    if (typeof this.query.backgroundTasks !== "function") throw new Error("Claude SDK background task request is unavailable.");
+    return this.query.backgroundTasks(toolUseId);
   }
 
   resolveSelectedModel(selectedValue: string): Promise<ClaudeSdkSelectedModelResolution> {
