@@ -256,7 +256,8 @@ export const refreshAgentOrgHistoryItemForStore = async (
 /**
  * Brings the open runs and Teams in line with a list read. The list holds only a part of the runs, so it decides only
  * about the rows it holds: an open run or Team that is missing from it keeps its status and its stream, which tells its
- * state (autobyteus-69). A held row that is active is connected; one that is not reads Offline.
+ * state (autobyteus-69). A held row that is active is connected; one that is not reads Offline, unless a rule below
+ * leaves it to its stream.
  */
 export const reconcileDiscoveredActiveRuns = async (
   store: RunHistoryFetchStoreLike,
