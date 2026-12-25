@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006`
-- Approved requirements baseline: `requirements-doc.md` at `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24)
+- Current solution revision ID: `SR-010`
+- Approved requirements baseline: `requirements-doc.md` at `SR-010`: `SR-003`, approved by the Solution Designer within the direction (user informed, 2026-12-24), and the message box (UC-016, REQ-011, AC-015), approved by Ryan (2026-12-25, DEC-009)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -11,16 +11,18 @@
 - Authorities read (2026-12-24): `references/design-principles.md`, `references/project-documents.md`, repository `DESIGN.md`; `references/design-examples.md` Example 12, Cases 5 to 9
 - Project design-principle conflicts: none
 
-Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`, `T/` = `autobyteus-ts/src/`.
+Paths: `W/` = `autobyteus-web/`, `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`, `T/` = `autobyteus-ts/src/`.
 
 ## Current-State Read
 
 `AgentRun` has one queue for all senders. It gives a message to the running turn when the backend supports that. What happens next is the runtime's: Claude's CLI and the AutoByteus turn keep it until the running tool ends; for Grok the backend does not even try during a normal turn; Codex takes it at once. Two things are missing. Behind the backends nobody ends the waiting for a running shell command, and nobody tells the agent about it. In the queue, one dispatch is open at a time; for AutoByteus it stays open until the turn takes the message, so a second message does not even reach the turn (ARCH-REV-001, AR-001). The other backends answer as soon as the runtime has the message.
 
+In the app the user cannot send to a working agent at all: `W/services/runSubmission/agentPrimaryAction.ts` answers Stop for every running agent before it looks at the draft, for the button and for Enter. The code behind a send was written for an agent that is not working: it waits for the status to change (SR-007, SR-010).
+
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Large`
-- Size rationale: three runtimes in two packages, about 29 source files, 8 of them new, plus tests and docs.
+- Size rationale: three runtimes in two packages, about 29 source files, 8 of them new, plus tests and docs; with `SR-010` five source files of the web app. That part alone would be small and of low risk.
 - Architectural risk: `High`
 - Risk rationale: concurrency and lifecycle change. Several messages wait in one turn, a command outlives its call, a turn stays open for a message Grok has not decided on, and external CLI contracts are used that are partly not public.
 - Escalation trigger: a further change in `agent-run-input-admission-state.ts` beyond the one state described here; a persisted shape; output loss at the hand-over; a Grok turn that does not end.
@@ -43,12 +45,14 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `B/` = `S/agent-execution/backends/`,
 
 One rule: when a message has waited 3 seconds unread, the running shell commands are moved to the background; tried again every second until the message is read. Each runtime supplies its own way to move them and to say that the message was read. The agent gets one text about the command, from one owner.
 
+In the app, the message box sends to a working agent as soon as there is something to send, and offers Stop when there is not. Enter only ever sends.
+
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to 005, 007 to 009, 012 to 014 (changed). Areas: the run's input admission (one state), a shared watch, the Claude session, the shared ACP session with Grok's profile, the native turn and terminal layer, docs and glossary.
+- In scope: UC-001 to 005, 007 to 009, 012 to 014, 016 (changed). Areas: the run's input admission (one state), a shared watch, the Claude session, the shared ACP session with Grok's profile, the native turn and terminal layer, docs and glossary; for UC-016 the message box's rule, its Enter key and the local state of a send in `W/`.
 - Derived consumers: `BackgroundTaskStart` gains one optional field; readers are the background task notice (uses it) and the native task reporter (does not need it). `prompt_running` stays as it is. `prompt_completed` gains `mayBeResentMessage`; reader is `AcpTurnPrompts` through the ACP session, producer the Grok signals. `AgentRunBackend.dispatchUserInput` may answer `{ settled }`; its only caller is `AgentRun`, its only producer the AutoByteus backend.
-- Deliberately left alone: the queue's order, reservations and rules for a refused message; Codex; Antigravity; DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the web app (shows results and tasks as given); pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
-- Follow-ups: FU-001, FU-002, FU-003.
+- Deliberately left alone: the queue's order, reservations and rules for a refused message; Codex; Antigravity; DeepSeek Harness (keeps the shared path without the new profile hook); the `run_bash` tool description and all system prompts (the result tells the agent, when it matters); the rest of the web app (shows results and tasks as given; the waiting-message tray already shows a message until its turn takes it); the New chat box, whose target never runs; the words on the button ("Stop generation", "Send message"); the chat of applications, which already works this way; pending approvals; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
+- Follow-ups: FU-001, FU-002, FU-003, FU-013.
 
 ## Terminology
 
@@ -73,6 +77,7 @@ One rule: when a message has waited 3 seconds unread, the running shell commands
 | UC-012 | Changed | Grok: waits for the turn's end | joins the turn; a miss runs as the turn's next prompt | DS-002, DS-007 |
 | UC-013 | Changed | FIFO; on AutoByteus the second message is offered only after the first was taken | the same order; on AutoByteus every message is offered at once, so one request boundary takes them all; each message is watched | DS-001 to 003, DS-009 |
 | UC-014 | Changed | - | task registry / process manager -> `BACKGROUND_TASK_UPDATED` | DS-004 |
+| UC-016 | Changed | Enter or the button -> `resolveAgentPrimaryAction` -> Stop | Enter or the button -> Send -> the run's own send -> the server's queue -> UC-001, 010 or 012 | DS-010, DS-011 |
 | UC-015 | Passing through | own prompt after the turn | the join is declined in an input turn; unchanged in a turn Grok started | DS-002 |
 
 ## Relevant Supplemental Task Artifacts
@@ -91,6 +96,7 @@ One rule: when a message has waited 3 seconds unread, the running shell commands
   - File size: `B/claude/session/claude-session.ts` has 499 non-empty lines (limit 500): fires; the new concern gets its own file, and the check of the CLI's `cancel_queued` capability moves to `ClaudeSessionProcess`, which already owns `capabilities`.
   - A flag growing a third meaning (`startedByAgent`): does not fire. Grok does not say at the start which kind it is, so there is no third kind to name there (SR-005).
   - File size: `S/agent-execution/input/agent-run-input-admission-state.ts` has 486: fires; the entry's types and its view for the window move to `agent-run-input-entry.ts` first. `S/agent-execution/domain/agent-run.ts` has 481 and must stay at or below 500.
+  - Two paths for one capability (standalone, Team, Org and peer sends): fires. When "sending" ends for a working agent gets one place, `acceptLocalSubmission`; so does what a failed send does to the shown status, `failLocalSubmission`.
   - New port or registry: ruled out. The watch gets one function; no process-wide state.
 - Deliberate deviations: none
 - Root cause classification: `Missing Invariant` (an unread message must not wait for a shell command)
@@ -170,6 +176,8 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 | DS-007 | Bounded Local | UC-009, 012 | DS-002 at "message settled" | Grok did not take it in time | The same turn ends once | `AcpTurnPrompts` | Turn membership |
 | DS-008 | Bounded Local | all changed | DS-001 to 003 at "message waits" | First unread message | All read, or cleared | `UnreadMessageWatch` | The 3-second rule |
 | DS-009 | Bounded Local | UC-009, 013 | DS-003 at "offer" | A message is offered to the turn | Taken, queued again, cancelled or failed | `AgentRunInputAdmissionState` | Several messages wait in one turn |
+| DS-010 | Primary End-to-End | UC-016 | - | The user presses Enter with text, the agent works | The message is in the run's queue (DS-001 to 003 go on) and the box is ready again | `AgentUserInputTextArea` with `resolveAgentPrimaryAction` | The user's way in |
+| DS-011 | Bounded Local | UC-016 | DS-010 at "local submission" | A send begins | "Sending" has ended | `localUserSubmission` | The next message, and Stop, must be possible at once |
 
 **Area:** the files in the Target File Mapping.
 
@@ -179,6 +187,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 - DS-002: `AgentRun queue -> AcpAgentRunBackend -> AcpAgentSession.joinTurn -> AcpRunningTurnDelivery (interject) -> UnreadMessageWatch (3 s) -> background request per open shell call -> Grok takes the message -> message_settled "taken"`
 - DS-003: `AgentRun queue -> AutoByteusAgentRunBackend.appendToActiveTurn (offer + UnreadMessageWatch) -> waits in the turn; AgentRun offers the next message -> Agent.moveRunningCommandsToBackground(turnId) -> TurnForegroundCommands -> ShellCommandExecutor returns early -> BackgroundProcessManager registers the task -> run_bash result with our text -> LlmPhase takes the messages`
 - DS-006: `Stop -> session/turn -> watch cleared -> today's interrupt`
+- DS-010: `Enter or button -> AgentUserInputTextArea -> resolveAgentPrimaryAction ("send") -> activeContextStore.send -> the run kind's send (standalone, Team member, Org member, peer) -> local submission (shown in the tray, box emptied) -> SEND_MESSAGE -> server accepts into the run's queue -> "sending" ends -> DS-001 to 003`
 
 ## Return Or Event Spine(s)
 
@@ -191,6 +200,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 - DS-005: `command moved for an unread message -> next command asks -> held back while messages are unread -> messages taken -> normal again`.
 - DS-007, parent `AcpAgentSession`, attached at DS-002 "message settled": `sent (turn stays open) -> taken: nothing more | runs_next: the turn waits for that prompt -> it runs in this turn -> its end ends the turn, with its failure if it has one`. The end signal of the prompt itself decides, because a resent message has no request of its own that could report it. Which prompt was the message is known at its end: until then a wake of Grok's own looks the same.
 - DS-009, parent `AgentRunInputAdmissionState`, attached at DS-003 "offer": `claimed -> waiting_in_turn (the claim is free, so the next message is claimed and offered) -> taken: forwarded into the turn | refused: queued again at its place, never into this turn | refused during a root shutdown: cancelled | the runtime failed: failed`.
+- DS-011, parent `localUserSubmission`, attached at DS-010 "local submission": `begin: sending -> accepted, the agent is Running: sending ends here | accepted, not Running: the status that follows ends it, as today | not delivered: draft back, notice | failed: error shown; the status becomes Error only when the agent is not Running`. A status that comes earlier ends "sending" too, as today.
 
 ## Spine Narratives (Mandatory)
 
@@ -202,6 +212,7 @@ Texts (one owner, `T/tools/terminal/running-command-notes.ts`):
 | DS-004 | From the move on it is an ordinary background task | Background task | registry / manager | Panel, notices |
 | DS-009 | The admission lets a message that waits in the turn step aside, so it no longer blocks the next one. Its result is applied later by the same rules as today | Message, turn | `AgentRunInputAdmissionState` | The input's row and notice |
 | DS-006 | Stop first clears the watch, so nothing is moved while the turn ends. A moved command is no longer part of the turn | Turn | session / turn | - |
+| DS-010 | The box asks one rule what its button does. With something to send the answer is now Send, whether the agent works or not. The send itself is the one every run kind already has | Draft, message | `AgentUserInputTextArea` | Local submission, tray |
 
 ## Spine Actors / Main-Line Nodes
 
@@ -298,6 +309,26 @@ BackgroundProcessManager (existing, modified)
 
 running-command-notes.ts (T/tools/terminal/; planned)
 - Decides: the two texts
+
+resolveAgentPrimaryAction (W/services/runSubmission/agentPrimaryAction.ts; existing, modified)
+- Now: Running -> Stop, or Stopping while a Stop is pending (L29)
+- After: Decides: Running with a pending Stop -> stopping; Running with nothing to send -> interrupt; everything else by today's rules in today's order, so Running with a draft -> send, or disabled while sending or uploading
+- Holds or writes, Creates, Starts, Publishes to: none
+- Used by: DS-010 (box, store), the New chat box
+- Does not own: what a key does; whether a Stop may be sent
+
+AgentUserInputTextArea (W/components/agentInput/; existing, modified)
+- After: Decides: Enter sends when the action is `send`, and otherwise does nothing; the button does what it shows
+- Does not own: the rule above
+
+activeContextStore (W/stores/; existing, modified)
+- After: `interruptGeneration` asks only whether the run is Running; the draft has no say in a Stop
+- Does not own: a second press while Stopping (`runInterrupt` refuses it)
+
+localUserSubmission (W/services/runSubmission/; existing, modified)
+- After: `acceptLocalSubmission` ends "sending" when the agent is Running, for ordinary and held sends; `failLocalSubmission` applies `failedStatus` only when it is not Running
+- Used by: DS-011; standalone, Team and Org stores
+- Does not own: the live status (the run's stream does)
 ```
 
 ## Thin Entry Facades / Public Wrappers
@@ -349,6 +380,9 @@ running-command-notes.ts (T/tools/terminal/; planned)
 | 1 | How the moved command ended | executor, manager's fallback in `own()` | One owner | The executor's rest of the call; the fallback stays for lost ends, so `own()` is called only after that rest has settled | see Guidance 3 |
 | 2 | "Moved" flag on Claude | registry (task is in the background), `ClaudeCommandBackgrounding` | Separate owners | The registry also has tasks the agent put there itself; those hold nothing back | - |
 | 3 | nothing new | - | - | - | - |
+| 4 (SR-010) | When "sending" ends | ACK in the projector (standalone), `AGENT_STATUS`, nothing (Team and Org member, already Running) | One owner for an accepted send | `acceptLocalSubmission`, which Team and Org sends already call. The projector's line stays: it answers for a standalone send, whose promise resolves on the same ACK | Team and Org gain the missing end |
+| 4 (SR-010) | Status after a failed send | `failLocalSubmission(failedStatus)`, the Team store's own call | One owner | `failLocalSubmission`; the Team store passes `failedStatus` | The Team store's `applyOfflineOrTerminalCleanup` call goes |
+| 4 (SR-010) | "Stop when nothing is typed" | web box, application chat (`agent-chat-view.ts`) | Separate owners | The SDK's chat is a package of its own, runs in applications and knows no upload, skill tag or "Stopping…". A change that touches one only: showing "Stopping…" | - |
 
 ## Ownership Boundaries
 
@@ -379,6 +413,7 @@ The watch knows ids and time only. Runtime owners know commands. The session cla
 | `T/tools/base-tool.ts`, `T/tools/terminal/tools/run-bash.ts` | `T/tools/foreground-command-control.ts` (type) | DS-003, 005 | Allowed |
 | `T/tools/terminal/*.ts`, `T/tools/terminal/command-execution/**` | `T/tools/foreground-command-control.ts`, `T/tools/base-tool.ts` | - | Forbidden: `T/tools/index.ts` exports `T/tools/terminal`, so this closes a folder cycle (AR-005) |
 | `S/agent-execution/input/agent-run-input-admission-state.ts` | `S/agent-execution/input/agent-run-input-entry.ts` | DS-009 | Allowed; the entry file takes over the imports of the moved types and imports no other new module |
+| `W/services/runSubmission/**` | `W/stores/agentTeamRunStore.ts`, `agentRunStore.ts`, `agentOrgContextsStore.ts` | - | Forbidden (back edge). No new import is needed anywhere for UC-016 except `AgentStatus` as a value in `localUserSubmission.ts` |
 
 | Contract | Owner: Path | Files That Import It | Spine And Step |
 | --- | --- | --- | --- |
@@ -496,6 +531,13 @@ None beyond the existing profile (strategy) of the ACP layer.
 | Unit tests beside each changed file; `tests/helpers/fake-claude-streaming-sdk.ts`, `acp-fake-agent-harness.ts` | File | Modify / Add | Tests | See Guidance | - | - |
 | `autobyteus-server-ts/docs/modules/{agent_execution,grok_build_runtime,codex_integration,antigravity_cli_runtime,deepseek_harness_runtime,skill_update_notices}.md`, `autobyteus-ts/docs/terminal_tools.md`, `GLOSSARY.md` | File | Modify | Docs | One table in `agent_execution.md`: runtime, message during a shell command, during another long tool. The others link to it. `agent_execution.md` also: "The dispatch stays claimed while the offer waits, so a second message waits for the first" becomes the rule of DS-009. `skill_update_notices.md`, "Busy run": its list of runtimes becomes a link to the table | A second table | - |
 | `docs/design-cases.md` | File | Modify (done with this design) | Design cases | Cases 64 and 65; one line in Case 60 | - | - |
+| `W/services/runSubmission/agentPrimaryAction.ts` | File | Modify | Box rule | The new order of the two Running answers | Keys, sending | - |
+| `W/components/agentInput/AgentUserInputTextArea.vue` | File | Modify | Box | Enter only sends | The rule | - |
+| `W/services/runSubmission/localUserSubmission.ts` | File | Modify | A send's local state | End of "sending", status after a failure | - | - |
+| `W/stores/activeContextStore.ts` | File | Modify | Active run | Stop depends on Running only | - | - |
+| `W/stores/agentTeamRunStore.ts` | File | Modify | Team send | Passes `failedStatus: Error`; its own status call goes | - | `failLocalSubmission` |
+| `W/stores/agentRunStore.ts`, `W/stores/agentOrgContextsStore.ts`, `W/stores/delegatedRunsStore.ts`, `W/components/chat/ChatComposer.vue`, `W/components/agentInput/MessagePrimaryActionButton.vue`, `W/services/runInterrupt/runInterrupt.ts`, `W/services/agentStreaming/{pendingTray,agentStreamMessageProjector,teamSendAdmission}.ts` | File | Keep | - | On DS-010 or DS-011, right as they are | - | - |
+| `W/docs/agent_execution_architecture.md` (composer's Stop; "the Stop button and the input"), `W/docs/agent_integration_minimal_bridge.md` ("interrupt/stop affordance"), `W/docs/chat.md` ("Send and Enter also need something to send") | File | Modify | Docs | The rule of REQ-011; that `running` alone no longer means Stop | - | - |
 
 ## Folder Boundary Check
 
@@ -520,6 +562,7 @@ None beyond the existing profile (strategy) of the ACP layer.
 | `ClaudeBackgroundTaskRegistry.pendingCount` | Dead: only unit tests read it (7 places) | Tests read `drainForProviderTurn()`, which answers its "nothing pending" text when the list is empty. It empties the list, so it goes at the end of a test | - |
 | `setMcpServers?` in the query type of `claude-sdk-client.ts` | Dead: nothing calls it | - | Found by the designer's search over all changed files |
 | Capability check in `ClaudeSession.handleFrame`, `capabilitiesChecked` | Belongs to the owner of `capabilities` | `ClaudeSessionProcess` | Same warning text |
+| `applyOfflineOrTerminalCleanup(…, Error)` in the catch of the Team store's send | A second owner of the status after a failed send | `failLocalSubmission` with `failedStatus` | The member's row in the run list then shows the same status as the member, as for a standalone run |
 
 Not called by the product, and kept:
 
@@ -534,6 +577,8 @@ Not called by the product, and kept:
 | Interjection on Grok 1.x with a guessed settlement | More users covered | Rejected | Grok 1.x has no `runningTurnMessages`; as today |
 | Decide at the start that a prompt is a resent message, by its name or by its order | The turn would know it sooner | Rejected | Grok's wakes start with the same name, and a wake can come first |
 | AutoByteus answers "forwarded" at the offer, as Claude does | No change in the admission | Rejected | A refused message would be lost or need a way back; today it starts the next turn (autobyteus-90) |
+| Send and Stop as two buttons | Stop always visible | Rejected (DEC-009) | One button, as in application chats |
+| End "sending" at every accepted send | One line shorter | Rejected | For an agent that is just starting, the box would offer Send again between the answer and the status; two Org tests hold today's behavior on purpose |
 | The backend collects messages and hands them over together | No change in the admission | Rejected | A second queue with its own order and refusals |
 
 ## Concrete Examples / Shape Guidance
@@ -552,6 +597,7 @@ Not called by the product, and kept:
 3. Claude: capability check moved, `isOpenInput`, registry, SDK adapter, new owner, session.
 4. ACP: `AcpTurnPrompts`, `mayBeResentMessage`, delivery, session, backend; then Grok's profile.
 5. Docs and glossary.
+6. Web app (SR-010; steps 1 to 5 are done and reviewed): `localUserSubmission` and the Team store first, then the rule, Enter and the store's Stop, then its docs.
 
 ## Key Tradeoffs
 
@@ -601,6 +647,19 @@ Not called by the product, and kept:
 | UC-014 | Fixed | The registry's start time was the moment of the move |
 | UC-015 | Pass | The join is declined in an input turn; in a turn Grok started it is sent as a prompt, as today |
 | Interjection refused | Pass | JSON-RPC error: undelivered, `undeliveredRetryAsStart`. Time-out: unknown, visible failure |
+| UC-016, standalone agent | Pass | Enter: `send`; the ACK ends "sending"; the button is Stop again |
+| UC-016, two messages to a Team or Org member (UC-013 from the box) | Fixed | "Sending" ended only with the next status, which a running member may not send for hours. It now ends when the send is accepted |
+| UC-016, the turn ends while the message is on its way | Pass | The status ends "sending"; the accepted send finds nothing to do; the message starts the next turn |
+| UC-016, peer node's run | Pass | The text stays until its node answers, then the box empties; it never sets "sending" |
+| UC-016, with `@` mentions | Pass | Held as today: the text stays and Send is disabled until the root accepts it; then as above |
+| UC-016, attachment without text | Pass | Not sendable, so Stop, as an idle agent shows no Send for it |
+| UC-016, upload running | Pass | With text: Send, disabled, as for an idle agent. Without: Stop |
+| UC-016, not delivered | Pass | Draft back with its notice; the status is not touched, as today |
+| UC-016, a failed send | Fixed | The agent would have shown Error and no Stop while it works, and lost its waiting messages and task count from view. A running agent now keeps its status |
+| UC-016, Enter twice | Fixed (DEC-012) | The second Enter would have met an empty box and stopped the agent |
+| UC-009 from the box, a draft in the store but not in the box's rule (skill tags of a standalone run) | Fixed | The store refused the Stop because of the draft; it now asks only for Running |
+| UC-016 during "Stopping…" | Pass | Checked first, before the draft |
+| UC-010 from the box | Pass | The tray shows the message as queued until the next turn takes it |
 | Run ends with a moved command | Pass | The handle is the agent's from the move on: `stopAllForRunEnd` stops it. Claude: ends with the CLI process |
 | Dependencies | Fixed (AR-005) | The terminal layer imported the turn's contract, a new folder cycle. It now has its own option `onMovable` |
 | Dead code in the changed files | Fixed (AR-006) | Members, not only exports, were searched in every changed file; see the Removal Plan |
@@ -621,3 +680,5 @@ Not called by the product, and kept:
 9. **Tests.** Fake timers for the 3 s and 1 s rule in one place (the watch); runtime tests check what is moved, read and held back, not the numbers again. Replay the recorded Grok frames for UC-009 and UC-012, with those of `grok-names-*.log`: failed message, wake before the message, two messages and a wake, and the message that arrives during an empty wake (one turn, U5 to U7). The existing replay tests stay unchanged. Native: a real command that is moved, keeps writing, ends by itself and by `kill -- -<pid>`; output complete. Move a command in the middle of a multi-byte character and compare the log with the bytes written. Replay a failed resent prompt: the turn ends as failed, once. Admission and `AgentRun`: two waiting messages taken together, refused together, at Stop, at a root shutdown, and after a runtime failure; the published pending state in each. AutoByteus end to end with a scripted model: both messages in the same model request. Live tests follow `TESTING.md`.
 10. `claude-session.ts` must end at or below its present size; `agent-run.ts` and `agent-run-input-admission-state.ts` at or below 500 non-empty lines.
 11. **Waiting in the turn.** The backend offers synchronously and answers at once, also when the offer is refused straight away. `AgentRun` puts the entry into `waiting_in_turn` in its dispatch queue before it listens to `settled`, so a result can never come before the state. The window shows a waiting message as `queued`, as today. `UnreadMessageWatch` gets one id per offer and drops it at `settled`, whatever the result.
+12. **Message box (SR-010).** In `resolveAgentPrimaryAction` the Running branch returns only for a pending Stop and for "nothing to send"; everything else falls through to the existing lines. Do not add a second list of conditions for Running.
+13. **Its tests.** The unit case "applies the same running interrupt policy to Enter" states the old behavior and is replaced: with text, Enter sends and does not interrupt; with an empty box it does nothing. Add: the rule's table for Running (draft, no draft, sending, uploading, Stop pending); two messages in a row to a running Team member and a running Org member with no status in between; a failed send to a running agent keeps Running, its tray and Stop, and to an idle one still shows Error; Stop with a draft in the context. The Org and Team tests that expect "sending" to last until the status, for an agent that is not running, stay as they are. Search the browser probes under `W/tests/e2e/` for steps that type into the box of a running agent and then expect Stop.

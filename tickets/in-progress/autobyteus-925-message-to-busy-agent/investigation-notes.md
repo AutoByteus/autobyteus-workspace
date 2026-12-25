@@ -173,6 +173,17 @@
 - Precedent: `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-view.ts`, `stopMode`: Stop only while the box is empty (autobyteus-789, 2026-12-12). Ryan asked there for Stop on the send button; the designer named "typing turns it back into Send" to him; he let the Solution Designer's check stand as his approval.
 - My mistake: UC-001 took it as given that a user can send to a working agent. I had traced the path from the server's input queue on, not from the user's keyboard.
 
+### What happens after a send to a running agent (SR-010, read in the code)
+
+- One rule decides the button and Enter for every kind of run; `activeContextStore.send` and `interruptGeneration` ask it again. `interruptGeneration` asks it with `hasSendableDraft`, so with the new rule it would refuse a Stop for any context that holds a draft.
+- The server takes a message for a busy agent at once: `AgentRun.postUserMessage` returns after the queue has it, not after the agent has read it. Its answer is `AGENT_COMMAND_ACK` (standalone, Org) or `MEMBER_INPUT_MESSAGE` (Team; published right after the member's run accepted it, `configured-agent-execution-handle.ts` L169 to 171).
+- "Sending" (`AgentContext.submissionPending`) ends differently: a standalone run's ACK ends it (`agentStreamMessageProjector.ts` L132). For Team and Org members nothing does but the next `AGENT_STATUS` (`agentRuntimeStatusState.ts` L57; `acceptLocalSubmission` leaves it alone, `localUserSubmission.ts` L139). The server sends a status only when it changed (`agent-stream-sequence.ts` L99). A member that is already Running may send none until its turn ends, so a second message would be blocked all that time.
+- A send that fails for another reason than the connection (for example an attachment that cannot be stored) sets the run to `Error` and clears its waiting messages and task count (`agentRunStore.ts` `failedStatus`; `agentTeamRunStore.ts`, its catch). Until now a send never met a running agent. With one, the app would show Error and no Stop while the agent works on.
+- Every kind of send goes through `beginLocalUserSubmission` except a peer node's run, which keeps the draft until its node answers.
+- Attachments reach all four runtimes by the paths any other client's message uses today; nothing to change.
+- `origin/personal` @ fetched 2026-12-25 changed only `activeContextStore.ts` of these files, in another part.
+- Seen, not part of this: neither message box ignores the Enter that confirms an input method's choice (`isComposing`), FU-013.
+
 ## Requirement Implications
 
 Claude, Grok 2 and AutoByteus need the same rule (wait 3 s, move, repeat until read) with a different mechanism each. The text for the agent matters as much as the move.

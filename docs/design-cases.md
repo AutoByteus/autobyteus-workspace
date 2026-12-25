@@ -857,3 +857,12 @@ Principle 1 (trace the real path through the real dependency); see also Case 61.
 - **What it missed:** Grok announces every prompt it starts itself with that name, its own wake-ups too. Their real name comes only later. All probes for the rule had missed messages and no wake-up; one log of the same ticket and the committed recordings of autobyteus-882 showed the other kind. Three architecture reviews passed it. The replay tests of the existing behavior found it, 13 of 22.
 - **The fix (SR-005):** the start says only what it can say, and the prompt's end, which carries the real name, decides. Seven cases were recorded on the real program first, both kinds mixed.
 - **Notice it by:** when a rule reads a kind from a name, a prefix or a field of a dependency, ask who else gets that name. Search all recordings of the repository for it, and record the other kinds on purpose, before the rule goes into the design.
+
+### Case 67: A User's Message Traced From The Server, Not From The Keyboard (autobyteus-925, SR-007)
+
+Principle 5 (a spine starts at the initiating surface); see also Case 64.
+
+- **The design said (SR-001 to SR-006):** "the user sends a message to a busy agent" starts at the run's queue on the server. The web app was left alone, because it "shows results as given".
+- **What it missed:** the app had no way to send that message. While an agent works, its message box offered only Stop, and Enter stopped the agent. Five architecture reviews and the code review passed it; the first try in the real app found it. Behind the box, the state "sending" ended only with a change of status, which an agent that is already working does not send.
+- **The fix (SR-010):** the spine starts at the Enter key. The box sends when there is something to send, and "sending" ends when the server has accepted the message.
+- **Notice it by:** when an actor in a use case is the user, name the control he uses and open its code before the first node on the server. Then follow the control's own state back to "ready again" for the new situation, not only the message.

@@ -1,6 +1,21 @@
 # Solution Handoff: autobyteus-925-message-to-busy-agent
 
-## Current: Evidence Decision DEC-011 (`SR-009`) -> `/api_e2e_engineer`
+## Current: the message box (`SR-010`) -> `/architecture_reviewer`
+
+- **Result:** `Architecture Design Complete`, `SR-010`. `task_size=Large`, `architectural_risk=High` for the whole solution, unchanged; the added part alone is small and of low risk. Route: independent architecture review, round 6.
+- **Why:** API/E2E found that the app's message box offers only Stop while an agent works, so the user cannot send to it. Ryan answered DEC-009 on 2026-12-25: the box sends into the running turn; stopping stays its own action.
+- **To review:** only the added part, UC-016 / REQ-011 / AC-015, DEC-009 and DEC-012. In `design-spec.md`: every place that names `SR-010`, UC-016, DS-010 or DS-011, and Guidance 12 and 13. The runtime part is as you passed it in round 5; it is built, source-reviewed (CRR-003) and passed API/E2E round 2, which is Blocked on this part only.
+- **The change:** `autobyteus-web` only, five source files and three docs. Something typed: Send, and Enter sends. Empty box: Stop, by the button only. No server, stored-data or protocol change.
+- **Look closely at:**
+  1. `acceptLocalSubmission` ends "sending" for a running agent. Without it a Team or Org member takes one message and then blocks the box until its status changes.
+  2. `failLocalSubmission` keeps the status of a running agent, and the Team store's own status call goes.
+  3. `interruptGeneration` asks only for Running.
+  4. Enter never stops (DEC-012), as in the chat of applications.
+- **Checks run by me:** none executed; code, tests and API/E2E's records read.
+- **After your Pass:** implementation of step 6; code review, also of API/E2E's test changes `fb3e8c34fd`, `8b759795cb`, `53ca4096da`; an API/E2E round for AC-015 (which completes AC-001 and AC-003) and what the change touches; delivery. The branch is 274 commits behind `origin/personal` (fetched 2026-12-25); of these web files only `stores/activeContextStore.ts` changed there, in another part.
+- **Open risks:** ASM-001, RSK-001. **Follow-up added:** FU-013. No release without Ryan's word.
+
+## Earlier: Evidence Decision DEC-011 (`SR-009`) -> `/api_e2e_engineer`
 
 - **Criteria:** AC-001 and AC-003, the part "the user sends" from the app's message box.
 - **Decision:** alternative 2, with this reading of the two criteria:

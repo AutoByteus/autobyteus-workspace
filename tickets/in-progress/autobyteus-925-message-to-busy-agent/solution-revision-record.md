@@ -203,3 +203,22 @@
 - Applied handoff-rule outcome: `Evidence Decision` -> `/api_e2e_engineer`; `solution-handoff.md`
 - Remaining gaps: DEC-009, ASM-001, RSK-001, RSK-002
 - Next action: API/E2E finishes round 2; Ryan's answer to DEC-009 decides what follows
+
+### SR-010 — The message box sends to a working agent
+
+- Phase and classification: requirements approved, design extended
+- Trigger: Ryan's answer to DEC-009, 2026-12-25, in the Solution Designer's conversation
+- Triggering finding IDs: J-CL-01 (message box)
+- Prior authoritative status: requirements Approved (SR-003, wording SR-008) with UC-016 / REQ-011 / AC-015 open; design Ready (SR-006); API/E2E round 2 Blocked on DEC-009 only
+- Current authoritative status: requirements Approved (SR-010); design Ready (SR-010)
+- What changed: DEC-009 decided (Stop while the box is empty, Send once there is something to send); DEC-012 (Enter only sends). Design: DS-010 and DS-011, five source files of `autobyteus-web`, three of its docs. Two gaps behind the box found while tracing: "sending" never ended for a running Team or Org member, and a failed send would have shown a working agent as Error without Stop
+- Scenario-basis changes: UC-016 is `Changed`, Supported Normal Scenario
+- Canonical sections changed: `requirements-doc.md`; `design-spec.md` (all sections that name SR-010, UC-016, DS-010 or DS-011); `investigation-notes.md`; `follow-ups.md` (FU-013); `docs/design-cases.md` (Case 67)
+- Intended behavior changed: `Yes`, approved by Ryan
+- Approval: Ryan for DEC-009; Solution Designer within it for DEC-012, Ryan informed
+- Affected design/review basis: nothing reviewed so far changes; the runtime part and its validation stay valid
+- Checks run: none; code, tests and recorded evidence read
+- Post-design task-size/risk classification: `Large`, `High` for the whole solution (unchanged); the added part alone is small and of low risk
+- Applied handoff-rule outcome: `Architecture Design Complete` with `Large` / `High` -> `/architecture_reviewer`; `solution-handoff.md`
+- Remaining gaps: ASM-001, RSK-001
+- Next action: architecture review, round 6, of the added part only
