@@ -132,3 +132,38 @@
 | 2026-12-25 12:48:24 | R4-L5-SIGNOUT | Completed | Pass | real agy signed out: plain sign-in message, run ends, recalls after sign-in (ran before its plan row; first attempt not counted) |
 | 2026-12-25 12:50:48 | R4-GUARD | Started |  |  |
 | 2026-12-25 12:51:09 | R4-GUARD | Completed | Pass | catalog, licensing, artifact hygiene, module-cycles; diff --check leaves only the .diff file's context lines |
+| 2026-12-25 14:18:26 | R5-E4-CTL | Started | -TERM on the backend of 01f3dca144 |  |
+| 2026-12-25 14:18:52 | R5-E4-CTL | Completed | Pass | control failed as it must: ERROR AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION |
+| 2026-12-25 14:18:52 | R5-E4-STOP | Started |  |  |
+| 2026-12-25 14:19:21 | R5-E4-STOP | Completed | Pass | 4 of 4 |
+| 2026-12-25 14:24:20 | R5-SDD | Started |  |  |
+| 2026-12-25 14:27:02 | R5-SDD | Completed | Pass | SDD-18, 19, 20 |
+| 2026-12-25 14:27:02 | R5-SDD-CTL | Completed | Pass | control fails as it must |
+| 2026-12-25 14:27:25 | R5-J4-TERM | Started |  |  |
+| 2026-12-25 14:29:28 | R5-J4-TERM | Completed | Pass | 10 of 10 |
+| 2026-12-25 14:29:28 | R5-J5-NOTICE | Started |  |  |
+| 2026-12-25 14:33:14 | R5-J5-NOTICE | Completed | Pass | 12 of 12 |
+| 2026-12-25 14:33:14 | R5-J5-NOTICE-TOOLS | Started |  |  |
+| 2026-12-25 14:37:39 | R5-J5-NOTICE-TOOLS | Completed | Did not complete | wait too short for the resumed job; rerun |
+| 2026-12-25 14:37:49 | R5-J5-NOTICE-TOOLS | Started |  | second attempt |
+| 2026-12-25 14:41:44 | R5-J5-NOTICE-TOOLS | Completed | Pass | 12 of 12, second attempt |
+| 2026-12-25 14:41:44 | R5-J3-STOPQ-AGY | Started |  |  |
+| 2026-12-25 14:43:52 | R5-J3-STOPQ-AGY | Completed | Fail | 14 checks passed |
+| 2026-12-25 14:43:52 | R5-J4-TEAM-STOPQ | Started |  |  |
+| 2026-12-25 14:46:04 | R5-J4-TEAM-STOPQ | Completed | Pass | 8 checks passed |
+| 2026-12-25 14:46:04 | R5-J4-SETTINGS-MEMBER | Started |  |  |
+| 2026-12-25 14:47:49 | R5-J4-SETTINGS-MEMBER | Completed | Pass | 8 checks passed |
+| 2026-12-25 14:48:04 | R5-J3-STOPQ-AGY | Started |  | second attempt, own programs only |
+| 2026-12-25 14:50:09 | R5-J3-STOPQ-AGY | Completed | Pass | 17 checks passed |
+| 2026-12-25 14:50:14 | R5-J4-QUIT | Started |  |  |
+| 2026-12-25 14:52:10 | R5-J4-QUIT | Completed | Pass | 5 checks passed |
+| 2026-12-25 14:52:57 | R5-BAM | Started |  |  |
+| 2026-12-25 14:54:56 | R5-BAM | Completed | Pass | Tests 11 passed (11) |
+| 2026-12-25 14:54:56 | R5-L4-BG | Started |  |  |
+| 2026-12-25 15:03:44 | R5-L4-BG | Completed | Pass | Tests 3 passed (3) |
+| 2026-12-25 15:03:44 | R5-L4-RECOVERY-M | Started |  |  |
+| 2026-12-25 15:09:00 | R5-L4-RECOVERY-M | Completed | Pass | Tests 7 passed (7) |
+| 2026-12-25 15:09:00 | R5-L5-SIGNOUT | Started |  |  |
+| 2026-12-25 15:09:30 | R5-L5-SIGNOUT | Completed | Pass | Tests 1 passed (1) |
+| 2026-12-25 15:14:55 | R5-GUARD | Started |  |  |
+| 2026-12-25 15:15:12 | R5-GUARD | Completed | Pass | catalog, licensing, hygiene, module cycles, diff check |

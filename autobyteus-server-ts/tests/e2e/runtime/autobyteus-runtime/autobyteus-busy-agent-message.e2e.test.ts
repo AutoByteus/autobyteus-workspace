@@ -8,7 +8,8 @@
  *   BAM-01  a message during a long command: read in 3-6 s in the same turn, the command keeps running, all its output
  *           is in its file once, the panel lists it with its real start, its end is told (AC-001, AC-004, AC-011)
  *   BAM-02  the same from another agent with send_message_to (AC-002)
- *   BAM-03  the agent stops the command with the text's own stop command and runs an adjusted one; the end is in the\n *           stop's own result and no further turn follows (AC-003, REQ-005), three times
+ *   BAM-03  the agent stops the command with the text's own stop command and runs an adjusted one; the end is in the
+ *           stop's own result and no further turn follows (AC-003, REQ-005), three times
  *   BAM-04  the command ends within 3 s of the message: normal result, no background task (AC-005)
  *   BAM-05  two commands in one step: the second is not started before the message is read; without a message both
  *           run (AC-006)

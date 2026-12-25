@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// autobyteus-925, API/E2E round 4: Stop on Antigravity with messages waiting (AC-016, REQ-008, REQ-010, UC-010), in an
-// isolated desktop app built from this worktree, with the real `agy`. Ticket automation, not a suite.
+// autobyteus-925, API/E2E rounds 4 and 5: Stop on Antigravity with messages waiting (AC-016, REQ-008, REQ-010, UC-010), in
+// an isolated desktop app built from this worktree, with the real `agy`. Ticket automation, not a suite.
+// Round 5 adds: no error on the screen when the user ends the run while it reopens (TR-001), and a skill or tool list
+// notice cut off that way is told at the next message (CR-005).
 //
 // Input is the user's own: typed, pressed and clicked through the window over CDP (trusted events). The node is asked
 // over GraphQL only to set up definitions and runs, with the window's own request headers, held in memory and never
@@ -8,9 +10,11 @@
 // name are kept, never a command line.
 //
 // Prerequisites: an instance from `pnpm isolated-app start --build`, its JSON answer in `$BOX_DIR/iso.json`.
-// Run: node api-stop-journeys.mjs setup | stopq | team | term | settings-member | settings-team | quit | peek <runId>
+// Run: API_ROUND=R5 BOX_DIR=… node api-stop-journeys.mjs setup | stopq | team | term | settings-member |
+//      settings-team | stopmember | notice | notice-tools | quit | peek <runId>
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -22,7 +26,8 @@ const require = createRequire(path.join(REPO, 'autobyteus-web/package.json'));
 const { chromium } = require('playwright-core');
 
 const BOX = process.env.BOX_DIR ?? '/private/tmp/api925r4';
-const OUT = path.resolve(HERE, '../evidence/api-e2e/R4');
+const ROUND = process.env.API_ROUND ?? 'R4';
+const OUT = path.resolve(HERE, `../evidence/api-e2e/${ROUND}`);
 const WORKSPACE = path.join(BOX, 'ws');
 const STATE_FILE = path.join(BOX, 'state.json');
 const MODEL = process.env.AGY_JOURNEY_MODEL ?? 'gemini-4-carbon-high';
@@ -48,7 +53,7 @@ const until = async (label, predicate, ms = 30_000, every = 100) => {
   throw new Error(`timed out after ${ms} ms: ${label}${last ? ` (${last.message})` : ''}`);
 };
 
-const iso = () => JSON.parse(fs.readFileSync(path.join(BOX, 'iso.json'), 'utf8')).result;
+const iso = () => { const answer = JSON.parse(fs.readFileSync(path.join(BOX, 'iso.json'), 'utf8')).result; return { ...answer, appPid: answer.appPid ?? answer.pid }; };
 const state = () => JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
 const commit = () => execFileSync('git', ['-C', REPO, 'rev-parse', '--short=10', 'HEAD']).toString().trim();
 const processTable = () => execFileSync('ps', ['-axo', 'pid=,ppid=,command='], { maxBuffer: 32 * 1024 * 1024 }).toString().split('\n')
@@ -124,7 +129,7 @@ const appReady = (page) => page.waitForFunction(() => Boolean(document.querySele
 /** The run sockets' frames a case reads. Only sockets opened after this call are seen. */
 const recordFrames = (page) => {
   const frames = [];
-  const keep = /^(SEND_MESSAGE|INTERRUPT_GENERATION|AGENT_COMMAND_ACK|AGENT_STATUS|ERROR|TURN_[A-Z_]+|TOOL_[A-Z_]+|BACKGROUND_TASK_UPDATED|SEGMENT_CONTENT|SEGMENT_CONTENT_BATCH)$/;
+  const keep = /^(SEND_MESSAGE|INTERRUPT_GENERATION|AGENT_COMMAND_ACK|AGENT_STATUS|ERROR|TURN_[A-Z_]+|TOOL_[A-Z_]+|BACKGROUND_TASK_UPDATED|SYSTEM_TASK_NOTIFICATION|SEGMENT_CONTENT|SEGMENT_CONTENT_BATCH)$/;
   page.on('websocket', (socket) => {
     const route = socket.url().replace(/^wss?:\/\/[^/]+/, '').split('?')[0];
     if (!/\/ws\/(agent|agent-team|agent-org)\//.test(route)) return;
@@ -295,19 +300,26 @@ const journey = async (id, title, body) => {
 
 const down = (frames, since, type) => frames.filter((f) => f.at >= since && f.dir === 'down' && f.type === type);
 const count = (rows, needle) => rows.filter((r) => r.includes(needle)).length;
+/** The user asked for what happened: no error frame, no error row, no error card, no error status. */
+const noError = async (rec, page, frames, since, shown, when) => {
+  const errors = down(frames, since, 'ERROR').map((f) => `${f.code}: ${f.message}`);
+  const rows = (shown.rows ?? []).filter((r) => r.includes('[error'));
+  const card = await pageSays(page, 'An Error Occurred');
+  rec.check(`no error is shown ${when}`, !errors.length && !rows.length && !card && !/error/i.test(String(shown.status)), { errors, rows, card, status: shown.status });
+};
 const answers = (rows, number) => rows.filter((r) => r.startsWith('agent:') && new RegExp(`(^|[^0-9])${number}([^0-9]|$)`).test(r.replace(/\[[^\]]*\]/g, ''))).length;
 const rowOfAnswer = (rows, number) => rows.findIndex((r) => r.startsWith('agent:') && new RegExp(`(^|[^0-9])${number}([^0-9]|$)`).test(r.replace(/\[[^\]]*\]/g, '')));
 
 // ---------------------------------------------------------------- journeys
 
 /** AC-016, standalone: two messages wait, Stop, both answered in order; then Stop with nothing waiting. */
-const stopq = () => journey('R4-J3-STOPQ-AGY', 'AC-016: Stop while two messages wait, then Stop with nothing waiting (standalone agent)', async ({ desk, rec, view, page, frames, since, watch }) => {
+const stopq = () => journey(`${ROUND}-J3-STOPQ-AGY`, 'AC-016: Stop while two messages wait, then Stop with nothing waiting (standalone agent)', async ({ desk, rec, view, page, frames, since, watch, own }) => {
   const runId = await createRun(desk, state().ids.engineer);
   frames.only = runId;
   await goto(page, `/chat?id=${runId}`);
   rec.note(`run ${runId} opened in the chat view`);
   await startJob(page, view, rec, 100, `Remember this code for later: ${CODE}. `);
-  const firstProgram = programs(iso().appPid);
+  const firstProgram = own();
   await view.send(M1);
   await view.send(M2);
   await sleep(1_500);
@@ -325,7 +337,7 @@ const stopq = () => journey('R4-J3-STOPQ-AGY', 'AC-016: Stop while two messages 
   rec.check('each message is stored once and answered once, in order', count(after.rows, '17 + 25') === 1 && count(after.rows, '100 - 1') === 1 && answers(after.rows, 42) === 1 && answers(after.rows, 99) === 1 && rowOfAnswer(after.rows, 42) < rowOfAnswer(after.rows, 99), { rows: after.rows.slice(-6) });
   rec.check('the tray is empty and no error is shown', after.tray.length === 0 && !after.rows.join('\n').includes('[error') && !frames.some((f) => f.at >= mark && f.type === 'ERROR'), { tray: after.tray });
   rec.check('the command was stopped', jobs(100).length === 0, { processes: jobs(100).length });
-  const reopened = programs(iso().appPid);
+  const reopened = own();
   rec.check('the next turn runs in a new program', firstProgram.length === 1 && reopened.length === 1 && reopened[0].pid !== firstProgram[0].pid, { before: firstProgram, after: reopened });
 
   // The stored history, as a reload of the window shows it.
@@ -335,14 +347,14 @@ const stopq = () => journey('R4-J3-STOPQ-AGY', 'AC-016: Stop while two messages 
 
   // Stop with nothing waiting: Idle, and the next message works.
   await startJob(page, view, rec, 101);
-  const busy = programs(iso().appPid);
+  const busy = own();
   const second = await pressStop(view, rec);
   await until('the turn stopped', () => down(frames, second, 'TURN_INTERRUPTED').length > 0, 60_000, 200);
   await sleep(6_000);
   const idle = await view.now();
   const statuses = down(frames, second, 'AGENT_STATUS').map((f) => f.status);
   rec.check('the agent shows idle, not offline', /idle/i.test(String(idle.status)) && !statuses.some((s) => /offline/i.test(String(s))), { status: idle.status, statuses });
-  rec.check('no program is left after the Stop, and no turn starts by itself', programs(iso().appPid).length === 0 && down(frames, second, 'TURN_STARTED').length === 0, { programs: programs(iso().appPid), starts: down(frames, second, 'TURN_STARTED').length });
+  rec.check('no program is left after the Stop, and no turn starts by itself', own().length === 0 && down(frames, second, 'TURN_STARTED').length === 0, { programs: own(), starts: down(frames, second, 'TURN_STARTED').length });
   rec.check('the run list still offers to end the run (it is active)', await page.locator(`[data-test="terminate-agent-run"][data-run-id="${runId}"]`).count() > 0, { buttons: await page.locator(`[data-test="terminate-agent-run"][data-run-id="${runId}"]`).count() });
   rec.check('the background-task wording "the run ended" is not on screen', !(await pageSays(page, 'the run ended')), 'searched the window text');
   await shot(page, `${rec.id}-3-idle-after-stop`);
@@ -351,7 +363,7 @@ const stopq = () => journey('R4-J3-STOPQ-AGY', 'AC-016: Stop while two messages 
   await view.send('Which code did I ask you to remember at the start of this conversation? Reply with the code only. Do not run any command.');
   await until('the code recalled', async () => { const v = await view.open(); return v.rows.some((r) => r.startsWith('agent:') && r.includes(CODE)) && !view.running(v.status); }, 180_000, 300);
   const end = await view.now();
-  const final = programs(iso().appPid);
+  const final = own();
   await shot(page, `${rec.id}-4-next-and-recall`);
   rec.check('the next message is answered and the earlier code is recalled', answers(end.rows, 144) === 1 && end.rows.some((r) => r.startsWith('agent:') && r.includes(CODE)), { rows: end.rows.slice(-4) });
   rec.check('every reopening used the same conversation', final.length === 1 && final[0].conversation === reopened[0].conversation && busy[0]?.conversation === reopened[0].conversation && !/[(?]/.test(final[0].conversation), { conversations: [reopened[0]?.conversation, busy[0]?.conversation, final[0]?.conversation], since: nextAt - since });
@@ -359,7 +371,7 @@ const stopq = () => journey('R4-J3-STOPQ-AGY', 'AC-016: Stop while two messages 
 });
 
 /** AC-016 for a Team member: a teammate's message and the user's message wait; Stop. */
-const team = () => journey('R4-J4-TEAM-STOPQ', 'AC-016: Stop while a teammate\'s message and the user\'s message wait for a Team member', async ({ desk, rec, view, page, frames, watch }) => {
+const team = () => journey(`${ROUND}-J4-TEAM-STOPQ`, 'AC-016: Stop while a teammate\'s message and the user\'s message wait for a Team member', async ({ desk, rec, view, page, frames, watch }) => {
   const run = await createTeam(desk);
   frames.only = run.teamRunId;
   await goto(page, memberRoute(run.teamRunId, run.lead));
@@ -393,7 +405,7 @@ const team = () => journey('R4-J4-TEAM-STOPQ', 'AC-016: Stop while a teammate\'s
 });
 
 /** AC-016 boundary: Terminate about a second after the Stop, while the conversation reopens. */
-const term = () => journey('R4-J4-TERM', 'AC-016 boundary: Terminate run in the ~2 s in which the conversation reopens', async ({ desk, rec, view, page, frames, watch, own }) => {
+const term = () => journey(`${ROUND}-J4-TERM`, 'AC-016 boundary: Terminate run in the ~2 s in which the conversation reopens', async ({ desk, rec, view, page, frames, watch, own }) => {
   const runId = await createRun(desk, state().ids.engineer);
   frames.only = runId;
   await goto(page, `/chat?id=${runId}`);
@@ -424,6 +436,12 @@ const term = () => journey('R4-J4-TERM', 'AC-016 boundary: Terminate run in the 
   rec.check('the message is not answered after the end', rowOfAnswer(after.rows, 42) < 0 && down(frames, reported, 'TURN_STARTED').length === 0 && down(frames, reported, 'SEGMENT_CONTENT').length === 0, { rows: after.rows.slice(-4), tray: after.tray, box: after.box, status: after.status });
   rec.check('the command was stopped', jobs(102).length === 0, { processes: jobs(102).length });
   rec.note(`shown at the end: status ${after.status}; tray ${JSON.stringify(after.tray)}; box "${after.box}"; first program ${JSON.stringify(firstProgram)}`);
+  await noError(rec, page, frames, mark, after, 'when the run has ended');
+  await page.reload({ waitUntil: 'domcontentloaded' }); await appReady(page); await goto(page, `/chat?id=${runId}`);
+  const stored = await view.now();
+  await shot(page, `${rec.id}-2-after-reload`);
+  rec.check('after a reload of the window the message is stored once, not answered', count(stored.rows, '17 + 25') === 1 && rowOfAnswer(stored.rows, 42) < 0, { rows: stored.rows.slice(-4) });
+  await noError(rec, page, frames, mark, stored, 'after the reload');
 });
 
 /**
@@ -431,7 +449,7 @@ const term = () => journey('R4-J4-TERM', 'AC-016 boundary: Terminate run in the 
  * `member` stops only that member ("This agent") and saves its settings, at once, while its conversation reopens;
  * `team` ends the Team ("Team settings") while the waiting message's turn works, and saves the Team's settings.
  */
-const saveSettings = (scope, chatStop = true) => () => journey(!chatStop ? 'R4-J4-STOPMEMBER' : scope === 'member' ? 'R4-J4-SETTINGS-MEMBER' : 'R4-J4-SETTINGS-TEAM',
+const saveSettings = (scope, chatStop = true) => () => journey(`${ROUND}-J4-${!chatStop ? 'STOPMEMBER' : scope === 'member' ? 'SETTINGS-MEMBER' : 'SETTINGS-TEAM'}`,
   !chatStop ? 'a member stopped from Settings while a message waits, without a chat Stop first' : scope === 'member' ? 'AC-016 boundary: a member\'s settings saved right after a Stop while a message waits' : 'AC-016 boundary: the Team\'s settings saved after a Stop while a message waits',
   async ({ desk, rec, view, page, frames, watch, own }) => {
   const [first, second] = chatStop ? (scope === 'member' ? [103, 104] : [107, 108]) : [109, 110];
@@ -493,10 +511,11 @@ const saveSettings = (scope, chatStop = true) => () => journey(!chatStop ? 'R4-J
     .filter((row) => own([describeAgy(row)]).length).map((row) => /--model[ =](\S+)/.exec(row.command)?.[1]);
   await shot(page, `${rec.id}-4-next-message`);
   rec.check('the next message is answered, by a program with the new model', answers(after.rows, 144) === 1 && models.includes(OTHER_MODEL), { models, rows: after.rows.slice(-4), since: nextAt - savedAt });
+  await noError(rec, page, frames, mark, after, 'from the Stop to the next answer');
 });
 
 /** AC-016 boundary: the user quits the app right after the Stop. */
-const quit = () => journey('R4-J4-QUIT', 'AC-016 boundary: the app is quit right after a Stop while a message waits', async ({ desk, rec, view, page, frames }) => {
+const quit = () => journey(`${ROUND}-J4-QUIT`, 'AC-016 boundary: the app is quit right after a Stop while a message waits', async ({ desk, rec, view, page, frames }) => {
   const runId = await createRun(desk, state().ids.engineer);
   frames.only = runId;
   await goto(page, `/chat?id=${runId}`);
@@ -527,6 +546,92 @@ const quit = () => journey('R4-J4-QUIT', 'AC-016 boundary: the app is quit right
   rec.check('the command was stopped', jobs(105).length === 0, { processes: jobs(105).length });
 });
 
+/** How often `needle` stands in the files `agy` keeps of this one conversation. Read only; nothing else is opened. */
+const inConversation = (conversation, needle) => {
+  const dir = path.join(os.homedir(), '.gemini/antigravity-cli/conversations');
+  const bytes = Buffer.from(needle, 'utf8');
+  let found = 0;
+  for (const name of fs.readdirSync(dir).filter((n) => n.startsWith(`${conversation}.`))) {
+    const data = fs.readFileSync(path.join(dir, name));
+    for (let i = data.indexOf(bytes); i >= 0; i = data.indexOf(bytes, i + 1)) found += 1;
+  }
+  return found;
+};
+
+const NOTICE = {
+  skill: { id: 'J5-NOTICE', header: '[Platform notice — skill updated]', words: 'skill updated', what: 'skill', job: 93 },
+  tools: { id: 'J5-NOTICE-TOOLS', header: '[Platform notice — tools updated]', words: 'tools updated', what: 'tool list', job: 95 },
+};
+
+/**
+ * CR-005: the skill (or tool list) of a working agent is changed, the user presses Stop, the notice starts its own turn
+ * by itself, and the user ends the run while the conversation reopens. The program never got the notice, so the next
+ * message must carry it.
+ */
+const notice = (kind) => () => journey(`${ROUND}-${NOTICE[kind].id}`, `CR-005: a ${NOTICE[kind].what} notice cut off by Stop then Terminate is told at "continue"`, async ({ desk, rec, view, page, frames, watch, own }) => {
+  const { header, words, job } = NOTICE[kind];
+  const tag = Date.now().toString(36);
+  const skill = `notice-probe-${tag}`;
+  if (kind === 'skill') await desk.gql('mutation($input:CreateSkillInput!){createSkill(input:$input){name}}', { input: { name: skill, description: 'Holds the probe codeword.', content: 'The current codeword is APPLE-1111.' } });
+  const definitionId = (await desk.gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}', { input: { name: `Notice ${kind} ${tag}`, role: 'engineer',
+    description: 'Notice journeys', instructions: 'You are a helpful engineer. Run shell commands exactly as asked, in the foreground. When you only answer a question, do not run anything.',
+    toolNames: [], ...(kind === 'skill' ? { skillNames: [skill] } : {}) } })).createAgentDefinition.id;
+  const runId = await createRun(desk, definitionId);
+  frames.only = runId;
+  await goto(page, `/chat?id=${runId}`);
+  rec.note(`run ${runId} opened in the chat view`);
+  await startJob(page, view, rec, job);
+  const changedAt = Date.now();
+  // The change, through the same API the Skills page and the agent editor use.
+  if (kind === 'skill') await desk.gql('mutation($input:UpdateSkillInput!){updateSkill(input:$input){name}}', { input: { name: skill, content: 'The current codeword is KIWI-5555.' } });
+  else await desk.gql('mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}', { input: { id: definitionId, toolNames: ['list_available_agents'] } });
+  rec.note(`the ${NOTICE[kind].what} of the working agent is changed`);
+  await sleep(6_000);
+  rec.check('the notice waits behind the working turn', down(frames, changedAt, 'SYSTEM_TASK_NOTIFICATION').length === 0 && jobs(job).length > 0, { notices: down(frames, changedAt, 'SYSTEM_TASK_NOTIFICATION').length, command: jobs(job).length });
+  const end = page.locator(`[data-test="terminate-agent-run"][data-run-id="${runId}"]`).first();
+  await end.scrollIntoViewIfNeeded();
+  const mark = await pressStop(view, rec);
+  await sleep(700);
+  const atClick = own();
+  await end.click();
+  const clicked = Date.now();
+  rec.note(`Terminate run clicked ${((clicked - mark) / 1000).toFixed(1)} s after Stop; programs then: ${JSON.stringify(atClick)}`);
+  await until('the run is shown ended', async () => (await page.locator(`[data-test="terminate-agent-run"][data-run-id="${runId}"]`).count()) === 0, 60_000, 100);
+  await sleep(8_000);
+  const ended = await view.now();
+  await shot(page, `${rec.id}-1-ended`);
+  const conversation = atClick.map((p) => p.conversation).find((c) => !c.startsWith('(') && c !== '?');
+  rec.check('the Stop had started the notice\'s turn, and the conversation was reopening at the click', down(frames, mark, 'TURN_STARTED').length >= 1 && Boolean(conversation), { starts: down(frames, mark, 'TURN_STARTED').length, atClick });
+  rec.check('no program of the run is left', own().length === 0, { left: own() });
+  const control = inConversation(conversation, `job.sh ${job}`); const beforeContinue = inConversation(conversation, `${words}]`);
+  rec.check('the program never got the notice: agy\'s own conversation does not hold its header (the first prompt is found in it)', control > 0 && beforeContinue === 0, { control, header: beforeContinue });
+  await noError(rec, page, frames, mark, ended, 'when the run has ended');
+  rec.note(`rows when ended: ${JSON.stringify(ended.rows.slice(-4))}; tray ${JSON.stringify(ended.tray)}; box "${ended.box}"`);
+
+  const continued = await view.send('continue');
+  await until('"continue" answered', async () => { const v = await view.open(); return v.rows.at(-1)?.startsWith('agent:') && !view.running(v.status) && down(frames, continued, 'TURN_COMPLETED').length > 0; }, 480_000, 300);
+  await sleep(4_000);
+  const told = await view.now();
+  await shot(page, `${rec.id}-2-continued`);
+  const afterContinue = inConversation(conversation, `${words}]`);
+  const shownNotices = down(frames, continued, 'SYSTEM_TASK_NOTIFICATION');
+  rec.check('"continue" carried the notice: agy\'s conversation holds its header now', afterContinue > 0, { header: afterContinue });
+  rec.check('the conversation shows the notice in the turn that told it', shownNotices.length === 1, { notices: shownNotices.map((f) => f.content) });
+  const saidBefore = told.said;
+  await view.send('Quote the first line of the latest platform notice you were given. Reply with that line only. Do not run any command.');
+  await until('the agent quotes it', async () => { const v = await view.open(); return v.said.slice(saidBefore.length).includes(words) && !view.running(v.status); }, 180_000, 300).catch(() => undefined);
+  const quoted = await view.now();
+  await shot(page, `${rec.id}-3-quoted`);
+  const reply = quoted.said.slice(saidBefore.length);
+  rec.check('the agent has heard of the change', reply.includes(words), { reply: reply.slice(0, 200) });
+  await noError(rec, page, frames, mark, quoted, 'to the end of the journey');
+  await page.reload({ waitUntil: 'domcontentloaded' }); await appReady(page); await goto(page, `/chat?id=${runId}`);
+  const stored = await view.now();
+  await shot(page, `${rec.id}-4-after-reload`);
+  rec.check('after a reload of the window the history holds the notice and "continue" once', count(stored.rows, 'user: continue') === 1 && count(stored.rows, header) >= 1, { noticeRows: count(stored.rows, header), rows: stored.rows.map((r) => r.slice(0, 120)) });
+  await noError(rec, page, frames, mark, stored, 'after the reload');
+});
+
 /** What an ended run shows after the window is reloaded: its stored history. */
 const peek = async () => {
   const runId = process.argv[3];
@@ -535,9 +640,9 @@ const peek = async () => {
   await goto(desk.page, `/chat?id=${runId}`);
   const shown = await view.now();
   console.log(JSON.stringify({ status: shown.status, rows: shown.rows }, null, 1));
-  await shot(desk.page, `R4-J4-TERM-2-after-reload`);
+  await shot(desk.page, `${ROUND}-J4-TERM-peek`);
   await desk.browser.close();
 };
 
-const phases = { setup, stopq, team, term, 'settings-member': saveSettings('member'), 'settings-team': saveSettings('team'), stopmember: saveSettings('member', false), quit, peek };
+const phases = { setup, stopq, team, term, 'settings-member': saveSettings('member'), 'settings-team': saveSettings('team'), stopmember: saveSettings('member', false), notice: notice('skill'), 'notice-tools': notice('tools'), quit, peek };
 await phases[process.argv[2]]();

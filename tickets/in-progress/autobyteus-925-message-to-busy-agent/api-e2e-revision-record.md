@@ -10,6 +10,7 @@ The coverage investigation and execution coverage report are the current truth.
 | API-REV-002 | Code reviewer / `code-review-report.md` / round 2; Solution Designer / `DEC-011` | `SR-009`, `IR-003`, `CRR-003` | Fail / 76% | Blocked (`DEC-009`) / 84% |
 | API-REV-003 | Code reviewer / `code-review-report.md` / round 3 (message box) | `SR-010`, `SR-011`, `IR-004`, `CRR-004` | Blocked (`DEC-009`) / 84% | Fail / 78% |
 | API-REV-004 | Code reviewer / `code-review-report.md` / round 6 (Stop on Antigravity) | `SR-012`, `SR-013`, `IR-005`, `CRR-006` | Fail / 78% | Pass / 94% |
+| API-REV-005 | Code reviewer / `code-review-report.md` / round 8 (no error at Terminate; a cut-off notice stays pending) | `IR-006`, `IR-007`, `CRR-007`, `CRR-009` | Pass / 94% | Pass / 94% |
 
 ## Revision Entries
 
@@ -152,3 +153,42 @@ message.
 - Recommended owner: `code_reviewer` for the proportional test-code review
 - Remaining risks, blocked evidence, or untested scope: WSL, Linux, Windows; an Org member's Stop in the app; `FU-019`,
   `FU-020`; `LT90` with its live model and the Claude streaming-lifecycle suite (vault key limit)
+
+### API-REV-005 — No error when the run is ended while it reopens; a cut-off notice is still told
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` (Pass, `CRR-009`), round 5
+- Triggering finding or case IDs: `TR-001` (fixed by `IR-006`), `CR-005` (fixed by `IR-007`), `TR-002`, `TR-003`
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: `IR-006`,
+  `IR-007`, `CRR-007`, `CRR-009`
+- Why this baseline or coverage/execution revision was recorded: fifth completed result
+- Coverage decisions or durable test paths changed: `agy-stop-waiting-messages.e2e.test.ts` (terminate after Stop shows
+  no error); `send-delivery-probe.mjs` `SDD-20` rewritten; a header line of `autobyteus-busy-agent-message.e2e.test.ts`;
+  ticket probe `api-stop-journeys.mjs` (round setting, no-error checks, two notice journeys)
+- Cases added, changed, removed, or rechecked: added `E4-STOP-TERM-CTL`, `SDD-20-CTL`, `R5-*`, `J5-NOTICE`,
+  `J5-NOTICE-TOOLS`; rechecked `E4-STOP-*`, `SDD-18` to `20`, `BAM-*`, `L4-BG`, `L4-RECOVERY-M`, `L5-SIGNOUT`,
+  `J3-STOPQ-AGY`, `J4-TEAM-STOPQ`, `J4-TERM`, `J4-QUIT`, `J4-SETTINGS-MEMBER`; reused `IMP-55` to `61` and the other
+  runtimes' rounds
+- Commands, environment, fixture, or broader-validation delta: one isolated app with real `agy`; the two Antigravity live
+  suites; the signed-out real `agy`; the notice journeys read the `agy` files of their own two conversations
+
+#### Prior Failure Resolution
+
+| Failure | Resolution | Evidence |
+| --- | --- | --- |
+| `TR-001` (`FU-019`): "Provider rejected input…" on the waiting message when the run is ended while it reopens | Resolved by `IR-006` | `R5/R5-E4-STOP.log` (with control), `R5/R5-J4-TERM.md` |
+| `TR-002`: `SDD-20` accepted a message still waiting | Resolved: rewritten, and it fails with the Stop left out | `R5/R5-SDD.log`, `R5/R5-SDD-CTL.log` |
+| `TR-003`: a literal `\n *` in a header comment | Resolved | `R5/R5-BAM.log` |
+
+#### Superseded Runs
+
+Not counted. `J5-NOTICE-TOOLS` attempt 1 did not complete: after "continue" the agent took up the stopped 94 s job, and my
+driver waited only 180 s. `J3-STOPQ-AGY` attempt 1 counted the programs of the two notice runs that were still open
+(3 checks failed on them, 14 passed). Both records are in `R5/superseded/`.
+
+- Canonical artifacts and sections updated: investigation (Round 5), report, progress log, this record
+- Prior result and confidence (`N/A` for `API-REV-001`): `Pass`, 94%
+- Current result and confidence: `Pass`, 94%
+- New or remaining failure IDs: none in scope; `L4-RECOVERY` stays red for the base's reasons (`FU-018`)
+- Recommended owner: `code_reviewer` for the proportional test-code review
+- Remaining risks, blocked evidence, or untested scope: WSL, Linux, Windows; an Org member's Stop in the app; `FU-020`;
+  `LT90` with its live model and the Claude streaming-lifecycle suite (vault key limit)

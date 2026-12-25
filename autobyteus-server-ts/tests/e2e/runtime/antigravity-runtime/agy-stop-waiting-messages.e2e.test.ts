@@ -12,8 +12,8 @@ import { buildE2eClientCommandIds } from "../../helpers/websocket-command-helper
 
 // Stop on Antigravity ends the turn and the program, not the run (autobyteus-925 AC-016), through the real server and
 // WebSocket with the scripted AGY CLI: what waits for the turn's end, from the user or a teammate, starts the next turns
-// in order in the same conversation; ending the agent right after a Stop leaves no program; a reopening that the CLI
-// refuses says why.
+// in order in the same conversation; ending the agent right after a Stop leaves no program and shows no error; a
+// reopening that the CLI refuses says why.
 // Run: RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs
 const cli = process.env["ANTIGRAVITY_CLI_COMMAND"] ?? "";
 const enabled = process.env["RUN_AGY_FAILURE_E2E"] === "1" && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
@@ -212,6 +212,9 @@ suite("AGY Stop keeps the run and what waits for it", () => {
     expect(programsOf(run).launches.filter((l) => alive(l.pid))).toEqual([]);
     expect(await replies(run)).toEqual([]);
     expect(stream.statuses().at(-1)).toBe("offline");
+    // The user asked for the end and got it: the message that waited ends without an error.
+    expect(stream.of("ERROR")).toEqual([]);
+    expect(stream.statuses()).not.toContain("error");
   }, 120_000);
 
   it("says why when the conversation cannot be opened again after a Stop, and works once that is put right", async () => {

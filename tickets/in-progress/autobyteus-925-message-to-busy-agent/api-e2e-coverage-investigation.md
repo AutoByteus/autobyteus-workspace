@@ -545,3 +545,46 @@ scripted). The probe ran before this row was written. Same sequence and reality 
 | R4-L5-SIGNOUT | UC-009 / AC-016; design walk | Passed (as `E4-STOP-SIGNOUT`) | Real server and WebSocket, real `agy` | Temporary probe | Stop; the sign-in ends (the CLI gets an empty HOME with only this conversation's files, so the real sign-in is untouched); a message; then signed in again, a message | What the user reads when the real program refuses the reopening |
 | R4-NEIGHBOURS | AC-016 (nothing else at the transport changed) | No user sequence | Scripted AGY | Existing Test | the failure, interrupt-resend and skill-update-notice transport suites | They share the scripted CLI I changed |
 | R4-TYPECHECK | - | No user sequence | `autobyteus-server-ts` | Existing Test | `pnpm typecheck` | My test files |
+
+## Round 5 (after `IR-006` and `IR-007`)
+
+Written before anything ran in this round. Trigger: source review round 8 (`CRR-009`); the test-code review
+(`CRR-007`) left `TR-002` and `TR-003` to me and asks for a "no `ERROR` frame" check and a repeat of `J4-TERM`.
+
+**What changed since `API-REV-004`** (`01f3dca144` -> `e6a4fb3c0e`; product commits `277699671a`, `c03c382bc2`): how an
+Antigravity start answers when a Stop or `terminate` overtakes it (`agy-agent-run-backend.ts`); one optional field on the
+input contract, set only there; one line each of `agent-run.ts` and the input state; the two notice services keep a notice
+pending when its turn was cut off before delivery. No web product file and nothing in `autobyteus-ts` changed.
+
+**Independent group pick** (from the diff): `antigravity-runtime`, `agent-runs` (input admission), `skills` and
+`mcp-and-tool-lists` (the notice services), `server-lifecycle` (quit ends through `terminate`), `teams` and `orgs` (member
+stops). The handoff's IR-006/007 runs cover the unit and scripted files of these (`IMP-48` to `IMP-61`). No conflict.
+
+**Reused**
+
+| Case ID | Result Reused | Why It Still Holds |
+| --- | --- | --- |
+| R5-R-01 | `IMP-55` to `IMP-61` (and `IMP-48`, `49`, `53`): notice journey before and after on the real server, mutants, typecheck and build, scripted E2E, whole server unit, guards, real-`agy` Terminate at three delays | Run on the product code I validate (`c03c382bc2`, or `277699671a` where the backend is concerned, unchanged since) |
+| R5-R-02 | Rounds 1 to 4 on Claude, Codex, Grok, AutoByteus, DeepSeek and the message box; `J4-SETTINGS-TEAM` and `J4-STOPMEMBER` | No file of theirs changed in behavior: only Antigravity sets the new field, and in those two journeys no start was pending when the agent was ended |
+
+| Case ID | UC / AC / Requirement IDs | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| E4-STOP (-A, -T, -TERM, -SIGNOUT) | AC-016 | Passed (round 4) | Real server, scripted `agy` | Durable | add to `-TERM`: no `ERROR` frame, no `error` status; run the file | `TR-001` |
+| E4-STOP-TERM-CTL | - | No user sequence | Same, backend of `01f3dca144` put back for the run | Temporary probe | run `-TERM` alone | The new check must fail on the sources that had the fault |
+| SDD-18, SDD-19, SDD-20 | AC-015, AC-016 | Passed (round 3) | Built node, desktop renderer | Durable | rewrite `SDD-20` (`TR-002`): each waiting message shown once, not "Queued", answered in order, Idle, no error; run the three | `TR-002` |
+| SDD-20-CTL | - | No user sequence | Same, the Stop taken out of the case for one run | Temporary probe | run `SDD-20` | The rewritten check must reject a message that still waits |
+| R5-BAM | UC-001 to 013 | No user sequence | AutoByteus suite | Existing Test | fix the header line (`TR-003`); run the file | It was edited, and the shared input lines changed |
+| L4-BG, L4-RECOVERY-M | AC-016 | No user sequence | Real `agy` | Existing Test / probe | as round 4 | Stop and Terminate run on the changed backend |
+| L5-SIGNOUT | AC-016 | Passed (round 4) | Real `agy` | Temporary probe | as round 4 | A start that really fails must still show its error |
+| J3-STOPQ-AGY, J4-TEAM-STOPQ, J4-QUIT | AC-016 | Passed (round 4) | App, real `agy` | Journey | as round 4 | The changed start and terminate paths |
+| J4-TERM | AC-016 (boundary) | Passed (round 4) | Same | Journey | as round 4, plus: no error shown, live and after a reload | The case the review asks to repeat |
+| J4-SETTINGS-MEMBER | AC-016 (boundary) | Passed (round 4) | Same | Journey | as round 4, plus: no error shown | A member released while it reopens now takes the new "cancelled" answer; only unit tests ran it |
+| J5-NOTICE | Skill notices REQ-013 (a failed delivery keeps the change pending); AC-016 | Passed | Same | Journey | a command runs; a skill the agent uses is edited; Stop; Terminate about 1 s later; "continue" | `CR-005` on the real program |
+| J5-NOTICE-TOOLS | Tool list notices, same rule | Passed | Same | Journey | the same with a tool added to the agent | The other notice service |
+| R5-GUARD | - | No user sequence | Repository guards, secret gate | Existing Test | as round 4 | My files |
+
+**Reality checks**
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts, And How Long That Takes In Real Use | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| J5-NOTICE, J5-NOTICE-TOOLS | While the agent runs a long command, its skill (or tool list) is changed; the user presses Stop, sees the agent about to go on, ends the run; later he writes "continue" | A user who corrects the agent's skill or tools while it works and then halts it | One: the change is made while the agent works and the user ends it in the reopening | Nothing held; Terminate is clicked about 1 s after Stop, while the program reopens (about 2 s) | Passed | |

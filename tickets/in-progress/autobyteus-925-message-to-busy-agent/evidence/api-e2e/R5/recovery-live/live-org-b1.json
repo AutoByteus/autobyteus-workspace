@@ -1,0 +1,92 @@
+{
+  "case": "LIVE-ORG-B1",
+  "model": "gemini-4-hydrogen-medium",
+  "orgRunId": "agy_recovery_org_b08a1fb4_6c96_48d8_9dcf_322e50207362_9c7325906cc84941ac8e8d241ac98a08",
+  "directorRunId": "agy_recovery_director_b08a1fb4_6c96_48d8_9dcf_32_8a51273c21a24d4ca48bd3b27b0a69d6",
+  "workerRunId": "agy_recovery_worker_b08a1fb4_6c96_48d8_9dcf_322e_fa8b081712ad4aaeaf79b5d0badc1970",
+  "remember": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_b08a1fb4_6c96_48d8_9dcf_322e50207362_9c7325906cc84941ac8e8d241ac98a08",
+      "command_id": "bb994f2e-aef7-4b39-aa5a-6e0153cffc2e",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_director_b08a1fb4_6c96_48d8_9dcf_32_8a51273c21a24d4ca48bd3b27b0a69d6",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_COMPLETED",
+    "text": "OK",
+    "start": 4
+  },
+  "crashed": {
+    "pid": 60013,
+    "command": "agy --new-project --agent autobyteus-cd6f8c44173c16c6 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-UiAAMD/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+  },
+  "stateAfterCrash": {
+    "configIsActive": true,
+    "inspectionIsActive": true
+  },
+  "terminate": {
+    "success": true,
+    "message": "Agent organization run terminated successfully."
+  },
+  "stateAfterTerminate": {
+    "configIsActive": false,
+    "inspectionIsActive": false
+  },
+  "secondTerminate": {
+    "success": false,
+    "message": "Agent organization run not found."
+  },
+  "stateAfterSecondTerminate": {
+    "configIsActive": false,
+    "inspectionIsActive": false
+  },
+  "restore": {
+    "success": true,
+    "message": "",
+    "agentOrgRunId": "agy_recovery_org_b08a1fb4_6c96_48d8_9dcf_322e50207362_9c7325906cc84941ac8e8d241ac98a08"
+  },
+  "stateAfterRestore": {
+    "configIsActive": true,
+    "inspectionIsActive": true
+  },
+  "recall": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_b08a1fb4_6c96_48d8_9dcf_322e50207362_9c7325906cc84941ac8e8d241ac98a08",
+      "command_id": "0d1089cd-8cc7-45dd-80c8-175975c7cc1d",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_director_b08a1fb4_6c96_48d8_9dcf_32_8a51273c21a24d4ca48bd3b27b0a69d6",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_COMPLETED",
+    "text": "CODE-D-e6da6e54\n",
+    "start": 4
+  },
+  "resumedAgy": [
+    {
+      "pid": 60104,
+      "command": "agy --conversation cab09dc7-da3b-48e4-be04-fa868e9efee5 --agent autobyteus-cd6f8c44173c16c6 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-UiAAMD/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "directorNode": {
+    "address": "/director",
+    "agentDefinitionId": "agy-recovery-director-b08a1fb4-6c96-48d8-9dcf-322e50207362",
+    "role": null,
+    "description": null,
+    "agentRunId": "agy_recovery_director_b08a1fb4_6c96_48d8_9dcf_32_8a51273c21a24d4ca48bd3b27b0a69d6",
+    "platformAgentRunId": "cab09dc7-da3b-48e4-be04-fa868e9efee5",
+    "launchConfiguration": {
+      "runtimeKind": "antigravity_cli",
+      "llmModelIdentifier": "gemini-4-hydrogen-medium",
+      "llmConfig": null,
+      "autoExecuteTools": true,
+      "workspaceRootPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-UiAAMD/workspace"
+    }
+  },
+  "result": "Pass"
+}

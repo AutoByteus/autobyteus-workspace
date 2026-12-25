@@ -57,8 +57,9 @@
 //   SDD-18 (agent), SDD-19 (team)  autobyteus-925 AC-015, REQ-011: the run works (a held turn). Empty box: Stop, and Enter
 //          does nothing. Text typed: Send; Enter sends one message, the button a second; no Stop is sent, the box is empty
 //          after each, the run stays Running and each message shows once. The button with an empty box then sends one Stop.
-//   SDD-20 (agent)  autobyteus-925 REQ-008, UC-010: two messages wait for the held turn's end (this runtime reads them
-//          only then) and the user presses Stop: neither is lost; each stays in the conversation or comes back into the box.
+//   SDD-20 (agent)  autobyteus-925 AC-016, REQ-008, REQ-010: two messages wait for the held turn's end (this runtime
+//          reads them only then) and the user presses Stop: each is shown once and answered, in the order sent, and the
+//          run ends Idle without an error.
 // Every notice is checked for run ids and internal words (`SESSION_NOT_READY`, stream, session, socket).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build`; Chrome.
@@ -284,6 +285,10 @@ try {
       text: notice.querySelector('[data-test="message-not-delivered-text"]')?.textContent?.trim() ?? null } : null,
     draft: areas.at(-1)?.value ?? null, count };
   }, { scope: SCOPE, marker });
+  /** The conversation's turns as shown: who speaks, what the turn reads, and whether it still waits ("Queued"). */
+  const turns = () => page.evaluate((scope) => [...document.querySelectorAll(`${scope} .conv-turn`)].map((turn) => ({
+    user: turn.classList.contains('conv-turn-user'), text: turn.innerText.replace(/\s+/g, ' ').trim(), waiting: Boolean(turn.querySelector('[role="status"]')),
+  })), SCOPE);
   const typeAndSend = async (text) => {
     await until('Send enabled', async () => { await textarea().fill(text); await sleep(150); return (await label()) === SEND && primary().isEnabled(); }, 60_000);
     await primary().click();
@@ -350,9 +355,10 @@ try {
 
   /**
    * A held turn is running; the user sends two messages from the box, Enter for the first and the button for the second
-   * (autobyteus-925 AC-015). Returns the frame counter since before them and their markers.
+   * (autobyteus-925 AC-015). Returns the frame counter since before them and their markers. `ask` stands before each
+   * marker, for a case whose replies must quote the message they answer.
    */
-  const twoWhileWorking = async (target, id) => {
+  const twoWhileWorking = async (target, id, ask = '') => {
     await dismiss();
     await textarea().fill('');
     await wake(id);
@@ -380,10 +386,10 @@ try {
       await until('the button is Send', async () => (await label()) === SEND && primary().isEnabled(), 10_000);
     };
     const sent = (count) => until(`message ${count} sent, the box empty`, async () => up('SEND_MESSAGE') === count && (await view()).draft === '' && (await label()) === STOP, 10_000);
-    await typed(`PLAIN ${first}`);
+    await typed(`PLAIN ${ask}${first}`);
     await page.keyboard.press('Enter');
     await sent(1);
-    await typed(`PLAIN ${second}`);
+    await typed(`PLAIN ${ask}${second}`);
     await primary().click();
     await sent(2);
     await sleep(2000);
@@ -633,16 +639,28 @@ try {
       await runCase('SDD-18', () => sendWhileWorking(target, 'SDD-18'));
 
       await runCase('SDD-20', async () => {
-        const { from, up, state, first, second } = await twoWhileWorking(target, 'SDD-20');
+        // The scripted CLI answers `ECHO_INPUT` with what it got, so each reply names the message it answers.
+        const { from, up, state, first, second } = await twoWhileWorking(target, 'SDD-20', 'ECHO_INPUT ');
         await pressStop(up);
-        await sleep(8000);
-        const after = { ...(await state()), shown: [(await view(first)).count, (await view(second)).count] };
+        const placeOf = (list, marker) => {
+          const sent = list.flatMap((turn, i) => (turn.user && turn.text.includes(marker) ? [i] : []));
+          const replies = list.flatMap((turn, i) => (!turn.user && turn.text.includes('ECHO:') && turn.text.includes(marker) ? [i] : []));
+          return { sent, replies, waiting: sent.some((i) => list[i].waiting) };
+        };
+        const answered = async () => { const list = await turns(); return [first, second].every((m) => placeOf(list, m).replies.length) && (await view()).status === 'Idle'; };
+        await until('both waiting messages answered, the run idle', answered, 30_000).catch(() => undefined);
+        await sleep(3000);
+        const list = await turns();
+        const [a, b] = [placeOf(list, first), placeOf(list, second)];
+        const after = { ...(await state()), shown: [a, b] };
         const errors = wire.since(from).filter((f) => f.dir === 'down' && f.type === 'ERROR' && f.url === target.path).map((f) => `${f.code}: ${f.message}`);
         await shot('SDD-20-after-stop');
-        const details = { after, errors };
+        const details = { after, errors, conversation: list.slice(-8).map((t) => `${t.user ? 'user' : 'agent'}${t.waiting ? ' (waiting)' : ''}: ${t.text.slice(0, 140)}`) };
         await stopRun();
-        assert([first, second].every((marker, i) => after.shown[i] >= 1 || String(after.draft).includes(marker)),
-          'neither waiting message is lost: each stays in the conversation or comes back into the box', details);
+        assert([a, b].every((m) => m.sent.length === 1 && !m.waiting && m.replies.length === 1), 'each waiting message is shown once, waits no more and is answered once', details);
+        assert(a.sent[0] < a.replies[0] && a.replies[0] < b.sent[0] && b.sent[0] < b.replies[0], 'they are answered in the order they were sent', details);
+        assert(after.status === 'Idle' && ![STOP, STOPPING].includes(after.label) && !after.draft && !after.notice && !errors.length
+          && !list.some((turn) => turn.text.includes('Error Occurred')), 'the run ends Idle, with no error and nothing back in the box', details);
         return details;
       });
     } else {

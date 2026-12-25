@@ -3,13 +3,19 @@
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-004`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-005`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 4; source review round 6 passes (`CRR-006`) on `IR-005`: a Stop on Antigravity keeps the run and
-  what waits for it (`AC-016`, `DEC-013`), the answer to round 3's `Fail`
-- Prior round reviewed: 3 (`API-REV-003`, `Fail`: `J3-STOPQ-AGY`, `SDD-20`, `J3-STOPQ-NODE`; all three pass now)
+- Round and trigger: 5; source review round 8 passes (`CRR-009`) on `IR-007`. It carries `IR-006` (`TR-001`: ending
+  the agent while its conversation reopens shows no error) and `IR-007` (`CR-005`: a skill or tool list notice cut off
+  that way is still told). The test-code review (`CRR-007`) left `TR-002` and `TR-003` to me and asked for a
+  "no `ERROR` frame" check and a repeat of `J4-TERM`
+- Prior round reviewed: 4 (`API-REV-004`, `Pass`; its test-code review returned `TR-001` to `TR-003`)
 - Base merged since the prior round: `No`
 - Deviations from the investigation's plan, and why:
+  - Round 5: two first attempts did not count, on mistakes of my driver, and are kept in
+    `evidence/api-e2e/R5/superseded/`: `J5-NOTICE-TOOLS` (my wait for "continue" was shorter than the job the agent
+    took up again) and `J3-STOPQ-AGY` (it counted the programs the two notice runs still had open; 14 of its 17 checks
+    passed, the other 3 read those programs). No product change between the attempts.
   - Round 4: added during the run: `L4-RECOVERY-M` (the live suite as committed could not read a member's turns);
     `J4-SETTINGS` split into `-MEMBER` and `-TEAM` (the panel stops one member or the Team) and `J4-STOPMEMBER` added as
     its control; `L5-SIGNOUT`, which ran before its row was written; `R4-NEIGHBOURS` and `R4-TYPECHECK` were listed
@@ -31,7 +37,7 @@
   - Round 1: `G-05` added; `J-CL-01` could not be done then; `J-GK-C` added; `J-CX-03` repeats `J-CX-02` at `medium`;
     `J-AB-04` repeats `J-AB-03` with a second model; `L-02`, `L-04` split by outcome; `L-03` is the run of `G-01`.
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/tickets/in-progress/autobyteus-925-message-to-busy-agent/evidence/api-e2e/`
-  (round 2 files start with `R2-`, round 3 files are in `R3/`, round 4 files in `R4/`)
+  (round 2 files start with `R2-`, round 3 files are in `R3/`, round 4 files in `R4/`, round 5 files in `R5/`)
 
 ## Routing Classification
 
@@ -48,7 +54,8 @@ Round 1 tested product code `9d872a16cd` (commit `3d220edb44`). `IR-003` changed
 during either round. Round 3 tested `d1b4e0f508` (last product commit `e9437ab056`, `autobyteus-web` only; no `src`
 file of `autobyteus-server-ts` or `autobyteus-ts` changed since `c59a10fcf9`, so their runtime results stand).
 Round 4 tested `59bd4576c7` and `d58becc94b` (last product commit `3c7e207605`: three Antigravity backend files and two
-server docs; the two commits differ in ticket documents only). No base merge since round 3.
+server docs; the two commits differ in ticket documents only). Round 5 tested `e6a4fb3c0e` (last product commit
+`c03c382bc2`; the commits after it are ticket documents). No base merge since round 3.
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
 | --- | --- | --- | --- | --- |
@@ -65,6 +72,11 @@ server docs; the two commits differ in ticket documents only). No base merge sin
 | ENV-11 | `d58becc94b` | same | Real `agy` 1.6.4, `gemini-4-hydrogen-medium`, in-process server | Real HOME; live gates |
 | ENV-12 | `d58becc94b` | same | Isolated desktop app built from the worktree (instance `iso-62460-d22e`): real `agy` 1.6.4, `gemini-4-carbon-high` (the saved settings switch to `gemini-4-hydrogen-low`) | Own data and ports; typed and clicked through the window |
 | ENV-13 | `d58becc94b` | same | In-process server, real `agy` 1.6.4, `gemini-4-hydrogen-medium` | While signed out the CLI gets an empty HOME with only its conversation's files |
+| ENV-14 | `e6a4fb3c0e` plus this round's test files | same | In-process server, scripted Antigravity CLI; Node v22.23.1. Control: the backend file of `01f3dca144` put back for one run | `env -i`, empty HOME; gate `RUN_AGY_FAILURE_E2E=1` |
+| ENV-15 | same | same | `send-delivery-probe.mjs`: server built from the worktree, `nuxt dev`, headless Chrome, scripted Antigravity CLI | No model, no keys |
+| ENV-16 | same | same | Isolated desktop app built from the worktree (instance `iso-54723-8add`): real `agy` 1.6.4, `gemini-4-carbon-high` (the saved settings switch to `gemini-4-hydrogen-low`) | Own data and ports; typed and clicked through the window; skill and agent definitions changed over the app's own API |
+| ENV-17 | same | same | In-process server, real `agy` 1.6.4, `gemini-4-hydrogen-medium` | Real HOME; live gates. While signed out the CLI gets an empty HOME with only its conversation's files |
+| ENV-18 | same | same | In-process server and built processes, scripted model | Gate `RUN_NATIVE_BUSY_MESSAGE_E2E=1`; no account |
 
 ## Cases
 
@@ -154,34 +166,42 @@ Evidence paths are inside the evidence folder.
 | J3-MENTION | UC-016; REQ-011 | App, AutoByteus: one mention to a working run | `... mention` | ENV-6 | **Pass** | `R3/R3-J3-MENTION.md`, `-sent.png` | 4 of 4; accepted, answered in the running turn | |
 | J3-UC010 | UC-010, UC-016; AC-012 | App, real Antigravity | `... queued` | ENV-6 | **Pass** | `R3/R3-J3-UC010.md`, `.png` | 6 of 6; "Queued", delivered after the turn | |
 | J3-STOPQ-DS | UC-009, 010, 016; REQ-010, 008 | App, DeepSeek Harness: queued message, then Stop | `... stopq deepseek` | ENV-7 | **Pass** | `R3/R3-J3-STOPQ-DS.md`, `.png`, `R3-J3-STOPQ-stored.log` | 5 of 5; the message runs as the next turn | |
-| J3-STOPQ-AGY | UC-009, 010, 016; **AC-016**, **REQ-010**, REQ-008 | App, real Antigravity, standalone: two messages waiting, Stop; then Stop with nothing waiting | `node probes/api-stop-journeys.mjs stopq` | ENV-12 | **Pass** | `R4/R4-J3-STOPQ-AGY.md`, `-1-two-waiting.png`, `-2-both-answered.png`, `-3-idle-after-stop.png`, `-4-next-and-recall.png` | 17 of 17; 42 then 99, each once, stored after a reload; new program on the same conversation; after the idle Stop: Idle, no program, the run still active; the code recalled; never two programs | Round 3: `Fail` (`R3/R3-J3-STOPQ-AGY.md`) |
+| J3-STOPQ-AGY | UC-009, 010, 016; **AC-016**, **REQ-010**, REQ-008 | App, real Antigravity, standalone: two messages waiting, Stop; then Stop with nothing waiting | `API_ROUND=R5 node probes/api-stop-journeys.mjs stopq` | ENV-16 | **Pass** | `R5/R5-J3-STOPQ-AGY.md`, `-1-two-waiting.png`, `-2-both-answered.png`, `-3-idle-after-stop.png`, `-4-next-and-recall.png` | 17 of 17; 42 then 99, each once, stored after a reload; new program on the same conversation; after the idle Stop: Idle, no program; the code recalled; never two programs | Second attempt; see Deviations |
 | J3-STOPQ-NODE | UC-009, 010; AC-016; REQ-010 | Built node, scripted Antigravity CLI | `node probes/api-stop-queued-node.mjs <repo dir>` (`IMP-37`) | ENV-8 | **Pass** | `../IMP-37-stop-queued-after.log` | "RESULT waiting message kept" | Reused: the implementer ran my probe on `3c7e207605`. Round 3: `Fail`; before the fix `IMP-36` |
-| SDD-18 | UC-016; AC-015, REQ-011 (standalone agent) | Built node, scripted Antigravity CLI, desktop renderer | `test:e2e:send-delivery --cases SDD-18,SDD-19,SDD-20`, then the whole probe | ENV-9 | **Pass** | `R3/R3-SDD-18-19-20.log`, `R3-SDD-18.png` | two sends, 0 Stops, each message shown once, both accepted; empty box: Enter sends nothing | |
-| SDD-19 | UC-016; AC-015 (Team member) | Same | same run | ENV-9 | **Pass** | `R3/R3-SDD-18-19-20.log`, `R3-SDD-19.png` | two sends, 0 Stops, each shown once | |
-| SDD-20 | UC-009, 010, 016; **AC-016**, **REQ-010**, REQ-008 | Built node, scripted Antigravity CLI, desktop renderer: two messages waiting, then Stop | `test:e2e:send-delivery` (`IMP-42`) | ENV-9 | **Pass** | `../IMP-42-browser-probes.log`, `../IMP-42-SDD-20-after-stop.png` | send-delivery 20 of 20; both waiting messages answered in order, Idle, no error | Reused: run on `3c7e207605`. Round 3: `Fail` (`R3/R3-SDD-20-after-stop.png`) |
+| SDD-18 | UC-016; AC-015, REQ-011 (standalone agent) | Built node, scripted Antigravity CLI, desktop renderer | `test:e2e:send-delivery --cases SDD-18,SDD-19,SDD-20` | ENV-15 | **Pass** | `R5/R5-SDD.log` | two sends, 0 Stops, each message shown once, both accepted; empty box: Enter sends nothing | |
+| SDD-19 | UC-016; AC-015 (Team member) | Same | same run | ENV-15 | **Pass** | `R5/R5-SDD.log` | two sends, 0 Stops, each shown once | |
+| SDD-20 | UC-009, 010, 016; **AC-016**, **REQ-010**, REQ-008 | Built node, scripted Antigravity CLI, desktop renderer: two messages waiting, then Stop | same run | ENV-15 | **Pass** | `R5/R5-SDD.log`, `R5/R5-SDD-20-after-stop.png` | each message shown once, not "Queued", answered once, user 1, reply 1, user 2, reply 2; Idle; no notice, no `ERROR` frame | Rewritten (`TR-002`): the outcome `DEC-013` approved is the only one it accepts |
+| SDD-20-CTL | - | The same case with its Stop left out | temporary edit, then restored | ENV-15 | **Pass** (the case fails there) | `R5/R5-SDD-CTL.log` | "Fail: each waiting message is shown once, waits no more and is answered once"; both rows still "Queued" | The old assertions accepted that |
 | SDD-01 to 17 | autobyteus-540 and 541 send delivery | The cases that were in the probe before I added to it | the whole probe | ENV-9 | **Pass** | `R3/R3-send-delivery-all.log` | 17 of 17; with `SDD-18` and `19`, 19 `Pass` and only `SDD-20` `Fail` | |
 | R3-GUARD | - | Repository guards | `pnpm check:test-catalog`; `check_licensing.py`; `check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket`; `scripts/check_secrets.sh origin/personal..HEAD` | ENV-9 | Pass | `R3/R3-GUARD.log` | "OK", "Licensing is consistent.", "check passed", "no new reciprocal folder pair" | |
 | R4-R-01 | UC-009, 010; AC-016; REQ-010 | Built node, desktop renderer, phone page | `IMP-37`, `IMP-42` (`SDD-20`, stop-generation, `MSP-80` to `88`) | ENV-8, ENV-9 | Pass | `../IMP-37-stop-queued-after.log`, `../IMP-42-browser-probes.log` | "waiting message kept"; 20 of 20, 9 of 9, 9 of 9 | Reused: product code unchanged since `3c7e207605` |
 | R4-R-02 | All | Server unit, integration, typecheck, scripted-AGY and caller E2E | `IMP-38`, `39`, `41`, `43`, `45`, `46`, `47` | - | Pass | `../IMP-38-unit-and-mutations.log`, `../IMP-39-server-unit.log`, `../IMP-41-e2e-scripted-agy.log`, `../IMP-45-integration-and-definitions-e2e.log` | see `implementation-handoff.md` | Reused |
 | R4-R-03 | AC-001 to AC-015 | Claude, Codex, Grok, AutoByteus, DeepSeek; the message box | Rounds 1 to 3 | ENV-1 to 9 | Pass | the rows above | | Reused: no product file of theirs changed |
-| E4-STOP-A | UC-009, 010; AC-016; REQ-008, 010 | Real server and WebSocket, scripted AGY; standalone | `env -i … RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs vitest run tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts` (four cases) | ENV-10 | **Pass** | `R4/R4-E4-STOP.log` | "Tests  4 passed (4)"; on the pre-fix sources "4 failed (4)" | New durable case |
-| E4-STOP-T | UC-009, 010; AC-016 | Same; Team member, the user's and a teammate's message | same run | ENV-10 | **Pass** | `R4/R4-E4-STOP.log` | "✓ … keeps a Team member's waiting messages" | |
-| E4-STOP-TERM | UC-009; AC-016 boundary | Same; terminate right after the Stop | same run | ENV-10 | **Pass** | `R4/R4-E4-STOP.log` | "✓ … leaves no program, and starts nothing" | |
-| E4-STOP-SIGNOUT | UC-009; AC-016 | Same; the scripted CLI refuses the start as signed out | same run | ENV-10 | **Pass** | `R4/R4-E4-STOP.log` | "✓ … says why when the conversation cannot be opened again" | On the real program: `L5-SIGNOUT` |
+| E4-STOP-A | UC-009, 010; AC-016; REQ-008, 010 | Real server and WebSocket, scripted AGY; standalone | `env -i … RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs vitest run tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts` (four cases) | ENV-14 | **Pass** | `R5/R5-E4-STOP.log` | "Tests  4 passed (4)" | Round 4: on the pre-fix sources "4 failed (4)" |
+| E4-STOP-T | UC-009, 010; AC-016 | Same; Team member, the user's and a teammate's message | same run | ENV-14 | **Pass** | `R5/R5-E4-STOP.log` | "✓ … keeps a Team member's waiting messages" | |
+| E4-STOP-TERM | UC-009; AC-016 boundary | Same; terminate right after the Stop | same run | ENV-14 | **Pass** | `R5/R5-E4-STOP.log` | "✓ … leaves no program, and starts nothing"; now also no `ERROR` frame and no `error` status | `TR-001` |
+| E4-STOP-TERM-CTL | - | The same case on the backend of `01f3dca144` | `-t` that case, the backend file put back for the run, then restored | ENV-14 | **Pass** (the case fails there) | `R5/R5-E4-STOP.log` | `AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION`, "Provider rejected input after publishing a canonical turn start." | The new check catches the fault of `TR-001` |
+| E4-STOP-SIGNOUT | UC-009; AC-016 | Same; the scripted CLI refuses the start as signed out | same run | ENV-14 | **Pass** | `R5/R5-E4-STOP.log` | "✓ … says why when the conversation cannot be opened again" | A start that really fails still says why. On the real program: `L5-SIGNOUT` |
 | R4-NEIGHBOURS | Preserved | Failure, interrupt-resend and skill-notice transports, scripted AGY | the three suites, same gate | ENV-10 | Pass | `R4/R4-REPO-CHECKS.log` | "29 passed \| 1 skipped (30)" | |
 | R4-CR004 | `CR-004` | Three test texts that said a Stop takes an AGY run offline | corrected; `vitest run …/run-status-service.test.ts`; `node --check` of the probe | ENV-10 | Pass | `R4/R4-REPO-CHECKS.log` | 27 passed; syntax OK | |
 | R4-TYPECHECK | - | `autobyteus-server-ts` | `pnpm typecheck` | ENV-10 | Pass | `R4/R4-REPO-CHECKS.log` | production 0 errors; test files 773 = baseline 773 | |
 | L4-RECOVERY | AC-016; Antigravity recovery | Real `agy`, the gated suite as committed | `RUN_AGY_RECOVERY_E2E=1 vitest run tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts` | ENV-11 | **Fail** (out of scope) | `R4/R4-L4-LIVE-SUITES.log`, `R4/recovery-live/`, `R4/R4-L4-team-root-frames.json` | "6 failed \| 1 passed": `expected null to be 'TURN_COMPLETED'` | The suite reads member turns from the root stream, which carries none since autobyteus-688; the base's: `FU-018` (urgent, sent) |
-| L4-RECOVERY-M | AC-016; Antigravity recovery | Same, a temporary copy of the suite (deleted) | member turns read from the member's own stream; wait for the restore's `Continue.` turn; race timed | ENV-11 | **Pass** | `R4/R4-L4-LIVE-SUITES.log`, `R4/R4-L4-member-streams.diff`, `R4/recovery-live-member-streams/`, `-crash-rerun/`, `-team-d4/` | each of the 7 cases passes: 5 in the first run, `LIVE-ORG-B1` and `LIVE-TEAM-D4` in the later ones | Crash, Stop and recall assertions unchanged. One replaced: `LIVE-TEAM-D4` expected the Team active right after a Terminate/restore race, but on a still-live Team the helper restores nothing; the copy restores once more afterwards and recalls |
-| L4-BG | REQ-008 (background tasks) | Real `agy`, background-task suite | `RUN_AGY_BACKGROUND_E2E=1 vitest run …/agy-background-task-live.e2e.test.ts` | ENV-11 | **Pass** | `R4/R4-L4-LIVE-SUITES.log`, `R4/background-live/` | "Tests  3 passed (3)" | |
-| J4-TEAM-STOPQ | UC-009, 010, 016; AC-016 | App, real Antigravity Team member: a teammate's note and the user's message waiting, Stop | `node probes/api-stop-journeys.mjs team` | ENV-12 | **Pass** | `R4/R4-J4-TEAM-STOPQ.md`, `-1-two-waiting.png`, `-2-both-answered.png`, `-3-after-reload.png` | the note ("From Mate:" 81) answered, then the user's (42), each once, after a reload too; one program per agent | |
-| J4-TERM | UC-009; AC-016 boundary | App: Terminate run 0.8 s after Stop | `... term` | ENV-12 | **Pass** | `R4/R4-J4-TERM.md`, `-1-ended.png`, `-2-after-reload.png` | no program left, nothing starts in 30 s, not answered, Offline | The live view shows an internal error on the waiting message: `FU-019` |
-| J4-QUIT | UC-009; AC-016 boundary | App quit (`SIGTERM` to its main process) 0.8 s after Stop | `... quit` | ENV-12 | **Pass** | `R4/R4-J4-QUIT.md`, `-1-waiting.png`, `R4/R4-server-log-excerpts.txt` | gone in 1.6 s; no `agy` of the app alive or started for 30 s; command stopped; server exit code 0 | |
-| J4-SETTINGS-MEMBER | UC-009; AC-016 boundary | App: Stop, 0.2 s later "Stop lead" in Settings, change model, save | `... settings-member` | ENV-12 | **Pass** | `R4/R4-J4-SETTINGS-MEMBER.md`, `-1-` to `-4-*.png`, `R4/R4-server-log-excerpts.txt` | no program left, nothing starts, "Saved", next message answered by the new model | The waiting message is discarded with no notice: `FU-020` |
+| L4-RECOVERY-M | AC-016; Antigravity recovery | Same, a temporary copy of the suite (deleted) | member turns read from the member's own stream (`R4/R4-L4-member-streams.diff`) | ENV-17 | **Pass** | `R5/R5-L4-LIVE-SUITES.log`, `R5/recovery-live/` | "Tests  7 passed (7)", all seven in one run | The committed suite stays red (`FU-018`) |
+| L4-BG | REQ-008 (background tasks) | Real `agy`, background-task suite | `RUN_AGY_BACKGROUND_E2E=1 vitest run …/agy-background-task-live.e2e.test.ts` | ENV-17 | **Pass** | `R5/R5-L4-LIVE-SUITES.log`, `R5/background-live/` | "Tests  3 passed (3)" | The third case is a Stop during a turn with a background task |
+| J4-TEAM-STOPQ | UC-009, 010, 016; AC-016 | App, real Antigravity Team member: a teammate's note and the user's message waiting, Stop | `API_ROUND=R5 node probes/api-stop-journeys.mjs team` | ENV-16 | **Pass** | `R5/R5-J4-TEAM-STOPQ.md`, `-1-two-waiting.png`, `-2-both-answered.png`, `-3-after-reload.png` | 8 of 8; the note answered, then the user's, each once, after a reload too; one program per agent | |
+| J4-TERM | UC-009; AC-016 boundary | App: Terminate run 0.9 s after Stop, a message waiting | `API_ROUND=R5 node probes/api-stop-journeys.mjs term` | ENV-16 | **Pass** | `R5/R5-J4-TERM.md`, `-1-ended.png`, `-2-after-reload.png` | 10 of 10; no program left, nothing starts in 30 s, not answered, Offline; **no `ERROR` frame, no error row or card**, live and after a reload; the message stored once | The repeat the review asked for (`TR-001`). Round 4 showed an error here (`R4/R4-J4-TERM-1-ended.png`) |
+| J4-QUIT | UC-009; AC-016 boundary | App quit (`SIGTERM` to its main process) 0.8 s after Stop | `API_ROUND=R5 node probes/api-stop-journeys.mjs quit` | ENV-16 | **Pass** | `R5/R5-J4-QUIT.md`, `-1-waiting.png` | 5 of 5; 18 programs of 8 conversations before; none left or started for 30 s; command stopped | |
+| J4-SETTINGS-MEMBER | UC-009; AC-016 boundary | App: Stop, then at once "Stop lead" in Settings, change model, save | `API_ROUND=R5 node probes/api-stop-journeys.mjs settings-member` | ENV-16 | **Pass** | `R5/R5-J4-SETTINGS-MEMBER.md`, `-1-` to `-4-*.png` | 8 of 8; no program left, nothing starts, "Saved", next message answered by the new model, **no error shown** | The waiting message is still discarded with no notice: `FU-020` |
 | J4-SETTINGS-TEAM | UC-009; AC-016 boundary | App: Stop; while the waiting message's turn works, stop the Team in "Team settings", change model, save | `... settings-team` | ENV-12 | **Pass** | `R4/R4-J4-SETTINGS-TEAM.md`, `-1-` to `-4-*.png` | no program left, command stopped, nothing starts, the message stays in history once, new model used | |
 | J4-STOPMEMBER | UC-009; AC-016 boundary; REQ-010 | App: a message waits; **no chat Stop**; "Stop lead", change model, save | `... stopmember` | ENV-12 | **Pass** (checks) | `R4/R4-J4-STOPMEMBER.md`, `-1-` to `-4-*.png` | the same silent discard as `J4-SETTINGS-MEMBER`: "Queued" under an Offline member until the next send, then gone | Shows the discard comes with stopping a member: `FU-020` |
-| L5-SIGNOUT | UC-009; AC-016 | Real server and real `agy`: Stop, the sign-in ends, a message; then signed in again | `probes/api-signout-probe.e2e.test.ts.txt` with `probes/api-signout-agy-wrapper.sh` | ENV-13 | **Pass** | `R4/R4-L5-SIGNOUT.log` | "Antigravity CLI isn't signed in on the node this agent runs on. Sign in …", `offline`, nothing stored; then the earlier code recalled | The real sign-in was not touched |
+| L5-SIGNOUT | UC-009; AC-016 | Real server and real `agy`: Stop, the sign-in ends, a message; then signed in again | `probes/api-signout-probe.e2e.test.ts.txt` with `probes/api-signout-agy-wrapper.sh` (copies with this run's paths) | ENV-17 | **Pass** | `R5/R5-L5-SIGNOUT.log` | "Antigravity CLI isn't signed in on the node this agent runs on. …", `offline`, nothing stored; then the earlier code recalled | The real sign-in was not touched |
 | R4-GUARD | - | Repository guards | `pnpm check:test-catalog`; `check_licensing.py`; `check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket`; `git diff --check` | ENV-10 | Pass | `R4/R4-GUARD.log` | "OK", "Licensing is consistent.", "check passed", "no new reciprocal folder pair" | Module-cycles lists one `review` line from earlier rounds' files; `git diff --check` names only the blank context lines of the recorded `.diff` file. Secret scan: `R4/R4-secrets.log` |
+| R5-R-01 | UC-009, 010; AC-016; notice delivery | Real server, scripted and real `agy`, unit | `IMP-48`, `49`, `53`, `55` to `61` | - | Pass | `../IMP-55-notice-own-input-real-server.log`, `../IMP-56-notice-cases-mutants.log`, `../IMP-57-typecheck-build.log`, `../IMP-58-e2e-notices-and-stop.log` | see `implementation-handoff.md` | Reused: run on the product code validated here |
+| R5-R-02 | AC-001 to AC-015; AC-016 Team stop | Claude, Codex, Grok, AutoByteus, DeepSeek; the message box; `J4-SETTINGS-TEAM`, `J4-STOPMEMBER` | Rounds 1 to 4 | ENV-1 to 13 | Pass | the rows above | | Reused: nothing of theirs changed in behavior. Only Antigravity sets the new field, and in those two journeys no start was pending when the agent was ended |
+| R5-BAM | UC-001 to 013 | AutoByteus, real server and processes, scripted model | `RUN_NATIVE_BUSY_MESSAGE_E2E=1 vitest run …/autobyteus-busy-agent-message.e2e.test.ts` | ENV-18 | **Pass** | `R5/R5-BAM.log` | "Tests  11 passed (11)" | Rerun after the header fix (`TR-003`); the shared input lines changed |
+| J5-NOTICE | Skill update notices (a delivery that fails stays pending); AC-016 | App, real Antigravity: a command runs, the agent's skill is edited, Stop, Terminate 0.9 s later, "continue" | `API_ROUND=R5 node probes/api-stop-journeys.mjs notice` | ENV-16 | **Pass** | `R5/R5-J5-NOTICE.md`, `-1-ended.png` to `-4-after-reload.png` | 12 of 12; `agy`'s own conversation holds the notice header 0 times before "continue" (the first prompt 24 times) and 9 times after; the agent quotes it; no error | `CR-005` on the real program. The notice row shows twice, as the handoff says |
+| J5-NOTICE-TOOLS | Tool list notices, same rule; AC-016 | Same, a tool added to the working agent | `API_ROUND=R5 node probes/api-stop-journeys.mjs notice-tools` | ENV-16 | **Pass** | `R5/R5-J5-NOTICE-TOOLS.md`, `-1-ended.png` to `-4-after-reload.png` | 12 of 12; header 0 times before "continue", present after; the agent quotes it; no error | Second attempt; see Deviations |
+| R5-GUARD | - | Repository guards | `pnpm check:test-catalog`; `check_licensing.py`; `check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket`; `git diff --check` | ENV-14 | Pass | `R5/R5-GUARD.log` | "OK", "Licensing is consistent.", "check passed", "no new reciprocal folder pair" | Secret scan: `R5/R5-secrets.log`. Module cycles lists the same `review` line from earlier rounds' files |
 
 ## Acceptance-Criteria Proof
 
@@ -204,21 +224,21 @@ Evidence paths are inside the evidence folder.
 | AC-013 | Yes | BAM-08, BCM-06, G-02 | Proven | |
 | AC-014 | No | D-01 | Proven | |
 | AC-015 | Yes | J3-*-A, J3-*-C, J3-TEAM, J3-ORG, J3-PHONE, J3-LOSS, J3-REFUSE; SDD-18, SDD-19 | Proven | The refusal used is the mention limit; a refusal because a Task is closing cannot be sent by hand |
-| AC-016 (with REQ-008, REQ-010 "never lost" at Stop) | Yes | J3-STOPQ-AGY, J4-TEAM-STOPQ (real program, standalone and Team member, teammate); E4-STOP-A, -T, SDD-20, J3-STOPQ-NODE; boundaries: J4-TERM, J4-QUIT, J4-SETTINGS-MEMBER, -TEAM, E4-STOP-TERM; refused reopening: L5-SIGNOUT, E4-STOP-SIGNOUT; DeepSeek: J3-STOPQ-DS | Proven | I read "never lost, also at Stop" as the Stop button (`UC-009`). Ending the run or stopping a member abandons what waits, as before this ticket; a stopped member says nothing about it (`FU-020`) |
+| AC-016 (with REQ-008, REQ-010 "never lost" at Stop) | Yes | J3-STOPQ-AGY, J4-TEAM-STOPQ (real program, standalone and Team member, teammate); E4-STOP-A, -T, SDD-20 (with SDD-20-CTL), J3-STOPQ-NODE; boundaries: J4-TERM, J4-QUIT, J4-SETTINGS-MEMBER, -TEAM, E4-STOP-TERM (with its control); a notice cut off by ending the run: J5-NOTICE, J5-NOTICE-TOOLS; refused reopening: L5-SIGNOUT, E4-STOP-SIGNOUT; DeepSeek: J3-STOPQ-DS | Proven | I read "never lost, also at Stop" as the Stop button (`UC-009`). Ending the run or stopping a member abandons what waits, as before this ticket; a stopped member says nothing about it (`FU-020`) |
 
 ## Validation Confidence Scorecard (Mandatory)
 
-Round 4.
+Round 5.
 
 | Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
 | Requirement and acceptance-criteria proof | 90% | 95% | AC proof above | One reading of mine: "never lost" does not cover ending the agent or stopping a member | The reviewer's or Solution Designer's view of `FU-020` |
-| Changed-boundary execution directness | 90% | 95% | E4-STOP-*; the real program in L4, L5, J3, J4 | A model-change tool releasing a working member is held by unit tests only | An app run of that tool |
+| Changed-boundary execution directness | 90% | 95% | E4-STOP-* with its control; J4-TERM, J5-* on the real program | The "cancelled" answer for a member released while it reopens was seen only through its outcome (J4-SETTINGS-MEMBER) | - |
 | Cross-boundary integration realism and mock gap | 75% | 95% | Real `agy`, real model, real app, real WebSocket | One run per journey | More runs |
 | Environment, configuration, identity, and fixture fidelity | 85% | 90% | Source build of the app; the signed-in CLI; a signed-out HOME | macOS only: WSL, Linux and Windows end a program differently and were run by no one; not a packaged release | Those systems |
-| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | Terminate, quit, settings saves, member stop, refused reopening, crash recovery (L4-RECOVERY-M), background tasks | The committed recovery suite stays red (`FU-018`); the quota exit is `FU-017` | - |
-| User-surface, browser, and desktop-shell confidence | 75% | 95% | J3-STOPQ-AGY, J4-* with screenshots; phone page reused (IMP-42) | The phone page was not run on a real Antigravity | - |
-| Durable regression coverage quality and relevance | 95% | 95% | The new four-case suite, which fails on the pre-fix sources; SDD-20; unit tests | The live recovery suite (`FU-018`) | That Task |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | Terminate, quit, settings save, notices cut off, refused reopening, crash recovery, background tasks | The committed recovery suite stays red (`FU-018`); the quota exit is `FU-017` | - |
+| User-surface, browser, and desktop-shell confidence | 75% | 95% | J3, J4, J5 with screenshots; no web product file changed | The phone page was not run on a real Antigravity | - |
+| Durable regression coverage quality and relevance | 95% | 95% | The four-case suite with its new check and control; `SDD-20` rewritten, with control; the implementer's notice cases, which fail with the fix removed (`IMP-56`) | The live recovery suite (`FU-018`) | That Task |
 
 - Overall post-repository confidence: 86%
 - Overall final confidence: 94%
@@ -226,17 +246,18 @@ Round 4.
 - Every critical acceptance criterion directly proven: `Yes`
 - Any final applicable category below `90%`: `No`
 - Default final confidence target of `95%` met: `No`, by one point: the gap is the other operating systems, which this
-  computer cannot run and no acceptance criterion names. Rounds 1 to 3 had the same limit.
+  computer cannot run and no acceptance criterion names. Rounds 1 to 4 had the same limit.
 - Confidence-limiting residual risks: WSL, Linux, Windows.
 
 ## Broader Validation Decision (Mandatory)
 
 - Decision: `Required` (done)
 - Execution mode: `Project Desktop Validation` (isolated app), the two gated live suites, one real-`agy` probe
-- Confidence gap or residual risk it addresses, and the expected gain: the repository evidence uses a scripted CLI; the
-  real program's stop, reopening and sign-out, and what the user sees, needed real runs.
-- Browser validation needed, and why or why not: no; no web product file changed, and the phone page at Stop ran in
-  `IMP-42`.
+- Confidence gap or residual risk it addresses, and the expected gain: the repository evidence uses a scripted CLI. What
+  the user sees when he ends a run while the real program reopens, and whether the real program ever got a cut-off
+  notice, needed real runs.
+- Browser validation needed, and why or why not: the desktop renderer through `SDD-18` to `20`; no web product file
+  changed, so the phone page was not repeated.
 - If `Not Required`: `N/A`
 - If `Blocked`: `N/A`
 
@@ -244,7 +265,7 @@ Round 4.
 
 - Approach executed, and any deviation from the investigation's plan: isolated instances built from the worktree, driven
   over their own CDP port with typed keys and clicks. Round 3: `iso-49185-ae6f` and `iso-54823-953d`. Round 4:
-  `iso-62460-d22e`; `J4-QUIT` quits it, a shell and lifecycle check.
+  `iso-62460-d22e`; `J4-QUIT` quits it, a shell and lifecycle check. Round 5: `iso-54723-8add`, the same.
 - Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: `J-*`, `J3-*`; no shell
   behavior changed.
 - Effect on any already-running desktop application: `None`. I used my own instances only.
@@ -268,8 +289,8 @@ Round 4.
 
 - Repository-resident durable coverage added, updated, or removed this round: `Yes`
 - Commits: round 1 `8b759795cb`, `53ca4096da`; round 2 `fb3e8c34fd` (paths under `autobyteus-server-ts/tests/`);
-  round 3: `09214c25d9` (`autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs`); round 4: the commit that holds
-  this report.
+  round 3: `09214c25d9` (`autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs`); round 4: `01f3dca144`; round 5:
+  the commit that holds this report.
 
 | Path / Test | Change | Case IDs | For A Removal |
 | --- | --- | --- | --- |
@@ -289,6 +310,9 @@ Round 4.
 | `e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts` (round 4) | Comment only (`CR-004`) | R4-CR004 | |
 | `tests/unit/agent-collaboration/execution/run-status-service.test.ts` (round 4) | Case title only (`CR-004`) | R4-CR004 | |
 | `autobyteus-web/tests/e2e/collaboration/cross-scope-agent-mentions-live-probe.mjs` (round 4) | Comment only (`CR-004`) | R4-CR004 | |
+| `e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts` (round 5) | Updated: ending the agent right after a Stop shows no `ERROR` frame and no `error` status; header line (`TR-001`) | E4-STOP-TERM | |
+| `autobyteus-web/tests/e2e/composer/send-delivery-probe.mjs` (round 5) | Updated: `SDD-20` accepts only each waiting message shown once and answered in order, Idle, no error (`TR-002`) | SDD-20 | |
+| `e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts` (round 5) | Header comment only: a literal `\n *` made a line break (`TR-003`) | R5-BAM | |
 
 - Added or updated paths attached for proportional test-code review: `Yes`, those above
 - Diff or repository evidence supplied for removed paths: `N/A`, none removed
@@ -300,7 +324,7 @@ Round 4.
 | Models in BAM, BCM, G | Scripted model; scripted Anthropic server; local model | Exact steps and timing; no account | A real model's choices: covered by `J-*`, `J3-*`, `L-*` |
 | A slow non-shell tool | The test delays the tool's own dispatch by about 8 s (BAM-08, BCM-06, Grok MCP case) | A long call on demand | None material |
 | api.anthropic.com in U-01 | Temporary stand-in | The vault's key is over its limit | `LT90` not run on a real model |
-| Antigravity CLI in SDD-18 to 20 and J3-STOPQ-NODE | Scripted CLI (`HOLD_TURN`) | A turn that runs until it is stopped, without an account | The loss is also shown on the real CLI (`J3-STOPQ-AGY`) |
+| Antigravity CLI in SDD-18 to 20 and J3-STOPQ-NODE | Scripted CLI (`HOLD_TURN`, `ECHO_INPUT`) | A turn that runs until it is stopped, without an account | The loss is also shown on the real CLI (`J3-STOPQ-AGY`) |
 | The phone's network and link loss (J3-PHONE, J3-LOSS) | The browser forwards a private origin to the node; the forwarder is stopped to cut the link | No phone | Not a real device |
 | Antigravity CLI in E4-STOP-* and R4-NEIGHBOURS | Scripted CLI | Held turns and a refused start on demand | The real program: J3, J4, L4, L5 |
 | The end of the Antigravity sign-in (L5-SIGNOUT) | A wrapper gives `agy` an empty HOME with only its conversation's files | Signing the user out is theirs to do | The keychain and the account page were not exercised |
@@ -332,33 +356,32 @@ Round 4.
 | Round 4: `/private/tmp/api925r4` (logs, workspaces, the signed-out HOME) | Yes | Deleted | Gone |
 | Round 4: built app in `autobyteus-web/electron-dist` and the five `dist/` folders | Yes | Left in the worktree, not committed | Removed with the worktree |
 | Round 4: conversations the real `agy` wrote in the user's home | Yes | Left, as after any use; no CLI configuration edited, sign-in unchanged | - |
+| Round 5: isolated app `iso-54723-8add`, its data root, agents, skill and chats | Yes | Quit in `J4-QUIT`; `isolated-app stop` | Data root removed; ports released. Other instances on this computer were not touched |
+| Round 5: temporary copy of the recovery suite, temporary sign-out test, its wrapper | Yes | Deleted | Not committed |
+| Round 5: backend file of `01f3dca144` for the `E4` control; `SDD-20` without its Stop | Yes | Restored after each run | No product change in the branch |
+| Round 5: `/private/tmp/api925r5` (logs, workspaces, the signed-out HOME) | Yes | Deleted | Gone |
+| Round 5: built app in `autobyteus-web/electron-dist` and the five `dist/` folders | Yes | Left in the worktree, not committed | Removed with the worktree |
+| Round 5: conversations the real `agy` wrote in the user's home; the driver read only the files of its own two notice conversations | Yes | Left, as after any use; no CLI configuration edited, sign-in unchanged | - |
 
 ## Preliminary Classification (On `Fail`)
 
-`N/A`: round 4 passes. Round 3's classification (the lost message at Stop) was answered by `IR-005`.
+`N/A`: round 5 passes. The findings of round 4's test-code review are answered: `TR-001` (`FU-019`, overruled) by
+`IR-006`, shown gone by `E4-STOP-TERM`, `J4-TERM` and `J5-*`; `TR-002` and `TR-003` by my changes in this round.
 
 Kept as out of scope: `L4-RECOVERY` (`FU-018`), round 1's and 2's `J-CX-02` (`FU-009`), `L-02b`, `L-02c`, `L-04b`
-(`FU-007`, `FU-008`). `J-AB-03` was a model's choice, repeated with a second model. Round 1's `BAM-03` was fixed by
-`IR-003`.
-
-Two observations of mine that I judged follow-ups, not failures, for the reviewer to overrule:
-
-- `FU-019`: Terminate within about 2 s of a Stop shows "Provider rejected input after publishing a canonical turn
-  start." on the waiting message. The boundary of `AC-016` holds. The order it comes from is the base's; this ticket's
-  reopening wait is what lets a user reach it.
-- `FU-020`: stopping a member discards its waiting message and says nothing; the chat keeps "Queued" until the next
-  send. No release code changed in this ticket. The design's walk says that message "fails with an error"; the user
-  sees none.
+(`FU-007`, `FU-008`). `FU-020` (stopping a member discards its waiting message and says nothing) stays a follow-up,
+as the reviewer judged it.
 
 ## Latest Authoritative Result
 
-- Result: **`Pass`** (round 4). `AC-001` to `AC-016` are proven; round 3's three failing cases pass.
+- Result: **`Pass`** (round 5). `AC-001` to `AC-016` are proven.
 - Confidence: 94% (no category below 90%; the point below 95% is other operating systems).
 - Criteria not proven (IDs, with `DEC-*`): none
 - Parts only the user can check: none required. Signing out of the real account was emulated (`L5-SIGNOUT`).
 - Evidence decisions requested: none
-- Follow-ups added: `FU-018` (urgent, sent), `FU-019`, `FU-020`
+- Follow-ups added: none this round
 - Next recipient: `/code_reviewer`, for the proportional test-code review.
-- Notes: WSL, Linux and Windows were not run by anyone. An Org member's Stop was not run in the app. `LT90` with its live
-  model and the Claude streaming-lifecycle suite wait for the vault's Anthropic key limit (2027-01-01). Nothing is
-  pushed, merged or released; there is no release without Ryan's word.
+- Notes: WSL, Linux and Windows were not run by anyone. An Org member's Stop was not run in the app. After a notice is
+  cut off, the chat shows its row twice (the stopped turn and the turn that tells it), as the handoff says.
+  `design-spec.md` lines 353 and 733 still say the message "fails with an error"; the Solution Designer corrects them.
+  Nothing is pushed, merged or released; there is no release without Ryan's word.
