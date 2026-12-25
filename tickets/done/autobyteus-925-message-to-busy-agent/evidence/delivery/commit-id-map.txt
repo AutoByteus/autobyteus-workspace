@@ -1,0 +1,95 @@
+# autobyteus-925: commit IDs before and after delivery replaced the authors' machine-default
+# identities with neutral ones, before the first push. Trees, dates, messages and parent order are equal.
+# Ticket documents written before this name the old ID.
+# old        new        subject
+6abe09c7ae f882ce3ace docs(autobyteus-925): requirements and design for messages to a busy agent
+af7447b019 7c45cedd56 docs(autobyteus-925): revise the design after the first architecture review
+ef0fee9692 a46da6069e docs(autobyteus-925): list the dead code of the changed files in the design
+d2e3a23498 4b0ecdd3e9 docs(autobyteus-925): record the passed review and correct one reference (AR-007)
+abccf4b30b 7ed4af327f docs(autobyteus-925): record Ryan's confirmation of the runtimes in scope
+32f6653e93 9bedceade1 docs(autobyteus-925): architecture review round 3 passes
+eafb854c66 47b5030160 refactor(agent-input): move the input entry's types and pending view to their own file
+1dd9f87b4b 9dfb5e7ff0 feat(agent-input): a message waiting in a running turn no longer blocks the next one
+9e0aa1e199 c6e4e6088a feat(native): a message moves the running run_bash command to the background
+154fdaca48 0c639c8be9 feat(claude): a message moves the running Bash command to the background
+cb8285c01a 597d5ac049 wip(acp,grok): messages join the running turn; blocked on the remote-turn rule
+24639689d3 7cf89e7630 docs(autobyteus-925): return step 4 to the designer as Design Impact
+60ba5277f2 6e42996a8b docs(autobyteus-925): a message Grok resends is known at its prompt's end (IMP-DI1)
+aeb1439dd4 1e0e90138e docs(autobyteus-925): only a settled message is used up by a Grok prompt's end (AR-008)
+ee2e0c7659 b7cd4eaf04 docs(autobyteus-925): architecture review round 5 passes
+85252b39df bdd60960b1 test(acp,grok): messages into a running turn, apart from the prompt-name rule
+b56858ce7e f544692005 fix(acp,grok): a message Grok resends is known at its prompt's end
+674ce66e19 3496a83bc1 docs(autobyteus-925): the built Grok path against the real Grok 2.0.25 (IMP-08)
+d6b036befd 432f8e9329 docs: when a busy agent reads a message, per runtime
+d3f7f54987 90d6a0cdc6 docs: record follow-up FU-004, a unit test that is red on the base
+0e8a43c18e c1e221df26 docs(autobyteus-925): FU-004 sent to the project manager
+1e327c46f6 d40212b690 docs: implementation handoff IR-002 and the final checks' evidence
+9d872a16cd c6df6aa741 docs: repository guards on the committed handoff (IMP-17)
+3d220edb44 d355971f3a docs(autobyteus-925): source review passes (CRR-001)
+809d25fcfa a02adc1dc4 docs(autobyteus-925): the message box cannot send while an agent works (SR-007, DEC-009 open); FU-007 and FU-008 sent
+a906776645 87adef307d docs(autobyteus-925): the recorded start time is what counts, the desktop panel stays as it is (SR-008, DEC-010)
+8b759795cb fd5bad78b7 test(autobyteus-925): messages to a busy agent, end to end per runtime
+53ca4096da 6b13b6caf3 test(autobyteus-925): a Grok command that ends within 3 s returns its normal result
+42554a47c2 b1661d3ac2 docs(autobyteus-925): API/E2E round 1 fails on BAM-03 (API-REV-001)
+5445e6340c a389b3e90f docs(autobyteus-925): BAM-03 is an implementation defect, cause proven (CRR-002)
+8fbe5f2553 66cbc3669d fix(native): the call that stops a moved command reports its end (CR-002)
+c59a10fcf9 7c3416c488 fix(native): a kill -0 probe of a moved command's group does not wait
+a0efb2853b ef6c6b5d2d docs(autobyteus-925): CR-002 is fixed, CR-001 corrected (IR-003)
+4617f48d45 a6fe1a422f docs(autobyteus-925): guard results for IR-003
+a95655a730 1db94a6a9c docs(autobyteus-925): source review passes IR-003 (CRR-003)
+5ae44b9ac7 c965fa25d5 docs(autobyteus-925): evidence decision, the message box stays required (SR-009, DEC-011)
+fb3e8c34fd ae5e080b5e test(grok): joined messages answer inside the running turn (autobyteus-925)
+48b125cb6f f4cba297fb docs(autobyteus-925): API/E2E round 2 passes all but the message box (API-REV-002)
+4d90c55f76 abfd94ee89 docs(autobyteus-925): close the round 2 progress log
+53ff3bcb0d af112bf22d docs(ticket): 925 SR-010, the message box sends to a working agent
+5dd55bd5b6 95feadf89a docs(ticket): 925 SR-011, a refused message leaves the running turn alone
+e9437ab056 d4c4b50e3b fix(web): send to a working agent from the message box (autobyteus-925)
+86e523ce7b 4d1195d46d test(web): a recovering agent offers Stop only with an empty box (autobyteus-925)
+4c709c4855 1a82aa59ee docs(ticket): 925 IR-004 handoff, evidence and the message box check
+b0a612339d 3254f25a41 docs(ticket): 925 IR-004 guard results
+42fcf0b2d6 8d44fc52bd docs(ticket): 925 FU-015 is urgent: the catalog test fails on the base too
+679ba723e7 8309e84a73 docs(ticket): 925 FU-015 sent
+d1b4e0f508 54102ef7fa docs(autobyteus-925): source review passes the message box, IR-004 (CRR-004)
+09214c25d9 a6367ac7a0 test(autobyteus-925): API/E2E round 3 of the message box: Stop loses a waiting Antigravity message (API-REV-003)
+b08a517b66 74da5c70fb docs(autobyteus-925): secret scan result of API/E2E round 3
+ef046de0d9 10613a41fd docs(autobyteus-925): failure origin of the message lost at Stop on Antigravity (CRR-005)
+cdbdf7898f 33fbb39e60 docs(ticket): 925 SR-012, Stop on Antigravity keeps the waiting messages
+b86232e357 9a0db47068 docs(ticket): 925 SR-013, after a Stop the program's end is still proven
+3c7e207605 71cf277f4e fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run
+755e444c2a a7025b55c2 docs(ticket): 925 IR-005 handoff, evidence and probes; queued notice expectation
+a828e73a85 7fbef266f5 docs(ticket): 925 IR-005, trailing spaces trimmed from the copied logs
+9a48955aa1 235dceb1c6 docs(ticket): 925 IR-005 guard row
+32d71d631b 6da557e006 docs(ticket): 925 IR-005 guard results
+6e2e61c370 19bf1773f5 docs(ticket): 925 IR-005, name the package commit
+59bd4576c7 471f345a58 docs(ticket): 925 CRR-006, Stop on Antigravity passes source review
+d58becc94b 32fb27ee68 docs(ticket): 925 FU-018 sent
+01f3dca144 1e5099b19e test(agy): 925 round 4 API/E2E passes: Stop keeps the run and what waits for it
+73534c596d e9a850ad92 docs(ticket): 925 CRR-007, test-code review: ending the agent after a Stop shows an internal error
+277699671a 1a433dc027 fix(antigravity): a message the user cancels while the conversation reopens shows no error
+6fce01ecc4 70ef28fea9 docs(ticket): 925 IR-006, TR-001 fixed: ending the agent while it reopens shows no error
+a9ce06a6b6 2a4f763eab docs(ticket): 925 CRR-008, source review of IR-006: TR-001 fixed, a waiting notice is lost
+c03c382bc2 32ef84cbb4 fix(notices): a notice whose turn is stopped before its text is written stays pending
+6322268441 70cfc64dd3 docs(autobyteus-925): IR-007 handoff, revision record and evidence
+e6a4fb3c0e dc919e7197 docs(ticket): 925 CRR-009, source review of IR-007: CR-005 fixed, Pass
+2a2dad910c 45b0f59d5a test(agy): 925 round 5 API/E2E passes: no error at Terminate, a cut-off notice is still told
+2502b47567 198e42d12d docs(ticket): 925 CRR-010, test-code review of API-REV-005: Pass
+90a490330a f0a3f8cc95 docs(ticket): 925 DR-001, delivery blocked at the base merge
+636d32ab2b cb0c8f62c1 docs(ticket): 925 SR-014, a beta release belongs to the ticket
+f63b058dbb 2e8d750a54 docs(autobyteus-925): IR-008 rerun plan, before the base merge
+569d39421b e765959725 merge(autobyteus-925): origin/personal 5e77d09f71 into the ticket branch
+a8fddf6ca3 09c36185ea docs(autobyteus-925): IR-008, the base merged: handoff, evidence, FU-021 and FU-022
+6a0bc336f3 6fb4d6601f docs(autobyteus-925): IR-008, two claims in the handoff made exact
+59f14dc98c 80c7661f36 docs(ticket): 925 CRR-011, source review of IR-008: the merge is right, Grok's cost is not
+e06a8884dd 43de1b348a docs(autobyteus-925): SR-015, count and price a Grok 2 turn that took a message right (CR-006)
+b6740ab908 bdaa4e68e2 docs(autobyteus-925): Ryan accepts small gaps in Grok's usage (DEC-017)
+f1716e09e3 07b8620f25 fix(autobyteus-925): count the model calls a taken message brings in a Grok 2 turn (SR-015, CR-006)
+f774ccce09 1fd80d2ce3 docs(autobyteus-925): IR-009, the count of a stopped Grok turn needs a design change
+5c99ba40df 48d2f99d6f docs(autobyteus-925): SR-016, the call count of a stopped or failed Grok 2 turn (IR-009)
+7039a7c840 13eca2a184 fix(autobyteus-925): count a stopped or failed Grok 2 turn right after a tool call (SR-016)
+4bbc41d79b 87a922d222 docs(autobyteus-925): IR-010, SR-016 built and checked
+8b03949c9d 1e8ca3183e docs(ticket): 925 CRR-012, source review of IR-009 and IR-010: CR-006 fixed, Pass
+972f002010 fdfb658539 test(autobyteus-925): API-REV-006, the merged tree and AC-017 pass; the AGY Stop case waits for each ack
+224deb3c53 833586b5be docs(ticket): 925 CRR-013, test-code review of API-REV-006: Pass
+6cd7e9aa68 10b412db47 merge(autobyteus-925): origin/personal 8fe116875f into the ticket branch
+b308d48bb1 2984a9ca6f chore(secret-gate): allow the record-id tails in autobyteus-925's Grok usage probe log
+e9a65cc671 3bff3d9da4 docs(autobyteus-925): say which number of calls Grok 2.x usage totals carry
