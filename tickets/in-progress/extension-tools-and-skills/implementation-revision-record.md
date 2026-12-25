@@ -7,6 +7,7 @@
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 2 (`Pass`) | AR-005, AR-006 (Low) | `Initial Baseline` | SR-001 to SR-003, ARCH-REV-001, ARCH-REV-002 | Implemented, ready for code review |
 | IR-002 | Code Reviewer, `code-review-report.md`, round 1 (`Fail`) | CR-001, CR-002 | `Local Fix` | CRR-001 | Fixed, ready for code review |
 | IR-003 | Solution Designer, `requirements-doc.md`, DEC-009 | N/A | `Solution Revision` | SR-004, CRR-002 | Sentence added; to API/E2E |
+| IR-004 | Delivery Engineer, `release-deployment-report.md`, DR-001 | Two merge conflicts | `Local Fix` | DR-001, CRR-003, API-REV-001 | Base merged, ready for code review |
 
 ## Revision Entries
 
@@ -68,3 +69,19 @@
   `agents/computer-use-operator/skills/computer-use-operation/SKILL.md`, section "Linux with Wayland".
 - Focused validation: secret scan of the commit; text only.
 - Remaining limitations or risks: as before. The release notes' half of DEC-009 is delivery's.
+
+### IR-004 — The base merged (beta.11, then beta.12)
+
+- Triggering role, report path, and round: Delivery Engineer, `release-deployment-report.md`, DR-001.
+- Triggering finding IDs: the two conflicts it names.
+- Classification: `Local Fix`. Task size Large and architectural risk High are unchanged.
+- Prior authoritative result: validated at `931ea6665a` (CRR-003, API-REV-001 pass); delivery blocked by the merge.
+- Current authoritative result: merged and checked at implementation scope.
+- Related revision IDs: DR-001, CRR-003, API-REV-001.
+- Why the implementation changed: `origin/personal` moved 147 commits, then 2 more during this round.
+- Approved behavior or requirement IDs affected: none.
+- Implementation delta: merges `ce3703047b` (`86c21f019a`) and `928e1d75bd` (`6a9444ac13`); in the resolution, both
+  imports kept in one test file and this ticket's design cases renumbered 70, 71 to 78, 79. No code of ours changed.
+- Focused validation: the rerun plan in the handoff; IMP-01, 02, 07, 16 rerun, IMP-22 to IMP-24 new.
+- Remaining limitations or risks: API/E2E's live and desktop results predate the merge; other roles' ticket documents
+  still name Cases 70 and 71.

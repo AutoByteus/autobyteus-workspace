@@ -12,11 +12,12 @@ Paths are relative to this repository; `X/` is the branch of `autobyteus-extensi
 - Solution revision record: `T/solution-revision-record.md` (SR-001 to SR-003)
 - Design spec (required on every route): `T/design-spec.md`
 - Supplemental task artifacts: `T/screens/agent-extensions.html` and `.png` (the agreed picture), `T/solution-handoff.md`,
-  `T/evidence/architecture-review/`, `docs/design-cases.md` (Case 70)
+  `T/evidence/architecture-review/`, `docs/design-cases.md` (Cases 78 and 79; numbered 70 and 71 before the IR-004 merge)
 - Design review report: `T/design-review-report.md`
 - Architecture review revision record: `T/architecture-review-revision-record.md`
 - Triggering rework report, revision record, or evidence: `T/code-review-report.md`,
-  `T/code-review-revision-record.md` (CRR-001, round 1: `Fail`, Local Fix)
+  `T/code-review-revision-record.md` (CRR-001, round 1: `Fail`, Local Fix); for IR-004
+  `T/release-deployment-report.md` and `T/delivery-revision-record.md` (DR-001: blocked, two merge conflicts)
 
 **DEC-007 is closed** (SR-003, the user, 2026-12-25): this ticket releases both a beta of AutoByteus and the extension
 Desktop Control in the public catalog, with the updated Computer Use Operator, in the order of REQ-010. Merge and
@@ -30,11 +31,19 @@ desktop code left AutoByteus; Desktop Control 2.0.0 brings the tools and the ski
 
 - Implementation cycle: `Rework`
 - Implementation revision record: `T/implementation-revision-record.md`
-- Current implementation revision ID: `IR-003`
+- Current implementation revision ID: `IR-004`
 - Related solution revision IDs: SR-001, SR-002, SR-003, SR-004
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: CRR-001. API/E2E, delivery revision IDs: N/A
+- Related code-review revision IDs: CRR-001 to CRR-003. API/E2E: API-REV-001. Delivery: DR-001
 - Triggering finding IDs: CR-001, CR-002 (AR-005 and AR-006, both Low, were done in IR-001)
+
+**IR-004** (DR-001): `origin/personal` merged, at `86c21f019a` (beta.11, `ce3703047b`) and, when it moved during the
+checks, at `6a9444ac13` (beta.12: version and another ticket's documents, `928e1d75bd`). Two conflicts, both as
+delivery reported: both imports kept in `skill-update-notice-service.integration.test.ts`; `docs/design-cases.md` keeps
+the base's Cases 70 to 77 and **this ticket's Cases 70 and 71 are now 78 and 79**. The requirements, design, solution,
+review and delivery documents of this ticket still say 70 and 71 as they were written; read them so. No code of ours
+changed. The base's new rule in both notice services (a notice whose turn is stopped before delivery counts as not
+heard) applies to extension tool and skill notices too.
 
 **IR-003** (SR-004, DEC-009): one sentence in the operator's Wayland section, `A` commit `d9fab51`: when the agent's page
 has no Extensions section, update AutoByteus first. Text only; no check rerun beyond a secret scan of that commit
@@ -56,7 +65,7 @@ Commits, none pushed:
 
 | Repository | Branch | From | Commits |
 | --- | --- | --- | --- |
-| `autobyteus-workspace` | `codex/extension-tools-and-skills` | `5e77d09f71` | `29bfc458ae` shared tool format, `56cd49cbc0` feature, `a36934389e` built-server journey, `bbe0e6bd2e` docs, `731a49dfc2` and `fc793d3edb` test fakes, `09f35c8ddf` CRR-001 fix, and ticket documents between and after |
+| `autobyteus-workspace` | `codex/extension-tools-and-skills` | `5e77d09f71` | `29bfc458ae` shared tool format, `56cd49cbc0` feature, `a36934389e` built-server journey, `bbe0e6bd2e` docs, `731a49dfc2` and `fc793d3edb` test fakes, `09f35c8ddf` CRR-001 fix, merges `ce3703047b` and `928e1d75bd`, and ticket documents between and after |
 | `autobyteus-extensions` | `codex/extension-tools-and-skills` | `3fead52` | `899aae1` |
 | `autobyteus-agents` | `codex/extension-tools-and-skills` | `48ab026` | `da1411d`, `d9fab51` (DEC-009) |
 
@@ -137,7 +146,7 @@ Commits, none pushed:
 - AR-006: the outermost `inputSchema` takes only `type`, `properties`, `required`; in the contract text, the fixture's
   refused descriptions and the package script.
 - The reviewer's suggestion is followed: the Studio releases the kits after the runs have ended.
-- Contract 8 is still free at merge: `origin/personal` supports 1 to 7 (checked at `1fdea0fdcb`).
+- Contract 8 is still free at merge: `origin/personal` supports 1 to 7 (checked at `6a9444ac13`).
 
 ## Known Risks
 
@@ -149,10 +158,9 @@ Commits, none pushed:
 - A shared agent run by an application may list an extension's skill without its tools (design).
 - Release order matters (REQ-010): a node older than the new AutoByteus that updates the agents package gets an operator
   without desktop tools; Desktop Control 1.0.0 on the new AutoByteus gives nothing until it is updated (DEC-006).
-- The base moved: 42 commits since `5e77d09f71` at `8fe116875f` (beta.10, autobyteus-950, autobyteus-69 among them).
-  A trial merge of `09f35c8ddf` conflicts in `docs/design-cases.md` only, contract 8 is still free there, and none of
-  IR-002's files changed there; `GLOSSARY.md`, `autobyteus-web/docs/settings.md`, the generated GraphQL and the demo
-  operation list merge by themselves and need their checks afterwards.
+- The base is merged up to `6a9444ac13`. API/E2E's results, the real Claude and Codex run (AC-002) and the desktop cases
+  among them, ran before the merge; the base changed the Claude session, the run input path and the ACP, Antigravity and
+  Grok backends.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -268,13 +276,13 @@ Evidence files are in `T/evidence/`. All `Pass` unless the row says otherwise.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | `pnpm -C autobyteus-server-ts typecheck` | tree of `09f35c8ddf` | Linux, Node 22 | server src and tests | — | Pass | `IMP-01-server-typecheck.log` | `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` |
-| IMP-02 | `pnpm -C autobyteus-server-ts build` | tree of `56cd49cbc0` | same | built server | — | Pass | `IMP-02-server-build.log` | `bootstrap smoke passed` |
+| IMP-01 | `pnpm -C autobyteus-server-ts typecheck` | tree of `ce3703047b` | Linux, Node 22 | server src and tests | — | Pass | `IMP-01-server-typecheck.log` | `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` |
+| IMP-02 | `pnpm -C autobyteus-server-ts build` | tree of `ce3703047b` | same | built server | — | Pass | `IMP-02-server-build.log` | `bootstrap smoke passed` |
 | IMP-03 | server `vitest run tests/unit` | tree of `56cd49cbc0` | same | server src | AC-004 to AC-009 | Pass, apart from the named failures | `IMP-03-server-unit.log` | `11960 passed`, 7 failed: 4 need node-pty (not compiled here), 2 pass once staged, 1 load timeout passes alone |
 | IMP-04 | server `vitest run tests/integration .integration.test.ts` | `bbe0e6bd2e` | same | server src | — | **Fail**, 1 file (test fakes), fixed and rerun in IMP-06 | `IMP-04-server-integration.log` | `106 passed`, `1 failed` |
 | IMP-05 | server e2e files of the picked groups (82) | `bbe0e6bd2e` | same, built server | server | AC-001 to AC-009, AC-013 | Pass | `IMP-05-server-e2e.log` | `37 passed \| 45 skipped`; `extension-agent-kit-built-server.e2e.test.ts (6 tests)` |
 | IMP-06 | `node-access` integration and e2e folders | `731a49dfc2` | same | credential proxy, secrets, node access | UC-004 | Pass | `IMP-06-node-access.log` | `18 passed \| 5 skipped`; `integration-catalog.integration.test.ts (14 tests)` |
-| IMP-07 | `pnpm -C autobyteus-web typecheck` | tree of `09f35c8ddf` | same | web | — | Pass | `IMP-07-web-typecheck.log` | `production errors: 0; test-file errors: 84 in 34 files (baseline …)` |
+| IMP-07 | `pnpm -C autobyteus-web typecheck` | tree of `ce3703047b` | same | web | — | Pass | `IMP-07-web-typecheck.log` | `production errors: 0; test-file errors: 84 in 34 files (baseline …)` |
 | IMP-08 | web `test:nuxt --run` | tree of `56cd49cbc0` | same | web | AC-011, AC-013 | Pass, apart from the named failures | `IMP-08-web-unit.log` | `7639 passed`, 6 failed: 5 fixture cases fixed and rerun (`14 passed`), 1 red on the base |
 | IMP-09 | web `test:electron --run` | tree of `56cd49cbc0` | same | Electron main | — | Pass | `IMP-09-web-electron.log` | `78 passed` |
 | IMP-10 | web guards, localization audit, icons, codegen check | tree of `09f35c8ddf` | same | web | AC-009 | Pass | `IMP-10-web-guards.log` | `graphql.ts is current` |
@@ -283,14 +291,31 @@ Evidence files are in `T/evidence/`. All `Pass` unless the row says otherwise.
 | IMP-13 | `X`: pack 2.0.0, check the catalog | `899aae1` | same | package | REQ-010 (package) | Pass | `IMP-13-extensions-pack.log` | `skills/desktop-control/SKILL.md`; `catalog ok` |
 | IMP-14 | `X`: `tests/desktop-control-live/live.test.mjs` | tree of `899aae1` | GNOME test desktop in Docker | handlers and session program on a real desktop | AC-010 | Pass | `IMP-14-extensions-live-desktop.log` | `# pass 22`, `# fail 0` |
 | IMP-15 | Built server, packed 2.0.0 through a test-signed catalog, the operator from `A/`; a temporary test, not committed | `56cd49cbc0`, `899aae1`, `da1411d` | built server | all three repositories together | UC-001, UC-007 | Pass | `IMP-15-built-server-try.log` | after install `"desktop-control"` under `"agentSkills"` (lines 94-96) |
-| IMP-16 | `check:test-catalog`, `check_licensing`, `check_repository_artifact_hygiene`, `check_secrets`, `check:contract-dist`, `check:module-cycles --ticket` | `09f35c8ddf` | same | repository | — | Pass | `IMP-16-core-gates.log` | `secret gate: PASS` |
+| IMP-16 | `check:test-catalog`, `check_licensing`, `check_repository_artifact_hygiene`, `check_secrets`, `check:contract-dist`, `check:module-cycles` (full), `codegen:check` | `ce3703047b`, then `928e1d75bd` | same | repository | — | Pass | `IMP-16-core-gates.log` | `secret gate: PASS` |
 | IMP-17 | gitleaks over the two other branches | `899aae1`, `da1411d` | same | `X`, `A` | — | Pass | `IMP-17-external-gitleaks.log` | `no leaks found` twice |
 | IMP-18 | CR-001: the two new web cases on the old source, then the specs of the changed views, their users, the helper's area and the web `others` group | red on `84cda10966` plus the cases; green on the tree of `09f35c8ddf` | same | web | AC-011 | Pass (red first, as expected) | `IMP-18-cr001-red.log`, `IMP-18-web-affected.log` | `2 failed \| 8 passed`; then `27 passed (27)`, `207 passed (207)` |
 | IMP-19 | CR-002: the four server test files; then each guard removed in turn | tree of `09f35c8ddf`; mutations on `84cda10966` plus the cases | same | the two tool lists, the Studio composition, part loading | AC-001, AC-008 | Pass | `IMP-19-cr002-cases.log`, `IMP-19-cr002-mutations.log` | `59 passed`; four times `vitest exit 1` |
 | IMP-20 | Rendered editor and detail page with the list read held, failing (500) and refused; focus printed before and after | tree of `09f35c8ddf` (server built at `56cd49cbc0`, its `src` unchanged) | test node, Nuxt dev, headless Chrome | web pages | AC-011 | Pass; see item 11 | `IMP-20-rendered-report.json`, `IMP-20-*.png` | no `Not installed` before an answer or after a failed one; `"pageErrors": []` |
 | IMP-21 | server `others` group (catalog: every ticket) | tree of `09f35c8ddf` | same | architecture rules, boundary guards | — | Pass | `IMP-21-server-always-run.log` | `38 passed (38)`, `186 passed (186)` |
+| IMP-22 | Merge: the two notice service integration files; the built-server journey and signed catalog; the incoming test files that import a file this ticket changed | tree of `ce3703047b` | same, built server | notice services, extension tool and skill routes, runtime backends | AC-001 to AC-009, AC-013 | Pass | `IMP-22-merge-server-cases.log` | `13 passed (13)`, `142 passed (142)` |
+| IMP-23 | Merge: the incoming web tests that import a changed file, and the demo operation checks (its list changed on both sides); the two-server pair record test with its gate on | tree of `ce3703047b` | same; two built servers on loopback | web stores, extension description, demo operation list | — | Pass | `IMP-23-merge-web-cases.log`, `IMP-23-merge-private-network.log` | `61 passed \| 5 skipped`; then `5 passed (5)` |
+| IMP-24 | Merge: all server architecture tests (they read source files of both sides by path) | tree of `ce3703047b` | same | server src layout and boundaries | — | Pass | `IMP-24-merge-architecture.log` | `20 passed (20)`, `91 passed (91)` |
 
-- Base merged this round: `No` (see Known Risks for the moved base).
+- Base merged this round: `Yes`. Rerun plan (TESTING.md, after a base refresh), validated before at `931ea6665a`, ticket
+  head before the merge `4359e7dfd4`; own 165 files, incoming 247, both 11:
+  1. Cheap gates: IMP-01, IMP-02, IMP-07, IMP-16. All pass. `check:module-cycles` in full mode: no new reciprocal folder
+     pair; one review finding, the accepted one (`extension-agent-tool.ts`, 436 to 437). Its first run exited 2 because
+     `origin/personal` had moved, hence the second merge; after it only the gates it could reach ran again.
+  2. Changed on both sides: the two notice service files (IMP-22), the demo operation list (IMP-23); the generated
+     GraphQL by `codegen:check` (IMP-16).
+  3. This ticket's tests that exercise incoming code: IMP-22.
+  4. Incoming tests that import this ticket's files: IMP-22 and IMP-23 (delivery's list, plus
+     `configured-skill-on-demand-loading.e2e`; `controlled-node-pair-record` is gated and was run with its gate).
+  5. Execution environment: the server test setup's outside-request guard gained two scripted gates only; no rerun.
+  6. Lists both sides add to: the architecture tests (IMP-24); no probe case ID or migration list is ours.
+  - Stands, not rerun: IMP-03 to IMP-06, IMP-08 to IMP-15, IMP-17 to IMP-21, at the commits in their rows.
+  - Not run: the LM Studio file in the import match (live model), and API/E2E's gated real Claude and Codex file.
+  - No merged code ran on the user's desktop; no session program or test-desktop helper was run.
 - What stands for IR-002, not rerun: IMP-02 to IMP-06 and IMP-09 (server `src` and Electron unchanged; the changed
   server test files are IMP-19), IMP-08 for the web specs outside IMP-18 (the change is one helper's signature, which
   the typecheck covers, its two callers and their specs), IMP-11 apart from the unlisted-row status (IMP-20), IMP-12 to
@@ -337,5 +362,6 @@ Evidence files are in `T/evidence/`. All `Pass` unless the row says otherwise.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Independent coverage and validation of AC-001 to AC-013; AC-002 with the real programs and AC-012 are untouched by the
-checks above.
+API-REV-001 passed before the merge. Which of its cases the merged base reached is API/E2E's decision: its real Claude
+and Codex case (AC-002) and its busy-run and in-flight cases drive code the base changed; the built-server file among
+them passed in IMP-22 (11 tests). AC-012 is delivery's.

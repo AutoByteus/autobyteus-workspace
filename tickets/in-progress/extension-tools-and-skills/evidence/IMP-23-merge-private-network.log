@@ -1,0 +1,20 @@
+Check: IMP-23
+Command: NUXT_TEST=true RUN_PRIVATE_NETWORK_E2E=1 vitest run tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts
+Commit: ce3703047b (merge of origin/personal 86c21f019a)
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-26
+
+(result lines only; the full log is <org>/scratch-ets/logs/ir4/web-private-network.log)
+
+ RUN  v3.2.7 <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web
+ ✓ tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts (5 tests) 8014ms
+   ✓ a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-003 AC-006 paired by request, then listed: opening the page makes both records own, changes nothing else, and the extension reaches both ways  544ms
+   ✓ a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-002 the other order: the listed node asks and this node accepts; the reading that follows Accept makes both records own  477ms
+   ✓ a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-009 AC-010 Control on a paired row: a used code leaves the row and the records; a good code naming another address moves it  701ms
+   ✓ a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-005 Unpair with a node that answers: both records go and the row says "not paired" without a new reading  348ms
+   ✓ a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-013 the other node answers but refuses the Unpair: the row is asked again and says that it has paired with this node  742ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:47:38
+   Duration  10.06s (transform 1.02s, setup 174ms, collect 1.45s, tests 8.01s, environment 0ms, prepare 86ms)
+exit 0
