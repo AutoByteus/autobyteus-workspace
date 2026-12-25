@@ -4,7 +4,7 @@
 
 ## State
 
-**Finalizing into `origin/personal`.** The hold on the commit author address was decided by the Solution Designer (DEC-009). Nothing is released.
+**Delivered:** merged into `origin/personal` as `62dad33f8e` and pushed; ticket branch and worktree removed; the user's checkout fast-forwarded with its uncommitted work unchanged. The hold on the commit author address was decided by the Solution Designer (DEC-009). Nothing is released.
 
 ## What The Change Does
 

@@ -78,7 +78,7 @@ Finalize into `origin/personal`. No release, tag or deployment. Merging publishe
 - More evidence requested: `None`
 - User check needed: `No`
 - User check reference, when needed: N/A
-- Re-verification after later re-integration: `Not needed` so far
+- Re-verification after later re-integration: `Not needed`
 - Accepted unverified risks (`DEC-*`): none
 
 ## Release Decision
@@ -95,8 +95,8 @@ Finalize into `origin/personal`. No release, tag or deployment. Merging publishe
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/autobyteus-950-controlled-node-actions`: `No` (moves with the finalization)
-- Archived ticket path: N/A yet
+- Ticket moved to `tickets/done/autobyteus-950-controlled-node-actions`: `Yes`
+- Archived ticket path: `tickets/done/autobyteus-950-controlled-node-actions/`
 
 ## Version / Tag / Release Commit
 
@@ -106,33 +106,34 @@ None.
 
 - Bootstrap context source: `investigation-notes.md` (base and target `origin/personal`)
 - Ticket branch: `codex/autobyteus-950-controlled-node-actions`
-- Ticket branch commit result: `Completed` locally
-- Ticket branch push result: `Blocked` (not attempted)
+- Ticket branch commit result: `Completed` (tip `216afadcc4`)
+- Ticket branch push result: `Completed`
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: `No` (at the time of this report)
+- Target advanced after verification / acceptance: `No`
 - Delivery-owned edits protected before re-integration: `Not needed`
 - Re-integration before final merge result: `Not needed`
-- Target branch update result: not started
-- Merge into target result: not started
-- Push target branch result: not started
-- User's checkout of the target branch: `Not updated:` nothing has been pushed yet
-- Repository finalization status: `Blocked`
-- Blocker: the user's decision on the commit author address
+- Target branch update result: `Completed` (finalize branch from `origin/personal` `7dfee81983`)
+- Merge into target result: `Completed`, `62dad33f8e` (parents `7dfee81983`, `216afadcc4`; content equal to the ticket tip; neutral author and committer)
+- Push target branch result: `Completed` (`7dfee81983..62dad33f8e`)
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): `Updated to 62dad33f8e` by fast-forward; its 55 uncommitted entries unchanged. A later record commit is fast-forwarded the same way
+- Repository finalization status: `Completed`
+- Blocker: `None`
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
 - Release/publication/deployment result: `Not required`
+- Pipelines triggered and their results: none; the push to `personal` started no workflow run
 - Release notes handoff result: `Not required` (kept for the next beta)
 
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-950-controlled-node-actions`
-- Worktree cleanup result: `Blocked` (after finalization)
-- Worktree prune result: `Blocked` (after finalization)
-- Local ticket branch cleanup result: `Blocked` (after finalization)
-- Remote branch cleanup result: `Not required` so far (never pushed)
+- Worktree cleanup result: `Completed` (only untracked build output was left in it)
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (ticket and finalize branches)
+- Remote branch cleanup result: `Completed` (checked with `git ls-remote`)
 
 ## Escalation / Reroute
 
@@ -161,15 +162,15 @@ See the integration refresh table.
 
 ## Rollback Criteria
 
-If the Nodes page loses a control the user had, or a pair record changes in more than `relation`: revert the merge commit on `personal`. A corrected `own` record stays `own` after a revert; only a new pair sets it back.
+If the Nodes page loses a control the user had, or a pair record changes in more than `relation`: revert the merge commit `62dad33f8e` on `personal`. A corrected `own` record stays `own` after a revert; only a new pair sets it back.
 
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No`
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: `No`
+- Applicable safe cleanup complete or not required: `Yes`
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: `No`
-- Terminal package sent to the Solution Designer: `No`
-- Terminal message/reference: sent after finalization and cleanup
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes`, right after this record is pushed
+- Terminal message/reference: `Delivery Completed`

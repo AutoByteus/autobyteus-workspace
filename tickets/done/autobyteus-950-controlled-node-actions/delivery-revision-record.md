@@ -5,7 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | Validated package from the Code Reviewer | N/A | Blocked: ready to merge, push waits for the user | docs sync report, handoff summary, release/deployment report, release notes |
-| DR-002 | Solution Designer's decision DEC-009 (and DEC-008) | Blocked | Finalizing | handoff summary, release/deployment report, docs sync report |
+| DR-002 | Solution Designer's decision DEC-009 (and DEC-008) | Blocked | Delivery Completed | handoff summary, release/deployment report, docs sync report |
 
 ## Revision Entries
 
@@ -26,21 +26,21 @@
 - Next recipient/action: the user decides the commit author address; then finalize
 - Remaining blockers, rollback concerns, or untested scope: the address decision. Not run: Windows, Mac Intel and Linux packaged apps; two physical computers; a real screen reader. Account names and pre-node-key pairs by tests only. An off node keeps its own record after Unpair.
 
-### DR-002 — Identity decided, commits rewritten, finalizing
+### DR-002 — Identity decided, commits rewritten, finalized
 
 - Delivery round and trigger: the Solution Designer's decision on the DR-001 hold (SR-005)
 - Triggering upstream report, verification, or evidence: `solution-revision-record.md` SR-005; `requirements-doc.md` DEC-008, DEC-009
 - Prior authoritative result: `Blocked`
-- Current authoritative result: finalizing
+- Current authoritative result: `Delivery Completed`
 - Docs sync report: `docs-sync-report.md` (unchanged in substance)
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
 - Integration and post-integration verification: `origin/personal` still `7dfee81983`; nothing to rerun. DEC-008 changes words only, already proven by J-06 and J-07
-- Verification and finalization state: author and committer of all 22 unpushed commits set to `delivery-engineer@localhost`; trees, full messages and dates identical; no tree difference to the old tip; no published commit touched; no git identity set on this computer
-- Terminal return to the Solution Designer: `Not yet eligible`
-- Terminal return message/reference: after finalization and cleanup
+- Verification and finalization state: author and committer of all 22 unpushed commits set to `delivery-engineer@localhost`; trees, full messages and dates identical; no tree difference to the old tip; no published commit touched; no git identity set on this computer. Merged into `personal` as `62dad33f8e` and pushed; branches and worktree removed; user's checkout fast-forwarded
+- Terminal return to the Solution Designer: `Sent`, right after this record is pushed
+- Terminal return message/reference: `Delivery Completed`
 - Why this delivery revision was recorded: the hold is lifted and the commit hashes changed
-- Next recipient/action: finalize into `origin/personal`; no release
+- Next recipient/action: the Solution Designer verifies the receipt and sends the remaining follow-ups; no release
 - Remaining blockers, rollback concerns, or untested scope: none blocking. Untested scope as in DR-001
 
 Commit hashes, old to new (the ticket's earlier reports cite the old ones):
