@@ -13,6 +13,8 @@ import { DeliveryDefinitions } from "../../../src/credential-proxy/delivery-defi
 import { IntegrationAccessRule } from "../../../src/credential-proxy/integration-access-rule.js";
 import { IntegrationCatalog } from "../../../src/credential-proxy/integration-catalog.js";
 import type { IntegrationCatalogError } from "../../../src/credential-proxy/integration-import-outcomes.js";
+import { NO_EXTENSION_AGENT_KITS } from "../../../src/extensions/agent-kits/extension-agent-kits.js";
+import { setProcessExtensionAgentKits } from "../../../src/extensions/agent-kits/extension-agent-kits-process-binding.js";
 import { fixture, writeSkill } from "../../unit/skills/github/fixtures.js";
 
 const writeIntegration = (root: string, id: string, skillName = `${id}-integration`, name = id.toUpperCase()) => {
@@ -237,7 +239,7 @@ describe("integration catalog over imported skill sources", () => {
   describe("access follows the integration's skill (DS-004)", () => {
     const definitionsById = new Map<string, AgentDefinition>();
     const agent = (id: string, fields: Partial<AgentDefinition>) => {
-      definitionsById.set(id, { id, name: id, description: "d", instructions: "i", ...fields } as AgentDefinition);
+      definitionsById.set(id, { id, name: id, description: "d", instructions: "i", extensionIds: [], ...fields } as AgentDefinition);
     };
     const rule = () => new IntegrationAccessRule({
       catalog, definitions, skills: f.catalog,
@@ -277,6 +279,26 @@ describe("integration catalog over imported skill sources", () => {
       writeSkill(path.join(bundle, "skills", "github-integration"), "github-integration");
       agent("app", { skillNames: ["github-integration"], ownershipScope: "application_owned", sourceInfo: { agentDirPath: bundle } } as Partial<AgentDefinition>);
       expect(await rule().grantsForAgent("app")).toEqual([]);
+    });
+
+    it("grants nothing for an extension's skill that has the integration skill's name", async () => {
+      const folder = localFolder("integrations");
+      writeIntegration(folder, "github");
+      await catalog.import(folder);
+      const kit = path.join(localFolder("extension"), "skills", "github-integration");
+      writeSkill(kit, "github-integration");
+      setProcessExtensionAgentKits({
+        ...NO_EXTENSION_AGENT_KITS,
+        skillFoldersFor: (ids) => ids.map((extensionId) => ({ extensionId, name: "github-integration", path: kit })),
+      });
+      try {
+        agent("ticked", { skillNames: [], extensionIds: ["probe"] });
+        expect(f.catalog.resolveConfiguredSkillBindingsForAgent(definitionsById.get("ticked")!))
+          .toMatchObject([{ kind: "resolved", skill: { name: "github-integration", rootPath: kit } }]);
+        expect(await rule().grantsForAgent("ticked")).toEqual([]);
+      } finally {
+        setProcessExtensionAgentKits(null);
+      }
     });
 
     it("refuses at preparation and on the next call once the skill is disabled, removed, or its source is gone", async () => {
