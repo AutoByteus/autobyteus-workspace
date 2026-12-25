@@ -15,10 +15,11 @@
 | F-6 | Each "Show QR code" makes another device named "Phone" until one connects; an unused one stays in the list | the user's list: one connected, one never |
 | F-7 | **WireGuard can run inside the phone app**, on Android and iOS, with no WireGuard app, no system VPN and no special permission; about 2.3 MB more to download | measured, `evidence/SD-01-wireguard-inside-the-app.txt` |
 | F-8 | Phones allow one system VPN at a time: with the WireGuard app on, the user's other VPN app is off. A tunnel inside the app is no system VPN | Android and iOS rule; the pair "other VPN on, our tunnel inside the app" is not tested |
+| F-10 | After "New code" the page ends with "{phone} is back on your VPN", whether or not AutoByteus on that phone was ever connected, although the page knows `paired` | `VpnPhoneSetup.vue`, `vpnPhonesStore.ts` |
 | F-9 | autobyteus-952 changes the node rows on Manage Nodes and the hint under "Add a node", not Phone Setup, the extension's page or the phone apps | its `ui-ux-spec.md`, round 3 |
 
 ## Unknown
-See "Not shown" in SD-01. To be measured before the design is final: sleep and wake, a change of network, another VPN at the same time, the apps' own requests through the tunnel, a real phone.
+Nothing that blocks this scope. F-7's open points belong to FU-001: the user chose to keep the WireGuard app (DEC-001). A test of sleep and network change was started and stopped at his word; it gave no result.
 
 ## Supplements
 | File | Purpose | Status |
