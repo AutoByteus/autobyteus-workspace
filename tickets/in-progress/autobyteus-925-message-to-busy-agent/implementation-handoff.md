@@ -220,6 +220,24 @@ Not tested by implementation: the app with real runtimes; Antigravity live beyon
 
 ## Test Impact Plan
 
+### IR-008 (merge of `origin/personal`, DR-001): rerun plan
+
+Written before the merge, from `TESTING.md` "After a base refresh" and delivery's groups.
+
+- Validated before: product code `c03c382bc2`; ticket head `90a490330a`. Merge base `3060fe3960`; base merged: `5e77d09f71`.
+- Sets (outside `tickets/`): own 150 files, incoming 772, both 13. Expected conflicts: `claude-session.ts`, `docs/design-cases.md`.
+- The lockfile only moves the server's `ws` from development to production dependencies (no version changes). Changed for our tests: `vitest.config.ts` with `tests/setup/no-file-shares.ts`, `tests/e2e/helpers/`, the Prisma schema and migration `20261223120000`.
+
+| Step | What runs | Why |
+| --- | --- | --- |
+| 1. Cheap gates | Frozen install, builds, server and web `typecheck`, web `codegen:check`, `check:contract-dist`, licensing, artifact hygiene, test catalog, web boundary and localization guards, `git diff --check`, `check:module-cycles` (both modes) | Both sides must still fit |
+| 2. Resolved by hand | `claude-session` unit tests; `claude-busy-agent-message-loopback`; incoming usage and billing cases that drive a `ClaudeSession` | The hunks mix the two sides |
+| 3. Both sides, and our tests that exercise incoming files | Whole server `test:unit`; our integration files and scripted E2E files; the notice and Stop E2E set of IR-007; our web specs, `vitest related` on the two shared web files; `test:conversation-order`; `grok-build-real-versions` (local model) | The whole unit suite because the shared test bootstrap changed and our change is on every run's path: an import search cannot bound which incoming tests reach it |
+| 4. Incoming tests that import our files | The unit ones are in the whole unit run; `deepseek-harness-scripted-provider`, `claude-sdk-selected-model-graphql` E2E; `useTokenUsageWorkspaceScope.spec.ts` | Found by import, two levels through test helpers |
+| 5. Schema changed | Migration tests and the startup E2E files | `TESTING.md` step 5 |
+
+Not planned: live-gated files that need a real model or account (the busy-agent message files on LM Studio, Claude and Codex, the long-turn and Grok live files, the Antigravity live ones); the web browser probes (the base's only changes to the two shared web files are in token usage).
+
 ### IR-007 (CR-005: a waiting notice whose start is cancelled)
 
 Written after the first source edit, not before it.
