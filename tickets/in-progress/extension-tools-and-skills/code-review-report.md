@@ -14,14 +14,16 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-002 (Pass, 9.9)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
-- Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: source review request of the implementation engineer, IR-001
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Relevant Relevant Implementation Revision IDs: IR-001, IR-002- Code Review Revision Record: `code-review-revision-record.md`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence: `git diff 84cda10966 a840eca9a6` changes one web helper, its two callers, tests, one document and
+  ticket documents. Server source, `X` (`899aae1`) and `A` (`da1411d`) are unchanged. All other results are carried from
+  CRR-001.
+- Trigger: re-review request of the implementation engineer, IR-002 (CR-001, CR-002)
+- Prior Review Round Reviewed: 1 (CRR-001, `Fail`)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery fields: `N/A`
 
 Paths: `S` = `autobyteus-server-ts/src`, `W` = `autobyteus-web`, `X` = the extensions repository, `A` = the agents
@@ -40,9 +42,9 @@ repository, `T` = this folder.
 - Changed implementation and behavior reviewed: extension contract 8 (declared tools, skills in the package), agent kits
   and tool gateway, both tool routes, live updates and notices, personal settings, the web pages, the removal of
   Desktop Control from AutoByteus, Desktop Control 2.0.0, the Computer Use Operator.
-- Files / areas reviewed: all changed production files of core `5e77d09f71..6e3e7c96ec`, `X` `3fead52..899aae1`,
+- Files / areas reviewed: round 2: the whole delta `84cda10966..a840eca9a6`. Round 1: all changed production files of core `5e77d09f71..6e3e7c96ec`, `X` `3fead52..899aae1`,
   `A` `48ab026..da1411d`; changed documents and tests.
-- Explicit exclusions: no recorded check was run again. The 41 newer commits on `origin/personal` are not merged and
+- Explicit exclusions: no recorded check was run again. The 42 newer commits on `origin/personal` are not merged and
   not reviewed.
 
 ## Use Cases And Behavior Basis
@@ -57,13 +59,13 @@ repository, `T` = this folder.
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered |
 | --- | --- | --- | --- |
 | UC-001 | Confirmed | `ExtensionManager` tells the kits after Install, On/Off, Update and Remove; `ExtensionAgentKits` reads that extension again and tells its listeners. Extension card: `ExtensionKitUse.vue` | — |
-| UC-002 | Confirmed, with CR-001 | Editor → `extensionIds` → definition change signal → tool and skill passes over running agents. MCP routes are compared by content, so a kit change with unchanged ticks takes effect | — |
+| UC-002 | Confirmed | Editor → `extensionIds` → definition change signal → tool and skill passes over running agents. MCP routes are compared by content, so a kit change with unchanged ticks takes effect | — |
 | UC-003 | Confirmed | Native tool or MCP route → `ExtensionToolGateway` → kit, argument check, `ExtensionCalls` → handler; the answer is checked; refusals reach the model as text | — |
 | UC-004 | Confirmed | No tick, no `extensionIds`: neither route adds a tool and `SkillService` adds no skill, also with "all installed skills". With a tick the skills come after the agent's own, read-only; they grant no integration and are in no installed list | — |
 | UC-005 | Confirmed | Kits load before runs are restored, so a restart announces no false removal; the tick stays | — |
 | UC-006 | Confirmed | `EXTENSIONS` as a third list of personal settings, with reset and package-edit capture | — |
 | UC-007 | Confirmed | Names, descriptions, limits and defaults of the six tools compared between the removed core contract and `X/desktop-control/extension.json`: equal. The operator ticks the extension | — |
-| UC-008 | Confirmed, with CR-002 | MCP catalog (`agent-tool-mcp-catalog.ts:173`) and native composer add none for an application run; the gateway refuses by the run lookup | — |
+| UC-008 | Confirmed | MCP catalog (`agent-tool-mcp-catalog.ts:173`) and native composer add none for an application run; the gateway refuses by the run lookup | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
@@ -77,18 +79,19 @@ repository, `T` = this folder.
 
 | Candidate ID | Observation | Scenario | Reality Check | Consequence | Evidence | Disposition | Scope | Reason / Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-A | "Not installed. Install it…" is shown while the list of extensions is not read, or could not be read | SC-1 | One page opened; no coincidence. It lasts until the answer, which waits for each part's status (up to 5 s for a slow part), and stays when the read fails | The page states something false and tells the user to install what is installed. The tick is safe | `W/utils/extensionKit.ts:12-13`, callers below | Promote | This ticket | CR-001 |
-| C-B | Three rules of this change have no test | SC-2, SC-3 | Real rules, see the scenarios | A later change can open the desktop tools to applications, or let a broken package install, with all tests green | See CR-002 | Promote | This ticket | CR-002 |
+| C-A | "Not installed. Install it…" is shown while the list of extensions is not read, or could not be read | SC-1 | One page opened; no coincidence. It lasts until the answer, which waits for each part's status (up to 5 s for a slow part), and stays when the read fails | The page states something false and tells the user to install what is installed. The tick is safe | `W/utils/extensionKit.ts:12-13`, callers below | Promote | This ticket | CR-001, resolved in round 2 |
+| C-B | Three rules of this change have no test | SC-2, SC-3 | Real rules, see the scenarios | A later change can open the desktop tools to applications, or let a broken package install, with all tests green | See CR-002 | Promote | This ticket | CR-002, resolved in round 2 |
 | C-C | Implementer's question 1: type, range and choice refusals have new words | UC-003, REQ-008 | An agent sends a wrong argument | The limits are equal; each refusal still names the argument and the limit. The desktop's own refusals are unchanged | Design DS-002 and Ownership Map put this check in the node | Reject | — | Accepted: follows the approved design, and the agent can act on the text. An explicit `null` for an optional argument is now refused too, also with a usable text |
 | C-D | Question 2: `X/desktop-control/server/index.mjs` grew 601 → 643 | Engineering contract | — | — | The node loads a part's `index.mjs` fresh; its other modules stay cached. `X/DESIGN.md`: "It stays one module" | Reject | — | Recorded deviation, the reason holds; FU-001 owns the remedy |
 | C-E | Question 3: file cycle 433 → 434 | Principle 11 | — | One new file imports as its sibling `application-agent-tool.ts` does; no new two-way pair of files or modules | `evidence/code-review/module-graph.txt` | Reject | — | Accepted: no new cycle and no new edge direction |
 | C-F | A running agent keeps the earlier tool object when a tick moves between two extensions with one tool name | UC-005 | Needs two extensions with the same tool name; one extension has tools | — | — | Reject | — | Contrived |
+| C-G | Round 2, the implementer's question: the editor's focused checkbox loses keyboard focus when its row moves as the list arrives | UC-002 | Needs all at once: a ticked extension the node does not list, ticked before a listed one, and the focus on a row before the first answer. No user goal leads there | One more Tab press; nothing is lost. In the usual order focus stays | IMP-20 `usual-order` | Reject | — | Keeping focus would need code for this case only. Leave it |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | All paths traced; CR-001 on the agent pages | CR-001 |
+| Runtime correctness | 1 | Pass | All paths traced; CR-001 resolved | — |
 | Matches approved supplemental artifacts | 1 | Pass | Card and editor compared with `screens/agent-extensions.png` and IMP-11 | — |
 | Data contract followed | 2 | Pass | `extension.json` `agentTools`, `needsThisComputer`; `extensionIds`; `extensionsAdded/Removed` as designed; nothing read below contract 8 | — |
 | Persisted-data transition | 2 | Pass | No migration; an absent field reads as none | — |
@@ -111,12 +114,12 @@ repository, `T` = this folder.
 | Layout | 7 | Pass | — | — |
 | Naming | 8 | Pass | "Agent kit" and "tick" defined in `GLOSSARY.md` and used alike | — |
 | Patch-on-patch | 9 | Pass | — | — |
-| Tests requirement-aligned | 11 | Fail | CR-002 | CR-002 |
+| Tests requirement-aligned | 11 | Pass | CR-002 resolved; each new case fails with its guard removed (IMP-19) | — |
 | Fixtures reusable | 11 | Pass | `extension-packages.ts` extended; contract-8 files with a README that says when not to edit them | — |
 | No stale tests kept | 11 | Pass | — | — |
 | Tests outside the picked groups | 11 | Pass | None | — |
-| Test placement and names | 11 | Pass | New files are in the folders of their groups | — |
-| Test catalog | 11 | Pass | Group `desktop-control` removed, one folder added; check in IMP-16 | — |
+| Test placement and names | 11 | Pass | New files are in the folders of their groups, `tests/integration/extensions/` included | — |
+| Test catalog | 11 | Pass | Group `desktop-control` removed, two folder lines added; check in IMP-16 at `09f35c8ddf` | — |
 | API/E2E readiness | 11 | Pass | IMP-05, IMP-14 and IMP-15 show the journey on a built server and a real desktop | — |
 
 ## Source File Size And Structure Audit (If Applicable)
@@ -144,9 +147,7 @@ None.
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`, done in the change.
-- Note, not a finding: `W/docs/agent_management.md` says twice that the list's search finds an agent by the names of its
-  extensions' tools. It also finds it by the names of the extensions and their skills (`AgentList.vue:224-228`). Correct
-  the two sentences with the fixes below.
+- The two sentences on the list's search, noted in round 1, are corrected.
 
 ## Additional Material Premise Validation (When Required)
 
@@ -160,7 +161,7 @@ New or reclassified: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 8 | CR-001 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -170,45 +171,13 @@ New or reclassified: None.
 | 8 | `Naming Quality And Local Readability` | 10 | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | — |
 | 10 | `Cleanup Completeness` | 10 | — |
-| 11 | `Tests And API/E2E Readiness` | 8 | CR-002 |
+| 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall 9.6. Pass bar 9.2 in every category: not met in 1 and 11.
+Overall 10. Pass bar 9.2 in every category: met. Categories 1 and 11 scored again; the others carried from CRR-001.
 
 ## Findings
 
-### CR-001 — The agent pages say "Not installed" when the extensions have not been read
-
-- Severity and category: `Medium`, category 1. It is a wrong statement on a normal path, so not `Low`. It is not
-  `High`: nothing is lost, the agent keeps working, and it corrects itself when the list arrives.
-- Protects: UC-002, AC-011; candidate C-A.
-- Problem: `extensionUnusableText(t, null)` answers "Not installed. Install it in Settings → Extensions."
-  (`W/utils/extensionKit.ts:12-13`). Its callers pass `null` also while `store.list` is `null`:
-  `W/components/agents/AgentExtensionsField.vue:121-123` and `W/components/agents/AgentDefinitionDetailSections.vue:114`.
-  So a page opened before the list is read shows it for an extension that is installed and on, until the answer comes.
-  When the read fails or is refused (`error`, `notOwner`), it stays.
-- Required action: say "Not installed" only when a list that was read does not have the extension. Until then show the
-  ticked row without that text; after a failed read, too. One test for each of the two pages with `store.list = null`.
-- Classification and owner: `Local Fix`, implementation.
-
-### CR-002 — Three rules of this change have no test, one of them guards the desktop from applications
-
-- Severity and category: `Medium`, category 11. The Test Impact Plan names tests for these rules that do not prove them.
-- Protects: REQ-007 / AC-008 ("neither lists nor can call the tool", checked by server tests) and the contract-8 rule
-  that a part without a declared handler does not load; candidate C-B. The code is right in all three places.
-- Problem:
-  1. **Listing.** No test gives an application run an agent with a tick. Removing `!applicationExecutionContext`
-     (`S/agent-tools/mcp/agent-tool-mcp-catalog.ts:173`) or the same guard in
-     `S/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts:39-42` fails no
-     test: the test files that set `extensionIds` reach neither place with an application context.
-  2. **Calling.** `extension-tool-gateway.test.ts` replaces `isApplicationRun` with a stand-in. The removed
-     `desktop-control-composition.integration.test.ts` proved the refusal through the real run lookup store. The plan
-     removed it because "behavior is in `X/tests`", but this rule stays in the node:
-     `S/compositions/extension-agent-kits-composition.ts` has no test.
-  3. **Missing handler.** The plan says `extension-parts.test.ts` covers "handlers"; its change only adds
-     `agentTools: []` to existing calls. Nothing tests `S/extensions/server-parts/server-part-host.ts:234`.
-- Required action: one case for each route in 1; one for 2 through `composeExtensionAgentKits` and the real lookup
-  store, with a user's run that passes, as the removed test had; one for 3. Correct the two plan rows.
-- Classification and owner: `Local Fix`, implementation: tests of the change's own new behavior.
+None open. CR-001 and CR-002 are resolved; the evidence is in `code-review-revision-record.md`, CRR-002.
 
 ## Follow-ups
 
@@ -216,11 +185,11 @@ Overall 9.6. Pass bar 9.2 in every category: not met in 1 and 11.
 
 ## Classification
 
-`Local Fix`, implementation-owned (CR-001, CR-002).
+`N/A`: the review passes.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`; then source review again, limited to these changes.
+- `/api_e2e_engineer`; then a notice to `/implementation_engineer`.
 
 ## Residual Risks
 
@@ -228,17 +197,17 @@ Overall 9.6. Pass bar 9.2 in every category: not met in 1 and 11.
   over the restart: the new journey restarts the node only while it is off.
 - For API/E2E and delivery: the changed words of argument refusals (C-C); AC-012 with the published beta; macOS,
   Windows and the packaged app were not tried.
-- The base moved by 41 commits. A trial merge conflicts only in `docs/design-cases.md`.
+- The base moved by 42 commits. A trial merge conflicts only in `docs/design-cases.md`.
 - DEC-007 stays: release the AutoByteus beta and Desktop Control with the operator, in REQ-010's order, once all
   validation has passed, without asking again.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.6/10`; below `10`: category 1 at 8 (CR-001), category 11 at 8 (CR-002)
+- Score: overall `10/10`; no category below `10`
 - Failure Origin: `N/A`
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the design holds in the code and the implementer's three questions are accepted (C-C, C-D, C-E). Both fixes are small.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: no open finding. The implementer's questions are accepted (C-C, C-D, C-E, C-G).

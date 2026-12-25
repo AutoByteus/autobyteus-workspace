@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1 / IR-001 | N/A | `Fail` | CR-001, CR-002 |
+| CRR-002 | `code-review-report.md` | Implementation review, round 2 / IR-002 | `Fail` | `Pass` | CR-001, CR-002 |
 
 ## Revision Entries
 
@@ -32,4 +33,33 @@ None.
 - New or remaining finding IDs: CR-001, CR-002
 - Material score or classification changes: `N/A`
 - Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: see Residual Risks in the report
+
+### CRR-002 — Both findings resolved
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 2
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`; CR-001, CR-002
+- Relevant solution revision IDs: SR-001, SR-002, SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail`, 9.6 (CRR-001)
+- Current authoritative result: `Pass`, 10
+- What changed in the review result and why: both findings are fixed in `09f35c8ddf`; no new finding.
+- Supported product scenario / material-premise basis changes: none. One new candidate, lost keyboard focus on a moving
+  row (C-G), rejected as contrived.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, `Medium` | Resolved | IR-002 | `extensionUnusableText(t, list, id)` says nothing while `list` is null; both callers pass the store's list. One case per page, red on the old code (IMP-18); rendered with the read held, failing and refused (IMP-20) |
+| CR-002 | Open, `Medium` | Resolved | IR-002 | Listing: a case on the MCP catalog and one on the native composer, each with a user's run that has the tool. Calling: the real composition and lookup store, with a user's run that passes. Handler: refused and named. Each case fails with its guard removed (IMP-19). Plan rows corrected |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: categories 1 and 11 from 8 to 10
+- Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: see Residual Risks in the report
