@@ -1,0 +1,2 @@
+## Fixes
+- An application's Configure now says which conversations its agent settings reach: new conversations start with the model and folder set there, conversations you already have keep theirs, and a chat that shows its model at the top lets you change it there. You see this on the computer and on the phone, in English and Chinese. The note about "new work" now appears only when you change the application's own settings.

@@ -565,7 +565,8 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 - **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
   loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
 - **Tests:** web specs next to the components; `tests/e2e/phone/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
-  `pnpm test:e2e:mobile-shell`) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop
+  `pnpm test:e2e:mobile-shell`), `mobile-applications-789-cases.mjs` (MSP-789-1..2, and MSP-86-1: Configure's sentence about
+  new and existing conversations) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop
   journeys are `tests/e2e/app-pages/application-voice-input-probe.mjs`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
   journey in the real app against a node started by a script. Its name ends in `RealNodeUITests`, so the release's simulator smoke
   (`autobyteus-ios/scripts/ios-simulator-smoke.sh`) leaves it out by that suffix; a new real-node iOS UI test class takes the same name ending.
