@@ -120,6 +120,7 @@ Existing pairings stay; only `relation` changes, and only where this app control
 | DEC-004 | The Product Team designs how the rows look and read first; then the build continues | The user's instruction, 2026-12-25. Done: approved at `0545fc43` | User |
 | DEC-005 | In another node's window, Remove stays on a computer made here | That window cannot know it; nothing new is built for this rare case | Solution Designer |
 | DEC-006 | Only Add node and Control on a row announce the move and take the focus | The app also adds computers made here by itself; that must not interrupt him | Solution Designer |
+| DEC-007 | Not taken from U: its words for "Allow the local network". The sentence of autobyteus-944 stays, in both languages: "… the other node connects back here. …" | U's line comes from the text before autobyteus-944. That ticket changed it on purpose: a one-click Pair has no answer that comes back, and the sentence must be true for both. UC-008 is preserved | Solution Designer |
 
 No decision waits for the user.
 

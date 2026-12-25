@@ -153,7 +153,7 @@ const privateNetworkNodesMessages = {
   'nodes.localNetwork.codeLacksAddress': "此访问码不包含 {{address}}。请在 {{name}} 连接到此局域网时，在其上新建一个访问码。",
   'nodes.localNetwork.at': "位于",
   'nodes.localNetwork.empty': "此网络上没有可见的 AutoByteus 节点。同事打开“在我的局域网中可见”后，其节点会出现在这里。有些办公室 Wi-Fi 会阻止此功能：这时请在“与另一个节点配对”中输入其地址。",
-  'nodes.localNetwork.allowPairBody': "要配对，此节点必须接受来自此局域网的连接：对方节点的答复会发回这里。适用于家庭和办公网络，不适用于公共 Wi-Fi。",
+  'nodes.localNetwork.allowPairBody': "要配对，此节点必须接受来自此局域网的连接：对方节点会连回这里。适用于家庭和办公网络，不适用于公共 Wi-Fi。",
   'nodes.localNetwork.allowPair': "允许并配对",
   // autobyteus-950：两个节点列表中的一行及其提问和提示。
   'nodes.row.open': "打开",

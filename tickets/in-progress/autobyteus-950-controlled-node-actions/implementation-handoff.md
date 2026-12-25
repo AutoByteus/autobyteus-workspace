@@ -203,7 +203,10 @@ Unaffected areas:
 | `pnpm test:conversation-order` | — | Run | — | TESTING.md |
 
 - Electron tests not planned: no Electron file changes.
-- Selected to run: IMP-50 to IMP-73 below.
+- IR-002 (DEC-007, one text goes back to autobyteus-944's sentence): both sentences were searched with `git grep`
+  outside `tickets/`. `NodeRow.spec.ts` (one assertion): Needs Update. `localization/messages/__tests__/*`: Still Valid,
+  rerun. No other test, probe or document holds either sentence.
+- Selected to run: IMP-50 to IMP-73 below; after IR-002, IMP-74.
 
 ## Checks Run
 

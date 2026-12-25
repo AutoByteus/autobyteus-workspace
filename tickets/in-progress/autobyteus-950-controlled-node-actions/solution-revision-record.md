@@ -52,3 +52,5 @@ Review result for SR-002: ARCH-REV-001, Pass, no findings (`design-review-report
 The integrated design (`504f8957`) was checked against the approved commit; paths set. Sent to architecture review on 2026-12-25.
 
 Review result for SR-004: ARCH-REV-002, Pass (9.9). Three Low findings, AR-001 to AR-003, are settled in `design-review-report.md`; the build follows them. Sent to implementation by the reviewer.
+
+**Correction during implementation (2026-12-25).** DEC-007: one text of the UI/UX specification is not taken, because it would undo a deliberate change of autobyteus-944. Found by the Implementation Engineer. No change of behavior or design; no new review of the design.

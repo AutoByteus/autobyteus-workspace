@@ -153,7 +153,7 @@ const privateNetworkNodesMessages = {
   'nodes.localNetwork.codeLacksAddress': "This access code doesn’t include {{address}}. Create a new one on {{name}} while it is on this local network.",
   'nodes.localNetwork.at': "at",
   'nodes.localNetwork.empty': "No AutoByteus nodes visible on this network. A colleague’s node appears here when they turn on Visible on my local network. Some office Wi-Fi blocks this: then type its address under Pair with another node.",
-  'nodes.localNetwork.allowPairBody': "To pair, this node must accept connections from this local network: the other node’s answer comes back here. Fine for home and office networks, not for public Wi-Fi.",
+  'nodes.localNetwork.allowPairBody': "To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and office networks, not for public Wi-Fi.",
   'nodes.localNetwork.allowPair': "Allow and pair",
   // autobyteus-950: a row of the two node lists, its questions and notes.
   'nodes.row.open': "Open",

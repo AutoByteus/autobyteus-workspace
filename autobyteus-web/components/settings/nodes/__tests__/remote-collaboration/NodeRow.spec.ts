@@ -561,7 +561,7 @@ describe('NodeRow', () => {
       expect(wrapper.find('[data-testid="local-allow-prompt"]').exists()).toBe(false)
       h.dialog.allowFirst = { key: B, then: 'pair' }
       await flushPromises()
-      expect(wrapper.get('[data-testid="local-allow-prompt"]').text()).toContain('the other node’s answer comes back here')
+      expect(wrapper.get('[data-testid="local-allow-prompt"]').text()).toContain('the other node connects back here')
       await wrapper.get('[data-testid="local-allow-prompt"] button:last-of-type').trigger('click')
       expect(h.dialog.cancelAllow).toHaveBeenCalledTimes(1)
       expect(h.dialog.allowed).not.toHaveBeenCalled()
