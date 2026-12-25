@@ -15,6 +15,7 @@
 | CRR-009 | `code-review-report.md` | Implementation review, round 8 / IR-007 | Fail | Pass | CR-005 |
 | CRR-010 | `api-e2e-test-review-report.md` | Test-code review, round 2 / API-REV-005 | Fail | Pass | TR-001, TR-002, TR-003 |
 | CRR-011 | `code-review-report.md` | Implementation review, round 9 / IR-008 (base merge) | Pass | Fail | CR-006 |
+| CRR-012 | `code-review-report.md` | Implementation review, round 10 / IR-009, IR-010 | Fail | Pass | CR-006 |
 
 ## Revision Entries
 
@@ -313,3 +314,30 @@ None open. CR-001 and CR-002 stay resolved.
 - Material score or classification changes: category 1 from 10 to 7. `Large` / `High` unchanged
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the first case of `agy-stop-waiting-messages.e2e.test.ts` is not steady (API/E2E's next round); nobody ran the app or a real model on the merged tree
+
+### CRR-012 — Grok's calls and cost are right again; the source review passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: implementation review, round 10
+- Review scope: `Targeted Delta Review` of IR-009 and IR-010, `59f14dc98c..4bbc41d79b`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-006
+- Relevant solution revision IDs: SR-015, SR-016
+- Relevant architecture-review revision IDs: ARCH-REV-010, ARCH-REV-011
+- Relevant implementation revision IDs: IR-009, IR-010
+- Relevant API/E2E revision IDs: API-REV-005 (before the merge)
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Fail` (CRR-011)
+- Current authoritative result: `Pass`, 10 / 10
+- What changed in the review result and why: the server adds the model calls that Grok's number leaves out when a message is taken after an answer, also for a stopped or failed turn. Count and price step are right on real Grok 2.0.25.
+- Supported product scenario / material-premise basis changes: none; SC-8 is now approved as AC-017
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open (High) | Resolved | SR-015, SR-016, IR-009, IR-010, `f1716e09e3`, `7039a7c840` | Diff; `IMP-72`, `IMP-78`, `IMP-79`; the rule read against four recordings of a real model |
+
+- New or remaining finding IDs: none new. Candidates C-29 to C-31 rejected
+- Material score or classification changes: category 1 from 7 to 10. `Large` / `High` unchanged
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: nobody ran the app or a real model on the merged tree; the first case of `agy-stop-waiting-messages.e2e.test.ts` is not steady; one sentence of `token_usage.md` for delivery's docs sync

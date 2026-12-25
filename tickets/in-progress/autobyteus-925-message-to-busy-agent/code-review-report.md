@@ -3,25 +3,25 @@
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (approved baseline SR-014)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (approved baseline SR-015; REQ-012 and AC-017 are new)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
-- Design Spec Reviewed As Context: `design-spec.md` (SR-014)
+- Design Spec Reviewed As Context: `design-spec.md` (SR-016)
 - Supplemental Task Artifacts Reviewed As Context: `probes/`, `evidence/`, `solution-handoff.md`, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-014 (beta release, two texts of the design; no code); SR-012, SR-013 (Stop on Antigravity); SR-009 to SR-011 (message box); SR-003, SR-005, SR-006 (runtime part)
-- Design Review Report Reviewed As Context: `design-review-report.md`, round 9
+- Relevant Solution Revision IDs: SR-015, SR-016 (Grok's call count); SR-014 (beta release, two texts of the design; no code); SR-012, SR-013 (Stop on Antigravity); SR-009 to SR-011 (message box); SR-003, SR-005, SR-006 (runtime part)
+- Design Review Report Reviewed As Context: `design-review-report.md`, round 11
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-009 (Pass); ARCH-REV-007, ARCH-REV-005 for the earlier parts
+- Relevant Architecture Review Revision IDs: ARCH-REV-011, ARCH-REV-010, ARCH-REV-009 (Pass); ARCH-REV-007, ARCH-REV-005 for the earlier parts
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-008 (base merge); IR-007 to IR-002 for the earlier parts
+- Relevant Implementation Revision IDs: IR-009, IR-010; IR-008 (base merge); IR-007 to IR-002 for the earlier parts
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-011`
-- Current Review Round: 9
-- Review Scope: `Targeted Delta Review` of the merge `569d39421b` (`origin/personal` `5e77d09f71`): every line the merge edited beyond git's own result, the 13 files both sides changed, and the places where the incoming code reads what this ticket changes. Earlier results are carried
-- Trigger: `/implementation_engineer`, IR-008, answering delivery's DR-001
-- Prior Review Round Reviewed: 8 (CRR-009, Pass); test-code review CRR-010 (Pass)
-- Latest Authoritative Round: 9
+- Current Code Review Revision ID: `CRR-012`
+- Current Review Round: 10
+- Review Scope: `Targeted Delta Review` of `59f14dc98c..4bbc41d79b` outside `tickets/`: five source files under `B/acp` and `B/grok`, nine test files, two docs. The change answers CR-006 and changes nothing else. The shared ACP session is touched, so I also followed the new state through every place that opens, changes or ends a prompt
+- Trigger: `/implementation_engineer`, IR-009 and IR-010, answering CR-006 (CRR-011) by SR-015 and SR-016
+- Prior Review Round Reviewed: 9 (CRR-011, Fail)
+- Latest Authoritative Round: 10
 - Relevant API/E2E Revision IDs: API-REV-005
 - Delivery fields: Delivery Revision ID `DR-001`; triggering evidence `release-deployment-report.md`
 
@@ -51,6 +51,8 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 - Round 8: the IR-007 diff read whole; both notice services from the change to the next input, `applyDispatchResult`, and the background-task notice service; IMP-55 to IMP-61. I ran nothing: `IMP-55` contains my own probe of round 7 on the fixed sources.
 - Round 9: `git show --cc` and `--remerge-diff` of the merge; the base's own changes to the shared files and to `agent-execution`; the usage and price path from Grok's report to the cost; the send path of FU-021 from the message box to the root's gate; IMP-62 to IMP-71.
 - What I ran in round 9: `probes/review-grok-late-message-price.spec.ts` (`evidence/review-grok-late-message-price.log`), because nobody had checked what else reads Grok's call count.
+- Round 10: the diff read whole; `acp-turn-prompts.ts` whole and `acp-agent-session.ts` where frames and effects arrive; the readers of `model_calls_in_total`; IMP-72 to IMP-81.
+- What I ran in round 10: nothing on the product. I read the order of frames in the recordings of a real Grok model (`grok-edge-late`, `grok-interject`, `grok-both`, `grok-edge-parallel`) against the rule, because the implementer's cases use a scripted model. It adds one call in the first and none in the others, which is right.
 - What I ran myself in round 1: `configured-skill-on-demand-loading.e2e.test.ts` (4 of 4 pass, at `9d872a16cd`), because the diff changes it and no recorded run contains it; `git merge-tree` with `origin/personal` @ `13324d3376`; sizes, imports and dead-name searches. I did not repeat recorded checks.
 - Explicit exclusions: the running app, live providers and WSL. API/E2E's test commits belong to the later test-code review.
 
@@ -58,7 +60,7 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 
 - Approved requirements basis understood: a message to an agent that waits for a long shell command is read within 6 s in the same turn, and the command keeps running. The app's message box sends to a working agent when there is something to send, and offers Stop when there is not; Enter only sends. Codex, Antigravity, DeepSeek Harness and Grok 1 still deliver nothing into a running turn. On Antigravity a Stop now ends the turn and the program, not the run: the first waiting message starts the next turn, in the same conversation (AC-016, DEC-013).
 - Design spec's use cases and production paths verified against the implementation: Yes
-- Design review report and round confirmed: Yes, round 9
+- Design review report and round confirmed: Yes, round 11
 - Behavior-basis status: `Confirmed`. CR-003's open question is decided (DEC-013)
 - Changed by the merge: the base now counts Grok's model calls and chooses the price step by the average call (autobyteus-687, REQ-030 and AC-028 of `tickets/done/token-area-per-provider/`). This is approved behavior of the merged product
 - Changed or newly discovered behavior: a platform notice (skill or tool list) that waits behind a stopped turn also starts the next turn by itself. This follows from the approved rule, see C-15
@@ -122,9 +124,12 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | C-23 | The conversation shows such a notice twice: in the turn that was cut off, and in the turn that tells it | SC-7 | The same sequence as C-21 | Two "Skill updated" rows, each in its own turn; no error, nothing lost | `IMP-55`: 2 rows with the fix, and 2 on the sources before IR-006 | `Reject` | - | Neither IR-006 nor IR-007 brings it. The first row stands in a turn marked as stopped, like any message of a stopped turn |
 | C-24 | `BackgroundTaskNoticeService` settles on `forwarded` and does not read the new field | SC-7 | It needs a background-task notice on a run that sets the field | None | Only AutoByteus runs post these notices; only the Antigravity backend sets the field, and it declares them `unsupported` | `Reject` | - | Not reachable |
 | C-25 | A message that waits behind the cut-off notice could start before the notice is pending again | SC-6 | A user writes while the notice waits, then stops twice | None | `settle(false)` runs inside the `forwarded` fact, before the next message is claimed | `Reject` | - | That message carries the notice |
-| C-26 | Grok's call count is one short for a turn that took a message while it wrote (FU-022). The server divides by it to choose the price step | SC-8 | A user writes one more line while Grok answers, in a long conversation. No coincidence | `modelCalls` 1 for two calls → the average prompt looks twice as long → above 200,000 the doubled price | `IMP-70`; `grok-edge-late.log`; my probe: $0.97 instead of $0.49 | `Promote` | This ticket: before it, the message was a prompt of its own and was counted and priced right | CR-006 |
+| C-26 | Grok's call count is one short for a turn that took a message while it wrote (FU-022). The server divides by it to choose the price step | SC-8 | A user writes one more line while Grok answers, in a long conversation. No coincidence | `modelCalls` 1 for two calls → the average prompt looks twice as long → above 200,000 the doubled price | `IMP-70`; `grok-edge-late.log`; my probe: $0.97 instead of $0.49 | `Promote` | This ticket: before it, the message was a prompt of its own and was counted and priced right | CR-006, resolved in round 10 |
 | C-27 | Two messages sent on one run's stream without waiting for the first answer can be admitted in reverse order (FU-021) | SC-1, UC-013 | Needs a second send within milliseconds of the first. The box holds the next send until the node has the first; a tool call waits for its result | The order changes | `IMP-69`: 1 of 11, and with a delay put in. The path is base code | `Reject` for the source | Follow-up FU-021 | No sender of the product does this. The test does, so the test must wait: see Residual Risks |
 | C-28 | The three hand-merged Claude hunks could drop one side's behavior | SC-1; autobyteus-687 | - | None | `claude-session.ts`: `processOpened()`, then `openProcessStateOf`; billing read once per process; the warning lives in `claude-session-process.ts:128` | `Reject` | - | Both sides are there |
+| C-29 | Two orders are counted one call too high: a reply with its tool call before its text, and a Stop between two tool calls of one unfinished reply right after a message | SC-8 | The first was found in none of 514 local Grok sessions; the second needs several things in the same second | One call too many; the cost at most too low for one turn | `design-review-report.md`, Residual Risks; `grok_build_runtime.md` | `Reject` | - | Accepted by DEC-017, stated in the doc |
+| C-30 | A message that just misses the turn has no usage at all | SC-3 | A user writes in the last 0.2 s of a turn | One answer's tokens are missing | Grok reports none in any frame | `Reject` | - | Ryan was told and accepts it (DEC-017) |
+| C-31 | The new state could survive into the next prompt or count for a prompt that has ended | SC-8, UC-012 | A message runs as a prompt of its own in the same turn | A wrong count in the next prompt | `startedPrompt` opens every prompt with zero, in all three places; `agentSent`, `countCallAfterAnswer` and the getter ignore an ended prompt; the payload is built before the prompt is marked ended | `Reject` | - | Two unit cases hold it |
 | C-05 | The Test Impact Plan lists three groups as unaffected whose tests the change edits | CT-1 | The plan's author, on every ticket | See CR-001 | See CR-001 | `Promote` | This ticket | CR-001, resolved in round 3 |
 
 ## Structural / Design Checks
@@ -133,7 +138,9 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | --- | --- | --- | --- | --- |
 | Runtime correctness | 1 | Pass | Rounds 1 to 4 as recorded. Round 6: Stop, reopening, failed opening, failed Stop and `terminate` traced in each state. Same journey on real `agy` 1.6.4 (`IMP-44`) and for a Team member on the scripted one (`IMP-46`) | None |
 | Runtime correctness, round 8 | 1 | Pass | A notice cut off before its text: `startTurn` answers with `interruptedBeforeDelivery` → the `forwarded` fact carries it → both services settle as not delivered, so the change is pending and nothing stays in flight → the next message's preface tells it. Shown on the real server for a skill and a tool list after Terminate (`IMP-55`), and for a Stop on a run that lives on (`IMP-56`) | None |
-| Runtime correctness, round 9 | 1 | **Fail** | The merge itself is right (C-28). Together, the two sides give a wrong call count and cost on Grok 2 | CR-006 |
+| Runtime correctness, round 9 | 1 | Pass since round 10 | The merge itself is right (C-28). Together, the two sides gave a wrong call count and cost on Grok 2 (CR-006) | None |
+| Runtime correctness, round 10 | 1 | Pass | Answer text → message settled as taken → one call more; a tool call in between → none; `turn_completed` → Grok's number plus these calls, one less after Stop or an error without a tool call → price step and statistics. Real server and real Grok 2.0.25: 1 call and $0.96 before, 2 calls and $0.48 after (`IMP-72`); 60 of 60 scenarios on both Grok lines (`IMP-78`) | None |
+| Ownership, round 10 | 4 | Pass | The session's prompt tracker states what happened; only Grok's builder knows what Grok's number leaves out. The shared price rule and the records are unchanged | None |
 | Matches approved supplemental artifacts | 1 | Pass | Frames and order match `evidence/grok-names-*.log`, `claude-hooks-*.log`; `IMP-08` on the real CLI | None |
 | Data contract followed | 2 | Pass | `AgentRunBackendInputWaiting`, `RunningCommandMoved`, `CommandNotStarted`, `BackgroundTaskStart.stopCommand?`, `mayBeResentMessage`: each has the writer and reader the design names | None |
 | Persisted-data decision followed | 2 | Pass | `Not Affected`; no stored shape changes | None |
@@ -152,6 +159,7 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | Dependency graph, round 4 | 5 | Pass | IMP-35: no new reciprocal folder pair, exit 0; its one "review" line is the server group from round 1. New edges in the web: projector → `pendingTray.ts`, `localUserSubmission.ts` → `AgentStatus` as a value. Neither points back; no store is imported by `runSubmission` | None |
 | Dependency graph, round 6 | 5 | Pass | IMP-47: no new reciprocal folder pair, exit 0; the "review" line is the one from round 1, with no Antigravity file. The backend gets the opener as a function and does not import the factory; it imports `AgyStreamProcess` as a type only | None |
 | Dependency graph, round 9 | 5 | Pass | IMP-63, against the merged base: no new reciprocal folder pair, exit 0; the "review" line is the one from round 1 (433 → 436, this ticket's three files) | None |
+| Dependency graph, round 10 | 5 | Pass | IMP-81: no new reciprocal folder pair, exit 0. The new type stands beside the context that carries it; no ACP file imports from Grok | None |
 | Visible dependencies | 5 | Pass | Constructor inputs; `agentInitialized` is set by the launcher before a session can exist | None |
 | Interface clarity | 6 | Pass | `AgyProgramOpener` hands over the program before it starts, so it can always be stopped. One subject each; claims are identified by entry sequence, tool calls by id | None |
 | Separation of concerns | 7 | Pass | New concerns have their own files | None |
@@ -166,19 +174,20 @@ All paths without a root are in this ticket's folder. `S` is `autobyteus-server-
 | Test Plan And Placement: outside the picked groups | 11 | Pass | IR-004's eleven changed test files are in the picked groups `composer`, `streaming`, `agent-runs`, `teams`, `orgs`, `phone`, each with a decision; the groups' specs ran in the whole web suite (`IMP-28`) | None |
 | Test Plan And Placement, round 6 | 11 | Pass | Every changed test file is in a picked group and has a decision. `agy-stop-keeps-the-run.test.ts` is in the group's folder and says what it proves; the stub is in `tests/helpers/` | None |
 | Test scenarios and placement, round 8 | 11 | Pass | One case per service through a real `AgentRun`; it also proves that a later change is still sent. Removing any of the three parts of the fix fails its case (`IMP-56`). The four groups touched are in the plan; the helper is in `tests/helpers/` | None |
-| Test plan, round 9 | 11 | Pass | The merge's rerun plan covers the four places the sides meet; two differences are stated. The two changed Grok files are in the plan; their expectation belongs to CR-006 | None |
+| Test plan, round 9 | 11 | Pass | The merge's rerun plan covers the four places the sides meet; two differences are stated. The two changed Grok files are in the plan; their expectation belonged to CR-006 | None |
+| Test scenarios and plan, round 10 | 11 | Pass | 33 recorded orders over the real tracker and builder, four session cases with real frame order, one price case, and the real-Grok scenarios, which expect one call per request again. Without the tool-call note 11 cases fail (`IMP-79`). Groups and decisions are in the plan; the new file is in its group's folder | None |
 | Test Plan And Placement: folders and names | 11 | Pass | Rounds 1 to 3 as recorded; IR-004 adds no test file | None |
 | Test Plan And Placement: catalog | 11 | Pass | The check is OK (IMP-35, IMP-47, IMP-60) | None |
 | API/E2E readiness | 11 | Pass | Web suite: 7577 pass; one failure was an old-rule spec, since updated (`IMP-28b`), the other is FU-015, which `origin/personal` also has. Conversation order, typechecks, guards, AC-015 on a built node (4 of 4) and the Stop and send browser cases pass. Round 6: IMP-36 to IMP-47; the reproduction turned from `LOST` to `kept`, `SDD-20` is green. Round 8: whole server unit suite, typecheck and build pass (`IMP-57`, `IMP-59`) | None |
 
 ## Source File Size And Structure Audit (If Applicable)
 
-Non-empty lines, `ef0fee9692` → `9d872a16cd`. Every changed source file is within the limit; the largest change to one file is 106 lines. The files not listed are below 400 lines and passed the same checks. Round 3: `T/tools/terminal/background-process-manager.ts` is now 267 lines. Round 4 (`42fcf0b2d6`): the seven web files change by 2 to 23 lines each and stay under 500. Round 6 (`6e2e61c370`): below. Round 8 (`c03c382bc2`): the four files change by 1 to 6 lines; the two notice services are at 344 and 369. Round 9 (`569d39421b`): `claude-session.ts` 485; no other source file was edited by hand but `claude-open-process-state.ts` (one name).
+Non-empty lines, `ef0fee9692` → `9d872a16cd`. Every changed source file is within the limit; the largest change to one file is 106 lines. The files not listed are below 400 lines and passed the same checks. Round 3: `T/tools/terminal/background-process-manager.ts` is now 267 lines. Round 4 (`42fcf0b2d6`): the seven web files change by 2 to 23 lines each and stay under 500. Round 6 (`6e2e61c370`): below. Round 8 (`c03c382bc2`): the four files change by 1 to 6 lines; the two notice services are at 344 and 369. Round 9 (`569d39421b`): `claude-session.ts` 485; no other source file was edited by hand but `claude-open-process-state.ts` (one name). Round 10 (`7039a7c840`): `acp-turn-prompts.ts` 133, `grok-build-usage.ts` 88, `acp-agent-session.ts` 497.
 
 | Source File | Before | After | `>500` | `>220` Delta | SoC | Placement | Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `S/agent-execution/domain/agent-run.ts` | 481 | 496 | Pass | Pass | Pass | Pass | - | None |
-| `B/acp/session/acp-agent-session.ts` | 439 | 495 | Pass | Pass | Pass: sending, watching and moving are in `acp-running-turn-delivery.ts`, turn membership in `acp-turn-prompts.ts` | Pass | - | None |
+| `B/acp/session/acp-agent-session.ts` | 439 | 497 | Pass | Pass | Pass: sending, watching and moving are in `acp-running-turn-delivery.ts`, turn membership in `acp-turn-prompts.ts` | Pass | - | None |
 | `B/claude/session/claude-session.ts` | 499 | 494 | Pass | Pass | Pass | Pass | - | None |
 | `S/agent-execution/input/agent-run-input-admission-state.ts` | 486 | 463 | Pass | Pass | Pass | Pass | - | None |
 | `T/agent/loop/llm-phase.ts` | 467 | 468 | Pass | Pass | Pass | Pass | - | None |
@@ -204,7 +213,7 @@ None.
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`, and done in this change
-- Why: `agent_execution.md` has the table per runtime and the calls that still hold a message (AC-014). `grok_build_runtime.md`, `terminal_tools.md`, the other runtime pages and `GLOSSARY.md` match the code. The box's rule is in `W/docs/agent_execution_architecture.md`, `agent_integration_minimal_bridge.md` and `chat.md`. Round 6: `antigravity_cli_runtime.md` has the new section, and `agent_execution.md` no longer names Stop as its example of an ended run; both match the code. Round 8: the two notice pages, `agent_execution.md` and `antigravity_cli_runtime.md` name the new case and match the code. Round 9: `docs/design-cases.md` has Cases 64 to 74 once each, with the reference to Case 70 corrected. `grok_build_runtime.md` (call count and price step) changes with CR-006.
+- Why: `agent_execution.md` has the table per runtime and the calls that still hold a message (AC-014). `grok_build_runtime.md`, `terminal_tools.md`, the other runtime pages and `GLOSSARY.md` match the code. The box's rule is in `W/docs/agent_execution_architecture.md`, `agent_integration_minimal_bridge.md` and `chat.md`. Round 6: `antigravity_cli_runtime.md` has the new section, and `agent_execution.md` no longer names Stop as its example of an ended run; both match the code. Round 8: the two notice pages, `agent_execution.md` and `antigravity_cli_runtime.md` name the new case and match the code. Round 9: `docs/design-cases.md` has Cases 64 to 74 once each, with the reference to Case 70 corrected. Round 10: `grok_build_runtime.md` states the rule, its limits and the message without usage. One sentence is left for delivery's docs sync: `docs/modules/token_usage.md`, Grok 2.x, says the total adds "the calls that the turn report names". It now also adds those that a taken message brings.
 - Files or areas likely affected: `docs/design-cases.md` needs new case numbers at integration (Residual Risks).
 
 ## Additional Material Premise Validation (When Required)
@@ -219,7 +228,7 @@ New or reclassified premises: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-006 (High) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | - |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | - |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | - |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | - |
@@ -231,20 +240,19 @@ New or reclassified premises: None.
 | 10 | `Cleanup Completeness` | 10 | - |
 | 11 | `Tests And API/E2E Readiness` | 10 | - |
 
-Overall: `9.7` / 10 (9.73). Category 1 falls from 10 to 7 for CR-006.
+Overall: `10` / 10. Category 1 rises from 7 to 10 because CR-006 is resolved.
 
 ## Findings
 
-### CR-006 — High, category 1: on Grok 2 a message sent while the agent writes makes the shown cost too high
+No open finding.
 
-- Protects: REQ-030 and AC-028 of the merged token-usage work (`tickets/done/token-area-per-provider/requirements-doc.md`): model calls are counted, and the price step is chosen by the average call. Scenario SC-8, this ticket's REQ-007. Candidate C-26.
-- What happens: a Grok 2 agent writes its answer in a conversation of 120,000 tokens. The user adds a line. Grok takes it into the running turn and makes a second model call. Its turn total has the tokens of both calls but says `modelCalls: 1`. The server divides the 240,000 input tokens by 1, takes the step for prompts above 200,000, and shows twice the cost.
-- Evidence: `evidence/review-grok-late-message-price.log`, with the real payload builder, price list and calculator: $0.9744 and one call, instead of $0.4872 and two. The wrong count comes from real Grok 2.0.25: `IMP-70`, and `evidence/grok-edge-late.log` with a real model.
-- Why it is this ticket, not a follow-up: `FU-022` names only the statistics. `model_calls_in_total` is also what `token-cost-calculator.ts:22` divides by. Before this ticket the message waited and became a prompt of its own, which Grok counted right. This ticket's REQ-007 puts it into the running prompt.
-- How far it goes: tokens are right. The cost is wrong only when the true average is at most 200,000 and the wrong one is above it: from about 100,000 tokens per call with two calls, 160,000 with five.
-- `FU-022` describes the case too widely. A message that arrives while a command runs is counted right (`grok-interject.log`, `grok-edge-image.log`: two calls, `modelCalls` 2). In the recordings the count is short only when the message brings a call that Grok would not have made otherwise.
-- Required action: the Solution Designer decides how a Grok 2 turn that took a message is counted and priced, so that REQ-030 holds, or changes that behavior with approval. Then the code, `grok_build_runtime.md` and the two test files follow. Their present expectation and comments ("names one call fewer for a prompt that took a message while it ran") state the wrong count as right.
-- Classification: `Design Impact`, `/solution_designer`. The implementer asked this question himself. The design has no word on usage, and correcting a provider's number is a decision, not a repair.
+### Resolved in round 10
+
+- **CR-006** (was High, category 1): on Grok 2 a message sent while the agent writes made the shown cost too high, because Grok names one call too few and the merged base chooses the price step by tokens per call.
+  1. The Solution Designer decided to correct the count from the order of Grok's own frames (REQ-012, AC-017, DEC-016). Tokens, price rule and records stay.
+  2. It is built and shown on real Grok 2.0.25 through the real server: 2 calls at the standard step, half the cost of before (`IMP-72`).
+  3. It also holds when the turn is stopped or fails (SR-016; `IMP-76`, `IMP-78`).
+  4. The two test files expect one call per request again, and the wrong comments are gone.
 
 ### Resolved in round 8
 
@@ -276,16 +284,16 @@ Overall: `9.7` / 10 (9.73). Category 1 falls from 10 to 7 for CR-006.
 
 ## Follow-ups
 
-- `FU-022` is not a follow-up: it is CR-006, and its row says so. `FU-021` is one: no sender of the product overlaps two sends
+- `FU-022` is not a follow-up: it was CR-006 and is fixed. `FU-021` is one: no sender of the product overlaps two sends
 - Follow-ups this review added: None. `FU-017` (the program ends by itself) stays outside this ticket by DEC-014; `IMP-44b` shows it on real `agy`. `FU-016` (Codex, API/E2E) is rightly outside this ticket: no Codex source changes
 
 ## Classification
 
-`Design Impact`, Solution Designer (CR-006). `Large` / `High` stay right.
+`N/A` (Pass). `Large` / `High` stay right.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/api_e2e_engineer`
 
 ## Residual Risks
 
@@ -294,21 +302,22 @@ Overall: `9.7` / 10 (9.73). Category 1 falls from 10 to 7 for CR-006.
 - Ending an agent while its conversation reopens waits for that start, up to its 60 s limit (design). Normally it takes about 2 s.
 - After a Stop, when the conversation is gone or the sign-in has ended, the first message fails with the reason and the next one restores the run (accepted in the design).
 - For API/E2E's next round: the first case of `agy-stop-waiting-messages.e2e.test.ts` sends two messages without waiting for the first answer, which no sender of the product does, and failed once in 11 runs (`IMP-69`). `sendWaiting` should wait for each acknowledgment before the next send.
-- After the merge nobody ran: the app, the browser cases, the files that need a real model or account, WSL. `test:conversation-order` is red on `personal` itself, with the same 8 cases (autobyteus-953 `FU-004`).
+- After the merge nobody ran: the app, the browser cases, the files that need a real model or account, WSL. API/E2E has not run on the merged tree, IR-009 or IR-010. `test:conversation-order` is red on `personal` itself, with the same 8 cases (autobyteus-953 `FU-004`).
 - `design-spec.md:578` still describes the first mechanism ("watches the shell's pid"). Its promise holds; `terminal_tools.md` has the current rule.
 - No real node refusal was provoked. The tests and `IMP-31` make the refused answer on the page's side, in each stream's own shape.
 - AC-015 is now proven on Claude, Codex, Grok 2 and AutoByteus (API-REV-003).
 - FU-013 (Enter of an input method) and FU-014 (peer run) stay follow-ups: both behave the same for an idle agent. For a working agent the old Enter was worse, because it stopped the agent.
 - Grok's extension methods are not a public contract (RSK-001). Only 2.0.25 was run.
-- `acp-agent-session.ts` (495) and `agent-run.ts` (496) have room for about five lines. The next addition to either needs its own file.
+- A later Grok may count the call itself; the turn would then be counted one too high. `grok-build-real-versions.e2e.test.ts` compares with the requests the model received and fails with such a version, but it runs only on demand.
+- `acp-agent-session.ts` (497) and `agent-run.ts` (496) have room for three or four lines. The next addition to either needs its own file.
 - `origin/personal` is merged at `5e77d09f71`. A later base needs its own merge check.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `Implementation Review`, round 9
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`, round 10
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.7` / 10; category 1 is `7` (CR-006, High), below the bar of 9.2; all others 10
-- Recommended Recipient: `/solution_designer`
-- Notes: `task_size=Large`, `architectural_risk=High`, unchanged. The conflict resolution itself is right and can stay.
+- Score: overall `10` / 10; every category 10, no open finding
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: `task_size=Large`, `architectural_risk=High`, unchanged.
