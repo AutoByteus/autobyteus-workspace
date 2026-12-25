@@ -1,0 +1,9 @@
+Check: IMP-05
+Command: pnpm -C autobyteus-web test:e2e:application-setup-without-default-runtime -- --output-dir=<fresh>
+Commit: product source of f92a00678c
+Environment: Linux 7.0.0-48, Node v22.23.2, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-25
+
+> autobyteus@1.5.21-beta.10 test:e2e:application-setup-without-default-runtime <worktree>/autobyteus-web
+> node tests/e2e/app-config/application-setup-without-default-runtime-probe.mjs -- --output-dir=<scratch>/probe-setup
+Pass: <scratch>/probe-setup/result.json
