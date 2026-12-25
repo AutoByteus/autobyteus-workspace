@@ -5,8 +5,8 @@ name: Docker launcher access code (Windows)
 # against a fake Docker: new-container with no, one and two existing nodes (a returned collection arrives unrolled as
 # $null, an int or an array), access-code, an older node asked to update at once, --allow-local-network with the
 # address the real Get-NetIPConfiguration reports, and state ownership from a temporary state directory (autobyteus-623
-# AC-012); and the Tailscale address published only while the computer has it, with a refusing Docker also under Windows
-# PowerShell 5.1 (autobyteus-953). macOS and Linux run the bash twin in scripts/tests (TESTING.md).
+# AC-012); and the Tailscale address published only while the computer has it, and a Docker that refuses it
+# (autobyteus-953). macOS and Linux run the bash twin in scripts/tests (TESTING.md).
 
 on:
   push:

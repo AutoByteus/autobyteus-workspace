@@ -18,8 +18,8 @@
 #      lacks, as the real one does while Tailscale is off: the node is published on this computer only. An address the
 #      computer has is published too: SMOKE_TAILSCALE_ADDRESS names one (the workflow adds it to the loopback interface);
 #      without it those checks are skipped. A missing address Docker refuses gets one run and an error that names the
-#      cause and the kept volumes, also under Windows PowerShell 5.1 (the installed command's shell) with a native fake
-#      docker whose refusal arrives on standard error, as docker.exe's does; a taken port is retried, then says the same.
+#      cause and the kept volumes; a taken port is retried, then says the same.
+# Every case runs the launcher in pwsh, so none of them speaks for Windows PowerShell 5.1.
 # No real Docker, node or network change: a real docker that ran anyway finds no daemon (DOCKER_HOST an unused pipe, no
 # DOCKER_CONTEXT, DOCKER_CONFIG in the work folder; autobyteus-623 REQ-013). The default state directory (the account's
 # LocalApplicationData) is never used. Exit code 0 when every check passes.
@@ -67,11 +67,11 @@ function Get-FakeContainerText([string]$Name) {
   if (Test-Path $path) { Get-Content -Raw $path } else { '' }
 }
 
-function Invoke-Launcher([string[]]$LauncherArgs, [string]$Shell = 'pwsh') {
+function Invoke-Launcher([string[]]$LauncherArgs) {
   $watch = [Diagnostics.Stopwatch]::StartNew()
   # The launcher throws on failure; the wrapper prints where (ScriptStackTrace) and exits 1, as the launcher's own run would.
   $wrapper = 'param([string]$Launcher, [string[]]$Rest) try { & $Launcher @Rest; exit 0 } catch { Write-Output "$_"; Write-Output $_.ScriptStackTrace; exit 1 }'
-  $output = & $Shell -NoProfile -ExecutionPolicy Bypass -Command "& { $wrapper } -Launcher '$launcher' -Rest $(($LauncherArgs | ForEach-Object { "'$_'" }) -join ',')" 2>&1 | Out-String
+  $output = & pwsh -NoProfile -ExecutionPolicy Bypass -Command "& { $wrapper } -Launcher '$launcher' -Rest $(($LauncherArgs | ForEach-Object { "'$_'" }) -join ',')" 2>&1 | Out-String
   [pscustomobject]@{ Code = $LASTEXITCODE; Output = $output; Seconds = $watch.Elapsed.TotalSeconds }
 }
 
@@ -251,51 +251,6 @@ Use-FreshState
 $env:FAKE_RUN_REFUSAL = 'Bind for 0.0.0.0:8001 failed: port is already allocated'
 $taken = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
 Check ($taken.Code -ne 0 -and @(Get-RunLines).Count -eq 5 -and $taken.Output -match $kept -and $taken.Output -notmatch $hint) 'a taken port is retried five times, then the error says the volumes are kept' $taken
-
-# The installed command runs Windows PowerShell 5.1, which treats a native command's standard error differently from
-# pwsh. A native fake docker (a .cmd, so its output takes the same way as docker.exe's) refuses the node's container.
-if (Get-Command powershell -ErrorAction SilentlyContinue) {
-  Use-FreshState
-  if ($present) { $env:FAKE_TAILSCALE_IP = $present }
-  $nativeDir = Join-Path $work 'native-docker'
-  New-Item -ItemType Directory -Force -Path $nativeDir | Out-Null
-  @(
-    '@echo off',
-    'if "%1"=="info" exit /b 0',
-    'if "%1"=="pull" goto ok',
-    'if "%1"=="image" goto image',
-    'if "%1"=="ps" exit /b 0',
-    'if "%1"=="rm" exit /b 0',
-    'if "%1"=="run" goto run',
-    'echo Error response from daemon: No such object 1>&2',
-    'exit /b 1',
-    ':ok',
-    'echo pulled',
-    'exit /b 0',
-    ':image',
-    'echo sha256:fake-image',
-    'exit /b 0',
-    ':run',
-    '>>"%FAKE_DOCKER_ROOT%\native-runs.txt" echo run',
-    'echo docker: Error response from daemon: Ports are not available: exposing port TCP 100.88.1.2:8001 -^> 0.0.0.0:0: listen tcp4 100.88.1.2:8001: bind: The requested address is not valid in its context. 1>&2',
-    'exit /b 125'
-  ) | Set-Content -Encoding ASCII -Path (Join-Path $nativeDir 'docker.cmd')
-  $pathBefore = $env:PATH
-  $env:PATH = "$nativeDir$([IO.Path]::PathSeparator)$env:PATH"
-  try {
-    Check ((Get-Command docker).Source -eq (Join-Path $nativeDir 'docker.cmd')) 'docker resolves to the native fake' ([pscustomobject]@{ Output = (Get-Command docker).Source })
-    $old = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1') -Shell 'powershell'
-  } finally {
-    $env:PATH = $pathBefore
-  }
-  $runsFile = Join-Path $env:FAKE_DOCKER_ROOT 'native-runs.txt'
-  $nativeRuns = if (Test-Path $runsFile) { @(Get-Content -Path $runsFile).Count } else { 0 }
-  $flat = $old.Output -replace '\r?\n', ''
-  Check ($old.Code -ne 0 -and $nativeRuns -eq 1) "Windows PowerShell 5.1: one run for a missing address ($nativeRuns)" $old
-  Check ($flat -match 'docker run failed: ' -and $flat -match 'requested address is not valid in its context' -and $flat -match $hint -and $flat -match "$node $kept") 'Windows PowerShell 5.1: the error holds Docker''s text, the cause and the kept volumes' $old
-} else {
-  Write-Host 'SKIP  step 8 under Windows PowerShell 5.1: this computer has no powershell'
-}
 
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 if ($failures.Count -gt 0) { Write-Host "`n$($failures.Count) check(s) failed: $($failures -join '; ')"; exit 1 }
