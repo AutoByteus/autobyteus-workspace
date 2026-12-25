@@ -3,6 +3,8 @@ import { defineComponent, h, isReactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import ApplicationLaunchSetupPanel from '../ApplicationLaunchSetupPanel.vue'
 import ApplicationExecutionResourceSlotEditor from '../setup/ApplicationExecutionResourceSlotEditor.vue'
+import ApplicationRequiredExtensionsNotice from '../setup/ApplicationRequiredExtensionsNotice.vue'
+import { useNodeStore } from '~/stores/nodeStore'
 
 /**
  * autobyteus-774 (REQ-010, REQ-014, REQ-016): the Configure panel's agents and teams. Each is the application's own; the
@@ -33,9 +35,15 @@ vi.mock('~/composables/useApplicationConfiguration', () => ({
   }),
 }))
 
-vi.mock('~/stores/windowNodeContextStore', () => ({
-  useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ rest: 'http://127.0.0.1:43123/rest' }) }),
+// The required-extensions notice (autobyteus-72) has its own specs; here the application requires none.
+vi.mock('~/composables/useApplicationRequiredExtensions', () => ({
+  useApplicationRequiredExtensions: () => ({ extensions: [], checking: false, checkFailed: false, checkAgain: vi.fn() }),
 }))
+
+const windowNode = vi.hoisted(() => ({
+  isEmbeddedWindow: true, entryId: 'embedded-local', getBoundEndpoints: () => ({ rest: 'http://127.0.0.1:43123/rest' }),
+}))
+vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowNode }))
 
 const REST = 'http://127.0.0.1:43123/rest/applications/brief-app/execution-resource-configurations'
 const teamRef = { source: 'bundle', kind: 'AGENT_TEAM', localId: 'brief-studio-team' } as const
@@ -205,5 +213,31 @@ describe('ApplicationLaunchSetupPanel', () => {
     expect(resetInit.method).toBe('DELETE')
     expect(wrapper.text()).toContain('Package defaults restored.')
     expect(wrapper.find('[data-testid="application-launch-setup-package-reset-draftingTeam"]').exists()).toBe(false)
+  })
+
+  describe('the required-extensions notice (autobyteus-72)', () => {
+    const noticeProps = async () => {
+      fetchMock.mockReturnValue(new Promise(() => undefined))
+      const wrapper = mount(ApplicationLaunchSetupPanel, {
+        props: { applicationId: 'brief-app' }, global: { stubs: { ApplicationLinksSection: true } },
+      })
+      await flushPromises()
+      // Above the setup's own loading, which it does not wait for.
+      expect(wrapper.get('[data-testid="application-launch-setup-panel"]').text()).toContain('Loading')
+      return wrapper.getComponent(ApplicationRequiredExtensionsNotice).props()
+    }
+
+    it('is told this computer in this computer\'s window, and links to Settings', async () => {
+      Object.assign(windowNode, { isEmbeddedWindow: true, entryId: 'embedded-local' })
+      await expect(noticeProps()).resolves.toMatchObject({ applicationId: 'brief-app', nodeName: null, linksToSettings: true })
+    })
+
+    it('is told the node\'s name in another node\'s window, and still a name when that node is unknown', async () => {
+      useNodeStore().nodes = [{ id: 'docker-1', name: 'Office Server', baseUrl: 'http://office:8001' }] as never
+      Object.assign(windowNode, { isEmbeddedWindow: false, entryId: 'docker-1' })
+      await expect(noticeProps()).resolves.toMatchObject({ nodeName: 'Office Server', linksToSettings: true })
+      Object.assign(windowNode, { entryId: 'gone' })
+      await expect(noticeProps()).resolves.toMatchObject({ nodeName: expect.stringMatching(/.+/) })
+    })
   })
 })

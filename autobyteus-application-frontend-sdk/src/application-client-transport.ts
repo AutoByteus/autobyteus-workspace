@@ -6,6 +6,7 @@ import type {
   ApplicationRouteResponse,
   ApplicationAgentTargetAddress,
   ApplicationComputer,
+  ApplicationRequiredExtension,
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationAgentConversationClient } from "./application-agent-conversation-client.js";
 import type {
@@ -61,6 +62,8 @@ export type ApplicationClientTransport = {
   listComputers?: () => Promise<ApplicationComputer[]>;
   /** autobyteus-752: one computer's desktop stream URL; `null` when the host gives the page no WebSocket base. */
   computerDesktopUrl?: (computerId: string, mode: ApplicationComputerScreenMode) => string | null;
+  /** autobyteus-72: the application's required extensions on this host. */
+  listRequiredExtensions?: () => Promise<ApplicationRequiredExtension[]>;
   /** autobyteus-789: the page's agent conversations: a history page, reopen, interrupt. */
   agentConversations?: ApplicationAgentConversationClient;
 };

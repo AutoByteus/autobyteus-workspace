@@ -276,7 +276,7 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             run_launcher(env, "new-container", "--image", "autobyteus/test", "--tag", "v1")
             self.assertEqual(["127.0.0.1:8001:8000"], published_ports(read_last_run_args(env)))
         with fake_docker_environment(controlled_busy_ports=()) as env:
-            env["FAKE_TAILSCALE_IP"] = "100.88.1.2"
+            set_tailscale(env, on=True)
             run_launcher(env, "new-container", "--image", "autobyteus/test", "--tag", "v1")
             self.assertEqual(["127.0.0.1:8001:8000", "100.88.1.2:8001:8000"], published_ports(read_last_run_args(env)))
 
@@ -295,7 +295,7 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
         # autobyteus-437 API/E2E: a node created with --allow-local-network keeps publishing on every address when a plain
         # `upgrade --all` recreates it for a new image; a node created without it keeps this computer and Tailscale only.
         with fake_docker_environment(controlled_busy_ports=()) as env:
-            env["FAKE_TAILSCALE_IP"] = "100.88.1.2"
+            set_tailscale(env, on=True)
             run_launcher(env, "new-container", "--allow-local-network", "--image", "autobyteus/test", "--tag", "v1")
             run_launcher(env, "new-container", "--image", "autobyteus/test", "--tag", "v1")
             created = len(read_run_arg_records(env))
@@ -1237,6 +1237,7 @@ class fake_docker_environment:
         docker_config.mkdir()
         write_fake_docker(fake_bin / "docker")
         write_fake_tailscale(fake_bin / "tailscale")
+        write_fake_ifconfig(fake_bin / "ifconfig")
         if self.state != "scratch-home":
             write_fake_id(fake_bin / "id")
         if self.controlled_busy_ports is not None:
@@ -1278,9 +1279,31 @@ def write_fake_id(path: Path) -> None:
     path.chmod(0o755)
 
 
+def set_tailscale(env: dict[str, str], *, on: bool, address: str = "100.88.1.2") -> None:
+    """Tailscale on this computer: its CLI names the address while it is on and while it is off, and only while it is on
+    does a network interface have it (autobyteus-953, measured)."""
+    env["FAKE_TAILSCALE_IP"] = address
+    env["FAKE_INTERFACE_ADDRESSES"] = address if on else ""
+
+
 def write_fake_tailscale(path: Path) -> None:
-    """A Tailscale CLI double: `tailscale ip -4` prints FAKE_TAILSCALE_IP (nothing when unset: Tailscale not running)."""
+    """A Tailscale CLI double: `tailscale ip -4` prints FAKE_TAILSCALE_IP, whether or not an interface has it (nothing
+    when unset: no Tailscale here)."""
     path.write_text('#!/usr/bin/env bash\n[[ "$1 $2" == "ip -4" && -n "${FAKE_TAILSCALE_IP:-}" ]] && printf "%s\\n" "$FAKE_TAILSCALE_IP"\nexit 0\n', encoding="utf-8")
+    path.chmod(0o755)
+
+
+def write_fake_ifconfig(path: Path) -> None:
+    """An `ifconfig` double: this computer has 127.0.0.1 and FAKE_INTERFACE_ADDRESSES (space separated), written as
+    macOS writes a point-to-point interface. The launcher reads Linux's `ip` beside it, where the host has one."""
+    path.write_text(
+        '#!/usr/bin/env bash\n'
+        'printf "lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384\\n\\tinet 127.0.0.1 netmask 0xff000000\\n"\n'
+        'for address in ${FAKE_INTERFACE_ADDRESSES:-}; do\n'
+        '  printf "utun4: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1280\\n\\tinet %s --> %s netmask 0xffffffff\\n" "$address" "$address"\n'
+        'done\n',
+        encoding="utf-8",
+    )
     path.chmod(0o755)
 
 
@@ -1403,7 +1426,7 @@ case "${1:-}" in
     fi
     printf '%s\0' "$@" >> "$root/run-args.nul"
     printf '\n--RUN--\n' >> "$root/run-args.nul"
-    if [[ "${FAKE_DOCKER_FAIL_FIRST_RUN_BIND:-}" == "1" && ! -f "$root/run-bind-failed-once" ]]; then
+    if [[ "${FAKE_DOCKER_FAIL_EVERY_RUN_BIND:-}" == "1" ]] || [[ "${FAKE_DOCKER_FAIL_FIRST_RUN_BIND:-}" == "1" && ! -f "$root/run-bind-failed-once" ]]; then
       touch "$root/run-bind-failed-once"
       printf 'Error response from daemon: Ports are not available: bind: address already in use\n' >&2
       exit 1
@@ -1451,6 +1474,21 @@ case "${1:-}" in
       [[ -z "$udp_port" ]] || printf 'udp_port=%q\n' "$udp_port"
     } > "$(container_file "$name")"
     rm -f "$root/stopped/$name"
+    # A published address this computer (or the machine Docker runs on) does not have: Docker refuses it in the words
+    # measured on Docker Desktop for macOS (autobyteus-953), or in FAKE_DOCKER_MISSING_ADDRESS_ERROR, and the container
+    # it created stays behind.
+    if [[ -n "${FAKE_DOCKER_MISSING_ADDRESS:-}" ]]; then
+      for arg in "$@"; do
+        [[ "$arg" == "${FAKE_DOCKER_MISSING_ADDRESS}:"*":8000" ]] || continue
+        mapping="${arg%:8000}"
+        refusal="${FAKE_DOCKER_MISSING_ADDRESS_ERROR:-}"
+        [[ -n "$refusal" ]] || refusal="ports are not available: exposing port TCP $mapping -> 127.0.0.1:0: listen tcp4 $mapping: bind: can't assign requested address"
+        mkdir -p "$root/stopped"
+        touch "$root/stopped/$name"
+        printf 'docker: Error response from daemon: %s\n' "$refusal" >&2
+        exit 125
+      done
+    fi
     printf 'fake-container-id\n'
     exit 0
     ;;
@@ -1475,6 +1513,10 @@ case "${1:-}" in
     ;;
   start|stop)
     if [[ "$1" == "start" ]]; then
+      if [[ -n "${FAKE_DOCKER_START_MISSING_ADDRESS:-}" ]]; then
+        printf 'Error response from daemon: ports are not available: exposing port TCP %s:8001 -> 127.0.0.1:0: listen tcp4 %s:8001: bind: can'\''t assign requested address\n' "$FAKE_DOCKER_START_MISSING_ADDRESS" "$FAKE_DOCKER_START_MISSING_ADDRESS" >&2
+        exit 1
+      fi
       if [[ -n "${FAKE_DOCKER_START_BIND_UDP:-}" ]]; then
         printf 'Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint %s (0): Bind for 0.0.0.0:%s failed: port is already allocated\n' "${2:-}" "$FAKE_DOCKER_START_BIND_UDP" >&2
         exit 1

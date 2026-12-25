@@ -38,6 +38,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.5.0 | 5 | 7 | 7 | 1 | 1.5.18-beta.1 |
 | 0.6.0 | 5 | 7 | 7 | 1 | 1.5.20-beta.11 |
 | 0.6.1 | 5 | 7 | 7 | 1 | 1.5.21-beta.5 |
+| 0.7.0 | 5 | 7 | 7 | 1 | 1.5.21-beta.9 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -54,6 +55,11 @@ older AutoByteus the chat has no microphone. No manifest or contract version cha
 **0.6.1:** The message box in the application chat no longer shows a scrollbar while its text fits, also on scaled
 screens and when zoomed. An application gets it after a rebuild with this SDK and a reinstall. No manifest or
 contract version change.
+
+**0.7.0:** An application can [require an extension](#required-extensions): `requiredExtensions` in
+`application.json`, and `applicationClient.requiredExtensions.list()` for its page. AutoByteus 1.5.21-beta.9 is the
+first that accepts the key; an earlier one refuses a package that declares it. No manifest or contract version
+change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -794,6 +800,47 @@ itself (the sandbox above is unchanged). AutoByteus opens them for it:
   0.1.2 on an older AutoByteus: plain outside links do nothing (the older host ignores the request), so say which
   AutoByteus version your application needs.
 
+## Required extensions
+
+An application can say which AutoByteus extensions it needs (autobyteus-72), so the user hears it before a feature
+fails. Declare their ids in `application.json`, under the optional top-level key `requiredExtensions` (manifest version
+`5` is unchanged):
+
+```json
+"requiredExtensions": ["computer-engine"]
+```
+
+Each entry is an extension's `id` in AutoByteus's catalog (Settings → Extensions): a non-empty text, each once. Absent
+or `null` means none. Anything else is refused by `validate` and `pack`, and by AutoByteus at import, naming the field.
+
+**What the user sees.** While a required extension is not ready, AutoByteus shows a notice naming it first on your
+application's page before entry, in its Configure panel and on the phone's Configure screen, with a way to Settings →
+Extensions (on the phone, the words only). It informs and nothing else: entering, launching and updating your
+application never depend on it, and AutoByteus installs nothing by itself.
+
+**What your page can ask.** `await applicationClient.requiredExtensions.list()` returns
+`ApplicationRequiredExtension[]` in your declared order, `{ id, name, nameTranslations, state }`, and `[]` when you
+declare none:
+
+| `state` | Meaning |
+| --- | --- |
+| `ready` | Installed, turned on and ready |
+| `notInstalled` | Not installed on the node |
+| `off` | Installed and turned off |
+| `notReady` | Installing, updating, failed, or turned on and not ready (as the extension itself reports) |
+| `needsNewerAutoByteus` | A newer AutoByteus offers it |
+| `notAvailable` | Not offered to this node (its platform, a container, or an id the catalog does not list) |
+
+Read it when the part that needs the extension is used, not once when your page starts: an open page stays while the
+user installs it in Settings. On a standalone host every one is `notAvailable`, with the id as its `name`. The call
+rejects with an `Error` ("The required extensions could not be read.") when the list cannot be read, so decide what your
+page does without it. The sample [`applications/computer-desk`](../applications/computer-desk) declares
+`computer-engine` and reads the list when the user sends a question to its agent.
+
+**Versions.** An AutoByteus without this feature refuses a package that declares the key
+(`contains unsupported key 'requiredExtensions'`), and an older SDK has no `requiredExtensions.list()`. Declare it only
+when the AutoByteus you require has it.
+
 ## Computers
 
 Since autobyteus-752 an application can use the computers its agents create (autobyteus-739: a Linux desktop with
@@ -801,6 +848,8 @@ Chromium in its own container on the user's machine), show their screens in its 
 or are removed. The sample [`applications/computer-desk`](../applications/computer-desk) does all of it in one small
 page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.md`](../LICENSING.md)).
 
+- **Say what it needs.** Declare `"requiredExtensions": ["computer-engine"]` ([Required extensions](#required-extensions)),
+  so the user hears that the engine is missing before the agent's `create_computer` refuses.
 - **The agent creates them.** Give an agent of your application the computer tools in its `agent-config.json`:
   `"toolNames": ["create_computer", "run_in_computer", "destroy_computer"]`. An application cannot create a computer
   itself; its agents do, with the same tools, limits and refusals as any agent. They create only temporary computers:

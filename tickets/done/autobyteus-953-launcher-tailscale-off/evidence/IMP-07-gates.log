@@ -1,0 +1,37 @@
+Check: IMP-07
+Command or step: licensing, artifact hygiene, test catalog and module cycle checks (commands in the log)
+Commit: 410131b1cd
+Environment: macOS 26.7.5, Node 22.23.1, Python 3.9.6
+Date: 2026-12-25
+
+commit 410131b1cd
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10355
+exit 0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 131335
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+$ pnpm check:test-catalog
+check:test-catalog: 3756 test files in 67 groups, 723 folder lines; OK
+exit 0
+$ pnpm check:module-cycles --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 6a569d8bd7c793a56d86c442eba3f66d935b7386
+base:      6a569d8bd7c793a56d86c442eba3f66d935b7386
+candidate: 410131b1cdd83d3ca32f53a3f3d171a05a655335 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5022 source files in 17 scopes (base), 5022 in 17 (candidate); the working tree and the index are not read
+
+(per-package counts omitted)
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0

@@ -421,6 +421,12 @@ To add an extension: write its folder to the contract above, release its package
 release the catalog. AutoByteus needs no change unless the extension needs something the contract does not have; that
 is a contract change (an optional field, or a new `contractVersion`).
 
+An application can name extensions it needs (`requiredExtensions`, autobyteus-72). The routes that tell it and its
+screens what the node has of them are application routes, open to phones, and give only the id, the name and one state:
+see [applications.md, Required Extensions](./applications.md#required-extensions). "Ready" is `isExtensionReady`
+(`src/extensions/domain/extension-item.ts`): installed, turned on and reported ready, the same rule Voice Input's
+dictation uses.
+
 ## Voice Input
 
 Voice Input 2.0 is offered on every node, including Linux ARM64. Installing it downloads no model.

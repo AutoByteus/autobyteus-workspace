@@ -538,6 +538,28 @@ describe("FileApplicationBundleProvider", () => {
     expect(snapshot.diagnostics[0]?.message).toContain(message);
   });
 
+  it("keeps the required extensions on the bundle in declared order, and none when not declared (autobyteus-72)", async () => {
+    await writeBundle(builtInRoot, { manifestOverrides: { requiredExtensions: ["voice-input", "computer-engine"] } });
+    expect((await buildProvider().listBundles())[0]?.requiredExtensions).toEqual(["voice-input", "computer-engine"]);
+
+    await writeBundle();
+    expect((await buildProvider().listBundles())[0]?.requiredExtensions).toEqual([]);
+  });
+
+  it.each([
+    ["not an array", "computer-engine", "requiredExtensions must be an array of extension ids."],
+    ["an entry that is not a non-empty text", [7], "requiredExtensions[0] must be an extension id."],
+    ["the same id twice", ["computer-engine", "computer-engine"], "requiredExtensions contains duplicate id 'computer-engine'."],
+  ])("quarantines an application whose requiredExtensions is %s, naming the field (autobyteus-72)", async (_name, requiredExtensions, message) => {
+    await writeBundle(builtInRoot, { manifestOverrides: { requiredExtensions } });
+
+    const snapshot = await buildProvider().getCatalogSnapshot();
+
+    expect(snapshot.applications).toHaveLength(0);
+    expect(snapshot.diagnostics).toHaveLength(1);
+    expect(snapshot.diagnostics[0]?.message).toContain(message);
+  });
+
   it("surfaces legacy top-level resourceSlots as diagnostics instead of silently dropping slots", async () => {
     await writeBundle(builtInRoot, {
       manifestOverrides: {

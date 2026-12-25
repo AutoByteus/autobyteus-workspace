@@ -1,0 +1,11 @@
+Check: IMP-02
+Command or step: python3 -m unittest scripts/tests/test_public_docker_launcher_update.py scripts/tests/test_public_docker_launcher_revision.py (the one file changed after the suite, with the file it now imports)
+Commit: 410131b1cd
+Environment: macOS 26.7.5, bash 3.2.57, Python 3.9.6, pwsh 7.7.1; fake Docker, unreachable DOCKER_HOST
+Date: 2026-12-25
+
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 20.382s
+
+OK

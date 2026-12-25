@@ -1,0 +1,103 @@
+API-13: fresh-start build of the release jobs this change's paths reach
+Commit cfe7cfb2cc. Two fresh clones (git clone --no-local), frozen install, then each job's own steps in order.
+Runner: disposable ubuntu:22.04 container (build-essential, python3, git, file, libarchive-tools), Node 22.23.2, Go 1.27.4, pnpm via corepack. linux-x64. 2026-12-25 (times UTC).
+
+== sdk
+job sdk | commit cfe7cfb2cc40fdfaad160b2e9be884fced0041f3 | clean tree: 0 changes | build output present: 0
+### STEP: versions  (10:23:48)
+### EXIT 0  (10:23:50)
+### STEP: Test the publish step with the real npm  (10:23:50)
+### EXIT 0  (10:24:05)
+### STEP: Install dependencies  (10:24:05)
+### EXIT 0  (10:26:14)
+### STEP: Build the four packages  (10:26:14)
+### EXIT 0  (10:26:20)
+### STEP: Test the four packages  (10:26:20)
+### EXIT 0  (10:27:12)
+### STEP: Check the versions  (10:27:12)
+### EXIT 0  (10:27:12)
+### STEP: Pack, inspect and install the packed packages from an empty folder  (10:27:12)
+### EXIT 0  (10:28:33)
+### STEP: Dry-run npm publish for each tarball  (10:28:33)
+### EXIT 0  (10:28:34)
+### DONE sdk
+
+== desktop
+job desktop | commit cfe7cfb2cc40fdfaad160b2e9be884fced0041f3 | clean tree: 0 changes | build output present: 0
+### STEP: versions  (10:30:24)
+### EXIT 0  (10:30:25)
+### STEP: Repository artifact hygiene (metadata job)  (10:30:25)
+### EXIT 0  (10:30:28)
+### STEP: Licensing (metadata job)  (10:30:28)
+### EXIT 0  (10:30:29)
+### STEP: Install workspace dependencies  (10:30:29)
+### EXIT 0  (10:32:36)
+### STEP: Prepare build-only trust  (10:32:36)
+### EXIT 0  (10:32:36)
+### STEP: Check native and signed-record units  (10:32:36)
+### EXIT 0  (10:32:55)
+### STEP: Build Electron Linux x64  (10:32:55)
+### EXIT 0  (10:39:50)
+### STEP: Sign build-only final bytes  (10:39:50)
+### EXIT 0  (10:39:51)
+### STEP: Verify AppImage and updater metadata  (10:39:51)
+### EXIT 0  (10:39:53)
+### STEP: Verify Prisma engines  (10:39:53)
+### EXIT 0  (10:39:53)
+### STEP: Verify packaged server startup  (10:39:53)
+### EXIT 1  (10:39:54)
+
+== desktop: last step, first attempt
+<runner>/fresh/desktop/autobyteus-web/electron-dist/linux-unpacked/autobyteus: error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory
+The bare container has no GTK/NSS libraries; GitHub's runner image has them. Same build output, same step, with libglib2.0-0, libnss3, libgtk-3-0 and the rest of Electron's runtime libraries added:
+Packaged server startup validation passed for <runner>/fresh/desktop/autobyteus-web/electron-dist/linux-unpacked/resources/server
+exit 0
+
+== desktop: Verify Linux x64 AppImage runs in a clean Ubuntu image (host docker)
+$ node scripts/desktop-package/verify-clean-image-runtime.mjs <AppImage>
+Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+exit 0
+
+SDK job, its test counts and checks (from the job log):
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest) ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest) ... ok
+test_verify_runs_the_checks_and_publishes_nothing (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest) ... ok
+Ran 11 tests in 5.191s
+OK
+test_only_a_tag_push_publishes_after_verify_in_the_protected_environment (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest) ... ok
+test_the_publish_job_logs_in_to_npmjs_and_downloads_what_verify_uploads (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest) ... ok
+test_verify_runs_the_checks_and_publishes_nothing (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest) ... ok
+Ran 11 tests in 5.990s
+OK
+# tests 23
+# pass 23
+# fail 0
+# tests 83
+# pass 83
+# fail 0
+Test Files  3 passed (3)
+Tests  14 passed (14)
+# Subtest: without TypeScript installed, typecheck and pack say so and stop
+ok 53 - without TypeScript installed, typecheck and pack say so and stop
+# Subtest: no standard location finds nothing, even with AutoByteus installed on this machine
+ok 106 - no standard location finds nothing, even with AutoByteus installed on this machine
+# Subtest: Windows refuses installed and missing engines, but not a built server; Linux keeps its message
+ok 107 - Windows refuses installed and missing engines, but not a built server; Linux keeps its message
+# tests 127
+# pass 127
+# fail 0
+# Subtest: verify (branch run) checks versions and starter ranges, not the minimum
+ok 9 - verify (branch run) checks versions and starter ranges, not the minimum
+# Subtest: verify reports a starter range that does not match the version
+ok 10 - verify reports a starter range that does not match the version
+# Subtest: verify --tag checks the tag version and the committed minimum
+ok 11 - verify --tag checks the tag version and the committed minimum
+# Subtest: verify --tag fails when no release carries the SDK source
+ok 12 - verify --tag fails when no release carries the SDK source
+# tests 13
+# pass 13
+# fail 0
+> autobyteus-workspace@ application-sdk:verify /var/tmp/ar72/fs/fresh/sdk
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Not Tested: the Linux arm64, macOS and Windows jobs (other platforms) and the publish/upload steps (release secrets).

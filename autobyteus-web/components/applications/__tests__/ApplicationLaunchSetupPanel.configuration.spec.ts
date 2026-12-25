@@ -18,6 +18,11 @@ vi.mock('~/composables/useLocalization', () => ({
   }),
 }))
 
+// The required-extensions notice (autobyteus-72) has its own specs; here the application requires none.
+vi.mock('~/composables/useApplicationRequiredExtensions', () => ({
+  useApplicationRequiredExtensions: () => ({ extensions: [], checking: false, checkFailed: false, checkAgain: vi.fn() }),
+}))
+
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ rest: 'http://127.0.0.1:43123/rest' }) }),
 }))

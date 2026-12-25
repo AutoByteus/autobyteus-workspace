@@ -40,6 +40,7 @@ const bundleOf = (applicationRootPath: string): ApplicationBundle => ({
   localTeamIds: [],
   agentTools: [],
   configurationFields: [],
+  requiredExtensions: [],
   entryHtmlRelativePath: "ui/index.html",
   iconRelativePath: null,
   backend: {

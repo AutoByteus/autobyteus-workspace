@@ -349,7 +349,7 @@ export const buildStudioServer = async (input: {
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
       applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [runEvents.detector],
       applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote, computers: computers.manager,
-      runLookupStore: applicationRunLookup,
+      extensions: nodeExtensions, runLookupStore: applicationRunLookup,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
     applicationRuntime = currentApplicationRuntime;

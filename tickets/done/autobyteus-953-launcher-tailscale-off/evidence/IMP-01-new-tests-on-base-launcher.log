@@ -1,0 +1,175 @@
+Check: IMP-01
+Command or step: python3 -m unittest scripts/tests/test_public_docker_launcher_published_address.py, in a copy of scripts/tests beside origin/personal's scripts/public/docker
+Commit: tests of 410131b1cd against the launcher of 6a569d8bd7
+Environment: macOS 26.7.5, bash 3.2.57, Python 3.9.6, pwsh 7.7.1; fake Docker, unreachable DOCKER_HOST
+Date: 2026-12-25
+
+EFFFFF.
+======================================================================
+ERROR: test_a_node_left_without_a_container_starts_again_on_its_saved_port_with_its_volumes (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 139, in test_a_node_left_without_a_container_starts_again_on_its_saved_port_with_its_volumes
+    result = run_launcher(env, *ACCESS_CODE)
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['<temp>/abx953-redrun/scripts/public/docker/autobyteus-docker.sh', 'access-code', '--name', 'autobyteus-server-0']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='vpn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 115, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    off = run_launcher(env, *command)
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 1062, in run_launcher
+    return subprocess.run(
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['<temp>/abx953-redrun/scripts/public/docker/autobyteus-docker.sh', 'vpn', '--name', 'autobyteus-server-0', '--address', 'vpn.example.com']' returned non-zero exit status 1.
+
+======================================================================
+FAIL: test_a_missing_address_gets_one_attempt_and_an_error_that_names_the_cause_and_the_kept_volumes (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (system='macOS')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 195, in test_a_missing_address_gets_one_attempt_and_an_error_that_names_the_cause_and_the_kept_volumes
+    self.assertEqual(1, len(read_run_arg_records(env)))
+AssertionError: 1 != 5
+
+======================================================================
+FAIL: test_a_missing_address_gets_one_attempt_and_an_error_that_names_the_cause_and_the_kept_volumes (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (system='Linux')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 199, in test_a_missing_address_gets_one_attempt_and_an_error_that_names_the_cause_and_the_kept_volumes
+    self.assertTrue(result.stderr.endswith(f"\n{MISSING_ADDRESS_HINT}\n{KEPT_VOLUMES}\n"), result.stderr)
+AssertionError: False is not true : error: docker run failed: docker: Error response from daemon: driver failed programming external connectivity on endpoint autobyteus-server-0: Error starting userland proxy: listen tcp4 100.88.1.2:8001: bind: cannot assign requested address
+container autobyteus-server-0 did not reach running state (status=exited running=false exitCode=0 error=)
+
+
+======================================================================
+FAIL: test_a_missing_address_gets_one_attempt_and_an_error_that_names_the_cause_and_the_kept_volumes (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (system='Windows')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 195, in test_a_missing_address_gets_one_attempt_and_an_error_that_names_the_cause_and_the_kept_volumes
+    self.assertEqual(1, len(read_run_arg_records(env)))
+AssertionError: 1 != 5
+
+======================================================================
+FAIL: test_a_refused_docker_start_for_a_missing_address_keeps_the_container_and_tries_no_other_port (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 236, in test_a_refused_docker_start_for_a_missing_address_keeps_the_container_and_tries_no_other_port
+    self.assertNotEqual(0, result.returncode)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_a_taken_port_is_retried_and_the_last_error_says_the_volumes_are_kept (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 220, in test_a_taken_port_is_retried_and_the_last_error_says_the_volumes_are_kept
+    self.assertEqual(KEPT_VOLUMES, result.stderr.splitlines()[-1], result.stderr)
+AssertionError: 'autobyteus-server-0 has no container now.[64 chars] it.' != 'docker inspect failed for autobyteus-server-0: '
+- autobyteus-server-0 has no container now. Its named volumes are kept: run the same command again to start it.
++ docker inspect failed for autobyteus-server-0:
+ : error: docker run failed: Error response from daemon: Ports are not available: bind: address already in use
+docker inspect failed for autobyteus-server-0:
+
+
+======================================================================
+FAIL: test_allow_local_network_with_tailscale_off_puts_the_local_network_address_in_the_code (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 180, in test_allow_local_network_with_tailscale_off_puts_the_local_network_address_in_the_code
+    self.assertIn(f"It connects to {LOCAL_NETWORK_ADDRESS}:8001.", result.stdout)
+AssertionError: 'It connects to 192.0.2.10:8001.' not found in '[AutoByteus Docker] Checking image autobyteus/test:v1\npulled autobyteus/test:v1\n[AutoByteus Docker] Started autobyteus-server-0.\nAutoByteus Docker node: autobyteus-server-0\nContainer: autobyteus-server-0\nImage: autobyteus/test:v1\nBackend: http://localhost:8001\nGraphQL: http://localhost:8001/graphql\nWorkspace: /home/autobyteus/workspace -> <tmp>/autobyteus-launcher-test-wwxqkxve/shared workspace/nodes/autobyteus-server-0\nShared folder: /home/autobyteus/shared -> <tmp>/autobyteus-launcher-test-wwxqkxve/shared workspace/shared\nPrivate app data: /home/autobyteus/data -> autobyteus-server-0-data (Docker named volume)\n\nPaste this access code in Manage Nodes > Add node > Access code:\nAccess code for autobyteus-server-0: abps_fake-autobyteus-server-0\nValid once, until 2026-11-08T10:30:00.000Z. It connects to 100.88.1.2:8001.\n'
+
+======================================================================
+FAIL: test_an_address_that_only_begins_like_one_the_computer_has_is_not_published (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 170, in test_an_address_that_only_begins_like_one_the_computer_has_is_not_published
+    self.assertEqual(LOCAL_ONLY, published_ports(read_run_arg_records(env)[-1]))
+AssertionError: Lists differ: ['127.0.0.1:8001:8000'] != ['127.0.0.1:8001:8000', '100.88.1.2:8001:8000']
+
+Second list contains 1 additional elements.
+First extra element 1:
+'100.88.1.2:8001:8000'
+
+- ['127.0.0.1:8001:8000']
++ ['127.0.0.1:8001:8000', '100.88.1.2:8001:8000']
+
+======================================================================
+FAIL: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='access-code')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 117, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    self.assertEqual(len(created) + 1, len(records), off.stdout + off.stderr)
+AssertionError: 2 != 1 :
+Paste this access code in Manage Nodes > Add node > Access code:
+Access code for autobyteus-server-0: abps_fake-autobyteus-server-0
+Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.88.1.2:8001.
+[AutoByteus Docker] Checking image autobyteus/test:v1
+pulled autobyteus/test:v1
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+
+
+======================================================================
+FAIL: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='upgrade')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 117, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    self.assertEqual(len(created) + 1, len(records), off.stdout + off.stderr)
+AssertionError: 2 != 1 : [AutoByteus Docker] Checking image autobyteus/test:v1
+pulled autobyteus/test:v1
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+AutoByteus Docker node: autobyteus-server-0
+Container: autobyteus-server-0
+Image: autobyteus/test:v1
+Backend: http://localhost:8001
+GraphQL: http://localhost:8001/graphql
+Workspace: /home/autobyteus/workspace -> <tmp>/autobyteus-launcher-test-7_b17k5u/shared workspace/nodes/autobyteus-server-0
+Shared folder: /home/autobyteus/shared -> <tmp>/autobyteus-launcher-test-7_b17k5u/shared workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-0-data (Docker named volume)
+
+
+======================================================================
+FAIL: test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest) (command='workspace')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 117, in test_every_command_that_recreates_a_node_works_after_tailscale_is_switched_off_and_on_again
+    self.assertEqual(len(created) + 1, len(records), off.stdout + off.stderr)
+AssertionError: 2 != 1 : [AutoByteus Docker] Applying shared workspace bind mounts to autobyteus-server-0. Named volumes will be kept.
+[AutoByteus Docker] Checking image autobyteus/test:v1
+pulled autobyteus/test:v1
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+AutoByteus Docker node: autobyteus-server-0
+Container: autobyteus-server-0
+Image: autobyteus/test:v1
+Backend: http://localhost:8001
+GraphQL: http://localhost:8001/graphql
+Workspace: /home/autobyteus/workspace -> <tmp>/autobyteus-launcher-test-924q_b5m/shared workspace/nodes/autobyteus-server-0
+Shared folder: /home/autobyteus/shared -> <tmp>/autobyteus-launcher-test-924q_b5m/shared workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-0-data (Docker named volume)
+
+
+======================================================================
+FAIL: test_tailscale_off_publishes_on_this_computer_only_in_one_run (scripts.tests.test_public_docker_launcher_published_address.PublicDockerLauncherPublishedAddressTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temp>/abx953-redrun/scripts/tests/test_public_docker_launcher_published_address.py", line 91, in test_tailscale_off_publishes_on_this_computer_only_in_one_run
+    self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+AssertionError: 0 != 1 : [AutoByteus Docker] Checking image autobyteus/test:v1
+pulled autobyteus/test:v1
+[AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 2/5).
+[AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 3/5).
+[AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 4/5).
+[AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 5/5).
+error: docker run failed: docker: Error response from daemon: ports are not available: exposing port TCP 100.88.1.2:52568 -> 127.0.0.1:0: listen tcp4 100.88.1.2:52568: bind: can't assign requested address
+container autobyteus-server-0 did not reach running state (status=exited running=false exitCode=0 error=)
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 30.396s
+
+FAILED (failures=11, errors=2)
