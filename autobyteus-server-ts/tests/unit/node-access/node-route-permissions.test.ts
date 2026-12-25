@@ -92,6 +92,9 @@ describe("route permissions", () => {
       ["GET", "/rest/applications/:applicationId/backend/status"],
       ["GET", "/rest/applications/:applicationId/page"],
       ["GET", "/rest/applications/:applicationId/configuration"],
+      // autobyteus-72: what the application's required extensions are, on the configure screen and for the page.
+      ["GET", "/rest/applications/:applicationId/required-extensions"],
+      ["GET", "/rest/application-pages/:applicationId/:pageToken/required-extensions"],
       ["GET", "/rest/applications/:applicationId/execution-resource-configurations"],
     ] as const) {
       expect(permitted(http(method, route)), `${method} ${route}`).toEqual(["owner", "phone"]);

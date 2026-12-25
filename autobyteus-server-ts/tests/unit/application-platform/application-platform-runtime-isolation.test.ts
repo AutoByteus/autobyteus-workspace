@@ -132,6 +132,7 @@ describe("application platform runtime isolation", () => {
         staticAdapterToolNames: agentToolsMcpHost.staticAdapterToolNames,
         selectedApplicationIds: new Set([applicationId]),
         computers: { kind: "standalone" },
+        extensions: { kind: "standalone" },
         workerStderrEcho: null,
         conversationSwitching: {} as never,
       });
@@ -278,6 +279,7 @@ describe("application platform runtime isolation", () => {
         staticAdapterToolNames: new Set(),
         selectedApplicationIds: new Set(["app-a"]),
         computers: { kind: "standalone" },
+        extensions: { kind: "standalone" },
         workerStderrEcho: null,
         conversationSwitching: {} as never,
       });

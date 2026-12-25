@@ -518,6 +518,10 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   and 8000. A VPN says nothing about whose node it is, so each row offers Control (access code) and
   Pair (its owner accepts). A larger range, or one the VPN does not say, shows how to add a node by
   its access code or pair by address instead.
+- **A link to one extension** (`/settings?section=extensions&extension=<id>`; the application notice of autobyteus-72,
+  a Windows share link, the first start on Windows): its card comes into view as soon as the list knows it, for Computer
+  Engine its Shared folders when they are on the page. An installed extension's settings open first; one that becomes
+  installed later opens and comes into view again. A poll of the list in between scrolls nothing.
 - **Extensions → Network providers** (`ExtensionCard.vue`): one provider is on per node, so turning a
   second one on opens the switch dialog above. On a node in a container, Your VPN is "Not available on
   this node": the container cannot see the computer's VPN.

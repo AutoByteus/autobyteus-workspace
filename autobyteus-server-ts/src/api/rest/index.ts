@@ -15,6 +15,7 @@ import { registerApplicationBundleRoutes } from "./application-bundles.js";
 import { registerApplicationPageRestRoutes } from "./application-pages.js";
 import { registerApplicationAvailabilityRoutes } from "./application-availability.js";
 import { registerApplicationConfigurationRoutes } from "./application-configuration.js";
+import { registerApplicationRequiredExtensionRoutes } from "./application-required-extensions.js";
 import { registerApplicationExecutionResourceRoutes } from "./application-execution-resources.js";
 import { registerRemoteAccessRoutes } from "./remote-access.js";
 import { registerMemorySyncRoutes } from "./memory-sync.js";
@@ -93,6 +94,7 @@ export async function registerRestRoutes(
     gateway: dependencies.application.backend,
     lifecycle: dependencies.lifecycleReadiness,
     computers: dependencies.application.computers,
+    requiredExtensions: dependencies.application.requiredExtensions,
     agentConversations: dependencies.application.agentConversations,
   });
   await registerApplicationAvailabilityRoutes(app, {
@@ -106,4 +108,5 @@ export async function registerRestRoutes(
     dependencies.application.executionResources,
   );
   await registerApplicationConfigurationRoutes(app, dependencies.application.configuration);
+  await registerApplicationRequiredExtensionRoutes(app, dependencies.application.requiredExtensions);
 }

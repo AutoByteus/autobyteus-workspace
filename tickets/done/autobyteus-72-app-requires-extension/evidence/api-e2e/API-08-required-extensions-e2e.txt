@@ -1,0 +1,21 @@
+Case: API-08
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts --no-watch
+Commit: d93e3a7f34 + the new test file (uncommitted when run; source fa83edf982)
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i, HOME and TMPDIR under /tmp, umask 022; built server of this worktree
+Date: 2026-12-25T10:16:17+01:00
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-72-app-requires-extension/autobyteus-server-ts
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+ ✓ tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts (8 tests) 76096ms
+     ✓ a package with a wrong requiredExtensions list is refused by the field's name and nothing is imported  1739ms
+     ✓ a node that never reached the catalog says not installed, naming each extension by its id  683ms
+     ✓ the page reads the same list under its token, and nothing else depends on the missing extension  1504ms
+     ✓ a failed install and a missing setup stay not ready; a removed extension is not installed again  532ms
+     ✓ after a restart without the catalog an installed extension is still ready  3058ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  10:16:18
+   Duration  131.17s (transform 316ms, setup 319ms, import 126ms, tests 76.10s, environment 0ms)
+exit 0
