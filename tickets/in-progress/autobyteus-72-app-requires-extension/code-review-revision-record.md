@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1 / IR-001 | N/A | Pass, 10/10 | None |
+| CRR-002 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-001 | Pass (CRR-001, source) | Pass | None |
 
 ## Revision Entries
 
@@ -32,3 +33,28 @@ None
 - Material score or classification changes: None (Medium, High)
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real Computer Engine, packaged desktop app, real phone or iPad was used
+
+### CRR-002 — Required extensions, test-code review
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, API-08, API-10, API-11
+- Relevant solution revision IDs: SR-002
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-001); no earlier test review
+- Current authoritative result: Pass
+- What changed in the review result and why: first review of the durable tests; three files added, three updated, no finding
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None (Medium, High)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: no real phone or iPad; macOS, Windows and arm64 packages were not run
