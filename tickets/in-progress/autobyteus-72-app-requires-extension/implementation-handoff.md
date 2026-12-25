@@ -105,7 +105,7 @@ Ticket documents and evidence are committed on top of them.
 - Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
 - Deviations from a design principle decided during implementation: `None`
 - Changed source implementation files stayed within proactive size-pressure guardrails: `Yes` (largest touched file 490 non-empty lines with a 1-line change; no source delta over 220)
-- Notes: follow-ups added: FU-003 (stale devkit engine-config test), FU-004 (focus lost on the readiness notice's "Check again"), FU-005 (English-only texts on the phone's Configure).
+- Notes: follow-ups: FU-003 (the failing devkit test, already filed and sent as FU-006 of `app-chat-voice-input-39`), new ones FU-004 (focus lost on the readiness notice's "Check again"), FU-005 (English-only texts on the phone's Configure).
 
 ## Persisted Data Transition Check (When Applicable)
 
@@ -200,7 +200,7 @@ Coverage decisions.
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IMP-01 | `pnpm -C <contracts, frontend SDK, devkit, backend SDK> test`; `pnpm application-sdk:verify`; `pnpm application-sdk:verify-packed` | `3351f1485b` | Linux, Node 22 | the four SDK packages | UC-001, UC-006; AC-001, AC-002, AC-009 | Pass | `evidence/IMP-01-sdk-packages.txt` | `# pass 23`, `# pass 83`, `# pass 127`, `Tests  14 passed (14)` |
-| IMP-02 | `pnpm -C autobyteus-application-devkit test:engine-config` | `3351f1485b` | Linux, Node 22, built server | devkit config commands | — | Fail (1 of 33, not from this change) | `evidence/IMP-02-devkit-engine-config.txt` | `# pass 32`, `# fail 1`, `Cannot find module` `test-vault-cli.js` (FU-003) |
+| IMP-02 | `pnpm -C autobyteus-application-devkit test:engine-config` | `3351f1485b` | Linux, Node 22, built server | devkit config commands | — | Fail (1 of 33, not from this change) | `evidence/IMP-02-devkit-engine-config.txt` | `# pass 32`, `# fail 1`, `Cannot find module` `test-vault-cli.js`; fails on the base too, already filed (FU-003) |
 | IMP-03 | `pnpm -C autobyteus-server-ts typecheck` | `3351f1485b` (one test count edited after the run) | Linux, Node 22 | server source and tests | — | Pass | `evidence/IMP-03-server-typecheck.txt` | `production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)` |
 | IMP-04 | `vitest run` of the application, extensions, node-access, api, architecture and application-backend groups (full command in the file) | `3351f1485b` | Linux, Node 22, umask 022 | server | UC-001, UC-003, UC-006; AC-004, AC-008 to AC-010, QR-001, QR-002 | Pass (after the listed causes) | `evidence/IMP-04-server-tests.txt` | first run `8 failed \| 160 passed (168)`, causes fixed; rerun `Test Files  37 passed (37)`, `Tests  136 passed (136)` |
 | IMP-05 | `vitest run tests/e2e/node-access/phone-list-surface.e2e.test.ts` | `3351f1485b` | Linux, Node 22, built node | phone route list | AC-008 | Pass | `evidence/IMP-05-phone-list-surface.txt` | `Tests  5 passed (5)` |

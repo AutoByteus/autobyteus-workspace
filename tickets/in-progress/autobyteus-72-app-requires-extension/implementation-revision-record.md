@@ -26,6 +26,6 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 - Approved behavior or requirement IDs affected: REQ-001 to REQ-007; UC-001 to UC-006; UC-007 and UC-008 preserved
 - Implementation delta: the manifest key and its parser; the node's status service and three routes; the frontend SDK call; the notice on the configuration page, Configure panel and phone; the card scroll in Settings; the Computer Desk sample; documents and glossary
 - Changed files or areas: `git diff 1ef51a4a18 fa83edf982` (commits `3351f1485b`, `fa83edf982`)
-- Local validation and result: IMP-01 and IMP-03 to IMP-14 pass; IMP-02 has one failure that is not from this change (FU-003)
+- Local validation and result: IMP-01 and IMP-03 to IMP-15 pass; IMP-02 has one failure that is not from this change (FU-003)
 - Next recipient or routing: Code Review
 - Remaining limitations or risks: no real Computer Engine, packaged desktop app or real phone used; durable phone and desktop cases are left to API/E2E
