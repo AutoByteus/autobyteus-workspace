@@ -1,0 +1,53 @@
+# case: API-P06
+# command: cd evidence && env -i PATH=$PATH HOME=<temp> node API-P06-rearranged-screens-probe.mjs <extensions> click|view
+# commit: extensions 5d7fb8b
+# environment: headless GNOME 50 in the desktop-control-live container, two virtual screens, gdctl set
+# date: 2026-12-24 18:06 (times inside are the container's clock)
+# what to look for: after the rearrangement the click that comes first answers 'so nothing was sent' and reaches nothing; the next click lands on the button where the screen now stands
+
+##### click first
+17:04:43 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+17:04:43 allow: asking
+17:04:52 card after the answer: allowed
+17:04:57 test window is on screen number: (true, '0')
+17:04:58 view: {"picture":"1280x800"}
+17:04:58 click the button at picture (640, 108): {"outcome":"done"}
+17:04:59    presses reaching the window: [[640,76]]
+17:04:59    pointer on the desktop: [640,108]
+17:05:00 connectors: ["Meta-0","Meta-1"]
+17:05:04 rearranged: screens [x, y, width, height]: [[0,0,1920,1080],[1920,0,1280,800]]
+17:05:04 test window is on screen number: (true, '1')
+17:05:04 portal sessions of the extension: 1
+17:05:04 1st call after the rearrangement (click): {"threw":"The shared screen changed or is gone, so nothing was sent. Look at the desktop again."}
+17:05:05    presses reaching the window: []
+17:05:05    pointer on the desktop (shared screen is now x 1920 to 3199): [640,108]
+17:05:06 2nd call: view: {"picture":"1280x800"}
+17:05:06 3rd call: view: {"picture":"1280x800"}
+17:05:07 4th call: click the button at picture (640, 108): {"outcome":"done"}
+17:05:08    presses reaching the window: [[640,76]]
+17:05:08    pointer on the desktop: [2560,108]
+17:05:08 extension log since the rearrangement: ["session: failed (The shared screen changed or is gone, so nothing was sent. Look at the desktop again.)"]
+17:05:08 card: allowed
+##### view first
+17:05:35 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+17:05:35 allow: asking
+17:05:45 card after the answer: allowed
+17:05:50 test window is on screen number: (true, '0')
+17:05:51 view: {"picture":"1280x800"}
+17:05:52 click the button at picture (640, 108): {"outcome":"done"}
+17:05:53    presses reaching the window: [[640,76]]
+17:05:53    pointer on the desktop: [640,108]
+17:05:53 connectors: ["Meta-0","Meta-1"]
+17:05:57 rearranged: screens [x, y, width, height]: [[0,0,1920,1080],[1920,0,1280,800]]
+17:05:57 test window is on screen number: (true, '1')
+17:05:57 portal sessions of the extension: 1
+17:05:58 1st call after the rearrangement (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+17:05:59    presses reaching the window: []
+17:05:59    pointer on the desktop (shared screen is now x 1920 to 3199): [640,108]
+17:06:00 2nd call: view: {"picture":"1280x800"}
+17:06:00 3rd call: view: {"picture":"1280x800"}
+17:06:00 4th call: click the button at picture (640, 108): {"outcome":"done"}
+17:06:01    presses reaching the window: [[640,76]]
+17:06:01    pointer on the desktop: [2560,108]
+17:06:01 extension log since the rearrangement: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+17:06:01 card: allowed

@@ -1,0 +1,125 @@
+# DIAGNOSTIC ONLY, not the fix: act() first asks for a picture of the shared screen (temporary copy of extensions b1a03e4)
+desktop-control/server/desktop_session.py	2026-12-24 12:30:07.000000000 +0100
+desktop-control/server/desktop_session.py	2026-12-24 14:20:17.218282903 +0100
+@@ -332,6 +332,8 @@
+     def act(self, action):
+         do = {'click': self.click, 'drag': self.drag, 'scroll': self.scroll, 'type': self.type_text,
+               'keys': lambda keys: self.press(keys['keysyms'])}
++        if self.frame()[1] != self.frame_size:  # CRR-002 DIAGNOSTIC ONLY
++            raise desktop.DesktopError('the shared screen changed')
+         do[action['type']](action)
+         desktop.wait(0.3)  # for the screen to react
+         return {}
+
+##### patched: P02 click
+13:22:15 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+13:22:15 allow: asking
+13:22:24 card after the answer: allowed
+13:22:29 test window is on screen number (0 = primary, not shared): (true, '0')
+13:22:30 events on it so far: []
+13:22:30 view: {"picture":"1568x882"}
+13:22:31 click at picture (784, 441), the middle: {"outcome":"done"}
+13:22:31    pointer on the desktop (second screen middle is x=2240, y=540): [2240,540]
+13:22:36 second screen pulled out; screens: [[0,0,1280,800]]
+13:22:36 portal sessions of the extension: 1
+13:22:36 pointer before the next call: [1279,540]
+13:22:37 1st call without the shared screen (click): {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:22:38    pointer after it: [1279,540]
+13:22:38    arrived on the primary (not shared) screen: [{"t":1798118550.2,"event":"key","key":"Shift_L","mods":[]}]
+13:22:38    card: {"state":"allowed","inUse":false,"notice":null}
+13:22:38    record / portal sessions: false / 0
+13:22:38    extension log since the screen went: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+13:22:38 2nd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+13:22:38    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+13:22:38    record / portal sessions: null / 0
+13:22:38    extension log since the screen went: ["session: failed (no picture of the screen arrived: stream error: target not found)","session: screenGone"]
+13:22:38 3rd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+13:22:38    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+13:22:38    record / portal sessions: null / 0
+13:22:38    extension log since the screen went: ["session: failed (no picture of the screen arrived: stream error: target not found)","session: screenGone"]
+13:22:38 permissions the desktop holds: (@as [],)
+##### patched: P01 scale rotate
+
+=== change: scale; the agent's first call after it: view
+13:23:04 before: monitors: Meta-0
+13:23:06 before: view: {"picture":"1568x980"}
+13:23:06 before: click: {"outcome":"done"}
+13:23:07    reached the window: [{"t":1798118586.26,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:23:07 change: (applied, no output)
+13:23:13 after: monitors: Meta-0
+13:23:13 monitors after the change: Monitors: | └──Monitor Meta-0 (MetaVendor) | ├──Product: MetaVirtualMonitor | Logical monitors: | └──Logical monitor #1 | ├──Scale: 2.0 | ├──Transform: normal | └──Monitors: (1) | └──Meta-0 (MetaVendor)
+13:23:13    card: {"state":"allowed","inUse":true,"notice":null}
+13:23:13    record.stopped / portal sessions: false / 1
+13:23:13    extension log since the change: []
+13:23:13 1st call after the change (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:23:14    reached the window: []
+13:23:14    card: {"state":"allowed","inUse":false,"notice":null}
+13:23:14    record.stopped / portal sessions: false / 0
+13:23:14    extension log since the change: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+13:23:15 2nd call: view: {"picture":"1568x980"}
+13:23:16 3rd call: click: {"outcome":"done"}
+13:23:17    reached the window: [{"t":1798118596.02,"event":"press","button":1,"count":1,"x":640,"y":368}]
+13:23:17 restore: (applied)
+
+=== change: scale; the agent's first call after it: click
+13:23:24 before: monitors: Meta-0
+13:23:25 before: view: {"picture":"1568x980"}
+13:23:26 before: click: {"outcome":"done"}
+13:23:27    reached the window: [{"t":1798118605.68,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:23:27 change: (applied, no output)
+13:23:32 after: monitors: Meta-0
+13:23:32 monitors after the change: Monitors: | └──Monitor Meta-0 (MetaVendor) | ├──Product: MetaVirtualMonitor | Logical monitors: | └──Logical monitor #1 | ├──Scale: 2.0 | ├──Transform: normal | └──Monitors: (1) | └──Meta-0 (MetaVendor)
+13:23:32    card: {"state":"allowed","inUse":true,"notice":null}
+13:23:32    record.stopped / portal sessions: false / 1
+13:23:32    extension log since the change: []
+13:23:33 1st call after the change (click): {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:23:34    reached the window: []
+13:23:34    card: {"state":"allowed","inUse":false,"notice":null}
+13:23:34    record.stopped / portal sessions: false / 0
+13:23:34    extension log since the change: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+13:23:35 2nd call: view: {"picture":"1568x980"}
+13:23:35 3rd call: click: {"outcome":"done"}
+13:23:36    reached the window: [{"t":1798118615.44,"event":"press","button":1,"count":1,"x":640,"y":368}]
+13:23:37 restore: (applied)
+
+=== change: rotate; the agent's first call after it: view
+13:23:43 before: monitors: Meta-0
+13:23:44 before: view: {"picture":"1568x980"}
+13:23:45 before: click: {"outcome":"done"}
+13:23:46    reached the window: [{"t":1798118625.07,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:23:46 change: (applied, no output)
+13:23:51 after: monitors: Meta-0
+13:23:52 monitors after the change: Monitors: | └──Monitor Meta-0 (MetaVendor) | ├──Product: MetaVirtualMonitor | Logical monitors: | └──Logical monitor #1 | ├──Scale: 1.0 | ├──Transform: 90 | └──Monitors: (1) | └──Meta-0 (MetaVendor)
+13:23:52    card: {"state":"allowed","inUse":true,"notice":null}
+13:23:52    record.stopped / portal sessions: false / 1
+13:23:52    extension log since the change: []
+13:23:52 1st call after the change (view): {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:23:53    reached the window: []
+13:23:53    card: {"state":"allowed","inUse":false,"notice":null}
+13:23:53    record.stopped / portal sessions: false / 0
+13:23:53    extension log since the change: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+13:23:54 2nd call: view: {"picture":"980x1568"}
+13:23:55 3rd call: click: {"outcome":"done"}
+13:23:56    reached the window: [{"t":1798118634.81,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:23:56 restore: (applied)
+
+=== change: rotate; the agent's first call after it: click
+13:24:03 before: monitors: Meta-0
+13:24:04 before: view: {"picture":"1568x980"}
+13:24:04 before: click: {"outcome":"done"}
+13:24:05    reached the window: [{"t":1798118644.42,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:24:06 change: (applied, no output)
+13:24:11 after: monitors: Meta-0
+13:24:11 monitors after the change: Monitors: | └──Monitor Meta-0 (MetaVendor) | ├──Product: MetaVirtualMonitor | Logical monitors: | └──Logical monitor #1 | ├──Scale: 1.0 | ├──Transform: 90 | └──Monitors: (1) | └──Meta-0 (MetaVendor)
+13:24:11    card: {"state":"allowed","inUse":true,"notice":null}
+13:24:11    record.stopped / portal sessions: false / 1
+13:24:11    extension log since the change: []
+13:24:11 1st call after the change (click): {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:24:12    reached the window: []
+13:24:12    card: {"state":"allowed","inUse":false,"notice":null}
+13:24:12    record.stopped / portal sessions: false / 0
+13:24:12    extension log since the change: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+13:24:13 2nd call: view: {"picture":"980x1568"}
+13:24:14 3rd call: click: {"outcome":"done"}
+13:24:15    reached the window: [{"t":1798118654.16,"event":"press","button":1,"count":1,"x":1280,"y":768}]
+13:24:15 restore: (applied)

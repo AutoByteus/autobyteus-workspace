@@ -1609,7 +1609,8 @@ describe("application framework architecture boundaries", () => {
     // ApplicationRemoveDialog (moved from Settings), ApplicationFolderRow; − ApplicationTeamMemberOverrideItem;
     // autobyteus-816: + ApplicationUnavailableCard, ApplicationRefusalInfo.
     // autobyteus-39 (app chat voice): + ApplicationMicrophoneNotice.
-    expect(result.vueFiles).toHaveLength(34);
+    // autobyteus-72 (required extensions): + ApplicationRequiredExtensionsNotice.
+    expect(result.vueFiles).toHaveLength(35);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
     // autobyteus-80: the application platform constructs none of the run machinery.
     expect([...result.constructionCounts.entries()]).toEqual([]);
@@ -1704,6 +1705,7 @@ describe("application framework architecture boundaries", () => {
       { key: "project_tasks", name: undefined, modulePath: "../agent-tools/project-tasks/project-task-native-tools.js", exportName: "registerProjectTaskTools" },
       { key: "memory", name: undefined, modulePath: "../agent-tools/memory/memory-native-tools.js", exportName: "registerMemoryTools" },
       { key: "computers", name: undefined, modulePath: "../agent-tools/computers/computer-native-tools.js", exportName: "registerComputerTools" },
+      { key: "desktop_control", name: undefined, modulePath: "../agent-tools/desktop-control/desktop-control-native-tools.js", exportName: "registerDesktopControlTools" },
       { key: "browser", name: undefined, modulePath: "../agent-tools/browser/register-browser-tools.js", exportName: "registerBrowserTools" },
       { key: "task_delegation", name: undefined, modulePath: "../agent-tools/task-delegation/register-task-delegation-tools.js", exportName: "registerTaskDelegationTools" },
       { key: "delegated_agents", name: undefined, modulePath: "../agent-tools/delegated-agents/register-delegated-agents-tools.js", exportName: "registerDelegatedAgentsTools" },

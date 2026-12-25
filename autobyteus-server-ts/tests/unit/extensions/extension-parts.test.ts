@@ -336,6 +336,19 @@ describe("ServerPartHost (contract §4)", () => {
     await expect(fs.access(short)).rejects.toThrow();
   });
 
+  it("autobyteus-60: stop tells the part whether the extension is being removed", async () => {
+    const host = new ServerPartHost({ platform: "p", log: () => undefined });
+    await writePart(path.join(root, "g"), [
+      "const seen = [];",
+      "export default { install() {}, async status() { return { ready: true, message: JSON.stringify(seen) }; },",
+      "  async stop(ctx, options) { seen.push(options); }, actions: {} };",
+    ].join("\n"));
+    const part = await host.load("g", path.join(root, "g"), path.join(root, "g-data"));
+    await part.stop();
+    await part.stop(5_000, true);
+    expect(JSON.parse((await part.status()).message)).toEqual([{ removing: false }, { removing: true }]);
+  });
+
   it("gives ctx.dir, ctx.platform and ctx.log, and refuses a status that never answers", async () => {
     const lines: string[] = [];
     const host = new ServerPartHost({ platform: "test-os-x64", log: (id, line) => lines.push(`${id}: ${line}`) });

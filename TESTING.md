@@ -837,6 +837,25 @@ The runnable preflight, root-container and virtual-display recipes are in
 shared setup guidance separate from ticket-specific journeys. Temporary
 ticket-owned automation does not require a new global package command.
 
+## Linux desktop session behaviour
+
+GNOME remembers what a user allowed per app id, and takes the app id from the systemd scope the asking process runs in,
+so it can differ between a start from the app grid and a restart by the app itself. A lock screen, login and reboot
+exist only on a real session. A container or headless test desktop shows none of this. A change that relies on any of
+it is checked with the installed app on a virtual Ubuntu desktop with a login screen (QEMU/KVM, not headless): after a
+restart from the app grid, a restart by the app itself, log out and in, and a reboot. Never on the user's desktop without
+him present and told.
+
+A real update of a managed install needs no release. Build the commit twice with two version numbers, in a throwaway copy
+with three build-only changes: the `desktop_test` build tag's `testOrigin` for the installer and writer, a `generic`
+update feed on that loopback origin, and a disposable signing key. Serve both releases inside the machine, install the
+older one through the app's own first start, then update from Settings → Updates ("Receive beta updates" on for a beta).
+
+Remove is checked on the same machine by what it leaves behind, best while an agent is using the screen: the portal's
+permission store (`org.freedesktop.impl.portal.PermissionStore`, table `remote-desktop`: `List`, then `Lookup` each id)
+holds no grant for the extension's app id, its app file in `~/.local/share/applications/` and its folder under the
+node's `extensions/` are gone, and its session program is not running.
+
 ## Android emulators
 
 The Android commands are in [autobyteus-android/README.md](autobyteus-android/README.md#build); the device checklist

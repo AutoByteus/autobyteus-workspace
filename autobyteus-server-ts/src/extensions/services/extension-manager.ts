@@ -161,7 +161,7 @@ export class ExtensionManager {
       if (description) removed = Object.freeze({ id, description, wasOn: (await this.deps.store.read())[id]?.enabled === true });
       this.removing.add(id);
       try {
-        if (!(await this.unload(id))) {
+        if (!(await this.unload(id, true))) {
           throw new ExtensionError("EXTENSION_STOP_FAILED", `${description?.name ?? id} could not be stopped, so nothing was removed: try again.`);
         }
         await this.deps.log.idle(id);
@@ -483,14 +483,14 @@ export class ExtensionManager {
   }
 
   /**
-   * Stops the loaded server part after the `onStopping` listeners and forgets it, so the next use imports the package
-   * anew. `false` when its stop failed or ran over the bound: the part then stays loaded (DS-004 step 5).
+   * Stops the server part (with `removing`, loading it first) after the `onStopping` listeners and forgets it, so the next
+   * use imports the package anew. `false`: its stop failed or ran over the bound; it stays loaded (DS-004 step 5).
    */
-  private async unload(id: string): Promise<boolean> {
+  private async unload(id: string, removing = false): Promise<boolean> {
     this.starts.cancel(id);
-    const part = await this.loaded.get(id)?.catch(() => null);
+    const part = await (removing ? this.loadedPart(id) : this.loaded.get(id))?.catch(() => null);
     if (part) await this.tellStopping(id);
-    const stopped = !part || await part.stop(SERVER_PART_STOP_TIMEOUT_MS)
+    const stopped = !part || await part.stop(SERVER_PART_STOP_TIMEOUT_MS, removing)
       .then(() => true, (error) => (this.deps.log.append(id, `stop failed: ${errorMessage(error)}`), false));
     if (stopped) this.loaded.delete(id);
     return stopped;

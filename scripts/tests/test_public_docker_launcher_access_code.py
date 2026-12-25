@@ -35,7 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_public_docker_launcher_shared_workspace import (  # noqa: E402
     BASH_MODULE_DIR, POWERSHELL_MODULE_DIR, REPO_ROOT,
-    fake_docker_environment, run_launcher, run_launcher_unchecked, write_fake_container, write_node_state,
+    fake_docker_environment, run_launcher, run_launcher_unchecked, set_tailscale, write_fake_container, write_node_state,
 )
 
 CODE_LINE_PREFIX = "Access code for autobyteus-server-0:"
@@ -366,7 +366,7 @@ docker() { printf 'x\\n' >> "$HOME/attempts"; sleep 5; printf 'the node did not 
             self.assertIn("It connects to 127.0.0.1:8001.", local_only.stdout)
             self.assertIn("Only AutoByteus on this computer can use it", local_only.stdout)
         with fake_docker_environment(controlled_busy_ports=()) as env:
-            env["FAKE_TAILSCALE_IP"] = "100.88.1.2"
+            set_tailscale(env, on=True)
             with_tailscale = run_launcher(env, "new-container", "--image", "autobyteus/test", "--tag", "v1")
             self.assertIn("It connects to 100.88.1.2:8001.", with_tailscale.stdout)
             self.assertNotIn("Only AutoByteus on this computer", with_tailscale.stdout)

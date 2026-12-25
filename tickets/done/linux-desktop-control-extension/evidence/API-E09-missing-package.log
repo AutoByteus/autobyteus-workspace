@@ -1,0 +1,21 @@
+# case: API-E09
+# command: scratch journey/e09a.mjs, e09b.mjs; 'dpkg --remove --force-depends gstreamer1.0-pipewire' in the test desktop, node restart, later 'dpkg -i' and Check again on the card
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4
+# environment: built node in the GNOME test desktop
+# date: 2026-12-24 14:14
+# what to look for: 'start: needs (missing gstreamer1.0-pipewire)', the card names the package with 'sudo apt install gstreamer1.0-pipewire', 'Allowed' after Check again with no restart
+# note: in zh-CN the card's status line outside the page stays English (see follow-ups FU-006).
+2026-12-24T13:13:17.835Z start: needs (missing gstreamer1.0-pipewire)
+2026-12-24T13:13:17.835Z start: started
+
+en CARD: Desktop Control 1.0.0 Not ready Let an agent look at this computer's screen, cli …
+en PAGE: Something is missing Desktop Control needs these system packages: gstreamer1.0-pipewire. Run this command in a terminal, then check again: Check again
+command field: sudo apt install gstreamer1.0-pipewire
+zh-CN CARD: 桌面控制 1.0.0 未就绪 让智能体查看这台电脑的屏幕、替你点击和输入，前提是你先在桌面系统自己的窗口中允许。适用于使用 Wayland 的 GNOME，例如 …
+zh-CN PAGE: 缺少组件 桌面控制需要以下系统软件包：gstreamer1.0-pipewire。请在终端中运行此命令，然后重新检查： 重新检查
+sessions 0
+command field (en): sudo apt install gstreamer1.0-pipewire
+--- package installed again, Check again pressed
+PAGE before: Something is missing Desktop Control nee
+PAGE after Check again: Allowed No agent is using the screen now. Forget permission  | CARD: Allowed. Hide settings View log Remove
+zh-CN PAGE: 已允许 目前没有智能体在使用屏幕。 忘记授权 这意味着什么 智能体能看到你所共享屏幕上的一切。截图会发送给运行其 AI 模型的公司，并保留在那次对话中。 顶部栏的橙色标志表示有智能体正在使用屏幕。点击它即可停止。 连续 2 分钟未使用，或屏幕锁定时，控制会结束。 只有带桌面工具的智能体才能使用它。Computer Use Operator 带有这些工具。 它不能保护你免受这台电脑上有害程序的侵害。

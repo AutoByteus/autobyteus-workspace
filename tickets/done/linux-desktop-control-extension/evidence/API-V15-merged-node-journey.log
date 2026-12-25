@@ -1,0 +1,51 @@
+Check: API-V15
+Command: in /home/ryan-ai/hdd_drive/autobyteus_org/scratch-60-api-e2e/journey: node r5-up.mjs, r5-host.mjs, r5-install.mjs, r5-allow.mjs, r5-act.mjs A1 new FIRST-ALLOW, r5-restart.mjs, r5-act.mjs A2 again AFTER-RESTART, r5-offon.mjs (copies in evidence/API-V-round5-scripts/)
+Commit: core 118d3ddc72 (server rebuilt at HEAD fbea09a997, which adds ticket documents only), extensions 426a2e4 (fresh clone, packed)
+Environment: GNOME on Wayland test desktop in a Docker container (image ab60-e2e:run on desktop-control-live), Node 22.23.2, /.dockerenv removed so the node is offered the extension; signed throwaway catalog on the container's loopback; web client by 'pnpm dev' on host loopback in headless Chrome; agent run of the real Computer Use Operator definition in a team, AutoByteus runtime, scripted stand-in model (no provider login or key)
+Date: 2026-12-25 05:52
+Reading it: all pass. Install and Allow lines are copied by hand from the console; the other parts are the tee'd output.
+
+##### install (version 7 package on the merged node) and Allow (console lines copied by hand)
+manifest on node: "version": "1.0.0", "contractVersion": 7, "provides": "desktop-control"
+card before Allow: Desktop Control 1.0.0 Not ready ... Not allowed yet.
+card after Allow:  Allowed.   open sessions: 0
+app file: 644 | [Desktop Entry] | Type=Application | Name=AutoByteus Desktop Control | NoDisplay=true | store grants (app ids): [["com.autobyteus.DesktopControl"]]
+extension.log: start: starting / start: notAllowed / start: started / allow: allowed
+page errors: 0
+
+##### A1: first agent turn after Allow (two presses: the BUTTON and the text field)
+operator tools: view_desktop click_on_desktop drag_on_desktop scroll_on_desktop type_on_desktop press_keys_on_desktop | model scripted-desktop-model:lmstudio@127.0.0.1:8782
+A1 turn 4 s | presses 2 | last text "FIRST-ALLOW" | open sessions 1
+  step 1 {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/e7abf199-8ce5-44c4-b5e6-a45f2029ebc0.png","width":1280,"height":800}
+  step 2 {"done":true}
+  step 3 {"done":true}
+  step 4 {"done":true}
+  step 5 {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/92fef12d-9b36-42b5-9b60-fe6ab06d31f8.png","width":1280,"height":800}
+
+##### A2: node stopped and started, the same agent run acts again (AC-002)
+health ok; permission window open: false | open sessions: 0
+log since the restart: 2026-12-25T04:49:43.233Z start: starting || 2026-12-25T04:49:43.322Z start: allowed || 2026-12-25T04:49:43.322Z start: started
+A2 turn 5 s | presses 2 | last text "AFTER-RESTART" | open sessions 1
+  step 1 {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/92a4109d-f3e5-4058-a70c-b2eaaba96a04.png","width":1280,"height":800}
+  step 2 {"done":true}
+  step 3 {"done":true}
+  step 4 {"done":true}
+  step 5 {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/f1d2a135-c411-4ffd-a7c4-b5cb710098ab.png","width":1280,"height":800}
+permission window open after the turn: false
+
+##### A3 Off across a restart, A4 On again, then Off, restart, Remove before anything listed the extension
+mutations: installExtension(id) updateExtension(id) removeExtension(id) setExtensionEnabled(enabled,id)
+off: {"setExtensionEnabled":{"state":"installed","enabled":false}}
+A3 log over Off and restart: 2026-12-25T04:50:05.985Z turned off
+A3 look while Off: Error: Error executing tool 'view_desktop' (ID: call-3e42ee56-126): Error: {"error":{"code":"DESKTOP_CONTROL_UNAVAILABLE","message":"Desktop Control is not on for this node. Ask the user to open Setti | open sessions: 0
+on: {"setExtensionEnabled":{"state":"installed","enabled":true}}
+A4 log: 2026-12-25T04:50:12.845Z turned on || 2026-12-25T04:50:12.845Z start: starting || 2026-12-25T04:50:12.940Z start: allowed || 2026-12-25T04:50:12.940Z start: started
+A4 look after On: {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/a9d9a968-7245-4441-8441-61205614880b.png","width":1280,"height":800} | permission window open: false | open sessions: 1
+before Remove: app file: 644 | [Desktop Entry] | Type=Application | Name=AutoByteus Desktop Control | NoDisplay=true | store grants (app ids): [["com.autobyteus.DesktopControl"]] | folder: data extension.log package 
+remove: {"removeExtension":{"state":"notInstalled","enabled":null}}
+after Remove: app file: absent | store grants (app ids): [] | folder: gone
+ | open sessions: 0
+CARD after Remove: Desktop Control 1.0.0 Not installed Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Install
+page errors: 0
+
+server log: lines matching EXTENSION_*_FAILED, stop failed, start failed or UnhandledPromise: 0

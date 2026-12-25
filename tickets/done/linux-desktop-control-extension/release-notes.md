@@ -1,0 +1,4 @@
+## What's New
+- Added **Desktop Control** for Ubuntu's standard desktop (GNOME on Wayland, x86_64): an agent can look at this computer's screen, click, type and press keys for you. Install it under Settings → Extensions, press Allow control, and allow it in your desktop's own window. The Computer Use Operator can then use it.
+- You stay in control: an orange sign in the top bar shows that an agent is using the screen. Stop it there or on the card; no agent reconnects until you press Resume. Control also ends when the screen locks and after 2 minutes without use.
+- Good to know: an agent sees everything on the screen you share, and the pictures go to its AI model provider. Desktop Control does not protect you from a harmful program running on your computer. With two screens an agent sees only the one you chose, while typed text goes to the focused window, which can be on the other screen. An action cut off by a stop or a screen lock may already have happened.

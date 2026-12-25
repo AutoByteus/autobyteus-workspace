@@ -1,0 +1,46 @@
+Check: IMP-13
+Command: python3 IMP-13-phone-notice.patch.py <worktree>; test:e2e:mobile-shell --cases=MSP-781-3; git checkout of the patched case file
+Commit: 3351f1485b (run before that commit; no file it exercises changed after the run)
+Environment: Linux 7.0.0-48, Node 22.23.2, pnpm 10.28.2, clean environment (env -i, HOME and TMPDIR under /tmp), umask 022
+Date: 2026-12-25
+
+What the phone bundle showed (English, after Check again, Chinese). links = anchors in the notice; widths = notice scroll/client, document, window.
+
+{
+ "en": {
+  "text": "Phone Model needs Computer Engine\n\nComputer Engine isn't installed on Apps Test Node. Install it there in Settings → Extensions.\n\nYou can still use the rest of Phone Model.\n\nCheck again",
+  "links": 0,
+  "firstInScroll": true,
+  "checkAgainHeight": 44,
+  "widths": [
+   356,
+   356,
+   390,
+   390
+  ]
+ },
+ "enAfterCheckAgain": {
+  "text": "Phone Model needs Computer Engine\n\nComputer Engine isn't installed on Apps Test Node. Install it there in Settings → Extensions.\n\nYou can still use the rest of Phone Model.\n\nCheck again",
+  "links": 0,
+  "firstInScroll": true,
+  "checkAgainHeight": 44,
+  "widths": [
+   356,
+   356,
+   390,
+   390
+  ]
+ },
+ "zh": {
+  "text": "Phone Model 需要 电脑引擎\n\nApps Test Node 上尚未安装 电脑引擎。请在那里的 设置 → 扩展 中安装。\n\nPhone Model 的其他功能仍可使用。\n\n重新检查",
+  "links": 0,
+  "firstInScroll": true,
+  "checkAgainHeight": 44,
+  "widths": [
+   356,
+   356,
+   390,
+   390
+  ]
+ }
+}

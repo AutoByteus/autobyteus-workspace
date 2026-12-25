@@ -72,6 +72,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { SUPPORTED_CONTRACT_VERSIONS } from "../../../src/extensions/domain/extension-description.js";
 import { buildTestPackage, type TestDescription } from "../../fixtures/extension-packages.js";
 import { disposeHarness } from "../applications/helpers/listing-harness.js";
 import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -160,7 +161,7 @@ describe.skipIf(!GATE || !ENGINE_TEST_PLATFORM)("the Computer Engine's refusals 
     const otherPlatform = "win32-x64";
     await offered(standInEngineDescription(otherPlatform));
     await refusal(`offered for ${otherPlatform} only`, { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.platform(platform) });
-    await offered({ ...standInEngineDescription(platform), contractVersion: 7 });
+    await offered({ ...standInEngineDescription(platform), contractVersion: Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1 });
     await refusal("it needs a newer AutoByteus", { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.newerAutoByteus });
     await offered(standInEngineDescription(platform), "export default { async install() { throw new Error(\"the test's install fails on purpose\"); },"
       + " async start() {}, async status() { return { ready: false, message: \"never\" }; }, async stop() {}, actions: {} };\n");

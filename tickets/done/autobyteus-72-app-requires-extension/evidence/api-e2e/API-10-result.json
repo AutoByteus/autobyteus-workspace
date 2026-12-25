@@ -1,0 +1,189 @@
+{
+  "startedAt": "2026-12-25T10:06:50.046Z",
+  "result": "Pass",
+  "platform": "linux-x64",
+  "node": "v22.23.2",
+  "cases": {
+    "API-10a": {
+      "result": "Pass",
+      "english": {
+        "title": "Requires Engine needs Computer Engine and Elsewhere Thing",
+        "lines": [
+          "Computer Engine isn't installed on this computer. Install it in Settings → Extensions",
+          "Elsewhere Thing isn't available on this computer."
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ],
+        "effect": "You can still use the rest of Requires Engine.",
+        "checkAgain": 1
+      },
+      "chinese": {
+        "title": "Requires Engine 需要 电脑引擎和Elsewhere Thing",
+        "lines": [
+          "这台电脑上尚未安装 电脑引擎。在 设置 → 扩展 中安装",
+          "Elsewhere Thing 在这台电脑上不可用。"
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ],
+        "effect": "Requires Engine 的其他功能仍可使用。",
+        "checkAgain": 1
+      },
+      "plainApplicationNotices": 0
+    },
+    "API-10b": {
+      "result": "Pass",
+      "withoutLink": {
+        "cardTop": 960,
+        "cardBottom": 1068,
+        "sharedFoldersTop": null,
+        "viewport": 720,
+        "scrolled": 0
+      },
+      "afterLink": {
+        "cardTop": 236,
+        "cardBottom": 344,
+        "sharedFoldersTop": null,
+        "viewport": 720,
+        "scrolled": 724
+      }
+    },
+    "API-10c": {
+      "result": "Pass",
+      "afterPolls": {
+        "cardTop": 960,
+        "cardBottom": 1114,
+        "sharedFoldersTop": null,
+        "viewport": 720,
+        "scrolled": 0
+      },
+      "installing": {
+        "title": "Requires Engine needs Computer Engine and Elsewhere Thing",
+        "lines": [
+          "Computer Engine isn't ready yet. See it in Settings → Extensions",
+          "Elsewhere Thing isn't available on this computer."
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ],
+        "effect": "You can still use the rest of Requires Engine.",
+        "checkAgain": 1
+      },
+      "installed": {
+        "title": "Requires Engine needs Elsewhere Thing",
+        "lines": [
+          "Elsewhere Thing isn't available on this computer."
+        ],
+        "links": [],
+        "effect": "You can still use the rest of Requires Engine.",
+        "checkAgain": 0
+      },
+      "unsavedSettingKept": true
+    },
+    "API-10d": {
+      "result": "Pass",
+      "off": {
+        "title": "Requires Engine needs Computer Engine and Elsewhere Thing",
+        "lines": [
+          "Computer Engine is turned off. Turn it on in Settings → Extensions",
+          "Elsewhere Thing isn't available on this computer."
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ],
+        "effect": "You can still use the rest of Requires Engine.",
+        "checkAgain": 1
+      },
+      "focusStaysOnCheckAgain": true,
+      "failedCheckKeepsNotice": true,
+      "escClosesPanel": true
+    },
+    "API-10e": {
+      "result": "Pass",
+      "offCard": {
+        "cardTop": 0,
+        "cardBottom": 395,
+        "sharedFoldersTop": null,
+        "viewport": 720,
+        "scrolled": 960
+      },
+      "after": {
+        "title": "Requires Engine needs Elsewhere Thing",
+        "lines": [
+          "Elsewhere Thing isn't available on this computer."
+        ],
+        "links": [],
+        "effect": "You can still use the rest of Requires Engine.",
+        "checkAgain": 0
+      },
+      "sharedFolders": {
+        "cardTop": -153,
+        "cardBottom": 628,
+        "sharedFoldersTop": 24,
+        "viewport": 720,
+        "scrolled": 1113
+      }
+    },
+    "API-10f": {
+      "result": "Pass",
+      "notices": 0,
+      "alerts": 0,
+      "enterEnabled": true
+    },
+    "API-10g": {
+      "result": "Pass",
+      "tooOld": {
+        "title": "Requires Newer needs Newer Thing",
+        "lines": [
+          "Newer Thing needs a newer AutoByteus. Update AutoByteus"
+        ],
+        "links": [
+          "/settings?section=updates"
+        ],
+        "effect": "You can still use the rest of Requires Newer.",
+        "checkAgain": 1
+      },
+      "named": {
+        "title": "Requires Engine needs Computer Engine and Elsewhere Thing",
+        "lines": [
+          "Computer Engine is turned off on Second Node. Turn it on in Settings → Extensions",
+          "Elsewhere Thing isn't available on Second Node."
+        ],
+        "links": [
+          "/settings?section=extensions&extension=computer-engine"
+        ],
+        "effect": "You can still use the rest of Requires Engine.",
+        "checkAgain": 1
+      },
+      "tooOldThere": {
+        "title": "Requires Newer needs Newer Thing",
+        "lines": [
+          "Newer Thing needs a newer AutoByteus on Second Node. Update AutoByteus"
+        ],
+        "links": [
+          "/nodes"
+        ],
+        "effect": "You can still use the rest of Requires Newer.",
+        "checkAgain": 1
+      }
+    }
+  },
+  "browserErrors": [],
+  "expectedBrowserErrors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+  ],
+  "cleanup": {
+    "frontend": "terminated:494089",
+    "backend": "terminated:493518",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/tmp/ar72-api-e2e/tmp/autobyteus-required-extensions-probe-QIhr45",
+    "backendPort": 35683,
+    "frontendPort": 43423
+  },
+  "finishedAt": "2026-12-25T10:08:24.117Z"
+}

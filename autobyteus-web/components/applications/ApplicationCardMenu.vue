@@ -37,7 +37,7 @@
         @keydown.tab="close(false)"
       >
         <p v-if="together.length > 1" class="px-3 pb-2 pt-1.5 text-xs leading-5 text-slate-500" data-testid="application-card-menu-together">
-          {{ t('applicationsPage.menu.together', { names: joinApplicationNames(together, String(resolvedLocale ?? 'en')) }) }}
+          {{ t('applicationsPage.menu.together', { names: joinNames(together, String(resolvedLocale ?? 'en')) }) }}
         </p>
         <div v-if="together.length > 1" class="mb-1 h-px bg-slate-100" role="separator"></div>
         <button v-if="canInfo" type="button" role="menuitem" :class="[itemBase, 'text-slate-700 hover:bg-slate-50 focus:bg-slate-50']" data-testid="application-card-info" @click="choose('info')">
@@ -62,7 +62,7 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { joinApplicationNames } from '~/utils/application/applicationNameList'
+import { joinNames } from '~/utils/joinNames'
 
 defineProps<{ name: string; canInfo: boolean; canReload: boolean; canRemove: boolean; together: string[]; disabled?: boolean; muted?: boolean }>()
 const emit = defineEmits<{ info: []; reload: []; remove: [] }>()

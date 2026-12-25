@@ -1,0 +1,264 @@
+# case: API-P07
+# command: cd evidence && env -i PATH=$PATH HOME=<temp> [LOAD=<n>] node API-P07-still-screen-probe.mjs <extensions> <scratch> <rounds> <mode> ...
+# commit: extensions 5d7fb8b
+# environment: headless GNOME 50 in ab60-e2e:run; p07-many-diag and p07-refused-paste-diag use a temporary copy of the program that logs each picture read
+# date: 2026-12-24 (times inside are the container's clock)
+# what to look for: the SUMMARY lines: 0 refused; 'without a picture: 0'
+
+##### p07-beside-build.log
+
+=== still screen: many-window
+15:16:27 view: {"picture":"1280x800"} (797 ms)
+15:20:28 SUMMARY many-window: refused 0 of 150 actions, 0 more took over 900 ms; the screen never changed size
+15:20:28 picture reads: 153; needed the nudge: 0; without a picture: 0
+
+=== still screen: many-terminal
+15:20:56 view: {"picture":"1280x800"} (1154 ms)
+15:24:48 SUMMARY many-terminal: refused 0 of 150 actions, 0 more took over 900 ms; the screen never changed size
+15:24:48 picture reads: 153; needed the nudge: 0; without a picture: 0
+
+##### p07-keypair.log
+
+=== still screen: keypair:0
+14:49:54 view: {"picture":"1280x800"} (805 ms)
+14:49:55 type "echo one" into the terminal: {"outcome":"done"} (1166 ms)
+14:50:01 round 1: keys Return: {"outcome":"done"} (361 ms)
+14:50:02 round 1: keys ctrl+u: {"outcome":"done"} (370 ms)
+14:50:08 round 2: keys Return: {"outcome":"done"} (335 ms)
+14:50:09 round 2: keys ctrl+u: {"outcome":"done"} (335 ms)
+14:50:15 round 3: keys Return: {"outcome":"done"} (360 ms)
+14:50:15 round 3: keys ctrl+u: {"outcome":"done"} (350 ms)
+14:50:22 round 4: keys Return: {"outcome":"done"} (332 ms)
+14:50:22 round 4: keys ctrl+u: {"outcome":"done"} (332 ms)
+14:50:28 round 5: keys Return: {"outcome":"done"} (351 ms)
+14:50:29 round 5: keys ctrl+u: {"outcome":"done"} (358 ms)
+14:50:29 SUMMARY keypair:0: refused 0 of 10 key calls
+14:50:29 extension log: []
+
+=== still screen: keypair:3
+14:50:55 view: {"picture":"1280x800"} (802 ms)
+14:50:56 type "echo one" into the terminal: {"outcome":"done"} (1162 ms)
+14:51:03 round 1: keys Return: {"outcome":"done"} (344 ms)
+14:51:06 round 1: keys ctrl+u: {"outcome":"done"} (382 ms)
+14:51:13 round 2: keys Return: {"outcome":"done"} (338 ms)
+14:51:16 round 2: keys ctrl+u: {"outcome":"done"} (337 ms)
+14:51:22 round 3: keys Return: {"outcome":"done"} (343 ms)
+14:51:26 round 3: keys ctrl+u: {"outcome":"done"} (359 ms)
+14:51:32 round 4: keys Return: {"outcome":"done"} (335 ms)
+14:51:35 round 4: keys ctrl+u: {"outcome":"done"} (334 ms)
+14:51:42 round 5: keys Return: {"outcome":"done"} (339 ms)
+14:51:45 round 5: keys ctrl+u: {"outcome":"done"} (349 ms)
+14:51:45 SUMMARY keypair:3: refused 0 of 10 key calls
+14:51:45 extension log: []
+
+##### p07-load-32.log
+
+=== still screen: many-window
+15:13:42 view: {"picture":"1280x800"} (819 ms)
+15:13:47 load: 32 busy loops started; load average 7.47
+15:15:00 SUMMARY many-window: refused 0 of 40 actions, 0 more took over 900 ms; the screen never changed size
+15:15:00 picture reads: 43; needed the nudge: 0; without a picture: 0
+
+##### p07-load-8.log
+
+=== still screen: many-window
+15:11:59 view: {"picture":"1280x800"} (848 ms)
+15:12:04 load: 8 busy loops started; load average 3.38
+15:13:11 SUMMARY many-window: refused 0 of 40 actions, 0 more took over 900 ms; the screen never changed size
+15:13:11 picture reads: 43; needed the nudge: 0; without a picture: 0
+
+##### p07-many-diag.log
+
+=== still screen: many-terminal
+14:55:08 view: {"picture":"1280x800"} (815 ms)
+15:00:18 SUMMARY many-terminal: refused 0 of 200 actions, 0 more took over 900 ms; the screen never changed size
+15:00:18 picture reads: 203; needed the nudge: 0; without a picture: 0
+
+=== still screen: many-window
+15:00:48 view: {"picture":"1280x800"} (810 ms)
+15:06:16 SUMMARY many-window: refused 0 of 200 actions, 0 more took over 900 ms; the screen never changed size
+15:06:16 picture reads: 203; needed the nudge: 0; without a picture: 0
+
+##### p07-new.log
+
+=== still screen: terminal
+14:44:21 view: {"picture":"1280x800"} (895 ms)
+14:44:22 type "echo one" into the terminal: {"outcome":"done"} (1164 ms)
+14:44:23 keys enter: {"outcome":"done"} (360 ms)
+14:44:29 round 1: keys shift: {"outcome":"done"} (386 ms)
+14:44:35 round 1: view: {"picture":"1280x800"} (49 ms)
+14:44:41 round 2: keys shift: {"outcome":"done"} (349 ms)
+14:44:48 round 2: view: {"picture":"1280x800"} (60 ms)
+14:44:54 round 3: keys shift: {"outcome":"done"} (349 ms)
+14:45:00 round 3: view: {"picture":"1280x800"} (45 ms)
+14:45:06 round 4: keys shift: {"outcome":"done"} (374 ms)
+14:45:12 round 4: view: {"picture":"1280x800"} (80 ms)
+14:45:19 round 5: keys shift: {"outcome":"done"} (363 ms)
+14:45:25 round 5: view: {"picture":"1280x800"} (80 ms)
+14:45:31 round 6: keys shift: {"outcome":"done"} (347 ms)
+14:45:37 round 6: view: {"picture":"1280x800"} (80 ms)
+14:45:37 SUMMARY terminal: refused or failed: keys 0/6, view 0/6
+14:45:37 extension log: []
+
+=== still screen: window
+14:46:07 view: {"picture":"1280x800"} (797 ms)
+14:46:08 click beside every control: {"outcome":"done"} (499 ms)
+14:46:14 round 1: keys shift: {"outcome":"done"} (348 ms)
+14:46:20 round 1: view: {"picture":"1280x800"} (85 ms)
+14:46:26 round 2: keys shift: {"outcome":"done"} (350 ms)
+14:46:32 round 2: view: {"picture":"1280x800"} (59 ms)
+14:46:39 round 3: keys shift: {"outcome":"done"} (342 ms)
+14:46:45 round 3: view: {"picture":"1280x800"} (62 ms)
+14:46:51 round 4: keys shift: {"outcome":"done"} (341 ms)
+14:46:57 round 4: view: {"picture":"1280x800"} (54 ms)
+14:47:04 round 5: keys shift: {"outcome":"done"} (338 ms)
+14:47:10 round 5: view: {"picture":"1280x800"} (53 ms)
+14:47:16 round 6: keys shift: {"outcome":"done"} (356 ms)
+14:47:22 round 6: view: {"picture":"1280x800"} (95 ms)
+14:47:22 SUMMARY window: refused or failed: keys 0/6, view 0/6
+14:47:22 extension log: []
+
+=== still screen: desktop
+14:47:46 view: {"picture":"1280x800"} (806 ms)
+14:47:46 click on the empty desktop: {"outcome":"done"} (495 ms)
+14:47:53 round 1: keys shift: {"outcome":"done"} (342 ms)
+14:47:59 round 1: view: {"picture":"1280x800"} (48 ms)
+14:48:05 round 2: keys shift: {"outcome":"done"} (358 ms)
+14:48:11 round 2: view: {"picture":"1280x800"} (89 ms)
+14:48:17 round 3: keys shift: {"outcome":"done"} (359 ms)
+14:48:24 round 3: view: {"picture":"1280x800"} (70 ms)
+14:48:30 round 4: keys shift: {"outcome":"done"} (357 ms)
+14:48:36 round 4: view: {"picture":"1280x800"} (47 ms)
+14:48:42 round 5: keys shift: {"outcome":"done"} (335 ms)
+14:48:48 round 5: view: {"picture":"1280x800"} (46 ms)
+14:48:55 round 6: keys shift: {"outcome":"done"} (333 ms)
+14:49:01 round 6: view: {"picture":"1280x800"} (77 ms)
+14:49:01 SUMMARY desktop: refused or failed: keys 0/6, view 0/6
+14:49:01 extension log: []
+
+##### p07-refused-paste-diag.log
+
+=== still screen: refused-paste
+15:07:15 view: {"picture":"1280x800"} (819 ms)
+15:07:16 round 1: type, terminal true: {"outcome":"done"} (1148 ms)
+15:07:21 round 1: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2861 ms)
+15:07:23 round 1: keys Return: {"outcome":"done"} (395 ms)
+15:07:23 round 1: keys ctrl+u: {"outcome":"done"} (337 ms)
+15:07:24 round 2: type, terminal true: {"outcome":"done"} (1171 ms)
+15:07:29 round 2: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2873 ms)
+15:07:30 round 2: keys Return: {"outcome":"done"} (364 ms)
+15:07:31 round 2: keys ctrl+u: {"outcome":"done"} (350 ms)
+15:07:32 round 3: type, terminal true: {"outcome":"done"} (1193 ms)
+15:07:36 round 3: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2867 ms)
+15:07:38 round 3: keys Return: {"outcome":"done"} (341 ms)
+15:07:39 round 3: keys ctrl+u: {"outcome":"done"} (344 ms)
+15:07:40 round 4: type, terminal true: {"outcome":"done"} (1184 ms)
+15:07:44 round 4: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2867 ms)
+15:07:46 round 4: keys Return: {"outcome":"done"} (349 ms)
+15:07:46 round 4: keys ctrl+u: {"outcome":"done"} (378 ms)
+15:07:47 round 5: type, terminal true: {"outcome":"done"} (1171 ms)
+15:07:52 round 5: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2854 ms)
+15:07:54 round 5: keys Return: {"outcome":"done"} (360 ms)
+15:07:54 round 5: keys ctrl+u: {"outcome":"done"} (355 ms)
+15:07:55 round 6: type, terminal true: {"outcome":"done"} (1165 ms)
+15:08:00 round 6: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2864 ms)
+15:08:01 round 6: keys Return: {"outcome":"done"} (353 ms)
+15:08:02 round 6: keys ctrl+u: {"outcome":"done"} (355 ms)
+15:08:03 round 7: type, terminal true: {"outcome":"done"} (1165 ms)
+15:08:07 round 7: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2851 ms)
+15:08:09 round 7: keys Return: {"outcome":"done"} (360 ms)
+15:08:10 round 7: keys ctrl+u: {"outcome":"done"} (350 ms)
+15:08:11 round 8: type, terminal true: {"outcome":"done"} (1178 ms)
+15:08:15 round 8: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2854 ms)
+15:08:17 round 8: keys Return: {"outcome":"done"} (347 ms)
+15:08:17 round 8: keys ctrl+u: {"outcome":"done"} (356 ms)
+15:08:18 round 9: type, terminal true: {"outcome":"done"} (1156 ms)
+15:08:23 round 9: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2875 ms)
+15:08:25 round 9: keys Return: {"outcome":"done"} (350 ms)
+15:08:25 round 9: keys ctrl+u: {"outcome":"done"} (365 ms)
+15:08:26 round 10: type, terminal true: {"outcome":"done"} (1160 ms)
+15:08:31 round 10: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2878 ms)
+15:08:32 round 10: keys Return: {"outcome":"done"} (341 ms)
+15:08:33 round 10: keys ctrl+u: {"outcome":"done"} (338 ms)
+15:08:34 round 11: type, terminal true: {"outcome":"done"} (1174 ms)
+15:08:38 round 11: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2850 ms)
+15:08:40 round 11: keys Return: {"outcome":"done"} (360 ms)
+15:08:40 round 11: keys ctrl+u: {"outcome":"done"} (358 ms)
+15:08:42 round 12: type, terminal true: {"outcome":"done"} (1193 ms)
+15:08:46 round 12: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2882 ms)
+15:08:48 round 12: keys Return: {"outcome":"done"} (357 ms)
+15:08:48 round 12: keys ctrl+u: {"outcome":"done"} (358 ms)
+15:08:49 round 13: type, terminal true: {"outcome":"done"} (1141 ms)
+15:08:54 round 13: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2856 ms)
+15:08:56 round 13: keys Return: {"outcome":"done"} (357 ms)
+15:08:56 round 13: keys ctrl+u: {"outcome":"done"} (339 ms)
+15:08:57 round 14: type, terminal true: {"outcome":"done"} (1160 ms)
+15:09:01 round 14: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2843 ms)
+15:09:03 round 14: keys Return: {"outcome":"done"} (355 ms)
+15:09:04 round 14: keys ctrl+u: {"outcome":"done"} (358 ms)
+15:09:05 round 15: type, terminal true: {"outcome":"done"} (1170 ms)
+15:09:09 round 15: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2862 ms)
+15:09:11 round 15: keys Return: {"outcome":"done"} (351 ms)
+15:09:11 round 15: keys ctrl+u: {"outcome":"done"} (358 ms)
+15:09:13 round 16: type, terminal true: {"outcome":"done"} (1195 ms)
+15:09:17 round 16: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2876 ms)
+15:09:19 round 16: keys Return: {"outcome":"done"} (345 ms)
+15:09:19 round 16: keys ctrl+u: {"outcome":"done"} (354 ms)
+15:09:20 round 17: type, terminal true: {"outcome":"done"} (1169 ms)
+15:09:25 round 17: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2868 ms)
+15:09:27 round 17: keys Return: {"outcome":"done"} (363 ms)
+15:09:27 round 17: keys ctrl+u: {"outcome":"done"} (358 ms)
+15:09:28 round 18: type, terminal true: {"outcome":"done"} (1192 ms)
+15:09:33 round 18: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2859 ms)
+15:09:34 round 18: keys Return: {"outcome":"done"} (361 ms)
+15:09:35 round 18: keys ctrl+u: {"outcome":"done"} (359 ms)
+15:09:36 round 19: type, terminal true: {"outcome":"done"} (1186 ms)
+15:09:40 round 19: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2878 ms)
+15:09:42 round 19: keys Return: {"outcome":"done"} (358 ms)
+15:09:43 round 19: keys ctrl+u: {"outcome":"done"} (342 ms)
+15:09:44 round 20: type, terminal true: {"outcome":"done"} (1178 ms)
+15:09:48 round 20: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2889 ms)
+15:09:50 round 20: keys Return: {"outcome":"done"} (334 ms)
+15:09:50 round 20: keys ctrl+u: {"outcome":"done"} (346 ms)
+15:09:51 round 21: type, terminal true: {"outcome":"done"} (1187 ms)
+15:09:56 round 21: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2875 ms)
+15:09:58 round 21: keys Return: {"outcome":"done"} (355 ms)
+15:09:58 round 21: keys ctrl+u: {"outcome":"done"} (345 ms)
+15:09:59 round 22: type, terminal true: {"outcome":"done"} (1188 ms)
+15:10:04 round 22: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2848 ms)
+15:10:05 round 22: keys Return: {"outcome":"done"} (361 ms)
+15:10:06 round 22: keys ctrl+u: {"outcome":"done"} (358 ms)
+15:10:07 round 23: type, terminal true: {"outcome":"done"} (1208 ms)
+15:10:11 round 23: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2877 ms)
+15:10:13 round 23: keys Return: {"outcome":"done"} (359 ms)
+15:10:14 round 23: keys ctrl+u: {"outcome":"done"} (346 ms)
+15:10:15 round 24: type, terminal true: {"outcome":"done"} (1160 ms)
+15:10:19 round 24: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2869 ms)
+15:10:21 round 24: keys Return: {"outcome":"done"} (335 ms)
+15:10:21 round 24: keys ctrl+u: {"outcome":"done"} (357 ms)
+15:10:22 round 25: type, terminal true: {"outcome":"done"} (1168 ms)
+15:10:27 round 25: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2848 ms)
+15:10:29 round 25: keys Return: {"outcome":"done"} (362 ms)
+15:10:29 round 25: keys ctrl+u: {"outcome":"done"} (337 ms)
+15:10:30 round 26: type, terminal true: {"outcome":"done"} (1141 ms)
+15:10:35 round 26: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2850 ms)
+15:10:36 round 26: keys Return: {"outcome":"done"} (342 ms)
+15:10:37 round 26: keys ctrl+u: {"outcome":"done"} (355 ms)
+15:10:38 round 27: type, terminal true: {"outcome":"done"} (1157 ms)
+15:10:42 round 27: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2880 ms)
+15:10:44 round 27: keys Return: {"outcome":"done"} (347 ms)
+15:10:44 round 27: keys ctrl+u: {"outcome":"done"} (344 ms)
+15:10:46 round 28: type, terminal true: {"outcome":"done"} (1167 ms)
+15:10:50 round 28: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2853 ms)
+15:10:52 round 28: keys Return: {"outcome":"done"} (363 ms)
+15:10:52 round 28: keys ctrl+u: {"outcome":"done"} (356 ms)
+15:10:53 round 29: type, terminal true: {"outcome":"done"} (1159 ms)
+15:10:58 round 29: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2863 ms)
+15:11:00 round 29: keys Return: {"outcome":"done"} (346 ms)
+15:11:00 round 29: keys ctrl+u: {"outcome":"done"} (341 ms)
+15:11:01 round 30: type, terminal true: {"outcome":"done"} (1159 ms)
+15:11:05 round 30: type, terminal false: {"outcome":"refused","reason":"not_pasted","message":"Nothing took the text: no text field has the focus. Click into the field first. In a terminal, set \"terminal\" to true."} (2877 ms)
+15:11:07 round 30: keys Return: {"outcome":"done"} (337 ms)
+15:11:08 round 30: keys ctrl+u: {"outcome":"done"} (335 ms)
+15:11:08 SUMMARY refused-paste: 0 calls threw in 30 rounds
+15:11:08 picture reads: 123; needed the nudge: 0; without a picture: 0

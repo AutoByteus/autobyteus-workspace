@@ -1,0 +1,21 @@
+Check: CRR-001 module graph, base against branch (type-only and dynamic imports included)
+Command: node tickets/done/linux-desktop-control-extension/evidence/code-review/CRR-001-module-graph.mjs <worktree> 1ef51a4a18 HEAD
+Commit: 82fd6d9dfd. Scope: autobyteus-server-ts/src, folders at depth 1
+
+files 2519 2521 edges 10676 10688
++ api/rest/application-pages.ts -> api/rest/application-required-extensions.ts (value)
++ api/rest/application-required-extensions.ts -> application-platform/runtime/application-platform-runtime-contracts.ts (type)
++ api/rest/application-required-extensions.ts -> api/security/application-page-origin.ts (value)
++ api/rest/application-required-extensions.ts -> api/rest/application-route-error.ts (value)
++ api/rest/index.ts -> api/rest/application-required-extensions.ts (value)
++ application-platform/required-extensions/application-required-extension-service.ts -> application-bundles/services/application-bundle-service.ts (type)
++ application-platform/required-extensions/application-required-extension-service.ts -> extensions/domain/extension-item.ts (value)
++ application-platform/required-extensions/application-required-extension-service.ts -> extensions/services/extension-manager.ts (type)
++ application-platform/runtime/application-platform-runtime-contracts.ts -> application-platform/required-extensions/application-required-extension-service.ts (type)
++ application-platform/runtime/build-application-platform-runtime.ts -> application-platform/required-extensions/application-required-extension-service.ts (value)
++ compositions/studio-application-services.ts -> extensions/services/extension-manager.ts (type)
++ standalone-application-host/api/register-standalone-application-rest.ts -> api/rest/application-required-extensions.ts (value)
+new module pairs: application-platform -> extensions
+two-way pairs base/head: 62/62
+largest cyclic group base/head: 79,2 / 79,2
+desktop-control in a cycle: false

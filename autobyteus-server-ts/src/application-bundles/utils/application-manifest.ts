@@ -11,6 +11,7 @@ import {
   type ApplicationConfigurationFieldDeclaration,
   parseApplicationAgentToolDeclarations,
   parseApplicationConfigurationFields,
+  parseApplicationRequiredExtensions,
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationRefusal } from "../domain/application-catalog-snapshot.js";
 import { contractVersionRefusal } from "./application-contract-refusal.js";
@@ -29,6 +30,7 @@ type ParsedManifest = {
   executionResourceSlots: ApplicationExecutionResourceSlotDeclaration[];
   agentTools: readonly ApplicationAgentToolDeclaration[];
   configurationFields: readonly ApplicationConfigurationFieldDeclaration[];
+  requiredExtensions: readonly string[];
 };
 
 export class ApplicationManifestParseError extends Error {
@@ -206,7 +208,7 @@ export const parseApplicationManifest = (
 
   const manifest = payload as ApplicationManifest & Record<string, unknown>;
   rejectLegacyField(manifest, "application manifest", "resourceSlots", "executionResourceSlots");
-  rejectUnknownFields(manifest, ["manifestVersion", "id", "name", "description", "icon", "ui", "backend", "executionResourceSlots", "agentTools", "configurationFields"], "Application manifest");
+  rejectUnknownFields(manifest, ["manifestVersion", "id", "name", "description", "icon", "ui", "backend", "executionResourceSlots", "agentTools", "configurationFields", "requiredExtensions"], "Application manifest");
   if (!manifest.ui || typeof manifest.ui !== "object" || Array.isArray(manifest.ui)) {
     throw new ApplicationManifestParseError("ui must be an object.");
   }
@@ -261,6 +263,7 @@ export const parseApplicationManifest = (
     executionResourceSlots: normalizeExecutionResourceSlots(manifest.executionResourceSlots),
     agentTools: parseApplicationAgentToolDeclarations(manifest.agentTools),
     configurationFields: parseApplicationConfigurationFields(manifest.configurationFields),
+    requiredExtensions: parseApplicationRequiredExtensions(manifest.requiredExtensions),
   };
 };
 

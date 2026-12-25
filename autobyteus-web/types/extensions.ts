@@ -7,8 +7,11 @@ export type ExtensionCatalogStatus = 'verified' | 'unverified' | 'unreachable'
 export const PRIVATE_NETWORK_ROLE = 'private-network'
 /** autobyteus-834: one computer's folder, used by the owner's other computers at the same path. */
 export const SHARED_FILE_SYSTEM_ROLE = 'shared-file-system'
-/** autobyteus-770: the engine computers run in (the Computer Engine), a virtual machine on this computer. */
-export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine' | typeof SHARED_FILE_SYSTEM_ROLE
+/**
+ * autobyteus-770 `computer-engine`: the engine computers run in (the Computer Engine), a virtual machine on this computer.
+ * autobyteus-60 `desktop-control`: sees and operates this computer's desktop for agents' tools.
+ */
+export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine' | typeof SHARED_FILE_SYSTEM_ROLE | 'desktop-control'
 export type ExtensionState = 'notAvailableHere' | 'notInstalled' | 'installing' | 'updating' | 'installed' | 'failed'
 
 /** What stops, in the extension's words (autobyteus-834, contract 6); `{node}` stands for the node's name. */

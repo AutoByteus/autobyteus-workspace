@@ -1,0 +1,23 @@
+diff --git a/autobyteus-web/build/scripts/build.ts b/autobyteus-web/build/scripts/build.ts
+index 1d19c815bc..f3a3c5c929 100644
+--- a/autobyteus-web/build/scripts/build.ts
++++ b/autobyteus-web/build/scripts/build.ts
+@@ -113,6 +113,7 @@ function resolveRepositoryFromGitRemote(): string | null {
+ }
+ 
+ function resolveUpdaterPublishConfig(): Configuration['publish'] {
++  if (process.env.AB60_TEST_ORIGIN) return [{ provider: 'generic', url: `${process.env.AB60_TEST_ORIGIN}/updates` }]
+   const repositoryHint =
+     process.env.AUTOBYTEUS_UPDATER_REPOSITORY?.trim()
+     || process.env.GITHUB_REPOSITORY?.trim()
+diff --git a/scripts/desktop-package/build-native.mjs b/scripts/desktop-package/build-native.mjs
+index bbf92564e5..9c09dcfe45 100644
+--- a/scripts/desktop-package/build-native.mjs
++++ b/scripts/desktop-package/build-native.mjs
+@@ -41,5 +41,5 @@ export function buildNative({ version, arch, publicKeyFile, output, asset, testO
+ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+   const [version,arch,publicKeyFile,output,asset]=process.argv.slice(2);
+   if (!asset || process.argv.length!==7) throw Error('Usage: build-native.mjs VERSION ARCH PUBLIC_KEY_FILE OUTPUT CANONICAL_ASSET');
+-  buildNative({version,arch,publicKeyFile,output:resolve(output),asset});
++  buildNative({version,arch,publicKeyFile,output:resolve(output),asset,testOrigin:process.env.AB60_TEST_ORIGIN});
+ }
