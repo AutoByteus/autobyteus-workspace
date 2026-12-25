@@ -12,6 +12,7 @@
 | CRR-006 | `api-e2e-test-review-report.md` | Proportional Test-Code Review, round 1 / API-REV-003 | `Pass` (10) | `Pass` | None |
 | CRR-007 | `code-review-report.md` | Implementation Review, round 6 / IR-004 | `Pass` | `Pass` (10) | None |
 | CRR-008 | `api-e2e-test-review-report.md` | Proportional Test-Code Review, round 2 / API-REV-004 | `Pass` (10) | `Not Applicable` | None |
+| CRR-009 | `code-review-report.md` | Implementation Review, round 7 / IR-005 | `Not Applicable` | `Pass` (9.9) | CR-005 (Low, new) |
 
 ## Revision Entries
 
@@ -225,3 +226,28 @@ No prior unresolved findings.
 - Material score or classification changes: None
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: autobyteus-945 also uses 6; `origin/personal` is at `427c1c59b9`, not merged here; AC-011 after the releases; AC-007, AC-010 and the last part of AC-002 with the user present
+
+### CRR-009 — Contract version 7 on the new bases
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Targeted Delta Review`: core merge `118d3ddc72`, extensions merge `426a2e4`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`
+- Relevant solution revision IDs: `SR-006` (DEC-012, DEC-013)
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-005`
+- Relevant API/E2E revision IDs: `API-REV-004`
+- Relevant delivery revision IDs: `DR-002`
+- Prior authoritative result: source review `Pass`, 10/10 (CRR-007); test-code review `Not Applicable` (CRR-008)
+- Current authoritative result: `Pass`, 9.9/10
+- What changed in the review result and why: autobyteus-945 released version 6, so Desktop Control is version 7; two document lines still say 6
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+No prior unresolved findings.
+
+- New or remaining finding IDs: CR-005 (Low)
+- Material score or classification changes: category 10 from 10 to 9.5
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the number until the merge; CR-005 for delivery's documentation sync
