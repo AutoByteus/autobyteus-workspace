@@ -534,8 +534,8 @@ rows, texts and widths are those of the design repository's
 - **A VPN the owner runs** (the extension's `ownerRun`, today **AutoByteus VPN**; autobyteus-945). While
   it is not started or joined, its Extensions card reads "Not set up" (grey) and the Nodes card "Not set up
   yet." with "Open <name>"; installing it in this window opens its settings. Everything is done on the
-  extension's own page, whose bridge can open Phone Setup or the Nodes page (`openPage`) and save a `.conf`
-  file (`saveFile`; `services/extensions/extensionPageBridge.ts`). Set up, the Nodes card reads "On <name> ·
+  extension's own page, phones included; its bridge can open Phone Setup or the Nodes page (`openPage`) and save
+  a `.conf` file (`saveFile`; `services/extensions/extensionPageBridge.ts`). Set up, the Nodes card reads "On <name> ·
   <VPN address>" with "Visible on my VPN", on by default, and **Found on your VPN** lists the network's other
   nodes with Control and Pair. Switching to it before it was set up does not wait for a network: its settings
   open afterwards, and a window that reaches the node only through the other provider cannot switch. Switching
@@ -549,7 +549,10 @@ rows, texts and widths are those of the design repository's
 - **A link to one extension** (`/settings?section=extensions&extension=<id>`; the application notice of autobyteus-72,
   a Windows share link, the first start on Windows): its card comes into view as soon as the list knows it, for Computer
   Engine its Shared folders when they are on the page. An installed extension's settings open first; one that becomes
-  installed later opens and comes into view again. A poll of the list in between scrolls nothing.
+  installed later opens and comes into view again. A poll of the list in between scrolls nothing. With `add=phone` or
+  `renew=<device>` beside it (Phone Setup on a VPN the owner runs; autobyteus-951), the named extension's page frame
+  reads them once, takes them out of the address and tells the page to open that panel (`open` in its first message,
+  `ExtensionPageFrame.vue`).
 - **Extensions → Network providers** (`ExtensionCard.vue`): one provider is on per node, so turning a
   second one on opens the switch dialog above. On a node in a container, Your VPN is "Not available on
   this node": the container cannot see the computer's VPN.

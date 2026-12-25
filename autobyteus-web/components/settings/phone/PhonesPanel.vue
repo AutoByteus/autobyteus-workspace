@@ -2,36 +2,39 @@
   <!-- Nodes › Phone Setup (autobyteus-395): connect a phone to the window's node, one tab per way to connect. -->
   <section class="mx-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="phones-panel">
     <div class="px-6 pb-6 pt-6">
-      <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-        <div class="min-w-[16rem] max-w-xl flex-1">
-          <h3 class="text-lg font-semibold leading-7 text-slate-900">{{ t('settings.components.settings.phone.panel.title') }}</h3>
-          <p class="mt-0.5 text-sm leading-6 text-slate-500" data-testid="phones-subtitle">
-            {{ subtitle.before }}<span class="font-medium text-slate-700">{{ store.nodeName }}</span>{{ subtitle.after }}
-          </p>
-        </div>
-        <div class="max-w-xs flex-shrink-0 sm:text-right" data-testid="phone-access">
-          <div class="flex items-center gap-3 sm:justify-end">
-            <span id="phone-access-label" class="text-sm font-medium text-slate-900">{{ t('settings.components.settings.phone.access.label') }}</span>
-            <span class="text-sm font-medium" :class="store.phoneAccessEnabled ? 'text-emerald-700' : 'text-slate-500'" data-testid="phone-access-state">
-              {{ store.phoneAccessEnabled ? t('settings.components.settings.phone.access.on') : t('settings.components.settings.phone.access.off') }}
-            </span>
-            <button
-              type="button"
-              role="switch"
-              class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:opacity-60"
-              :class="store.phoneAccessEnabled ? 'bg-emerald-500' : 'bg-slate-300'"
-              :aria-checked="store.phoneAccessEnabled"
-              aria-labelledby="phone-access-label"
-              :disabled="store.isLoading"
-              data-testid="phone-access-switch"
-              @click="store.setPhoneAccessEnabled(!store.phoneAccessEnabled)"
-            >
-              <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="store.phoneAccessEnabled ? 'translate-x-5' : 'translate-x-0.5'" />
-            </button>
+      <!-- autobyteus-951: the switch stands beside the title while the card has room for both, else under it on the left. -->
+      <div class="phones-head">
+        <div class="phones-head-row">
+          <div class="min-w-0 max-w-xl flex-1">
+            <h3 class="text-lg font-semibold leading-7 text-slate-900">{{ t('settings.components.settings.phone.panel.title') }}</h3>
+            <p class="mt-0.5 text-sm leading-6 text-slate-500" data-testid="phones-subtitle">
+              {{ subtitle.before }}<span class="font-medium text-slate-700">{{ store.nodeName }}</span>{{ subtitle.after }}
+            </p>
           </div>
-          <p class="mt-1 text-xs leading-5 text-slate-500" data-testid="phone-access-line">
-            {{ store.phoneAccessEnabled ? t('settings.components.settings.phone.access.onLine') : t('settings.components.settings.phone.access.offLine') }}
-          </p>
+          <div class="phones-access" data-testid="phone-access">
+            <div class="phones-access-switch flex items-center gap-3">
+              <span id="phone-access-label" class="text-sm font-medium text-slate-900">{{ t('settings.components.settings.phone.access.label') }}</span>
+              <span class="text-sm font-medium" :class="store.phoneAccessEnabled ? 'text-emerald-700' : 'text-slate-500'" data-testid="phone-access-state">
+                {{ store.phoneAccessEnabled ? t('settings.components.settings.phone.access.on') : t('settings.components.settings.phone.access.off') }}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:opacity-60"
+                :class="store.phoneAccessEnabled ? 'bg-emerald-500' : 'bg-slate-300'"
+                :aria-checked="store.phoneAccessEnabled"
+                aria-labelledby="phone-access-label"
+                :disabled="store.isLoading"
+                data-testid="phone-access-switch"
+                @click="store.setPhoneAccessEnabled(!store.phoneAccessEnabled)"
+              >
+                <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="store.phoneAccessEnabled ? 'translate-x-5' : 'translate-x-0.5'" />
+              </button>
+            </div>
+            <p class="mt-1 text-xs leading-5 text-slate-500" data-testid="phone-access-line">
+              {{ store.phoneAccessEnabled ? t('settings.components.settings.phone.access.onLine') : t('settings.components.settings.phone.access.offLine') }}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -41,7 +44,7 @@
       <!-- autobyteus-945: under WSL's NAT other devices cannot reach this node, so there are no tabs. A phone on the
            owner's VPN still can: the VPN's setup stands above the card, under its name. -->
       <template v-else-if="store.wslNetworking === 'nat'">
-        <VpnPhoneSetup v-if="ownVpn" v-bind="vpnSetup" titled @taken="press = null" />
+        <VpnPhoneSetup v-if="ownVpn" v-bind="vpnSetup" titled @taken="press = false" />
         <WslNetworkSetupCard :port="store.wslPort" :docker-name="store.kind === 'local_container' ? store.nodeName : undefined" @reload="open" />
       </template>
       <template v-else>
@@ -80,7 +83,7 @@
         </div>
 
         <!-- autobyteus-945: with a VPN the owner runs as the node's provider, the VPN tab adds the phone to it. -->
-        <VpnPhoneSetup v-if="ownVpn && store.selectedWay === 'vpn'" v-bind="vpnSetup" @taken="press = null" />
+        <VpnPhoneSetup v-if="ownVpn && store.selectedWay === 'vpn'" v-bind="vpnSetup" @taken="press = false" />
         <PhoneWayTab v-else :key="store.selectedWay" :way="store.selectedWay" />
       </template>
     </div>
@@ -110,14 +113,14 @@ const store = usePhoneAccessStore();
 const route = useRoute();
 const router = useRouter();
 /**
- * autobyteus-945: "Add a phone" and "New code" on the VPN's page arrive in the address. One press makes one code: the
- * request is read once and taken out of the address, so this page opened again, or reloaded, does not repeat it. `press`
- * keeps it until a VPN setup that stays takes it (`taken`).
+ * autobyteus-945, autobyteus-951: "Next: connect AutoByteus" on the VPN's page arrives in the address. One press shows
+ * one code: the request is read once and taken out of the address, so this page opened again, or reloaded, does not
+ * repeat it. `press` keeps it until a VPN setup that stays takes it (`taken`).
  */
 const asked = route?.query.way === 'vpn';
-const press = shallowRef(asked ? { renew: typeof route.query.renew === 'string' ? route.query.renew : '' } : null);
+const press = shallowRef(asked);
 if (asked) {
-  const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== 'way' && key !== 'renew'));
+  const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== 'way'));
   void router.replace({ query: rest, hash: route.hash });
 }
 /** autobyteus-945: the node's provider while it is a VPN the owner runs, and on; its tab carries its name. */
@@ -169,7 +172,7 @@ function onTabKey(event: KeyboardEvent, way: ConnectionWay): void {
 /** Reads the node's provider and the ways: at the start, and again after the WSL card restarted the node. */
 async function open(): Promise<void> {
   await Promise.all([store.load(), extensions.refresh()]);
-  // The VPN's tab opens first; "Add a phone" on the VPN's own page asks for it too. Without tabs (WSL's NAT) nothing
+  // The VPN's tab opens first; "Next: connect AutoByteus" on the VPN's own page asks for it too. Without tabs (WSL's NAT) nothing
   // else selects the way a code is made for, so it is selected whether or not the VPN is ready yet.
   if (ownVpn.value && (store.wslNetworking === 'nat' || asked || store.readiness.vpn.ready)) store.selectWay('vpn');
 }
@@ -181,3 +184,13 @@ onBeforeUnmount(() => {
   void store.discardCode();
 });
 </script>
+
+<style scoped>
+.phones-head { container-type: inline-size; }
+.phones-head-row { display: flex; flex-direction: column; gap: 0.75rem; }
+@container (min-width: 40rem) {
+  .phones-head-row { flex-direction: row; align-items: flex-start; justify-content: space-between; column-gap: 2rem; }
+  .phones-access { max-width: 20rem; flex-shrink: 0; text-align: right; }
+  .phones-access-switch { justify-content: flex-end; }
+}
+</style>

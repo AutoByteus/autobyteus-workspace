@@ -157,6 +157,8 @@ onBeforeUnmount(() => store.close());
  */
 const route = useRoute();
 const wanted = typeof route.query.extension === 'string' ? route.query.extension : null;
+/** autobyteus-951: the link opens a phone's panel on that page (`add=phone`, `renew=<device>`). */
+const opensPanel = route.query.add !== undefined || route.query.renew !== undefined;
 let shown = false;
 let opened = false;
 const wantedState = computed(() => {
@@ -178,6 +180,11 @@ watch(wantedState, async (state) => {
   // A share link means the Computer Engine's Shared folders, when they are on the page.
   const sharedFolders = wanted === 'computer-engine' ? document.getElementById('shared-folders') : null;
   (sharedFolders ?? cardOf(wanted))?.scrollIntoView({ block: 'start' });
+  // autobyteus-951: the page of a network the owner makes tells its height a moment later, so its card is brought up
+  // once more. A phone's panel brings itself into view.
+  if (opened && store.itemOf(wanted)?.ownerRun && !opensPanel) {
+    setTimeout(() => cardOf(wanted)?.scrollIntoView({ block: 'start' }), 500);
+  }
 }, { immediate: true });
 
 /** autobyteus-945: settings that opened for a network to set up (after Install, after a switch to it) come into view. */

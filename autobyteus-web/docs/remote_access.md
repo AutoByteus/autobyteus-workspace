@@ -151,21 +151,26 @@ The pairing exchange and paired-device records belong to the node whose window m
 
 ### On AutoByteus VPN
 
-A VPN the owner runs (the extension's `ownerRun`; autobyteus-945) is added to a phone here, with one scan
-(`components/settings/phone/VpnPhoneSetup.vue`). The third tab carries the provider's name and is **Recommended**.
+A VPN the owner runs (the extension's `ownerRun`; autobyteus-945) gets a phone in two steps, one code each
+(autobyteus-951). The WireGuard code is on the VPN's own page (Settings → Extensions), which draws it and shows when the
+phone is on the VPN. This tab (`components/settings/phone/VpnPhoneSetup.vue`) shows only AutoByteus's code. It carries
+the provider's name and is **Recommended**.
 
-- **On the computer that runs the VPN:** **Show QR code** makes a code for the free WireGuard app (the node's
-  `POST /rest/private-network/phones`; the code holds a key, so it is shown once and never stored). The page follows
-  the phone: on the VPN, then connected. When AutoByteus on the phone is opened it offers the computer by name and
-  pairs with one tap (the node's `added-phone` routes, once, within 30 minutes of the code). **AutoByteus asks for a
-  code?** shows Phone Setup's own code instead.
-- **A new code for a phone the node knows** (the VPN's address or port changed) has two steps and ends with the phone
-  back on the VPN.
-- **On a computer that joined**, phones are added where the VPN runs; a phone already on the VPN gets Phone Setup's
-  usual code.
-- **Add a phone** and **New code** on the VPN's own page open Phone Setup on this tab with the code at once (for New
-  code, that phone's). One press makes one code: the panel reads the request once and takes it out of the address, so
-  coming back to the page or reloading it makes no other.
+- **What it says** comes from the node's `GET /rest/private-network/phones` (every 2 s while the tab is open): one
+  sentence and the button that helps, the first that is true for any phone (`utils/phoneAccess/vpnPhoneStep.ts`): a phone
+  on the VPN waits for AutoByteus (**Show QR code**); a phone needs a new WireGuard code (**New code**); a phone's switch
+  is off; every phone is connected; no phone yet (**Add a phone**). A phone that connects while the tab is open is named
+  first.
+- **Add a phone**, **Add another phone** and **New code** open the VPN's page with its panel open
+  (`/settings?section=extensions&extension=<id>&add=phone` or `&renew=<device>`).
+- **AutoByteus's code** is laid out as step 2 of that path (`PhoneCodeBlock.vue`). When AutoByteus on the phone is
+  opened it also offers the computer by name and pairs with one tap (the node's `added-phone` routes, once, within 30
+  minutes of the WireGuard code).
+- **Next: connect AutoByteus** on the VPN's page (`openPage`) opens this tab with the code already there, unless Phone
+  access is off. One press shows one code: the panel reads the request once and takes it out of the address.
+- **On a computer that joined**, phones are added where the VPN runs; the tab says so and shows the code.
+- **An extension older than contract 8** on the computer that runs the VPN: the tab asks to update it, since its page
+  cannot add phones yet.
 - The `vpn` way's address is the node's VPN address with port 8000 (`utils/phoneAccess/ownNetworkAddress.ts`). It is
   ready without a probe: the VPN runs inside the node, so this computer is not on it.
 - While no phone can be added (the VPN's program does not run, or this node is not on the VPN yet), the tab says why and

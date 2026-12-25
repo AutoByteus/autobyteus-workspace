@@ -3,14 +3,15 @@
  * frame with an opaque origin, so the bridge accepts a message only when its `event.source` is that frame's window and
  * replies to that window. `{ id, call, input }` becomes one action call; `{ resize: { height } }` (no id, no reply)
  * sets the frame's height, clamped to 48–2000 px. When the page loads it is told once, as `{ locale, ownComputer,
- * nodeName }`: the app's language, whether this window is that computer's own desktop window, and the node's name.
+ * nodeName, open }`: the app's language, whether this window is that computer's own desktop window, the node's name, and
+ * (autobyteus-951) what another page asked this page to open, or `null`.
  * `{ openUrl }` (no id, no reply; autobyteus-661) opens an `https:` link in the owner's browser, at most one per
  * extension every 3 seconds; the link is never logged.
  * autobyteus-834: `{ id, pickFolder: true }` opens the system's folder window and answers `{ path }` (null when closed),
  * in the computer's own window only; `{ statusChanged: true }` (no id, no reply) has the card read its status now. A
  * refused call's answer carries its `code`.
- * autobyteus-945 (no id, no reply): `{ openPage: 'phoneSetup' | 'manageNodes', device? }` opens one of these two pages of
- * the app (`device`: Phone Setup shows that phone's new code); `{ saveFile: { fileName, content } }` saves a `.conf`
+ * autobyteus-945 (no id, no reply): `{ openPage: 'phoneSetup' | 'manageNodes' }` opens one of these two pages of the app
+ * (a `device` beside it, as contract 6 and 7 pages send, is ignored); `{ saveFile: { fileName, content } }` saves a `.conf`
  * file of at most 64 KB with the system's own save, which a sandboxed frame cannot. Its content is never logged.
  */
 export const EXTENSION_PAGE_MIN_HEIGHT = 48
@@ -36,12 +37,16 @@ export const isOpenableExtensionPageUrl = (url: unknown): url is string => {
   }
 }
 
+/** autobyteus-951: what a link from another page of the app asked an extension page to open. */
+export type ExtensionPageOpen = Readonly<{ panel: 'addPhone' } | { panel: 'newCode'; device: string }>
+
 /** What a page is told once, when it has loaded. */
 export type ExtensionPageWindow = Readonly<{
   locale: string
   /** This window is the computer's own desktop window: it can open the system's folder window. */
   ownComputer: boolean
   nodeName: string
+  open: ExtensionPageOpen | null
 }>
 
 export type ExtensionPageBridge = Readonly<{
@@ -66,7 +71,7 @@ export const connectExtensionPage = (input: Readonly<{
   /** The system's folder window; `null` when this window is not the computer's own. */
   folderPicker: () => (() => Promise<string | null>) | null
   statusChanged: () => void
-  openPage: (page: ExtensionPageTarget, device: string | null) => void
+  openPage: (page: ExtensionPageTarget) => void
   saveFile: (fileName: string, content: string) => void
   now?: () => number
 }>): ExtensionPageBridge => {
@@ -76,7 +81,7 @@ export const connectExtensionPage = (input: Readonly<{
     if (!page || event.source !== page) return
     const message = event.data as {
       id?: unknown; call?: unknown; input?: unknown; resize?: { height?: unknown }; openUrl?: unknown; pickFolder?: unknown; statusChanged?: unknown
-      openPage?: unknown; device?: unknown; saveFile?: { fileName?: unknown; content?: unknown } | null
+      openPage?: unknown; saveFile?: { fileName?: unknown; content?: unknown } | null
     } | null
     if (!message || typeof message !== 'object') return
     if (message.id === undefined && message.openUrl !== undefined) {
@@ -105,8 +110,7 @@ export const connectExtensionPage = (input: Readonly<{
       return
     }
     if (message.id === undefined && (message.openPage === 'phoneSetup' || message.openPage === 'manageNodes')) {
-      const device = typeof message.device === 'string' && message.device.length <= 128 ? message.device : null
-      input.openPage(message.openPage, device)
+      input.openPage(message.openPage)
       return
     }
     if (message.id === undefined && message.saveFile) {
@@ -138,8 +142,8 @@ export const connectExtensionPage = (input: Readonly<{
   }
   window.addEventListener('message', onMessage)
   return Object.freeze({
-    pageLoaded: ({ locale, ownComputer, nodeName }: ExtensionPageWindow) =>
-      input.frame()?.contentWindow?.postMessage({ locale, ownComputer, nodeName }, '*'),
+    pageLoaded: ({ locale, ownComputer, nodeName, open }: ExtensionPageWindow) =>
+      input.frame()?.contentWindow?.postMessage({ locale, ownComputer, nodeName, open }, '*'),
     dispose: () => window.removeEventListener('message', onMessage),
   })
 }

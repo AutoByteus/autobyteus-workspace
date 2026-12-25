@@ -62,6 +62,27 @@ describe('extensionsStore (Settings → Extensions of this window\'s node)', () 
     expect(queryMock).toHaveBeenCalledTimes(4)
   })
 
+  it('autobyteus-951: a read after the window changed its node starts over before it asks, also without the page', async () => {
+    queryMock.mockResolvedValueOnce(list([installed()]))
+    const store = useExtensionsStore()
+    await store.refresh()
+    store.openPages['voice-input'] = true
+
+    queryMock.mockResolvedValueOnce(list([installed()]))
+    await store.refresh()
+    expect(store.openPages).toEqual({ 'voice-input': true })
+
+    windowNode.bindingRevision = 2
+    let whileReading: unknown
+    queryMock.mockImplementationOnce(async () => {
+      whileReading = { list: store.list, openPages: { ...store.openPages } }
+      return list([item()])
+    })
+    await store.refresh()
+    expect(whileReading).toEqual({ list: null, openPages: {} })
+    expect(store.itemOf('voice-input')?.state).toBe('notInstalled')
+  })
+
   it('allows Install and Update only with a verified catalog (V13)', async () => {
     const store = useExtensionsStore()
     queryMock.mockResolvedValueOnce(list([item()], 'unreachable'))
