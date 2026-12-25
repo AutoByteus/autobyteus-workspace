@@ -1,0 +1,34 @@
+Check API-35 (negative control): can this lab see the AC-016 fault?
+Commits: server and launcher 9040f2c0ea; the MEMBER runs round 1's program 69d9606 (sha256 82b84ddff2b053d1...), the server 316b242
+Environment: own Lima VM; member node on its own network home-lan (172.30.0.0/24) behind MASQUERADE; 2026-12-25 00:11 CET
+
+## the router passes nothing from an address or port the member has not sent to (probe on the member's network)
+member's network: br-7a7617c6e7fe; its mapping as the server sees it: 172.17.0.1:59635
+probes seen leaving (any interface): PROBE945-other-address PROBE945-other-port 
+packets the member's network received with a probe marker: 0
+packets it received from the real server meanwhile: 8
+
+## the wrong name saved, then corrected; one line per 30 s of a 5 s watch (answers was true only in the first line)
+$ (server) setAddress {address: vpm.lab.test, port: 51820}  at 23:05:33Z
+$ (server) setAddress {address: 203.0.113.10, port: 51820}  at 23:08:40Z
+$ (server) setAddress {address: vpm.lab.test, port: 51820}  at 23:05:33Z
+23:05:33Z member={"state":"member","answers":true} | server says vpm.lab.test:51820, member moving, last seen 2026-12-24T23:05:33Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:05:38Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member moving, last seen 2026-12-24T23:05:33Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:05:43Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member moving, last seen 2026-12-24T23:05:33Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:05:58Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member moving, last seen 2026-12-24T23:05:33Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:06:28Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member moving, last seen 2026-12-24T23:05:33Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:06:59Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member moving, last seen 2026-12-24T23:06:58Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:07:29Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member moving, last seen 2026-12-24T23:06:58Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:08:00Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member away, last seen 2026-12-24T23:06:58Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:08:30Z member={"state":"member","answers":false} | server says vpm.lab.test:51820, member away, last seen 2026-12-24T23:06:58Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+$ (server) setAddress {address: 203.0.113.10, port: 51820}  at 23:08:40Z
+23:08:41Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:06:58Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:08:46Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:06:58Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:08:51Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:06:58Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:09:06Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:09:03Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:09:36Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:09:03Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:10:07Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:09:03Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:10:37Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:09:03Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:11:08Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:09:03Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+23:11:38Z member={"state":"member","answers":false} | server says 203.0.113.10:51820, member old, last seen 2026-12-24T23:11:08Z | member file={"address":"vpm.lab.test","port":51820,"lastAnswered":null}
+lines with answers:true in the whole watch: 1 of 72

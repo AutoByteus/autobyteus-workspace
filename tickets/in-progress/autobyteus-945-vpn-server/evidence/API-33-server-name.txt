@@ -1,0 +1,18 @@
+Check API-33 (AC-017): the server's name on members and phones after the vpn command
+Commits: workspace 9040f2c0ea, program 316b242, extension 209cd1f (1.0.0)
+Environment: own Lima VM (Ubuntu 24.04, Docker 29.1.3), computer name studio-server; lab catalog, program folder, name server and public-address stand-ins; 2026-12-25 00:03 CET
+
+## the member (a second node, installed and joined with the join code vpn printed)
+$ page action on the member
+{"output":{"state":"member","server":"studio-server","port":51820,"ip":"10.94.0.2","answers":true}} [200]
+$ member state file, server entry only
+{"role":"member","ip":"10.94.0.2","server":{"name":"studio-server","address":"203.0.113.10","port":51820,"localAddress":null,"lastAnswered":{"address":"203.0.113.10","port":51820}}}
+
+## the phone (AutoByteus debug app on the emulator, tunnel on): the offer before the one tap
+Screen: "studio-server is on your VPN", button "Connect to studio-server" (API-33-phone-offer.png).
+
+## made anew
+vpn after a port change recreated the server container (API-32 step 5): hostname studio-server, the joined node still shows studio-server.
+An existing node recreated by vpn (API-14): hostname studio-server (before: a container ID).
+studio-server
+{"output":{"state":"member","server":"studio-server","port":51840,"ip":"10.94.0.2","answers":true}} [200]

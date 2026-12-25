@@ -2,36 +2,40 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (`SR-012`)
+- Requirements Doc: `requirements-doc.md` (`SR-014`/`SR-015`)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
 - Design Spec (required on every route): `design-spec.md`, with `data-contract.md`
 - Supplemental Task Artifacts: approved screens `autobyteus-web-design/tickets/done/autobyteus-vpn-945/ui-ux-spec.md`
 - Design Review Report: `design-review-report.md`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (`IR-005`)
+- Implementation Handoff: `implementation-handoff.md` (`IR-007`)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md`
-- Code Review Revision Record: `code-review-revision-record.md` (`CRR-004` pass; `CRR-005` pass of the Windows addition)
+- Code Review Report: `code-review-report.md` (round 7)
+- Code Review Revision Record: `code-review-revision-record.md` (`CRR-007` pass; round 1: `CRR-004`, `CRR-005`)
 - Delivery Revision Record (delivery re-entry only): `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: code review pass `CRR-004`; then the Solution Designer's answer on Windows (`DEC-012`, `SR-012`); then, during the round, code review pass `CRR-005` of the Windows addition (`IR-006`), added to this round
-- Prior Investigation Reviewed: none
+- Current API/E2E Revision ID: `API-REV-002` (round 1: `API-REV-001`, commit `219e37a8fb`)
+- Current Investigation Round: 2
+- Trigger: code review pass `CRR-007` on `IR-007`: the fixes for round 1's `API-24`, `API-29`, `API-31`, `API-32`
+- Prior Investigation Reviewed: this file as committed in `219e37a8fb`, with the report and revision record there
 - Latest Authoritative Investigation: this file
 
-Code under test: workspace `79824ba852` (the code is `286e4de772`; later commits change ticket documents only),
-extensions `b878fef`, program `0c66797`. Runs and builds happen in my own clones under `/private/tmp/945-api.*`,
-never in the ticket worktrees.
+Code under test (round 2): workspace `9040f2c0ea` (later commits change ticket documents only), program `316b242`,
+extensions `209cd1f` (not pushed). Round 1 ran `286e4de772`/`1db6cbf876`, program `0c66797`/`69d9606`, extensions
+`b878fef`/`9e0ff5c`. No merge of the base since, so no merge rerun plan: the diff since round 1 decides reuse.
+Runs and builds happen in my own clones under `/private/tmp/945-r2.*`, never in the ticket worktrees.
 
-From 2026-12-24 20:27 also: workspace `1db6cbf876` (HEAD `9615d3c144`), extensions `9e0ff5c`, program `69d9606`
-(the Windows addition). Its changes: the node reports that it runs in the Windows app; the program's `page` answer
-carries `canStart` and refuses `start`; the extension page shows a sentence instead of Start; Phone Setup
-(`PhonesPanel.vue`, `VpnPhoneSetup.vue`). No changed file is a build input of `TESTING.md`'s Fresh-Start list, so
-API-10 and API-11 hold. Join, devices, address, port, launcher, phone apps and provider switch have no code change, so
-API-12 to API-21 hold; Phone Setup results are looked at again on the new build (API-18, 28, 30).
+Changed since round 1 (18 files outside the ticket folder, plus the other two repositories):
+- server: `extension-manager.ts`, new `extension-starts.ts` (an extension that is on is `starting` until the node has
+  tried to start it), their tests and `tests/unit/private-network/headless-vpn-start.test.ts`;
+- web: `PhonesPanel.vue`, `VpnPhoneSetup.vue` (a press is read once and taken out of the address), their specs;
+- launcher (bash, PowerShell, revision, test): `--hostname` for a node with `VPN_PORT`;
+- docs: `private_vpn.md`, `remote_access.md`, `extensions.md`, the server's Docker `README.md`;
+- program `69d9606..316b242`: `member.go` (keeps the last public address that answered), `view.go` (`onMac`),
+  `state.go`, the test bind, new `wrongname_test.go`;
+- extensions `9e0ff5c..209cd1f`: `page.js`, `texts.js`, tests (the two Mac sentences).
 
 ## Current Requirement And Design Basis
 
@@ -39,12 +43,18 @@ A third network provider, AutoByteus VPN: a WireGuard program the node runs, as 
 administrator password and no network setting changed (REQ-001, 002). A server is started from the Extensions page or,
 on a computer without a window, with the launcher's `vpn` command (REQ-011). Computers join with a code that works once
 for 30 minutes; a phone scans one WireGuard code and then taps once in AutoByteus (REQ-005, 013). The server comes back
-after restarts and address, name or port changes (REQ-007, 008, 014, 015). Windows joins only (REQ-017, `DEC-012`),
-built and reviewed during this round (`AC-014`).
+after restarts and address, name or port changes (REQ-007, 008, 014, 015). Windows joins only (REQ-017, `DEC-012`).
+
+New in `SR-014`/`SR-015`: a server set up with `vpn` carries the computer's name (REQ-013, `AC-017`, `DEC-015`, D-16);
+a joined computer keeps the address that worked until the new one has answered (REQ-015, `AC-016`, `DEC-014`, D-15:
+member file `server.lastAnswered`); a Mac's owner is told before macOS asks about incoming connections (REQ-018,
+`AC-015`, `DEC-013`, D-14: two sentences shown when `onMac`). The design's Risks row also asks API/E2E to try once, on
+a Mac, whether macOS asks again after an update of the unsigned program; if it does and devices stay away until
+"Allow", that goes back to the Solution Designer.
 
 ## Supported Scenarios And Real Usage
 
-- Designer use cases covered (`UC-*`): UC-001 to UC-011.
+- Designer use cases covered (`UC-*`): UC-001 to UC-011 (round 2 runs again what the fixes reach).
 - Real-use scenarios added from investigating the implemented behavior (case IDs in Planned Cases): `vpn` on a server
   that already runs a node (API-14); UDP port already in use on the server (API-13); a join while the provider's
   firewall still drops the port (API-16); a Mac with its application firewall on (API-24).
@@ -53,19 +63,17 @@ built and reviewed during this round (`AC-014`).
 
 ## Changed Behavior Summary
 
+Round 2 (what the fixes change; the rest of the feature is as round 1 validated it):
+
 | UC ID / Boundary | Status | Upstream Evidence | Coverage Consequence |
 | --- | --- | --- | --- |
-| UC-001 server without a window | New | launcher `vpn`, `vpn-start`, `HeadlessVpnStart` | Real Docker, real program, both codes used from another computer |
-| UC-002 owner starts at home | New | extension page, program `server` | Install and Start on macOS and Linux nodes |
-| UC-003 domain name | New | `address` package | Name update and address change with a test name server |
-| UC-004 join by code | New | page/Nodes → `member` | A second node joins, controls and pairs |
-| UC-005 phone | New | `added-phone` routes, phone apps | Real WireGuard app on an emulator |
-| UC-006 WireGuard file | New | page `makeFile`, `saveFile` | Kernel WireGuard with the page's file |
-| UC-007 see and remove | New | page `remove`, `deviceRemoved` | Removed device is cut off |
-| UC-008, UC-011 come back | New | program server/member | Restarts, sleep, address, port |
-| UC-009 stop, switch, remove | Changed | `provider-switch.ts` `cause`, dialogs | Switch between this VPN and Tailscale in the running app |
-| UC-010 "Your VPN" and Tailscale | Passing through | contract additions optional | Existing tests |
-| Windows app offers no server | New, built during this round (`CRR-005`) | REQ-017 | `AC-014`: API-27, API-28, API-30 |
+| UC-001 `vpn` on a node it has to start | Changed | `extension-starts.ts`: an on extension is `starting` until tried | API-29 on a real Docker |
+| UC-005 "Add a phone" / "New code" | Changed | `PhonesPanel.vue` reads the press once | API-31 in the running app with a phone's tunnel |
+| UC-011 a wrong server name | Changed (REQ-015, `AC-016`) | program `member.go` `lastAnswered` | API-32 behind a router that drops unknown packets |
+| UC-002 on a Mac with a firewall | Changed (REQ-018, `AC-015`) | program `onMac`, page sentences | API-24; the update question API-34 |
+| UC-001, UC-005 the server's name after `vpn` | Changed (`AC-017`) | launcher `--hostname` | API-33 on a real Docker |
+
+Round 1's table of the whole feature is in this file at `219e37a8fb`.
 
 ## Changed Surface And Boundary Classification
 
@@ -132,87 +140,76 @@ built and reviewed during this round (`AC-014`).
 
 ## Independent Group Pick
 
-Written on 2026-12-24 19:2x from the requirements doc, design spec, data contract, approved screens, `TESTING.md`,
-`TEST-CATALOG.md` and the changed file list, **before** opening `implementation-handoff.md`.
+Round 2's pick, written from the changed requirement and design lines and the diff since round 1, **before** opening
+`implementation-handoff.md` (round 1's pick: this file in `219e37a8fb`).
 
 | Group | Reason | Cross-cutting kind (or `—`) |
 | --- | --- | --- |
-| `extensions` | Contract version 6 (`ownerRun`, `needsSetup`, `removeWarning`, `host()`, `deviceRemoved`, `openPage`, `saveFile`): server extensions, the Extensions screen, the page bridge; the extension package itself | 5 (GraphQL types) |
-| `remote-collaboration` | Private network: phones, headless start, role, provider switch, visibility, routes; Nodes cards and switch dialog; stores `privateNetworkNodes`, `ownVpn` | 1 (new required inputs), 3 (one-argument address check removed) |
-| `remote-access` | Paired-phone record gains `privateNetworkDevice`; pairing exchange; Phone Setup components | — |
-| `node-access` | New exempt route `added-phone`; control socket `vpn-start`; `LocalControlSocket` has a new input | "Any new route"; 1 |
-| `phone` | `utils/phoneAccess` (in this group's folders): provider tab, this network's address | — |
-| `settings` | New predefined server setting (visibility of an owner-run network) | — |
-| `web-shell` | New English and Chinese message files | — |
-| `build-release` | Public Docker launcher (bash and PowerShell), launcher revision, launcher tests; fresh-start build if build inputs changed | — |
-| `android-app` | `autobyteus-android/`: added-node finder and first screen | — |
-| `ios-app` | `autobyteus-ios/`: added-node finder and first screen | — |
-| `computers` | Shared fixture `extension-packages.ts` and the contract version the engine's live test refuses (6 → 7) | 7 (shared fixtures) |
-| `server-lifecycle`, `migrations`, `projects`, `app-runtime` | The server composition changed (`build-studio-server.ts` passes the extensions to node access); the catalog names these four with `remote-collaboration` for that kind. Startup is what can break: their startup E2E files, not the whole groups | 9 |
-| `others` | Every ticket | — |
-| Outside this catalog | `autobyteus-extensions` package tests; the VPN program's Go tests in `autobyteus-tailscale` | — |
+| `extensions` | `extension-manager.ts` and the new `extension-starts.ts`; the extension package's page | 3 (what `starting` means changed) |
+| `remote-collaboration` | the headless `vpn` start waits while the extension is `starting`; its unit test changed | 3 |
+| `remote-access` | `PhonesPanel.vue`, `VpnPhoneSetup.vue` | — |
+| `build-release` | launcher bash and PowerShell, launcher revision and test; the server's Docker `README.md` is a fresh-start build input, and server and web sources the builds compile changed | — |
+| `others` | every ticket | — |
+| Outside this catalog | the program's Go tests; the extension package's tests | — |
 
-Unaffected: the runtime groups, `agent-runs`, `streaming`, `conversation-view`, `composer`, teams/orgs/collaboration,
-memory, history, files, terminal, app SDK/catalog/pages/config, `llm-providers`, `updates`, `desktop-shell` (no
-Electron main or preload file changed), `message-gateway`, `ts-*` and the stream contracts (no `autobyteus-ts` or
-contract package file changed).
+Not changed since round 1, so round 1's results for them stand: `node-access` (no route or guard change), `phone`,
+`settings`, `web-shell`, `android-app`, `ios-app`, `computers`, `server-lifecycle`, `migrations`, `projects`,
+`app-runtime` (the server composition is as in round 1; kind 9 does not apply: `startEnabled()` is called where it was).
 
-Union, after reading the Test Impact Plan:
+Union, after reading the handoff's Test Impact Plan (its rows for this round):
 
 | Group | In Which Pick | What API/E2E Does With It |
 | --- | --- | --- |
-| `extensions`, `remote-collaboration`, `remote-access`, `node-access`, `build-release`, `android-app`, `ios-app`, `computers`, `server-lifecycle`, `migrations`, `projects`, `app-runtime`, `web-shell`, `others` | Both | Reuse IMP-09–12, 19, 20, 22–26 (code unchanged since); add the real-system cases below |
-| `settings` | API/E2E only | The implementation put the changed Settings pages' tests under other groups. This group's code list holds `services/server-settings*`, which changed: run its server tests (API-01) |
-| `phone` | API/E2E only | `utils/phoneAccess` is one of its folders and `MobilePairedShell.vue` imports from it: run the group's web folders (API-02) |
+| `extensions`, `remote-collaboration`, `remote-access`, `build-release`, `others` | Both | Reuse IMP-33 to IMP-38 and the code review's round 7 checks; real-system cases below |
+| `node-access`, `android-app`, `ios-app`, `computers`, `server-lifecycle`, `migrations`, `projects`, `app-runtime`, `web-shell` | Handoff's whole-ticket list; not in my round 2 pick | Nothing under them changed since round 1, where they were picked and passed. No difference to resolve |
 
 ## Existing Durable Coverage Inventory
 
+Round 1's inventory holds for everything unchanged (file at `219e37a8fb`). What this round added or changed:
+
 | Path / Test | Current Assertion Or Intent | Related Requirement / Acceptance Criteria / Design | Validity Decision | Evidence | Action |
 | --- | --- | --- | --- | --- | --- |
-| server `tests/unit/private-network/**`, `tests/e2e/private-network/added-phone-routes.e2e.test.ts` | phone routes, roles, headless start, switch cause | AC-003, 009, 010, 012 | Still Valid | IMP-19, IMP-24; CRR-004 | reuse |
-| server `tests/unit/node-access/**`, `tests/e2e/node-access/phone-list-surface.e2e.test.ts` | exempt route list, control socket | AC-010, 012 | Still Valid | IMP-19 | reuse |
-| server `tests/unit/extensions/**`, `fixtures/extension-packages.ts`, computers role and live tests | contract 6 fields | AC-009 | Still Valid (live engine test is gated, not run) | IMP-19 | reuse |
-| web specs under `components/settings`, `stores`, `services/extensions`, `utils/phoneAccess`, `localization` | VPN tab, cards, dialogs, texts | UC-002–009 | Still Valid | IMP-20, IMP-25 | reuse |
-| `scripts/tests/test_public_docker_launcher_*.py`, Windows smoke | `vpn` command against a fake Docker | AC-009, 012 | Still Valid; real Docker not exercised | IMP-22, IMP-23 | reuse; API-12–15 use a real Docker |
-| extensions `tests/*.test.mjs` | package actions against a scripted program | AC-009, UC-002–009 | Still Valid | IMP-26 (181 pass) | reuse |
-| program `internal/**/*_test.go` | server, member, codes, restarts, address, port | AC-004, 005, 006, 011 | Still Valid | IMP-23 (three systems) | reuse; lab measures the real thing |
-| Android and iPhone tests | added-node finder and offer | AC-010 | Still Valid | IMP-09–12; only the shown name changed since | reuse |
+| server `unit/extensions/extension-manager.test.ts` (2 cases), `unit/private-network/headless-vpn-start.test.ts` (2 cases) | starting until tried, started once; `vpn-start` on a node just started | UC-001, AC-012 | Still Valid | IMP-33 (fail before, pass after) | reuse |
+| web `VpnPhoneSetup.spec.ts` (5 cases), `PhonesPanel.spec.ts` | one press, one code | UC-005 | Still Valid | IMP-34 | reuse |
+| launcher `test_public_docker_launcher_vpn.py` | `--hostname` against a fake Docker | D-16, AC-017 | Still Valid; a real Docker not exercised | IMP-37 | reuse; API-33 on a real Docker |
+| program `member_test.go`, `wrongname_test.go`, `address_test.go` | order of addresses; a wrong name behind a test router; `onMac` | AC-016, D-14 | Still Valid | IMP-35 (fail on the old `member.go`, and on a mutation) | reuse; API-32 on real network layers |
+| extensions `private-network-autobyteus.test.mjs` (1 case) | the Mac sentences on a stand-in frame | AC-015, D-14 | Still Valid | IMP-36 | reuse; API-24 on the real page |
 
 ## Planned Cases
 
+Round 2, in the order to run. Case IDs of round 1 are reused. "Round 1 stands" cases are listed after the table.
+
 | Case ID | Use Case And Criteria (UC / AC / Requirement IDs) | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
 | --- | --- | --- | --- | --- | --- | --- |
-| API-01 | AC-009 (`settings` group) | No user sequence | server settings | Reused | IMP-19 ran the `settings` group at `a875668f5f`; the two server files changed since (network composition, server-part host) are not its code | my first note said only my pick had this group; IMP-19 did run it |
-| API-02 | AC-009 (`phone` group) | No user sequence | web phone shell | Existing Test | the group's web folders, `vitest run` | only in my pick |
-| API-03 | AC-003, 009, 010, 012 | No user sequence | server | Reused | IMP-19, IMP-24; for the Windows addition IMP-29 | server code at `07d7736d79` is the code under test |
-| API-04 | AC-009, 010; UC-005 | No user sequence | web | Reused | IMP-20, IMP-25, IMP-27; for the Windows addition IMP-28, IMP-29 and the code review's phone specs (33 pass) | the web files changed by the addition are under `components/settings/phone` |
-| API-05 | AC-009, 012; program | No user sequence | launcher (fake Docker), program | Reused | IMP-22, IMP-23; for the Windows addition IMP-28, IMP-29, IMP-32 | launcher unchanged; program `69d9606` ran its tests and CI |
-| API-06 | AC-009; UC-002–009 | No user sequence | extension package | Reused | IMP-26; for the Windows addition IMP-29 | package `9e0ff5c` ran its tests |
-| API-07 | AC-010 | No user sequence | phone apps | Reused | IMP-09–12 | two lines of shown name and README changed since |
-| API-08 | repository rules | No user sequence | repository | Existing Test | `pnpm check:module-cycles --ticket`, `pnpm check:test-catalog` in my clone | the guideline asks for it at API/E2E |
-| API-10 | build inputs changed | No user sequence | server image | Temporary Probe | fresh export of the commit, `Dockerfile.monorepo`, in my VM | the release job's build; the image is then the lab's node |
-| API-11 | build inputs changed | No user sequence | desktop build | Temporary Probe | fresh clone, frozen install, release job commands (macOS arm64) | the app is then the lab's member and macOS server |
-| API-12 | UC-001; AC-001 (Linux), 008, 012; REQ-002, 011 | UC-001, as written | launcher, real Docker, node, program | Journey | `vpn` on a clean server VM | a real server, real `docker run`; not a repository test |
-| API-13 | UC-001; REQ-014 | Passed | launcher | Journey | `vpn` again; port held by another program; `vpn --port` | real Docker refusal |
-| API-14 | UC-001; persisted data | Passed | launcher upgrade | Journey | node made by the base launcher, then `vpn` | existing owners |
-| API-15 | UC-004; AC-002, 012; REQ-004, 005, 010 | UC-004, as written | desktop app, Electron proxy, two nodes | Journey | isolated app joins with the code, adds the node with the access code over the VPN, controls it, pairs | the shell path no check has used |
-| API-16 | UC-004; REQ-005 | Passed | join while the port is dropped | Journey | firewall drops the UDP port; join; open it | the common mistake the printed line warns about |
-| API-17 | UC-005; AC-010; REQ-009, 010, 013 | UC-005, as written | real WireGuard app, AutoByteus app, node | Journey | emulator: add phone, import the code's file, switch on, one tap; a device not just added is refused | real WireGuard app, never tried |
-| API-18 | UC-005 "New code" (VIS-058, 059) | UC-005, as written | page, node, phone | Journey | ask a new code for the phone; old and new one tried | covered only by specs |
-| API-19 | UC-006, 007; AC-004; REQ-006 | UC-006, as written | page file, kernel WireGuard | Journey | make the file, `wg-quick up`, reach the node, remove, try again; random packets | real WireGuard, not the program's own |
-| API-20 | UC-008; AC-005; REQ-007, 009 | UC-008, as written | restart and sleep | Journey | 20 restarts of the server container with idle devices, timed; a member paused and resumed | real container restarts |
-| API-21 | UC-011; AC-011; REQ-014, 015 | UC-011, as written | page port change, members | Journey | one computer connected, one off; change port; `vpn` again; new code | reviewer asked; real page |
-| API-22 | UC-003, 008; AC-006; REQ-003, 008 | UC-003, as written | name server, update address, member | Journey | enter a name with an update address; move the server; time until the member is back | whole chain never run |
-| API-23 | UC-004; AC-003; REQ-005 | UC-004, as written | codes and logs | Journey | a used code; a code after 31 minutes; scan all logs for codes and keys | on the real nodes' logs |
-| API-24 | UC-002, UC-004, UC-008; AC-001 (macOS); REQ-002; design Risks row on the macOS firewall | Passed | desktop app on macOS | Journey | macOS VM with its application firewall on: Install, Start, join from another computer, quit and reopen | macOS desktop server never tried outside loopback; the design names the firewall prompt as untried |
-| API-25 | UC-009; AC-009 | UC-009, as written | switch dialog, visibility | Journey | switch between this VPN and Tailscale (stand-in program) in the running app | dialog only in specs |
-| API-26 | UC-007 (phone part); REQ-006 | UC-007, as written | page Remove, node phones list, phone | Journey | after API-18: remove the paired phone in the VPN page; the phone is cut off and no longer listed or accepted as a connected phone | added in this run: API-19 removed a file device only |
-| API-27 | UC-002, UC-004; AC-014; REQ-017 | UC-002, UC-004, as written | app and node told they run in the Windows app (`AUTOBYTEUS_WSL_NETWORKING` `nat`, `mirrored`), extension page, program | Journey | a new isolated app of the new build and a Docker node behind NAT: no Start and the sentence; `start` asked anyway is refused; Join works; both modes | the built change, in a running app |
-| API-28 | UC-005 on a joined computer; AC-014; REQ-013, 017 | UC-005, as written | Phone Setup on the joined Windows-mode computer, phone app | Journey | `nat`: the VPN's block above the WSL card with the usual code for the VPN address; the phone on the VPN uses that code and reaches that computer through the server; `mirrored`: tabs as elsewhere | a phone using the code was never run |
-| API-29 | UC-001, UC-011; AC-011, AC-012; REQ-011 | Passed | launcher `vpn` on an existing node it has to start | Journey | `vpn` after the port change; `vpn` after the node was stopped | found during API-21 |
-| API-30 | UC-005; AC-014 (changed reload behaviour) | Passed | Phone Setup while the VPN is not ready, then ready | Journey | on the new build: open Phone Setup while the VPN's program is down or still starting; it becomes usable by itself | `CRR-005` changed when the panel asks again |
-| API-31 | UC-005, UC-011; AC-011; REQ-013 | Passed | Phone Setup on the VPN's server after a phone's new code, phone tunnel | Journey | give a phone a new code, scan it, see it back; look at Manage Nodes; come back to Phone Setup; watch the page's requests and the phone's tunnel | seen once during API-18: returning made a further code and cut the phone off |
-| API-32 | UC-011 (a wrong name); no criterion says what should happen | Passed | server address a name a connected computer cannot resolve, then corrected | Temporary probe | after API-22: with the Mac cut off by the unresolvable name, change the server's address back and watch whether the Mac returns by itself | seen during API-22; its result informs a requirement question, it cannot pass or fail a criterion |
+| API-03 | AC-009, 012 | No user sequence | server | Reused | IMP-33, IMP-38 (`2673c21adc`); code review round 7: `unit/extensions`, `unit/private-network`, 176 pass | server unchanged since |
+| API-04 | UC-005; AC-009 | No user sequence | web | Reused | IMP-34, IMP-38; code review round 7: `components/settings`, 549 pass | web unchanged since `3d4595432b` |
+| API-05 | AC-016, 017; program, launcher | No user sequence | program, launcher (fake Docker) | Reused | IMP-35, IMP-37; review's race check on `316b242`; program CI `51676854106` (macOS, Ubuntu, Windows: success, read by me); PowerShell run `51679919953` | the commits under test |
+| API-06 | AC-015 | No user sequence | extension package | Reused | IMP-36 (`209cd1f`) | the commit under test |
+| API-08 | repository rules | No user sequence | repository | Reused | IMP-38: module cycles, test catalog; code review round 7: module cycles | ran on `9040f2c0ea` |
+| API-10 | build inputs; changed server sources | No user sequence | server image | Temporary Probe | fresh export of `9040f2c0ea`, `Dockerfile.monorepo`, in my VM | a real build of this commit; the lab's nodes |
+| API-11 | build inputs; changed web sources | No user sequence | desktop build | Temporary Probe | fresh clone, frozen install, release job commands (macOS arm64) | a real build of this commit; the app of API-24 and API-31 |
+| API-12 | UC-001; AC-001 (Linux), 008, 012 | UC-001, as written | launcher, real Docker | Journey | `vpn` on a clean server | the launcher's `run` changed |
+| API-33 | UC-001, UC-005; AC-017; REQ-013 | UC-001, as written | real `docker run --hostname`, members, phone app | Journey | after `vpn`: the name on the server's page, a joined computer's page and Nodes, the phone's one-tap offer; again after the container was made anew | `--hostname` never ran on a real Docker |
+| API-29 | UC-001, UC-011; AC-011, AC-012; REQ-011 | Passed | launcher `vpn` on a node it has to start | Journey | port changed on the page, `vpn`; then node stopped, `vpn`, repeated 10 times; the same answers timed | failed in round 1 (`CR-945-07`) |
+| API-14 | UC-001; persisted data | Passed | launcher upgrade | Journey | node made by the base launcher, then `vpn` with this launcher: data kept, name set | the container is now made with another argument |
+| API-32 | UC-011; AC-016; REQ-015 | Passed | member behind a router that drops unknown packets; page; restart | Journey | wrong name saved; then right one; again with a member restart; again with a new port in the same Save (then `vpn` publishes it) | failed requirement question of round 1, now `AC-016` |
+| API-35 | AC-016 (the lab can see the fault) | No user sequence | the same lab | Temporary Probe | the same wrong name with round 1's program `69d9606` in the member: it must stay cut off; a packet from an unused address must not reach the member | a lab that cannot fail proves nothing |
+| API-22 | UC-003; AC-006; REQ-008 | UC-003, as written | name server, update address, member | Journey | after API-32, with the right name saved: move the server's public address; time until the member is back | the member's order of addresses changed |
+| API-20 | UC-008; AC-005; REQ-009 | UC-008, as written | restart | Journey | 5 restarts of the server container with the member idle, timed | the member's order of addresses changed |
+| API-31 | UC-005, UC-011; AC-011; REQ-013 | Passed | Phone Setup on the VPN's server, real WireGuard app | Journey | New code and Add a phone, then another section tab and back, a way tab and back, reload, back/forward; count codes; the phone's tunnel | failed in round 1 (`CR-945-08`) |
+| API-30 | UC-005; AC-014 | Passed | Phone Setup while the VPN is not ready, then ready | Journey | in API-31's set-up: the program unable to run, "Add a phone", restore | the panel's mount changed |
+| API-24 | UC-002, UC-004, UC-008; AC-001 (macOS), AC-015; REQ-018 | Passed | desktop app on macOS with the firewall on | Journey | Install, Start; the port note's sentence; a first join: "Don't Allow"; the help's sentence and its path in System Settings; allow; join; sentence gone; quit and reopen; zh-CN | failed in round 1 (`CR-945-09`); the sentences were never seen beside a real question |
+| API-34 | UC-002; REQ-018; design "Risks" (try once before release) | Passed | extension update on that Mac | Journey | after API-24: publish 1.0.1 with another build of the program, press Update, let the devices reconnect; does macOS ask, and do they stay away until "Allow"? | not tried anywhere |
+| API-36 | UC-002; REQ-018; design "Risks" (the unsigned program after an update); platform darwin-x64 | Passed | extension update with a program that carries no signature at all, on that Mac | Temporary Probe | after API-34: build darwin/amd64 0.1.2 and 0.1.3 from the same source, serve them in the lab catalog under the arm64 file name, take the first one (allow it), update to the second, make the second computer call in; does macOS ask again? | the release leaves the Intel Mac program unsigned (only darwin/arm64 is signed by Go's linker); API-34 updated a signed one. Added during round 2 after API-34 |
+| API-21 | UC-011; AC-011; REQ-014, 015 | UC-011, as written | port changed on the server with one computer connected and one off | Journey | lab server; lab member connected; my isolated app joined and then quit; change the port, `vpn`; the member comes back by itself; the app is started again, shows the old address, takes a new code and keeps its name | a joined computer's choice of address changed (D-15, `member.go`); added during round 2, after the other cases |
+| API-37 | AC-017; REQ-013 (D-16); PowerShell launcher | No user sequence | PowerShell launcher on the fake Docker | Existing suite | the launcher's VPN tests with PowerShell 7 on the path: its cases were skipped everywhere so far | the Windows CI run checks `vpn` but not the `--hostname` value (code review CRR-007); added during round 2 |
+| API-38 | AC-005, AC-011 (both verified as "Automated") | No user sequence | program tests | Existing suite | `TestDevicesComeBackAfterTheServerCrashes` (20 rounds) and `TestANewPort` on `316b242` | AC-005 asks for 20 restarts in a row and API-20 did 5 this round; added when the report was checked |
+
+Round 1 stands (no code it exercises changed): API-01, API-02, API-07; API-13 (the held-port refusal; `vpn.sh`
+gained only the name), API-15, API-16, API-17, API-19 (`join.go`, relay, phone apps and the server side of the
+program unchanged), API-23 (codes; this round's logs are scanned again), API-25 (on/off and update are covered by
+IMP-33's manager tests; API-34 updates in a running app), API-26, API-27, API-28 (Windows mode: only the press
+handling of the shared panel changed, covered by its specs, IMP-34).
 
 - Test progress log needed: `Yes`
 
@@ -220,14 +217,14 @@ Union, after reading the Test Impact Plan:
 
 | Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
 | --- | --- | --- | --- | --- | --- | --- |
-| API-24 | The owner has his Mac's firewall on, installs, presses Start, adds a computer, joins it with the code from the other computer; later quits and reopens the app | An owner who keeps the firewall on, at home | None: the firewall is a standing setting | The server's address is set to the VM's own LAN address, in place of a forwarded router port, so no code carries the real public address. The second computer is on the same virtual network | Passed | |
-| API-13 | The owner runs `vpn` again for a new code; on another server another program already listens on 51820, so he reads the message and passes `--port` | The server's owner: codes run out after 30 minutes; 51820 is WireGuard's usual port | At most one (the port is taken) | A small program holds the UDP port, as a WireGuard already running would | Passed | |
+| API-24 | The owner has his Mac's firewall on, installs, presses Start, reads the port note, joins a computer with the code; macOS asks; he clicks "Don't Allow" out of caution; the computer does not get in; he reads the help, goes to the place it names, allows it, joins again; later quits and reopens | An owner who keeps the firewall on and is wary of a program he does not know | One (he declines once) | The server's address is set to the VM's own LAN address in place of a forwarded router port; the public-address lookup is answered by a stand-in. The second computer is on the same virtual network | Passed | |
+| API-34 | Weeks later AutoByteus offers an update of the extension; the owner presses Update; his computers reconnect by themselves | The same owner | None: the program is not signed, so every version is another file to macOS | The "next version" is this program built again with another version number, listed in the lab's catalog | Passed | |
+| API-36 | As API-34, on an Intel Mac: allowed at the first join, weeks later an update of the extension, computers reconnect | The same owner, with an Intel Mac and its firewall on | None: every Intel build is unsigned | Intel hardware is replaced by the same x86_64 build running under Rosetta in my Apple Silicon VM; the catalog hands it out under the arm64 file name. The firewall entry of the earlier program is removed first, so that the first Intel build is a first install | Passed | |
+| API-29 | The owner changes the port on the page, or stops the node, and later runs `vpn` again | The server's owner (`stop` is a launcher command; the design says `vpn` publishes a changed port) | None | The node is stopped with `docker stop` in the repeats | Passed | |
 | API-14 | An owner who has run a Docker node for months updates the launcher and types `vpn` | The owner, to reach that node from away | None | The base launcher makes the node first | Passed | |
-| API-16 | The owner pastes the join code while his provider's firewall still drops UDP, sees the failure, opens the port, tries again | The owner: cloud providers close UDP by default | One (he had not opened it yet) | A firewall rule in the lab, removed when he "opens" it | Passed | |
-| API-29 | The owner changes the port on the page, or stops the node, and later runs `vpn` again to publish the port or get codes | The server's owner: the design says `vpn` publishes a changed port; `stop` is a launcher command | None | The node is stopped with `docker stop` in the repeat runs | Passed | |
-| API-30 | The owner opens Phone Setup right after the node (re)starts, or after the VPN's program stopped and is being restarted by the extension, and waits | The owner adding a phone | One (he opens the page during the few seconds of the start or restart) | The program process is killed once. A single kill restarts it within 1 s, too fast to open the page in the gap, so my test computer's copy of the program is also renamed until the page has been opened: it holds the "cannot start yet" state open | Passed | |
-| API-31 | The owner changes the port, presses "New code" for his phone, replaces the entry in WireGuard by scanning, reads "… is back on your VPN.", looks at another section tab of Nodes (Manage Nodes), then comes back to Phone Setup | The owner, who has just repaired his phone and moves around the same screen, for example to check the node list | None | First time (in API-18): real buttons; the camera scan is replaced by decoding the on-screen QR and importing the file. Repeat: the renew view is opened by its URL in place of the "New code" press, because that button shows only while an address is out of date | Passed | |
-| API-32 | The owner changes the server's address to a domain name with a typo (the box "keeps the name up to date" unticked, so nothing checks the name), sees the connected computers drop, and changes the address back | The owner, moving from a bare IP to a name | One (he mistypes the name, or enters it before the record exists) | In the lab the name is one only the lab's name server knows, so the Mac cannot resolve it: the same as a name that does not exist | Passed | |
+| API-32 | The owner of a server changes its address to a name with a typo while a computer is connected from another home; sees it drop or stay; restarts that computer's app; corrects the name. Another time he changes the port in the same Save and runs `vpn` (or updates his router) | The owner, moving from a bare IP to a name | One (a typo, or the name entered before its record exists) | The "other home" is a container network whose router passes only answers from where the computer sent; the wrong name is one the lab's name server does not know | Passed | |
+| API-31 | The owner changes the port, presses "New code" for his phone, scans, sees it is back, looks at Manage Nodes and comes back, switches the way tabs, reloads the page. Or presses "Add a phone" and does the same | The owner, who has just repaired or added his phone and moves around the same screen | None | The camera scan is replaced by decoding the on-screen QR and importing the file. "New code" shows only while an address is out of date | Passed | |
+| API-30 | The owner presses "Add a phone" right after the node (re)starts, while the VPN's program cannot run yet, and waits | The owner adding a phone | One (he presses during the few seconds) | The program is renamed until the page has been opened: it holds "cannot start yet" open | Passed | |
 
 ## Durable Coverage To Add
 
@@ -243,31 +240,25 @@ None.
 
 ## Desktop Application Validation Plan
 
-- Desktop framework / shell: Electron.
-- Testing guideline used: `TESTING.md` (isolated desktop instance).
-- Web-equivalent behavior: the Settings pages, the extension page.
-- Shell-specific or lifecycle behavior: the node's relay proxy for VPN addresses, the embedded server running the
-  program, save-file.
-- Chosen validation approach: an isolated instance of my own fresh build as the joining computer; the same build in a
-  macOS VM as a server.
-- How the run avoids disturbing an already-running desktop application: own data directory, ports and profile. On the
-  host the isolated instance only **joins**; Start is never pressed there (it would listen on the real network and ask
-  the real lookup services).
+- Desktop framework / shell: Electron. Testing guideline used: `TESTING.md` (isolated desktop instance).
+- Chosen approach: my own fresh build of `9040f2c0ea` in a macOS VM as the server with the firewall on (API-24,
+  API-34); an isolated instance of it on this Mac as the joining computer, which only connects outwards and on which
+  Start is never pressed. Phone Setup's journey (API-31) on the lab's Docker server through its own web page, or on the
+  isolated app, whichever serves the page of that node.
+- How the run avoids disturbing an already-running desktop application: own data directory, ports and profile.
 
 ## Live Environment And Fixture Plan
 
-- Startup order: VM → Docker and registry → server image (API-10) → lab image (the same plus the three developer
-  overrides and the lab CA) → lab services (catalog, packages, program, name server, lookup and update stand-ins) →
-  `vpn` → members → phone.
-- Environment choices that materially affect the run: the lab image differs from the release image only by the
-  overrides and the CA; the Mac reaches the server at the VM's address (`vpn --address`), lab containers at the looked-up
-  documentation address.
-- Health / readiness checks: the launcher's own answer; node health; program status through the page.
-- Seed data: none beyond what the journeys make.
-- Evidence to capture: command output, container and port listings, node and program logs, page screenshots, packet
-  captures for silence, timings.
-- Owned processes and temporary state to clean up: the VM, registry, emulator, AVD, macOS VM clone, isolated app, lab
-  keys.
+- Startup order: my Linux VM with its own Docker → server image (API-10) → lab image (the same plus the three developer
+  overrides and the lab CA) → lab services (catalog, packages, program, name server, address lookup and update
+  stand-ins) → `vpn` → member behind its own router → phone.
+- What differs from a user: the lab image's overrides and CA; "public" addresses from `203.0.113.0/24` on the VM; the
+  member's "other home" is a container network with source-filtering NAT; the macOS server uses its LAN address in place
+  of a forwarded port, and its lookup is stood in for this time (round 1's deviation).
+- Lab certificate authority, keys, codes, access codes: made for the run, deleted with it.
+- Owned processes and temporary state to clean up: the Linux VM, the emulator and AVD, the macOS VM, the isolated app,
+  keys and `/private/tmp/945-r2.*`.
+- One heavy job at a time; `uptime` read before each.
 
 ## Not Tested / Infeasible / Deferred
 
@@ -275,26 +266,22 @@ None.
 | --- | --- | --- | --- | --- |
 | AC-007: the user's phone on mobile data with Tailscale off | his phone and mobile network | the phone path fails outside a lab | Yes | user, in the beta |
 | Real router, real domain provider, real iPhone (D-11), a real Android phone | the user's equipment and accounts; not to be touched | port forwarding, carrier NAT, iOS address visibility | Yes | user, in the beta (`DEC-011`) |
-| Joining from a real Windows PC | accepted unproven until the beta by the Solution Designer (message of this round, with `DEC-012`); no PC was used | a Windows member differs from the lab | No | accepted |
-| The WSL card's "Restart WSL" reload while a VPN is on | needs Windows with WSL; nothing here can restart WSL | the panel not showing the VPN again after that restart | No | component specs only |
+| A real Windows PC and WSL, the card's "Restart WSL" | accepted unproven until the beta (`SR-012`); no PC is used | a Windows member differs from the lab | No | accepted |
 | AC-013 | needs the published releases | a release differs from local builds | No | Delivery |
-| Docker Desktop, Windows PowerShell 5.1 | not available here safely | the launcher differs there | No | Windows CI ran PowerShell 7 (IMP-23) |
-| The release build's signing on macOS; Gatekeeper | no signing identity here; Gatekeeper is off in the VM image; no signing file changed | the signed app behaves differently from the unsigned build | No | Delivery's pipeline |
-| Windows firewall prompt; a macOS firewall prompt again after a program update | no Windows PC; no second program version to update to | a later update could ask again and cut devices off until someone answers at the server (not tried) | No | with the design answer on API-24 |
+| Docker Desktop; Windows PowerShell 5.1; `--hostname` from PowerShell on a real Docker | not available here safely (CI's Windows runner has a fake Docker) | the launcher differs there | No | Windows CI (`51679919953`) |
+| The release build's signing on macOS; Gatekeeper | no signing identity here; Gatekeeper is off in the VM image | the signed app behaves differently | No | Delivery's pipeline |
+| A joined Mac that the server calls first after a restart | named "not tried" in the design's Risks row | such a Mac might be asked without having been told | No | design's stated risk |
 
 ## Ambiguities Or Reroute Triggers
 
 | Issue | Classification | Evidence | Recommended Owner |
 | --- | --- | --- | --- |
-| A Windows computer as the server cannot be reached | Requirement Gap — **answered**: `DEC-012`, `REQ-017`, built (`IR-006`) and validated | `solution-revision-record.md` `SR-012` | none further |
-| A Mac with its application firewall on asks to allow `autobyteus-vpn` when the first device connects; unanswered, the join fails and nothing says why. The design's Risks row expects the page's "doesn't connect?" help to name it, and the approved screens give that help three checks, none about it | Design Impact (approved risk handling not built; the sentence is not designed). Also to decide: whether signing the released program would avoid the prompt | API-24, `evidence/API-24-macos-firewall.txt` and its three screenshots | Solution Designer, after failure-origin review |
-| A connected computer that cannot resolve a newly saved server name takes it anyway, is cut off, and stays cut off after the owner corrects the address; it needs a new code (the server lists it "away" at first and "old", which offers New code, when read again at 21:53). No requirement says what should happen (`REQ-015` covers computers that learn a change) | Requirement Gap | API-32, `evidence/API-32-unresolvable-name.txt` | Solution Designer |
+| Round 1's three open points (Windows as server; the Mac's firewall question; a wrong server name) | **Answered**: `DEC-012`/`REQ-017`; `DEC-013`/`REQ-018`; `DEC-014`/`REQ-015` and `AC-016` | `solution-revision-record.md` `SR-012`, `SR-014` | none further |
 
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No`
 - Reroute Required Before Validation Execution: `No`
-- After execution: round result `Fail` (API-24, API-29, API-31); routed to failure-origin review
 - Recommended Owner If Reroute Required: `N/A`
-- Notes: `AC-001` now means macOS and Linux (`SR-012`).
+- Notes: round 1's decision (`Fail`: API-24, API-29, API-31) is in the revision record, `API-REV-001`.

@@ -1,0 +1,20 @@
+Check API-11 (round 2): the desktop release job's build from a fresh clone
+Commit: workspace 9040f2c0ea
+Environment: macOS 26 arm64 host, Node 22.21.1, clean env -i; 2026-12-25 00:12 CET
+Commands: check_repository_artifact_hygiene.py, check_licensing.py, pnpm install --frozen-lockfile, the job's 'pnpm build:electron:mac -- --arm64' with its variables, then the job's verify steps
+Not done from the job: pip setuptools (runner setup), signing certificate import (secret)
+
+9040f2c0ea feat(launcher): the VPN's server carries the computer's name
+Repository artifact hygiene check passed.
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.5.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.5.zip
+BUILD_DONE
+
+--- the job's verify steps
+PASS prisma arm64 engines
+PASS terminal runtime
+[mac-signing-policy] Command failed: codesign --verify --deep --strict --verbose=2 <scratch>/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+<scratch>/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app: code has no resources but signature indicates they must be present
+Signing policy: Not Tested. codesign --verify fails on an unsigned build; the job signs with APPLE_SIGNING_IDENTITY, which only the runner has.
+Signing, build-script and workflow files changed since the base (git diff --name-only 480382a1bb..9040f2c0ea -- autobyteus-web/scripts autobyteus-web/build .github): none
