@@ -423,9 +423,12 @@ Grok 2.x can report only a total at `turn_completed`. Until any call has
 reported numbers in this session, record each positive total once
 (`grok_acp_turn`, gross input includes cache). The total updates the run's
 runtime and model and clears any older prompt reading, unlike a Claude
-reconciliation. It adds tokens, cost and the calls that the turn report names
-(`modelCalls`, as `model_calls_in_total`), but no call speed or context fill.
-A total without that number adds no calls, and the views then show none.
+reconciliation. It adds tokens, cost and a number of calls
+(`model_calls_in_total`), but no call speed or context fill. That number is the
+one the turn report names (`modelCalls`), plus the calls that Grok leaves out
+of it when a message joins the running turn after an answer
+([Grok Build Runtime, Token usage](grok_build_runtime.md#token-usage)). When
+Grok names no number, the total adds no calls, and the views then show none.
 
 ### DeepSeek Harness
 
