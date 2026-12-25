@@ -54,3 +54,6 @@
 
 **Contract version 7 (2026-12-25, no new solution revision):** autobyteus-945 reached `origin/personal` first, so the rule of DEC-012 applies: 6 → 7.
 Nothing else in the design changes, so no new review; implementation merges, renumbers and reruns what the merge touches.
+
+**Release before the user's check (2026-12-25, no new solution revision):** decided by the user, DEC-013. Only the time and place of AC-002, AC-007 and
+AC-010's last evidence change; behavior and design do not.
