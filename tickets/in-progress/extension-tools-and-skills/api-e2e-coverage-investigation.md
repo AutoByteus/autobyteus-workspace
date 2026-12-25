@@ -150,7 +150,7 @@ Decided from the catalog before reading the Test Impact Plan.
 | Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
 | --- | --- | --- | --- | --- | --- | --- |
 | API-01 | AC-009 | No user sequence | source tree | Temporary Probe | search server `src` and web for the six names, the role and the classes | measurement |
-| API-02 | AC-005, AC-006, AC-007, AC-008, AC-011, AC-013 | No user sequence | unit, integration, web, rendered | Reused | IMP-03, IMP-06, IMP-08, IMP-11, IMP-18 to IMP-21 | server and web sources unchanged since those commits |
+| API-02 | AC-005, AC-006, AC-007, AC-008, AC-010, AC-011, AC-013 | No user sequence | unit, integration, web, rendered | Reused | IMP-03, IMP-06, IMP-08, IMP-11, IMP-14, IMP-18 to IMP-21 | server and web sources unchanged since those commits |
 | API-03 | AC-001 to AC-006, AC-013 | UC-002 to UC-005, as written | built server, native and MCP | Durable | the extension e2e folder after a fresh server build | existing journey |
 | API-04 | UC-005, AC-004 | UC-004, as written | restart with the extension on, idle runs, native and MCP | Durable | restart; next messages; tool answers, no notice | — |
 | API-05 | UC-005, AC-004 | Passed | restart while a run is mid-turn | Durable | hold the model's answer; restart; next message | — |
@@ -165,9 +165,11 @@ Decided from the catalog before reading the Test Impact Plan.
 | UPG-01 | DEC-006, AC-004 | Passed | released beta.10 data → this build | Journey | beta.10 + Desktop Control 1.0.0 in the test desktop, then this build | needs released artifacts and a desktop |
 | UPG-02 | UC-001, DEC-006 | Passed | card and operator page in that state | Journey | rendered pages | — |
 | UPG-03 | UC-006, AC-006, DEC-006 | Passed | update to 2.0.0, personal tick, then the operator package | Journey | signed test catalog with the packed 2.0.0 | — |
+| UPG-04 | REQ-009, REQ-010, AC-012 (second half) | Passed | published beta.10 node after 2.0.0 and the new operator are published | Journey | beta.10 in the test desktop: the card with 2.0.0 listed; 1.0.0 kept; then the operator package updated | thought of during the run; cheap before the release |
 | DESK-01 | UC-007, AC-010 | UC-007, as written | node → gateway → 2.0.0 → desktop | Journey | scripted model: look, click, drag, scroll, type, keys, stop, in use, forget | needs the test desktop |
 | DESK-02 | UC-007 | UC-007, as written | real Codex as operator on the test desktop | Journey | one task | real runtime sees the desktop picture |
 | FRESH-01 | build inputs | No user sequence | fresh clone | Temporary Probe | frozen install; Linux x64 desktop build; server package target | release proof |
+| SUITE-01 | restart-resume group (my pick; runs are restored with kits loaded) | No user sequence | built server | Existing Test | `vitest run tests/e2e/restart-resume` under `env -i` on the built server | the group is in my pick only |
 | GATE-01 | — | No user sequence | my test changes | Existing Test | typechecks, catalog, hygiene, licensing, secrets checks | — |
 
 - Test progress log needed: `Yes`
@@ -184,6 +186,7 @@ Decided from the catalog before reading the Test Impact Plan.
 | UPG-01 | A user with Desktop Control 1.0.0 updates AutoByteus | Everyone who installed 1.0.0 | 0 | — | Passed | |
 | UPG-02 | He opens Extensions and the operator's page | To see why the agent cannot use the desktop | 0 | — | Passed | |
 | UPG-03 | He updates Desktop Control, ticks it on the operator, later the operator package updates | The card offers the update; release order puts the operator last | 0 | — | Passed | |
+| UPG-04 | A person on the published beta, before updating AutoByteus: the catalog lists 2.0.0; he opens Extensions; he presses Update on the agents package | Every beta user between the publish and his own app update; the app offers a package update whatever its version | 0 for the card; 1 for the operator (package updated before the app) | The signed test catalog stands for the public one; replacing the package folder stands for the package update | Passed | |
 | RSK-01 | A restored run calls the tool before the extension's part has started | Nobody: a restored run posts nothing; a person writes seconds after the start | 2 | Would need a message and a model answer within the part's start | Drop | Extension parts start in the background after the node listens (`server-runtime.ts`) |
 
 ## Durable Coverage To Add
@@ -231,7 +234,14 @@ Decided from the catalog before reading the Test Impact Plan.
 
 ## Ambiguities Or Reroute Triggers
 
-`None`.
+- **Requirement Gap (found in UPG-04, sent to the Solution Designer):** what a person on an older AutoByteus keeps after
+  the new Computer Use Operator is published is not stated. Observed on the published beta.10 node with Desktop Control
+  1.0.0: with the old operator package its desktop tools reach the extension; with the new package the operator has
+  none of the six, is told "No longer available", and the new skill text tells it to ask the user to tick the
+  extension on the agent, which that version cannot do. REQ-009 itself holds (the node keeps 1.0.0 and says 2.0.0
+  needs a newer AutoByteus). No acceptance criterion fails. Evidence: `evidence/UPG-04-older-node.json`.
+  **Decided, DEC-009** (commit `814a2cb9ee`): accepted; the operator's skill says to update AutoByteus (`d9fab51`,
+  read), and the release notes say so. The six old names stay out of the package.
 
 ## Investigation Decision
 

@@ -28,3 +28,26 @@
 | 2026-12-25 23:06 | LIVE-05 | Completed | Pass | KIT-LIVE-codex-B, first run |
 | 2026-12-25 23:06 | LIVE-03 | Started | | temporary probe tmp-kit-live-busy.e2e.test.ts, real Claude |
 | 2026-12-25 23:09 | LIVE-03 | Completed | Pass | told mid-turn; new tool called in the same turn and in the next |
+| 2026-12-25 23:11 | FRESH-01 | Checkpoint | | container build running in the background (ets-api-e2e:build, container ets-fresh, /home/ryan-ai/hdd_drive/autobyteus_org/scratch-ets-api-e2e-4027fd4a92/container-build.log) |
+| 2026-12-25 23:13 | UPG-01 | Started | | released beta.10 server in container ets-journey (scripts in /home/ryan-ai/hdd_drive/autobyteus_org/scratch-ets-api-e2e-4027fd4a92/journey) |
+| 2026-12-25 23:18 | UPG-01 | Completed | Pass | old tools gone and said so; 1.0.0 gives nothing; no errors |
+| 2026-12-25 23:18 | UPG-02 | Started | | web dev server 127.0.0.1:3650 against the container node |
+| 2026-12-25 23:24 | UPG-02 | Completed | Pass | card says 1.0.0, 2.0.0 available, gives agents nothing; 1.0.0 own settings text still names the operator |
+| 2026-12-25 23:24 | UPG-03 | Started | | update, tick and save through the rendered pages |
+| 2026-12-25 23:32 | UPG-03 | Checkpoint | first half Pass | update on the card, tick+save+reload in the editor, restored run told and sees the screen, no new prompt; package swap still to do |
+| 2026-12-25 23:32 | DESK-01 | Started | | desktop journey through the node with 2.0.0 |
+| 2026-12-25 23:43 | DESK-01 | Completed | Pass | six tools reached the test window; in use refused; stop/resume, off/on, idle release, forget/allow behaved |
+| 2026-12-25 23:43 | FRESH-01 | Checkpoint | | host lacked make; container runs lacked a passwd entry, then the repository variable, then Go: third run started |
+| 2026-12-25 23:46 | UPG-03 | Completed | Pass | package swap over restart, tick once, no old names; untick/save/reload/reset on the page; skills page lists none |
+| 2026-12-25 23:46 | DESK-02 | Started | | fresh container; install 2.0.0 from the card; real Codex operator |
+| 2026-12-25 23:48 | DESK-02 | Completed | Pass | gpt-6.1-terra: read skill, look, click, click, type, look; window shows exactly that |
+| 2026-12-25 23:49 | SUITE-01 | Started | | restart-resume e2e folder, env -i, temp HOME |
+| 2026-12-25 23:55 | SUITE-01 | Completed | Pass | 12 passed, 20 skipped (live, Docker and CLI gates) |
+| 2026-12-25 23:55 | GATE-01 | Started | | |
+| 2026-12-26 00:06 | GATE-01 | Completed | Pass | gates exit 0; server typecheck 0 production errors; extension e2e + composition 20 passed, 5 live skipped |
+| 2026-12-26 00:06 | FRESH-01 | Completed | Pass | recorded after the third run; all job steps including clean image |
+| 2026-12-26 00:11 | UPG-04 | Started | | released beta.10 node with the test catalog, then the new operator package |
+| 2026-12-26 00:13 | UPG-04 | Completed | Pass | older node: needs a newer AutoByteus, 1.0.0 kept; new operator package there loses the desktop tools (gap for the Solution Designer) |
+| 2026-12-26 00:16 | LIVE-04 | Started | | rerun after a teardown fix in the live test (graceful stop before removing folders) |
+| 2026-12-26 00:19 | LIVE-04 | Completed | Pass | 2 passed with the graceful stop; no test folder left in /tmp |
+| 2026-12-26 00:27 | ROUND-1 | Completed | Pass | report and revision record written (app restart at 00:24 interrupted only the writing) |

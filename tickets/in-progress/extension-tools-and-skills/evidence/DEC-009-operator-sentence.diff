@@ -1,0 +1,13 @@
+diff --git a/agents/computer-use-operator/skills/computer-use-operation/SKILL.md b/agents/computer-use-operator/skills/computer-use-operation/SKILL.md
+index 8c4c7f7..d725ca2 100644
+--- a/agents/computer-use-operator/skills/computer-use-operation/SKILL.md
++++ b/agents/computer-use-operator/skills/computer-use-operation/SKILL.md
+@@ -76,7 +76,7 @@ None of these is a run log. Record how sites and tools work. Do not record passw
+ 
+ The Desktop Control extension gives you the desktop tools (`view_desktop`, `click_on_desktop` and the others) and the skill `desktop-control`. Use them in place of the scripts below, as that skill says. A point found in the page (`--rect`) is not a point on this screen: find the target in the picture.
+ 
+-When you do not have these tools, ask the user to install and turn on Desktop Control under Settings → Extensions, and to check that it is ticked under Extensions on this agent.
++When you do not have these tools, ask the user to install and turn on Desktop Control under Settings → Extensions, and to check that it is ticked under Extensions on this agent. If this agent's page has no Extensions section, the user's AutoByteus is too old: ask the user to update AutoByteus first.
+ 
+ ### Computer tools
+ 

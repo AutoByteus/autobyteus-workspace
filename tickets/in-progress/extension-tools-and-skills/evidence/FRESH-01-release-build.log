@@ -1,0 +1,66 @@
+# FRESH-01: Linux x64 release job of release-desktop.yml on a clean clone at 4027fd4a92, ubuntu:22.04 container (Node 22, pnpm 10.28.2, Go 1.27.4), third run, 2026-12-25 23:59.
+# Earlier runs stopped on container setup, not on the change: no 'make' on the host; no passwd entry for my uid; GITHUB_REPOSITORY (set by the runner) missing; Go missing.
+# Not run here: upload-artifact; the production-signing branch (needs the release secrets).
+=== 2026-12-25 22:43:58 git log --oneline -1
+=== exit 0: git log --oneline -1
+=== 2026-12-25 22:43:58 git status --porcelain --ignored
+=== exit 0: git status --porcelain --ignored
+=== 2026-12-25 22:43:58 pnpm --version
+=== exit 0: pnpm --version
+=== 2026-12-25 22:44:04 pnpm install --frozen-lockfile
+=== exit 0: pnpm install --frozen-lockfile
+=== 2026-12-25 22:45:54 node scripts/desktop-package/prepare-build-trust.mjs build-only /tmp/home/trust
+=== exit 0: node scripts/desktop-package/prepare-build-trust.mjs build-only /tmp/home/trust
+=== 2026-12-25 22:45:54 node --test scripts/desktop-package/desktop-signing-witness.test.mjs scripts/desktop-package/desktop-trust-provision.test.mjs scripts/desktop-package/release-pipeline.test.mjs scripts/desktop-package/release-record.test.mjs scripts/desk
+# tests 84
+# pass 84
+# fail 0
+=== exit 0: node --test scripts/desktop-package/desktop-signing-witness.test.mjs scripts/desktop-package/desktop-trust-provision.test.mjs scripts/desktop-package/release-pipeline.test.mjs scripts/desktop-package/release-record.test.mjs scripts/desktop-package/
+=== 2026-12-25 22:45:54 bash -c cd autobyteus-web/linux-install && go test ./...
+ok  	autobyteus.local/desktop/linux-install/cmd/provision	0.003s
+ok  	autobyteus.local/desktop/linux-install/cmd/writer	0.071s
+ok  	autobyteus.local/desktop/linux-install/internal/acquire	0.011s
+ok  	autobyteus.local/desktop/linux-install/internal/launch	1.284s
+ok  	autobyteus.local/desktop/linux-install/internal/release	0.006s
+ok  	autobyteus.local/desktop/linux-install/internal/sealed	0.007s
+ok  	autobyteus.local/desktop/linux-install/internal/store	0.055s
+=== exit 0: bash -c cd autobyteus-web/linux-install && go test ./...
+=== 2026-12-25 22:46:07 env AUTOBYTEUS_BUILD_FLAVOR=personal pnpm build:electron:linux:x64
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 95.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 57.0s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+Embedding runtime validation passed
+=== exit 0: env AUTOBYTEUS_BUILD_FLAVOR=personal pnpm build:electron:linux:x64
+=== 2026-12-25 22:56:46 ls -la electron-dist
+=== exit 0: ls -la electron-dist
+=== 2026-12-25 22:56:46 node scripts/desktop-package/sign-release.mjs autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage 1.5.21-beta.9 x64 /tmp/home/trust/desktop-test-private.pem /tmp/home/trust/desktop-public.pem
+=== exit 0: node scripts/desktop-package/sign-release.mjs autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage 1.5.21-beta.9 x64 /tmp/home/trust/desktop-test-private.pem /tmp/home/trust/desktop-public.pem
+=== 2026-12-25 22:56:47 node scripts/desktop-package/verify-release.mjs autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage 1.5.21-beta.9 x64 /tmp/home/trust/desktop-public.pem
+Verified signed desktop release 1.5.21-beta.9 x64
+=== exit 0: node scripts/desktop-package/verify-release.mjs autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage 1.5.21-beta.9 x64 /tmp/home/trust/desktop-public.pem
+=== 2026-12-25 22:56:48 node scripts/desktop-package/verify-layout.mjs autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage /tmp/home/trust/desktop-public.pem
+Verified native AppRun, unchanged Electron ELF, provisioner/client and sandbox-preserving desktop Exec
+=== exit 0: node scripts/desktop-package/verify-layout.mjs autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage /tmp/home/trust/desktop-public.pem
+=== 2026-12-25 22:56:50 bash -c file autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage | grep -E 'x86-64|x86_64'
+=== exit 0: bash -c file autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage | grep -E 'x86-64|x86_64'
+=== 2026-12-25 22:56:50 python3 scripts/validate_linux_updater_metadata.py --metadata autobyteus-web/electron-dist/latest-linux.yml --arch-token linux-x64 --image autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage
+=== exit 0: python3 scripts/validate_linux_updater_metadata.py --metadata autobyteus-web/electron-dist/latest-linux.yml --arch-token linux-x64 --image autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage
+=== 2026-12-25 22:56:51 bash -c d=$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path "*/@prisma/engines" | head -n1); c=$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path "*/node_modules/.prisma/client" | 
+engines ok
+=== exit 0: bash -c d=$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path "*/@prisma/engines" | head -n1); c=$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path "*/node_modules/.prisma/client" | head -n1); f
+=== 2026-12-25 22:56:51 bash -c r=$(find autobyteus-web/electron-dist/linux-unpacked -path "*/resources/server" -type d -print -quit); node autobyteus-web/scripts/verify-packaged-server-startup.mjs --server-root "$r" --runtime-executable autobyteus-web/electro
+=== Starting logging configuration ===
+Packaged server startup validation passed for /work/autobyteus-web/electron-dist/linux-unpacked/resources/server
+=== exit 0: bash -c r=$(find autobyteus-web/electron-dist/linux-unpacked -path "*/resources/server" -type d -print -quit); node autobyteus-web/scripts/verify-packaged-server-startup.mjs --server-root "$r" --runtime-executable autobyteus-web/electron-dist/linux
+=== FRESH-01 DONE
+
+=== host: node scripts/desktop-package/verify-clean-image-runtime.mjs <the AppImage> (docker run --rm --network none)
+Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+=== exit 0
+
+364274630 autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage
+241da1c2016c3662781ff46479d491379df80d5d2251c16072a44aca0a6bd759  autobyteus-web/electron-dist/AutoByteus_personal_linux-x64-1.5.21-beta.9.AppImage
