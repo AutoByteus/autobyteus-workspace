@@ -60,6 +60,14 @@ type AgyRunState = "running" | "stopped" | "opening" | "ended";
 const refusedInput = (code: string, message: string): AgentRunBackendInputDispatchResult =>
   ({ forwarded: false, code, message, turnId: null });
 
+/**
+ * The answer to a start that `terminate` overtook while the conversation was reopening: nothing was published or written.
+ * Every `terminate` that can meet a start has fenced the run's input first, so AgentRun cancels this input as it cancels
+ * what waits behind it, without an error.
+ */
+const CANCELLED_START: AgentRunBackendInputDispatchResult = { forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT",
+  message: "The agent ended before it took this message.", turnId: null, undeliveredRetryAsStart: true };
+
 export class AgyAgentRunBackend implements AgentRunBackend {
   readonly backgroundTaskInspection = { kind: 'event-stream', current: () => this.backgroundTasks.list() } as const;
   readonly backgroundTaskNotices = { kind: "unsupported" } as const;
@@ -76,6 +84,8 @@ export class AgyAgentRunBackend implements AgentRunBackend {
   private process!: AgyStreamProcess;
   /** The start that has not answered yet. */
   private pendingStart: Promise<AgentRunBackendInputDispatchResult> | null = null;
+  /** `terminate` was asked: a start still under way is then cancelled, not failed. */
+  private terminating = false;
   private turnId: string | null = null;
   private phase: AgentRuntimeLifecycleSnapshot["phase"] = "idle";
   private cancelled = false;
@@ -136,7 +146,11 @@ export class AgyAgentRunBackend implements AgentRunBackend {
     if (dispatch.kind !== "start_turn") return refusedInput("UNSUPPORTED_RUNTIME_COMMAND", "AGY cannot append to an active turn.");
     if (!this.isActive() || this.turnId) return refusedInput("AGENT_RUN_NOT_ACCEPTING_INPUT", "AGY is unavailable or already running a turn.");
     if (this.state === "stopped") {
-      try { await this.openProgram(); } catch (error) { return this.endAfterFailedOpening(error); }
+      try { await this.openProgram(); } catch (error) {
+        if (!this.terminating) return this.endAfterFailedOpening(error);
+      }
+      // Ended while it reopened: no turn is published and nothing is written.
+      if (this.terminating) return CANCELLED_START;
     }
     const turnId = randomUUID();
     this.turnId = turnId; this.phase = "running"; this.cancelled = false;
@@ -148,8 +162,13 @@ export class AgyAgentRunBackend implements AgentRunBackend {
       await this.process.sendUserMessage(buildAgyUserMessageText(dispatch.message));
       return { forwarded: true, turnId, platformAgentRunId: this.getPlatformAgentRunId() };
     } catch {
-      // A Stop before the text was written is no failed start: it has closed the turn, the run stays `stopped`, and what
+      // A Stop or `terminate` came before the text was written. That is no failed start: the turn is published and closed
+      // as interrupted, so the message ends with it and shows no error. After a Stop the run stays `stopped`, and what
       // waits behind this message follows.
+      if (this.state === "stopped" || this.terminating) {
+        await this.eventQueue;
+        return { forwarded: true, turnId, platformAgentRunId: this.getPlatformAgentRunId(), interruptedBeforeDelivery: true };
+      }
       if (this.state === "running") {
         this.endRun();
         this.closeTurn("error");
@@ -251,6 +270,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
   /** Accepted only when no program is left: the registry and a Team member's stop rely on it. */
   async terminate(): Promise<AgentOperationResult> {
     // `ended` first, so no start opens a program or publishes a turn any more.
+    this.terminating = true;
     this.state = "ended";
     this.stepLookup?.abort();
     this.closeTurn("idle");

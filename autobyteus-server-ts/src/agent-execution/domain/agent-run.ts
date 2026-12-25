@@ -424,7 +424,7 @@ export class AgentRun {
     result: AgentRunBackendInputDispatchResult | null,
     failure: unknown,
   ): Promise<void> {
-    this.settlePreface(input, result?.forwarded === true ? result.turnId : undefined);
+    this.settlePreface(input, result?.forwarded === true && !result.interruptedBeforeDelivery ? result.turnId : undefined);
     await this.dispatchQueue.enqueue(this.runId, () => {
       if (!this.inputAdmissionState.awaitsResult(input.claim)) return;
       if (result) {

@@ -47,6 +47,7 @@ class FakeProgram {
   spawned = false;
   alive = true;
   stopFails = false;
+  sendFails = false;
   readonly sent: string[] = [];
   private listeners: Array<(message: AgyStreamMessage) => void> = [];
   private closeListeners: Array<(error: Error) => void> = [];
@@ -56,7 +57,7 @@ class FakeProgram {
   subscribe(listener: (message: AgyStreamMessage) => void) { this.listeners.push(listener); return () => undefined; }
   onClose(listener: (error: Error) => void) { this.closeListeners.push(listener); return () => undefined; }
   async sendUserMessage(content: string) {
-    if (!this.alive || this.stopping) throw new Error("AGY_PROCESS_NOT_READY");
+    if (!this.alive || this.stopping || this.sendFails) throw new Error("AGY_PROCESS_NOT_READY");
     this.sent.push(content);
   }
   /** The next stop proves the end only once the returned function is called. */
@@ -78,7 +79,22 @@ class FakeProgram {
   }
 }
 
-const setup = () => {
+/** One platform notice, pending until a dispatch that carried it reached the program. */
+const pendingNotice = (text: string) => {
+  let pending = true;
+  const counts = { delivered: 0, returned: 0 };
+  return { counts, source: {
+    takePreface: async () => {
+      if (!pending) return null;
+      pending = false;
+      return { id: "notice-1", text, presentation: { senderId: "system", content: text } };
+    },
+    prefaceDelivered: () => { counts.delivered += 1; },
+    prefaceReturned: () => { pending = true; counts.returned += 1; },
+  } };
+};
+
+const setup = (inputPreface?: ReturnType<typeof pendingNotice>["source"]) => {
   const programs = [new FakeProgram()];
   programs[0]!.spawned = true;
   /** Where a test holds an opening (before or after the spawn) or makes it fail. */
@@ -102,20 +118,23 @@ const setup = () => {
     llmConfig: null, memoryDir: null } as never), runtimeContext: { conversationId } as never });
   const backend = new AgyAgentRunBackend(context as never, programs[0] as never, reopen, { compactionDetection: false },
     stubAgyAgentTools("run-one"), stubAgyCapsuleSkills("run-one"), { accountId: "default", signInRevision: 0 }, "/nowhere");
-  const run = new AgentRun({ executionProfileKind: "general", context, backend,
+  const run = new AgentRun({ executionProfileKind: "general", context, backend, inputPreface,
     providerInputNormalizer: { normalizeForProvider: (dispatch: unknown) => dispatch } } as never);
   const events: AgentRunEvent[] = [];
   run.subscribeToEvents((event) => { if (isAgentRunEvent(event)) events.push(event); });
   const failures: Array<{ text: string; kind: string; message: string }> = [];
+  /** How each message ended, in order. */
+  const ends: string[] = [];
   const say = (text: string) => run.postUserMessage(new AgentInputUserMessage(text, SenderType.USER, null, {}), {
     lifecycleObserver: (fact: { kind: string; message?: string }) => {
-      if (fact.kind === "failed" || fact.kind === "cancelled") failures.push({ text, kind: fact.kind, message: fact.message ?? "" });
+      if (fact.kind === "failed") failures.push({ text, kind: fact.kind, message: fact.message ?? "" });
+      if (["completed", "interrupted", "failed", "cancelled"].includes(fact.kind)) ends.push(`${text}: ${fact.kind}`);
     },
   } as never);
   const count = (type: AgentRunEventType) => events.filter((event) => event.eventType === type).length;
   const sentAll = () => programs.flatMap((program) => program.sent);
   const nothingLeft = () => programs.every((program) => !program.spawned || !program.alive);
-  return { run, backend, programs, opening, events, failures, say, count, sentAll, nothingLeft, mostAlive: () => mostAlive };
+  return { run, backend, programs, opening, events, failures, ends, say, count, sentAll, nothingLeft, mostAlive: () => mostAlive };
 };
 
 /** A run whose first turn is held, with a second program not yet there. */
@@ -181,8 +200,9 @@ describe("AGY Stop keeps the run", () => {
     expect([count(AgentRunEventType.TURN_COMPLETED), count(AgentRunEventType.ERROR), run.isActive()]).toEqual([0, 0, true]);
   });
 
-  it("keeps the run stopped when the Stop comes before the text is written, and the message behind follows", async () => {
-    const { run, programs, say, count, sentAll } = setup();
+  it("ends a message as interrupted, without an error, when the Stop comes before its text is written; the next follows", async () => {
+    const notice = pendingNotice("A notice for the next message.");
+    const { run, programs, say, count, sentAll, ends, failures } = setup(notice.source);
     let stopped = false;
     run.subscribeToEvents((event) => {
       if (stopped || !isAgentRunEvent(event) || event.eventType !== AgentRunEventType.TURN_STARTED) return;
@@ -192,10 +212,18 @@ describe("AGY Stop keeps the run", () => {
 
     await say("cancelled early");
     await say("behind");
-    await waitFor(() => sentAll().includes("behind"), "the message behind");
+    await waitFor(() => sentAll().length === 1, "the message behind");
+    programs[1]!.answer();
+    await waitFor(() => ends.length === 2, "both messages' end");
 
-    expect(sentAll()).toEqual(["behind"]);
-    expect([run.isActive(), programs.length, count(AgentRunEventType.TURN_INTERRUPTED)]).toEqual([true, 2, 1]);
+    // The notice never reached the first program, so the next message carries it.
+    expect(sentAll()[0]).toContain("A notice for the next message.");
+    expect(sentAll()[0]).toContain("behind");
+    expect(sentAll()[0]).not.toContain("cancelled early");
+    expect(notice.counts).toEqual({ delivered: 1, returned: 1 });
+    expect(ends).toEqual(["cancelled early: interrupted", "behind: completed"]);
+    expect([failures.length, count(AgentRunEventType.ERROR), count(AgentRunEventType.TURN_INTERRUPTED)]).toEqual([0, 0, 1]);
+    expect([run.isActive(), programs.length, run.getStatusSnapshot().status]).toEqual([true, 2, "idle"]);
   });
 
   it("tracks a background task that the next program reports", async () => {
@@ -308,7 +336,7 @@ describe("AGY Terminate after a Stop: accepted only when no program is left", ()
   });
 
   it.each(["before the new program is spawned", "after it is spawned"])("waits for the start's answer when asked %s", async (when) => {
-    const { run, programs, say, failures, opening, nothingLeft, count } = await busy();
+    const { run, programs, say, failures, ends, opening, nothingLeft, count } = await busy();
     await run.interrupt();
     const held = deferred();
     if (when === "after it is spawned") opening.afterSpawn = held.promise; else opening.beforeSpawn = held.promise;
@@ -322,8 +350,76 @@ describe("AGY Terminate after a Stop: accepted only when no program is left", ()
     held.resolve();
 
     expect((await release).accepted).toBe(true);
-    expect(failures.map((item) => [item.text, item.message])).toEqual([["opens", FIXED_FAILURE]]);
+    // No turn was opened for it, so it is cancelled, as what waits behind a released run is. Nothing is shown.
+    expect(ends).toEqual(["long job: interrupted", "opens: cancelled"]);
+    expect([failures.length, count(AgentRunEventType.ERROR)]).toEqual([0, 0]);
     expect([nothingLeft(), count(AgentRunEventType.TURN_STARTED), programs.length]).toEqual([true, 1, when === "after it is spawned" ? 2 : 1]);
+  });
+});
+
+describe("AGY ending the agent while its conversation reopens", () => {
+  /** `AgentRunManager.terminateAgentRun`: the fence interrupts the turn, then the run terminates. */
+  const endTheAgent = async (run: AgentRun) => {
+    expect((await run.fenceInputAndInterruptForRootShutdown()).accepted).toBe(true);
+    return (await run.prepareTermination()).commit().finish();
+  };
+
+  it.each(["before the new program is spawned", "after it is spawned"])(
+    "ends the message whose turn was starting as interrupted, without an error, when asked %s", async (when) => {
+      const notice = pendingNotice("A notice for the next message.");
+      const test = setup(notice.source);
+      const { run, programs, say, failures, ends, opening, nothingLeft, count, sentAll } = test;
+      await say("long job");
+      await waitFor(() => programs[0]!.sent.length === 1, "the held turn");
+      await run.interrupt();
+      const held = deferred();
+      if (when === "after it is spawned") opening.afterSpawn = held.promise; else opening.beforeSpawn = held.promise;
+      await say("waits");
+      await waitFor(() => opening.calls === 1 && (when === "before the new program is spawned" || programs.length === 2), "the opening");
+
+      const ending = endTheAgent(run);
+      await settle();
+      held.resolve();
+      expect((await ending).accepted).toBe(true);
+
+      expect(ends).toEqual(["long job: interrupted", "waits: interrupted"]);
+      expect([failures.length, count(AgentRunEventType.ERROR)]).toEqual([0, 0]);
+      expect([count(AgentRunEventType.TURN_STARTED), count(AgentRunEventType.TURN_INTERRUPTED)]).toEqual([2, 2]);
+      expect([nothingLeft(), run.isActive(), sentAll().length]).toEqual([true, false, 1]);
+    });
+});
+
+describe("AGY a start that fails after its turn was published still shows its error", () => {
+  const REFUSED = "Provider rejected input after publishing a canonical turn start.";
+
+  it("when the text cannot be written", async () => {
+    const { run, programs, say, failures, count } = setup();
+    programs[0]!.sendFails = true;
+
+    await say("first");
+    await waitFor(() => failures.length === 1, "its failure");
+
+    expect(failures[0]).toMatchObject({ text: "first", message: REFUSED });
+    await waitFor(() => !run.isActive(), "the run's end");
+    expect(count(AgentRunEventType.TURN_INTERRUPTED)).toBe(1);
+  });
+
+  it("when the program exits before the text is written", async () => {
+    const { run, programs, say, failures, events } = setup();
+    let closed = false;
+    run.subscribeToEvents((event) => {
+      if (closed || !isAgentRunEvent(event) || event.eventType !== AgentRunEventType.TURN_STARTED) return;
+      closed = true;
+      programs[0]!.close();
+    });
+
+    await say("first");
+    await waitFor(() => failures.length === 1, "its failure");
+
+    expect(failures[0]).toMatchObject({ text: "first" });
+    await waitFor(() => events.some((event) => event.eventType === AgentRunEventType.ERROR), "the shown error");
+    expect(JSON.stringify(events)).toContain("Antigravity runtime stopped unexpectedly.");
+    expect(run.isActive()).toBe(false);
   });
 });
 

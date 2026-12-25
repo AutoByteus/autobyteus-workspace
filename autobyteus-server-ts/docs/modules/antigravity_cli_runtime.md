@@ -495,6 +495,13 @@ lives), `opening` (the next program is starting) and `ended`.
 - **Terminate** (also a Team stop, saving new Team settings and server shutdown)
   ends the run. It is accepted only when no program is left, also while a Stop or
   an opening is still running.
+- **A message whose turn is starting** when the user stops or ends the agent
+  shows no error. Once its turn is open it ends as interrupted, also when its
+  text was not written yet, and a platform notice combined into it goes with the
+  next message. Stopping a member (also by saving new Team settings) releases
+  its runtime at once instead of ending the run: when that comes while the
+  program is still opening, no turn is opened and the message is cancelled, like
+  those behind it. A start that fails by itself still shows its error.
 - **A Stop that cannot prove the program's end** fails with its reason and ends
   the run. The run keeps that program: the next release asks it again and is
   refused while it lives

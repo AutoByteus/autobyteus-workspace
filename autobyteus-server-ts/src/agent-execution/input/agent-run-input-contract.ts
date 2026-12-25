@@ -32,6 +32,12 @@ export type AgentRunBackendInputDispatchResult = Readonly<{
    *   waits, or starts a new turn if the agent is already idle.
    */
   undeliveredRetryAsStart?: true;
+  /**
+   * Only with `forwarded: true`: the user ended the turn after its start was published and before its text reached the
+   * provider. The input ends with that turn, like any interrupted one; a notice combined into it stays pending for the
+   * next input.
+   */
+  interruptedBeforeDelivery?: true;
 }>;
 
 /** The running turn holds an appended message and says later whether it took it. `settled` never rejects. */
